@@ -25,6 +25,7 @@
   "The Menu key and Shift+F10 open the menu at the focused element.": "Menü tuşu ve Shift+F10, menüyü odaklanılmış öğede açar.",
   "Scrolling the element out of view closes the menu. Until then, the menu follows the element.": "Öğeyi görünümün dışına kaydırmak menüyü kapatır. O zamana kadar menü öğeyi izler.",
   "Hovering an item opens its submenu.": "Bir öğenin üzerine gelmek alt menüsünü açar.",
+  "In the open menu, a right-click on an item that names a command offers to add it to each customizable toolbar of the page, or to take it away ([Toolbar: Customization](/toolbar/customization#send)).": "Açık menüde bir komutu adlandıran öğeye sağ tıklamak, komutu sayfadaki her düzenlenebilir araç çubuğuna eklemeyi ya da oradan kaldırmayı önerir ([Toolbar: Özelleştirme](/toolbar/customization#send)).",
   "`false` shows the browser’s own menu.": "`false` tarayıcının kendi menüsünü gösterir.",
   "The top-level item whose menu is open.": "Menüsü açık olan üst düzey öğe.",
   "On the app’s bar: the bars merged into it, in the order they came.": "Uygulama çubuğunda: onunla birleşen çubuklar, geliş sırasıyla.",

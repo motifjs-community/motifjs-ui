@@ -6,6 +6,7 @@ const code = sources(import.meta.glob('./examples/*', { query: '?raw', import: '
 
 const MENU = [
     ['On a command', 'Add it to the quick commands or remove it, hide it, move it earlier or later in its group.'],
+    ['On a command that names one of the app', 'Add it to a customizable toolbar of the page or take it away (`toolbarTargets`, see [Toolbar: Customization](/toolbar/customization#send)); the quick commands stay the menu’s own.'],
     ['On a group', 'Hide the group, move it earlier or later in its tab.'],
     ['Always', 'Show the hidden commands again, choose the layout, how the commands are shown and where the quick commands stand, and undo all changes.']
 ];
@@ -36,7 +37,7 @@ export default function RibbonMenuCustomizationPage() {
             <Section anchor="menu" title="The context menu">
                 <ApiTable head={['Where', 'What the user can do']} rows={MENU} />
                 <p>
-                    <Rich text="`customizable: false` leaves the browser’s own context menu. A group or a command with `fixed: true` cannot be hidden or moved." />
+                    <Rich text="`customizable: false` leaves the browser’s own context menu, except on a command that names one of the app while a toolbar of the page takes it: the menu then offers only that toolbar. A group or a command with `fixed: true` cannot be hidden or moved." />
                 </p>
             </Section>
 

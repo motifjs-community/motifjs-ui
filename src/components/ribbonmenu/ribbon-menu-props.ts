@@ -53,6 +53,12 @@ export interface RibbonMenuProps extends ControlProps {
     customizable?: Bind<boolean>;
     /** What the user changed, to save and give back: the menu starts from it and reports each change with `onCustomized`. */
     customization?: Bind<RibbonMenuCustomization | null>;
+    /**
+     * On a command that names a command of the app, the menu of the right button offers to add it to each toolbar of the
+     * page that takes commands (`Toolbar.customizable` and `acceptCommands`), or to take it away from one that shows it;
+     * also when `customizable` is off. The quick commands stay the menu's own. The default is `true`.
+     */
+    toolbarTargets?: Bind<boolean>;
     /** Any content of the app at the start of the row of tabs, such as a button. */
     barStart?: Bind<ComponentBase | null>;
     /** Any content of the app at the end of the row of tabs, such as a search field, a button or an editor. */

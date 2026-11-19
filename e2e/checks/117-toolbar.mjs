@@ -1,4 +1,4 @@
-/** Real-browser checks of the Toolbar customization page: the right-click menu, the customizer, sending commands from a menu bar. */
+/** Real-browser checks of the Toolbar customization page: the right-click menu, the customizer, sending commands from a menu bar and a context menu. */
 import { readdirSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
@@ -164,6 +164,34 @@ export default async function ({ page, base, check, axeSource }) {
     await pick('Remove from');
     await page.keyboard.press('Escape');
     check('…which hides the toolbar’s own item', (await row(quick)).join(',') === '[Undo],Print…', (await row(quick)).join(','));
+
+    // …and from the page's own context menu: a right-click on one of its items, the browser's menu kept closed.
+    const sheet = page.locator('.tb-send-sheet');
+    await sheet.click({ button: 'right' });
+    await page.waitForTimeout(250);
+    check('the page’s context menu opens with the commands it names', (await menuItems()).join(',') === 'Find,Redo,New', (await menuItems()).join(','));
+    const pageMenu = openMenu();
+    const prevented = await pageMenu.locator('.mx-menu__item').filter({ hasText: 'Find' }).evaluate(el => {
+        const e = new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2, clientX: el.getBoundingClientRect().x + 4, clientY: el.getBoundingClientRect().y + 4 });
+        el.dispatchEvent(e);
+        return e.defaultPrevented;
+    });
+    await page.waitForTimeout(250);
+    check('a right-click on an item of it offers the toolbars, the browser’s menu kept closed', prevented && (await menuItems()).join(',') === 'Add to the “Quick access” toolbar', `${prevented}: ${(await menuItems()).join(',')}`);
+    check('…the page’s menu still open under it', await pageMenu.evaluate(el => el.matches(':popover-open')));
+    await pick('Add to the “Quick access” toolbar');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(250);
+    check('…and adding puts it on the toolbar', (await row(quick)).join(',') === '[Undo],Print…,Find', (await row(quick)).join(','));
+    await sheet.focus();
+    await page.keyboard.press('Shift+F10');
+    await page.waitForTimeout(250);
+    await page.keyboard.press('Shift+F10');
+    await page.waitForTimeout(250);
+    check('Shift+F10 on the focused item opens the same lines, focus in them', (await menuItems()).join(',') === 'Remove from the “Quick access” toolbar' && (await page.evaluate(() => document.activeElement?.closest('.mx-popup')?.matches(':popover-open') ?? false)), (await menuItems()).join(','));
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(250);
     await page.addScriptTag({ content: axeSource });
     const after = await page.evaluate(async () => (await window.axe.run(document)).violations.map(v => v.id));
     check('axe clean after the changes', after.length === 0, after.join(', '));

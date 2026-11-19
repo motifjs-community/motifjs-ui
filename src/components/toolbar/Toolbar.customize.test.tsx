@@ -4,7 +4,10 @@ import { mountHost, tick } from '../../../tests/helpers';
 import { whenMeasured } from '../../core/measure';
 import { commands as appCommands } from '../../core/command-registry';
 import type { MenuItem } from '../../parts/menu/menu-item';
+import { ContextMenu } from '../contextmenu/ContextMenu';
 import { MenuBar } from '../menubar/MenuBar';
+import { RibbonMenu } from '../ribbonmenu/RibbonMenu';
+import type { RibbonTab } from '../ribbonmenu/ribbon-tab';
 import { TextBox } from '../textbox/TextBox';
 import type { ToolbarCustomization } from './toolbar-customization';
 import type { ToolbarItem } from './toolbar-item';
@@ -346,6 +349,96 @@ describe('Toolbar customization', () => {
       rightClick(menuItems(menu)[0]);
       await settle();
       expect(commands().map(label)).toEqual(['Hide “Bold”', 'Move up', 'Move down', 'Customize…']);
+    });
+  });
+
+  describe('sending commands from a ribbon menu and a context menu', () => {
+    it('offers the toolbars on a ribbon command after its own lines, alone when the menu is not customizable, on a quick command of the app too', async () => {
+      removers.push(appCommands.add({ key: 'bold', text: '&Bold', run: () => {} }));
+      let ribbon!: RibbonMenu;
+      let format!: Toolbar;
+      const tabs: RibbonTab[] = [{ key: 'home', text: '&Home', groups: [{ key: 'font', text: 'Font', commands: [{ key: 'b', command: 'bold', glyph: 'pencil' }, { key: 'plain', text: 'Plain', glyph: 'file' }] }] }];
+      page(
+        <RibbonMenu ref={(m: RibbonMenu) => (ribbon = m)} items={tabs} quickCommands={[{ key: 'qb', command: 'bold', glyph: 'pencil' }]} />,
+        <Toolbar ref={(b: Toolbar) => (format = b)} label="Format" items={[]} customizable />,
+      );
+      await settle();
+      const shown = () => Array.from(ribbon.element.querySelectorAll<HTMLElement>('.mx-ribbon-menu__panel:not([hidden]) .mx-ribbon-menu__command'));
+      rightClick(shown()[0]);
+      await settle();
+      expect(commands().map(label)).toEqual(['Add to the quick commands', 'Hide “Bold”', 'Move earlier', 'Move later', 'Add to the “Format” toolbar', 'Hide the “Font” group', 'Move the group earlier', 'Move the group later', 'Layout', 'Show the commands', 'Quick commands']);
+      expect(command('Add to the “Format”').previousElementSibling?.matches('.mx-menu__separator, [role="separator"]')).toBe(true);
+      command('Add to the “Format”').click();
+      await settle();
+      expect(row(format)).toEqual(['Bold']);
+      // A command that names none of the app's is offered no toolbar.
+      rightClick(shown()[1]);
+      await settle();
+      expect(commands().map(label).filter((t) => t!.includes('toolbar'))).toEqual([]);
+      await closeMenus();
+      // One of the app's quick commands, the menu not customizable: the toolbars alone.
+      ribbon.customizable = false;
+      const quick = ribbon.element.querySelector<HTMLElement>('.mx-ribbon-menu__quick:not([hidden]) > .mx-button')!;
+      rightClick(quick);
+      await settle();
+      expect(commands().map(label)).toEqual(['Remove from the “Format” toolbar']);
+      await closeMenus();
+      ribbon.toolbarTargets = false;
+      const e = new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2, clientX: 5, clientY: 5 });
+      quick.dispatchEvent(e);
+      expect(e.defaultPrevented).toBe(false);
+    });
+
+    it('offers the toolbars on an item of an open context menu that names a command, in a submenu and from the keys too, and nothing elsewhere', async () => {
+      removers.push(appCommands.add({ key: 'bold', text: '&Bold', run: () => {} }));
+      let format!: Toolbar;
+      let menu!: ContextMenu;
+      page(
+        <ContextMenu ref={(m: ContextMenu) => (menu = m)} items={[{ key: 'b', command: 'bold' }, { key: 'plain', text: 'Plain' }, { key: 'more', text: 'More', items: [{ key: 'b2', command: 'bold' }] }]} />,
+        <Toolbar ref={(b: Toolbar) => (format = b)} label="Format" items={[]} customizable />,
+      );
+      await settle();
+      menu.open({ x: 5, y: 5 });
+      await settle();
+      const items = () => Array.from(menu.element.querySelectorAll<HTMLElement>(':scope > .mx-popup > .mx-menu > .mx-menu__item'));
+      const sendMenu = () => menu.element.querySelector<HTMLElement>(':scope > .mx-popup .mx-context-menu');
+      const sends = () => Array.from(sendMenu()?.querySelectorAll<HTMLElement>('.mx-popup:not([hidden]) > .mx-menu > .mx-menu__item') ?? []);
+      expect(rightClick(items()[0])).toBe(false);
+      await settle();
+      expect(sends().map(label)).toEqual(['Add to the “Format” toolbar']);
+      sends()[0].click();
+      await settle();
+      expect(row(format)).toEqual(['Bold']);
+      // An item without a command: nothing, not even the browser's menu.
+      if (!menu.opened) menu.open({ x: 5, y: 5 });
+      await settle();
+      expect(rightClick(items()[1])).toBe(false);
+      await settle();
+      expect(sends()).toEqual([]);
+      // The keys open it on the focused item; an item of a submenu has it too.
+      items()[0].focus();
+      items()[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'F10', shiftKey: true, bubbles: true, cancelable: true }));
+      await settle();
+      expect(sends().map(label)).toEqual(['Remove from the “Format” toolbar']);
+      expect(sendMenu()!.contains(document.activeElement)).toBe(true);
+      sends()[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+      await settle();
+      items()[2].focus();
+      items()[2].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
+      await settle();
+      // A submenu stands beside the list, in the same popup.
+      const inner = menu.element.querySelector<HTMLElement>(':scope > .mx-popup > .mx-popup:not([hidden]) > .mx-menu > .mx-menu__item')!;
+      expect(label(inner)).toBe('Bold');
+      rightClick(inner);
+      await settle();
+      expect(sends().map(label)).toEqual(['Remove from the “Format” toolbar']);
+      await closeMenus();
+      menu.toolbarTargets = false;
+      menu.open({ x: 5, y: 5 });
+      await settle();
+      expect(rightClick(items()[0])).toBe(false);
+      await settle();
+      expect(sends()).toEqual([]);
     });
   });
 });

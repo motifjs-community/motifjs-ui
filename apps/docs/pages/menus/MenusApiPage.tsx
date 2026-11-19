@@ -28,6 +28,7 @@ const MENU_PROPS = [
   ['keyboard', '`Bind<boolean>`', '`true`', 'The Menu key and Shift+F10 open the menu at the focused element.'],
   ['closeOnScroll', '`Bind<boolean>`', '`true`', 'Scrolling the element out of view closes the menu. Until then, the menu follows the element.'],
   ['openOnHover', '`Bind<boolean>`', '`true`', 'Hovering an item opens its submenu.'],
+  ['toolbarTargets', '`Bind<boolean>`', '`true`', 'In the open menu, a right-click on an item that names a command offers to add it to each customizable toolbar of the page, or to take it away ([Toolbar: Customization](/toolbar/customization#send)).'],
   ['enabled', '`Bind<boolean>`', '`true`', '`false` shows the browser’s own menu.'],
 ];
 

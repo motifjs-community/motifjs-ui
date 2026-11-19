@@ -1,14 +1,18 @@
-import { reactive } from '@motifx/core';
-import { MenuBar, Stack, Toolbar, commands, type ToolbarCustomization } from '@motifx-community/ui';
+import { reactive, type Component } from '@motifx/core';
+import { ContextMenu, MenuBar, Stack, Toolbar, commands, type ToolbarCustomization } from '@motifx-community/ui';
 import { RedoIcon, UndoIcon } from './icons';
 
+const SHEET = 'padding: var(--mx-space-4); border: var(--mx-border-width-1) dashed var(--mx-color-stroke-card); border-radius: var(--mx-radius-lg)';
+
 /**
- * Right-click a command in a menu to add it to the “Quick access” toolbar, or to take it away again. The menu items and
- * the toolbar buttons name the same commands of the app; the toolbar keeps only their keys.
+ * Right-click a command in a menu to add it to the “Quick access” toolbar, or to take it away again: in the menu bar, or
+ * in the page's own menu, opened with a right-click on the page. The menu items and the toolbar buttons name the same
+ * commands of the app; the toolbar keeps only their keys.
  */
 export default function SendToToolbar() {
   const s = reactive({ told: 'Nothing yet.', saved: null as ToolbarCustomization | null });
   const run = (what: string) => () => (s.told = what);
+  let sheet: Component<HTMLDivElement> | null = null;
 
   return (
     <Stack
@@ -40,6 +44,10 @@ export default function SendToToolbar() {
         customizable
         onCustomized={(e) => (s.saved = e.customization)}
       />
+      <div class="tb-send-sheet" tabindex="0" style={SHEET} ref={(c: Component<HTMLDivElement>) => (sheet = c)}>
+        The page: right-click here, then right-click a command of its menu.
+      </div>
+      <ContextMenu target={() => sheet} label="Page" items={[{ command: 'doc.find' }, { command: 'doc.redo' }, { command: 'doc.new', beginGroup: true }]} />
       <output class="tb-send-told">{() => s.told}</output>
       <pre class="tb-send-saved">{() => JSON.stringify(s.saved ?? {}, null, 2)}</pre>
     </Stack>

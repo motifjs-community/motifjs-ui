@@ -9,5 +9,7 @@
   "Escape, a click outside or choosing an item closes the menu; focus returns to the element it opened on.": "Escape, dışarıya tıklama ya da bir öğe seçmek menüyü kapatır; odak menünün açıldığı öğeye döner.",
   "The menu follows the element it opened on while the page scrolls, and closes once the element is out of view (`closeOnScroll`).": "Sayfa kaydırılırken menü açıldığı öğeyi izler, öğe görünümden çıkınca kapanır (`closeOnScroll`).",
   "A menu taller than the window scrolls inside and keeps its scroll position.": "Pencereden uzun bir menü kendi içinde kaydırılır ve kaydırma konumunu korur.",
+  "Inside the menu": "Menünün içinde",
+  "A right-click, the Menu key or Shift+F10 on an item that names a command of the app offers to add it to each customizable toolbar of the page or to take it away (`toolbarTargets`, see [Toolbar: Customization](/toolbar/customization#send)). Elsewhere in the menu nothing opens, not even the browser’s own menu.": "Uygulamanın bir komutunu adlandıran öğede sağ tık, Menü tuşu ya da Shift+F10, komutu sayfadaki her düzenlenebilir araç çubuğuna eklemeyi ya da oradan kaldırmayı önerir (`toolbarTargets`, bkz. [Toolbar: Özelleştirme](/toolbar/customization#send)). Menünün başka yerinde hiçbir şey açılmaz, tarayıcının kendi menüsü de.",
   "The props, properties and events of `ContextMenu` are in the [API reference](/menus/api).": "`ContextMenu` bileşeninin prop'ları, özellikleri ve olayları [API başvurusunda](/menus/api) yer alır."
 }

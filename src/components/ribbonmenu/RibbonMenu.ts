@@ -25,6 +25,7 @@ import type { ButtonProps } from "../button/button-props";
 import { menuItemOf } from "../button/menu-item-of";
 import { ContextMenu } from "../contextmenu/ContextMenu";
 import type { ContextMenuOpeningEventArgs } from "../contextmenu/context-menu-opening-event-args";
+import { toolbarTargets } from "../toolbar/toolbar-targets";
 import { RibbonGallery } from "./RibbonGallery";
 import { RibbonKeyHints, type InnerHints, type KeyHint } from "./RibbonKeyHints";
 import { ItemTree } from "../../parts/item-tree/ItemTree";
@@ -54,7 +55,7 @@ import type { RibbonTab } from "./ribbon-tab";
 import type { RibbonTabSelectingEventArgs } from "./ribbon-tab-selecting-event-args";
 import type { RibbonTabSelectionChangedEventArgs } from "./ribbon-tab-selection-changed-event-args";
 
-const OWN = ['items', 'value', 'layout', 'adaptive', 'layoutSwitch', 'barStart', 'barEnd', 'display', 'appButton', 'quickCommands', 'quickBar', 'keyHints', 'customizable', 'customization'] as const;
+const OWN = ['items', 'value', 'layout', 'adaptive', 'layoutSwitch', 'barStart', 'barEnd', 'display', 'appButton', 'quickCommands', 'quickBar', 'keyHints', 'customizable', 'customization', 'toolbarTargets'] as const;
 
 // Narrower than this, the menu shows a single row and a tab picker in place of the tabs.
 const COMPACT = '--_ribbon-menu-compact-size';
@@ -448,6 +449,12 @@ export class RibbonMenu extends Control<HTMLDivElement, RibbonMenuProps> {
     }
     set customization(value: Bind<RibbonMenuCustomization | null>) {
         this.assignProperty('customization', value);
+    }
+    get toolbarTargets(): boolean {
+        return this.getProperty<boolean | undefined>('toolbarTargets') !== false;
+    }
+    set toolbarTargets(value: Bind<boolean>) {
+        this.assignProperty('toolbarTargets', value, Boolean);
     }
     get onDisplayChanged(): MotifEvent<RibbonMenuDisplayChangedEventArgs> {
         return this.displayChanged.event;
@@ -1852,10 +1859,13 @@ export class RibbonMenu extends Control<HTMLDivElement, RibbonMenuProps> {
             return;
         }
         const { item, path } = this.customTarget(e.event);
+        // The toolbars of the page that take commands, for a command that names one: with the menu's own commands, or alone.
+        const key = item && this.peekProperty('toolbarTargets') !== false ? givenValue<string | undefined>(item, 'command') : undefined;
+        const sends = key ? toolbarTargets.sendItems(key) : [];
         const args: RibbonMenuCustomMenuOpeningEventArgs = {
             item,
             path,
-            items: this.peekProperty('customizable') === false ? [] : this.menuCommands(e.event),
+            items: this.peekProperty('customizable') === false ? sends : this.menuCommands(e.event, sends),
             cancel: false,
             byKeyboard: e.byKeyboard,
             event: e.event,
@@ -1869,7 +1879,7 @@ export class RibbonMenu extends Control<HTMLDivElement, RibbonMenuProps> {
     // What the pointer or the focus is on: a tab, a group or a command, with its path.
     customTarget(e: Event): { item: RibbonTab | RibbonGroup | RibbonCommand | null; path: string | null } {
         const hit = this.hitOf(e);
-        if (hit?.quick) return { item: hit.path ? this.findCommand(hit.path) : null, path: hit.path };
+        if (hit?.quick) return { item: hit.command, path: hit.path };
         if (hit) {
             const groupPath = `${this.tabKeyOf(hit.panel.tab)}/${hit.group.look?.key ?? ''}`;
             if (hit.made) return { item: hit.made.want.command, path: `${groupPath}/${hit.made.want.key}` };
@@ -1879,20 +1889,26 @@ export class RibbonMenu extends Control<HTMLDivElement, RibbonMenuProps> {
         return tab ? { item: tab.tab, path: tab.key } : { item: null, path: null };
     }
 
-    // The menu's own commands: what can be done with the command or the group under the pointer, and how it is shown.
-    menuCommands(e: Event): MenuItem[] {
+    // The menu's own commands: what can be done with the command or the group under the pointer, and how it is shown. The
+    // lines that send the command to a toolbar (`sends`) follow the command's own.
+    menuCommands(e: Event, sends: readonly MenuItem[] = []): MenuItem[] {
         const s = uiLocale.strings;
         const items: MenuItem[] = [];
+        const toolbars = () => {
+            if (sends.length) items.push({ ...sends[0], beginGroup: items.length > 0 }, ...sends.slice(1));
+        };
         const hit = this.hitOf(e);
         if (hit?.quick) {
             if (hit.path) items.push({ text: s.ribbonMenuUnpin, click: () => this.pinByUser(hit.path!, false) });
+            toolbars();
         } else if (hit) {
             const { panel, group, made } = hit;
             const tab = this.tabKeyOf(panel.tab);
             const groupPath = `${tab}/${group.look?.key ?? ''}`;
             if (made) {
                 const path = `${groupPath}/${made.want.key}`;
-                const name = parseAccessKey(String(givenField(made.want.command, 'text') ?? '')).text;
+                // Its text, or the text of the app's command it names.
+                const name = parseAccessKey(String(fieldOf(made.want.command, 'text', this) ?? '')).text;
                 if (made.control instanceof Button) {
                     const pinned = (this.custom.quick ?? []).includes(path);
                     items.push({ text: pinned ? s.ribbonMenuUnpin : s.ribbonMenuPin, click: () => this.pinByUser(path, !pinned) });
@@ -1908,6 +1924,7 @@ export class RibbonMenu extends Control<HTMLDivElement, RibbonMenuProps> {
                         { text: s.ribbonMenuMoveLater, enabled: at < keys.length - 1 && !shownWanted[at + 1].fixed, click: () => this.moveByUser(groupPath, keys, made.want.key, 1) }
                     );
                 }
+                toolbars();
             }
             if (group.look && !group.look.fixed) {
                 const looks = [...panel.groups.values()].map(g => g.look).filter(l => !l?.hiddenByUser);
@@ -1967,12 +1984,13 @@ export class RibbonMenu extends Control<HTMLDivElement, RibbonMenuProps> {
     }
 
     // What the event started in: a command of a group (or of a row in it), a group, or a quick command.
-    hitOf(e: Event): { panel: Panel; group: GroupPart; made: Made | null; quick?: false; path?: undefined } | { quick: true; path: string | null } | null {
+    hitOf(e: Event): { panel: Panel; group: GroupPart; made: Made | null; quick?: false; path?: undefined } | { quick: true; path: string | null; command: RibbonCommand } | null {
         if (this.quickHost?.motif.isEventFrom(e)) {
             for (const [command, m] of this.quickMade) {
                 if (!m.control.motif.isEventFrom(e)) continue;
+                // A command the user pinned has its path; one of the app's quick commands has none.
                 const path = (this.custom.quick ?? []).find(p => this.resolve(p)?.command === command) ?? null;
-                return { quick: true, path };
+                return { quick: true, path, command };
             }
             return null;
         }

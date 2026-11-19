@@ -1,3 +1,6 @@
+import { fillTemplate } from '../../core/fill-template';
+import { uiLocale } from '../../core/ui-locale';
+import type { MenuItem } from '../../parts/menu/menu-item';
 import type { Toolbar } from './Toolbar';
 
 /** Whether a toolbar shows a command now (`'shown'`), can take it (`'absent'`), or cannot (`'none'`). */
@@ -30,5 +33,19 @@ export const toolbarTargets = {
 
   list(): readonly ToolbarTarget[] {
     return targets.filter((target) => !target.toolbar.isDisposed);
+  },
+
+  /** What a menu offers for an item that names `command`: a line for each toolbar that takes it, to add it there or take it away. */
+  sendItems(command: string): MenuItem[] {
+    const s = uiLocale.strings;
+    const out: MenuItem[] = [];
+    for (const target of this.list()) {
+      const state = target.state(command);
+      if (state === 'none') continue;
+      const name = target.name();
+      if (state === 'shown') out.push({ text: fillTemplate(s.menuBarRemoveFromToolbar, { name }), click: () => void target.remove(command) });
+      else out.push({ text: fillTemplate(s.menuBarAddToToolbar, { name }), click: () => void target.add(command) });
+    }
+    return out;
   },
 };

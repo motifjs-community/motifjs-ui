@@ -570,7 +570,7 @@ export interface UiStrings {
   toolbarCustomize: string;
   toolbarReset: string;
   toolbarUnnamed: string;
-  /** MenuBar: sending a command to a toolbar (`{name}` is the toolbar's). */
+  /** MenuBar, RibbonMenu and ContextMenu: sending a command to a toolbar (`{name}` is the toolbar's). */
   menuBarAddToToolbar: string;
   menuBarRemoveFromToolbar: string;
   /** ShortcutEditor, and the names of the kit's own keyboard shortcuts. `{keys}`, `{names}` and `{n}` are filled in. */

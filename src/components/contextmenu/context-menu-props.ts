@@ -29,6 +29,12 @@ export interface ContextMenuProps extends ControlProps {
    * screen with only a coarse pointer when not opened by a key. The default is `'menu'`.
    */
   presentation?: Bind<ContextMenuPresentation>;
+  /**
+   * In the open menu, the right button (or the Menu key) on an item that names a command offers to add the command to
+   * each toolbar of the page that takes commands (`Toolbar.customizable` and `acceptCommands`), or to take it away from
+   * one that shows it. Elsewhere in the menu it opens nothing. The default is `true`.
+   */
+  toolbarTargets?: Bind<boolean>;
   /** Occurs before the menu opens. Set `e.items` for `e.target`, or cancel. */
   onOpening?: (e: ContextMenuOpeningEventArgs) => void;
   /** Occurs when an item is selected, after the item's own `click`. */

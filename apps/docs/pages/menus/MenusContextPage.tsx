@@ -11,6 +11,7 @@ const BEHAVIOR = [
   ['Closing', 'Escape, a click outside or choosing an item closes the menu; focus returns to the element it opened on.'],
   ['Scrolling', 'The menu follows the element it opened on while the page scrolls, and closes once the element is out of view (`closeOnScroll`).'],
   ['Room', 'A menu taller than the window scrolls inside and keeps its scroll position.'],
+  ['Inside the menu', 'A right-click, the Menu key or Shift+F10 on an item that names a command of the app offers to add it to each customizable toolbar of the page or to take it away (`toolbarTargets`, see [Toolbar: Customization](/toolbar/customization#send)). Elsewhere in the menu nothing opens, not even the browser’s own menu.'],
 ];
 
 export default function MenusContextPage() {

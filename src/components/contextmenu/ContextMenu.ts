@@ -8,7 +8,7 @@ import { parseAccessKey } from '../../core/access-key';
 import { Control } from '../../core/control';
 import { canTakeFocus, focusOn, holdsFocus, rememberFocus } from '../../core/focus';
 import type { FocusMark } from '../../core/focus-mark';
-import { givenField, givenList } from '../../core/given-field';
+import { givenField, givenList, givenValue } from '../../core/given-field';
 import { isElement } from '../../core/node-kind';
 import { MenuList } from '../../parts/menu/MenuList';
 import type { MenuItem } from '../../parts/menu/menu-item';
@@ -22,8 +22,9 @@ import type { ContextMenuPresentation } from './context-menu-presentation';
 import type { ContextMenuProps } from './context-menu-props';
 import type { ContextMenuTarget } from './context-menu-target';
 import { runItem } from '../../core/command-fields';
+import { toolbarTargets } from '../toolbar/toolbar-targets';
 
-const OWN = ['items', 'keyboard', 'closeOnScroll', 'openOnHover', 'presentation'] as const;
+const OWN = ['items', 'keyboard', 'closeOnScroll', 'openOnHover', 'presentation', 'toolbarTargets'] as const;
 
 const NO_ITEMS: readonly MenuItem[] = [];
 
@@ -170,6 +171,12 @@ export class ContextMenu extends Control<HTMLDivElement, ContextMenuProps> {
   }
   set presentation(value: Bind<ContextMenuPresentation>) {
     this.assignProperty('presentation', value);
+  }
+  get toolbarTargets(): boolean {
+    return this.getProperty<boolean | undefined>('toolbarTargets') !== false;
+  }
+  set toolbarTargets(value: Bind<boolean>) {
+    this.assignProperty('toolbarTargets', value, Boolean);
   }
 
   /** Indicates whether the menu is open. Reactive. */
@@ -446,9 +453,12 @@ export class ContextMenu extends Control<HTMLDivElement, ContextMenuProps> {
     if (label) put(list, 'aria-label', label);
     list.onChosen((e) => this.chosen(e));
     popup.controls.add(list);
+    // Inside its own menu the right button opens only the lines that send an item's command to a toolbar; else nothing,
+    // not even the browser's menu. Listening from now: the event a key sends comes right after the key opened the menu.
+    const itemMenu = new ContextMenu({ target: popup });
+    itemMenu.onOpening((e) => this.itemMenuOpening(e));
+    popup.controls.add(itemMenu);
     this.controls.add(popup);
-    // Inside its own menu the right button opens nothing, not even the browser's menu.
-    popup.motif.on('contextmenu', (_, e) => e.preventDefault());
     popup.onClosed((reason) => {
       this.stopClosing();
       this.giveFocusBack(popup, reason);
@@ -457,6 +467,17 @@ export class ContextMenu extends Control<HTMLDivElement, ContextMenuProps> {
     });
     parts.list = list;
     return popup;
+  }
+
+  /** The menu of an item of the open menu, or of one of its submenus: the toolbars of the page that take its command. */
+  private itemMenuOpening(e: ContextMenuOpeningEventArgs): void {
+    let item: MenuItem | null = null;
+    for (let list = this.parts.list; list && !item; list = list.submenu) item = list.itemFrom(e.event);
+    const key = item && this.peekProperty('toolbarTargets') !== false ? givenValue<string | undefined>(item, 'command') : undefined;
+    e.items = key ? toolbarTargets.sendItems(key) : [];
+    if (e.items.length) return;
+    e.cancel = true;
+    e.event.preventDefault();
   }
 
   /** Focus left in the menu as it closes goes back to where it was when the menu opened; focus that moved away stays. */

@@ -101,6 +101,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   it is shown. Adding shows the toolbar's own item of that command again, else adds it as an item of the user's; the
   saved object keeps only the command's key. `MenuBar.toolbarTargets: false` leaves these lines out; they are there
   also on a bar that is not `customizable`.
+- `RibbonMenu` and `ContextMenu` send commands to toolbars the same way: a right-click (or the Menu key, Shift+F10) on
+  a ribbon command, or on an item of an open context menu or of its submenu, that names a command of the app offers
+  the same lines. On the ribbon they follow the command's own lines, alone when the menu is not `customizable`; its
+  quick commands stay its own. In a context menu they open as a small menu of their own, and elsewhere in the menu a
+  right-click still opens nothing, not even the browser's menu. `toolbarTargets: false` leaves them out on both. The
+  three menus build the lines with the same code (`toolbar-targets.ts`).
 - `CustomizerSource` says what its owner offers: groups (`groups`, `true` by default), separators (`separators`) and
   what an item shows (`display`); the window shows only those buttons, and a flat list adds a command with "Add" after
   the selected item.
@@ -179,6 +185,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   handle and its line are at the start edge now (`data-edge="start"`) and the drag is turned round: toward the start
   the column grows, a flexing column before it taking up the difference; with `resizeMode: 'nextColumn'` it trades
   with the column before it in its zone. The arrow keys of “Width” in the column menu move the same edge.
+- `RibbonMenu`: the right-click menu of a command that takes its text from the app's command it names reads “Hide
+  “Bold””; it read “Hide “””, from the command's own text. `onCustomMenuOpening` gives one of the app's quick commands
+  as `item` (with no `path`); it gave `null`, as if the pointer were on nothing.
 
 ### Changed
 

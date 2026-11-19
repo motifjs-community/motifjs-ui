@@ -1041,17 +1041,7 @@ export class MenuBar extends Control<HTMLDivElement, MenuBarProps> {
   /** For an item that names a command: a line for each toolbar of the page that takes commands, to add it there or take it away. */
   private sendCommands(node: MenuNode): MenuItem[] {
     const key = givenValue<string | undefined>(node.item, 'command');
-    if (!key) return [];
-    const s = uiLocale.strings;
-    const out: MenuItem[] = [];
-    for (const target of toolbarTargets.list()) {
-      const state = target.state(key);
-      if (state === 'none') continue;
-      const name = target.name();
-      if (state === 'shown') out.push({ text: fillTemplate(s.menuBarRemoveFromToolbar, { name }), click: () => void target.remove(key) });
-      else out.push({ text: fillTemplate(s.menuBarAddToToolbar, { name }), click: () => void target.add(key) });
-    }
-    return out;
+    return key ? toolbarTargets.sendItems(key) : [];
   }
 
   private customCommands(node: MenuNode | null, sends: readonly MenuItem[] = []): MenuItem[] {

@@ -15,6 +15,7 @@
   "Alt and F10 show the key hints.": "Alt ve F10 tuş ipuçlarını gösterir.",
   "The context menu that lets the user hide, move and add commands.": "Kullanıcının komutları gizlemesini, taşımasını ve eklemesini sağlayan bağlam menüsü.",
   "What the user changed, to give back: the menu starts from it.": "Kullanıcının yaptığı değişiklikler; geri verildiğinde menü bunlarla başlar.",
+  "On a command that names a command of the app, the context menu offers to add it to each customizable toolbar of the page, or to take it away ([Toolbar: Customization](/toolbar/customization#send)); also when `customizable` is off.": "Uygulamanın bir komutunu adlandıran komutta bağlam menüsü, komutu sayfadaki her düzenlenebilir araç çubuğuna eklemeyi ya da oradan kaldırmayı önerir ([Toolbar: Özelleştirme](/toolbar/customization#send)); `customizable` kapalıyken de.",
   "Props shared by all controls.": "Tüm denetimlerin ortak prop'ları.",
   "RibbonTab": "RibbonTab",
   "Finds the tab, and is `value` while it is shown. The default is its position.": "Sekmeyi bulur; sekme gösterilirken `value` değeridir. Varsayılan değer konumudur.",
