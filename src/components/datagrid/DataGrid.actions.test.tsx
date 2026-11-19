@@ -158,6 +158,20 @@ describe('DataGrid row actions', () => {
     await grid.dispose();
   });
 
+  it('stands the column pinned to the end at the end edge when the columns leave room, the room before it', async () => {
+    const grid = await make({ actions: ['remove'], settings: { editable: true } });
+    const tracks = () => (grid.element.querySelector('.mx-data-grid__viewport') as HTMLElement).style.getPropertyValue('--_columns');
+    const sheet = () => (grid as any).styles.css as string;
+    expect(tracks()).toMatch(/ 140px 140px minmax\(0px, 1fr\) \d+px$/);
+    expect(sheet()).toContain('[data-field="mx:actions"]{grid-column:-2 / span 1}');
+    // Not pinned, it stands with the columns, the room after it.
+    grid.settings.actionsSticky = false;
+    await settle();
+    expect(tracks()).not.toContain('minmax(0px, 1fr)');
+    expect(sheet()).not.toContain('[data-field="mx:actions"]{grid-column');
+    await grid.dispose();
+  });
+
   it('moves between the buttons with Left and Right, and on to the cells at the ends', async () => {
     const grid = await make({ actions: [print, 'remove'] as never });
     const [first, second] = buttons(grid, 0);
