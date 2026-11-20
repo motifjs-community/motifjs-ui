@@ -87,6 +87,21 @@ describe('PivotGrid', () => {
     await grid.dispose();
   });
 
+  it('is a grid only once it has rows: busy while it loads, and no grid while no result came', async () => {
+    const server = new Server(SALES);
+    server.failures = 1;
+    const grid = mount(new PivotGrid<Sale>({ dataSource: new data.DataSource<Sale, number>({ adapter: server }), fields: FIELDS, label: 'Sales', locale: 'en-US' } as PivotGridProps<Sale>));
+    const vp = grid.viewport.element;
+    expect([vp.getAttribute('role'), vp.getAttribute('aria-label'), grid.head.element.getAttribute('role')]).toEqual([null, null, null]);
+    await settled();
+    expect([grid.status, vp.getAttribute('role'), vp.getAttribute('aria-busy'), vp.getAttribute('aria-label')]).toEqual(['error', null, null, null]);
+    grid.refresh();
+    expect(vp.getAttribute('aria-busy')).toBe('true');
+    await settled();
+    expect([vp.getAttribute('role'), vp.getAttribute('aria-label'), vp.getAttribute('aria-busy'), grid.head.element.getAttribute('role'), grid.body.element.getAttribute('role')]).toEqual(['grid', 'Sales', null, 'rowgroup', 'rowgroup']);
+    await grid.dispose();
+  });
+
   it('opens and closes a member with its button, told before and after; a cancel keeps it as it is', async () => {
     const told: string[] = [];
     let cancel = false;

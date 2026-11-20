@@ -9,6 +9,36 @@
     "line-width": { "$type": "dimension", "$description": "The lines between rows and between columns." },
     "icon-size": { "$type": "dimension", "$description": "The arrow of a member that opens." },
     "expand-rotate-open": { "$type": "dimension", "$description": "How far the arrow turns while its member is open." },
+    "chip-spacing": { "$type": "dimension", "$description": "The room between the field panel's areas, between the chips of an area, and in a chip." },
+    "chip-height": { "$type": "dimension", "$description": "The height of a field's chip, and the least height of an area of the field panel." },
+    "values-window-width": { "$type": "dimension", "$description": "The width of a field's header filter window." },
+    "values-row-height": { "$type": "dimension", "$description": "The height of a row of the header filter's tree." },
+    "$places": {
+      "values-apply": {
+        "$description": "The header filter's Apply.",
+        "selector": ".mx-pivot-grid__values-bar > .mx-pivot-grid__apply",
+        "part": "button",
+        "tokens": ["variant", "size"]
+      },
+      "values-dismiss": {
+        "$description": "The header filter's Cancel.",
+        "selector": ".mx-pivot-grid__values-bar > .mx-pivot-grid__dismiss",
+        "part": "button",
+        "tokens": ["variant", "size"]
+      },
+      "values-popup": {
+        "$description": "The header filter's popup: its padding (outweighs a popup's general rule).",
+        "selector": ".mx-pivot-grid .mx-pivot-grid__values",
+        "part": "popup",
+        "tokens": ["surface.padding-block", "surface.padding-inline"]
+      },
+      "header-filter-list": {
+        "$description": "The list of values in the header filter's popup: its frame, fill and corners there (a language may leave the popup's frame alone).",
+        "selector": ".mx-pivot-grid__values .mx-pivot-grid__values-list > .mx-list-box",
+        "part": "field",
+        "tokens": ["frame.display", "indicator.display", "box.bg", "box.hover.bg", "box.focus.bg", "frame.border-color", "frame.hover.border-color", "frame.focus.border-color", "frame.border-bottom-color", "frame.hover.border-bottom-color", "frame.focus.border-bottom-color", "box.radius", "box.shadow", "box.focus.shadow", "box.invalid-hover.bg", "box.invalid-focus.bg", "box.invalid-focus.shadow", "box.readonly-focus.shadow", "box.disabled.shadow", "box.readonly-invalid-focus.shadow"]
+      }
+    },
     "$units": {
       "grid": {
         "$description": "The whole pivot: its frame, corners, fill and text.",
@@ -69,6 +99,81 @@
       "note": {
         "$description": "The line under the table that tells a failed load, with its Retry button.",
         "selector": ".mx-pivot-grid__note"
+      },
+      "field-panel": {
+        "$description": "The field panel over the table: the areas of the filter, data, column and row fields.",
+        "selector": ".mx-pivot-grid__field-panel",
+        "defaults": { "gap": "var(--_pivotgrid-chip-spacing)" }
+      },
+      "field-area": {
+        "$description": "An area of the field panel: its name, then its fields' chips or a text while it has none (`next`: an area after another, with the line between them; `drop`: while a dragged chip would land in it).",
+        "selector": ".mx-pivot-grid__field-area",
+        "defaults": { "gap": "var(--_pivotgrid-chip-spacing)", "min-height": "var(--_pivotgrid-chip-height)" },
+        "states": {
+          "next": ".mx-pivot-grid__field-area + .mx-pivot-grid__field-area",
+          "drop": ".mx-pivot-grid__field-area[data-drop]"
+        }
+      },
+      "field-caption": {
+        "$description": "The name of an area of the field panel, before its chips.",
+        "selector": ".mx-pivot-grid__field-caption"
+      },
+      "field-empty": {
+        "$description": "What an area of the field panel says while it has no field.",
+        "selector": ".mx-pivot-grid__field-empty"
+      },
+      "field-chip": {
+        "$description": "A field's chip in the field panel: under the pointer (`hover`), focused by the keys (`focus`), being dragged (`dragging`).",
+        "selector": ".mx-pivot-grid__field-chip",
+        "defaults": { "gap": "var(--_pivotgrid-chip-spacing)", "height": "var(--_pivotgrid-chip-height)", "bg": "transparent", "border-width": "0px" },
+        "states": {
+          "hover": ".mx-pivot-grid__field-chip:hover",
+          "focus": ".mx-pivot-grid__field-chip:focus-visible",
+          "dragging": ".mx-pivot-grid__field-chip[data-dragging]"
+        }
+      },
+      "field-chip-sort": {
+        "$description": "The arrow of the order of a row or column field's members, in its chip.",
+        "selector": ".mx-pivot-grid__field-chip-sort"
+      },
+      "field-chip-filter": {
+        "$description": "The funnel in a chip that opens the field's header filter (`active`: the field keeps only some values).",
+        "selector": ".mx-pivot-grid__field-chip-filter",
+        "defaults": { "size": "var(--_pivotgrid-icon-size)" },
+        "states": {
+          "active": ".mx-pivot-grid__field-chip[data-filtered] > .mx-pivot-grid__field-chip-filter"
+        }
+      },
+      "values": {
+        "$description": "A field's header filter window: the value list and its buttons.",
+        "selector": ".mx-pivot-grid__values"
+      },
+      "values-list": {
+        "$description": "The value list (with \"Select all\" over a tree of dates).",
+        "selector": ".mx-pivot-grid__values-list"
+      },
+      "values-note": {
+        "$description": "What the value list says while it loads or has nothing.",
+        "selector": ".mx-pivot-grid__values-note"
+      },
+      "values-bar": {
+        "$description": "The header filter window's buttons.",
+        "selector": ".mx-pivot-grid__values-bar"
+      },
+      "value-count": {
+        "$description": "How many rows a value has.",
+        "selector": ".mx-pivot-grid__value-count"
+      },
+      "field-drop": {
+        "$description": "Where a dragged chip lands among the chips of an area.",
+        "selector": ".mx-pivot-grid__field-drop"
+      },
+      "ghost": {
+        "$description": "The copy of a dragged chip next to the pointer (`target`: over an area it would land in).",
+        "selector": ".mx-pivot-grid__ghost",
+        "states": {
+          "target": ".mx-pivot-grid__ghost[data-target='move']"
+        }
       }
     }
   }

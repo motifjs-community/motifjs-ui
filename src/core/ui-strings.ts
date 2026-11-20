@@ -947,4 +947,27 @@ export interface UiStrings {
   pivotRange: string;
   pivotCellLabel: string;
   pivotNoValue: string;
+  pivotFieldPanel: string;
+  pivotFilterFields: string;
+  pivotDataFields: string;
+  pivotColumnFields: string;
+  pivotRowFields: string;
+  pivotFieldAreaEmpty: string;
+  pivotFieldChipHint: string;
+  pivotFieldAscending: string;
+  pivotFieldDescending: string;
+  pivotFieldMenu: string;
+  pivotSortAscending: string;
+  pivotSortDescending: string;
+  pivotMoveToFilter: string;
+  pivotMoveToData: string;
+  pivotMoveToColumns: string;
+  pivotMoveToRows: string;
+  pivotMoveEarlier: string;
+  pivotMoveLater: string;
+  pivotRemoveField: string;
+  pivotFieldMoved: string;
+  pivotFieldRemoved: string;
+  pivotFieldFiltered: string;
+  pivotFilterValues: string;
 }

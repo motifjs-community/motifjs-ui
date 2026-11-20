@@ -268,6 +268,412 @@
       "color": {
         "$value": "{color.danger.fg}"
       }
+    },
+    "chip-spacing": {
+      "$value": "{space.1}"
+    },
+    "chip-height": {
+      "$value": "{control.height.sm}"
+    },
+    "field-panel": {
+      "padding-block": {
+        "$value": "{space.2}"
+      },
+      "padding-inline": {
+        "$value": "{control.padding.sm}"
+      },
+      "bg": {
+        "$value": "{color.bg.bar}"
+      },
+      "border-bottom-width": {
+        "$value": "{border.width.1}"
+      },
+      "border-bottom-color": {
+        "$value": "{color.stroke.control.default}"
+      }
+    },
+    "field-area": {
+      "padding-inline": {
+        "$value": "{space.1}"
+      },
+      "radius": {
+        "$value": "{radius.sm}"
+      },
+      "drop": {
+        "image": {
+          "$value": "linear-gradient({color.accent.subtle}, {color.accent.subtle})"
+        }
+      },
+      "next": {
+        "border-start-width": {
+          "$value": "{border.width.1}"
+        },
+        "border-start-color": {
+          "$value": "{color.stroke.divider}"
+        }
+      }
+    },
+    "field-empty": {
+      "color": {
+        "$value": "{color.fg.secondary}"
+      }
+    },
+    "field-chip": {
+      "padding-inline": {
+        "$value": "{control.padding.sm}"
+      },
+      "bg": {
+        "$value": "{color.fill.subtle.secondary}"
+      },
+      "border-width": {
+        "$value": "{border.width.1}"
+      },
+      "border-color": {
+        "$value": "{color.stroke.control.default}"
+      },
+      "radius": {
+        "$value": "{radius.sm}"
+      },
+      "color": {
+        "$value": "{color.fg.primary}"
+      },
+      "hover": {
+        "bg": {
+          "$value": "{color.fill.subtle.secondary}"
+        }
+      },
+      "dragging": {
+        "opacity": {
+          "$value": "{opacity.disabled}"
+        }
+      },
+      "focus": {
+        "glow": {
+          "$value": "{focus.ring.halo-inset}"
+        },
+        "outline-width": {
+          "$value": "{focus.ring.width}"
+        },
+        "outline-color": {
+          "$value": "{focus.ring.color}"
+        },
+        "outline-offset": {
+          "$value": "calc({focus.ring.width} * -1)"
+        }
+      }
+    },
+    "field-chip-sort": {
+      "color": {
+        "$value": "{color.fg.secondary}"
+      }
+    },
+    "field-drop": {
+      "width": {
+        "$value": "{border.width.2}"
+      },
+      "bg": {
+        "$value": "{color.accent.solid}"
+      }
+    },
+    "ghost": {
+      "radius": {
+        "$value": "{radius.sm}"
+      },
+      "shadow": {
+        "$value": "{elevation.popup}"
+      },
+      "target": {
+        "outline-width": {
+          "$value": "{border.width.2}"
+        },
+        "outline-color": {
+          "$value": "{color.accent.solid}"
+        }
+      }
+    },
+    "field-caption": {
+      "color": {
+        "$value": "{color.fg.secondary}"
+      },
+      "font-size": {
+        "$value": "{font.size.caption}"
+      }
+    },
+    "values-window-width": {
+      "$value": {
+        "value": 16,
+        "unit": "rem"
+      }
+    },
+    "values-row-height": {
+      "$value": "{control.height.sm}"
+    },
+    "values-apply": {
+      "variant": {
+        "$value": "solid"
+      },
+      "size": {
+        "$value": "sm"
+      }
+    },
+    "values-dismiss": {
+      "variant": {
+        "$value": "outline"
+      },
+      "size": {
+        "$value": "sm"
+      }
+    },
+    "values-popup": {
+      "surface": {
+        "padding-block": {
+          "$value": "{space.2}"
+        },
+        "padding-inline": {
+          "$value": "{space.2}"
+        }
+      }
+    },
+    "header-filter-list": {
+      "box": {
+        "bg": {
+          "$value": "{popup.list-box.box.bg}"
+        },
+        "hover": {
+          "bg": {
+            "$value": "{popup.list-box.box.hover.bg}"
+          }
+        },
+        "focus": {
+          "bg": {
+            "$value": "{popup.list-box.box.focus.bg}"
+          },
+          "shadow": {
+            "$value": "{popup.list-box.box.focus.shadow}"
+          }
+        },
+        "radius": {
+          "$value": "{listbox.field.box.radius}"
+        },
+        "shadow": {
+          "$value": "{popup.list-box.box.shadow}"
+        },
+        "invalid-hover": {
+          "bg": {
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0,
+                0,
+                0
+              ],
+              "alpha": 0
+            }
+          }
+        },
+        "invalid-focus": {
+          "bg": {
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0,
+                0,
+                0
+              ],
+              "alpha": 0
+            }
+          },
+          "shadow": {
+            "$value": {
+              "color": {
+                "colorSpace": "srgb",
+                "components": [
+                  0,
+                  0,
+                  0
+                ],
+                "alpha": 0
+              },
+              "offsetX": {
+                "value": 0,
+                "unit": "px"
+              },
+              "offsetY": {
+                "value": 0,
+                "unit": "px"
+              },
+              "blur": {
+                "value": 0,
+                "unit": "px"
+              },
+              "spread": {
+                "value": 0,
+                "unit": "px"
+              }
+            }
+          }
+        },
+        "readonly-focus": {
+          "shadow": {
+            "$value": {
+              "color": {
+                "colorSpace": "srgb",
+                "components": [
+                  0,
+                  0,
+                  0
+                ],
+                "alpha": 0
+              },
+              "offsetX": {
+                "value": 0,
+                "unit": "px"
+              },
+              "offsetY": {
+                "value": 0,
+                "unit": "px"
+              },
+              "blur": {
+                "value": 0,
+                "unit": "px"
+              },
+              "spread": {
+                "value": 0,
+                "unit": "px"
+              }
+            }
+          }
+        },
+        "disabled": {
+          "shadow": {
+            "$value": {
+              "color": {
+                "colorSpace": "srgb",
+                "components": [
+                  0,
+                  0,
+                  0
+                ],
+                "alpha": 0
+              },
+              "offsetX": {
+                "value": 0,
+                "unit": "px"
+              },
+              "offsetY": {
+                "value": 0,
+                "unit": "px"
+              },
+              "blur": {
+                "value": 0,
+                "unit": "px"
+              },
+              "spread": {
+                "value": 0,
+                "unit": "px"
+              }
+            }
+          }
+        },
+        "readonly-invalid-focus": {
+          "shadow": {
+            "$value": {
+              "color": {
+                "colorSpace": "srgb",
+                "components": [
+                  0,
+                  0,
+                  0
+                ],
+                "alpha": 0
+              },
+              "offsetX": {
+                "value": 0,
+                "unit": "px"
+              },
+              "offsetY": {
+                "value": 0,
+                "unit": "px"
+              },
+              "blur": {
+                "value": 0,
+                "unit": "px"
+              },
+              "spread": {
+                "value": 0,
+                "unit": "px"
+              }
+            }
+          }
+        }
+      },
+      "frame": {
+        "border-color": {
+          "$value": "{listbox.field.frame.border-color}"
+        },
+        "hover": {
+          "border-color": {
+            "$value": "{listbox.field.frame.hover.border-color}"
+          },
+          "border-bottom-color": {
+            "$value": "{listbox.field.frame.hover.border-bottom-color}"
+          }
+        },
+        "focus": {
+          "border-color": {
+            "$value": "{listbox.field.frame.focus.border-color}"
+          },
+          "border-bottom-color": {
+            "$value": "{listbox.field.frame.focus.border-bottom-color}"
+          }
+        },
+        "border-bottom-color": {
+          "$value": "{listbox.field.frame.border-bottom-color}"
+        },
+        "display": {
+          "$value": "{popup.list-box.frame.display}"
+        }
+      },
+      "indicator": {
+        "display": {
+          "$value": "{popup.list-box.indicator.display}"
+        }
+      }
+    },
+    "values": {
+      "gap": {
+        "$value": "{space.2}"
+      }
+    },
+    "values-list": {
+      "gap": {
+        "$value": "{space.2}"
+      }
+    },
+    "values-note": {
+      "color": {
+        "$value": "{color.fg.secondary}"
+      }
+    },
+    "values-bar": {
+      "gap": {
+        "$value": "{space.2}"
+      }
+    },
+    "value-count": {
+      "padding-start": {
+        "$value": "{space.2}"
+      },
+      "color": {
+        "$value": "{color.fg.tertiary}"
+      }
+    },
+    "field-chip-filter": {
+      "active": {
+        "color": {
+          "$value": "{color.accent.fg}"
+        }
+      }
     }
   }
 }

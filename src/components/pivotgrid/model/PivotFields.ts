@@ -99,22 +99,24 @@ export class PivotFields<T> {
     return out;
   }
 
-  private levels(area: 'row' | 'column'): PivotAxisLevel<T>[] {
-    const out: PivotAxisLevel<T>[] = [];
-    for (const field of this.inArea(area)) {
-      const given = field.groupInterval;
-      const intervals = Array.isArray(given) ? (given as readonly data.PivotInterval[]) : [given as data.PivotInterval | undefined];
-      intervals.forEach((interval, part) => out.push({ field, interval, part }));
-    }
-    return out;
+  /** A field's levels, one per interval of its list, wherever it stands. */
+  levelsOf(field: PivotGridField<T>): PivotAxisLevel<T>[] {
+    const given = field.groupInterval;
+    const intervals = Array.isArray(given) ? (given as readonly data.PivotInterval[]) : [given as data.PivotInterval | undefined];
+    return intervals.map((interval, part) => ({ field, interval, part }));
   }
 
-  private level(l: PivotAxisLevel<T>): data.PivotLevel<T> {
+  /** A level as the data layer is asked for it. */
+  level(l: PivotAxisLevel<T>): data.PivotLevel<T> {
     const out: data.PivotLevel<T> = { field: this.nameOf(l.field) };
     if (l.interval !== undefined) out.interval = l.interval;
     if (l.field.sortOrder) out.dir = l.field.sortOrder;
     if (l.field.value) out.value = l.field.value;
     return out;
+  }
+
+  private levels(area: 'row' | 'column'): PivotAxisLevel<T>[] {
+    return this.inArea(area).flatMap((field) => this.levelsOf(field));
   }
 
   private measure(f: PivotGridField<T>): data.PivotMeasure<T> {

@@ -720,6 +720,48 @@
     --_field-box-readonly-invalid-focus-shadow: var(--mx-otp-input-field-box-readonly-invalid-focus-shadow);
   }
 
+  /* pivotgrid: values-apply — The header filter's Apply. */
+  .mx-pivot-grid__values-bar > .mx-pivot-grid__apply {
+    --_button-variant: var(--mx-pivotgrid-values-apply-variant);
+    --_button-size: var(--mx-pivotgrid-values-apply-size);
+  }
+
+  /* pivotgrid: values-dismiss — The header filter's Cancel. */
+  .mx-pivot-grid__values-bar > .mx-pivot-grid__dismiss {
+    --_button-variant: var(--mx-pivotgrid-values-dismiss-variant);
+    --_button-size: var(--mx-pivotgrid-values-dismiss-size);
+  }
+
+  /* pivotgrid: values-popup — The header filter's popup: its padding (outweighs a popup's general rule). */
+  .mx-pivot-grid .mx-pivot-grid__values {
+    --_popup-surface-padding-block: var(--mx-pivotgrid-values-popup-surface-padding-block);
+    --_popup-surface-padding-inline: var(--mx-pivotgrid-values-popup-surface-padding-inline);
+  }
+
+  /* pivotgrid: header-filter-list — The list of values in the header filter's popup: its frame, fill and corners there (a language may leave the popup's frame alone). */
+  .mx-pivot-grid__values .mx-pivot-grid__values-list > .mx-list-box {
+    --_field-frame-display: var(--mx-pivotgrid-header-filter-list-frame-display);
+    --_field-indicator-display: var(--mx-pivotgrid-header-filter-list-indicator-display);
+    --_field-box-bg: var(--mx-pivotgrid-header-filter-list-box-bg);
+    --_field-box-hover-bg: var(--mx-pivotgrid-header-filter-list-box-hover-bg);
+    --_field-box-focus-bg: var(--mx-pivotgrid-header-filter-list-box-focus-bg);
+    --_field-frame-border-color: var(--mx-pivotgrid-header-filter-list-frame-border-color);
+    --_field-frame-hover-border-color: var(--mx-pivotgrid-header-filter-list-frame-hover-border-color);
+    --_field-frame-focus-border-color: var(--mx-pivotgrid-header-filter-list-frame-focus-border-color);
+    --_field-frame-border-bottom-color: var(--mx-pivotgrid-header-filter-list-frame-border-bottom-color);
+    --_field-frame-hover-border-bottom-color: var(--mx-pivotgrid-header-filter-list-frame-hover-border-bottom-color);
+    --_field-frame-focus-border-bottom-color: var(--mx-pivotgrid-header-filter-list-frame-focus-border-bottom-color);
+    --_field-box-radius: var(--mx-pivotgrid-header-filter-list-box-radius);
+    --_field-box-shadow: var(--mx-pivotgrid-header-filter-list-box-shadow);
+    --_field-box-focus-shadow: var(--mx-pivotgrid-header-filter-list-box-focus-shadow);
+    --_field-box-invalid-hover-bg: var(--mx-pivotgrid-header-filter-list-box-invalid-hover-bg);
+    --_field-box-invalid-focus-bg: var(--mx-pivotgrid-header-filter-list-box-invalid-focus-bg);
+    --_field-box-invalid-focus-shadow: var(--mx-pivotgrid-header-filter-list-box-invalid-focus-shadow);
+    --_field-box-readonly-focus-shadow: var(--mx-pivotgrid-header-filter-list-box-readonly-focus-shadow);
+    --_field-box-disabled-shadow: var(--mx-pivotgrid-header-filter-list-box-disabled-shadow);
+    --_field-box-readonly-invalid-focus-shadow: var(--mx-pivotgrid-header-filter-list-box-readonly-invalid-focus-shadow);
+  }
+
   /* popover: close — The close button in the header. */
   .mx-popover__close {
     --_button-variant: var(--mx-popover-close-variant);

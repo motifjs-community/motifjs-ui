@@ -1,6 +1,7 @@
 /* PivotGrid. The look binds to data-kind (member | total | grand | header) on body rows, data-kind (member | total |
    grand | measure), data-axis (row | column), data-expandable and aria-expanded (its member opens, and is open) on
-   header cells, and data-row-kind and data-column-kind (total | grand) on cells. Column widths come from --_columns
+   header cells, data-row-kind and data-column-kind (total | grand) on cells, and in the field panel data-area and
+   data-drop on an area and data-area, data-sort (asc | desc), data-sortable, data-locked and data-dragging on a chip. Column widths come from --_columns
    on the viewport, the row height from --_row-px; a row header sticks at its offset from the start (--_at) and a
    tree's member sits in by --_level. Only the layout is here: every piece's look is a unit of the pivot's schema
    (`$units`), painted by units.css from the language's tokens. */
@@ -145,5 +146,142 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap;
+  }
+
+  /* The field panel over the table: its areas side by side, wrapping. */
+  .mx-pivot-grid__field-panel {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: stretch;
+    box-sizing: border-box;
+  }
+
+  .mx-pivot-grid__field-area {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    box-sizing: border-box;
+    min-inline-size: 0;
+  }
+
+  .mx-pivot-grid__field-caption {
+    flex: none;
+    white-space: nowrap;
+  }
+
+  .mx-pivot-grid__field-chip {
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    max-inline-size: 100%;
+    font: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .mx-pivot-grid__field-chip[data-locked]:not([data-sortable]) {
+    cursor: default;
+  }
+
+  .mx-pivot-grid__field-chip-text {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mx-pivot-grid__field-chip-sort {
+    display: inline-flex;
+  }
+
+  /* The arrow of a row or column field's chip shows the order of its members. */
+  .mx-pivot-grid__field-chip:not([data-sortable]) > .mx-pivot-grid__field-chip-sort,
+  .mx-pivot-grid__field-chip[data-sort='asc'] .mx-pivot-grid__field-sort-down,
+  .mx-pivot-grid__field-chip[data-sort='desc'] .mx-pivot-grid__field-sort-up {
+    display: none;
+  }
+
+  .mx-pivot-grid__field-chip-filter {
+    flex: none;
+  }
+
+  .mx-pivot-grid__field-chip:not([data-filterable]) > .mx-pivot-grid__field-chip-filter {
+    display: none;
+  }
+
+  /* A field's header filter window: the value list and its buttons, the list scrolling within itself. */
+  .mx-pivot-grid__values {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    inline-size: var(--_pivotgrid-values-window-width);
+  }
+
+  .mx-pivot-grid__values-list {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
+  }
+
+  .mx-pivot-grid__values-list > .mx-field {
+    inline-size: 100%;
+    min-block-size: 0;
+  }
+
+  .mx-pivot-grid__values-list > .mx-field > .mx-field__box,
+  .mx-pivot-grid__values-list .mx-list {
+    flex: 0 1 auto;
+    min-block-size: 0;
+  }
+
+  .mx-pivot-grid__values-tree {
+    min-block-size: 0;
+  }
+
+  .mx-pivot-grid__values-tree .mx-tree-view__body {
+    max-block-size: calc(var(--_rows) * var(--_pivotgrid-values-row-height));
+  }
+
+  .mx-pivot-grid__values-tree .mx-tree-view__text,
+  .mx-pivot-grid__values .mx-list__text {
+    display: flex;
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
+
+  .mx-pivot-grid__values-bar {
+    display: flex;
+    flex: none;
+    justify-content: flex-end;
+  }
+
+  .mx-pivot-grid__value-text {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mx-pivot-grid__value-count {
+    flex: none;
+    margin-inline-start: auto;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The mark takes no room, half a gap on each side of its line: the chips stay where they are while one is dragged. */
+  .mx-pivot-grid__field-drop {
+    align-self: stretch;
+    margin-inline: calc((var(--_pivotgrid-chip-spacing) + var(--_pivotgrid-field-drop-width, 2px)) / -2);
+  }
+
+  .mx-pivot-grid__ghost {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    z-index: var(--mx-z-toast);
+    overflow: hidden;
+    pointer-events: none;
   }
 }

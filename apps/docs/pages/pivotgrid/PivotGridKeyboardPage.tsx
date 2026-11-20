@@ -12,6 +12,10 @@ const KEYS = [
   ['Ctrl + Home / End', 'Move to the corner, or to the last cell of the last row.'],
   ['PageUp / PageDown', 'Move a screen of rows up or down; PageUp stops at the first row of values.'],
   ['Enter, Space', 'On the header of a member that opens, open or close it. The header keeps the focus.'],
+  ['Arrow keys, Home / End on a chip', 'In the field panel, which is one Tab stop of its own, move from chip to chip across the areas, or to the first and the last.'],
+  ['Enter, Space on a chip', 'Turn the order of a row or column field\'s members around.'],
+  ['Shift + Left / Right, Delete on a chip', 'Move the chip along its area, or take the field out of the areas.'],
+  ['Alt + Down, Shift + F10, the menu key on a chip', 'Open the chip\'s menu: sort, the header filter, the moves to the other areas, earlier, later and out. Escape gives the focus back to the chip.'],
 ];
 
 const A11Y = [
@@ -20,7 +24,8 @@ const A11Y = [
   ['Open members', 'The header of a member that opens has `aria-expanded`. The whole header opens it, so there is no separate button to reach.'],
   ['Cell names', 'A data cell is named by its row, its column, its data field and its value: “Marmara › İstanbul, 2024 › Q1, Amount: 31,200”. A cell no row falls in reads “no value”, whatever `emptyText` shows.'],
   ['One Tab stop', 'Only the active cell is in the Tab order. It stays drawn while it scrolls out of view, so the focus is never lost, and the keys scroll it back.'],
-  ['Loading', 'A load that lasts shows the kit\'s load panel over the table. A failed load is told under the table with `role="alert"` and a Retry button.'],
+  ['Loading', 'The table is a grid once it has rows, and has `aria-busy` while it loads. A load that lasts shows the kit\'s load panel over the table. A failed load is told under the table with `role="alert"` and a Retry button.'],
+  ['Field panel', 'A `group` named “Fields”, each area a `group` named by its visible name. A chip is a button named by its field, the order of its members and whether it is filtered (“Region, ascending, filtered”), and described by the keys it takes. Every drag has its keys, and every move is announced through a polite live region.'],
 ];
 
 export default function PivotGridKeyboardPage() {

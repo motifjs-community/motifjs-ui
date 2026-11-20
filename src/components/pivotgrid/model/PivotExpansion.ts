@@ -27,6 +27,14 @@ export class PivotExpansion {
     this.own[axis].clear();
   }
 
+  /**
+   * Forgets the members opened or closed one by one deeper than `depth` levels on the axis: the levels from there down
+   * are others now, and a path through them names another member.
+   */
+  keep(axis: Axis, depth: number) {
+    for (const [key, e] of this.own[axis]) if (e.path.length > depth) this.own[axis].delete(key);
+  }
+
   /** What a server is asked for on an axis: every member while members open by default, else the paths opened. */
   request(axis: Axis, levels: Levels): true | unknown[][] {
     const all = this.all[axis];

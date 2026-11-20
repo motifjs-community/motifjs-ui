@@ -7003,6 +7003,148 @@
     color: var(--_pivotgrid-note-color, inherit);
   }
 
+  .mx-pivot-grid__field-panel {
+    padding-block-start: var(--_pivotgrid-field-panel-padding-block, 0px);
+    padding-inline-end: var(--_pivotgrid-field-panel-padding-inline, 0px);
+    padding-block-end: var(--_pivotgrid-field-panel-padding-block, 0px);
+    padding-inline-start: var(--_pivotgrid-field-panel-padding-inline, 0px);
+    gap: var(--_pivotgrid-chip-spacing);
+    background-color: var(--_pivotgrid-field-panel-bg, transparent);
+    border-style: solid;
+    border-block-start-width: 0px;
+    border-inline-end-width: 0px;
+    border-block-end-width: var(--_pivotgrid-field-panel-border-bottom-width, 0px);
+    border-inline-start-width: 0px;
+    border-block-end-color: var(--_pivotgrid-field-panel-border-bottom-color, currentcolor);
+  }
+
+  .mx-pivot-grid__field-area {
+    min-block-size: var(--_pivotgrid-chip-height);
+    padding-inline-end: var(--_pivotgrid-field-area-padding-inline, 0px);
+    padding-inline-start: var(--_pivotgrid-field-area-padding-inline, 0px);
+    gap: var(--_pivotgrid-chip-spacing);
+    border-style: solid;
+    border-block-start-width: 0px;
+    border-inline-end-width: 0px;
+    border-block-end-width: 0px;
+    border-inline-start-width: 0px;
+    border-start-start-radius: var(--_pivotgrid-field-area-radius, 0px);
+    border-start-end-radius: var(--_pivotgrid-field-area-radius, 0px);
+    border-end-start-radius: var(--_pivotgrid-field-area-radius, 0px);
+    border-end-end-radius: var(--_pivotgrid-field-area-radius, 0px);
+  }
+
+  .mx-pivot-grid__field-area + .mx-pivot-grid__field-area {
+    border-inline-start-width: var(--_pivotgrid-field-area-next-border-start-width, 0px);
+    border-inline-start-color: var(--_pivotgrid-field-area-next-border-start-color, currentcolor);
+  }
+
+  .mx-pivot-grid__field-area[data-drop] {
+    background-image: var(--_pivotgrid-field-area-drop-image, none);
+  }
+
+  .mx-pivot-grid__field-caption {
+    color: var(--_pivotgrid-field-caption-color, inherit);
+    font-size: var(--_pivotgrid-field-caption-font-size, inherit);
+  }
+
+  .mx-pivot-grid__field-empty {
+    color: var(--_pivotgrid-field-empty-color, inherit);
+  }
+
+  .mx-pivot-grid__field-chip {
+    block-size: var(--_pivotgrid-chip-height);
+    padding-inline-end: var(--_pivotgrid-field-chip-padding-inline, 0px);
+    padding-inline-start: var(--_pivotgrid-field-chip-padding-inline, 0px);
+    gap: var(--_pivotgrid-chip-spacing);
+    background-color: var(--_pivotgrid-field-chip-bg, transparent);
+    border-style: solid;
+    border-block-start-width: var(--_pivotgrid-field-chip-border-width, 0px);
+    border-inline-end-width: var(--_pivotgrid-field-chip-border-width, 0px);
+    border-block-end-width: var(--_pivotgrid-field-chip-border-width, 0px);
+    border-inline-start-width: var(--_pivotgrid-field-chip-border-width, 0px);
+    border-block-start-color: var(--_pivotgrid-field-chip-border-color, currentcolor);
+    border-inline-end-color: var(--_pivotgrid-field-chip-border-color, currentcolor);
+    border-block-end-color: var(--_pivotgrid-field-chip-border-color, currentcolor);
+    border-inline-start-color: var(--_pivotgrid-field-chip-border-color, currentcolor);
+    border-start-start-radius: var(--_pivotgrid-field-chip-radius, 0px);
+    border-start-end-radius: var(--_pivotgrid-field-chip-radius, 0px);
+    border-end-start-radius: var(--_pivotgrid-field-chip-radius, 0px);
+    border-end-end-radius: var(--_pivotgrid-field-chip-radius, 0px);
+    color: var(--_pivotgrid-field-chip-color, inherit);
+    outline-style: solid;
+    outline-width: 0px;
+  }
+
+  .mx-pivot-grid__field-chip:hover {
+    background-color: var(--_pivotgrid-field-chip-hover-bg, var(--_pivotgrid-field-chip-bg, transparent));
+  }
+
+  .mx-pivot-grid__field-chip:focus-visible {
+    box-shadow: var(--_pivotgrid-field-chip-focus-glow, 0 0 #0000), 0 0 #0000;
+    outline-width: var(--_pivotgrid-field-chip-focus-outline-width, 0px);
+    outline-color: var(--_pivotgrid-field-chip-focus-outline-color, currentcolor);
+    outline-offset: var(--_pivotgrid-field-chip-focus-outline-offset, 0px);
+  }
+
+  .mx-pivot-grid__field-chip[data-dragging] {
+    opacity: var(--_pivotgrid-field-chip-dragging-opacity, 1);
+  }
+
+  .mx-pivot-grid__field-chip-sort {
+    color: var(--_pivotgrid-field-chip-sort-color, inherit);
+  }
+
+  .mx-pivot-grid__field-chip-filter {
+    inline-size: var(--_pivotgrid-icon-size);
+    block-size: var(--_pivotgrid-icon-size);
+  }
+
+  .mx-pivot-grid__field-chip[data-filtered] > .mx-pivot-grid__field-chip-filter {
+    color: var(--_pivotgrid-field-chip-filter-active-color, inherit);
+  }
+
+  .mx-pivot-grid__values {
+    gap: var(--_pivotgrid-values-gap, normal);
+  }
+
+  .mx-pivot-grid__values-list {
+    gap: var(--_pivotgrid-values-list-gap, normal);
+  }
+
+  .mx-pivot-grid__values-note {
+    color: var(--_pivotgrid-values-note-color, inherit);
+  }
+
+  .mx-pivot-grid__values-bar {
+    gap: var(--_pivotgrid-values-bar-gap, normal);
+  }
+
+  .mx-pivot-grid__value-count {
+    padding-inline-start: var(--_pivotgrid-value-count-padding-start, 0px);
+    color: var(--_pivotgrid-value-count-color, inherit);
+  }
+
+  .mx-pivot-grid__field-drop {
+    inline-size: var(--_pivotgrid-field-drop-width, auto);
+    background-color: var(--_pivotgrid-field-drop-bg, transparent);
+  }
+
+  .mx-pivot-grid__ghost {
+    border-start-start-radius: var(--_pivotgrid-ghost-radius, 0px);
+    border-start-end-radius: var(--_pivotgrid-ghost-radius, 0px);
+    border-end-start-radius: var(--_pivotgrid-ghost-radius, 0px);
+    border-end-end-radius: var(--_pivotgrid-ghost-radius, 0px);
+    box-shadow: var(--_pivotgrid-ghost-shadow, none);
+    outline-style: solid;
+    outline-width: 0px;
+  }
+
+  .mx-pivot-grid__ghost[data-target='move'] {
+    outline-width: var(--_pivotgrid-ghost-target-outline-width, 0px);
+    outline-color: var(--_pivotgrid-ghost-target-outline-color, currentcolor);
+  }
+
   .mx-popover {
     max-inline-size: var(--_popover-surface-max-width, none);
     background-color: var(--_popover-surface-bg, transparent);

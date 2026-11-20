@@ -9,6 +9,8 @@ import type { PivotGridDataErrorEventArgs } from './pivot-grid-data-error-event-
 import type { PivotGridExpandedEventArgs } from './pivot-grid-expanded-event-args';
 import type { PivotGridExpandingEventArgs } from './pivot-grid-expanding-event-args';
 import type { PivotGridField } from './pivot-grid-field';
+import type { PivotGridFieldPanel } from './pivot-grid-field-panel';
+import type { PivotGridFieldsChangedEventArgs } from './pivot-grid-fields-changed-event-args';
 
 /** Props of `PivotGrid`. Each prop is also a settable property, and a function is tracked. */
 export interface PivotGridProps<T = any> extends ControlProps {
@@ -19,8 +21,10 @@ export interface PivotGridProps<T = any> extends ControlProps {
    * can (`capabilities.pivot`); otherwise the rows are loaded and pivoted in the browser.
    */
   dataSource?: Bind<data.DataSource<T, any> | null>;
-  /** The fields and the areas they are in. */
+  /** The fields and the areas they are in. A new list drops what the user changed in them. */
   fields?: Bind<readonly PivotGridField<T>[]>;
+  /** The field panel over the table, where the user moves the fields between the areas and along them. */
+  fieldPanel?: Bind<PivotGridFieldPanel>;
   /** Row headers as a tree in one column, indented by level (`'tree'`), or a column per level (`'tabular'`). The default is `'tree'`. */
   rowHeaderLayout?: Bind<'tree' | 'tabular'>;
   /** Where several data fields run: across the columns, or down the rows. The default is `'column'`. */
@@ -52,4 +56,5 @@ export interface PivotGridProps<T = any> extends ControlProps {
   onExpanded?: (e: PivotGridExpandedEventArgs) => void;
   onContentReady?: (e: PivotGridContentReadyEventArgs) => void;
   onDataErrorOccurred?: (e: PivotGridDataErrorEventArgs) => void;
+  onFieldsChanged?: (e: PivotGridFieldsChangedEventArgs<T>) => void;
 }

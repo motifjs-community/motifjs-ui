@@ -1,4 +1,5 @@
 import { data } from '@motifx-community/data';
+import type { PivotGridField } from '../pivot-grid-field';
 import type { PivotExpansion } from './PivotExpansion';
 import type { PivotFields } from './PivotFields';
 
@@ -32,6 +33,17 @@ export class PivotLoader<T> {
     return loading.finally(() => {
       if (this.running === controller) this.running = null;
     });
+  }
+
+  /**
+   * The members of one field's levels over every row the source's own query passes (the fields' own filters left out),
+   * each with its row count: what the field's header filter offers.
+   */
+  members(rows: readonly T[], source: data.DataSource<T, any> | null, fields: PivotFields<T>, field: PivotGridField<T>, locale: string, signal: AbortSignal): Promise<data.PivotLoadResult> {
+    // In their own order, whatever order the field shows them in.
+    const levels = fields.levelsOf(field).map((l) => ({ ...fields.level(l), dir: 'asc' as const }));
+    const options: data.PivotLoadOptions<T> = { rows: levels, columns: [], measures: [], expandedRows: true, expandedColumns: true, signal };
+    return source ? source.loadPivot(options) : this.adapterOf(rows, fields, locale).loadPivot(options);
   }
 
   /** Stops the load under way. */

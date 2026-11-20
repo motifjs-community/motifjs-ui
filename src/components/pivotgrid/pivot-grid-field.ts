@@ -14,6 +14,8 @@ import type { PivotGridSummaryType } from './pivot-grid-summary-type';
 export interface PivotGridField<T = any> {
   /** The key of the value in the row (a dotted path reads a nested value). */
   field?: string;
+  /** The name `fieldOption` finds the field by before its `field` and its `title`: two fields of one `field` need it. */
+  name?: string;
   /** Reads the value from the row instead of `field`. Such a field is grouped and summed in memory. */
   value?: (row: T) => unknown;
   /** The text in headers. The default is `field`. */
@@ -52,6 +54,12 @@ export interface PivotGridField<T = any> {
   showTotals?: boolean;
   /** The default is `true`; a hidden field takes no part. */
   visible?: boolean;
+  /** Whether the user can move the field from area to area and along its area. The default is `true`. */
+  allowDragging?: boolean;
+  /** Whether the user can turn the order of the field's members around. The default is `true`. */
+  allowSorting?: boolean;
+  /** Whether the user can choose the values the field keeps, in its header filter. The default is `true`. */
+  allowFiltering?: boolean;
   /** The width of the field's column of row headers in the tabular layout, or of a data field's cells, in pixels. */
   width?: number;
   /** How a data field sums up its rows. The default is `'count'`. */

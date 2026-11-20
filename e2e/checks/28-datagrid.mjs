@@ -237,6 +237,8 @@ export default async function ({ page, base, check, axeSource, box }) {
     const note = document.querySelector(`${sel} [role=columnheader][data-field="note"]`).getBoundingClientRect();
     return { left: Math.round(a.left), right: Math.round(a.right), cell: `${Math.round(cell.left)}..${Math.round(cell.right)}`, edge: Math.round(vp.getBoundingClientRect().left + vp.clientWidth), room: Math.round(a.left - note.right), over: vp.scrollWidth - vp.clientWidth };
   }, virtual);
+  // The rows come from a server that answers after 300 ms; the page was opened again above, so they may still be coming.
+  await page.locator(`${virtual} .mx-data-grid__body > .mx-data-grid__row:not([data-loading]) [data-field="amount"]`).first().waitFor();
   const pinnedWas = await pinned();
   const pin = await box(page.locator(`${virtual} [role=columnheader][data-field="amount"] .mx-data-grid__resize`));
   await page.mouse.move(pin.x + pin.width / 2, pin.y + pin.height / 2);

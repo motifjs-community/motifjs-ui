@@ -2727,6 +2727,10 @@
     --_pivotgrid-line-width: var(--mx-pivotgrid-line-width);
     --_pivotgrid-icon-size: var(--mx-pivotgrid-icon-size);
     --_pivotgrid-expand-rotate-open: var(--mx-pivotgrid-expand-rotate-open);
+    --_pivotgrid-chip-spacing: var(--mx-pivotgrid-chip-spacing);
+    --_pivotgrid-chip-height: var(--mx-pivotgrid-chip-height);
+    --_pivotgrid-values-window-width: var(--mx-pivotgrid-values-window-width);
+    --_pivotgrid-values-row-height: var(--mx-pivotgrid-values-row-height);
     --_pivotgrid-grid-bg: var(--mx-pivotgrid-grid-bg);
     --_pivotgrid-grid-border-width: var(--mx-pivotgrid-grid-border-width);
     --_pivotgrid-grid-border-color: var(--mx-pivotgrid-grid-border-color);
@@ -2794,6 +2798,45 @@
     --_pivotgrid-note-padding-inline: var(--mx-pivotgrid-note-padding-inline);
     --_pivotgrid-note-gap: var(--mx-pivotgrid-note-gap);
     --_pivotgrid-note-color: var(--mx-pivotgrid-note-color);
+    --_pivotgrid-field-panel-padding-block: var(--mx-pivotgrid-field-panel-padding-block);
+    --_pivotgrid-field-panel-padding-inline: var(--mx-pivotgrid-field-panel-padding-inline);
+    --_pivotgrid-field-panel-bg: var(--mx-pivotgrid-field-panel-bg);
+    --_pivotgrid-field-panel-border-bottom-width: var(--mx-pivotgrid-field-panel-border-bottom-width);
+    --_pivotgrid-field-panel-border-bottom-color: var(--mx-pivotgrid-field-panel-border-bottom-color);
+    --_pivotgrid-field-area-padding-inline: var(--mx-pivotgrid-field-area-padding-inline);
+    --_pivotgrid-field-area-radius: var(--mx-pivotgrid-field-area-radius);
+    --_pivotgrid-field-area-drop-image: var(--mx-pivotgrid-field-area-drop-image);
+    --_pivotgrid-field-area-next-border-start-width: var(--mx-pivotgrid-field-area-next-border-start-width);
+    --_pivotgrid-field-area-next-border-start-color: var(--mx-pivotgrid-field-area-next-border-start-color);
+    --_pivotgrid-field-empty-color: var(--mx-pivotgrid-field-empty-color);
+    --_pivotgrid-field-chip-padding-inline: var(--mx-pivotgrid-field-chip-padding-inline);
+    --_pivotgrid-field-chip-bg: var(--mx-pivotgrid-field-chip-bg);
+    --_pivotgrid-field-chip-border-width: var(--mx-pivotgrid-field-chip-border-width);
+    --_pivotgrid-field-chip-border-color: var(--mx-pivotgrid-field-chip-border-color);
+    --_pivotgrid-field-chip-radius: var(--mx-pivotgrid-field-chip-radius);
+    --_pivotgrid-field-chip-color: var(--mx-pivotgrid-field-chip-color);
+    --_pivotgrid-field-chip-hover-bg: var(--mx-pivotgrid-field-chip-hover-bg);
+    --_pivotgrid-field-chip-dragging-opacity: var(--mx-pivotgrid-field-chip-dragging-opacity);
+    --_pivotgrid-field-chip-focus-glow: var(--mx-pivotgrid-field-chip-focus-glow);
+    --_pivotgrid-field-chip-focus-outline-width: var(--mx-pivotgrid-field-chip-focus-outline-width);
+    --_pivotgrid-field-chip-focus-outline-color: var(--mx-pivotgrid-field-chip-focus-outline-color);
+    --_pivotgrid-field-chip-focus-outline-offset: var(--mx-pivotgrid-field-chip-focus-outline-offset);
+    --_pivotgrid-field-chip-sort-color: var(--mx-pivotgrid-field-chip-sort-color);
+    --_pivotgrid-field-drop-width: var(--mx-pivotgrid-field-drop-width);
+    --_pivotgrid-field-drop-bg: var(--mx-pivotgrid-field-drop-bg);
+    --_pivotgrid-ghost-radius: var(--mx-pivotgrid-ghost-radius);
+    --_pivotgrid-ghost-shadow: var(--mx-pivotgrid-ghost-shadow);
+    --_pivotgrid-ghost-target-outline-width: var(--mx-pivotgrid-ghost-target-outline-width);
+    --_pivotgrid-ghost-target-outline-color: var(--mx-pivotgrid-ghost-target-outline-color);
+    --_pivotgrid-field-caption-color: var(--mx-pivotgrid-field-caption-color);
+    --_pivotgrid-field-caption-font-size: var(--mx-pivotgrid-field-caption-font-size);
+    --_pivotgrid-values-gap: var(--mx-pivotgrid-values-gap);
+    --_pivotgrid-values-list-gap: var(--mx-pivotgrid-values-list-gap);
+    --_pivotgrid-values-note-color: var(--mx-pivotgrid-values-note-color);
+    --_pivotgrid-values-bar-gap: var(--mx-pivotgrid-values-bar-gap);
+    --_pivotgrid-value-count-padding-start: var(--mx-pivotgrid-value-count-padding-start);
+    --_pivotgrid-value-count-color: var(--mx-pivotgrid-value-count-color);
+    --_pivotgrid-field-chip-filter-active-color: var(--mx-pivotgrid-field-chip-filter-active-color);
   }
 
   .mx-popover {

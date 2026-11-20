@@ -128,16 +128,33 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   without a new load, or on the server where the adapter can, where a member's children load when it opens. Only the
   rows and columns in view are drawn, the headers kept at the top and the start. `cellTemplate`, `cellClass`,
   `onCellClick`, `onExpanding` and `onExpanded`, `onContentReady`, and `onDataErrorOccurred` with a Retry button.
-  A header opens its member wherever it is pressed. The table is an ARIA grid with one Tab stop: the arrows (over
+  A header opens its member wherever it is pressed. The table is an ARIA grid once it has rows, `aria-busy` while it
+  loads, with one Tab stop: the arrows (over
   cells that span several), Home and End, Ctrl+Home and Ctrl+End, Page Up and Page Down move the active cell, which
   stays drawn and scrolls into view; Enter and Space open a member; a cell is read as its row, its column, its data
   field and its value, and a cell no row falls in as having no value, whatever `emptyText` shows. Right to left, the
   arrows follow the page.
 - The kit strings `pivotGrandTotal`, `pivotTotal`, `pivotEmpty`, `pivotQuarter`, `pivotRange`, `pivotCellLabel`,
   `pivotNoValue`, and the `pivotgrid` token schema with the values of the five design languages.
+- `PivotGrid` keeps what the user arranges over `fields` (`arrangedFields`; a new `fields` list starts again):
+  `fieldOption(field, name?, value?)` reads and writes a field, named by its place, `name`, `field` or `title`, and
+  `onFieldsChanged` tells every change, the user's or the code's. Options that only lay the result out do it without
+  a load, and an axis keeps its open members on the levels it keeps. The field panel (`fieldPanel`) over the table has
+  an area of chips for the filter, data, column and row fields, each named: a chip is dragged to another area or along
+  its own, and a row or column field's chip turns the order of its members around. The chips are one Tab stop, the
+  arrows go from chip to chip, Shift and an arrow move one, Delete takes it out, and Alt and Down, Shift and F10 or the
+  menu key open its menu; moves are announced. `allowFieldDragging`, and a field's `allowDragging` and `allowSorting`.
+  The kit strings `pivotFieldPanel` … `pivotFieldRemoved`, and the field panel's units in the five design languages.
+- `PivotGrid` header filter: the funnel in a chip, or "Filter values" in its menu, opens the window `DataGrid` has (a
+  list with a search box, "Select all" and the rows of each value; a tree for a field grouped in levels) over every
+  value of the field in the source, from the data layer: in the browser, or from the server where the adapter computes
+  pivots. The choice becomes the field's `filterValues` and `filterType`, and a filtered chip shows it. A field's
+  `allowFiltering`; the kit strings `pivotFieldFiltered` and `pivotFilterValues`.
 
 ### Fixed
 
+- A dragged copy (a `DataGrid` header or chip, a tab, a `Sortable`, `Draggable` or `TileView` item) is as large as what
+  it copies, to the fraction of a pixel. Its size was rounded, and a copy rounded down could cut its text short.
 - A `Toolbar` given its room back hides its "more" button once every item is in the bar again. When only its room
   changed, the toolbar fitted its items from the sizes it knew, put them all back and left the empty button showing.
 - `MenuBar.customization` given `null`, or a saved object, after the user changed the bar forgets or restores the
@@ -247,6 +264,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   for the height the measuring round writes, the Tabs check for the scroll buttons that round takes away, the TabDocs
   drag check presses a tab once its strip has stopped scrolling after the fonts came in, and the DataGrid actions check
   says which menu did not open, and what the page held then.
+- Docs: the DataGrid check waits for the rows of the virtual list, which a server sends after 300 ms, before it
+  measures a cell of them after the page is opened again; a quick run read the first row before it came.
 
 ## [0.1.0-beta.13] - 2026-11-17
 

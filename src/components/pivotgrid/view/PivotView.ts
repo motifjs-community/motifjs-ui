@@ -119,6 +119,10 @@ export class PivotView<T> {
     const only = fields.data.length === 1 ? 0 : -1;
     this.sizes = layout.columns.map((c) => fields.data[c.measure >= 0 ? c.measure : only]?.width ?? DATA_WIDTH);
     this.columns = new OffsetList(this.sizes);
+    // The roles come with the first layout: a grid and its row groups have rows, and an empty one is no grid.
+    put(this.viewport, 'role', 'grid');
+    put(this.head, 'role', 'rowgroup');
+    put(this.body, 'role', 'rowgroup');
     put(this.viewport, 'aria-rowcount', String(layout.columnDepth + layout.rows.length));
     put(this.viewport, 'aria-colcount', String(this.headerWidths.length + layout.columns.length));
     // A cell that had focus and went (its member opened) gives it to the active cell in its place.

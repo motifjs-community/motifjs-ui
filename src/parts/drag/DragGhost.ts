@@ -98,8 +98,9 @@ export class DragGhost {
     const box = rectOf(source);
     // browser object read: allowed exception
     const copy = new Component<HTMLElement>(plainCopy(source.element as HTMLElement));
-    if (sized && box.width) css(copy, 'inline-size', `${Math.round(box.width)}px`);
-    if (sized && box.height) css(copy, 'block-size', `${Math.round(box.height)}px`);
+    // The source's own size, to the fraction: a copy rounded down cuts its text short.
+    if (sized && box.width) css(copy, 'inline-size', `${box.width}px`);
+    if (sized && box.height) css(copy, 'block-size', `${box.height}px`);
     return copy;
   }
 
