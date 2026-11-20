@@ -112,6 +112,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   the selected item.
 - The kit strings `customizerAdd`, `customizerNewSeparator`, `customizerSeparator`, `customizerDisplay` …
   `customizerDisplayBoth`, `toolbarHide` … `toolbarUnnamed`, `menuBarAddToToolbar`, `menuBarRemoveFromToolbar`.
+- `DataGrid` summaries count the different values of a column that are not empty (`summaryType: 'countDistinct'`),
+  compared the way filters compare them, in the browser or by an adapter that computes summaries. The value shows as
+  a plain number under any column. Needs `@motifx-community/data` with `countDistinct`.
+- The kit strings `gridSummaryCountDistinct` and `gridSummaryCountDistinctOtherColumn`, and the summary texts
+  `countDistinct` and `countDistinctOtherColumn`.
 
 ### Fixed
 
@@ -203,6 +208,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   context on its component, has the part read it before its own tokens and stops it at every other component's root.
   A unit that turns may turn with its parent only (`turn.where` ending in `>`).
 - Docs: `Toolbar` has a group of its own (Overview, Customization, API reference).
+- Docs: the `DataGrid` summary table says that `recalculateWhileEditing: true` makes the values follow unsaved edits;
+  it said this of `false`.
 - Docs: the `Sortable` handle example builds its grip as a component; the `Draggable` page names `data-landing`.
   `e2e/docs-smoke.mjs` reads the docs in English whatever the machine's language and starts each check in the same
   window size, and the browser checks follow the kit's parts that are out of the page while hidden, the clipboard

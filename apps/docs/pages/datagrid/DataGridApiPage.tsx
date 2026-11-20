@@ -283,7 +283,7 @@ export default function DataGridApiPage() {
 
       <Section anchor="i18n" title="Localization">
         <p>
-          <Rich text="All strings the grid displays come from `uiLocale.strings` (the `grid…` keys) or from the grid's own `texts`: the toolbar, the search box, the bar, the pager, the column menu, the row states, the action buttons, the filter conditions, the summary strings (`gridSummarySum`, `gridSummarySumOtherColumn`, … `gridSummaryCount`, `gridSummarySeparator`, `gridTotalSummary`) and the announcements. Numbers and dates follow `locale`." />
+          <Rich text="All strings the grid displays come from `uiLocale.strings` (the `grid…` keys) or from the grid's own `texts`: the toolbar, the search box, the bar, the pager, the column menu, the row states, the action buttons, the filter conditions, the summary strings (`gridSummarySum`, `gridSummarySumOtherColumn`, … `gridSummaryCountDistinctOtherColumn`, `gridSummarySeparator`, `gridTotalSummary`) and the announcements. Numbers and dates follow `locale`." />
         </p>
         <Example files={withOrders('Localization.tsx')} stack>
           <Localization />

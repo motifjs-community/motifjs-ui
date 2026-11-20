@@ -230,6 +230,18 @@ describe('total summary', () => {
     await grid.dispose();
   });
 
+  it('counts the different values of a column that are not empty, as a plain number', async () => {
+    const rows = makeRows().map((r, i) => (i < 4 ? { ...r, day: '2024-01-01' } : r));
+    const grid = await make({ summary: { totalItems: [{ column: 'city', summaryType: 'countDistinct' }, { column: 'qty', summaryType: 'countDistinct', showInColumn: 'id' }, { column: 'day', summaryType: 'countDistinct' }] } }, rows);
+    expect(totals(grid, 'city')).toEqual(['Distinct: 3']);
+    // qty: twelve rows, one of them empty.
+    expect(totals(grid, 'id')).toEqual(['Distinct Qty: 11']);
+    // Under a date column the count stays a number: the first four rows share a day.
+    expect(totals(grid, 'day')).toEqual(['Distinct: 9']);
+    expect(grid.getTotalSummaryValue('countDistinct_qty')).toBe(11);
+    await grid.dispose();
+  });
+
   it('runs a custom summary through start, calculate and finalize', async () => {
     const steps: string[] = [];
     const calculateCustomSummary = (e: GridCustomSummaryInfo<Row>) => {
@@ -409,6 +421,21 @@ describe('summaries of a server', () => {
     await settle();
     expect(server.requests.some((r) => r.groupsOnly)).toBe(false);
     expect(grid.getGroupSummaryValue(['izm'], 'n')).toBe(30);
+    await grid.dispose();
+  });
+
+  it('asks a server for distinct counts as for the other types', async () => {
+    const server = new Server(makeRows(90), { group: true, summary: true });
+    const source = new data.DataSource<Row, number>({ adapter: server, loadMode: 'blocks', pageSize: 50 });
+    const grid = await make({
+      dataSource: source,
+      columns: columns().map((c) => (c.field === 'city' ? { ...c, groupIndex: 0 } : c)),
+      summary: { totalItems: [{ column: 'city', summaryType: 'countDistinct' }], groupItems: [{ column: 'qty', summaryType: 'countDistinct' }] },
+    });
+    expect(server.requests.find((r) => r.summary)?.summary).toEqual([{ type: 'countDistinct', field: 'city' }]);
+    expect(server.requests.find((r) => r.groupsOnly)?.groupSummary).toEqual([{ type: 'countDistinct', field: 'qty' }]);
+    // İzmir holds the one empty qty.
+    expect([grid.getTotalSummaryValue(0), grid.getGroupSummaryValue(['ank'], 0), grid.getGroupSummaryValue(['izm'], 0)]).toEqual([3, 30, 29]);
     await grid.dispose();
   });
 });

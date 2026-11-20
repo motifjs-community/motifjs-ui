@@ -23,7 +23,7 @@ export interface GridSummaryItem {
   showInColumn?: Bind<string | undefined>;
   /**
    * How the value is formatted: `Intl` options (numbers and dates, in the grid's locale) or a function.
-   * The default is the column's format (for `count`, a plain number).
+   * The default is the column's format (for `count` and `countDistinct`, a plain number).
    */
   valueFormat?: Bind<Intl.NumberFormatOptions | Intl.DateTimeFormatOptions | undefined> | ((value: unknown) => string);
   /**
@@ -37,7 +37,10 @@ export interface GridSummaryItem {
   alignment?: Bind<'start' | 'center' | 'end' | undefined>;
   /** A custom class name on the item's element. */
   cssClass?: Bind<string | undefined>;
-  /** Omits empty values (`count` always counts every row). The default is `summary.skipEmptyValues`. */
+  /**
+   * Omits empty values (`count` always counts every row, `countDistinct` never counts them). The default is
+   * `summary.skipEmptyValues`.
+   */
   skipEmptyValues?: Bind<boolean | undefined>;
   /** Shows the item. The default is the grid's `totalSummary` setting (`groupSummary` for a group item). */
   visible?: Bind<boolean | undefined>;

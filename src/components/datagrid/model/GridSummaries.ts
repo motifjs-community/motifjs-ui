@@ -27,6 +27,8 @@ const TEXT_KEYS: Record<keyof GridSummaryTexts, keyof UiStrings> = {
   avg: 'gridSummaryAvg',
   avgOtherColumn: 'gridSummaryAvgOtherColumn',
   count: 'gridSummaryCount',
+  countDistinct: 'gridSummaryCountDistinct',
+  countDistinctOtherColumn: 'gridSummaryCountDistinctOtherColumn',
 };
 
 type Steps<T> = { -readonly [K in keyof GridCustomSummaryInfo<T>]: GridCustomSummaryInfo<T>[K] };
@@ -423,7 +425,8 @@ export class GridSummaries<T> {
     const date = value instanceof Date ? value : col?.type === 'date' || col?.type === 'datetime' ? data.toDate(value) : null;
     if (options && date) return new Intl.DateTimeFormat(formatter.locale, options as Intl.DateTimeFormatOptions).format(date);
     if (options && typeof value === 'number') return new Intl.NumberFormat(formatter.locale, options as Intl.NumberFormatOptions).format(value);
-    if (i.type === 'count' && typeof value === 'number') return formatter.count(value);
+    // A count is a number of rows or values, whatever the column holds.
+    if ((i.type === 'count' || i.type === 'countDistinct') && typeof value === 'number') return formatter.count(value);
     if (col && i.type !== 'custom') return formatter.text(col, {} as T, value);
     if (date) return date.toLocaleDateString(formatter.locale);
     return typeof value === 'number' ? formatter.count(value) : String(value);

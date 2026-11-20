@@ -269,6 +269,8 @@ export interface UiStrings {
   gridSummaryAvg: string;
   gridSummaryAvgOtherColumn: string;
   gridSummaryCount: string;
+  gridSummaryCountDistinct: string;
+  gridSummaryCountDistinctOtherColumn: string;
   gridSummarySeparator: string;
   gridTotalSummary: string;
   filterBuilderLabel: string;

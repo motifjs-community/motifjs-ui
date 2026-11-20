@@ -13,4 +13,6 @@ export interface GridSummaryTexts {
   avg: string;
   avgOtherColumn: string;
   count: string;
+  countDistinct: string;
+  countDistinctOtherColumn: string;
 }

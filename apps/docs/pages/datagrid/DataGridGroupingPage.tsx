@@ -33,7 +33,7 @@ export default function DataGridGroupingPage() {
 
       <Section anchor="summaries" title="Summaries">
         <p>
-          <Rich text="`summary` calculates values for the rows that match the filter and search. `totalItems` appear in a totals row below the rows, which stays at the bottom while the rows scroll and moves sideways with the columns. `groupItems` appear for each group: after the group row's count, under their column in the group row (`alignByColumn`), or in a footer row after the group's rows (`showInGroupFooter`). An item aggregates a `column` (and its `value` reader) with a `summaryType` of `sum`, `min`, `max`, `avg`, `count` or `custom`, and appears under `showInColumn` (otherwise its own column), with several items in one column stacked. Its text is `displayFormat` (`{0}` for the value and `{1}` for the column), or a string from `summary.texts` and `uiLocale`, formatted by `valueFormat` (`Intl` options or a function, otherwise the column's format), or `customizeText`. A `custom` item uses `calculateCustomSummary` in three stages: `start`, `calculate` per row, and `finalize`. Empty values are excluded (`skipEmptyValues`, and `count` counts every row). Unsaved edits count once saved, or as they are made with `recalculateWhileEditing`. `getTotalSummaryValue(name)` and `getGroupSummaryValue(key, name)` read the values, `onSummaryChanged` reports recalculation, and CSV and `exportRows()` write the footers and totals." />
+          <Rich text="`summary` calculates values for the rows that match the filter and search. `totalItems` appear in a totals row below the rows, which stays at the bottom while the rows scroll and moves sideways with the columns. `groupItems` appear for each group: after the group row's count, under their column in the group row (`alignByColumn`), or in a footer row after the group's rows (`showInGroupFooter`). An item aggregates a `column` (and its `value` reader) with a `summaryType` of `sum`, `min`, `max`, `avg`, `count`, `countDistinct` (the different values that are not empty) or `custom`, and appears under `showInColumn` (otherwise its own column), with several items in one column stacked. Its text is `displayFormat` (`{0}` for the value and `{1}` for the column), or a string from `summary.texts` and `uiLocale`, formatted by `valueFormat` (`Intl` options or a function, otherwise the column's format), or `customizeText`. A `custom` item uses `calculateCustomSummary` in three stages: `start`, `calculate` per row, and `finalize`. Empty values are excluded (`skipEmptyValues`, and `count` counts every row). Unsaved edits count once saved, or as they are made with `recalculateWhileEditing`. `getTotalSummaryValue(name)` and `getGroupSummaryValue(key, name)` read the values, `onSummaryChanged` reports recalculation, and CSV and `exportRows()` write the footers and totals." />
         </p>
         <Example files={withOrders('Summaries.tsx')} stack>
           <Summaries />
@@ -49,19 +49,19 @@ export default function DataGridGroupingPage() {
           rows={[
             ['totalItems, groupItems', 'The items of the totals row and of each group. A function is tracked. Items are read as provided, so after changing them in place, call `grid.refreshSummary()`.'],
             ['calculateCustomSummary', '`(e) => void` with `{ name, summaryProcess, value, totalValue, groupIndex, component }`. One function for every `custom` item. Set `e.totalValue` at `start`, combine `e.value` (the column\'s value, or the row when there is no column) into it at each `calculate`, and adjust it at `finalize`.'],
-            ['recalculateWhileEditing', 'With `false`, the values reflect unsaved edits, new rows and rows marked for deletion. When enabled, they change once the changes are saved.'],
-            ['skipEmptyValues', 'With `true`, empty values (`null`, `undefined`, `\'\'`) are excluded from browser calculations. When disabled, `sum` and `avg` count them as 0. An item can set its own value.'],
-            ['texts', 'The item strings by type: `sum`, `sumOtherColumn`, `min`, `minOtherColumn`, `max`, `maxOtherColumn`, `avg`, `avgOtherColumn` and `count`. They override the `gridSummary…` strings of `uiLocale` and the grid\'s `texts`.'],
+            ['recalculateWhileEditing', 'With `true`, the values reflect unsaved edits, new rows and rows marked for deletion. Otherwise, they change once the changes are saved.'],
+            ['skipEmptyValues', 'With `true`, empty values (`null`, `undefined`, `\'\'`) are excluded from browser calculations. When disabled, `sum` and `avg` count them as 0; `countDistinct` never counts them. An item can set its own value.'],
+            ['texts', 'The item strings by type: `sum`, `sumOtherColumn`, `min`, `minOtherColumn`, `max`, `maxOtherColumn`, `avg`, `avgOtherColumn`, `count`, `countDistinct` and `countDistinctOtherColumn`. They override the `gridSummary…` strings of `uiLocale` and the grid\'s `texts`.'],
           ]}
         />
         <ApiTable
           head={['Item field', 'Description']}
           rows={[
             ['column', 'The column to aggregate. Without one, `count` counts rows and `custom` receives the rows themselves.'],
-            ['summaryType', "`'sum' | 'min' | 'max' | 'avg' | 'count' | 'custom'`, default `'count'`."],
+            ['summaryType', "`'sum' | 'min' | 'max' | 'avg' | 'count' | 'countDistinct' | 'custom'`, default `'count'`."],
             ['name', 'Names the item for `getTotalSummaryValue` and `calculateCustomSummary`.'],
             ['showInColumn', 'The column the item appears under (by default, `column`). When it appears under a different column, the text names its column (“Sum of Amount: …”).'],
-            ['valueFormat', '`Intl.NumberFormatOptions`, `Intl.DateTimeFormatOptions` or `(value) => string`. By default, the column\'s format (or a plain number for `count`).'],
+            ['valueFormat', '`Intl.NumberFormatOptions`, `Intl.DateTimeFormatOptions` or `(value) => string`. By default, the column\'s format (or a plain number for `count` and `countDistinct`).'],
             ['displayFormat, customizeText', 'The text, where `{0}` is the formatted value and `{1}` is the column\'s title. `({ value, valueText }) => string` takes precedence.'],
             ['alignment, cssClass', "`'start' | 'center' | 'end'` (by default, the column's), and a custom class on the item."],
             ['skipEmptyValues', 'Excludes empty values for this item. The default is `summary.skipEmptyValues`.'],

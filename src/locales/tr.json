@@ -257,6 +257,8 @@
   "gridSummaryAvg": "Ortalama: {0}",
   "gridSummaryAvgOtherColumn": "{1} ortalaması: {0}",
   "gridSummaryCount": "Sayı: {0}",
+  "gridSummaryCountDistinct": "Farklı: {0}",
+  "gridSummaryCountDistinctOtherColumn": "Farklı {1}: {0}",
   "gridSummarySeparator": " · ",
   "gridTotalSummary": "Toplamlar",
   "filterBuilderLabel": "Filtre",

@@ -257,6 +257,8 @@
   "gridSummaryAvg": "Avg: {0}",
   "gridSummaryAvgOtherColumn": "Avg of {1}: {0}",
   "gridSummaryCount": "Count: {0}",
+  "gridSummaryCountDistinct": "Distinct: {0}",
+  "gridSummaryCountDistinctOtherColumn": "Distinct {1}: {0}",
   "gridSummarySeparator": " · ",
   "gridTotalSummary": "Totals",
   "filterBuilderLabel": "Filter",

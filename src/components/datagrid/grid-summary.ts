@@ -23,8 +23,9 @@ export interface GridSummary<T = any> {
    */
   recalculateWhileEditing?: Bind<boolean>;
   /**
-   * Omits empty values (`null`, `undefined`, `''`) from the summaries calculated in the browser, and
-   * `count` counts every row. An item can set its own value. The default is `true`.
+   * Omits empty values (`null`, `undefined`, `''`) from the summaries calculated in the browser;
+   * `count` counts every row and `countDistinct` never counts them. An item can set its own value. The
+   * default is `true`.
    */
   skipEmptyValues?: Bind<boolean>;
   /** The item strings by type, over the `gridSummary…` strings of `uiLocale` and the grid's `texts`. */
