@@ -472,7 +472,9 @@ export class ContextMenu extends Control<HTMLDivElement, ContextMenuProps> {
   /** The menu of an item of the open menu, or of one of its submenus: the toolbars of the page that take its command. */
   private itemMenuOpening(e: ContextMenuOpeningEventArgs): void {
     let item: MenuItem | null = null;
-    for (let list = this.parts.list; list && !item; list = list.submenu) item = list.itemFrom(e.event);
+    // The `contextmenu` event the key that opened this menu sends lands on its first item: it is no right-click on it.
+    const fromKey = e.event.type === 'contextmenu' && performance.now() - this.parts.keyOpenedAt < 1000;
+    if (!fromKey) for (let list = this.parts.list; list && !item; list = list.submenu) item = list.itemFrom(e.event);
     const key = item && this.peekProperty('toolbarTargets') !== false ? givenValue<string | undefined>(item, 'command') : undefined;
     e.items = key ? toolbarTargets.sendItems(key) : [];
     if (e.items.length) return;

@@ -440,5 +440,34 @@ describe('Toolbar customization', () => {
       await settle();
       expect(sends()).toEqual([]);
     });
+
+    it('takes the contextmenu event of the key that opened a context menu for no right-click on its first item', async () => {
+      removers.push(appCommands.add({ key: 'bold', text: '&Bold', run: () => {} }));
+      let menu!: ContextMenu;
+      page(
+        <ContextMenu ref={(m: ContextMenu) => (menu = m)} items={[{ key: 'b', command: 'bold' }]} />,
+        <button class="spot">Spot</button>,
+        <Toolbar label="Format" items={[]} customizable />,
+      );
+      await settle();
+      const press = (el: Element) => el.dispatchEvent(new KeyboardEvent('keydown', { key: 'ContextMenu', bubbles: true, cancelable: true }));
+      const sends = () => Array.from(menu.element.querySelectorAll<HTMLElement>(':scope > .mx-popup .mx-context-menu .mx-popup:not([hidden]) > .mx-menu > .mx-menu__item'));
+      const spot = document.querySelector<HTMLElement>('.spot')!;
+      spot.focus();
+      press(spot);
+      await settle();
+      expect(menu.opened).toBe(true);
+      // The Menu key sends its contextmenu event as it comes up, to the item focus went to.
+      const first = document.activeElement!;
+      expect(first.closest('.mx-menu__item')).not.toBeNull();
+      expect(first.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))).toBe(false);
+      await settle();
+      expect(sends()).toEqual([]);
+      expect(menu.opened).toBe(true);
+      // The key pressed again on the item opens the lines.
+      press(first);
+      await settle();
+      expect(sends().map(label)).toEqual(['Add to the “Format” toolbar']);
+    });
   });
 });
