@@ -125,6 +125,32 @@ describe('PivotFields', () => {
   });
 });
 
+describe('PivotFields keeping members', () => {
+  it('keeps the members filterValues name in a field grouped by intervals or read with value, in any area', () => {
+    const cities = (fields: PivotGridField<Sale>[]) => {
+      const model = new PivotFields<Sale>([{ field: 'city', area: 'row' }, ...fields]);
+      return data.queryPivot(SALES, model.options(true, true), { locale: 'en-US', fields: { date: 'date' } }).rows.children!.map((m) => [m.key, m.count]);
+    };
+    // The first quarter of 2024, named from the year down: one sale in each city.
+    expect(cities([{ field: 'date', type: 'date', area: 'filter', groupInterval: ['year', 'quarter'], filterValues: [[2024, 1]] }])).toEqual([
+      ['Ankara', 1],
+      ['Bursa', 1],
+      ['İzmir', 1],
+    ]);
+    expect(cities([{ field: 'date', type: 'date', area: 'column', groupInterval: 'quarter', filterValues: [2], filterType: 'exclude' }])).toEqual([
+      ['Ankara', 1],
+      ['Bursa', 1],
+      ['İzmir', 1],
+    ]);
+    expect(cities([{ value: (s) => s.amount >= 10, area: 'filter', filterValues: [true] }])).toEqual([
+      ['Ankara', 2],
+    ]);
+    const model = new PivotFields<Sale>([{ field: 'date', groupInterval: ['year', 'month'], filterValues: [2024, [2023, 12]] }]);
+    expect(model.keep()).toEqual([{ field: 'date', intervals: ['year', 'month'], paths: [[2024], [2023, 12]], type: 'include' }]);
+    expect(model.filter()).toBeNull();
+  });
+});
+
 describe('PivotExpansion', () => {
   it('opens a member as the user says, else as its axis or its field says, and tells a server what to compute', () => {
     const e = new PivotExpansion();

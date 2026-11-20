@@ -2719,6 +2719,76 @@
     --_pagination-info-padding-inline: var(--mx-pagination-info-padding-inline);
   }
 
+  .mx-pivot-grid {
+    --_pivotgrid-record-height: var(--mx-pivotgrid-record-height);
+    --_pivotgrid-row-space: var(--mx-pivotgrid-row-space);
+    --_pivotgrid-cell-inset: var(--mx-pivotgrid-cell-inset);
+    --_pivotgrid-indent: var(--mx-pivotgrid-indent);
+    --_pivotgrid-line-width: var(--mx-pivotgrid-line-width);
+    --_pivotgrid-icon-size: var(--mx-pivotgrid-icon-size);
+    --_pivotgrid-expand-rotate-open: var(--mx-pivotgrid-expand-rotate-open);
+    --_pivotgrid-grid-bg: var(--mx-pivotgrid-grid-bg);
+    --_pivotgrid-grid-border-width: var(--mx-pivotgrid-grid-border-width);
+    --_pivotgrid-grid-border-color: var(--mx-pivotgrid-grid-border-color);
+    --_pivotgrid-grid-radius: var(--mx-pivotgrid-grid-radius);
+    --_pivotgrid-grid-color: var(--mx-pivotgrid-grid-color);
+    --_pivotgrid-grid-font-size: var(--mx-pivotgrid-grid-font-size);
+    --_pivotgrid-head-bg: var(--mx-pivotgrid-head-bg);
+    --_pivotgrid-head-border-bottom-width: var(--mx-pivotgrid-head-border-bottom-width);
+    --_pivotgrid-head-border-bottom-color: var(--mx-pivotgrid-head-border-bottom-color);
+    --_pivotgrid-head-color: var(--mx-pivotgrid-head-color);
+    --_pivotgrid-head-font-weight: var(--mx-pivotgrid-head-font-weight);
+    --_pivotgrid-corner-bg: var(--mx-pivotgrid-corner-bg);
+    --_pivotgrid-corner-padding-inline: var(--mx-pivotgrid-corner-padding-inline);
+    --_pivotgrid-corner-border-end-width: var(--mx-pivotgrid-corner-border-end-width);
+    --_pivotgrid-corner-border-end-color: var(--mx-pivotgrid-corner-border-end-color);
+    --_pivotgrid-header-bg: var(--mx-pivotgrid-header-bg);
+    --_pivotgrid-header-padding-inline: var(--mx-pivotgrid-header-padding-inline);
+    --_pivotgrid-header-gap: var(--mx-pivotgrid-header-gap);
+    --_pivotgrid-header-border-end-width: var(--mx-pivotgrid-header-border-end-width);
+    --_pivotgrid-header-border-end-color: var(--mx-pivotgrid-header-border-end-color);
+    --_pivotgrid-header-border-bottom-width: var(--mx-pivotgrid-header-border-bottom-width);
+    --_pivotgrid-header-border-bottom-color: var(--mx-pivotgrid-header-border-bottom-color);
+    --_pivotgrid-header-expandable-cursor: var(--mx-pivotgrid-header-expandable-cursor);
+    --_pivotgrid-header-hover-image: var(--mx-pivotgrid-header-hover-image);
+    --_pivotgrid-header-column-bg: var(--mx-pivotgrid-header-column-bg);
+    --_pivotgrid-header-row-color: var(--mx-pivotgrid-header-row-color);
+    --_pivotgrid-header-row-font-weight: var(--mx-pivotgrid-header-row-font-weight);
+    --_pivotgrid-header-total-bg: var(--mx-pivotgrid-header-total-bg);
+    --_pivotgrid-header-total-color: var(--mx-pivotgrid-header-total-color);
+    --_pivotgrid-header-total-font-weight: var(--mx-pivotgrid-header-total-font-weight);
+    --_pivotgrid-header-grand-bg: var(--mx-pivotgrid-header-grand-bg);
+    --_pivotgrid-header-grand-color: var(--mx-pivotgrid-header-grand-color);
+    --_pivotgrid-header-grand-font-weight: var(--mx-pivotgrid-header-grand-font-weight);
+    --_pivotgrid-row-total-color: var(--mx-pivotgrid-row-total-color);
+    --_pivotgrid-row-total-font-weight: var(--mx-pivotgrid-row-total-font-weight);
+    --_pivotgrid-row-grand-color: var(--mx-pivotgrid-row-grand-color);
+    --_pivotgrid-row-grand-font-weight: var(--mx-pivotgrid-row-grand-font-weight);
+    --_pivotgrid-cell-bg: var(--mx-pivotgrid-cell-bg);
+    --_pivotgrid-cell-padding-inline: var(--mx-pivotgrid-cell-padding-inline);
+    --_pivotgrid-cell-border-bottom-width: var(--mx-pivotgrid-cell-border-bottom-width);
+    --_pivotgrid-cell-border-bottom-color: var(--mx-pivotgrid-cell-border-bottom-color);
+    --_pivotgrid-cell-border-end-width: var(--mx-pivotgrid-cell-border-end-width);
+    --_pivotgrid-cell-border-end-color: var(--mx-pivotgrid-cell-border-end-color);
+    --_pivotgrid-cell-total-bg: var(--mx-pivotgrid-cell-total-bg);
+    --_pivotgrid-cell-total-color: var(--mx-pivotgrid-cell-total-color);
+    --_pivotgrid-cell-total-font-weight: var(--mx-pivotgrid-cell-total-font-weight);
+    --_pivotgrid-cell-grand-bg: var(--mx-pivotgrid-cell-grand-bg);
+    --_pivotgrid-cell-grand-color: var(--mx-pivotgrid-cell-grand-color);
+    --_pivotgrid-cell-grand-font-weight: var(--mx-pivotgrid-cell-grand-font-weight);
+    --_pivotgrid-expand-radius: var(--mx-pivotgrid-expand-radius);
+    --_pivotgrid-expand-color: var(--mx-pivotgrid-expand-color);
+    --_pivotgrid-expand-gap: var(--mx-pivotgrid-expand-gap);
+    --_pivotgrid-expand-focus-glow: var(--mx-pivotgrid-expand-focus-glow);
+    --_pivotgrid-expand-focus-outline-width: var(--mx-pivotgrid-expand-focus-outline-width);
+    --_pivotgrid-expand-focus-outline-color: var(--mx-pivotgrid-expand-focus-outline-color);
+    --_pivotgrid-expand-focus-outline-offset: var(--mx-pivotgrid-expand-focus-outline-offset);
+    --_pivotgrid-note-padding-block: var(--mx-pivotgrid-note-padding-block);
+    --_pivotgrid-note-padding-inline: var(--mx-pivotgrid-note-padding-inline);
+    --_pivotgrid-note-gap: var(--mx-pivotgrid-note-gap);
+    --_pivotgrid-note-color: var(--mx-pivotgrid-note-color);
+  }
+
   .mx-popover {
     --_popover-offset: var(--mx-popover-offset);
     --_popover-enter-offset: var(--mx-popover-enter-offset);

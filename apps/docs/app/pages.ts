@@ -276,6 +276,11 @@ export const GROUPS = [
       { id: 'datagrid-api', label: 'API reference', title: 'DataGrid: API reference', path: '/datagrid/api', related: ['datagrid', 'datagrid-layout', 'control'] },
     ],
   },
+  {
+    title: 'PivotGrid',
+    section: 'Components',
+    pages: [{ id: 'pivotgrid', label: 'Overview', title: 'PivotGrid', path: '/pivotgrid', related: ['datagrid', 'chart', 'datagrid-grouping'] }],
+  },
 ] as const;
 
 export type PageId = (typeof GROUPS)[number]['pages'][number]['id'];

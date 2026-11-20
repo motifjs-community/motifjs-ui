@@ -6835,6 +6835,160 @@
     font-size: var(--_pagination-info-font-size, inherit);
   }
 
+  .mx-pivot-grid {
+    background-color: var(--_pivotgrid-grid-bg, transparent);
+    border-style: solid;
+    border-block-start-width: var(--_pivotgrid-grid-border-width, 0px);
+    border-inline-end-width: var(--_pivotgrid-grid-border-width, 0px);
+    border-block-end-width: var(--_pivotgrid-grid-border-width, 0px);
+    border-inline-start-width: var(--_pivotgrid-grid-border-width, 0px);
+    border-block-start-color: var(--_pivotgrid-grid-border-color, currentcolor);
+    border-inline-end-color: var(--_pivotgrid-grid-border-color, currentcolor);
+    border-block-end-color: var(--_pivotgrid-grid-border-color, currentcolor);
+    border-inline-start-color: var(--_pivotgrid-grid-border-color, currentcolor);
+    border-start-start-radius: var(--_pivotgrid-grid-radius, 0px);
+    border-start-end-radius: var(--_pivotgrid-grid-radius, 0px);
+    border-end-start-radius: var(--_pivotgrid-grid-radius, 0px);
+    border-end-end-radius: var(--_pivotgrid-grid-radius, 0px);
+    color: var(--_pivotgrid-grid-color, inherit);
+    font-size: var(--_pivotgrid-grid-font-size, inherit);
+  }
+
+  .mx-pivot-grid__head {
+    background-color: var(--_pivotgrid-head-bg, transparent);
+    border-style: solid;
+    border-block-start-width: 0px;
+    border-inline-end-width: 0px;
+    border-block-end-width: var(--_pivotgrid-head-border-bottom-width, 0px);
+    border-inline-start-width: 0px;
+    border-block-end-color: var(--_pivotgrid-head-border-bottom-color, currentcolor);
+    color: var(--_pivotgrid-head-color, inherit);
+    font-weight: var(--_pivotgrid-head-font-weight, inherit);
+  }
+
+  .mx-pivot-grid__corner {
+    padding-inline-end: var(--_pivotgrid-corner-padding-inline, 0px);
+    padding-inline-start: var(--_pivotgrid-corner-padding-inline, 0px);
+    background-color: var(--_pivotgrid-corner-bg, transparent);
+    border-style: solid;
+    border-block-start-width: 0px;
+    border-inline-end-width: var(--_pivotgrid-corner-border-end-width, 0px);
+    border-block-end-width: 0px;
+    border-inline-start-width: 0px;
+    border-inline-end-color: var(--_pivotgrid-corner-border-end-color, currentcolor);
+  }
+
+  .mx-pivot-grid__header {
+    padding-inline-end: var(--_pivotgrid-header-padding-inline, 0px);
+    padding-inline-start: var(--_pivotgrid-header-padding-inline, 0px);
+    gap: var(--_pivotgrid-header-gap, normal);
+    background-color: var(--_pivotgrid-header-bg, transparent);
+    border-style: solid;
+    border-block-start-width: 0px;
+    border-inline-end-width: var(--_pivotgrid-header-border-end-width, 0px);
+    border-block-end-width: var(--_pivotgrid-header-border-bottom-width, 0px);
+    border-inline-start-width: 0px;
+    border-inline-end-color: var(--_pivotgrid-header-border-end-color, currentcolor);
+    border-block-end-color: var(--_pivotgrid-header-border-bottom-color, currentcolor);
+  }
+
+  .mx-pivot-grid__header[data-expandable] {
+    cursor: var(--_pivotgrid-header-expandable-cursor, inherit);
+  }
+
+  .mx-pivot-grid__header[data-expandable]:hover {
+    background-image: var(--_pivotgrid-header-hover-image, none);
+  }
+
+  .mx-pivot-grid__header[data-axis='column'] {
+    background-color: var(--_pivotgrid-header-column-bg, var(--_pivotgrid-header-bg, transparent));
+  }
+
+  .mx-pivot-grid__header[data-axis='row'] {
+    color: var(--_pivotgrid-header-row-color, inherit);
+    font-weight: var(--_pivotgrid-header-row-font-weight, inherit);
+  }
+
+  .mx-pivot-grid__header[data-kind='total'] {
+    background-color: var(--_pivotgrid-header-total-bg, var(--_pivotgrid-header-bg, transparent));
+    color: var(--_pivotgrid-header-total-color, inherit);
+    font-weight: var(--_pivotgrid-header-total-font-weight, inherit);
+  }
+
+  .mx-pivot-grid__header[data-kind='grand'] {
+    background-color: var(--_pivotgrid-header-grand-bg, var(--_pivotgrid-header-bg, transparent));
+    color: var(--_pivotgrid-header-grand-color, inherit);
+    font-weight: var(--_pivotgrid-header-grand-font-weight, inherit);
+  }
+
+  .mx-pivot-grid__row[data-kind='total'] {
+    color: var(--_pivotgrid-row-total-color, inherit);
+    font-weight: var(--_pivotgrid-row-total-font-weight, inherit);
+  }
+
+  .mx-pivot-grid__row[data-kind='grand'] {
+    color: var(--_pivotgrid-row-grand-color, inherit);
+    font-weight: var(--_pivotgrid-row-grand-font-weight, inherit);
+  }
+
+  .mx-pivot-grid__cell {
+    padding-inline-end: var(--_pivotgrid-cell-padding-inline, 0px);
+    padding-inline-start: var(--_pivotgrid-cell-padding-inline, 0px);
+    background-color: var(--_pivotgrid-cell-bg, transparent);
+    border-style: solid;
+    border-block-start-width: 0px;
+    border-inline-end-width: var(--_pivotgrid-cell-border-end-width, 0px);
+    border-block-end-width: var(--_pivotgrid-cell-border-bottom-width, 0px);
+    border-inline-start-width: 0px;
+    border-inline-end-color: var(--_pivotgrid-cell-border-end-color, currentcolor);
+    border-block-end-color: var(--_pivotgrid-cell-border-bottom-color, currentcolor);
+  }
+
+  .mx-pivot-grid__cell:is([data-row-kind='total'], [data-column-kind='total']) {
+    background-color: var(--_pivotgrid-cell-total-bg, var(--_pivotgrid-cell-bg, transparent));
+    color: var(--_pivotgrid-cell-total-color, inherit);
+    font-weight: var(--_pivotgrid-cell-total-font-weight, inherit);
+  }
+
+  .mx-pivot-grid__cell:is([data-row-kind='grand'], [data-column-kind='grand']) {
+    background-color: var(--_pivotgrid-cell-grand-bg, var(--_pivotgrid-cell-bg, transparent));
+    color: var(--_pivotgrid-cell-grand-color, inherit);
+    font-weight: var(--_pivotgrid-cell-grand-font-weight, inherit);
+  }
+
+  .mx-pivot-grid__expand {
+    gap: var(--_pivotgrid-expand-gap, normal);
+    border-start-start-radius: var(--_pivotgrid-expand-radius, 0px);
+    border-start-end-radius: var(--_pivotgrid-expand-radius, 0px);
+    border-end-start-radius: var(--_pivotgrid-expand-radius, 0px);
+    border-end-end-radius: var(--_pivotgrid-expand-radius, 0px);
+    color: var(--_pivotgrid-expand-color, inherit);
+    outline-style: solid;
+    outline-width: 0px;
+    cursor: pointer;
+  }
+
+  .mx-pivot-grid__expand:focus-visible {
+    box-shadow: var(--_pivotgrid-expand-focus-glow, 0 0 #0000), 0 0 #0000;
+    outline-width: var(--_pivotgrid-expand-focus-outline-width, 0px);
+    outline-color: var(--_pivotgrid-expand-focus-outline-color, currentcolor);
+    outline-offset: var(--_pivotgrid-expand-focus-outline-offset, 0px);
+  }
+
+  .mx-pivot-grid__expand-icon {
+    inline-size: var(--_pivotgrid-icon-size);
+    block-size: var(--_pivotgrid-icon-size);
+  }
+
+  .mx-pivot-grid__note {
+    padding-block-start: var(--_pivotgrid-note-padding-block, 0px);
+    padding-inline-end: var(--_pivotgrid-note-padding-inline, 0px);
+    padding-block-end: var(--_pivotgrid-note-padding-block, 0px);
+    padding-inline-start: var(--_pivotgrid-note-padding-inline, 0px);
+    gap: var(--_pivotgrid-note-gap, normal);
+    color: var(--_pivotgrid-note-color, inherit);
+  }
+
   .mx-popover {
     max-inline-size: var(--_popover-surface-max-width, none);
     background-color: var(--_popover-surface-bg, transparent);

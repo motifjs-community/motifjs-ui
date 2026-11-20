@@ -1,0 +1,73 @@
+{
+  "pivotgrid": {
+    "$description": "PivotGrid: rows summed up by row members down the side and column members across the top, a value where they cross, with totals.",
+    "$selector": ".mx-pivot-grid",
+    "record-height": { "$type": "dimension", "$description": "The height of a row's content; with `row-space`, a row's height." },
+    "row-space": { "$type": "dimension", "$description": "The room a row adds to its content." },
+    "cell-inset": { "$type": "dimension", "$description": "The room at a cell's start and end." },
+    "indent": { "$type": "dimension", "$description": "In the tree layout, how far a member sits in from the one above it." },
+    "line-width": { "$type": "dimension", "$description": "The lines between rows and between columns." },
+    "icon-size": { "$type": "dimension", "$description": "The arrow of a member that opens." },
+    "expand-rotate-open": { "$type": "dimension", "$description": "How far the arrow turns while its member is open." },
+    "$units": {
+      "grid": {
+        "$description": "The whole pivot: its frame, corners, fill and text.",
+        "selector": ".mx-pivot-grid"
+      },
+      "head": {
+        "$description": "The column headers at the top, with the corner.",
+        "selector": ".mx-pivot-grid__head"
+      },
+      "corner": {
+        "$description": "The corner over the row headers: the titles of the row fields along its last row.",
+        "selector": ".mx-pivot-grid__corner"
+      },
+      "header": {
+        "$description": "A member's header, a column's (`column`) or a row's (`row`), pressed anywhere to open its member (`expandable`, under the pointer `hover`); the header of a total (`total`), of the grand total (`grand`), a data field's title (`measure`).",
+        "selector": ".mx-pivot-grid__header",
+        "states": {
+          "expandable": ".mx-pivot-grid__header[data-expandable]",
+          "hover": { "selector": ".mx-pivot-grid__header[data-expandable]:hover", "from": "expandable" },
+          "column": ".mx-pivot-grid__header[data-axis='column']",
+          "row": ".mx-pivot-grid__header[data-axis='row']",
+          "total": ".mx-pivot-grid__header[data-kind='total']",
+          "grand": ".mx-pivot-grid__header[data-kind='grand']",
+          "measure": ".mx-pivot-grid__header[data-kind='measure']"
+        }
+      },
+      "row": {
+        "$description": "A row of the body: of a member, of a total (`total`), of the grand total (`grand`).",
+        "selector": ".mx-pivot-grid__row",
+        "states": {
+          "total": ".mx-pivot-grid__row[data-kind='total']",
+          "grand": ".mx-pivot-grid__row[data-kind='grand']"
+        }
+      },
+      "cell": {
+        "$description": "A value where a row and a column cross: in a total's row or column (`total`), in the grand total's (`grand`).",
+        "selector": ".mx-pivot-grid__cell",
+        "states": {
+          "total": ".mx-pivot-grid__cell:is([data-row-kind='total'], [data-column-kind='total'])",
+          "grand": ".mx-pivot-grid__cell:is([data-row-kind='grand'], [data-column-kind='grand'])"
+        }
+      },
+      "expand": {
+        "$description": "The button of a member that opens and closes, with its arrow and text, inside its header, which takes the pointer (`focus`: focused by the keys).",
+        "selector": ".mx-pivot-grid__expand",
+        "defaults": { "cursor": "pointer" },
+        "states": {
+          "focus": ".mx-pivot-grid__expand:focus-visible"
+        }
+      },
+      "expand-icon": {
+        "$description": "The arrow, turned by `expand-rotate-open` while its member is open.",
+        "selector": ".mx-pivot-grid__expand-icon",
+        "defaults": { "size": "var(--_pivotgrid-icon-size)" }
+      },
+      "note": {
+        "$description": "The line under the table that tells a failed load, with its Retry button.",
+        "selector": ".mx-pivot-grid__note"
+      }
+    }
+  }
+}

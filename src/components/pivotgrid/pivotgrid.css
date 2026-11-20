@@ -1,0 +1,156 @@
+/* PivotGrid. The look binds to data-kind (member | total | grand | header) on body rows, data-kind (member | total |
+   grand | measure), data-axis (row | column) and data-expandable (its member opens) on header cells, data-row-kind
+   and data-column-kind (total | grand) on cells, and aria-expanded on a member's button. Column widths come from
+   --_columns on the viewport, the row height from --_row-px; a row header sticks at its offset from the start (--_at)
+   and a tree's member sits in by --_level. Only the layout is here: every piece's look is a unit of the pivot's schema
+   (`$units`), painted by units.css from the language's tokens. */
+@layer mx.components {
+  .mx-pivot-grid {
+    --_row-height: calc(var(--_pivotgrid-record-height) + var(--_pivotgrid-row-space));
+    /* Stacking inside the pivot only. */
+    --_z-sticky: 1;
+    --_z-head: 2;
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: 0;
+    min-inline-size: 0;
+    overflow: hidden;
+  }
+
+  .mx-pivot-grid__viewport {
+    position: relative;
+    flex: 1 1 auto;
+    min-block-size: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    outline: none;
+  }
+
+  /* The header rows: one grid on the columns of the body, so a header spans rows and columns. */
+  .mx-pivot-grid__head {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: var(--_z-head);
+    display: grid;
+    grid-template-columns: var(--_columns);
+    grid-template-rows: repeat(var(--_depth, 1), var(--_row-px));
+    inline-size: max-content;
+    min-inline-size: 100%;
+  }
+
+  /* A header row groups its cells for assistive technology; they are placed on the header's grid. */
+  .mx-pivot-grid__head-row {
+    display: contents;
+  }
+
+  .mx-pivot-grid__body {
+    position: relative;
+    inline-size: max-content;
+    min-inline-size: 100%;
+  }
+
+  .mx-pivot-grid__row {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    display: grid;
+    grid-template-columns: var(--_columns);
+    grid-template-rows: var(--_row-px);
+    inline-size: max-content;
+    min-inline-size: 100%;
+    block-size: var(--_row-px);
+    will-change: transform;
+    /* A row takes the pointer only on its cells: a row header over several rows reaches down under the rows after its
+       own, which have no cell there. */
+    pointer-events: none;
+  }
+
+  .mx-pivot-grid__row > * {
+    pointer-events: auto;
+  }
+
+  .mx-pivot-grid__corner,
+  .mx-pivot-grid__header,
+  .mx-pivot-grid__cell {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .mx-pivot-grid__cell {
+    justify-content: flex-end;
+    text-overflow: ellipsis;
+  }
+
+  .mx-pivot-grid__header[data-axis='column'] {
+    justify-content: center;
+  }
+
+  /* Row headers and the corner stay at the start while the cells scroll under them. */
+  .mx-pivot-grid__corner,
+  .mx-pivot-grid__header[data-axis='row'] {
+    position: sticky;
+    inset-inline-start: var(--_at, 0);
+    z-index: var(--_z-sticky);
+  }
+
+  /* A row header over several rows is as tall as they are, from its row down; its label stays in the first one. */
+  .mx-pivot-grid__header[data-axis='row'] {
+    align-self: start;
+    align-items: flex-start;
+    block-size: var(--_row-px);
+    padding-inline-start: calc(var(--_pivotgrid-cell-inset) + var(--_level, 0) * var(--_pivotgrid-indent));
+  }
+
+  .mx-pivot-grid__header[data-axis='row'] > :is(.mx-pivot-grid__expand, .mx-pivot-grid__text) {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--_row-px);
+  }
+
+  .mx-pivot-grid__corner {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mx-pivot-grid__text {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mx-pivot-grid__expand {
+    display: inline-flex;
+    align-items: center;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+  }
+
+  .mx-pivot-grid__expand-icon {
+    flex: none;
+  }
+
+  .mx-pivot-grid__expand[aria-expanded='true'] > .mx-pivot-grid__expand-icon {
+    rotate: var(--_pivotgrid-expand-rotate-open);
+  }
+
+  .mx-pivot-grid__note {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+}

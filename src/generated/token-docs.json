@@ -20604,6 +20604,475 @@
     "value": "0.5rem"
   },
   {
+    "name": "pivotgrid.record-height",
+    "cssVar": "--mx-pivotgrid-record-height",
+    "type": "dimension",
+    "ref": "control.height.md",
+    "value": "2rem"
+  },
+  {
+    "name": "pivotgrid.row-space",
+    "cssVar": "--mx-pivotgrid-row-space",
+    "type": "dimension",
+    "ref": "space.1",
+    "value": "0.25rem"
+  },
+  {
+    "name": "pivotgrid.cell-inset",
+    "cssVar": "--mx-pivotgrid-cell-inset",
+    "type": "dimension",
+    "ref": "control.padding.sm",
+    "value": "0.5rem"
+  },
+  {
+    "name": "pivotgrid.indent",
+    "cssVar": "--mx-pivotgrid-indent",
+    "type": "dimension",
+    "ref": "space.5",
+    "value": "1.25rem"
+  },
+  {
+    "name": "pivotgrid.line-width",
+    "cssVar": "--mx-pivotgrid-line-width",
+    "type": "dimension",
+    "ref": "border.width.1",
+    "value": "1px"
+  },
+  {
+    "name": "pivotgrid.icon-size",
+    "cssVar": "--mx-pivotgrid-icon-size",
+    "type": "dimension",
+    "ref": "icon.size.sm",
+    "value": "0.75rem"
+  },
+  {
+    "name": "pivotgrid.expand-rotate-open",
+    "cssVar": "--mx-pivotgrid-expand-rotate-open",
+    "type": "dimension",
+    "ref": null,
+    "value": "90deg"
+  },
+  {
+    "name": "pivotgrid.grid.bg",
+    "cssVar": "--mx-pivotgrid-grid-bg",
+    "type": "color",
+    "ref": "color.bg.surface",
+    "value": "#f8f7f3"
+  },
+  {
+    "name": "pivotgrid.grid.border-width",
+    "cssVar": "--mx-pivotgrid-grid-border-width",
+    "type": "dimension",
+    "ref": "border.width.1",
+    "value": "1px"
+  },
+  {
+    "name": "pivotgrid.grid.border-color",
+    "cssVar": "--mx-pivotgrid-grid-border-color",
+    "type": "color",
+    "ref": "color.stroke.card",
+    "value": "rgb(0 0 0 / 0.08)"
+  },
+  {
+    "name": "pivotgrid.grid.radius",
+    "cssVar": "--mx-pivotgrid-grid-radius",
+    "type": "dimension",
+    "ref": "radius.md",
+    "value": "0.375rem"
+  },
+  {
+    "name": "pivotgrid.grid.color",
+    "cssVar": "--mx-pivotgrid-grid-color",
+    "type": "color",
+    "ref": "color.fg.primary",
+    "value": "#1d1c1a"
+  },
+  {
+    "name": "pivotgrid.grid.font-size",
+    "cssVar": "--mx-pivotgrid-grid-font-size",
+    "type": "dimension",
+    "ref": "font.size.body",
+    "value": "0.875rem"
+  },
+  {
+    "name": "pivotgrid.head.bg",
+    "cssVar": "--mx-pivotgrid-head-bg",
+    "type": "color",
+    "ref": "color.bg.bar",
+    "value": "#ebeae5"
+  },
+  {
+    "name": "pivotgrid.head.border-bottom-width",
+    "cssVar": "--mx-pivotgrid-head-border-bottom-width",
+    "type": "dimension",
+    "ref": "border.width.1",
+    "value": "1px"
+  },
+  {
+    "name": "pivotgrid.head.border-bottom-color",
+    "cssVar": "--mx-pivotgrid-head-border-bottom-color",
+    "type": "color",
+    "ref": "color.stroke.control.default",
+    "value": "rgb(0 0 0 / 0.12)"
+  },
+  {
+    "name": "pivotgrid.head.color",
+    "cssVar": "--mx-pivotgrid-head-color",
+    "type": "color",
+    "ref": "color.fg.secondary",
+    "value": "#5e5c55"
+  },
+  {
+    "name": "pivotgrid.head.font-weight",
+    "cssVar": "--mx-pivotgrid-head-font-weight",
+    "type": "fontWeight",
+    "ref": "font.weight.medium",
+    "value": "500"
+  },
+  {
+    "name": "pivotgrid.corner.bg",
+    "cssVar": "--mx-pivotgrid-corner-bg",
+    "type": "color",
+    "ref": "color.bg.bar",
+    "value": "#ebeae5"
+  },
+  {
+    "name": "pivotgrid.corner.padding-inline",
+    "cssVar": "--mx-pivotgrid-corner-padding-inline",
+    "type": "dimension",
+    "ref": "control.padding.sm",
+    "value": "0.5rem"
+  },
+  {
+    "name": "pivotgrid.corner.border-end-width",
+    "cssVar": "--mx-pivotgrid-corner-border-end-width",
+    "type": "dimension",
+    "ref": "border.width.1",
+    "value": "1px"
+  },
+  {
+    "name": "pivotgrid.corner.border-end-color",
+    "cssVar": "--mx-pivotgrid-corner-border-end-color",
+    "type": "color",
+    "ref": "color.stroke.divider",
+    "value": "rgb(0 0 0 / 0.1)"
+  },
+  {
+    "name": "pivotgrid.header.bg",
+    "cssVar": "--mx-pivotgrid-header-bg",
+    "type": "color",
+    "ref": "color.bg.surface",
+    "value": "#f8f7f3"
+  },
+  {
+    "name": "pivotgrid.header.padding-inline",
+    "cssVar": "--mx-pivotgrid-header-padding-inline",
+    "type": "dimension",
+    "ref": "control.padding.sm",
+    "value": "0.5rem"
+  },
+  {
+    "name": "pivotgrid.header.gap",
+    "cssVar": "--mx-pivotgrid-header-gap",
+    "type": "dimension",
+    "ref": "space.1",
+    "value": "0.25rem"
+  },
+  {
+    "name": "pivotgrid.header.border-end-width",
+    "cssVar": "--mx-pivotgrid-header-border-end-width",
+    "type": "dimension",
+    "ref": "border.width.1",
+    "value": "1px"
+  },
+  {
+    "name": "pivotgrid.header.border-end-color",
+    "cssVar": "--mx-pivotgrid-header-border-end-color",
+    "type": "color",
+    "ref": "color.stroke.divider",
+    "value": "rgb(0 0 0 / 0.1)"
+  },
+  {
+    "name": "pivotgrid.header.border-bottom-width",
+    "cssVar": "--mx-pivotgrid-header-border-bottom-width",
+    "type": "dimension",
+    "ref": "border.width.1",
+    "value": "1px"
+  },
+  {
+    "name": "pivotgrid.header.border-bottom-color",
+    "cssVar": "--mx-pivotgrid-header-border-bottom-color",
+    "type": "color",
+    "ref": "color.stroke.divider",
+    "value": "rgb(0 0 0 / 0.1)"
+  },
+  {
+    "name": "pivotgrid.header.expandable.cursor",
+    "cssVar": "--mx-pivotgrid-header-expandable-cursor",
+    "type": "keyword",
+    "ref": null,
+    "value": "pointer"
+  },
+  {
+    "name": "pivotgrid.header.hover.image",
+    "cssVar": "--mx-pivotgrid-header-hover-image",
+    "type": "keyword",
+    "ref": null,
+    "value": "linear-gradient(rgb(0 0 0 / 0.0373), rgb(0 0 0 / 0.0373))"
+  },
+  {
+    "name": "pivotgrid.header.column.bg",
+    "cssVar": "--mx-pivotgrid-header-column-bg",
+    "type": "color",
+    "ref": "color.bg.bar",
+    "value": "#ebeae5"
+  },
+  {
+    "name": "pivotgrid.header.row.color",
+    "cssVar": "--mx-pivotgrid-header-row-color",
+    "type": "color",
+    "ref": "color.fg.primary",
+    "value": "#1d1c1a"
+  },
+  {
+    "name": "pivotgrid.header.row.font-weight",
+    "cssVar": "--mx-pivotgrid-header-row-font-weight",
+    "type": "fontWeight",
+    "ref": "font.weight.regular",
+    "value": "400"
+  },
+  {
+    "name": "pivotgrid.header.total.bg",
+    "cssVar": "--mx-pivotgrid-header-total-bg",
+    "type": "color",
+    "ref": "color.bg.bar",
+    "value": "#ebeae5"
+  },
+  {
+    "name": "pivotgrid.header.total.color",
+    "cssVar": "--mx-pivotgrid-header-total-color",
+    "type": "color",
+    "ref": "color.fg.primary",
+    "value": "#1d1c1a"
+  },
+  {
+    "name": "pivotgrid.header.total.font-weight",
+    "cssVar": "--mx-pivotgrid-header-total-font-weight",
+    "type": "fontWeight",
+    "ref": "font.weight.medium",
+    "value": "500"
+  },
+  {
+    "name": "pivotgrid.header.grand.bg",
+    "cssVar": "--mx-pivotgrid-header-grand-bg",
+    "type": "color",
+    "ref": "color.bg.bar",
+    "value": "#ebeae5"
+  },
+  {
+    "name": "pivotgrid.header.grand.color",
+    "cssVar": "--mx-pivotgrid-header-grand-color",
+    "type": "color",
+    "ref": "color.fg.primary",
+    "value": "#1d1c1a"
+  },
+  {
+    "name": "pivotgrid.header.grand.font-weight",
+    "cssVar": "--mx-pivotgrid-header-grand-font-weight",
+    "type": "fontWeight",
+    "ref": "font.weight.medium",
+    "value": "500"
+  },
+  {
+    "name": "pivotgrid.row.total.color",
+    "cssVar": "--mx-pivotgrid-row-total-color",
+    "type": "color",
+    "ref": "color.fg.primary",
+    "value": "#1d1c1a"
+  },
+  {
+    "name": "pivotgrid.row.total.font-weight",
+    "cssVar": "--mx-pivotgrid-row-total-font-weight",
+    "type": "fontWeight",
+    "ref": "font.weight.medium",
+    "value": "500"
+  },
+  {
+    "name": "pivotgrid.row.grand.color",
+    "cssVar": "--mx-pivotgrid-row-grand-color",
+    "type": "color",
+    "ref": "color.fg.primary",
+    "value": "#1d1c1a"
+  },
+  {
+    "name": "pivotgrid.row.grand.font-weight",
+    "cssVar": "--mx-pivotgrid-row-grand-font-weight",
+    "type": "fontWeight",
+    "ref": "font.weight.medium",
+    "value": "500"
+  },
+  {
+    "name": "pivotgrid.cell.bg",
+    "cssVar": "--mx-pivotgrid-cell-bg",
+    "type": "color",
+    "ref": "color.bg.surface",
+    "value": "#f8f7f3"
+  },
+  {
+    "name": "pivotgrid.cell.padding-inline",
+    "cssVar": "--mx-pivotgrid-cell-padding-inline",
+    "type": "dimension",
+    "ref": "control.padding.sm",
+    "value": "0.5rem"
+  },
+  {
+    "name": "pivotgrid.cell.border-bottom-width",
+    "cssVar": "--mx-pivotgrid-cell-border-bottom-width",
+    "type": "dimension",
+    "ref": "border.width.1",
+    "value": "1px"
+  },
+  {
+    "name": "pivotgrid.cell.border-bottom-color",
+    "cssVar": "--mx-pivotgrid-cell-border-bottom-color",
+    "type": "color",
+    "ref": "color.stroke.divider",
+    "value": "rgb(0 0 0 / 0.1)"
+  },
+  {
+    "name": "pivotgrid.cell.border-end-width",
+    "cssVar": "--mx-pivotgrid-cell-border-end-width",
+    "type": "dimension",
+    "ref": "border.width.1",
+    "value": "1px"
+  },
+  {
+    "name": "pivotgrid.cell.border-end-color",
+    "cssVar": "--mx-pivotgrid-cell-border-end-color",
+    "type": "color",
+    "ref": "color.stroke.divider",
+    "value": "rgb(0 0 0 / 0.1)"
+  },
+  {
+    "name": "pivotgrid.cell.total.bg",
+    "cssVar": "--mx-pivotgrid-cell-total-bg",
+    "type": "color",
+    "ref": "color.bg.bar",
+    "value": "#ebeae5"
+  },
+  {
+    "name": "pivotgrid.cell.total.color",
+    "cssVar": "--mx-pivotgrid-cell-total-color",
+    "type": "color",
+    "ref": "color.fg.primary",
+    "value": "#1d1c1a"
+  },
+  {
+    "name": "pivotgrid.cell.total.font-weight",
+    "cssVar": "--mx-pivotgrid-cell-total-font-weight",
+    "type": "fontWeight",
+    "ref": "font.weight.medium",
+    "value": "500"
+  },
+  {
+    "name": "pivotgrid.cell.grand.bg",
+    "cssVar": "--mx-pivotgrid-cell-grand-bg",
+    "type": "color",
+    "ref": "color.bg.bar",
+    "value": "#ebeae5"
+  },
+  {
+    "name": "pivotgrid.cell.grand.color",
+    "cssVar": "--mx-pivotgrid-cell-grand-color",
+    "type": "color",
+    "ref": "color.fg.primary",
+    "value": "#1d1c1a"
+  },
+  {
+    "name": "pivotgrid.cell.grand.font-weight",
+    "cssVar": "--mx-pivotgrid-cell-grand-font-weight",
+    "type": "fontWeight",
+    "ref": "font.weight.medium",
+    "value": "500"
+  },
+  {
+    "name": "pivotgrid.expand.radius",
+    "cssVar": "--mx-pivotgrid-expand-radius",
+    "type": "dimension",
+    "ref": "radius.sm",
+    "value": "0.25rem"
+  },
+  {
+    "name": "pivotgrid.expand.color",
+    "cssVar": "--mx-pivotgrid-expand-color",
+    "type": "color",
+    "ref": "color.fg.secondary",
+    "value": "#5e5c55"
+  },
+  {
+    "name": "pivotgrid.expand.gap",
+    "cssVar": "--mx-pivotgrid-expand-gap",
+    "type": "dimension",
+    "ref": "space.1",
+    "value": "0.25rem"
+  },
+  {
+    "name": "pivotgrid.expand.focus.glow",
+    "cssVar": "--mx-pivotgrid-expand-focus-glow",
+    "type": "shadow",
+    "ref": "focus.ring.halo-inset",
+    "value": "inset 0px 0px 0px 3px rgb(255 255 255 / 0.7)"
+  },
+  {
+    "name": "pivotgrid.expand.focus.outline-width",
+    "cssVar": "--mx-pivotgrid-expand-focus-outline-width",
+    "type": "dimension",
+    "ref": "focus.ring.width",
+    "value": "2px"
+  },
+  {
+    "name": "pivotgrid.expand.focus.outline-color",
+    "cssVar": "--mx-pivotgrid-expand-focus-outline-color",
+    "type": "color",
+    "ref": "focus.ring.color",
+    "value": "#1d1c1a"
+  },
+  {
+    "name": "pivotgrid.expand.focus.outline-offset",
+    "cssVar": "--mx-pivotgrid-expand-focus-outline-offset",
+    "type": "dimension",
+    "ref": null,
+    "value": "calc(2px * -1)"
+  },
+  {
+    "name": "pivotgrid.note.padding-block",
+    "cssVar": "--mx-pivotgrid-note-padding-block",
+    "type": "dimension",
+    "ref": "space.2",
+    "value": "0.5rem"
+  },
+  {
+    "name": "pivotgrid.note.padding-inline",
+    "cssVar": "--mx-pivotgrid-note-padding-inline",
+    "type": "dimension",
+    "ref": "space.3",
+    "value": "0.75rem"
+  },
+  {
+    "name": "pivotgrid.note.gap",
+    "cssVar": "--mx-pivotgrid-note-gap",
+    "type": "dimension",
+    "ref": "space.3",
+    "value": "0.75rem"
+  },
+  {
+    "name": "pivotgrid.note.color",
+    "cssVar": "--mx-pivotgrid-note-color",
+    "type": "color",
+    "ref": "color.danger.fg",
+    "value": "#b03659"
+  },
+  {
     "name": "popover.offset",
     "cssVar": "--mx-popover-offset",
     "type": "dimension",

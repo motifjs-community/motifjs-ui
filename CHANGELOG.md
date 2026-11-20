@@ -117,6 +117,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   a plain number under any column. Needs `@motifx-community/data` with `countDistinct`.
 - The kit strings `gridSummaryCountDistinct` and `gridSummaryCountDistinctOtherColumn`, and the summary texts
   `countDistinct` and `countDistinctOtherColumn`.
+- `PivotGrid` (its first part): the rows of `data` or a `dataSource` summed up by row fields down the side and column
+  fields across the top, a value of every data field where they cross, the totals of open members and the grand
+  totals. A field (`PivotGridField`) has an `area` (`row`, `column`, `data`, `filter`), groups dates by their parts and
+  numbers by ranges (`groupInterval`; a list makes a hierarchy), orders its members by value, by text or by a data
+  field's total, keeps the members of `filterValues` (in every area, by intervals and computed values too), and sums up
+  with a summary type or `calculateCustomSummary`. Row headers make a tree or a table (`rowHeaderLayout`), several data
+  fields run across or down (`dataFieldArea`), totals come after or before their members (`showTotalsPrior`) and turn
+  off per axis or per field. The data layer computes the pivot: in the browser for rows in memory, where a member opens
+  without a new load, or on the server where the adapter can, where a member's children load when it opens. Only the
+  rows and columns in view are drawn, the headers kept at the top and the start. `cellTemplate`, `cellClass`,
+  `onCellClick`, `onExpanding` and `onExpanded`, `onContentReady`, and `onDataErrorOccurred` with a Retry button.
+- The kit strings `pivotGrandTotal`, `pivotTotal`, `pivotEmpty`, `pivotQuarter`, `pivotRange`, and the `pivotgrid`
+  token schema with the values of the five design languages.
 
 ### Fixed
 

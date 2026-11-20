@@ -165,6 +165,7 @@ const LOAD: Record<PageId, () => Promise<unknown>> = {
   'datagrid-scrolling': () => import('../pages/datagrid/DataGridScrollingPage'),
   'datagrid-layout': () => import('../pages/datagrid/DataGridLayoutPage'),
   'datagrid-api': () => import('../pages/datagrid/DataGridApiPage'),
+  pivotgrid: () => import('../pages/pivotgrid/PivotGridPage'),
 };
 
 /** A page and its texts in the reader's language. */

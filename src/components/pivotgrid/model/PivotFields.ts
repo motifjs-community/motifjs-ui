@@ -52,10 +52,11 @@ export class PivotFields<T> {
     return at >= 0 ? at : this.data.findIndex((f) => f.field === name);
   }
 
-  /** What the data layer is asked: the levels, the measures and the filter, with the members open on each axis. */
+  /** What the data layer is asked: the levels, the measures, the filter and the members kept, with those open on each axis. */
   options(expandedRows: true | unknown[][], expandedColumns: true | unknown[][]): data.PivotLoadOptions<T> {
     return {
       filter: this.filter(),
+      keep: this.keep(),
       rows: this.rows.map((l) => this.level(l)),
       columns: this.columns.map((l) => this.level(l)),
       measures: this.data.map((f) => this.measure(f)),
@@ -65,9 +66,8 @@ export class PivotFields<T> {
   }
 
   /**
-   * The rows `filterValues` keep, over every field that has them: one of the values (`include`), or none of them
-   * (`exclude`); `null` among them stands for empty values. A field grouped by an interval or read with `value` filters
-   * through its header filter instead.
+   * The rows the `filterValues` of the fields read from `field` as they are keep: one of the values (`include`), or none
+   * of them (`exclude`); `null` among them stands for empty values. The others are kept by their members (`keep`).
    */
   filter(): data.FilterExpression | null {
     const parts: data.FilterExpression[] = [];
@@ -79,6 +79,24 @@ export class PivotFields<T> {
       parts.push(f.filterType === 'exclude' ? data.not(kept) : kept);
     }
     return data.and(...parts);
+  }
+
+  /**
+   * The members the `filterValues` of the fields grouped by an interval or read with `value` keep: a value names a
+   * member of the field's first level, a list of values a member from the first level down (`[2024, 2]`).
+   */
+  keep(): data.PivotKeep<T>[] {
+    const out: data.PivotKeep<T>[] = [];
+    for (const f of this.fields) {
+      const values = f.filterValues;
+      if (!values?.length || (!f.value && f.groupInterval === undefined)) continue;
+      const given = f.groupInterval;
+      const intervals = given === undefined ? [] : Array.isArray(given) ? [...(given as readonly data.PivotInterval[])] : [given as data.PivotInterval];
+      const keep: data.PivotKeep<T> = { field: this.nameOf(f), intervals, paths: values.map((v) => (Array.isArray(v) ? v : [v])), type: f.filterType ?? 'include' };
+      if (f.value) keep.value = f.value;
+      out.push(keep);
+    }
+    return out;
   }
 
   private levels(area: 'row' | 'column'): PivotAxisLevel<T>[] {

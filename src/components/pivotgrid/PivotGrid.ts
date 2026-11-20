@@ -1,0 +1,417 @@
+import { Emitter, reactive, type Bind, type Component, type Event as MotifEvent, type IBaseProp, type IDisposable } from '@motifx/core';
+import { data } from '@motifx-community/data';
+import { Control } from '../../core/control';
+import { part } from '../../core/draw-parts';
+import { fillText } from '../../core/fill-text';
+import { boxOf, lengthOf, measure, onLayout, probeLengths } from '../../core/measure';
+import { onLanguage } from '../../core/on-language';
+import { kept, put, text } from '../../core/part-writes';
+import { uiLocale } from '../../core/ui-locale';
+import type { UiStrings } from '../../core/ui-strings';
+import { CellFormatter } from '../../parts/table/CellFormatter';
+import { Button } from '../button/Button';
+import { LoadPanel } from '../loadpanel/LoadPanel';
+import { PivotExpansion } from './model/PivotExpansion';
+import { PivotFields } from './model/PivotFields';
+import { PivotLayout, type PivotLayoutOptions } from './model/PivotLayout';
+import { PivotLoader } from './model/PivotLoader';
+import { PivotTexts } from './model/PivotTexts';
+import type { PivotGridCellClickEventArgs } from './pivot-grid-cell-click-event-args';
+import type { PivotGridContentReadyEventArgs } from './pivot-grid-content-ready-event-args';
+import type { PivotGridDataErrorEventArgs } from './pivot-grid-data-error-event-args';
+import type { PivotGridExpandedEventArgs } from './pivot-grid-expanded-event-args';
+import type { PivotGridExpandingEventArgs } from './pivot-grid-expanding-event-args';
+import type { PivotGridField } from './pivot-grid-field';
+import type { PivotGridProps } from './pivot-grid-props';
+import { PivotView } from './view/PivotView';
+
+const OWN = [
+  'data',
+  'dataSource',
+  'fields',
+  'rowHeaderLayout',
+  'dataFieldArea',
+  'showRowTotals',
+  'showColumnTotals',
+  'showRowGrandTotals',
+  'showColumnGrandTotals',
+  'showTotalsPrior',
+  'emptyText',
+  'rowHeight',
+  'locale',
+  'texts',
+  'label',
+] as const;
+/** What a new load is needed for; the other props only lay the result out again. */
+const LOADS = ['data', 'dataSource', 'fields'] as const;
+const LAYS = ['rowHeaderLayout', 'dataFieldArea', 'showRowTotals', 'showColumnTotals', 'showRowGrandTotals', 'showColumnGrandTotals', 'showTotalsPrior', 'emptyText', 'locale', 'texts'] as const;
+const ROW_HEIGHT = 'var(--_row-height)';
+
+/**
+ * A pivot table: the rows of `data` or a `dataSource` summed up by row fields down the side and column fields across
+ * the top, a value of every data field where they cross, with totals. The data layer computes it (`loadPivot`): in the
+ * browser for rows in memory, on the server where the source's adapter can. Members open and close; the table draws
+ * only the rows and columns in view, its headers kept at the top and the start.
+ *
+ * @example
+ * <PivotGrid data={sales} fields={[
+ *   { field: 'region', area: 'row' },
+ *   { field: 'date', type: 'date', area: 'column', groupInterval: ['year', 'quarter'] },
+ *   { field: 'amount', type: 'number', area: 'data', summaryType: 'sum' },
+ * ]} />
+ */
+export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T>> {
+  readonly viewport: Component<HTMLDivElement>;
+  readonly head: Component<HTMLDivElement>;
+  readonly body: Component<HTMLDivElement>;
+  private readonly note: Component<HTMLDivElement>;
+  private readonly noteText: Component<HTMLSpanElement>;
+  private readonly retry: Button;
+  private readonly panel: LoadPanel;
+  private readonly table: PivotView<T>;
+  private readonly loader = new PivotLoader<T>();
+  private readonly expansion = new PivotExpansion();
+  private readonly state = reactive({ status: 'idle' as 'idle' | 'loading' | 'ready' | 'error' });
+  private model = new PivotFields<T>([]);
+  private loaded: data.PivotLoadResult | null = null;
+  private laidOut: PivotLayout<T> | null = null;
+  private formatterCache: CellFormatter | null = null;
+  private failure: data.DataError | null = null;
+  private watching: IDisposable | null = null;
+  private loadAsked = false;
+  /** Opened members that wait for a server's answer, told with `onExpanded` once it is drawn. */
+  private waiting: PivotGridExpandedEventArgs[] = [];
+  private readonly cellClickEmitter = new Emitter<PivotGridCellClickEventArgs<T>>();
+  private readonly expandingEmitter = new Emitter<PivotGridExpandingEventArgs>();
+  private readonly expandedEmitter = new Emitter<PivotGridExpandedEventArgs>();
+  private readonly contentReadyEmitter = new Emitter<PivotGridContentReadyEventArgs>();
+  private readonly dataErrorEmitter = new Emitter<PivotGridDataErrorEventArgs>();
+
+  constructor(props?: IBaseProp<PivotGridProps<T>>) {
+    super('div', props);
+    const own = (this.props ?? {}) as PivotGridProps<T>;
+    this.class.add('mx-pivot-grid');
+    this.viewport = part<HTMLDivElement>(this, 'div', 'mx-pivot-grid__viewport');
+    this.viewport.attr.add({ role: 'grid', tabindex: '0' });
+    this.head = part<HTMLDivElement>(this.viewport, 'div', 'mx-pivot-grid__head');
+    this.head.attr.add({ role: 'rowgroup' });
+    this.body = part<HTMLDivElement>(this.viewport, 'div', 'mx-pivot-grid__body');
+    this.body.attr.add({ role: 'rowgroup' });
+    this.note = part<HTMLDivElement>(this, 'div', 'mx-pivot-grid__note');
+    this.note.attr.add({ role: 'alert' });
+    this.noteText = part<HTMLSpanElement>(this.note, 'span', 'mx-pivot-grid__note-text');
+    this.retry = new Button({});
+    this.retry.motif.on('click', () => this.refresh());
+    this.note.controls.add(this.retry);
+    kept(this.note, false);
+    this.panel = new LoadPanel({ target: this.viewport, value: () => this.state.status === 'loading', delay: 300 });
+    this.controls.add(this.panel);
+    this.table = new PivotView<T>(this.viewport, this.head, this.body, {
+      emptyText: () => this.emptyText,
+      cellTemplate: () => (this.props as PivotGridProps<T> | undefined)?.cellTemplate,
+      cellClass: () => (this.props as PivotGridProps<T> | undefined)?.cellClass,
+      toggle: (axis, member) => this.toggle(axis, member),
+      cellClick: (ctx, event) => this.cellClickEmitter.fire({ ...ctx, event }),
+    });
+
+    for (const name of OWN) if (own[name] !== undefined) this.bindProperty(name, own[name]);
+    if (own.onCellClick) this.onCellClick(own.onCellClick);
+    if (own.onExpanding) this.onExpanding(own.onExpanding);
+    if (own.onExpanded) this.onExpanded(own.onExpanded);
+    if (own.onContentReady) this.onContentReady(own.onContentReady);
+    if (own.onDataErrorOccurred) this.onDataErrorOccurred(own.onDataErrorOccurred);
+
+    for (const name of LOADS) this.observeProperty(name, () => this.askLoad());
+    this.observeProperty('dataSource', () => this.watchSource());
+    for (const name of LAYS) this.observeProperty(name, () => this.layOut());
+    this.observeProperty('label', () => put(this.viewport, 'aria-label', this.label || null));
+    this.observeProperty('rowHeight', () => this.askMeasure());
+    onLanguage(this, () => {
+      this.retry.text = this.string('retry');
+      this.layOut();
+    });
+    probeLengths(this, [ROW_HEIGHT], 'block');
+    onLayout(this.viewport, 'size', () => this.askMeasure(), { owner: this });
+    onLayout(this.viewport, 'look', () => this.askMeasure(), { owner: this });
+    this.viewport.motif.on('scroll', () => this.askMeasure());
+    this.motif.setDisposable(() => {
+      this.loader.dispose();
+      this.watching?.dispose();
+      this.cellClickEmitter.dispose();
+      this.expandingEmitter.dispose();
+      this.expandedEmitter.dispose();
+      this.contentReadyEmitter.dispose();
+      this.dataErrorEmitter.dispose();
+    });
+  }
+
+  // Properties (see PivotGridProps).
+
+  get data(): readonly T[] {
+    return this.getProperty<readonly T[] | undefined>('data') ?? [];
+  }
+  set data(value: Bind<readonly T[]>) {
+    this.assignProperty('data', value);
+  }
+  get dataSource(): data.DataSource<T, any> | null {
+    return this.getProperty<data.DataSource<T, any> | null | undefined>('dataSource') ?? null;
+  }
+  set dataSource(value: Bind<data.DataSource<T, any> | null>) {
+    this.assignProperty('dataSource', value);
+  }
+  get fields(): readonly PivotGridField<T>[] {
+    return this.getProperty<readonly PivotGridField<T>[] | undefined>('fields') ?? [];
+  }
+  set fields(value: Bind<readonly PivotGridField<T>[]>) {
+    this.assignProperty('fields', value);
+  }
+  get rowHeaderLayout(): 'tree' | 'tabular' {
+    return this.getProperty<'tree' | 'tabular' | undefined>('rowHeaderLayout') === 'tabular' ? 'tabular' : 'tree';
+  }
+  set rowHeaderLayout(value: Bind<'tree' | 'tabular'>) {
+    this.assignProperty('rowHeaderLayout', value);
+  }
+  get dataFieldArea(): 'column' | 'row' {
+    return this.getProperty<'column' | 'row' | undefined>('dataFieldArea') === 'row' ? 'row' : 'column';
+  }
+  set dataFieldArea(value: Bind<'column' | 'row'>) {
+    this.assignProperty('dataFieldArea', value);
+  }
+  get showRowTotals(): boolean {
+    return this.getProperty<boolean | undefined>('showRowTotals') !== false;
+  }
+  set showRowTotals(value: Bind<boolean>) {
+    this.assignProperty('showRowTotals', value);
+  }
+  get showColumnTotals(): boolean {
+    return this.getProperty<boolean | undefined>('showColumnTotals') !== false;
+  }
+  set showColumnTotals(value: Bind<boolean>) {
+    this.assignProperty('showColumnTotals', value);
+  }
+  get showRowGrandTotals(): boolean {
+    return this.getProperty<boolean | undefined>('showRowGrandTotals') !== false;
+  }
+  set showRowGrandTotals(value: Bind<boolean>) {
+    this.assignProperty('showRowGrandTotals', value);
+  }
+  get showColumnGrandTotals(): boolean {
+    return this.getProperty<boolean | undefined>('showColumnGrandTotals') !== false;
+  }
+  set showColumnGrandTotals(value: Bind<boolean>) {
+    this.assignProperty('showColumnGrandTotals', value);
+  }
+  get showTotalsPrior(): 'none' | 'rows' | 'columns' | 'both' {
+    return this.getProperty<'none' | 'rows' | 'columns' | 'both' | undefined>('showTotalsPrior') ?? 'none';
+  }
+  set showTotalsPrior(value: Bind<'none' | 'rows' | 'columns' | 'both'>) {
+    this.assignProperty('showTotalsPrior', value);
+  }
+  get emptyText(): string {
+    return this.getProperty<string | undefined>('emptyText') ?? '';
+  }
+  set emptyText(value: Bind<string>) {
+    this.assignProperty('emptyText', value);
+  }
+  get rowHeight(): number | null {
+    const h = this.getProperty<number | undefined>('rowHeight');
+    return typeof h === 'number' && h > 0 ? h : null;
+  }
+  set rowHeight(value: Bind<number>) {
+    this.assignProperty('rowHeight', value);
+  }
+  get locale(): string {
+    return this.getProperty<string | undefined>('locale') || uiLocale.locale;
+  }
+  set locale(value: Bind<string>) {
+    this.assignProperty('locale', value);
+  }
+  get texts(): Partial<UiStrings> {
+    return this.getProperty<Partial<UiStrings> | undefined>('texts') ?? {};
+  }
+  set texts(value: Bind<Partial<UiStrings>>) {
+    this.assignProperty('texts', value);
+  }
+  get label(): string {
+    return this.getProperty<string | undefined>('label') ?? '';
+  }
+  set label(value: Bind<string>) {
+    this.assignProperty('label', value);
+  }
+
+  /** Whether the pivot is loading, drawn, failed, or has not loaded yet. */
+  get status(): 'idle' | 'loading' | 'ready' | 'error' {
+    return this.state.status;
+  }
+
+  /** The error of the last load, while `status` is `'error'`. */
+  get error(): data.DataError | null {
+    return this.failure;
+  }
+
+  /** The last result of the data layer, as it gave it. */
+  get result(): data.PivotLoadResult | null {
+    return this.loaded;
+  }
+
+  /** The result laid out as drawn: the lines of both axes and their header cells. */
+  get layout(): PivotLayout<T> | null {
+    return this.laidOut;
+  }
+
+  /** Occurs when a data cell is clicked. */
+  get onCellClick(): MotifEvent<PivotGridCellClickEventArgs<T>> {
+    return this.cellClickEmitter.event;
+  }
+  /** Occurs before a member opens or closes; `cancel` keeps it. */
+  get onExpanding(): MotifEvent<PivotGridExpandingEventArgs> {
+    return this.expandingEmitter.event;
+  }
+  /** Occurs after a member opened or closed and the table shows it. */
+  get onExpanded(): MotifEvent<PivotGridExpandedEventArgs> {
+    return this.expandedEmitter.event;
+  }
+  /** Occurs when a loaded pivot is drawn. */
+  get onContentReady(): MotifEvent<PivotGridContentReadyEventArgs> {
+    return this.contentReadyEmitter.event;
+  }
+  /** Occurs when loading fails. */
+  get onDataErrorOccurred(): MotifEvent<PivotGridDataErrorEventArgs> {
+    return this.dataErrorEmitter.event;
+  }
+
+  /** Loads the pivot again: the rows may have changed. */
+  refresh(): void {
+    this.load();
+  }
+
+  /** Opens every member of an axis. On a server, the members are loaded. */
+  expandAll(area: 'row' | 'column'): void {
+    this.expansion.setAll(area, true);
+    if (this.loader.remote(this.dataSource)) this.load();
+    else this.layOut();
+  }
+
+  /** Closes every member of an axis. */
+  collapseAll(area: 'row' | 'column'): void {
+    this.expansion.setAll(area, false);
+    this.layOut();
+  }
+
+  /** A string of `texts` or `uiLocale`, with `{name}` parts filled. */
+  private string(key: keyof UiStrings, values?: Record<string, unknown>): string {
+    return fillText(this.texts[key] ?? uiLocale.strings[key], this.locale, values);
+  }
+
+  // Several props set at once ask for one load, in the next task.
+  private askLoad() {
+    if (this.loadAsked) return;
+    this.loadAsked = true;
+    queueMicrotask(() => {
+      this.loadAsked = false;
+      if (!this.isDisposed) this.load();
+    });
+  }
+
+  private load() {
+    this.model = new PivotFields(this.fields);
+    this.state.status = 'loading';
+    this.failure = null;
+    kept(this.note, false);
+    const source = this.dataSource;
+    this.loader.load(this.data, source, this.model, this.expansion, this.locale).then(
+      (result) => {
+        if (this.isDisposed) return;
+        this.loaded = result;
+        this.state.status = 'ready';
+        this.layOut();
+        this.contentReadyEmitter.fire({ result });
+        for (const e of this.waiting.splice(0)) this.expandedEmitter.fire(e);
+      },
+      (error: unknown) => {
+        if (this.isDisposed || data.isAbortError(error)) return;
+        const failure = data.DataError.from(error, 'load');
+        this.failure = failure;
+        this.state.status = 'error';
+        this.waiting = [];
+        text(this.noteText, failure.plainMessage);
+        kept(this.note, true);
+        this.dataErrorEmitter.fire({ error: failure });
+      },
+    );
+  }
+
+  /** A data source's new query (filter, search) or its reload loads the pivot again. */
+  private watchSource() {
+    this.watching?.dispose();
+    this.watching = null;
+    const source = this.dataSource;
+    if (!source) return;
+    this.watching = source.onChanged((e) => {
+      if (e.reason === 'query' || e.reason === 'reload' || e.reason === 'rows') this.askLoad();
+    });
+  }
+
+  private layoutOptions(): PivotLayoutOptions {
+    return {
+      rowHeaderLayout: this.rowHeaderLayout,
+      dataFieldArea: this.dataFieldArea,
+      showRowTotals: this.showRowTotals,
+      showColumnTotals: this.showColumnTotals,
+      showRowGrandTotals: this.showRowGrandTotals,
+      showColumnGrandTotals: this.showColumnGrandTotals,
+      showTotalsPrior: this.showTotalsPrior,
+    };
+  }
+
+  private formatter(): CellFormatter {
+    const locale = this.locale;
+    if (this.formatterCache?.locale !== locale) this.formatterCache = new CellFormatter(locale, () => [this.string('yes'), this.string('no')]);
+    return this.formatterCache;
+  }
+
+  /** Lays the last result out again with the props as they read now. */
+  private layOut() {
+    const result = this.loaded;
+    if (!result || this.isDisposed) return;
+    const formatter = this.formatter();
+    const texts = new PivotTexts(this.model, formatter, (key, values) => this.string(key, values));
+    this.laidOut = new PivotLayout(result, this.model, this.expansion, this.layoutOptions(), (axis, m) => texts.member(axis, m), formatter.collator);
+    this.table.draw(this.laidOut, texts);
+    this.askMeasure();
+  }
+
+  private toggle(axis: 'row' | 'column', member: data.PivotMember) {
+    const levels = axis === 'row' ? this.model.rows : this.model.columns;
+    const shown = !!member.children && this.expansion.isOpen(axis, member, levels);
+    const e: PivotGridExpandingEventArgs = { area: axis, path: member.path, expanded: !shown, cancel: false };
+    this.expandingEmitter.fire(e);
+    if (e.cancel) return;
+    this.expansion.set(axis, member.path, !shown);
+    const told = { area: axis, path: member.path, expanded: !shown };
+    // A server computes the children of the members open only: they come with the next load.
+    if (!shown && !member.children && this.loader.remote(this.dataSource)) {
+      this.waiting.push(told);
+      this.load();
+      return;
+    }
+    this.layOut();
+    this.expandedEmitter.fire(told);
+  }
+
+  private askMeasure() {
+    measure(this, this.readView, this.writeView);
+  }
+
+  private readonly readView = () => {
+    const box = boxOf(this.viewport);
+    const head = boxOf(this.head).offsetHeight;
+    return { top: box.scrollTop, start: box.scrollStart, width: box.clientWidth, height: box.clientHeight, head, row: this.rowHeight ?? lengthOf(this, ROW_HEIGHT, 36, 'block') };
+  };
+
+  private readonly writeView = (v: { top: number; start: number; width: number; height: number; head: number; row: number }) => {
+    this.table.setRowHeight(v.row);
+    this.table.viewed(v.top, v.start, v.width, v.height, v.head);
+  };
+}
+

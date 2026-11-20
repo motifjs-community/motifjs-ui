@@ -39,7 +39,9 @@ export interface PivotGridField<T = any> {
   sortBySummaryField?: string | number;
   /**
    * Keeps only the rows with these values of the field (`'include'`), or every row but those (`'exclude'`); `null`
-   * stands for empty values. It applies to a field read from `field` without `groupInterval`.
+   * stands for empty values. A field grouped by an interval keeps members: a value is a member of its first level (a
+   * year), a list a member from the first level down (`[2024, 2]`, the second quarter of 2024). It applies in every
+   * area, and to a field read with `value` too.
    */
   filterValues?: readonly unknown[];
   /** The default is `'include'`. */
