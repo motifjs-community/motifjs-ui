@@ -1,6 +1,8 @@
 import { reactive, type Component, type ComponentBase } from '@motifx/core';
 import type { data } from '@motifx-community/data';
 import { glyphPart, part, removePart } from '../../../core/draw-parts';
+import { focusOn, holdsFocus } from '../../../core/focus';
+import { isRtl, scrollTo } from '../../../core/measure';
 import { orderControls } from '../../../core/order-controls';
 import { css, mark, put, text } from '../../../core/part-writes';
 import { OffsetList } from '../../../parts/table/OffsetList';
@@ -26,6 +28,8 @@ export interface PivotViewHost<T> {
   cellClass(): ((ctx: PivotGridCellContext<T>) => string | undefined) | undefined;
   toggle(axis: 'row' | 'column', member: data.PivotMember): void;
   cellClick(ctx: PivotGridCellContext<T>, event: MouseEvent): void;
+  /** A data cell's name: its row, its column, its data field and its value, as the kit's language puts them. */
+  cellLabel(row: string, column: string, field: string, value: string): string;
 }
 
 type Context<T> = { -readonly [K in keyof PivotGridCellContext<T>]: PivotGridCellContext<T>[K] };
@@ -38,10 +42,10 @@ interface Cell<T> {
   className: string;
 }
 
-/** A header cell: its part, its toggle when its member opens, and the part of its text. */
+/** A header cell: its part, the arrow and text of a member that opens, and the part of its text. */
 interface Head {
   part: Component<HTMLDivElement>;
-  button: Component<HTMLButtonElement> | null;
+  toggle: Component<HTMLSpanElement> | null;
   label: Component<HTMLSpanElement>;
 }
 
@@ -53,6 +57,8 @@ interface Row<T> {
 }
 
 const lineKey = (l: PivotLine) => `${l.kind}|${JSON.stringify(l.member.path)}|${l.measure}`;
+/** A line as the active cell remembers it: a member keeps it when it opens or closes (its line's kind changes). */
+const placeKey = (l: PivotLine) => `${l.kind === 'total' || l.kind === 'grand' ? l.kind : 'member'}|${JSON.stringify(l.member.path)}|${l.measure}`;
 const headKey = (c: PivotHeaderCell) => `${c.kind}|${c.depth}|${JSON.stringify(c.member.path)}|${c.measure}`;
 
 /**
@@ -75,7 +81,17 @@ export class PivotView<T> {
   /** The header's height as laid out (its lines included); 0 until it is read. */
   private headSize = 0;
   private headerWidths: number[] = [];
+  /** The widths of the data columns. */
+  private sizes: number[] = [];
   private columns = new OffsetList([]);
+  /**
+   * The cell with the Tab stop: its row (`h0`, `h1` … a header row, else its line's `placeKey`) and its column (`r0`,
+   * `r1` … a column of row headers, else its line's `placeKey`). It stays drawn wherever the view scrolls.
+   */
+  private active: { row: string; column: string } | null = null;
+  /** Where the active cell was last found: it stays near there when its row or column goes. */
+  private at = { row: 0, column: 0 };
+  private tabStop: Component | null = null;
   private window = { first: 0, end: 0 };
   private readonly heads = new Map<string, Head>();
   private readonly corners = new Map<string, Component<HTMLDivElement>>();
@@ -101,10 +117,91 @@ export class PivotView<T> {
     if (layout.measuresOn('row')) this.headerWidths.push(TITLE_WIDTH);
     // A column of one data field takes its width; with the data fields down the rows, or none, the default.
     const only = fields.data.length === 1 ? 0 : -1;
-    this.columns = new OffsetList(layout.columns.map((c) => fields.data[c.measure >= 0 ? c.measure : only]?.width ?? DATA_WIDTH));
+    this.sizes = layout.columns.map((c) => fields.data[c.measure >= 0 ? c.measure : only]?.width ?? DATA_WIDTH);
+    this.columns = new OffsetList(this.sizes);
     put(this.viewport, 'aria-rowcount', String(layout.columnDepth + layout.rows.length));
     put(this.viewport, 'aria-colcount', String(this.headerWidths.length + layout.columns.length));
+    // A cell that had focus and went (its member opened) gives it to the active cell in its place.
+    const focused = holdsFocus(this.viewport);
     this.place();
+    if (focused && !holdsFocus(this.viewport)) this.focusActive(false);
+  }
+
+  /**
+   * A key on the table: the arrows, Home and End (with Ctrl, to the first and last rows), Page Up and Page Down move the
+   * active cell, over a cell that spans several; Enter and Space open or close the member of a header. Whether it was
+   * used.
+   */
+  key(e: KeyboardEvent): boolean {
+    const layout = this.layout;
+    if (!layout || e.altKey || e.shiftKey) return false;
+    const depth = layout.columnDepth;
+    const rows = depth + layout.rows.length;
+    const columns = this.headerWidths.length + layout.columns.length;
+    let { row, column } = this.position();
+    const from = this.cellAt(row, column);
+    const step = (dr: number, dc: number) => {
+      let r = row;
+      let c = column;
+      do {
+        r += dr;
+        c += dc;
+      } while (r >= 0 && r < rows && c >= 0 && c < columns && this.cellAt(r, c) === from);
+      if (r < 0 || r >= rows || c < 0 || c >= columns) return;
+      row = r;
+      column = c;
+    };
+    const rtl = isRtl(this.viewport);
+    const ctrl = e.ctrlKey || e.metaKey;
+    switch (e.key) {
+      case 'ArrowRight':
+        step(0, rtl ? -1 : 1);
+        break;
+      case 'ArrowLeft':
+        step(0, rtl ? 1 : -1);
+        break;
+      case 'ArrowDown':
+        step(1, 0);
+        break;
+      case 'ArrowUp':
+        step(-1, 0);
+        break;
+      case 'Home':
+        column = 0;
+        if (ctrl) row = 0;
+        break;
+      case 'End':
+        column = columns - 1;
+        if (ctrl) row = rows - 1;
+        break;
+      case 'PageDown':
+        row = Math.min(rows - 1, Math.max(row, depth) + this.pageRows());
+        break;
+      case 'PageUp':
+        if (row >= depth) row = Math.max(depth, row - this.pageRows());
+        break;
+      case 'Enter':
+      case ' ': {
+        const head = this.headerAt(row, column);
+        if (!head || head.cell.open === null) return false;
+        this.host.toggle(head.axis, head.cell.member);
+        return true;
+      }
+      default:
+        return false;
+    }
+    this.setActive(row, column);
+    this.focusActive(true);
+    return true;
+  }
+
+  /** Focuses the active cell (drawn first); with `reveal`, scrolls it into view. */
+  focusActive(reveal: boolean) {
+    if (!this.layout) return;
+    this.place();
+    const part = this.partAt(this.at.row, this.at.column);
+    if (part) focusOn(part, { preventScroll: true });
+    if (reveal) this.reveal(this.at.row, this.at.column);
   }
 
   /** The viewport scrolled or changed its size; the rows and columns in view are drawn. `head` is the header's height. */
@@ -151,18 +248,175 @@ export class PivotView<T> {
     const layout = this.layout;
     if (!layout) return;
     const fixed = this.headerWidths.reduce((a, w) => a + w, 0);
-    const range = this.columns.range(this.start, Math.max(0, this.width - fixed), EXTRA_COLUMNS);
-    this.window = range;
-    const before = this.columns.offsetOf(range.first);
-    const after = this.columns.total - this.columns.offsetOf(range.end);
-    const shown: string[] = [];
-    for (let c = range.first; c < range.end; c++) shown.push(`${this.columns.sizeOf(c)}px`);
-    const columns = [...this.headerWidths.map((w) => `${w}px`), `${before}px`, ...shown, `${after}px`].join(' ');
-    css(this.viewport, '--_columns', columns);
+    this.window = this.columns.range(this.start, Math.max(0, this.width - fixed), EXTRA_COLUMNS);
+    // Every column has its track: a cell is placed on its own, the active one too wherever the view is.
+    css(this.viewport, '--_columns', [...this.headerWidths, ...this.sizes].map((w) => `${w}px`).join(' '));
     css(this.viewport, '--_row-px', `${this.rowHeight}px`);
     css(this.head, '--_depth', String(layout.columnDepth));
+    this.position();
     this.placeHead(layout);
     this.placeRows(layout);
+    this.syncTabStop();
+  }
+
+  /** The active cell's data column, kept drawn; -1 for a column of row headers. */
+  private get keptColumn(): number {
+    return this.at.column - this.headerWidths.length;
+  }
+
+  /** The active cell's line, kept drawn; -1 in the header. */
+  private get keptLine(): number {
+    return this.layout ? this.at.row - this.layout.columnDepth : -1;
+  }
+
+  /** The data columns drawn: those in view, with a few more, and the active cell's. */
+  private shownColumns(): number[] {
+    const out: number[] = [];
+    for (let c = this.window.first; c < this.window.end; c++) out.push(c);
+    const kept = this.keptColumn;
+    if (kept >= 0 && kept < this.sizes.length && (kept < this.window.first || kept >= this.window.end)) out.push(kept);
+    return out;
+  }
+
+  /** Where the active cell is now: found by its row and column, else near where it was; the first cell at first. */
+  private position(): { row: number; column: number } {
+    const layout = this.layout!;
+    const depth = layout.columnDepth;
+    const count = this.headerWidths.length;
+    const rows = depth + layout.rows.length;
+    const columns = count + layout.columns.length;
+    const a = this.active;
+    let row = -1;
+    let column = -1;
+    if (a) {
+      if (/^h\d+$/.test(a.row)) row = Number(a.row.slice(1)) < depth ? Number(a.row.slice(1)) : -1;
+      else {
+        // Where it was first, else looked for.
+        const i = this.at.row - depth;
+        if (i >= 0 && i < layout.rows.length && placeKey(layout.rows[i]) === a.row) row = this.at.row;
+        else {
+          const found = layout.rows.findIndex((l) => placeKey(l) === a.row);
+          row = found >= 0 ? depth + found : -1;
+        }
+      }
+      if (/^r\d+$/.test(a.column)) column = Number(a.column.slice(1)) < count ? Number(a.column.slice(1)) : -1;
+      else {
+        const c = this.at.column - count;
+        if (c >= 0 && c < layout.columns.length && placeKey(layout.columns[c]) === a.column) column = this.at.column;
+        else {
+          const found = layout.columns.findIndex((l) => placeKey(l) === a.column);
+          column = found >= 0 ? count + found : -1;
+        }
+      }
+    }
+    if (row < 0) row = a ? Math.min(this.at.row, rows - 1) : layout.rows.length ? depth : 0;
+    if (column < 0) column = a ? Math.min(this.at.column, columns - 1) : layout.columns.length ? count : 0;
+    this.at = { row: Math.max(0, row), column: Math.max(0, column) };
+    if (!a) this.setActive(this.at.row, this.at.column);
+    return this.at;
+  }
+
+  private setActive(row: number, column: number) {
+    const layout = this.layout!;
+    const depth = layout.columnDepth;
+    const count = this.headerWidths.length;
+    this.active = {
+      row: row < depth ? `h${row}` : placeKey(layout.rows[row - depth]),
+      column: column < count ? `r${column}` : placeKey(layout.columns[column - count]),
+    };
+    this.at = { row, column };
+  }
+
+  /** A cell took focus (a click, a key): it becomes the active cell. */
+  private took(row: string, column: string) {
+    this.active = { row, column };
+    if (this.layout) this.position();
+    this.syncTabStop();
+  }
+
+  /** The active cell is the one Tab stop of the table; without cells, the viewport is, so its scroll can be reached. */
+  private syncTabStop() {
+    const part = this.layout ? this.partAt(this.at.row, this.at.column) : null;
+    if (part === this.tabStop) return;
+    if (this.tabStop && !this.tabStop.isDisposed) put(this.tabStop, 'tabindex', '-1');
+    this.tabStop = part;
+    if (part) put(part, 'tabindex', '0');
+    put(this.viewport, 'tabindex', part ? null : '0');
+  }
+
+  /** What stands at a place of the table, the same for every place a cell spans. */
+  private cellAt(row: number, column: number): string {
+    const head = this.headerAt(row, column);
+    if (head) return `${head.axis}|${headKey(head.cell)}`;
+    const depth = this.layout!.columnDepth;
+    if (row < depth) return row < depth - 1 ? 'corner' : `title${column}`;
+    return `${row}:${column}`;
+  }
+
+  /** The column header or row header at a place, with its axis; `null` for the corner and the data cells. */
+  private headerAt(row: number, column: number): { axis: 'row' | 'column'; cell: PivotHeaderCell } | null {
+    const layout = this.layout!;
+    const depth = layout.columnDepth;
+    const count = this.headerWidths.length;
+    if (row < depth && column >= count) {
+      const c = column - count;
+      const cell = layout.columnHeaders.find((h) => h.depth <= row && row < h.depth + h.depthSpan && h.line <= c && c < h.line + h.span);
+      return cell ? { axis: 'column', cell } : null;
+    }
+    if (row >= depth && column < count) {
+      const i = row - depth;
+      const cell = layout.rowHeaders.find((h) => h.depth <= column && column < h.depth + h.depthSpan && h.line <= i && i < h.line + h.span);
+      return cell ? { axis: 'row', cell } : null;
+    }
+    return null;
+  }
+
+  /** The part drawn for a place of the table. */
+  private partAt(row: number, column: number): Component | null {
+    const layout = this.layout!;
+    const depth = layout.columnDepth;
+    const count = this.headerWidths.length;
+    const head = this.headerAt(row, column);
+    if (head) {
+      const key = headKey(head.cell);
+      if (head.axis === 'column') return this.heads.get(key)?.part ?? null;
+      for (const r of this.rows.values()) {
+        const h = r.heads.get(key);
+        if (h) return h.part;
+      }
+      return null;
+    }
+    if (row < depth) return this.corners.get(row < depth - 1 ? 'corner' : `title${column}`) ?? null;
+    const line = layout.rows[row - depth];
+    const column_ = layout.columns[column - count];
+    return line && column_ ? (this.rows.get(lineKey(line))?.cells.get(lineKey(column_))?.part ?? null) : null;
+  }
+
+  /** The rows a page key moves: those the body shows, less one. */
+  private pageRows(): number {
+    return Math.max(1, Math.floor(Math.max(0, this.height - this.headHeight) / this.rowHeight) - 1);
+  }
+
+  /** Scrolls a place of the table into view: its line under the header, its column past the row headers. */
+  private reveal(row: number, column: number) {
+    const layout = this.layout!;
+    const place: { top?: number; start?: number } = {};
+    const i = row - layout.columnDepth;
+    if (i >= 0) {
+      const geometry = this.geometry();
+      const top = Math.max(0, Math.min(this.top, geometry.spacerHeight - geometry.viewport));
+      const to = geometry.scrollFromVirtual(geometry.revealRow(geometry.virtualFromScroll(top), i));
+      if (to !== top) place.top = to;
+    }
+    const c = column - this.headerWidths.length;
+    if (c >= 0) {
+      const room = Math.max(0, this.width - this.atOf(this.headerWidths.length));
+      const start = this.columns.offsetOf(c);
+      const end = start + this.columns.sizeOf(c);
+      if (start < this.start) place.start = start;
+      else if (end > this.start + room) place.start = Math.min(start, end - room);
+    }
+    if (place.top !== undefined || place.start !== undefined) scrollTo(this.viewport, place);
   }
 
   /** The corner and the column headers in the columns in view. */
@@ -187,20 +441,26 @@ export class PivotView<T> {
     const titles = layout.options.rowHeaderLayout === 'tree' ? [layout.fields.rows.map((l) => layout.fields.title(l.field)).filter((t, i, all) => all.indexOf(t) === i).join(' · ')] : layout.fields.rows.map((l) => layout.fields.title(l.field));
     for (let i = 0; i < count; i++) order[depth - 1].push({ at: i - count, part: this.corner(`title${i}`, depth, 1, i + 1, 1, titles[i] ?? '', seen) });
     const { first, end } = this.window;
+    const kept = this.keptColumn;
     for (const cell of layout.columnHeaders) {
-      const from = Math.max(cell.line, first);
-      const to = Math.min(cell.line + cell.span, end);
+      // The part in view of a header over several columns, so its text shows; else the active column's.
+      let from = Math.max(cell.line, first);
+      let to = Math.min(cell.line + cell.span, end);
+      if (from >= to && kept >= cell.line && kept < cell.line + cell.span) {
+        from = kept;
+        to = kept + 1;
+      }
       if (from >= to) continue;
       const key = headKey(cell);
       seen.add(key);
       let c = this.heads.get(key);
       if (!c) {
-        c = this.headerCell(this.headRows[cell.depth], cell, 'column');
+        c = this.headerCell(this.headRows[cell.depth], cell, 'column', `h${cell.depth}`, placeKey(layout.columns[cell.line]));
         this.heads.set(key, c);
       }
       order[cell.depth].push({ at: from, part: c.part });
       this.writeHeader(c, cell, 'column', texts);
-      css(c.part, 'grid-column', `${count + 2 + from - first} / span ${to - from}`);
+      css(c.part, 'grid-column', `${count + 1 + from} / span ${to - from}`);
       css(c.part, 'grid-row', `${cell.depth + 1} / span ${cell.depthSpan}`);
       put(c.part, 'aria-colindex', String(count + 1 + cell.line));
       put(c.part, 'aria-colspan', cell.span > 1 ? String(cell.span) : null);
@@ -226,6 +486,8 @@ export class PivotView<T> {
     let c = this.corners.get(key);
     if (!c) {
       c = part<HTMLDivElement>(this.headRows[row - 1], 'div', 'mx-pivot-grid__corner');
+      c.attr.add({ tabindex: '-1' });
+      c.motif.on('focus', () => this.took(`h${row - 1}`, `r${column - 1}`));
       this.corners.set(key, c);
     }
     text(c, value);
@@ -248,17 +510,26 @@ export class PivotView<T> {
     const range = geometry.visibleRange(virtualTop);
     const first = Math.max(0, range.first - EXTRA_ROWS);
     const end = Math.min(layout.rows.length, range.end + EXTRA_ROWS);
-    // The row headers each line in view draws: those that start on it, and on the first one those that started above.
+    const lines: number[] = [];
+    for (let i = first; i < end; i++) lines.push(i);
+    const kept = this.keptLine;
+    const apart = kept >= 0 && kept < layout.rows.length && (kept < first || kept >= end);
+    if (apart) lines.push(kept);
+    // The row headers each line drawn draws: those that start on it, on the first one in view those that started above,
+    // and on the active line apart from them those over it.
     const heads = new Map<number, PivotHeaderCell[]>();
-    for (const cell of layout.rowHeaders) {
-      if (cell.line + cell.span <= first || cell.line >= end) continue;
-      const at = Math.max(cell.line, first);
+    const add = (at: number, cell: PivotHeaderCell) => {
       const list = heads.get(at);
       if (list) list.push(cell);
       else heads.set(at, [cell]);
+    };
+    for (const cell of layout.rowHeaders) {
+      if (apart && cell.line <= kept && kept < cell.line + cell.span) add(kept, cell);
+      if (cell.line + cell.span <= first || cell.line >= end) continue;
+      add(Math.max(cell.line, first), cell);
     }
     const seen = new Set<string>();
-    for (let i = first; i < end; i++) {
+    for (const i of lines) {
       const line = layout.rows[i];
       const key = lineKey(line);
       seen.add(key);
@@ -277,7 +548,7 @@ export class PivotView<T> {
       this.placeCells(row, layout);
       // Its headers first, by level, then its cells by column: the order they show in.
       const order = [...row.heads.entries()].sort((a, b) => Number(a[0].split('|')[1]) - Number(b[0].split('|')[1])).map((e) => e[1].part as ComponentBase);
-      for (let c = this.window.first; c < this.window.end; c++) {
+      for (const c of this.shownColumns().sort((a, b) => a - b)) {
         const cell = row.cells.get(lineKey(layout.columns[c]));
         if (cell) order.push(cell.part);
       }
@@ -299,7 +570,7 @@ export class PivotView<T> {
       seen.add(key);
       let c = row.heads.get(key);
       if (!c) {
-        c = this.headerCell(row.part, cell, 'row');
+        c = this.headerCell(row.part, cell, 'row', placeKey(layout.rows[cell.line]), `r${cell.depth}`);
         row.heads.set(key, c);
       }
       this.writeHeader(c, cell, 'row', texts);
@@ -322,10 +593,9 @@ export class PivotView<T> {
 
   private placeCells(row: Row<T>, layout: PivotLayout<T>) {
     const texts = this.texts!;
-    const { first, end } = this.window;
     const count = this.headerWidths.length;
     const seen = new Set<string>();
-    for (let c = first; c < end; c++) {
+    for (const c of this.shownColumns()) {
       const column = layout.columns[c];
       const key = lineKey(column);
       seen.add(key);
@@ -339,8 +609,11 @@ export class PivotView<T> {
       } else {
         this.writeCell(cell, row.line, column, measure, value, shown, layout);
       }
-      css(cell.part, 'grid-column', String(count + 2 + c - first));
+      css(cell.part, 'grid-column', String(count + 1 + c));
       put(cell.part, 'aria-colindex', String(count + 1 + c));
+      // A cell no row falls in reads as having no value, whatever `emptyText` shows.
+      const read = value === undefined ? '' : shown;
+      put(cell.part, 'aria-label', row.line.kind === 'header' ? null : this.host.cellLabel(this.pathText('row', row.line), this.pathText('column', column), layout.fields.data[measure] ? layout.fields.title(layout.fields.data[measure]) : '', read || texts.noValue()));
     }
     for (const [key, cell] of row.cells) {
       if (!seen.has(key)) {
@@ -350,19 +623,19 @@ export class PivotView<T> {
     }
   }
 
-  private headerCell(parent: ComponentBase, cell: PivotHeaderCell, axis: 'row' | 'column'): Head {
+  private headerCell(parent: ComponentBase, cell: PivotHeaderCell, axis: 'row' | 'column', row: string, column: string): Head {
     const c = part<HTMLDivElement>(parent, 'div', 'mx-pivot-grid__header');
-    c.attr.add({ role: axis === 'row' ? 'rowheader' : 'columnheader' });
+    c.attr.add({ role: axis === 'row' ? 'rowheader' : 'columnheader', tabindex: '-1' });
     put(c, 'data-axis', axis);
-    if (cell.open === null) return { part: c, button: null, label: part<HTMLSpanElement>(c, 'span', 'mx-pivot-grid__text') };
-    const button = part<HTMLButtonElement>(c, 'button', 'mx-pivot-grid__expand');
-    button.attr.add({ type: 'button' });
-    glyphPart(button, 'chevron-end', 'mx-pivot-grid__expand-icon');
+    c.motif.on('focus', () => this.took(row, column));
+    if (cell.open === null) return { part: c, toggle: null, label: part<HTMLSpanElement>(c, 'span', 'mx-pivot-grid__text') };
+    // The whole header opens its member, by the pointer anywhere on it and by Enter or Space (`key`).
+    const toggle = part<HTMLSpanElement>(c, 'span', 'mx-pivot-grid__expand');
+    glyphPart(toggle, 'chevron-end', 'mx-pivot-grid__expand-icon');
     const member = cell.member;
-    // The whole header opens its member; the button inside takes the keys (Enter, Space) and its click comes here too.
     mark(c, 'data-expandable', true);
     c.motif.on('click', () => this.host.toggle(axis, member));
-    return { part: c, button, label: part<HTMLSpanElement>(button, 'span', 'mx-pivot-grid__text') };
+    return { part: c, toggle, label: part<HTMLSpanElement>(toggle, 'span', 'mx-pivot-grid__text') };
   }
 
   private writeHeader(c: Head, cell: PivotHeaderCell, axis: 'row' | 'column', texts: PivotTexts<T>) {
@@ -375,7 +648,18 @@ export class PivotView<T> {
           : texts.member(axis, cell.member);
     put(c.part, 'data-kind', cell.kind);
     text(c.label, value);
-    if (c.button) put(c.button, 'aria-expanded', String(cell.open === true));
+    put(c.part, 'aria-expanded', c.toggle ? String(cell.open === true) : null);
+  }
+
+  /** A line as it is read out: the members from the top down ("East › Ankara"), a total, or the grand total. */
+  private pathText(axis: 'row' | 'column', line: PivotLine): string {
+    const texts = this.texts!;
+    const path = line.member.path;
+    if (!path.length) return texts.member(axis, line.member);
+    const levels = axis === 'row' ? this.layout!.fields.rows : this.layout!.fields.columns;
+    const parts = path.map((key, i) => texts.key(levels[i], key));
+    if (line.kind === 'total') parts[parts.length - 1] = texts.total(axis, line.member);
+    return parts.join(' › ');
   }
 
   private context(line: PivotLine, column: PivotLine, measure: number, value: unknown, shown: string, layout: PivotLayout<T>): Context<T> {
@@ -392,7 +676,9 @@ export class PivotView<T> {
 
   private dataCell(row: Row<T>, column: PivotLine, measure: number, value: unknown, shown: string, layout: PivotLayout<T>): Cell<T> {
     const p = part<HTMLDivElement>(row.part, 'div', 'mx-pivot-grid__cell');
-    p.attr.add({ role: 'gridcell' });
+    p.attr.add({ role: 'gridcell', tabindex: '-1' });
+    const at = { row: placeKey(row.line), column: placeKey(column) };
+    p.motif.on('focus', () => this.took(at.row, at.column));
     const template = this.host.cellTemplate();
     const ctx = template ? reactive(this.context(row.line, column, measure, value, shown, layout)) : this.context(row.line, column, measure, value, shown, layout);
     const cell: Cell<T> = { part: p, ctx, content: null, className: '' };

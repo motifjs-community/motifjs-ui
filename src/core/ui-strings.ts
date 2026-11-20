@@ -945,4 +945,6 @@ export interface UiStrings {
   pivotEmpty: string;
   pivotQuarter: string;
   pivotRange: string;
+  pivotCellLabel: string;
+  pivotNoValue: string;
 }

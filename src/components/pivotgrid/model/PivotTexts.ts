@@ -61,6 +61,11 @@ export class PivotTexts<T> {
     }
   }
 
+  /** What a cell without a value is read as. */
+  noValue(): string {
+    return this.text('pivotNoValue');
+  }
+
   /** A value of a data field; `''` for none. A count shows as a plain number unless the field has a format. */
   value(measure: number, value: unknown): string {
     const field = this.fields.data[measure];

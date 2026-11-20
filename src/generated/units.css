@@ -6876,6 +6876,15 @@
     border-block-end-width: 0px;
     border-inline-start-width: 0px;
     border-inline-end-color: var(--_pivotgrid-corner-border-end-color, currentcolor);
+    outline-style: solid;
+    outline-width: 0px;
+  }
+
+  .mx-pivot-grid__corner:focus-visible {
+    box-shadow: var(--_pivotgrid-corner-focus-glow, 0 0 #0000), 0 0 #0000;
+    outline-width: var(--_pivotgrid-corner-focus-outline-width, 0px);
+    outline-color: var(--_pivotgrid-corner-focus-outline-color, currentcolor);
+    outline-offset: var(--_pivotgrid-corner-focus-outline-offset, 0px);
   }
 
   .mx-pivot-grid__header {
@@ -6890,6 +6899,8 @@
     border-inline-start-width: 0px;
     border-inline-end-color: var(--_pivotgrid-header-border-end-color, currentcolor);
     border-block-end-color: var(--_pivotgrid-header-border-bottom-color, currentcolor);
+    outline-style: solid;
+    outline-width: 0px;
   }
 
   .mx-pivot-grid__header[data-expandable] {
@@ -6898,6 +6909,13 @@
 
   .mx-pivot-grid__header[data-expandable]:hover {
     background-image: var(--_pivotgrid-header-hover-image, none);
+  }
+
+  .mx-pivot-grid__header:focus-visible {
+    box-shadow: var(--_pivotgrid-header-focus-glow, 0 0 #0000), 0 0 #0000;
+    outline-width: var(--_pivotgrid-header-focus-outline-width, 0px);
+    outline-color: var(--_pivotgrid-header-focus-outline-color, currentcolor);
+    outline-offset: var(--_pivotgrid-header-focus-outline-offset, 0px);
   }
 
   .mx-pivot-grid__header[data-axis='column'] {
@@ -6942,6 +6960,15 @@
     border-inline-start-width: 0px;
     border-inline-end-color: var(--_pivotgrid-cell-border-end-color, currentcolor);
     border-block-end-color: var(--_pivotgrid-cell-border-bottom-color, currentcolor);
+    outline-style: solid;
+    outline-width: 0px;
+  }
+
+  .mx-pivot-grid__cell:focus-visible {
+    box-shadow: var(--_pivotgrid-cell-focus-glow, 0 0 #0000), 0 0 #0000;
+    outline-width: var(--_pivotgrid-cell-focus-outline-width, 0px);
+    outline-color: var(--_pivotgrid-cell-focus-outline-color, currentcolor);
+    outline-offset: var(--_pivotgrid-cell-focus-outline-offset, 0px);
   }
 
   .mx-pivot-grid__cell:is([data-row-kind='total'], [data-column-kind='total']) {
@@ -6958,26 +6985,13 @@
 
   .mx-pivot-grid__expand {
     gap: var(--_pivotgrid-expand-gap, normal);
-    border-start-start-radius: var(--_pivotgrid-expand-radius, 0px);
-    border-start-end-radius: var(--_pivotgrid-expand-radius, 0px);
-    border-end-start-radius: var(--_pivotgrid-expand-radius, 0px);
-    border-end-end-radius: var(--_pivotgrid-expand-radius, 0px);
-    color: var(--_pivotgrid-expand-color, inherit);
-    outline-style: solid;
-    outline-width: 0px;
     cursor: pointer;
-  }
-
-  .mx-pivot-grid__expand:focus-visible {
-    box-shadow: var(--_pivotgrid-expand-focus-glow, 0 0 #0000), 0 0 #0000;
-    outline-width: var(--_pivotgrid-expand-focus-outline-width, 0px);
-    outline-color: var(--_pivotgrid-expand-focus-outline-color, currentcolor);
-    outline-offset: var(--_pivotgrid-expand-focus-outline-offset, 0px);
   }
 
   .mx-pivot-grid__expand-icon {
     inline-size: var(--_pivotgrid-icon-size);
     block-size: var(--_pivotgrid-icon-size);
+    color: var(--_pivotgrid-expand-icon-color, inherit);
   }
 
   .mx-pivot-grid__note {

@@ -19,15 +19,19 @@
         "selector": ".mx-pivot-grid__head"
       },
       "corner": {
-        "$description": "The corner over the row headers: the titles of the row fields along its last row.",
-        "selector": ".mx-pivot-grid__corner"
+        "$description": "The corner over the row headers: the titles of the row fields along its last row (`focus`: focused by the keys).",
+        "selector": ".mx-pivot-grid__corner",
+        "states": {
+          "focus": ".mx-pivot-grid__corner:focus-visible"
+        }
       },
       "header": {
-        "$description": "A member's header, a column's (`column`) or a row's (`row`), pressed anywhere to open its member (`expandable`, under the pointer `hover`); the header of a total (`total`), of the grand total (`grand`), a data field's title (`measure`).",
+        "$description": "A member's header, a column's (`column`) or a row's (`row`), pressed anywhere to open its member (`expandable`, under the pointer `hover`), focused by the keys (`focus`); the header of a total (`total`), of the grand total (`grand`), a data field's title (`measure`).",
         "selector": ".mx-pivot-grid__header",
         "states": {
           "expandable": ".mx-pivot-grid__header[data-expandable]",
           "hover": { "selector": ".mx-pivot-grid__header[data-expandable]:hover", "from": "expandable" },
+          "focus": ".mx-pivot-grid__header:focus-visible",
           "column": ".mx-pivot-grid__header[data-axis='column']",
           "row": ".mx-pivot-grid__header[data-axis='row']",
           "total": ".mx-pivot-grid__header[data-kind='total']",
@@ -44,20 +48,18 @@
         }
       },
       "cell": {
-        "$description": "A value where a row and a column cross: in a total's row or column (`total`), in the grand total's (`grand`).",
+        "$description": "A value where a row and a column cross: in a total's row or column (`total`), in the grand total's (`grand`), focused by the keys (`focus`).",
         "selector": ".mx-pivot-grid__cell",
         "states": {
+          "focus": ".mx-pivot-grid__cell:focus-visible",
           "total": ".mx-pivot-grid__cell:is([data-row-kind='total'], [data-column-kind='total'])",
           "grand": ".mx-pivot-grid__cell:is([data-row-kind='grand'], [data-column-kind='grand'])"
         }
       },
       "expand": {
-        "$description": "The button of a member that opens and closes, with its arrow and text, inside its header, which takes the pointer (`focus`: focused by the keys).",
+        "$description": "The arrow and text of a member that opens and closes, in its header, which takes the pointer and the keys.",
         "selector": ".mx-pivot-grid__expand",
-        "defaults": { "cursor": "pointer" },
-        "states": {
-          "focus": ".mx-pivot-grid__expand:focus-visible"
-        }
+        "defaults": { "cursor": "pointer" }
       },
       "expand-icon": {
         "$description": "The arrow, turned by `expand-rotate-open` while its member is open.",

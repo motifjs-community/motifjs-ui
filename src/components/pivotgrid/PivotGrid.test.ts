@@ -65,7 +65,8 @@ const rows = (grid: PivotGrid<Sale>) =>
     .sort((a, b) => a.y - b.y)
     .map((r) => r.text);
 const head = (grid: PivotGrid<Sale>) => [...grid.head.element.querySelectorAll('.mx-pivot-grid__header')].map((c) => c.textContent!.trim());
-const toggle = (grid: PivotGrid<Sale>, name: string) => [...grid.element.querySelectorAll<HTMLButtonElement>('.mx-pivot-grid__expand')].find((b) => b.textContent!.includes(name))!;
+/** The header of a member that opens, by its text. */
+const toggle = (grid: PivotGrid<Sale>, name: string) => [...grid.element.querySelectorAll<HTMLElement>('.mx-pivot-grid__header[data-expandable]')].find((h) => h.textContent!.includes(name))!;
 
 afterEach(async () => {
   document.body.innerHTML = '';
@@ -105,11 +106,47 @@ describe('PivotGrid', () => {
     await settled();
     expect(rows(grid)).toHaveLength(6);
     cancel = false;
-    // Anywhere on the header, not only on its button.
-    toggle(grid, 'East').parentElement!.click();
+    // Anywhere on the header, not only on its arrow and text.
+    toggle(grid, 'East').click();
     await settled();
     expect(rows(grid)).toHaveLength(3);
     expect(told).toEqual(['expanding row East true', 'expanded row East true', 'expanding row East false', 'expanding row East false', 'expanded row East false']);
+    await grid.dispose();
+  });
+
+  it('moves the active cell with the keys, keeps one Tab stop, opens a member with Enter, and names a cell for assistive technology', async () => {
+    const grid = await make();
+    const stops = () => [...grid.element.querySelectorAll<HTMLElement>('[tabindex="0"]')].map((e) => e.textContent!.trim());
+    const at = () => (document.activeElement as HTMLElement).textContent!.trim();
+    const press = (key: string, init: KeyboardEventInit = {}) => document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init }));
+    // The first data cell is the one Tab stop: East × Figs.
+    expect(stops()).toEqual(['20']);
+    grid.element.querySelector<HTMLElement>('[tabindex="0"]')!.focus();
+    const moves: string[] = [];
+    for (const [key, init] of [['ArrowRight'], ['End'], ['ArrowDown'], ['Home'], ['ArrowUp'], ['ArrowLeft']] as [string, KeyboardEventInit?][]) {
+      press(key, init);
+      moves.push(at());
+    }
+    // Home goes to the row header; the left arrow stops at the first column.
+    expect(moves).toEqual(['15', '35', '10', 'West', 'East', 'East']);
+    expect(stops()).toEqual(['East']);
+    press('Enter');
+    await settled();
+    // The member opens, and its header keeps the focus.
+    expect([at(), toggle(grid, 'East').getAttribute('aria-expanded'), rows(grid)[1]]).toEqual(['East', 'true', 'Ankara | 20 | 10 | 30']);
+    press('ArrowDown');
+    press('ArrowRight');
+    expect([at(), document.activeElement!.getAttribute('aria-label')]).toEqual(['20', 'East › Ankara, Figs, Amount: 20']);
+    press('ArrowDown');
+    expect(document.activeElement!.getAttribute('aria-label')).toBe('East › Bursa, Figs, Amount: no value');
+    // What `emptyText` shows is not read: the cell has no value.
+    grid.emptyText = '–';
+    await settled();
+    expect([document.activeElement!.textContent, document.activeElement!.getAttribute('aria-label')]).toEqual(['–', 'East › Bursa, Figs, Amount: no value']);
+    press('Home', { ctrlKey: true });
+    expect(at()).toBe('Region · City');
+    press('ArrowRight');
+    expect([at(), stops()]).toEqual(['Figs', ['Figs']]);
     await grid.dispose();
   });
 
@@ -195,7 +232,9 @@ describe('PivotGrid', () => {
     await settled();
     expect(drawn()).toBeLessThan(25);
     expect(rows(grid)).toContain('R100 | 100 | 100');
-    expect(rows(grid)).not.toContain('R000 | 0 | 0');
+    expect(rows(grid)).not.toContain('R001 | 1 | 1');
+    // The active cell's row stays drawn out of view, so the Tab stop is there.
+    expect([rows(grid)[0], grid.body.element.querySelector('[tabindex="0"]')?.textContent]).toEqual(['R000 | 0 | 0', '0']);
     await grid.dispose();
   });
 

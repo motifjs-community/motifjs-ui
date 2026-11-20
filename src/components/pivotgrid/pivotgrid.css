@@ -1,8 +1,8 @@
 /* PivotGrid. The look binds to data-kind (member | total | grand | header) on body rows, data-kind (member | total |
-   grand | measure), data-axis (row | column) and data-expandable (its member opens) on header cells, data-row-kind
-   and data-column-kind (total | grand) on cells, and aria-expanded on a member's button. Column widths come from
-   --_columns on the viewport, the row height from --_row-px; a row header sticks at its offset from the start (--_at)
-   and a tree's member sits in by --_level. Only the layout is here: every piece's look is a unit of the pivot's schema
+   grand | measure), data-axis (row | column), data-expandable and aria-expanded (its member opens, and is open) on
+   header cells, and data-row-kind and data-column-kind (total | grand) on cells. Column widths come from --_columns
+   on the viewport, the row height from --_row-px; a row header sticks at its offset from the start (--_at) and a
+   tree's member sits in by --_level. Only the layout is here: every piece's look is a unit of the pivot's schema
    (`$units`), painted by units.css from the language's tokens. */
 @layer mx.components {
   .mx-pivot-grid {
@@ -131,20 +131,13 @@
     align-items: center;
     min-inline-size: 0;
     max-inline-size: 100%;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    font: inherit;
-    text-align: start;
   }
 
   .mx-pivot-grid__expand-icon {
     flex: none;
   }
 
-  .mx-pivot-grid__expand[aria-expanded='true'] > .mx-pivot-grid__expand-icon {
+  .mx-pivot-grid__header[aria-expanded='true'] > .mx-pivot-grid__expand > .mx-pivot-grid__expand-icon {
     rotate: var(--_pivotgrid-expand-rotate-open);
   }
 

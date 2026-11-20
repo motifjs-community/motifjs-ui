@@ -112,6 +112,7 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
       cellClass: () => (this.props as PivotGridProps<T> | undefined)?.cellClass,
       toggle: (axis, member) => this.toggle(axis, member),
       cellClick: (ctx, event) => this.cellClickEmitter.fire({ ...ctx, event }),
+      cellLabel: (row, column, field, value) => this.string('pivotCellLabel', { row, column, field, value }),
     });
 
     for (const name of OWN) if (own[name] !== undefined) this.bindProperty(name, own[name]);
@@ -134,6 +135,9 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
     onLayout(this.viewport, 'size', () => this.askMeasure(), { owner: this });
     onLayout(this.viewport, 'look', () => this.askMeasure(), { owner: this });
     this.viewport.motif.on('scroll', () => this.askMeasure());
+    this.viewport.motif.on('keydown', (_: unknown, e: KeyboardEvent) => {
+      if (this.table.key(e)) e.preventDefault();
+    });
     this.motif.setDisposable(() => {
       this.loader.dispose();
       this.watching?.dispose();

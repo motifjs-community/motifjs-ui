@@ -76,6 +76,20 @@
       },
       "border-end-color": {
         "$value": "{color.stroke.divider}"
+      },
+      "focus": {
+        "glow": {
+          "$value": "{focus.ring.halo-inset}"
+        },
+        "outline-width": {
+          "$value": "{focus.ring.width}"
+        },
+        "outline-color": {
+          "$value": "{focus.ring.color}"
+        },
+        "outline-offset": {
+          "$value": "calc({focus.ring.width} * -1)"
+        }
       }
     },
     "header": {
@@ -103,6 +117,20 @@
       "expandable": {
         "cursor": {
           "$value": "pointer"
+        }
+      },
+      "focus": {
+        "glow": {
+          "$value": "{focus.ring.halo-inset}"
+        },
+        "outline-width": {
+          "$value": "{focus.ring.width}"
+        },
+        "outline-color": {
+          "$value": "{focus.ring.color}"
+        },
+        "outline-offset": {
+          "$value": "calc({focus.ring.width} * -1)"
         }
       },
       "hover": {
@@ -204,17 +232,6 @@
         "font-weight": {
           "$value": "{font.weight.medium}"
         }
-      }
-    },
-    "expand": {
-      "radius": {
-        "$value": "{radius.full}"
-      },
-      "color": {
-        "$value": "{color.fg.secondary}"
-      },
-      "gap": {
-        "$value": "{space.1}"
       },
       "focus": {
         "glow": {
@@ -229,6 +246,16 @@
         "outline-offset": {
           "$value": "calc({focus.ring.width} * -1)"
         }
+      }
+    },
+    "expand": {
+      "gap": {
+        "$value": "{space.1}"
+      }
+    },
+    "expand-icon": {
+      "color": {
+        "$value": "{color.fg.secondary}"
       }
     },
     "note": {

@@ -894,5 +894,7 @@
   "pivotTotal": "{member} total",
   "pivotEmpty": "(empty)",
   "pivotQuarter": "Q{quarter}",
-  "pivotRange": "{from} – {to}"
+  "pivotRange": "{from} – {to}",
+  "pivotCellLabel": "{row}, {column}, {field}: {value}",
+  "pivotNoValue": "no value"
 }

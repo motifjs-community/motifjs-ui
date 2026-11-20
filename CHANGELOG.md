@@ -128,8 +128,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   without a new load, or on the server where the adapter can, where a member's children load when it opens. Only the
   rows and columns in view are drawn, the headers kept at the top and the start. `cellTemplate`, `cellClass`,
   `onCellClick`, `onExpanding` and `onExpanded`, `onContentReady`, and `onDataErrorOccurred` with a Retry button.
-- The kit strings `pivotGrandTotal`, `pivotTotal`, `pivotEmpty`, `pivotQuarter`, `pivotRange`, and the `pivotgrid`
-  token schema with the values of the five design languages.
+  A header opens its member wherever it is pressed. The table is an ARIA grid with one Tab stop: the arrows (over
+  cells that span several), Home and End, Ctrl+Home and Ctrl+End, Page Up and Page Down move the active cell, which
+  stays drawn and scrolls into view; Enter and Space open a member; a cell is read as its row, its column, its data
+  field and its value, and a cell no row falls in as having no value, whatever `emptyText` shows. Right to left, the
+  arrows follow the page.
+- The kit strings `pivotGrandTotal`, `pivotTotal`, `pivotEmpty`, `pivotQuarter`, `pivotRange`, `pivotCellLabel`,
+  `pivotNoValue`, and the `pivotgrid` token schema with the values of the five design languages.
 
 ### Fixed
 

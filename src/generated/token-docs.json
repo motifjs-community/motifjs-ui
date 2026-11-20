@@ -20758,6 +20758,34 @@
     "value": "rgb(0 0 0 / 0.1)"
   },
   {
+    "name": "pivotgrid.corner.focus.glow",
+    "cssVar": "--mx-pivotgrid-corner-focus-glow",
+    "type": "shadow",
+    "ref": "focus.ring.halo-inset",
+    "value": "inset 0px 0px 0px 3px rgb(255 255 255 / 0.7)"
+  },
+  {
+    "name": "pivotgrid.corner.focus.outline-width",
+    "cssVar": "--mx-pivotgrid-corner-focus-outline-width",
+    "type": "dimension",
+    "ref": "focus.ring.width",
+    "value": "2px"
+  },
+  {
+    "name": "pivotgrid.corner.focus.outline-color",
+    "cssVar": "--mx-pivotgrid-corner-focus-outline-color",
+    "type": "color",
+    "ref": "focus.ring.color",
+    "value": "#1d1c1a"
+  },
+  {
+    "name": "pivotgrid.corner.focus.outline-offset",
+    "cssVar": "--mx-pivotgrid-corner-focus-outline-offset",
+    "type": "dimension",
+    "ref": null,
+    "value": "calc(2px * -1)"
+  },
+  {
     "name": "pivotgrid.header.bg",
     "cssVar": "--mx-pivotgrid-header-bg",
     "type": "color",
@@ -20812,6 +20840,34 @@
     "type": "keyword",
     "ref": null,
     "value": "pointer"
+  },
+  {
+    "name": "pivotgrid.header.focus.glow",
+    "cssVar": "--mx-pivotgrid-header-focus-glow",
+    "type": "shadow",
+    "ref": "focus.ring.halo-inset",
+    "value": "inset 0px 0px 0px 3px rgb(255 255 255 / 0.7)"
+  },
+  {
+    "name": "pivotgrid.header.focus.outline-width",
+    "cssVar": "--mx-pivotgrid-header-focus-outline-width",
+    "type": "dimension",
+    "ref": "focus.ring.width",
+    "value": "2px"
+  },
+  {
+    "name": "pivotgrid.header.focus.outline-color",
+    "cssVar": "--mx-pivotgrid-header-focus-outline-color",
+    "type": "color",
+    "ref": "focus.ring.color",
+    "value": "#1d1c1a"
+  },
+  {
+    "name": "pivotgrid.header.focus.outline-offset",
+    "cssVar": "--mx-pivotgrid-header-focus-outline-offset",
+    "type": "dimension",
+    "ref": null,
+    "value": "calc(2px * -1)"
   },
   {
     "name": "pivotgrid.header.hover.image",
@@ -20996,18 +21052,32 @@
     "value": "500"
   },
   {
-    "name": "pivotgrid.expand.radius",
-    "cssVar": "--mx-pivotgrid-expand-radius",
-    "type": "dimension",
-    "ref": "radius.sm",
-    "value": "0.25rem"
+    "name": "pivotgrid.cell.focus.glow",
+    "cssVar": "--mx-pivotgrid-cell-focus-glow",
+    "type": "shadow",
+    "ref": "focus.ring.halo-inset",
+    "value": "inset 0px 0px 0px 3px rgb(255 255 255 / 0.7)"
   },
   {
-    "name": "pivotgrid.expand.color",
-    "cssVar": "--mx-pivotgrid-expand-color",
+    "name": "pivotgrid.cell.focus.outline-width",
+    "cssVar": "--mx-pivotgrid-cell-focus-outline-width",
+    "type": "dimension",
+    "ref": "focus.ring.width",
+    "value": "2px"
+  },
+  {
+    "name": "pivotgrid.cell.focus.outline-color",
+    "cssVar": "--mx-pivotgrid-cell-focus-outline-color",
     "type": "color",
-    "ref": "color.fg.secondary",
-    "value": "#5e5c55"
+    "ref": "focus.ring.color",
+    "value": "#1d1c1a"
+  },
+  {
+    "name": "pivotgrid.cell.focus.outline-offset",
+    "cssVar": "--mx-pivotgrid-cell-focus-outline-offset",
+    "type": "dimension",
+    "ref": null,
+    "value": "calc(2px * -1)"
   },
   {
     "name": "pivotgrid.expand.gap",
@@ -21017,32 +21087,11 @@
     "value": "0.25rem"
   },
   {
-    "name": "pivotgrid.expand.focus.glow",
-    "cssVar": "--mx-pivotgrid-expand-focus-glow",
-    "type": "shadow",
-    "ref": "focus.ring.halo-inset",
-    "value": "inset 0px 0px 0px 3px rgb(255 255 255 / 0.7)"
-  },
-  {
-    "name": "pivotgrid.expand.focus.outline-width",
-    "cssVar": "--mx-pivotgrid-expand-focus-outline-width",
-    "type": "dimension",
-    "ref": "focus.ring.width",
-    "value": "2px"
-  },
-  {
-    "name": "pivotgrid.expand.focus.outline-color",
-    "cssVar": "--mx-pivotgrid-expand-focus-outline-color",
+    "name": "pivotgrid.expand-icon.color",
+    "cssVar": "--mx-pivotgrid-expand-icon-color",
     "type": "color",
-    "ref": "focus.ring.color",
-    "value": "#1d1c1a"
-  },
-  {
-    "name": "pivotgrid.expand.focus.outline-offset",
-    "cssVar": "--mx-pivotgrid-expand-focus-outline-offset",
-    "type": "dimension",
-    "ref": null,
-    "value": "calc(2px * -1)"
+    "ref": "color.fg.secondary",
+    "value": "#5e5c55"
   },
   {
     "name": "pivotgrid.note.padding-block",
