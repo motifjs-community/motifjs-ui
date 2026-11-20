@@ -81,6 +81,7 @@
 
   .mx-field[data-label-mode='side'][data-stretch] {
     display: grid;
+    inline-size: 100%;
   }
 
   .mx-field[data-label-mode='side'] > :not(.mx-field__label) {
