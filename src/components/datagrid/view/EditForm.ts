@@ -8,7 +8,7 @@ import type { FormItem } from '../../formlayout/form-item';
 import { FormLayout } from '../../formlayout/FormLayout';
 import { RadioGroup } from '../../radiogroup/RadioGroup';
 import type { GridModel } from '../model/GridModel';
-import { sameValue } from '../model/same-value';
+import { sameValue } from '../../../parts/table/same-value';
 import type { Switches } from '../model/Switches';
 import { CellEditor } from './CellEditor';
 import type { EditFormHost } from './edit-form-host';

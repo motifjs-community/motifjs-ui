@@ -2,7 +2,7 @@ import { Emitter, untracked, type Event as MotifEvent } from '@motifx/core';
 import type { GridColumn } from '../grid-column';
 import type { ListOption } from '../list-option';
 import { nothingEntered } from './nothing-entered';
-import { optionOf } from './option-of';
+import { optionOf } from '../../../parts/table/option-of';
 
 interface Entry {
   state: 'loading' | 'ready' | 'failed';

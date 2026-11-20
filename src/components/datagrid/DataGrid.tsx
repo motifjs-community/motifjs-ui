@@ -159,7 +159,7 @@ import { GroupPanel } from './view/GroupPanel';
 import { GridPager } from './view/GridPager';
 import type { GridRow } from './view/GridRow';
 import type { GroupFooterRow } from './view/GroupFooterRow';
-import { HeaderFilter } from './view/HeaderFilter';
+import { HeaderFilter } from '../../parts/table/HeaderFilter';
 import type { FilterBuilder } from '../filterbuilder/FilterBuilder';
 import { FilterBuilderWindow } from './view/FilterBuilderWindow';
 import { FilterPanel } from './view/FilterPanel';
@@ -283,7 +283,7 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
   private readonly totalRow: TotalRow<T>;
   private readonly pager: GridPager<T>;
   private readonly menu: ColumnMenu<T>;
-  private readonly headerFilter: HeaderFilter<T>;
+  private readonly headerFilter: HeaderFilter;
   private readonly moreMenu: MenuPopup;
   private readonly conditionMenu: MenuPopup;
   private readonly widths: ActionWidths;
@@ -451,7 +451,7 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
     });
     model.summaries.component = this;
     this.menu = new ColumnMenu<T>(model, host, this);
-    this.headerFilter = new HeaderFilter<T>(model, this);
+    this.headerFilter = new HeaderFilter(model.values, this, 'mx-data-grid');
     this.moreMenu = new MenuPopup(this, 'mx-data-grid__menu');
     this.conditionMenu = new MenuPopup(this, 'mx-data-grid__menu', 'bottom-start');
     this.builtIns = this.createActions();

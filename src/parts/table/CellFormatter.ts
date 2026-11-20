@@ -1,8 +1,8 @@
 import { untracked } from '@motifx/core';
 import { data } from '@motifx-community/data';
-import { parseNumber } from '../../numberbox/number-text';
-import type { GridColumn } from '../grid-column';
-import type { EditorValue } from '../view/editor-value';
+import { parseNumber } from '../../components/numberbox/number-text';
+import type { EditorValue } from './editor-value';
+import type { FormatColumn } from './format-column';
 import { joinItems, listValues, splitItems } from './cell-list';
 import { dateLike } from './date-like';
 import { isDateType } from './date-type';
@@ -28,7 +28,7 @@ export class CellFormatter {
     /** Texts read as yes and as no, besides the yes / no words. */
     private readonly boolTexts: () => [readonly string[], readonly string[]] = () => [['true', '1', 'x', '✓', '✔'], ['false', '0', '']],
     /** The choices of a list column outside a row; `null` while they are on their way. */
-    private readonly choicesOf: (col: GridColumn<any>) => { value: unknown; label: string }[] | null = (col) => (Array.isArray(col.options) ? col.options.map(optionOf) : []),
+    private readonly choicesOf: (col: FormatColumn<any>) => { value: unknown; label: string }[] | null = (col) => (Array.isArray(col.options) ? col.options.map(optionOf) : []),
   ) {
     this.number = new Intl.NumberFormat(locale);
     this.date = new Intl.DateTimeFormat(locale, { dateStyle: 'short' });
@@ -42,7 +42,7 @@ export class CellFormatter {
   }
 
   /** Display text of a cell; `v` is the value to show (the unsaved edit, when there is one). A list's values are joined. */
-  text<T>(col: GridColumn<T>, row: T | undefined, v: unknown): string {
+  text<T>(col: FormatColumn<T>, row: T | undefined, v: unknown): string {
     if (row === undefined || row === null) return '';
     const format = col.format;
     if (typeof format === 'function') return untracked(() => format(v, row));
@@ -51,7 +51,7 @@ export class CellFormatter {
   }
 
   /** The text of one value by the column type. */
-  private one<T>(col: GridColumn<T>, v: unknown): string {
+  private one<T>(col: FormatColumn<T>, v: unknown): string {
     if (data.isEmpty(v)) return '';
     switch (col.type) {
       case 'number':
@@ -71,19 +71,19 @@ export class CellFormatter {
   }
 
   /** The `Intl` options a number column shows its values with; `undefined` when its `format` is a function. */
-  numberOptions<T>(col: GridColumn<T>): Intl.NumberFormatOptions | undefined {
+  numberOptions<T>(col: FormatColumn<T>): Intl.NumberFormatOptions | undefined {
     if (typeof col.format === 'function') return undefined;
     return (col.format as Intl.NumberFormatOptions | undefined) ?? {};
   }
 
   /** The `Intl` options a date column shows its values with (the time too for `datetime`); `undefined` when its `format` is a function. */
-  dateOptions<T>(col: GridColumn<T>): Intl.DateTimeFormatOptions | undefined {
+  dateOptions<T>(col: FormatColumn<T>): Intl.DateTimeFormatOptions | undefined {
     if (typeof col.format === 'function') return undefined;
     return (col.format as Intl.DateTimeFormatOptions | undefined) ?? (col.type === 'datetime' ? { dateStyle: 'short', timeStyle: 'short' } : { dateStyle: 'short' });
   }
 
   /** A value as plain text in no locale's format: numbers as written in code, dates as `yyyy-mm-dd` (with the time when it has one), `true` / `false`. */
-  raw<T>(col: GridColumn<T>, v: unknown): string {
+  raw<T>(col: FormatColumn<T>, v: unknown): string {
     if (col.multiple && Array.isArray(v)) return joinItems(listValues(v).map((x) => this.raw({ ...col, multiple: false }, x)), this.locale);
     if (data.isEmpty(v)) return '';
     if (v instanceof Date || (isDateType(col.type) && typeof v === 'number')) {
@@ -100,7 +100,7 @@ export class CellFormatter {
    * or no, a list option by its text or value. Empty text is no value. A list (`multiple`) is split at the locale's
    * separator and each part read so; empty text is an empty list.
    */
-  parse<T>(col: GridColumn<T>, text: string, like: unknown): EditorValue {
+  parse<T>(col: FormatColumn<T>, text: string, like: unknown): EditorValue {
     if (col.multiple) {
       const one = { ...col, multiple: false };
       const sample = Array.isArray(like) ? like[0] : like;
@@ -148,7 +148,7 @@ export class CellFormatter {
     }
   }
 
-  private numberFormat<T>(col: GridColumn<T>): Intl.NumberFormat {
+  private numberFormat<T>(col: FormatColumn<T>): Intl.NumberFormat {
     const options = col.format;
     if (!options || typeof options !== 'object') return this.number;
     let f = this.own.get(options);
@@ -156,7 +156,7 @@ export class CellFormatter {
     return f as Intl.NumberFormat;
   }
 
-  private dateFormat<T>(col: GridColumn<T>): Intl.DateTimeFormat {
+  private dateFormat<T>(col: FormatColumn<T>): Intl.DateTimeFormat {
     const options = col.format;
     if (!options || typeof options !== 'object') return col.type === 'datetime' ? this.dateTime : this.date;
     let f = this.own.get(options);
@@ -164,7 +164,7 @@ export class CellFormatter {
     return f as Intl.DateTimeFormat;
   }
 
-  private optionLabel<T>(col: GridColumn<T>, v: unknown): string | undefined {
+  private optionLabel<T>(col: FormatColumn<T>, v: unknown): string | undefined {
     for (const opt of this.choicesOf(col) ?? []) if (sameValue(opt.value, v)) return opt.label;
     return undefined;
   }

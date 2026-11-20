@@ -38,6 +38,19 @@ export function exportDataGrid<T = any>(options: PdfExportOptions<T>): Promise<P
       signal: options.signal,
       loadPanel: options.loadPanel ?? true,
     },
-    (sheet) => new PdfTable<T>(sheet, options).draw(),
+    (sheet) => {
+      const { customizeCell, customDrawCell } = options;
+      return new PdfTable(sheet, {
+        ...options,
+        customizeCell: customizeCell && ((cell, pdfCell) => customizeCell({ gridCell: cell.gridCell, pdfCell })),
+        customDrawCell:
+          customDrawCell &&
+          ((e) => {
+            const args = { doc: e.doc, rect: e.rect, gridCell: e.cell.gridCell, pdfCell: e.pdfCell, cancel: false };
+            customDrawCell(args);
+            e.cancel = args.cancel;
+          }),
+      }).draw();
+    },
   );
 }

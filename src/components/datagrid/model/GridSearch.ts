@@ -3,7 +3,7 @@ import { data } from '@motifx-community/data';
 import type { GridColumn } from '../grid-column';
 import { dayCondition, minuteCondition, minuteStart } from './day-condition';
 import type { GridModel } from './GridModel';
-import { parseDateText } from './parse-date-text';
+import { parseDateText } from '../../../parts/table/parse-date-text';
 import { textRanges } from '../../../core/text-ranges';
 
 type Filter = data.FilterExpression | null;

@@ -1,3 +1,5 @@
+import type { TableSheet } from '../../parts/table/table-sheet';
+import type { GridSheetCell } from './grid-sheet-cell';
 import type { GridSheetColumn } from './grid-sheet-column';
 import type { GridSheetMerge } from './grid-sheet-merge';
 import type { GridSheetRow } from './grid-sheet-row';
@@ -8,8 +10,7 @@ import type { GridSheetRow } from './grid-sheet-row';
  * totals, in the grid's order. `exportDataGrid` (`@motifx-community/ui/excel`) writes one to an ExcelJS
  * worksheet, and `grid.exportSheet()` passes it to a custom writer.
  */
-export interface GridSheet<T = any> {
-  readonly columns: readonly GridSheetColumn<T>[];
+export interface GridSheet<T = any> extends TableSheet<GridSheetCell<T>, GridSheetColumn<T>> {
   readonly rows: readonly GridSheetRow<T>[];
   /** The header rows at the start: one per level of bands and one for the titles, or 0 with `headers: false`. */
   readonly headerRows: number;

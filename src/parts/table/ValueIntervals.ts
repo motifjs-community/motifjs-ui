@@ -1,9 +1,11 @@
 import { data } from '@motifx-community/data';
-import type { ColumnType } from '../column-type';
-import type { GridDateInterval } from '../grid-date-interval';
-import type { GridHeaderFilterInterval } from '../grid-header-filter-interval';
+import type { DateInterval } from './date-interval';
+import { BLANK_NODE, type FilterTreeNode } from './filter-tree-node';
+import type { FilterValue } from './filter-value';
+import type { ValueInterval } from './value-interval';
+import type { ValueType } from './value-type';
 
-const DATE_PARTS: readonly GridDateInterval[] = ['year', 'month', 'day', 'hour', 'minute', 'second'];
+const DATE_PARTS: readonly DateInterval[] = ['year', 'month', 'day', 'hour', 'minute', 'second'];
 
 /**
  * The levels a header filter groups a column's values by: date parts (year → month → day …, or
@@ -14,14 +16,14 @@ const DATE_PARTS: readonly GridDateInterval[] = ['year', 'month', 'day', 'hour',
 export class ValueIntervals {
   private constructor(
     readonly kind: 'number' | 'date',
-    readonly levels: readonly (number | GridDateInterval)[],
+    readonly levels: readonly (number | DateInterval)[],
   ) {}
 
   /**
    * The levels of a column, from its own interval or (dates) the grid's; `null` for one entry per value. A date and time
    * column goes down to the hour at least, unless the grid lists every value (`null`) or quarters.
    */
-  static of(type: ColumnType | undefined, own: GridHeaderFilterInterval | undefined, dateDefault: GridDateInterval | null): ValueIntervals | null {
+  static of(type: ValueType | undefined, own: ValueInterval | undefined, dateDefault: DateInterval | null): ValueIntervals | null {
     if (type === 'date' || type === 'datetime') {
       const timed = type === 'datetime' && typeof dateDefault === 'string' && dateDefault !== 'quarter' && DATE_PARTS.indexOf(dateDefault) < DATE_PARTS.indexOf('hour');
       const deepest = own === undefined ? (timed ? 'hour' : dateDefault) : own;
@@ -44,7 +46,7 @@ export class ValueIntervals {
     if (data.isEmpty(value)) return null;
     if (this.kind === 'date') {
       const d = data.toDate(value);
-      return d ? this.levels.map((level) => datePart(d, level as GridDateInterval)) : null;
+      return d ? this.levels.map((level) => datePart(d, level as DateInterval)) : null;
     }
     const n = typeof value === 'number' ? value : Number(value);
     return Number.isFinite(n) ? this.levels.map((step) => Math.floor(n / (step as number)) * (step as number)) : null;
@@ -66,12 +68,57 @@ export class ValueIntervals {
   condition(field: string, key: unknown): data.FilterExpression | null {
     const parts = this.partsOfKey(key);
     if (!parts) return null;
-    const range = this.kind === 'date' ? dateRange(parts, this.levels as GridDateInterval[]) : numberRange(parts, this.levels as number[]);
+    const range = this.kind === 'date' ? dateRange(parts, this.levels as DateInterval[]) : numberRange(parts, this.levels as number[]);
     return data.and(data.where(field, '>=', range.start), data.where(field, '<', range.end));
+  }
+
+  /**
+   * The values grouped into the levels, each node in order with the rows under it, empty values first (`blank` is
+   * their text). `textOf` names a node by its part at its depth (1 for the first level).
+   */
+  tree(values: readonly FilterValue[], textOf: (part: number, depth: number) => string, blank: string): FilterTreeNode[] {
+    const roots: FilterTreeNode[] = [];
+    const byId = new Map<string, FilterTreeNode>();
+    let empty: FilterTreeNode | null = null;
+    // Counts add up while the values have them (`loadValues` may give none).
+    const add = (node: FilterTreeNode, count: number | undefined) => {
+      if (count !== undefined) node.count = (node.count ?? 0) + count;
+    };
+    for (const v of values) {
+      const parts = this.partsOf(v.value);
+      if (!parts) {
+        empty ??= { id: BLANK_NODE, value: null, text: blank };
+        add(empty, v.count);
+        continue;
+      }
+      let list = roots;
+      for (let depth = 1; depth <= parts.length; depth++) {
+        const value = this.keyOf(parts, depth);
+        const id = String(value);
+        let node = byId.get(id);
+        if (!node) {
+          node = { id, value, text: textOf(parts[depth - 1], depth) };
+          byId.set(id, node);
+          list.push(node);
+        }
+        add(node, v.count);
+        if (depth < parts.length) list = node.children ??= [];
+      }
+    }
+    const order = (list: FilterTreeNode[]) => {
+      list.sort((a, b) => last(this.partsOfKey(a.value)) - last(this.partsOfKey(b.value)));
+      for (const node of list) if (node.children) order(node.children);
+    };
+    order(roots);
+    return empty ? [empty, ...roots] : roots;
   }
 }
 
-function datePart(d: Date, level: GridDateInterval): number {
+function last(parts: number[] | null): number {
+  return parts ? parts[parts.length - 1] : Number.NEGATIVE_INFINITY;
+}
+
+function datePart(d: Date, level: DateInterval): number {
   switch (level) {
     case 'year':
       return d.getFullYear();
@@ -91,7 +138,7 @@ function datePart(d: Date, level: GridDateInterval): number {
 }
 
 /** Local dates, as a date picker means them. Months and quarters count from 1. */
-function dateRange(parts: readonly number[], levels: readonly GridDateInterval[]): { start: Date; end: Date } {
+function dateRange(parts: readonly number[], levels: readonly DateInterval[]): { start: Date; end: Date } {
   const level = levels[parts.length - 1];
   if (level === 'quarter') return { start: new Date(parts[0], (parts[1] - 1) * 3, 1), end: new Date(parts[0], parts[1] * 3, 1) };
   const [year, month = 1, day = 1, hour = 0, minute = 0, second = 0] = parts;

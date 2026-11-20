@@ -5,8 +5,8 @@ import { checkRules } from '../../../parts/validation/check-rules';
 import type { ValidationRule } from '../../../parts/validation/validation-rule';
 import type { GridColumn } from '../grid-column';
 import type { GridValidationRule } from '../grid-validation-rule';
-import { emptyCell } from './cell-list';
-import { sameValue } from './same-value';
+import { emptyCell } from '../../../parts/table/cell-list';
+import { sameValue } from '../../../parts/table/same-value';
 import { readField } from './read-field';
 
 /** Rules an empty value passes unless they say otherwise. */

@@ -13,7 +13,7 @@ import type { FilterEditorContext } from '../filter-editor-context';
 import type { ColumnFilter } from '../column-filter';
 import type { GridFilterValue } from '../grid-filter-value';
 import type { GridModel } from '../model/GridModel';
-import { optionOf } from '../model/option-of';
+import { optionOf } from '../../../parts/table/option-of';
 import { ChoiceListAdapter, type ChoiceRow } from '../model/ChoiceListAdapter';
 import { createActionButton } from './action-button';
 import type { CellTipTarget } from './cell-tip-target';

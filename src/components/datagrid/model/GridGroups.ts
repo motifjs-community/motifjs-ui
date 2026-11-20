@@ -2,7 +2,7 @@ import { reactive, read, untracked } from '@motifx/core';
 import { data } from '@motifx-community/data';
 import type { GridColumn } from '../grid-column';
 import type { GridSettings } from '../grid-settings';
-import { listValues } from './cell-list';
+import { listValues } from '../../../parts/table/cell-list';
 import { cellValue } from './cell-value';
 import type { ColumnModel } from './ColumnModel';
 import type { GroupLevel } from './group-level';

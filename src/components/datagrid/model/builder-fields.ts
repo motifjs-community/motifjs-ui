@@ -7,7 +7,7 @@ import type { GridColumn } from '../grid-column';
 import { data } from '@motifx-community/data';
 import { ChoiceListAdapter } from './ChoiceListAdapter';
 import type { GridModel } from './GridModel';
-import { optionOf } from './option-of';
+import { optionOf } from '../../../parts/table/option-of';
 
 /**
  * The filter builder's fields of a grid: every column with `filterBuilder` on, hidden ones too, by

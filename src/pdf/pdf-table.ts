@@ -1,6 +1,7 @@
 import type { jsPDF } from 'jspdf';
-import type { GridExportCell } from '../components/datagrid/grid-export-cell';
-import type { GridSheet } from '../components/datagrid/grid-sheet';
+import type { TableSheet } from '../parts/table/table-sheet';
+import type { TableSheetCell } from '../parts/table/table-sheet-cell';
+import type { TableSheetRow } from '../parts/table/table-sheet-row';
 import type { PdfCell } from './pdf-cell';
 import type { PdfExportOptions } from './pdf-export-options';
 import type { PdfExportResult } from './pdf-export-result';
@@ -9,19 +10,27 @@ import type { PdfExportResult } from './pdf-export-result';
 const PX = 0.75;
 const ELLIPSIS = '…';
 
-type RowType = GridSheet['rows'][number]['rowType'];
+type RowType = TableSheetRow['rowType'];
 
 /** A cell where it is drawn from, and how many columns and rows it covers; `null` for one another covers. */
-type Placed<T> = { cell: PdfCell; gridCell: GridExportCell<T>; columns: number; rows: number } | null;
+type Placed<C> = { cell: PdfCell; source: C; columns: number; rows: number } | null;
+
+/** What the table reads of an export's options; its hooks get the sheet's own cells. */
+export type PdfTableOptions<C> = Pick<PdfExportOptions, 'jsPDFDocument' | 'topLeft' | 'columnWidths' | 'margin' | 'indent' | 'repeatHeaders' | 'onRowExporting' | 'fitColumns' | 'wordWrapEnabled' | 'fontSize'> & {
+  /** Called for every cell, before the rows are measured. */
+  customizeCell?: (cell: C, pdfCell: PdfCell) => void;
+  /** Called before a cell is drawn; `cancel` leaves its background and text to the hook. */
+  customDrawCell?: (e: { readonly doc: jsPDF; readonly rect: { readonly x: number; readonly y: number; readonly w: number; readonly h: number }; readonly cell: C; readonly pdfCell: PdfCell; cancel: boolean }) => void;
+};
 
 /**
- * Draws a grid's sheet on a jsPDF document as a table, with jsPDF's own drawing calls only: the
+ * Draws a sheet on a jsPDF document as a table, with jsPDF's own drawing calls only: the
  * header rows (bands over their columns), the group rows across the row, the data rows with the
  * grid's text and alignment, the group footers and the totals. Rows that do not fit go on to the
  * next page, under the header rows again (`repeatHeaders`). Right to left, the columns run from the
  * right edge.
  */
-export class PdfTable<T> {
+export class PdfTable<C extends TableSheetCell> {
   private readonly doc: jsPDF;
   /** Points per unit of the document. */
   private readonly unit: number;
@@ -29,8 +38,8 @@ export class PdfTable<T> {
   private readonly lines = new WeakMap<PdfCell, string[]>();
 
   constructor(
-    private readonly sheet: GridSheet<T>,
-    private readonly options: PdfExportOptions<T>,
+    private readonly sheet: TableSheet<C>,
+    private readonly options: PdfTableOptions<C>,
   ) {
     this.doc = options.jsPDFDocument;
     this.unit = this.doc.internal.scaleFactor || 1;
@@ -127,10 +136,10 @@ export class PdfTable<T> {
    * column down the band rows), a group row's text across the empty cells after it; each one told
    * to `customizeCell`.
    */
-  private place(): Placed<T>[][] {
+  private place(): Placed<C>[][] {
     const { sheet, options } = this;
-    const out: Placed<T>[][] = sheet.rows.map((row) =>
-      row.cells.map((c, j) => ({ cell: this.baseCell(row.rowType, j, c.text), gridCell: c.gridCell, columns: 1, rows: 1 })),
+    const out: Placed<C>[][] = sheet.rows.map((row) =>
+      row.cells.map((c, j) => ({ cell: this.baseCell(row.rowType, j, c.text), source: c, columns: 1, rows: 1 })),
     );
     for (const m of sheet.merges) {
       const origin = out[m.row]?.[m.column];
@@ -145,7 +154,7 @@ export class PdfTable<T> {
       while (span < row.cells.length && row.cells[span].value === null && !row.cells[span].text) out[r][span++] = null;
       out[r][0]!.columns = span;
     });
-    if (options.customizeCell) for (const row of out) for (const placed of row) if (placed) options.customizeCell({ gridCell: placed.gridCell, pdfCell: placed.cell });
+    if (options.customizeCell) for (const row of out) for (const placed of row) if (placed) options.customizeCell(placed.source, placed.cell);
     return out;
   }
 
@@ -174,7 +183,7 @@ export class PdfTable<T> {
   }
 
   /** The height of row `r`: its tallest cell of one row, then what `onRowExporting` makes of it. */
-  private rowHeight(grid: Placed<T>[][], r: number, widths: readonly number[]): number {
+  private rowHeight(grid: Placed<C>[][], r: number, widths: readonly number[]): number {
     const cells: PdfCell[] = [];
     let need = 0;
     grid[r].forEach((placed, j) => {
@@ -190,7 +199,7 @@ export class PdfTable<T> {
   }
 
   /** How far the first cell of row `r` sits in: `indent` per group level, never past the cell. */
-  private indentOf(r: number, j: number, placed: NonNullable<Placed<T>>, widths: readonly number[]): number {
+  private indentOf(r: number, j: number, placed: NonNullable<Placed<C>>, widths: readonly number[]): number {
     const row = this.sheet.rows[r];
     const indent = Math.max(0, this.options.indent ?? 0);
     if (j !== 0 || !indent || row.rowType === 'header' || !row.level) return 0;
@@ -200,7 +209,7 @@ export class PdfTable<T> {
   }
 
   /** The width a cell covers, less its indent. */
-  private spanWidth(r: number, j: number, placed: NonNullable<Placed<T>>, widths: readonly number[]): number {
+  private spanWidth(r: number, j: number, placed: NonNullable<Placed<C>>, widths: readonly number[]): number {
     let w = 0;
     for (let k = j; k < j + placed.columns && k < widths.length; k++) w += widths[k];
     return w - this.indentOf(r, j, placed, widths);
@@ -248,11 +257,11 @@ export class PdfTable<T> {
     doc.setFontSize(cell.font.size);
   }
 
-  private drawCell(placed: NonNullable<Placed<T>>, x: number, y: number, w: number, h: number) {
+  private drawCell(placed: NonNullable<Placed<C>>, x: number, y: number, w: number, h: number) {
     const { doc, options } = this;
-    const { cell, gridCell } = placed;
+    const { cell, source } = placed;
     const rect = { x, y, w, h };
-    const e = { doc, rect, gridCell, pdfCell: cell, cancel: false };
+    const e = { doc, rect, cell: source, pdfCell: cell, cancel: false };
     options.customDrawCell?.(e);
     if (!e.cancel) {
       if (cell.backgroundColor) {

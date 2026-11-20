@@ -1,9 +1,9 @@
 import { Component, ComponentBase, untracked } from '@motifx/core';
 import { ADAPTIVE_FIELD } from '../model/ColumnModel';
-import { ExtraHeights } from '../model/ExtraHeights';
+import { ExtraHeights } from '../../../parts/table/ExtraHeights';
 import type { GridModel } from '../model/GridModel';
 import type { GroupNode } from '../model/group-node';
-import { ScrollGeometry } from '../model/ScrollGeometry';
+import { ScrollGeometry } from '../../../parts/table/ScrollGeometry';
 import { GROUP_FOOTER, GROUP_LOOK, GROUP_SUMMARY, GROUP_TEXT, ROW_CELLS, ROW_ACTIONS, ROW_LOOK, ROW_RANGES } from './row-notices';
 import type { ActionWidths } from './ActionWidths';
 import type { DetailHost } from './detail-host';

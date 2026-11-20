@@ -1,5 +1,5 @@
 import { data } from '@motifx-community/data';
-import type { GridFilterValue } from '../grid-filter-value';
+import type { FilterValue } from './filter-value';
 import type { ValueLoader } from './value-loader';
 
 const ALL = 1_000_000;
@@ -9,8 +9,8 @@ const ALL = 1_000_000;
  * scrolls them like any other data. A search arrives as a filter on `text` and is passed to the loader.
  * A value requested by key is returned from the loaded values, or created with its text if it is not loaded.
  */
-export class ValueListAdapter extends data.DataAdapter<GridFilterValue, unknown> {
-  private readonly known = new Map<string, GridFilterValue>();
+export class ValueListAdapter extends data.DataAdapter<FilterValue, unknown> {
+  private readonly known = new Map<string, FilterValue>();
 
   constructor(
     private readonly loader: ValueLoader,
@@ -23,13 +23,13 @@ export class ValueListAdapter extends data.DataAdapter<GridFilterValue, unknown>
     return { filter: true, sort: true, paging: true, count: true, select: false, group: false, summary: false, insert: false, update: false, remove: false };
   }
 
-  protected async loadRows(options: data.LoadOptions): Promise<data.LoadResult<GridFilterValue>> {
+  protected async loadRows(options: data.LoadOptions): Promise<data.LoadResult<FilterValue>> {
     const signal = options.signal ?? new AbortController().signal;
     const result = await this.loader({ search: searchOf(options.filter), skip: options.skip ?? 0, take: options.take ?? ALL, signal });
-    const rows: GridFilterValue[] = [];
+    const rows: FilterValue[] = [];
     for (const v of result.values) {
       const value = v.value === undefined ? null : v.value;
-      const row: GridFilterValue = { value, text: v.text ?? (await this.textOf(value)) };
+      const row: FilterValue = { value, text: v.text ?? (await this.textOf(value)) };
       if (v.count !== undefined) row.count = v.count;
       this.known.set(this.keyString(value), row);
       rows.push(row);
@@ -37,7 +37,7 @@ export class ValueListAdapter extends data.DataAdapter<GridFilterValue, unknown>
     return { rows, total: result.total };
   }
 
-  protected override async findRow(key: unknown): Promise<GridFilterValue | undefined> {
+  protected override async findRow(key: unknown): Promise<FilterValue | undefined> {
     return this.known.get(this.keyString(key)) ?? { value: key, text: await this.textOf(key) };
   }
 }

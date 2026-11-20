@@ -1,10 +1,10 @@
 import { data } from '@motifx-community/data';
 import type { GridFilterValue } from '../grid-filter-value';
-import { listValues } from './cell-list';
+import { listValues } from '../../../parts/table/cell-list';
 import { cellValue } from './cell-value';
 import type { GridModel } from './GridModel';
-import type { ValueLoader } from './value-loader';
-import { ValueListAdapter } from './ValueListAdapter';
+import type { ValueLoader } from '../../../parts/table/value-loader';
+import { ValueListAdapter } from '../../../parts/table/ValueListAdapter';
 
 /** Items of the lookup source a typed search may match, whose keys are then looked for among the rows. */
 

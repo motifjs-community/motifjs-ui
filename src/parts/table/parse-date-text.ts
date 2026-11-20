@@ -1,4 +1,4 @@
-import { datePatternOf } from '../../../parts/dates/date-pattern-of';
+import { datePatternOf } from '../dates/date-pattern-of';
 
 /**
  * A date written as text: ISO (`2026-10-25`, with a time too) or in the locale's order of day, month

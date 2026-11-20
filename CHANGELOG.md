@@ -202,6 +202,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   are placed on grid lines counted from the end.
 - The clipboard writing of `DataGrid` is shared (`core/clipboard.ts`): the Clipboard API where the page may use it,
   else the copy command. Its hidden text area is `.mx-copy-area`.
+- The parts of `DataGrid` another table will use are shared (`parts/table/`): the cell formatter, the value
+  intervals, the scroll geometry of a long body, the header filter window (it asks its component through
+  `HeaderFilterHost` and names its parts after it, so the grid's stay `mx-data-grid__values…`) and the export sheet
+  (`TableSheet`), which the Excel and PDF writers now take. The grid's types keep their names and fields.
 - `LayoutAddedItem.parent` may be left out: an item added to a flat list stands at the top.
 - Token schema: a place may be a context (`context`: the component that gives it, `selector`: the part's root), and
   a component names its roots that only lay out their children (`$layout`). `src/generated/places.css` gives a

@@ -7,8 +7,8 @@ import { DataGrid } from './DataGrid';
 import type { DataGridProps } from './data-grid-props';
 import type { GridColumn } from './grid-column';
 import { builderFields } from './model/builder-fields';
-import { parseDateText } from './model/parse-date-text';
-import { ValueIntervals } from './model/ValueIntervals';
+import { parseDateText } from '../../parts/table/parse-date-text';
+import { ValueIntervals } from '../../parts/table/ValueIntervals';
 
 type Row = { id: number; at: Date | string | null; day: Date };
 

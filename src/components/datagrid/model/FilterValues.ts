@@ -1,22 +1,23 @@
 import { data } from '@motifx-community/data';
+import type { UiStrings } from '../../../core/ui-strings';
+import type { ColumnFilter } from '../column-filter';
 import type { GridColumn } from '../grid-column';
 import type { GridFilterValue } from '../grid-filter-value';
 import type { GridValuesResult } from '../grid-values-result';
-import { listValues } from './cell-list';
+import { listValues } from '../../../parts/table/cell-list';
 import { cellValue } from './cell-value';
-import type { FilterTreeNode } from './filter-tree-node';
+import type { FilterTreeNode } from '../../../parts/table/filter-tree-node';
+import type { HeaderFilterHost } from '../../../parts/table/header-filter-host';
 import type { GridModel } from './GridModel';
 import { LookupValues } from './LookupValues';
-import type { ValueList } from './value-list';
-import type { ValueLoader } from './value-loader';
-import { ValueIntervals } from './ValueIntervals';
-import { ValueListAdapter } from './ValueListAdapter';
+import type { ValueList } from '../../../parts/table/value-list';
+import type { ValueLoader } from '../../../parts/table/value-loader';
+import { ValueIntervals } from '../../../parts/table/ValueIntervals';
+import { ValueListAdapter } from '../../../parts/table/ValueListAdapter';
 import { readField } from './read-field';
 
 /** Asked for at once when every value is wanted. */
 const ALL = 1_000_000;
-/** The key of the tree's entry for empty values. */
-export const BLANK_NODE = '(blank)';
 
 /** A value as a map key: equal dates are equal, `1` and `'1'` are not. */
 const bucketOf = (v: unknown) => (v instanceof Date ? `d${v.getTime()}` : `${typeof v}:${String(v)}`);
@@ -29,14 +30,42 @@ const isBlank = (v: unknown) => v === undefined || v === null || (typeof v === '
  * groups (one grouped load per part, with counts). Every way honors the other filters. A column can
  * group them into ranges of numbers or parts of dates (`headerFilterInterval`, a tree for more than
  * one level), counted in the browser from every distinct value, or give entries of its own
- * (`headerFilterItems`).
+ * (`headerFilterItems`). It is what the grid's header filter window asks.
  */
-export class FilterValues<T> {
+export class FilterValues<T> implements HeaderFilterHost {
   /** The lists of the lookup columns. */
   readonly lookups: LookupValues<T>;
 
   constructor(private readonly model: GridModel<T>) {
     this.lookups = new LookupValues<T>(model);
+  }
+
+  title(field: string): string {
+    return this.model.columns.title(field);
+  }
+
+  text(key: keyof UiStrings, values?: Record<string, unknown>): string {
+    return this.model.text(key, values);
+  }
+
+  count(n: number): string {
+    return this.model.formatter.count(n);
+  }
+
+  rows(): number {
+    return this.model.settings.get('headerFilterRows');
+  }
+
+  kept(field: string): ColumnFilter | undefined {
+    return this.model.filters.get(field);
+  }
+
+  clearValues(field: string) {
+    this.model.filters.clear(field, 'values');
+  }
+
+  setValues(field: string, values: readonly unknown[], filterType: 'include' | 'exclude') {
+    this.model.setFilterValues(field, values, filterType);
   }
 
   /** Whether the values of the column can be listed at all (a lookup column's always can: from its source; entries of its own always). */
@@ -155,40 +184,7 @@ export class FilterValues<T> {
     const model = this.model;
     const col = model.columns.get(field);
     const values = await this.loader(field)({ search: '', skip: 0, take: ALL, signal });
-    const roots: FilterTreeNode[] = [];
-    const byId = new Map<string, FilterTreeNode>();
-    let blank: FilterTreeNode | null = null;
-    // Counts add up while the values have them (`loadValues` may give none).
-    const add = (node: FilterTreeNode, count: number | undefined) => {
-      if (count !== undefined) node.count = (node.count ?? 0) + count;
-    };
-    for (const v of values.values) {
-      const parts = intervals.partsOf(v.value);
-      if (!parts) {
-        blank ??= { id: BLANK_NODE, value: null, text: model.text('gridEmptyOption') };
-        add(blank, v.count);
-        continue;
-      }
-      let list = roots;
-      for (let depth = 1; depth <= parts.length; depth++) {
-        const value = intervals.keyOf(parts, depth);
-        const id = String(value);
-        let node = byId.get(id);
-        if (!node) {
-          node = { id, value, text: this.partText(col, intervals, parts[depth - 1], depth) };
-          byId.set(id, node);
-          list.push(node);
-        }
-        add(node, v.count);
-        if (depth < parts.length) list = node.children ??= [];
-      }
-    }
-    const order = (list: FilterTreeNode[]) => {
-      list.sort((a, b) => last(intervals.partsOfKey(a.value)) - last(intervals.partsOfKey(b.value)));
-      for (const node of list) if (node.children) order(node.children);
-    };
-    order(roots);
-    return blank ? [blank, ...roots] : roots;
+    return intervals.tree(values.values, (part, depth) => this.partText(col, intervals, part, depth), model.text('gridEmptyOption'));
   }
 
   /** The text of a node: a year, Q2, a month's name, a day or a time part; "0 – 100" for a range. */
@@ -280,8 +276,4 @@ function slice(entries: readonly GridFilterValue[], search: string, skip: number
   const text = search.trim().toLocaleLowerCase();
   const found = text ? entries.filter((v) => (v.text ?? '').toLocaleLowerCase().includes(text)) : entries;
   return { values: found.slice(skip, skip + take), total: found.length };
-}
-
-function last(parts: number[] | null): number {
-  return parts ? parts[parts.length - 1] : Number.NEGATIVE_INFINITY;
 }

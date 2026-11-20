@@ -10,7 +10,7 @@ import type { GridSheetOptions } from '../grid-sheet-options';
 import type { GridSheetRow } from '../grid-sheet-row';
 import { writeDelimited } from './delimited-text';
 import type { ExportTable } from './export-table';
-import { guardFormula } from './formula-guard';
+import { guardFormula } from '../../../parts/table/formula-guard';
 import type { GridModel } from './GridModel';
 import type { GroupNode } from './group-node';
 import type { GroupView } from './GroupView';

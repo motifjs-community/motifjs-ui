@@ -1,4 +1,4 @@
-import type { EditorValue } from '../view/editor-value';
+import type { EditorValue } from '../../../parts/table/editor-value';
 import type { ClipboardContent } from './clipboard-content';
 import { readDelimited, writeDelimited } from './delimited-text';
 import type { GridModel } from './GridModel';
