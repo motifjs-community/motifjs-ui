@@ -2,7 +2,7 @@ import { Code, Example, Rich, Section } from '../../shared/doc';
 import { sources } from '../../shared/sources';
 import Large from './examples/Large';
 import Overview from './examples/Overview';
-import Tabular from './examples/Tabular';
+import Server from './examples/Server';
 
 const code = sources(import.meta.glob('./examples/*', { query: '?raw', import: 'default', eager: true }));
 
@@ -23,19 +23,22 @@ import { PivotGrid, type PivotGridField } from '@motifx-community/ui';
 
       <Section anchor="overview" title="Rows, columns and values">
         <p>
-          <Rich text="Each field has an `area`: `row` fields make the members down the side, `column` fields the members across the top, and `data` fields the values where they cross. A date field grouped by `['year', 'quarter']` makes two levels. Open a member with its arrow; its total follows its children." />
+          <Rich text="Each field has an `area`: `row` fields make the members down the side, `column` fields the members across the top, and `data` fields the values where they cross. A date field grouped by `['year', 'quarter']` makes two levels. Press a member's header, or Enter on it, to open it; its total follows its children. See [Fields and areas](/pivotgrid/fields) and [Totals and layout](/pivotgrid/layout)." />
         </p>
         <Example files={code('Overview.tsx', 'sales.ts')} stack>
           <Overview />
         </Example>
       </Section>
 
-      <Section anchor="tabular" title="Tabular layout and several data fields">
+      <Section anchor="data" title="Rows in memory or on a server">
         <p>
-          <Rich text="With `rowHeaderLayout: 'tabular'`, each row field has a column of its own, and a member spans the rows of its children. Several data fields run across the columns under each member (`dataFieldArea: 'row'` puts them down the rows). A field with `expanded` opens every member of its level." />
+          <Rich text="`data` takes rows in memory: the pivot computes every member at once in the browser, so opening one only shows it. `dataSource` takes a `DataSource` of any adapter, and the pivot covers its query (filter, search) and loads again when it changes. An adapter that computes pivots (`capabilities.pivot`: OData with `$apply`, or a REST service with a pivot address) is asked for the members open only, and again when one opens; any other adapter's rows are loaded and pivoted in the browser." />
         </p>
-        <Example files={code('Tabular.tsx', 'sales.ts')} stack>
-          <Tabular />
+        <p>
+          <Rich text="Below, 100,000 sales stand in for a server that answers a little later. A failed load is told under the table with a Retry button, and in `onDataErrorOccurred`." />
+        </p>
+        <Example files={code('Server.tsx', 'sales-server.ts', 'sales.ts')} stack>
+          <Server />
         </Example>
       </Section>
 

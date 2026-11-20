@@ -230,6 +230,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   context on its component, has the part read it before its own tokens and stops it at every other component's root.
   A unit that turns may turn with its parent only (`turn.where` ending in `>`).
 - Docs: `Toolbar` has a group of its own (Overview, Customization, API reference).
+- Docs: `PivotGrid` has a group of its own (Overview, Fields and areas, Totals and layout, Keyboard and accessibility,
+  API reference), in English and Turkish, with a pivot a server computes among its examples, and a browser check of
+  its own (`e2e/checks/118-pivotgrid.mjs`).
 - Docs: the `DataGrid` summary table says that `recalculateWhileEditing: true` makes the values follow unsaved edits;
   it said this of `false`.
 - Docs: the `Sortable` handle example builds its grip as a component; the `Draggable` page names `data-landing`.

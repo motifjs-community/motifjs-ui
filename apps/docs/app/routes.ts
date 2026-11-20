@@ -166,6 +166,10 @@ const LOAD: Record<PageId, () => Promise<unknown>> = {
   'datagrid-layout': () => import('../pages/datagrid/DataGridLayoutPage'),
   'datagrid-api': () => import('../pages/datagrid/DataGridApiPage'),
   pivotgrid: () => import('../pages/pivotgrid/PivotGridPage'),
+  'pivotgrid-fields': () => import('../pages/pivotgrid/PivotGridFieldsPage'),
+  'pivotgrid-layout': () => import('../pages/pivotgrid/PivotGridLayoutPage'),
+  'pivotgrid-keyboard': () => import('../pages/pivotgrid/PivotGridKeyboardPage'),
+  'pivotgrid-api': () => import('../pages/pivotgrid/PivotGridApiPage'),
 };
 
 /** A page and its texts in the reader's language. */

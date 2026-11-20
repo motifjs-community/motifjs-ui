@@ -1,0 +1,135 @@
+import { ApiTable, Rich, Section } from '../../shared/doc';
+
+const PROPS = [
+  ['data', '`Bind<readonly T[]>`', '—', 'Rows in memory, pivoted in the browser. The array is read as it is on every load: after changing it in place, call `refresh()`.'],
+  ['dataSource', '`Bind<DataSource | null>`', '—', 'A `DataSource` of any adapter. The pivot covers its query (filter, search) and loads again when the query changes or the source reloads. An adapter with `capabilities.pivot` computes the pivot (the members open only); any other adapter\'s rows are loaded and pivoted in the browser. Takes precedence over `data`.'],
+  ['fields', '`Bind<readonly PivotGridField<T>[]>`', '`[]`', 'The fields and their areas; see Fields below. A new list loads the pivot again.'],
+  ['rowHeaderLayout', "`Bind<'tree' | 'tabular'>`", "`'tree'`", 'Row headers in one column, each level further in, or a column per row field. See [Row headers and data fields](/pivotgrid/layout#layout).'],
+  ['dataFieldArea', "`Bind<'column' | 'row'>`", "`'column'`", 'Where several data fields run: across the columns under each column member, or down the rows.'],
+  ['showRowTotals, showColumnTotals', '`Bind<boolean>`', '`true`', 'The totals of open members on each axis. A field\'s `showTotals: false` leaves out those of its own members.'],
+  ['showRowGrandTotals, showColumnGrandTotals', '`Bind<boolean>`', '`true`', 'The grand total on each axis. An axis without fields shows it anyway, as its only line.'],
+  ['showTotalsPrior', "`Bind<'none' | 'rows' | 'columns' | 'both'>`", "`'none'`", 'Puts totals before their members\' children on these axes.'],
+  ['emptyText', '`Bind<string>`', "`''`", 'The text of a cell no row falls in. It is not read: such a cell is named with `pivotNoValue`.'],
+  ['rowHeight', '`Bind<number>`', 'from CSS', 'The height of a row in pixels. By default it follows the design language and the density.'],
+  ['cellTemplate', '`(ctx: PivotGridCellContext<T>) => component | string`', '—', 'Content of a data cell in place of its text, made once per cell. The context is written in place, so read it in getters.'],
+  ['cellClass', '`(ctx: PivotGridCellContext<T>) => string | undefined`', '—', 'Class names of a data cell, read again whenever its value changes.'],
+  ['locale', '`Bind<string>`', 'the kit\'s language', 'The locale of numbers, dates, the names of months and days, and the order of texts.'],
+  ['texts', '`Bind<Partial<UiStrings>>`', '—', 'Strings of this pivot over `uiLocale.strings` (the `pivot…` keys and `retry`).'],
+  ['label', '`Bind<string>`', '—', 'The accessible name of the table (`aria-label` of its `grid`).'],
+  ['onCellClick, onExpanding, onExpanded, onContentReady, onDataErrorOccurred', '`(e) => void`', '—', 'The events below, by name.'],
+  ['enabled / disabled, visible, tabStop', 'see Control', '', 'Properties shared by all controls.'],
+];
+
+const FIELD_FIELDS = [
+  ['field', 'The key of the value in the row; a dotted path reads a nested value.'],
+  ['value', '`(row) => unknown`. Reads the value from the row instead of `field`. Such a field is grouped and summed in memory.'],
+  ['title', 'The text in headers, the corner and cell names. The default is `field`.'],
+  ['type', "`'text' | 'number' | 'date' | 'datetime' | 'boolean'`. Determines the format, the order of members and how a date's parts are read. The default is `'text'`."],
+  ['format', '`Intl` options for numbers and dates, or `(value) => string`, for members and values alike.'],
+  ['area, areaIndex', "`'row' | 'column' | 'data' | 'filter'`, and the place in the area; fields without one follow in the order of `fields`. A field without an area takes no part."],
+  ['visible', 'The default is `true`; a hidden field takes no part.'],
+  ['groupInterval', "A part of a date (`'year'`, `'quarter'`, `'month'`, `'day'`, `'dayOfWeek'`, `'date'`), the width of number ranges, or a list of them, a level per entry, the largest first. See [Dates and number ranges](/pivotgrid/fields#intervals)."],
+  ['sortBy, sortOrder', "`'value' | 'text'` (default `'value'`), and `'asc' | 'desc'` (default `'asc'`)."],
+  ['sortBySummaryField', 'Orders the members by a data field\'s grand total: its `title`, its `field` or its place among the data fields.'],
+  ['filterValues, filterType', "The values kept (`'include'`, the default) or left out (`'exclude'`); `null` stands for empty values. A field grouped by an interval takes members: a value of its first level, or a list from the first level down (`[2024, 1]`). See [Filtering](/pivotgrid/fields#filtering)."],
+  ['expanded', 'Opens every member of the field\'s levels at first.'],
+  ['showTotals', 'The totals of the field\'s open members. The default is `true`; the pivot\'s `show…Totals` come first.'],
+  ['width', 'In pixels: the field\'s column of row headers in the tabular layout, or a data field\'s cells.'],
+  ['summaryType', "How a data field sums up its rows: `'count'` (default), `'countDistinct'`, `'sum'`, `'avg'`, `'min'`, `'max'`, `'custom'`."],
+  ['calculateCustomSummary', "`(info: PivotGridCustomSummaryInfo<T>) => void`. The summary of a `custom` data field, in memory: called with `summaryProcess` `'start'`, `'calculate'` per row (`value`, `row`) and `'finalize'`, keeping its value in `totalValue`."],
+];
+
+const PROPERTIES = [
+  ['every prop above', 'read/write', '`pivot.rowHeaderLayout = \'tabular\'`, or a tracked function. Props that change the layout lay the last result out again; `data`, `dataSource` and `fields` load it again.'],
+  ['status', 'read-only, reactive', "`'idle' | 'loading' | 'ready' | 'error'`."],
+  ['error', 'read-only', 'The `DataError` of the last load, while `status` is `\'error\'`.'],
+  ['result', 'read-only', 'The last `PivotLoadResult` of the data layer: the member trees of both axes (`rows`, `columns`) and `values(row, column)`.'],
+  ['layout', 'read-only', 'The result as drawn (`PivotLayout`): the lines of both axes (`rows`, `columns`, each a `PivotLine` of `kind` `member`, `total`, `grand` or `header`), their header cells (`rowHeaders`, `columnHeaders`), `rowDepth`, `columnDepth`, and `value(row, column)`.'],
+  ['viewport, head, body', 'read-only', 'The scrolling area (`role="grid"`), the column headers and the rows.'],
+];
+
+const METHODS = [
+  ['refresh()', '`void`', 'Loads the pivot again, after the rows changed.'],
+  ['expandAll(area)', '`void`', "Opens every member of `'row'` or `'column'`. On a server, the members are loaded."],
+  ['collapseAll(area)', '`void`', 'Closes every member of an axis.'],
+];
+
+const EVENTS = [
+  ['onCellClick', '`PivotGridCellClickEventArgs`', 'A data cell was clicked: its context (see below) and the `event`.'],
+  ['onExpanding', '`{ area, path, expanded, cancel }`', 'Before a member opens (`expanded: true`) or closes, by the pointer or the keys. `cancel = true` keeps it as it is.'],
+  ['onExpanded', '`{ area, path, expanded }`', 'After a member opened or closed and the table shows it; on a server, once its children arrived.'],
+  ['onContentReady', '`{ result }`', 'A loaded pivot was drawn: after the first load, a reload, or a server\'s answer for an opened member.'],
+  ['onDataErrorOccurred', '`{ error }`', 'A load failed (`DataError`). The pivot also tells it under the table, with Retry.'],
+];
+
+const CONTEXT = [
+  ['rowPath, columnPath', 'The keys from the top level down to the cell\'s member; empty for the grand total.'],
+  ['rowKind, columnKind', "`'member' | 'total' | 'grand'`."],
+  ['dataField', 'The data field the cell shows; `undefined` without data fields.'],
+  ['value, text', 'The summary value (`undefined` when no row falls in both), and the text the cell shows.'],
+];
+
+const HOOKS = [
+  ['.mx-pivot-grid', 'The pivot.'],
+  ['.mx-pivot-grid__viewport, __head, __body', 'The scrolling area with `role="grid"` (`--_columns`: the column widths), the sticky column headers, and the rows.'],
+  ['.mx-pivot-grid__head-row', 'A row of column headers, for assistive technology (`display: contents`).'],
+  ['.mx-pivot-grid__row', "A row of the body: `data-kind` `member`, `total`, `grand`, or `header` (a tree's line over an open member's children)."],
+  ['.mx-pivot-grid__corner', 'The corner over the row headers, with the row fields\' titles.'],
+  ['.mx-pivot-grid__header', "A header: `data-axis` (`row` | `column`), `data-kind` (`member`, `total`, `grand`, `measure`), `data-expandable` and `aria-expanded` for a member that opens, `--_level` (tree depth) and `--_at` (where a row header sticks)."],
+  ['.mx-pivot-grid__expand, __expand-icon, __text', 'The arrow and text of a member that opens, the arrow, and a header\'s text.'],
+  ['.mx-pivot-grid__cell', 'A data cell, with `data-row-kind` and `data-column-kind` (`total` | `grand`) and the classes of `cellClass`.'],
+  ['.mx-pivot-grid__note, __note-text', 'The line that tells a failed load, with its Retry button.'],
+];
+
+const TOKENS = [
+  ['pivotgrid.grid, head, corner, header, row, cell, expand, expand-icon, note', 'Units: the pivot, the column headers, the corner, a header (`expandable`, `hover`, `focus`, `column`, `row`, `total`, `grand`, `measure`), a row (`total`, `grand`), a cell (`total`, `grand`, `focus`), the arrow and text of a member that opens, the arrow, and the error line.'],
+  ['pivotgrid.record-height, row-space, cell-inset, indent, line-width, icon-size', 'Sizes used by the layout: a row\'s content and the room it adds, a cell\'s inset, the step of a tree\'s level, the lines, the arrow.'],
+  ['pivotgrid.expand-rotate-open', 'How far the arrow turns while its member is open.'],
+];
+
+export default function PivotGridApiPage() {
+  return (
+    <>
+      <Section anchor="api" title="Props">
+        <ApiTable head={['Prop', 'Type', 'Default', 'Description']} rows={PROPS} />
+      </Section>
+
+      <Section anchor="fields" title="Fields">
+        <p>
+          <Rich text="`PivotGridField<T>`: a value of the rows placed in an area. See [Fields and areas](/pivotgrid/fields)." />
+        </p>
+        <ApiTable head={['Field', 'Description']} rows={FIELD_FIELDS} />
+      </Section>
+
+      <Section anchor="properties" title="Properties and methods">
+        <ApiTable head={['Property', 'Access', 'Description']} rows={PROPERTIES} />
+        <h3>
+          <Rich text="Methods" />
+        </h3>
+        <ApiTable head={['Method', 'Returns', 'Description']} rows={METHODS} />
+      </Section>
+
+      <Section anchor="events" title="Events">
+        <p>
+          <Rich text="Each is a prop (`onExpanded={…}`) and an event of the pivot: `pivot.onExpanded((e) => …)` returns a handle whose `dispose()` ends the subscription." />
+        </p>
+        <ApiTable head={['Event', 'Arguments', 'Description']} rows={EVENTS} />
+        <h3>
+          <Rich text="Cell context" />
+        </h3>
+        <p>
+          <Rich text="`PivotGridCellContext<T>`: what `cellTemplate`, `cellClass` and `onCellClick` receive." />
+        </p>
+        <ApiTable head={['Field', 'Description']} rows={CONTEXT} />
+      </Section>
+
+      <Section anchor="styling" title="Styling">
+        <ApiTable head={['Hook', 'Description']} rows={HOOKS} />
+        <h3>
+          <Rich text="Component tokens" />
+        </h3>
+        <ApiTable head={['Token', 'Description']} rows={TOKENS} />
+      </Section>
+    </>
+  );
+}
