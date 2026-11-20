@@ -1,4 +1,5 @@
 import { designLanguages } from '../languages.mjs';
+import { useTheme } from '../theme.mjs';
 
 /** Real-browser checks of the Scheduler's agenda page: the days and their rows, its length, the keys and the pointer, the tooltip and the form, groups, templates, the empty text, right to left, every language, axe. */
 export default async function ({ page, base, check, axeSource, box }) {
@@ -10,15 +11,14 @@ export default async function ({ page, base, check, axeSource, box }) {
   const section = (id) => page.locator(`section[aria-labelledby="${id}"]`);
   const axe = async (label, scope) => {
     for (const theme of ['light', 'dark']) {
-      await page.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
-      await page.waitForTimeout(150);
+      await useTheme(page, theme);
       await page.addScriptTag({ content: axeSource });
       const violations = await scope.evaluate(async (el) =>
         (await window.axe.run(el)).violations.map((v) => `${v.id}: ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`),
       );
       check(`${label}: axe clean in ${theme}`, violations.length === 0, violations.join(' ;; '));
     }
-    await page.evaluate(() => document.documentElement.removeAttribute('data-theme'));
+    await useTheme(page, null);
   };
 
   // The coming week: a day for each date with appointments, each with its rows in time order.

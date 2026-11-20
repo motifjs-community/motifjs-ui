@@ -1,5 +1,7 @@
 /** Real-browser checks of the datagrid's actions in the toolbar and the bottom bar: nothing without a selection, one row's actions, the common ones of three rows with their count, applied to all three, the bottom bar, the row's context menu, the "menu only" display with the tone of its items, and axe. */
 
+import { useTheme } from '../theme.mjs';
+
 export default async function ({ page, base, check, axeSource }) {
   await page.goto(base + 'datagrid/editing', { waitUntil: 'load' });
   const grid = '.dg-bar-actions';
@@ -19,8 +21,26 @@ export default async function ({ page, base, check, axeSource }) {
       [grid, where],
     );
   const toolbarShown = () => page.evaluate((g) => !!document.querySelector(`${g} .mx-data-grid__toolbar`)?.checkVisibility(), grid);
-  const menuItems = async () => {
-    await page.waitForSelector('[role="menu"]:visible [role^="menuitem"]');
+  // The items of the menu that opened; a menu that does not open fails with what the page holds then, not a timeout.
+  const menuItems = async (step) => {
+    const opened = await page.waitForSelector('[role="menu"]:visible [role^="menuitem"]', { timeout: 5000 }).then(
+      () => true,
+      () => false,
+    );
+    if (!opened) {
+      const state = await page.evaluate((g) => {
+        const vp = document.querySelector(`${g} .mx-data-grid__viewport`);
+        const active = document.activeElement;
+        return {
+          focus: active ? `${active.tagName.toLowerCase()}.${[...active.classList].join('.')} row ${active.closest('.mx-data-grid__row')?.getAttribute('aria-rowindex') ?? '-'}` : null,
+          open: [...document.querySelectorAll('.mx-popup')].filter((p) => p.matches(':popover-open')).map((p) => p.className),
+          busy: vp?.getAttribute('aria-busy') ?? null,
+          scroll: [scrollX, scrollY],
+        };
+      }, grid);
+      check(`datagrid bar actions: the menu opens (${step})`, false, JSON.stringify(state));
+      return [];
+    }
     return (await page.locator('[role="menu"]:visible [role^="menuitem"]').allTextContents()).map((t) => t.trim());
   };
 
@@ -79,7 +99,7 @@ export default async function ({ page, base, check, axeSource }) {
 
   // The context menu: a row outside the selection shows its own actions; focus moves to it.
   await cell(5).click({ button: 'right' });
-  const own = await menuItems();
+  const own = await menuItems('right click outside the selection');
   await page.keyboard.press('Escape');
   await page.waitForTimeout(100);
   const focusedRow = await page.evaluate(() => document.activeElement?.closest('.mx-data-grid__row')?.getAttribute('aria-rowindex'));
@@ -91,7 +111,7 @@ export default async function ({ page, base, check, axeSource }) {
 
   // Inside the selection: the common ones with (3); an item applies to all of them.
   await cell(1).click({ button: 'right' });
-  const common = await menuItems();
+  const common = await menuItems('right click inside the selection');
   // The three rows are marked for deletion: what they share is Restore.
   check('datagrid bar actions: right click inside a three-row selection shows the common actions with (3)', JSON.stringify(common) === '["Restore (3)"]', common.join(' | '));
   await page.locator('[role="menu"]:visible [role^="menuitem"]', { hasText: 'Restore (3)' }).click();
@@ -101,7 +121,7 @@ export default async function ({ page, base, check, axeSource }) {
   // Shift+F10 on the active cell opens it; Escape gives focus back to the cell.
   await cell(1).focus();
   await page.keyboard.press('Shift+F10');
-  const byKey = await menuItems();
+  const byKey = await menuItems('Shift+F10');
   await page.keyboard.press('Escape');
   await page.waitForTimeout(100);
   const back = await page.evaluate((sel) => document.activeElement === document.querySelector(`${sel} [data-field="customer"]`), row(1));
@@ -115,7 +135,7 @@ export default async function ({ page, base, check, axeSource }) {
   const more = page.locator(`${row(6)} .mx-data-grid__more`);
   const moreName = await more.getAttribute('aria-label');
   await more.click();
-  const all = await menuItems();
+  const all = await menuItems('the row’s “more” button');
   const tones = await page.evaluate(() => [...document.querySelectorAll('[role="menu"] [role^="menuitem"]')].filter((i) => i.checkVisibility()).map((i) => `${i.textContent.trim()}:${i.dataset.tone ?? ''}`));
   check('datagrid bar actions: a danger action’s menu item carries data-tone="danger"', tones.includes('Delete:danger') && tones.includes('Print:'), tones.join(' | '));
   await page.locator('[role="menu"]:visible [role^="menuitem"]', { hasText: 'Print' }).click();
@@ -135,11 +155,10 @@ export default async function ({ page, base, check, axeSource }) {
   await page.addScriptTag({ content: axeSource });
   const found = [];
   for (const theme of ['light', 'dark']) {
-    await page.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
-    await page.waitForTimeout(300);
+    await useTheme(page, theme);
     const v = await page.evaluate(async () => (await window.axe.run(document.querySelector('section[aria-labelledby="actions"]'))).violations.map((x) => `${x.id}: ${x.nodes.length}`));
     found.push(...v.map((x) => `${theme} ${x}`));
   }
-  await page.evaluate(() => (document.documentElement.dataset.theme = 'light'));
+  await useTheme(page, 'light');
   check('datagrid bar actions: axe clean with the actions in the toolbar, light and dark', found.length === 0, found.join('; '));
 }

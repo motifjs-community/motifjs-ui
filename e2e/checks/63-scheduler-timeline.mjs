@@ -1,5 +1,6 @@
 import { designLanguages } from '../languages.mjs';
 import { sweepBox, sweepColours } from '../scheduler-ink-sweep.mjs';
+import { useTheme } from '../theme.mjs';
 
 /** Real-browser checks of the Scheduler's timeline page: rows, the scale, scrolling, the current time, dragging and resizing along and across rows, the keys, nested groups, settings and templates per view, right to left, every language, axe. */
 export default async function ({ page, base, check, axeSource, box }) {
@@ -12,15 +13,14 @@ export default async function ({ page, base, check, axeSource, box }) {
   const section = (id) => page.locator(`section[aria-labelledby="${id}"]`);
   const axe = async (label, scope) => {
     for (const theme of ['light', 'dark']) {
-      await page.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
-      await page.waitForTimeout(150);
+      await useTheme(page, theme);
       await page.addScriptTag({ content: axeSource });
       const violations = await scope.evaluate(async (el) =>
         (await window.axe.run(el)).violations.map((v) => `${v.id}: ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`),
       );
       check(`${label}: axe clean in ${theme}`, violations.length === 0, violations.join(' ;; '));
     }
-    await page.evaluate(() => document.documentElement.removeAttribute('data-theme'));
+    await useTheme(page, null);
   };
 
   // A view by its button, or from the bar's "more" menu when the button did not fit.

@@ -1,4 +1,6 @@
 /** Real-browser checks of the Scheduler page: the views, moving, the date picker, keys and selection, overlaps, "+N more", settings, a data source, templates, code, right to left, axe. */
+import { useTheme } from '../theme.mjs';
+
 export default async function ({ page, base, check, axeSource, box }) {
   await page.goto(base + 'scheduler', { waitUntil: 'load' });
   await page.evaluate(() => document.documentElement.removeAttribute('data-density'));
@@ -21,8 +23,7 @@ export default async function ({ page, base, check, axeSource, box }) {
   const view = () => s.evaluate((el) => el.dataset.view);
   const axe = async (label, scope) => {
     for (const theme of ['light', 'dark']) {
-      await page.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
-      await page.waitForTimeout(120);
+      await useTheme(page, theme);
       await page.addScriptTag({ content: axeSource });
       const violations = await scope.evaluate(async (el) =>
         (await window.axe.run(el)).violations.map(
@@ -35,7 +36,7 @@ export default async function ({ page, base, check, axeSource, box }) {
       );
       check(`${label}: axe clean in ${theme}`, violations.length === 0, violations.join(' ;; '));
     }
-    await page.evaluate(() => document.documentElement.removeAttribute('data-theme'));
+    await useTheme(page, null);
   };
 
   // The week.

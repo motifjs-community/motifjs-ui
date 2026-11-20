@@ -1,4 +1,5 @@
 import { designLanguages, designLanguageThemes } from '../languages.mjs';
+import { coloursSettled } from '../theme.mjs';
 
 const SCROLLED = '.ab-scrolling';
 const SELECTOR = '.docs-article .mx-app-bar';
@@ -118,11 +119,11 @@ export default async function ({ page, base, check, axeSource }) {
     // Every language in every theme: all text on the bars can be read.
     for (const language of designLanguages) {
         for (const theme of designLanguageThemes[language].themes) {
-            await page.evaluate(async ([language, theme]) => {
+            await page.evaluate(([language, theme]) => {
                 document.documentElement.setAttribute('data-design-language', language);
                 document.documentElement.setAttribute('data-theme', theme);
-                await new Promise((resolve) => setTimeout(resolve, 220));
             }, [language, theme]);
+            await coloursSettled(page);
             const low = await page.evaluate(async (selector) => {
                 const results = await window.axe.run({ include: [selector] }, { runOnly: ['color-contrast'] });
                 return results.violations.flatMap(v => v.nodes.map(n => `${n.target[0]} ${n.any[0]?.data?.contrastRatio ?? ''}`));

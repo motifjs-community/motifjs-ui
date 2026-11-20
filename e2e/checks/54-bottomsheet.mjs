@@ -1,15 +1,16 @@
 /** Real-browser checks of the BottomSheet page: opening and closing every way, the detents by mouse, keys and touch, the content taking the sheet along, the back button, focus, inert, axe. */
+import { useTheme } from '../theme.mjs';
+
 export default async function ({ page, base, check, axeSource }) {
   const section = (anchor) => page.locator(`section[aria-labelledby="${anchor}"]`);
   const axe = async (label) => {
     for (const theme of ['light', 'dark']) {
-      await page.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
-      await page.waitForTimeout(150);
+      await useTheme(page, theme);
       await page.addScriptTag({ content: axeSource });
       const violations = await page.evaluate(async () => (await window.axe.run(document)).violations.map((v) => `${v.id}: ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`));
       check(`${label}: axe clean in ${theme}`, violations.length === 0, violations.join(' ;; '));
     }
-    await page.evaluate(() => document.documentElement.removeAttribute('data-theme'));
+    await useTheme(page, null);
   };
   const sheetIn = (anchor) => `section[aria-labelledby="${anchor}"] .mx-bottom-sheet`;
   const state = (sel) =>

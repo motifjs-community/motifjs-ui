@@ -1,4 +1,6 @@
 /** Real-browser checks of the TabDocumentManager workspace page: the menu bar, a row's menu opening a customer, the unsaved mark, a slid-out area above the grid, axe. */
+import { useTheme } from '../theme.mjs';
+
 export default async function ({ page, base, check, axeSource }) {
   await page.setViewportSize({ width: 1500, height: 1000 });
   await page.goto(base + 'tabdocs/workspace', { waitUntil: 'load' });
@@ -54,10 +56,9 @@ export default async function ({ page, base, check, axeSource }) {
 
   await page.addScriptTag({ content: axeSource });
   for (const theme of ['light', 'dark']) {
-    await page.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
-    await page.waitForTimeout(300);
+    await useTheme(page, theme);
     const violations = await page.evaluate(async () => (await window.axe.run(document.querySelector('section[aria-labelledby="desk"]'))).violations.map((v) => v.id));
     check(`workspace: axe clean (${theme})`, violations.length === 0, violations.join(', '));
   }
-  await page.evaluate(() => (document.documentElement.dataset.theme = 'light'));
+  await useTheme(page, 'light');
 }

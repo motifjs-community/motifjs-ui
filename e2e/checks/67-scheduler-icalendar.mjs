@@ -5,6 +5,8 @@
  * and again (changing, not adding); printing (print emulation: the bar left out, nothing scrolled, the colours kept,
  * `print()` printing it alone); right to left; axe in light and dark.
  */
+import { useTheme } from '../theme.mjs';
+
 export default async function ({ page, base, check, axeSource }) {
   await page.clock.install({ time: new Date(2026, 9, 28, 8, 0) });
   await page.clock.resume();
@@ -17,13 +19,12 @@ export default async function ({ page, base, check, axeSource }) {
   const section = (id) => page.locator(`section[aria-labelledby="${id}"]`);
   const axe = async (label, scope) => {
     for (const theme of ['light', 'dark']) {
-      await page.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
-      await page.waitForTimeout(150);
+      await useTheme(page, theme);
       await page.addScriptTag({ content: axeSource });
       const violations = await scope.evaluate(async (el) => (await window.axe.run(el)).violations.map((v) => `${v.id}: ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`));
       check(`${label}: axe clean in ${theme}`, violations.length === 0, violations.join(' ;; '));
     }
-    await page.evaluate(() => document.documentElement.removeAttribute('data-theme'));
+    await useTheme(page, null);
   };
 
   // Export.

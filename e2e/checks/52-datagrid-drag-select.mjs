@@ -1,5 +1,7 @@
 /** Real-browser checks of selecting by dragging: rows (plain, Ctrl, Shift, over the check boxes, past the bottom edge), cell ranges (a range, a Ctrl second range, Shift+click, the keys, past the side edge), copying a range, Delete in an editable grid, the bar's summary, the frame rate while drawing over 100,000 rows with no cell text written again, axe in light and dark. */
 
+import { useTheme } from '../theme.mjs';
+
 export default async function ({ page, base, check, axeSource }) {
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: base });
   await page.goto(base + 'datagrid/drag-select', { waitUntil: 'load' });
@@ -139,11 +141,10 @@ export default async function ({ page, base, check, axeSource }) {
   await page.addScriptTag({ content: axeSource });
   const axe = [];
   for (const theme of ['light', 'dark']) {
-    await page.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
-    await page.waitForTimeout(150);
+    await useTheme(page, theme);
     axe.push(...(await page.evaluate(async () => (await window.axe.run(document.querySelector('main') ?? document)).violations.map((v) => `${v.id}: ${v.nodes.length} ${v.nodes[0]?.target.join(' ')}`))).map((v) => `${theme} ${v}`));
   }
-  await page.evaluate(() => delete document.documentElement.dataset.theme);
+  await useTheme(page, null);
   check('datagrid drag select: axe clean in light and dark', axe.length === 0, axe.join('; '));
 
   // Sideways past the edge, over 100,000 rows × 60 virtual columns.

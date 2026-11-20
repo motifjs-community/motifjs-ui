@@ -4,6 +4,8 @@
  * close, long press to move), swipes between documents, the tools in sheets by their handle, drawers on a tablet,
  * the action sheet, the back button closing in order, axe in light and dark.
  */
+import { useTheme } from '../theme.mjs';
+
 export default async function ({ page, base, check, axeSource }) {
   const browser = page.context().browser();
   const settle = (p) => p.waitForTimeout(450);
@@ -36,14 +38,13 @@ export default async function ({ page, base, check, axeSource }) {
     };
     const axe = async (label) => {
       for (const theme of ['light', 'dark']) {
-        await p.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
-        await p.waitForTimeout(150);
+        await useTheme(p, theme);
         await p.addScriptTag({ content: axeSource });
         // The docs' own header hides its brand name on a narrow screen (a link without a name there): not this page's.
         const violations = await p.evaluate(async () => (await window.axe.run({ exclude: [['.docs-brand']] })).violations.map((v) => `${v.id}: ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`));
         check(`${label}: axe clean in ${theme}`, violations.length === 0, violations.join(' ;; '));
       }
-      await p.evaluate(() => document.documentElement.removeAttribute('data-theme'));
+      await useTheme(p, null);
     };
     return { context, page: p, errors, touch, stroke, tap, axe };
   };

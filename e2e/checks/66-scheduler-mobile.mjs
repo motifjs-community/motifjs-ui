@@ -4,6 +4,8 @@
  * sheet, a swipe between days (and up and down scrolling natively), a long press lifting and moving an appointment,
  * its handles resizing it, no click after a drag, a pinch zooming the hours, right to left, axe in light and dark.
  */
+import { useTheme } from '../theme.mjs';
+
 export default async function ({ page, base, check, axeSource }) {
   const browser = page.context().browser();
   const settle = (p, ms = 350) => p.waitForTimeout(ms);
@@ -41,8 +43,7 @@ export default async function ({ page, base, check, axeSource }) {
     };
     const axe = async (label, scope = null) => {
       for (const theme of ['light', 'dark']) {
-        await p.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
-        await p.waitForTimeout(150);
+        await useTheme(p, theme);
         await p.addScriptTag({ content: axeSource });
         // The docs' own header hides its brand name on a narrow screen (a link without a name there): not this page's.
         const violations = await p.evaluate(
@@ -51,7 +52,7 @@ export default async function ({ page, base, check, axeSource }) {
         );
         check(`${label}: axe clean in ${theme}`, violations.length === 0, violations.join(' ;; '));
       }
-      await p.evaluate(() => document.documentElement.removeAttribute('data-theme'));
+      await useTheme(p, null);
     };
     return { context, page: p, errors, touch, stroke, tap, axe };
   };

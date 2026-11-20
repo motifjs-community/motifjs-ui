@@ -1,4 +1,5 @@
 import { designLanguages, designLanguageThemes } from '../languages.mjs';
+import { coloursSettled, useTheme } from '../theme.mjs';
 
 /** Real-browser checks of the Scheduler's recurrence page: series and their marks, the series question by mouse and by keys, the recurrence editor, time zones over a change of summer time, right to left, axe. */
 export default async function ({ page, base, check, axeSource, box }) {
@@ -11,15 +12,14 @@ export default async function ({ page, base, check, axeSource, box }) {
   const section = (id) => page.locator(`section[aria-labelledby="${id}"]`);
   const axe = async (label, scope) => {
     for (const theme of ['light', 'dark']) {
-      await page.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
-      await page.waitForTimeout(120);
+      await useTheme(page, theme);
       await page.addScriptTag({ content: axeSource });
       const violations = await scope.evaluate(async (el) =>
         (await window.axe.run(el)).violations.map((v) => `${v.id}: ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`),
       );
       check(`${label}: axe clean in ${theme}`, violations.length === 0, violations.join(' ;; '));
     }
-    await page.evaluate(() => document.documentElement.removeAttribute('data-theme'));
+    await useTheme(page, null);
   };
 
   // Series, their marks and the tooltip.
@@ -83,7 +83,7 @@ export default async function ({ page, base, check, axeSource, box }) {
         document.documentElement.dataset.designLanguage = i;
         document.documentElement.dataset.theme = t;
       }, [designLanguage, theme]);
-      await page.waitForTimeout(100);
+      await coloursSettled(page);
       const found = await recurring.evaluate(async (el) => (await window.axe.run(el, { runOnly: ['color-contrast'] })).violations.flatMap((v) => v.nodes.map((n) => n.target.join(' '))));
       if (found.length) low.push(`${designLanguage} ${theme}: ${found.slice(0, 2).join(' | ')}`);
     }

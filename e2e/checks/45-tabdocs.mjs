@@ -1,4 +1,6 @@
 /** Real-browser checks of the TabDocumentManager page. */
+import { useTheme } from '../theme.mjs';
+
 export default async function ({ page, base, check, axeSource, box }) {
   await page.goto(base + 'tabdocs', { waitUntil: 'load' });
   await page.evaluate(() => document.documentElement.removeAttribute('data-density'));
@@ -135,11 +137,10 @@ export default async function ({ page, base, check, axeSource, box }) {
   check('…with the grid made again by its type', (await remade.count()) === 1 && (await rowCount.getAttribute('aria-rowcount')) === '41', String(await rowCount.getAttribute('aria-rowcount')));
 
   for (const theme of ['light', 'dark']) {
-    await page.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
-    await page.waitForTimeout(200);
+    await useTheme(page, theme);
     await page.addScriptTag({ content: axeSource });
     const violations = await page.evaluate(async () => (await window.axe.run(document)).violations.map((v) => `${v.id}: ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`));
     check(`axe clean in ${theme}`, violations.length === 0, violations.join(' ;; '));
   }
-  await page.evaluate(() => document.documentElement.removeAttribute('data-theme'));
+  await useTheme(page, null);
 }

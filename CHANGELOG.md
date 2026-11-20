@@ -209,6 +209,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   written through the Clipboard API, the print mark on the app's root, boxes read in one frame and what a drag draws
   with the next frame. A check scrolls the page into place at once (`behavior: 'instant'`), whatever `scroll-behavior`
   the page has: a smooth one moved what it then pressed.
+- Docs: the browser checks switch the theme and the design language with `e2e/theme.mjs` (`useTheme`,
+  `coloursSettled`) and read colours, or run axe, once the colour transitions the switch started have ended; a fixed
+  wait read them on their way on a busy machine (a tab's title at 2.14:1 in the dark theme). The TextArea check waits
+  for the height the measuring round writes, the Tabs check for the scroll buttons that round takes away, the TabDocs
+  drag check presses a tab once its strip has stopped scrolling after the fonts came in, and the DataGrid actions check
+  says which menu did not open, and what the page held then.
 
 ## [0.1.0-beta.13] - 2026-11-17
 

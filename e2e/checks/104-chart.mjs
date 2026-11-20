@@ -1,4 +1,5 @@
 import { designLanguages, designLanguageThemes } from '../languages.mjs';
+import { coloursSettled } from '../theme.mjs';
 
 /** Real-browser checks of the chart page: geometry, pointer, keyboard, table, image, right to left, every language. */
 export default async function ({ page, base, check, axeSource }) {
@@ -78,10 +79,12 @@ export default async function ({ page, base, check, axeSource }) {
     await page.addScriptTag({ content: axeSource });
     for (const language of designLanguages) {
         for (const theme of designLanguageThemes[language].themes) {
-            const seen = await page.evaluate(async ({ language, theme }) => {
+            await page.evaluate(({ language, theme }) => {
                 document.documentElement.setAttribute('data-design-language', language);
                 document.documentElement.setAttribute('data-theme', theme);
-                await new Promise(resolve => setTimeout(resolve, 200));
+            }, { language, theme });
+            await coloursSettled(page);
+            const seen = await page.evaluate(() => {
                 const el = document.querySelector('.ch-basic');
                 const css = getComputedStyle(el);
                 const series = [1, 2, 3, 4, 5, 6, 7, 8].map(i => css.getPropertyValue(`--_chart-series-${i}`).trim());
@@ -92,7 +95,7 @@ export default async function ({ page, base, check, axeSource }) {
                 const first = getComputedStyle(probe).color;
                 probe.remove();
                 return { series: series.filter(Boolean).length, fill: getComputedStyle(bar).fill, first, line: css.getPropertyValue('--_chart-line-width').trim() };
-            }, { language, theme });
+            });
             check(`${language} ${theme}: its own eight colors reach the marks`, seen.series === 8 && seen.fill === seen.first && parseFloat(seen.line) >= 1, JSON.stringify(seen));
             const issues = await page.evaluate(async () => (await window.axe.run('.docs-article', { rules: { 'color-contrast': { enabled: true } } })).violations.map(v => `${v.id}: ${v.nodes.length} ${v.nodes[0]?.target}`));
             check(`${language} ${theme}: axe clean`, issues.length === 0, issues.join(', '));

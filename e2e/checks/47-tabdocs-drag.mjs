@@ -1,4 +1,6 @@
 /** Real-browser checks of the TabDocumentManager's Drag and drop page: real mouse drags, a finger, the keys. */
+import { useTheme } from '../theme.mjs';
+
 export default async function ({ page, base, check, axeSource, box }) {
   const groupsOf = (m) => m.locator(':scope .mx-tabdocs__group');
   const names = (m) => m.evaluate((el) => [...el.querySelectorAll('.mx-tabdocs__group')].filter((g) => g.closest('.mx-tabdocs') === el).map((g) => [...g.querySelectorAll('[role="tab"] .mx-tabdocs__title')].map((t) => t.textContent)));
@@ -54,13 +56,12 @@ export default async function ({ page, base, check, axeSource, box }) {
   };
   const axe = async (label) => {
     for (const theme of ['light', 'dark']) {
-      await page.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
-      await page.waitForTimeout(150);
+      await useTheme(page, theme);
       await page.addScriptTag({ content: axeSource });
       const violations = await page.evaluate(async () => (await window.axe.run(document)).violations.map((v) => `${v.id}: ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`));
       check(`${label}: axe clean in ${theme}`, violations.length === 0, violations.join(' ;; '));
     }
-    await page.evaluate(() => document.documentElement.removeAttribute('data-theme'));
+    await useTheme(page, null);
   };
   const open = async () => {
     await page.goto(base + 'tabdocs/drag', { waitUntil: 'load' });
@@ -68,6 +69,26 @@ export default async function ({ page, base, check, axeSource, box }) {
     const section = page.locator('section[aria-labelledby="drag"]');
     const m = section.locator('.mx-tabdocs').first();
     await inView(m);
+    // Each strip keeps its active tab in sight, also when the page's fonts come in and widen the tabs: a tab is grabbed
+    // once the strips have stopped scrolling, or the strip scrolls it away under the pointer.
+    await page.evaluate(() => document.fonts.ready);
+    await m.evaluate(
+      (el) =>
+        new Promise((done) => {
+          const strips = () => [...el.querySelectorAll('.mx-tabdocs__row')].map((s) => s.scrollLeft).join();
+          let last = strips();
+          let calm = 0;
+          let frames = 0;
+          const look = () => {
+            const now = strips();
+            calm = now === last ? calm + 1 : 0;
+            last = now;
+            if (calm >= 5 || ++frames > 120) done();
+            else requestAnimationFrame(look);
+          };
+          requestAnimationFrame(look);
+        }),
+    );
     return { section, m };
   };
 

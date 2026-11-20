@@ -13,23 +13,27 @@ export default async function ({ page, base, check, axeSource, box }) {
   const grow = page.locator('section[aria-labelledby="grow"]');
   const story = grow.getByLabel('Story');
   const rest = (await box(story)).height;
+  // The box is sized to the text in the measuring round after the input: waited for, then read.
   await story.click();
   await page.keyboard.type('one');
   for (const word of ['two', 'three', 'four']) {
     await page.keyboard.press('Enter');
     await page.keyboard.type(word);
   }
+  await page.waitForFunction(([el, r]) => el.getBoundingClientRect().height > r * 1.5, [await story.elementHandle(), rest], { timeout: 2000 }).catch(() => {});
   const grown = (await box(story)).height;
   check('autoGrow grows with the lines', grown > rest * 1.5, `${rest} → ${grown}`);
   for (const word of ['five', 'six', 'seven', 'eight', 'nine']) {
     await page.keyboard.press('Enter');
     await page.keyboard.type(word);
   }
+  await page.waitForFunction((el) => el.scrollHeight > el.clientHeight && getComputedStyle(el).overflowY === 'auto', await story.elementHandle(), { timeout: 2000 }).catch(() => {});
   const capped = (await box(story)).height;
   const scrolls = await story.evaluate((el) => el.scrollHeight > el.clientHeight && getComputedStyle(el).overflowY === 'auto');
   check('…up to maxRows, then it scrolls', capped < grown * 1.8 && scrolls, `${grown} → ${capped}`);
   await story.fill('');
-  check('…and shrinks back to minRows', Math.abs((await box(story)).height - rest) < 2);
+  await page.waitForFunction(([el, r]) => Math.abs(el.getBoundingClientRect().height - r) < 2, [await story.elementHandle(), rest], { timeout: 2000 }).catch(() => {});
+  check('…and shrinks back to minRows', Math.abs((await box(story)).height - rest) < 2, `${rest} → ${(await box(story)).height}`);
 
   const resize = page.locator('section[aria-labelledby="resize"]');
   const notesBox = resize.locator('.mx-field__box');

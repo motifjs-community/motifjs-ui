@@ -60,6 +60,8 @@ export default async function ({ page, base, check, axeSource, box }) {
   const [strip, last] = await months.evaluate((el) => [el.getBoundingClientRect().toJSON(), [...el.querySelectorAll('[role="tab"]')].find((t) => t.textContent.includes('December')).getBoundingClientRect().toJSON()]);
   check('the selected tab scrolls into view', last.right <= strip.right + 1 && last.left >= strip.left - 1, `${last.left}-${last.right} in ${strip.left}-${strip.right}`);
   await overflow.getByRole('button', { name: 'Scroll buttons' }).click();
+  // The buttons go in the measuring round after the change: waited for, then read.
+  await forward.waitFor({ state: 'hidden', timeout: 2000 }).catch(() => {});
   check('scrollButtons turns the buttons off', !(await forward.isVisible()));
 
   const placement = page.locator('section[aria-labelledby="placement"]');

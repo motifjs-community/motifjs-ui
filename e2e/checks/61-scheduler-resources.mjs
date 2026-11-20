@@ -1,5 +1,6 @@
 import { designLanguages, designLanguageThemes } from '../languages.mjs';
 import { sweepBox, sweepColours } from '../scheduler-ink-sweep.mjs';
+import { coloursSettled, useTheme } from '../theme.mjs';
 
 /** Real-browser checks of the Scheduler's resources page: groups and their heads, moving between groups by mouse and by keys, availability, a data source of resources, right to left, axe. */
 export default async function ({ page, base, check, axeSource, box }) {
@@ -12,15 +13,14 @@ export default async function ({ page, base, check, axeSource, box }) {
   const section = (id) => page.locator(`section[aria-labelledby="${id}"]`);
   const axe = async (label, scope) => {
     for (const theme of ['light', 'dark']) {
-      await page.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
-      await page.waitForTimeout(120);
+      await useTheme(page, theme);
       await page.addScriptTag({ content: axeSource });
       const violations = await scope.evaluate(async (el) =>
         (await window.axe.run(el)).violations.map((v) => `${v.id}: ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`),
       );
       check(`${label}: axe clean in ${theme}`, violations.length === 0, violations.join(' ;; '));
     }
-    await page.evaluate(() => document.documentElement.removeAttribute('data-theme'));
+    await useTheme(page, null);
   };
 
   // Resources colour the bookings; the tooltip names them.
@@ -139,7 +139,7 @@ export default async function ({ page, base, check, axeSource, box }) {
         document.documentElement.dataset.designLanguage = i;
         document.documentElement.dataset.theme = t;
       }, [designLanguage, theme]);
-      await page.waitForTimeout(100);
+      await coloursSettled(page);
       for (const id of ['groups', 'availability']) {
         const found = await section(id).evaluate(async (el) => (await window.axe.run(el, { runOnly: ['color-contrast'] })).violations.flatMap((v) => v.nodes.map((n) => n.target.join(' '))));
         if (found.length) low.push(`${designLanguage} ${theme} ${id}: ${found.slice(0, 2).join(' | ')}`);
@@ -236,7 +236,7 @@ export default async function ({ page, base, check, axeSource, box }) {
         document.documentElement.dataset.designLanguage = i;
         document.documentElement.dataset.theme = t;
       }, [designLanguage, theme]);
-      await page.waitForTimeout(100);
+      await coloursSettled(page);
       for (const [kind, selector] of Object.entries(kinds)) {
         const worst = await sweepBox(page, selector, sweep);
         for (const part of ['title', 'time']) {

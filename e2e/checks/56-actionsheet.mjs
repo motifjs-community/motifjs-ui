@@ -1,15 +1,16 @@
 /** Real-browser checks of the ActionSheet page: choosing, a submenu in place, the keys, cancel, a ContextMenu opening its items in a sheet for a finger, axe. */
+import { useTheme } from '../theme.mjs';
+
 export default async function ({ page, base, check, axeSource }) {
   const section = (anchor) => page.locator(`section[aria-labelledby="${anchor}"]`);
   const axe = async (label) => {
     for (const theme of ['light', 'dark']) {
-      await page.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
-      await page.waitForTimeout(150);
+      await useTheme(page, theme);
       await page.addScriptTag({ content: axeSource });
       const violations = await page.evaluate(async () => (await window.axe.run(document)).violations.map((v) => `${v.id}: ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`));
       check(`${label}: axe clean in ${theme}`, violations.length === 0, violations.join(' ;; '));
     }
-    await page.evaluate(() => document.documentElement.removeAttribute('data-theme'));
+    await useTheme(page, null);
   };
   const settle = () => page.waitForTimeout(450);
   const open = () => page.locator('.mx-action-sheet[data-open]');

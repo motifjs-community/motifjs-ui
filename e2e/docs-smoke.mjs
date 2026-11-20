@@ -14,6 +14,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { useTheme } from './theme.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const chromePath = process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
@@ -79,9 +80,8 @@ try {
     check(`no MotifJS warnings on /${path}`, motifNotes.length === notesBefore, motifNotes.slice(notesBefore, notesBefore + 2).join(' | '));
     await page.addScriptTag({ content: axeSource });
     for (const theme of ['light', 'dark']) {
-      await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, theme);
-      // Let the color transitions end; axe snapshots styles early in its run.
-      await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a instanceof CSSTransition).map((a) => a.finished.catch(() => {}))));
+      // The color transitions end first; axe snapshots styles early in its run.
+      await useTheme(page, theme);
       const violations = await page.evaluate(async () => (await window.axe.run(document)).violations.map((v) => v.id));
       check(`axe clean on /${path} (${theme})`, violations.length === 0, violations.join(', '));
     }

@@ -1,4 +1,6 @@
 /** Real-browser checks of the Scheduler's form page: items, groups and tabs set up without events, editors of your own, rules, fields for one appointment, a form of your own; mouse and keys, right to left, axe. */
+import { useTheme } from '../theme.mjs';
+
 export default async function ({ page, base, check, axeSource }) {
   await page.clock.install({ time: new Date('2026-10-28T07:00:00Z') });
   await page.clock.resume();
@@ -9,15 +11,14 @@ export default async function ({ page, base, check, axeSource }) {
   const form = page.locator('.mx-scheduler__form[open]');
   const axe = async (label, scope) => {
     for (const theme of ['light', 'dark']) {
-      await page.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
-      await page.waitForTimeout(120);
+      await useTheme(page, theme);
       await page.addScriptTag({ content: axeSource });
       const violations = await scope.evaluate(async (el) =>
         (await window.axe.run(el)).violations.map((v) => `${v.id}: ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`),
       );
       check(`${label}: axe clean in ${theme}`, violations.length === 0, violations.join(' ;; '));
     }
-    await page.evaluate(() => document.documentElement.removeAttribute('data-theme'));
+    await useTheme(page, null);
   };
   /** The labels of the fields that show, in order. */
   const labels = () =>

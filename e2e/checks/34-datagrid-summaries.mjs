@@ -1,5 +1,7 @@
 /** Real-browser checks of the datagrid's summaries: totals under their columns following a filter, the row of totals pinned under the rows and moving sideways, group summaries in group rows and footers, recalculating while editing, a server's summaries, axe and the frame rate of a grouped virtual list with footers. */
 
+import { useTheme } from '../theme.mjs';
+
 export default async function ({ page, base, check, axeSource, box }) {
   await page.goto(base + 'datagrid/grouping', { waitUntil: 'load' });
   const local = '.dg-summaries';
@@ -128,12 +130,11 @@ export default async function ({ page, base, check, axeSource, box }) {
   await page.addScriptTag({ content: axeSource });
   const found = [];
   for (const theme of ['light', 'dark']) {
-    await page.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
-    await page.waitForTimeout(300);
+    await useTheme(page, theme);
     const v = await page.evaluate(async () => (await window.axe.run(document.querySelector('section[aria-labelledby="summaries"]'))).violations.map((x) => `${x.id}: ${x.nodes.length}`));
     found.push(...v.map((x) => `${theme} ${x}`));
   }
-  await page.evaluate(() => (document.documentElement.dataset.theme = 'light'));
+  await useTheme(page, 'light');
   check('datagrid summaries: axe clean with totals, group footers and aligned items, light and dark', found.length === 0, found.join('; '));
 
   // Every group open, around the end of the first one: group rows, footers and rows scroll at frame rate.

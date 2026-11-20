@@ -1,4 +1,6 @@
 /** Real-browser checks of the compact bars of dock areas and floating windows (the Dock page): room for the tabs, the count, the thin scrollbar, the title, the one "…" menu, the close button of an area and hidden tools. */
+import { useTheme } from '../theme.mjs';
+
 export default async function ({ page, base, check, axeSource, box }) {
   /** The room for the tabs of a group, what takes the rest, and the tabs fully in sight. */
   const measure = (g) =>
@@ -23,13 +25,12 @@ export default async function ({ page, base, check, axeSource, box }) {
     });
   const axe = async (label) => {
     for (const theme of ['light', 'dark']) {
-      await page.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
-      await page.waitForTimeout(150);
+      await useTheme(page, theme);
       await page.addScriptTag({ content: axeSource });
       const violations = await page.evaluate(async () => (await window.axe.run(document)).violations.map((v) => `${v.id}: ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`));
       check(`${label}: axe clean in ${theme}`, violations.length === 0, violations.join(' ;; '));
     }
-    await page.evaluate(() => document.documentElement.removeAttribute('data-theme'));
+    await useTheme(page, null);
   };
   const section = (anchor) => page.locator(`section[aria-labelledby="${anchor}"]`);
   /** The name of a toolbar button. */

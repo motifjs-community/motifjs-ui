@@ -1,4 +1,5 @@
 import { designLanguages, designLanguageThemes } from '../languages.mjs';
+import { coloursSettled, useTheme } from '../theme.mjs';
 
 /** Real-browser checks of the QR code and barcode pages. */
 export default async function ({ page, base, check, axeSource }) {
@@ -11,14 +12,12 @@ export default async function ({ page, base, check, axeSource }) {
         const box = el.getBoundingClientRect();
         return Math.abs(box.width - box.height) <= 0.5 && box.width >= 100;
     }));
-    check('a code stays light in the dark theme', await page.evaluate(async () => {
-        document.documentElement.setAttribute('data-theme', 'dark');
-        await new Promise(resolve => setTimeout(resolve, 200));
+    await useTheme(page, 'dark');
+    check('a code stays light in the dark theme', await page.evaluate(() => {
         const style = getComputedStyle(document.querySelector('.qr-basic'));
-        const ok = style.backgroundColor === 'rgb(255, 255, 255)' && style.color === 'rgb(0, 0, 0)';
-        document.documentElement.removeAttribute('data-theme');
-        return ok;
+        return style.backgroundColor === 'rgb(255, 255, 255)' && style.color === 'rgb(0, 0, 0)';
     }));
+    await useTheme(page, null);
 
     const first = await pathOf();
     await page.getByLabel('Text', { exact: true }).fill('Another text');
@@ -143,11 +142,11 @@ export default async function ({ page, base, check, axeSource }) {
     await page.addScriptTag({ content: axeSource });
     for (const language of designLanguages) {
         for (const theme of designLanguageThemes[language].themes) {
-            await page.evaluate(async ([language, theme]) => {
+            await page.evaluate(([language, theme]) => {
                 document.documentElement.setAttribute('data-design-language', language);
                 document.documentElement.setAttribute('data-theme', theme);
-                await new Promise(resolve => setTimeout(resolve, 180));
             }, [language, theme]);
+            await coloursSettled(page);
             const low = await page.evaluate(async () => {
                 const results = await window.axe.run({ include: [['.docs-article .bc-128']] }, { runOnly: ['color-contrast'] });
                 return results.violations.flatMap(v => v.nodes.map(n => `${n.target[0]} ${n.any[0]?.data?.contrastRatio ?? ''}`));

@@ -1,4 +1,5 @@
 import { designLanguages, designLanguageThemes } from '../languages.mjs';
+import { coloursSettled } from '../theme.mjs';
 
 /** Real-browser checks of the one-time code page: real keys, a real paste, and every language. */
 export default async function ({ page, base, check, axeSource }) {
@@ -174,11 +175,11 @@ export default async function ({ page, base, check, axeSource }) {
     await page.addScriptTag({ content: axeSource });
     for (const language of designLanguages) {
         for (const theme of designLanguageThemes[language].themes) {
-            await page.evaluate(async ([language, theme]) => {
+            await page.evaluate(([language, theme]) => {
                 document.documentElement.setAttribute('data-design-language', language);
                 document.documentElement.setAttribute('data-theme', theme);
-                await new Promise(resolve => setTimeout(resolve, 220));
             }, [language, theme]);
+            await coloursSettled(page);
             const low = await page.evaluate(async () => {
                 const results = await window.axe.run({ include: [['.docs-article .otp-small'], ['.docs-article .otp-large'], ['.docs-article .otp-readonly']] }, { runOnly: ['color-contrast'] });
                 return results.violations.flatMap(v => v.nodes.map(n => `${n.target[0]} ${n.any[0]?.data?.contrastRatio ?? ''}`));

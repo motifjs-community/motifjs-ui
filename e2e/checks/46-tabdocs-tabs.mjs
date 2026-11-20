@@ -1,4 +1,6 @@
 /** Real-browser checks of the TabDocumentManager's Tabs and Menus and keys pages. */
+import { useTheme } from '../theme.mjs';
+
 export default async function ({ page, base, check, axeSource, box }) {
   const names = (scope) => scope.locator('[role="tab"] .mx-tabdocs__title').allTextContents();
   const selected = (scope) => scope.locator('[role="tab"][aria-selected="true"] .mx-tabdocs__title').allTextContents();
@@ -8,13 +10,12 @@ export default async function ({ page, base, check, axeSource, box }) {
   const choose = (name) => menuItem(name).click();
   const axe = async (label) => {
     for (const theme of ['light', 'dark']) {
-      await page.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
-      await page.waitForTimeout(200);
+      await useTheme(page, theme);
       await page.addScriptTag({ content: axeSource });
       const violations = await page.evaluate(async () => (await window.axe.run(document)).violations.map((v) => `${v.id}: ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`));
       check(`${label}: axe clean in ${theme}`, violations.length === 0, violations.join(' ;; '));
     }
-    await page.evaluate(() => document.documentElement.removeAttribute('data-theme'));
+    await useTheme(page, null);
   };
 
   await page.goto(base + 'tabdocs/tabs', { waitUntil: 'load' });

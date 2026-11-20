@@ -1,4 +1,6 @@
 /** Real-browser checks of the tree view page. */
+import { useTheme } from '../theme.mjs';
+
 export default async function ({ page, base, check, axeSource, box }) {
   await page.goto(base + 'treeview', { waitUntil: 'load' });
   await page.evaluate(() => document.documentElement.removeAttribute('data-density'));
@@ -79,12 +81,11 @@ export default async function ({ page, base, check, axeSource, box }) {
 
   await page.addScriptTag({ content: axeSource });
   for (const theme of ['light', 'dark']) {
-    await page.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
-    await page.waitForTimeout(300);
+    await useTheme(page, theme);
     const violations = await page.evaluate(async () => (await window.axe.run(document.querySelector('main') ?? document)).violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`));
     check(`axe clean with rows open, checked, busy and filtered (${theme})`, violations.length === 0, violations.join(', '));
   }
-  await page.evaluate(() => (document.documentElement.dataset.theme = 'light'));
+  await useTheme(page, 'light');
 
   await page.evaluate(() => document.documentElement.setAttribute('dir', 'rtl'));
   await item(ways, 'docs').focus();

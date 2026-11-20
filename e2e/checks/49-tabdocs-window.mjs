@@ -1,5 +1,7 @@
 /** Real-browser checks of the TabDocumentManager's New windows page: a real `window.open` window, what moves into it and what works there. */
 import { designLanguageThemes } from '../languages.mjs';
+import { coloursSettled, useTheme } from '../theme.mjs';
+
 export default async function ({ page, base, check, axeSource, box }) {
   const titlesIn = (scope) => scope.locator('[role="tab"] .mx-tabdocs__title').allTextContents();
   const open = async (anchor) => {
@@ -20,15 +22,21 @@ export default async function ({ page, base, check, axeSource, box }) {
     await popup.waitForTimeout(400);
     return popup;
   };
+  /** A window the app opened takes the page's look after the page: read there once it has it and its colours have settled. */
+  const lookIn = async (target, theme, designLanguage) => {
+    if (target === page) return;
+    await target.waitForFunction(([t, i]) => (document.documentElement.dataset.theme ?? null) === t && (i === undefined || document.documentElement.dataset.designLanguage === i), [theme, designLanguage], { timeout: 2000 }).catch(() => {});
+    await coloursSettled(target);
+  };
   const axe = async (target, label) => {
     for (const theme of ['light', 'dark']) {
-      await page.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
-      await target.waitForTimeout(200);
+      await useTheme(page, theme);
+      await lookIn(target, theme);
       await target.addScriptTag({ content: axeSource });
       const violations = await target.evaluate(async () => (await window.axe.run(document)).violations.map((v) => `${v.id}: ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`));
       check(`${label}: axe clean in ${theme}`, violations.length === 0, violations.join(' ;; '));
     }
-    await page.evaluate(() => document.documentElement.removeAttribute('data-theme'));
+    await useTheme(page, null);
   };
 
   // The move: a typed name, a chosen city and a scrolled grid stay as they were.
@@ -58,12 +66,13 @@ export default async function ({ page, base, check, axeSource, box }) {
   // The look follows the page: the theme, the language, a sheet added later.
   const looks = () => popup.evaluate(() => ({ theme: document.documentElement.dataset.theme ?? '', designLanguage: document.documentElement.dataset.designLanguage ?? '', bg: getComputedStyle(document.querySelector('.mx-tabdocs__page')).backgroundColor }));
   const pageBg = () => m.evaluate((el) => getComputedStyle(el).backgroundColor);
-  await page.evaluate(() => (document.documentElement.dataset.theme = 'dark'));
-  await popup.waitForTimeout(150);
+  await useTheme(page, 'dark');
+  await lookIn(popup, 'dark');
   let look = await looks();
   check('the theme changed here changes in the new window', look.theme === 'dark' && look.bg === (await pageBg()), JSON.stringify(look));
   await page.evaluate(() => (document.documentElement.dataset.designLanguage = 'material'));
-  await popup.waitForTimeout(150);
+  await coloursSettled(page);
+  await lookIn(popup, 'dark', 'material');
   look = await looks();
   check('…so does the design language', look.designLanguage === 'material' && look.bg === (await pageBg()), JSON.stringify(look));
   await page.evaluate(() => {

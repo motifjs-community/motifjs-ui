@@ -1,5 +1,7 @@
 /** Real-browser checks of the datagrid's edit forms: the form in place of a row with its fields, a message, Save writing the row, Escape, the rows below moved by the form's height, the modal window and focus coming back, a new row in the window, an async rule, and axe. */
 
+import { useTheme } from '../theme.mjs';
+
 export default async function ({ page, base, check, axeSource }) {
   await page.goto(base + 'datagrid/forms', { waitUntil: 'load' });
   const form = '.dg-form';
@@ -123,12 +125,11 @@ export default async function ({ page, base, check, axeSource }) {
   await page.addScriptTag({ content: axeSource });
   const found = [];
   for (const theme of ['light', 'dark']) {
-    await page.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
-    await page.waitForTimeout(300);
+    await useTheme(page, theme);
     const v = await page.evaluate(async () => (await window.axe.run(document.querySelector('main') ?? document.body)).violations.map((x) => `${x.id}: ${x.nodes.length}`));
     found.push(...v.map((x) => `${theme} ${x}`));
   }
-  await page.evaluate(() => (document.documentElement.dataset.theme = 'light'));
+  await useTheme(page, 'light');
   check('datagrid forms: axe clean with the form open, light and dark', found.length === 0, found.join('; '));
   await page.keyboard.press('Escape');
 }

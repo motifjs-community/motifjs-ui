@@ -1,4 +1,6 @@
 /** Real-browser checks of the Scheduler's editing page: drag, Escape, a copy, the edges, the all-day panel, the keys, Delete, the tooltip and the form, saving to a server, a form of one's own, rules, scrolling, code, axe. */
+import { useTheme } from '../theme.mjs';
+
 export default async function ({ page, base, check, axeSource, box }) {
   // A fixed day: Wednesday 28 October 2026. The examples are built around today, and a work week leaves weekends out.
   await page.clock.install({ time: new Date('2026-10-28T07:00:00Z') });
@@ -30,8 +32,7 @@ export default async function ({ page, base, check, axeSource, box }) {
   const boxOf = (scope, text) => scope.locator('.mx-scheduler__appointment', { hasText: text }).first();
   const axe = async (label, scope) => {
     for (const theme of ['light', 'dark']) {
-      await page.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
-      await page.waitForTimeout(120);
+      await useTheme(page, theme);
       await page.addScriptTag({ content: axeSource });
       const violations = await scope.evaluate(async (el) =>
         (await window.axe.run(el)).violations.map(
@@ -44,7 +45,7 @@ export default async function ({ page, base, check, axeSource, box }) {
       );
       check(`${label}: axe clean in ${theme}`, violations.length === 0, violations.join(' ;; '));
     }
-    await page.evaluate(() => document.documentElement.removeAttribute('data-theme'));
+    await useTheme(page, null);
   };
   // The cells' size, and which way a day further is (today may be the last day of the week).
   const geometry = async (scope) =>
