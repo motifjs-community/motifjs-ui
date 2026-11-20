@@ -889,5 +889,10 @@
   "tabDocsKeyResizeSmaller": "Splitter: smaller",
   "tabDocsKeyResizeLarger": "Splitter: larger",
   "tabDocsKeyResizeMin": "Splitter: smallest",
-  "tabDocsKeyResizeMax": "Splitter: largest"
+  "tabDocsKeyResizeMax": "Splitter: largest",
+  "pivotGrandTotal": "Grand total",
+  "pivotTotal": "{member} total",
+  "pivotEmpty": "(empty)",
+  "pivotQuarter": "Q{quarter}",
+  "pivotRange": "{from} – {to}"
 }

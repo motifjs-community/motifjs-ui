@@ -1,0 +1,138 @@
+import { data } from '@motifx-community/data';
+import type { PivotGridArea } from '../pivot-grid-area';
+import type { PivotGridCustomSummaryInfo } from '../pivot-grid-custom-summary-info';
+import type { PivotGridField } from '../pivot-grid-field';
+
+/** A level of an axis: its field, and the interval it groups by (a field with a list of intervals makes a level each). */
+export interface PivotAxisLevel<T> {
+  readonly field: PivotGridField<T>;
+  readonly interval: data.PivotInterval | undefined;
+  /** The level's place in its field's list of intervals (0 for a field with one). */
+  readonly part: number;
+}
+
+type Steps<T> = { -readonly [K in keyof PivotGridCustomSummaryInfo<T>]: PivotGridCustomSummaryInfo<T>[K] };
+
+/**
+ * The fields of a pivot by area, and what they ask of the data layer: the levels of both axes, the measures of the
+ * data fields and the filter of `filterValues`.
+ */
+export class PivotFields<T> {
+  readonly rows: readonly PivotAxisLevel<T>[];
+  readonly columns: readonly PivotAxisLevel<T>[];
+  readonly data: readonly PivotGridField<T>[];
+
+  constructor(readonly fields: readonly PivotGridField<T>[]) {
+    this.rows = this.levels('row');
+    this.columns = this.levels('column');
+    this.data = this.inArea('data');
+  }
+
+  /** The visible fields of an area, by `areaIndex` and then as given. */
+  inArea(area: PivotGridArea): PivotGridField<T>[] {
+    const list = this.fields.map((field, at) => ({ field, at })).filter((e) => e.field.area === area && e.field.visible !== false);
+    list.sort((a, b) => (a.field.areaIndex ?? Infinity) - (b.field.areaIndex ?? Infinity) || a.at - b.at);
+    return list.map((e) => e.field);
+  }
+
+  /** The name the data layer knows a field by: its `field`, or for a field read with `value` alone its place in `fields`. */
+  nameOf(field: PivotGridField<T>): string {
+    return field.field ?? `#${this.fields.indexOf(field)}`;
+  }
+
+  title(field: PivotGridField<T>): string {
+    return field.title ?? field.field ?? '';
+  }
+
+  /** The data field `sortBySummaryField` names: by its title, its `field` or its place among the data fields; -1 for none. */
+  dataIndex(name: string | number | undefined): number {
+    if (name === undefined) return -1;
+    if (typeof name === 'number') return Number.isInteger(name) && name >= 0 && name < this.data.length ? name : -1;
+    const at = this.data.findIndex((f) => f.title === name);
+    return at >= 0 ? at : this.data.findIndex((f) => f.field === name);
+  }
+
+  /** What the data layer is asked: the levels, the measures and the filter, with the members open on each axis. */
+  options(expandedRows: true | unknown[][], expandedColumns: true | unknown[][]): data.PivotLoadOptions<T> {
+    return {
+      filter: this.filter(),
+      rows: this.rows.map((l) => this.level(l)),
+      columns: this.columns.map((l) => this.level(l)),
+      measures: this.data.map((f) => this.measure(f)),
+      expandedRows,
+      expandedColumns,
+    };
+  }
+
+  /**
+   * The rows `filterValues` keep, over every field that has them: one of the values (`include`), or none of them
+   * (`exclude`); `null` among them stands for empty values. A field grouped by an interval or read with `value` filters
+   * through its header filter instead.
+   */
+  filter(): data.FilterExpression | null {
+    const parts: data.FilterExpression[] = [];
+    for (const f of this.fields) {
+      const values = f.filterValues;
+      if (!values?.length || f.field === undefined || f.value || f.groupInterval !== undefined) continue;
+      const given = values.filter((v) => v !== null && v !== undefined);
+      const kept = data.or(given.length ? data.where(f.field, 'in', given) : null, given.length < values.length ? data.where(f.field, 'isblank') : null)!;
+      parts.push(f.filterType === 'exclude' ? data.not(kept) : kept);
+    }
+    return data.and(...parts);
+  }
+
+  private levels(area: 'row' | 'column'): PivotAxisLevel<T>[] {
+    const out: PivotAxisLevel<T>[] = [];
+    for (const field of this.inArea(area)) {
+      const given = field.groupInterval;
+      const intervals = Array.isArray(given) ? (given as readonly data.PivotInterval[]) : [given as data.PivotInterval | undefined];
+      intervals.forEach((interval, part) => out.push({ field, interval, part }));
+    }
+    return out;
+  }
+
+  private level(l: PivotAxisLevel<T>): data.PivotLevel<T> {
+    const out: data.PivotLevel<T> = { field: this.nameOf(l.field) };
+    if (l.interval !== undefined) out.interval = l.interval;
+    if (l.field.sortOrder) out.dir = l.field.sortOrder;
+    if (l.field.value) out.value = l.field.value;
+    return out;
+  }
+
+  private measure(f: PivotGridField<T>): data.PivotMeasure<T> {
+    const type = f.summaryType ?? 'count';
+    if (type !== 'custom') {
+      const out: data.PivotSummary<T> = { type };
+      if (type !== 'count') out.field = this.nameOf(f);
+      if (f.value && type !== 'count') out.value = f.value;
+      return out;
+    }
+    const calculate = f.calculateCustomSummary;
+    // Without `field` or `value` a step gets the row itself.
+    const own = f.field !== undefined || !!f.value;
+    return {
+      type: 'custom',
+      field: f.field,
+      value: f.value,
+      start: () => {
+        const info: Steps<T> = { field: f, summaryProcess: 'start', value: undefined, row: undefined, totalValue: undefined };
+        calculate?.(info);
+        return info;
+      },
+      add: (info: Steps<T>, value: unknown, row: T) => {
+        info.summaryProcess = 'calculate';
+        info.value = own ? value : row;
+        info.row = row;
+        calculate?.(info);
+        return info;
+      },
+      result: (info: Steps<T>) => {
+        info.summaryProcess = 'finalize';
+        info.value = undefined;
+        info.row = undefined;
+        calculate?.(info);
+        return info.totalValue;
+      },
+    };
+  }
+}

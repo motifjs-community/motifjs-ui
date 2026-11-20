@@ -889,5 +889,10 @@
   "tabDocsKeyResizeSmaller": "Ayırıcı: küçült",
   "tabDocsKeyResizeLarger": "Ayırıcı: büyüt",
   "tabDocsKeyResizeMin": "Ayırıcı: en küçük",
-  "tabDocsKeyResizeMax": "Ayırıcı: en büyük"
+  "tabDocsKeyResizeMax": "Ayırıcı: en büyük",
+  "pivotGrandTotal": "Genel toplam",
+  "pivotTotal": "{member} toplamı",
+  "pivotEmpty": "(boş)",
+  "pivotQuarter": "{quarter}. çeyrek",
+  "pivotRange": "{from} – {to}"
 }

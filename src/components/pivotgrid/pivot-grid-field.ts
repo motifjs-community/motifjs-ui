@@ -1,0 +1,59 @@
+import type { PivotGridArea } from './pivot-grid-area';
+import type { PivotGridCustomSummaryInfo } from './pivot-grid-custom-summary-info';
+import type { PivotGridGroupInterval } from './pivot-grid-group-interval';
+import type { PivotGridSummaryType } from './pivot-grid-summary-type';
+
+/**
+ * A field of the pivot: a value of the rows placed in an area. A row or column field makes a level of members (or
+ * several, with a list of intervals), a data field a value in every cell, a filter field only filters.
+ *
+ * @example
+ * { field: 'date', type: 'date', area: 'column', groupInterval: ['year', 'quarter'] }
+ * { field: 'amount', type: 'number', area: 'data', summaryType: 'sum', format: { style: 'currency', currency: 'EUR' } }
+ */
+export interface PivotGridField<T = any> {
+  /** The key of the value in the row (a dotted path reads a nested value). */
+  field?: string;
+  /** Reads the value from the row instead of `field`. Such a field is grouped and summed in memory. */
+  value?: (row: T) => unknown;
+  /** The text in headers. The default is `field`. */
+  title?: string;
+  /** The value type, which determines the format and the order of members. The default is `'text'`. */
+  type?: 'text' | 'number' | 'date' | 'datetime' | 'boolean';
+  /** How values show: `Intl` options for numbers and dates, or a function of the value. */
+  format?: Intl.NumberFormatOptions | Intl.DateTimeFormatOptions | ((value: unknown) => string);
+  /** The area the field is in. Without one, the field is not used. */
+  area?: PivotGridArea;
+  /** The place in its area; fields without one follow, in the order of `fields`. */
+  areaIndex?: number;
+  /** Groups a row or column field's values by a part of a date or by ranges of numbers. */
+  groupInterval?: PivotGridGroupInterval;
+  /** Orders the members by their values (the default) or by their text. */
+  sortBy?: 'value' | 'text';
+  /** The default is `'asc'`. */
+  sortOrder?: 'asc' | 'desc';
+  /**
+   * Orders the members by a data field's grand total (its `title`, `field` or place among the data fields) instead of
+   * by themselves; members of the same total keep their order.
+   */
+  sortBySummaryField?: string | number;
+  /**
+   * Keeps only the rows with these values of the field (`'include'`), or every row but those (`'exclude'`); `null`
+   * stands for empty values. It applies to a field read from `field` without `groupInterval`.
+   */
+  filterValues?: readonly unknown[];
+  /** The default is `'include'`. */
+  filterType?: 'include' | 'exclude';
+  /** Opens every member of the field's levels at first (a field with a list of intervals opens all of them). */
+  expanded?: boolean;
+  /** Shows the totals of the field's open members. The default is `true`; the pivot's `show…Totals` come first. */
+  showTotals?: boolean;
+  /** The default is `true`; a hidden field takes no part. */
+  visible?: boolean;
+  /** The width of the field's column of row headers in the tabular layout, or of a data field's cells, in pixels. */
+  width?: number;
+  /** How a data field sums up its rows. The default is `'count'`. */
+  summaryType?: PivotGridSummaryType;
+  /** The summary of a `custom` data field, computed in memory. */
+  calculateCustomSummary?: (info: PivotGridCustomSummaryInfo<T>) => void;
+}

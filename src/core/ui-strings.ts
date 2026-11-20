@@ -940,4 +940,9 @@ export interface UiStrings {
   chatFormCancel: string;
   chatFormDeclined: string;
   chatFormCancelled: string;
+  pivotGrandTotal: string;
+  pivotTotal: string;
+  pivotEmpty: string;
+  pivotQuarter: string;
+  pivotRange: string;
 }

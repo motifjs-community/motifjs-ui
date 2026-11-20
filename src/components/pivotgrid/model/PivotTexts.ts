@@ -1,0 +1,75 @@
+import type { data } from '@motifx-community/data';
+import type { UiStrings } from '../../../core/ui-strings';
+import type { CellFormatter } from '../../../parts/table/CellFormatter';
+import type { PivotAxisLevel, PivotFields } from './PivotFields';
+
+type Text = (key: keyof UiStrings, values?: Record<string, unknown>) => string;
+
+/**
+ * The texts of a pivot: a member by its level's interval and its field's type and format, a total by its member, a
+ * value by its data field.
+ */
+export class PivotTexts<T> {
+  private readonly month: Intl.DateTimeFormat;
+  private readonly weekday: Intl.DateTimeFormat;
+
+  constructor(
+    private readonly fields: PivotFields<T>,
+    private readonly formatter: CellFormatter,
+    private readonly text: Text,
+  ) {
+    this.month = new Intl.DateTimeFormat(formatter.locale, { month: 'long' });
+    this.weekday = new Intl.DateTimeFormat(formatter.locale, { weekday: 'long' });
+  }
+
+  /** A member's text; the grand total's for the root of an axis. */
+  member(axis: 'row' | 'column', member: data.PivotMember): string {
+    const depth = member.path.length;
+    if (!depth) return this.text('pivotGrandTotal');
+    const level = (axis === 'row' ? this.fields.rows : this.fields.columns)[depth - 1];
+    return level ? this.key(level, member.key) : String(member.key);
+  }
+
+  /** The text of a member's total ("Ankara total"), or of the grand total. */
+  total(axis: 'row' | 'column', member: data.PivotMember): string {
+    return member.path.length ? this.text('pivotTotal', { member: this.member(axis, member) }) : this.text('pivotGrandTotal');
+  }
+
+  /** A member's key as its level shows it: a year, a quarter, a month's or a weekday's name, a range, or the value formatted. */
+  key(level: PivotAxisLevel<T>, key: unknown): string {
+    if (key === null || key === undefined) return this.text('pivotEmpty');
+    const { field, interval } = level;
+    switch (interval) {
+      case undefined:
+        return this.formatter.text({ type: field.type, format: field.format }, {}, key);
+      case 'year':
+      case 'day':
+        return String(key);
+      case 'quarter':
+        return this.text('pivotQuarter', { quarter: key });
+      case 'month':
+        return this.month.format(new Date(2000, Number(key) - 1, 1));
+      case 'dayOfWeek':
+        // 2 January 2000 was a Sunday, day 0.
+        return this.weekday.format(new Date(2000, 0, 2 + Number(key)));
+      case 'date':
+        return this.formatter.text({ type: 'date', format: field.format }, {}, key);
+      default: {
+        const number = (n: number) => this.formatter.text({ type: 'number', format: field.format }, {}, n);
+        return this.text('pivotRange', { from: number(Number(key)), to: number(Number(key) + interval) });
+      }
+    }
+  }
+
+  /** A value of a data field; `''` for none. A count shows as a plain number unless the field has a format. */
+  value(measure: number, value: unknown): string {
+    const field = this.fields.data[measure];
+    if (!field || value === undefined || value === null || (typeof value === 'number' && Number.isNaN(value))) return '';
+    const summary = field.summaryType ?? 'count';
+    const count = summary === 'count' || summary === 'countDistinct';
+    if (count && !field.format && typeof value === 'number') return this.formatter.count(value);
+    const number = count || summary === 'sum' || summary === 'avg';
+    const type = number ? 'number' : (field.type ?? (typeof value === 'number' ? 'number' : value instanceof Date ? 'date' : 'text'));
+    return this.formatter.text({ type, format: field.format }, {}, value);
+  }
+}
