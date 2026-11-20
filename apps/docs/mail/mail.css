@@ -1,0 +1,848 @@
+/* The mail app: the title bar across the top, the rail of the app's parts down the start side, the ribbon and the screen
+   beside it, the status bar across the bottom; each screen splits its room into panes that scroll on their own. Everything is read from the design system's tokens,
+   so the app follows the design language, the theme and the density. */
+
+html,
+body {
+  margin: 0;
+  block-size: 100%;
+}
+
+body {
+  overflow: hidden;
+}
+
+#app {
+  block-size: 100%;
+}
+
+.ml {
+  display: grid;
+  grid-template-areas:
+    'title title'
+    'rail ribbon'
+    'rail screen'
+    'status status';
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  block-size: 100%;
+  background: var(--mx-color-bg-canvas);
+  color: var(--mx-color-fg-primary);
+}
+
+.ml-quiet {
+  color: var(--mx-color-fg-secondary);
+}
+
+/* Read by assistive technology, not shown. */
+.ml-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The title bar. */
+
+.ml-titlebar {
+  grid-area: title;
+  display: flex;
+  align-items: center;
+  gap: var(--mx-space-3);
+  padding: var(--mx-space-1) var(--mx-space-3);
+  background: var(--mx-color-bg-bar);
+}
+
+.ml-logo {
+  display: grid;
+  place-items: center;
+  inline-size: var(--mx-control-height-sm);
+  block-size: var(--mx-control-height-sm);
+  flex: none;
+  border-radius: var(--mx-radius-md);
+  background: var(--mx-color-accent-solid);
+  color: var(--mx-color-accent-on-solid);
+}
+
+.ml-logo svg {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+}
+
+.ml-appname {
+  font-size: var(--mx-font-size-subtitle);
+  font-weight: var(--mx-font-weight-semibold);
+}
+
+.ml-search {
+  flex: 0 1 34rem;
+  margin-inline: auto;
+}
+
+.ml-titlebar-end {
+  display: flex;
+  align-items: center;
+  gap: var(--mx-space-2);
+}
+
+/* The rail: one icon per part of the app, named by its tooltip, from under the title bar to the status bar. */
+
+.ml-rail {
+  grid-area: rail;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--mx-space-2);
+  padding: var(--mx-space-3) var(--mx-space-1) var(--mx-space-2);
+  background: var(--mx-color-bg-bar);
+}
+
+.ml-rail-item {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: var(--mx-control-height-md);
+  block-size: var(--mx-control-height-md);
+  border-radius: var(--mx-radius-md);
+  color: var(--mx-color-fg-secondary);
+}
+
+.ml-rail-item svg {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+}
+
+.ml-rail-item:hover {
+  background: var(--mx-color-fill-subtle-secondary);
+  color: var(--mx-color-fg-primary);
+}
+
+.ml-rail-item[aria-current='page'] {
+  background: var(--mx-color-accent-subtle);
+  color: var(--mx-color-accent-on-subtle);
+}
+
+/* The ribbon, beside the rail. */
+
+.ml-ribbon {
+  grid-area: ribbon;
+  min-inline-size: 0;
+}
+
+.ml-screen {
+  grid-area: screen;
+  display: grid;
+  min-inline-size: 0;
+  min-block-size: 0;
+}
+
+.ml-screen > * {
+  min-inline-size: 0;
+  min-block-size: 0;
+}
+
+/* The status bar, with the strip of minimized messages. */
+
+.ml-status {
+  grid-area: status;
+  display: flex;
+  align-items: center;
+  gap: var(--mx-space-3);
+  min-block-size: var(--mx-control-height-sm);
+  padding: 0 var(--mx-space-3);
+  background: var(--mx-color-bg-bar);
+  border-block-start: var(--mx-border-width-1) solid var(--mx-color-stroke-divider);
+  color: var(--mx-color-fg-secondary);
+  font-size: var(--mx-font-size-caption);
+}
+
+.ml-status-text {
+  flex: none;
+}
+
+.ml-dock {
+  flex: 1;
+  justify-content: center;
+  min-inline-size: 0;
+}
+
+.ml-status-end {
+  flex: none;
+}
+
+/* The panes every screen is made of. */
+
+.ml-split {
+  block-size: 100%;
+}
+
+.ml-pane {
+  box-sizing: border-box;
+  block-size: 100%;
+  min-block-size: 0;
+  background: var(--mx-color-bg-layer);
+}
+
+.ml-pane-head {
+  display: flex;
+  align-items: center;
+  gap: var(--mx-space-2);
+  padding: var(--mx-space-3) var(--mx-space-4) var(--mx-space-2);
+}
+
+.ml-pane-title {
+  margin: 0;
+  font-size: var(--mx-font-size-subtitle);
+  font-weight: var(--mx-font-weight-semibold);
+  line-height: var(--mx-font-line-subtitle);
+}
+
+.ml-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--mx-space-2);
+  block-size: 100%;
+  padding: var(--mx-space-6);
+  color: var(--mx-color-fg-secondary);
+  text-align: center;
+}
+
+.ml-empty svg {
+  inline-size: 3rem;
+  block-size: 3rem;
+  color: var(--mx-color-fg-tertiary);
+}
+
+.ml-empty strong {
+  color: var(--mx-color-fg-primary);
+  font-size: var(--mx-font-size-subtitle);
+}
+
+/* The navigation pane of every screen: a heading and a tree of folders or lists, flat on the window's background. */
+
+.ml-nav {
+  padding: var(--mx-space-2);
+  background: var(--mx-color-bg-canvas);
+}
+
+.ml-nav-title {
+  margin: var(--mx-space-1) var(--mx-space-2) var(--mx-space-2);
+  overflow: hidden;
+  font-size: var(--mx-font-size-body);
+  font-weight: var(--mx-font-weight-semibold);
+  line-height: var(--mx-font-line-body);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ml-folder {
+  display: flex;
+  align-items: center;
+  gap: var(--mx-space-2);
+  min-inline-size: 0;
+  inline-size: 100%;
+}
+
+.ml-folder-name {
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ml-folder-count {
+  color: var(--mx-color-accent-fg);
+  font-weight: var(--mx-font-weight-semibold);
+}
+
+/* Mail: the list. */
+
+.ml-list-pane {
+  display: flex;
+  flex-direction: column;
+}
+
+.ml-list-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--mx-space-2);
+  padding: var(--mx-space-3) var(--mx-space-4) var(--mx-space-2);
+}
+
+.ml-list-title {
+  margin: 0;
+  font-size: var(--mx-font-size-subtitle);
+  font-weight: var(--mx-font-weight-semibold);
+  line-height: var(--mx-font-line-subtitle);
+}
+
+.ml-list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-block-size: 0;
+  padding: 0 var(--mx-space-2) var(--mx-space-2);
+}
+
+.ml-list > .mx-field__box {
+  flex: 1;
+  min-block-size: 0;
+}
+
+.ml-row {
+  display: flex;
+  gap: var(--mx-space-3);
+  min-inline-size: 0;
+  inline-size: 100%;
+  padding-block: var(--mx-space-1);
+}
+
+.ml-row-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.ml-row-line {
+  display: flex;
+  align-items: center;
+  gap: var(--mx-space-2);
+}
+
+.ml-row-from {
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ml-row-marks {
+  display: flex;
+  gap: var(--mx-space-1);
+  color: var(--mx-color-fg-secondary);
+}
+
+.ml-mark svg,
+.ml-mark .mx-glyph {
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+}
+
+.ml-mark--flag {
+  color: var(--mx-color-danger-fg);
+}
+
+.ml-mark--important {
+  color: var(--mx-color-danger-fg);
+}
+
+.ml-row-time {
+  flex: none;
+  color: var(--mx-color-fg-secondary);
+  font-size: var(--mx-font-size-caption);
+}
+
+.ml-row-subject,
+.ml-row-preview {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ml-row-preview {
+  color: var(--mx-color-fg-secondary);
+  font-size: var(--mx-font-size-caption);
+}
+
+.ml-row[data-unread='true'] .ml-row-from,
+.ml-row[data-unread='true'] .ml-row-subject {
+  font-weight: var(--mx-font-weight-semibold);
+}
+
+.ml-row[data-unread='true'] .ml-row-subject {
+  color: var(--mx-color-accent-fg);
+}
+
+.ml-row-cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mx-space-1);
+  margin-block-start: var(--mx-space-1);
+}
+
+/* Mail: the reading pane. */
+
+.ml-reading {
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+  min-block-size: 0;
+  background: var(--mx-color-bg-card);
+}
+
+.ml-reading-tools {
+  flex: none;
+  padding: var(--mx-space-1) var(--mx-space-3);
+  border-block-end: var(--mx-border-width-1) solid var(--mx-color-stroke-divider);
+}
+
+.ml-reading-empty {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--mx-space-2);
+  padding: var(--mx-space-6);
+  text-align: center;
+}
+
+.ml-reading-empty svg {
+  inline-size: 3.5rem;
+  block-size: 3.5rem;
+  color: var(--mx-color-fg-tertiary);
+}
+
+.ml-message {
+  flex: 1;
+  min-block-size: 0;
+  overflow: auto;
+  padding: var(--mx-space-4) var(--mx-space-6) var(--mx-space-6);
+}
+
+.ml-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--mx-space-3);
+  margin-block-end: var(--mx-space-3);
+  padding: var(--mx-space-2) var(--mx-space-3);
+  border-radius: var(--mx-radius-md);
+  background: var(--mx-color-caution-subtle);
+}
+
+.ml-banner > span {
+  flex: 1;
+}
+
+.ml-banner svg {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  flex: none;
+}
+
+.ml-message-subject {
+  margin: 0 0 var(--mx-space-2);
+  font-size: var(--mx-font-size-title);
+  font-weight: var(--mx-font-weight-semibold);
+  line-height: var(--mx-font-line-title);
+}
+
+.ml-message-cats,
+.ml-message-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mx-space-2);
+  margin-block: var(--mx-space-2);
+}
+
+.ml-message-head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--mx-space-3);
+  margin-block: var(--mx-space-3);
+}
+
+.ml-message-who {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.ml-message-time {
+  flex: none;
+  font-size: var(--mx-font-size-caption);
+}
+
+.ml-message-body {
+  margin-block: var(--mx-space-4);
+}
+
+.ml-quick-reply {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mx-space-2);
+  margin-block-start: var(--mx-space-6);
+  padding-block-start: var(--mx-space-4);
+  border-block-start: var(--mx-border-width-1) solid var(--mx-color-stroke-divider);
+}
+
+/* A message being written. */
+
+.ml-compose {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mx-space-2);
+  block-size: 100%;
+  box-sizing: border-box;
+}
+
+.ml-compose-row {
+  display: flex;
+  align-items: center;
+  gap: var(--mx-space-2);
+}
+
+.ml-compose-row > :first-child {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.ml-compose-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mx-space-2);
+}
+
+.ml-compose-text {
+  flex: 1;
+  min-block-size: 8rem;
+}
+
+.ml-compose-text > .mx-field__box {
+  flex: 1;
+}
+
+.ml-compose-text textarea {
+  block-size: 100%;
+  resize: none;
+}
+
+.ml-compose-footer {
+  inline-size: 100%;
+}
+
+.ml-compose-saved {
+  margin-inline-start: auto;
+  color: var(--mx-color-fg-secondary);
+  font-size: var(--mx-font-size-caption);
+}
+
+/* The ribbon's own pieces drawn by the app. */
+
+.ml-language-tile {
+  display: grid;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border-radius: var(--mx-radius-sm);
+  background: var(--mx-color-accent-subtle);
+  color: var(--mx-color-accent-on-subtle);
+  font-weight: var(--mx-font-weight-semibold);
+}
+
+/* The File menu's pages and the shortcuts window. */
+
+.ml-file-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mx-space-4);
+  max-inline-size: 36rem;
+}
+
+.ml-file-page h2,
+.ml-file-page h3 {
+  margin: 0;
+}
+
+.ml-shortcuts p {
+  margin-block-start: 0;
+}
+
+/* Lists at the side (people's lists, task lists) and their titles. */
+
+.ml-side-title {
+  margin: var(--mx-space-4) 0 var(--mx-space-2);
+  color: var(--mx-color-fg-secondary);
+  font-size: var(--mx-font-size-caption);
+  font-weight: var(--mx-font-weight-semibold);
+  text-transform: uppercase;
+}
+
+.ml-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mx-color-accent-fg);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.ml-link:hover {
+  text-decoration: underline;
+}
+
+.ml-star {
+  display: inline-flex;
+  color: var(--mx-color-caution-fg);
+}
+
+.ml-star .mx-glyph {
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+}
+
+/* Calendar. */
+
+.ml-calendar-side {
+  padding: var(--mx-space-3);
+  background: var(--mx-color-bg-surface);
+}
+
+.ml-month {
+  inline-size: 100%;
+}
+
+.ml-calendar-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mx-space-1);
+}
+
+.ml-calendar-item {
+  display: flex;
+  align-items: center;
+  gap: var(--mx-space-2);
+}
+
+.ml-calendar-item::before,
+.ml-upcoming li::before {
+  content: '';
+  inline-size: var(--mx-space-2);
+  block-size: var(--mx-space-2);
+  flex: none;
+  border-radius: var(--mx-radius-full);
+  background: var(--ml-calendar-color);
+}
+
+.ml-upcoming {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mx-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ml-upcoming li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--mx-space-2);
+  align-items: center;
+}
+
+.ml-upcoming li > * {
+  grid-column: 2;
+}
+
+.ml-upcoming li::before {
+  grid-row: 1;
+}
+
+.ml-upcoming strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: var(--mx-font-weight-medium);
+}
+
+.ml-schedule {
+  padding: var(--mx-space-2);
+  background: var(--mx-color-bg-card);
+}
+
+.ml-scheduler {
+  block-size: 100%;
+}
+
+/* People. */
+
+.ml-grid-pane {
+  display: flex;
+  flex-direction: column;
+}
+
+.ml-people-grid {
+  flex: 1;
+  min-block-size: 0;
+}
+
+.ml-person-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mx-space-2);
+  min-inline-size: 0;
+}
+
+.ml-card-pane {
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  background: var(--mx-color-bg-card);
+}
+
+.ml-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mx-space-3);
+  padding: var(--mx-space-5) var(--mx-space-6);
+}
+
+.ml-card-head {
+  display: flex;
+  align-items: center;
+  gap: var(--mx-space-4);
+}
+
+.ml-card-name {
+  margin: 0;
+  font-size: var(--mx-font-size-title);
+  font-weight: var(--mx-font-weight-semibold);
+  line-height: var(--mx-font-line-title);
+}
+
+.ml-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mx-space-2);
+}
+
+.ml-card-fields {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--mx-space-2) var(--mx-space-4);
+  margin: 0;
+}
+
+.ml-card-fields dt {
+  color: var(--mx-color-fg-secondary);
+}
+
+.ml-card-fields dd {
+  display: flex;
+  align-items: center;
+  gap: var(--mx-space-2);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.ml-card-fields dd svg {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+
+.ml-card-notes {
+  margin: 0;
+  padding: var(--mx-space-3);
+  border-radius: var(--mx-radius-md);
+  background: var(--mx-color-bg-layer);
+}
+
+.ml-recent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mx-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ml-recent li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--mx-space-3);
+}
+
+/* Tasks. */
+
+.ml-tasks-head svg {
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  color: var(--mx-color-accent-fg);
+}
+
+.ml-task-add {
+  padding: 0 var(--mx-space-4) var(--mx-space-2);
+}
+
+.ml-task {
+  display: flex;
+  align-items: center;
+  gap: var(--mx-space-3);
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding-block: var(--mx-space-1);
+}
+
+.ml-task-check {
+  display: inline-flex;
+  color: var(--mx-color-fg-secondary);
+}
+
+.ml-task-check svg,
+.ml-task-check .mx-glyph {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+}
+
+.ml-task[data-done='true'] .ml-task-check {
+  color: var(--mx-color-accent-fg);
+}
+
+.ml-task-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.ml-task-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ml-task[data-done='true'] .ml-task-title {
+  color: var(--mx-color-fg-secondary);
+  text-decoration: line-through;
+}
+
+.ml-task-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mx-space-1) var(--mx-space-3);
+  color: var(--mx-color-fg-secondary);
+  font-size: var(--mx-font-size-caption);
+}
+
+.ml-task-due[data-overdue='true'] {
+  color: var(--mx-color-danger-fg);
+}
+
+.ml-task-switches,
+.ml-task-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mx-space-2) var(--mx-space-5);
+}
+
+.ml-task-actions {
+  justify-content: space-between;
+}

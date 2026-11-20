@@ -279,6 +279,9 @@ export const GROUPS = [
 
 export type PageId = (typeof GROUPS)[number]['pages'][number]['id'];
 
+/** Apps built with the kit that open on a page of their own, listed in the side menu under their group. */
+export const APPS = [{ id: 'mail', label: 'Showcase: mail app', group: 'Get started', href: '/mail/' }] as const;
+
 export const PAGES = GROUPS.flatMap((group) => group.pages.map((page) => ({ ...page, group: group.title, section: group.section })));
 
 /** The sections of the top bar, each opening its first page. */
