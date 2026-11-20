@@ -1035,6 +1035,7 @@
     --mx-resizable-grip-glyph-size: 0.75rem;
     --mx-resizable-grip-glyph-icon: var(--mx-icon-grip);
     --mx-ribbon-menu-rows: 3;
+    --mx-ribbon-menu-large-align: flex-start;
     --mx-ribbon-menu-large-variant: ghost;
     --mx-ribbon-menu-large-size: md;
     --mx-ribbon-menu-large-face-toggled-color: initial;
@@ -3051,6 +3052,8 @@
     --mx-ribbon-menu-font-family: var(--mx-font-family-sans);
     --mx-ribbon-menu-row-height: var(--mx-control-height-sm);
     --mx-ribbon-menu-indicator-inset: var(--mx-control-padding-md);
+    --mx-ribbon-menu-content-field-height-sm: var(--mx-control-height-sm);
+    --mx-ribbon-menu-large-face-radius: var(--mx-radius-md);
     --mx-ribbon-menu-large-face-outline-toggled-bg: var(--mx-color-fill-subtle-tertiary);
     --mx-ribbon-menu-large-face-ghost-toggled-bg: var(--mx-color-fill-subtle-tertiary);
     --mx-ribbon-menu-large-face-outline-toggled-hover-bg: var(--mx-color-fill-subtle-secondary);
@@ -6945,6 +6948,7 @@
     --mx-rating-gap-md: 0.125rem;
     --mx-recurrence-editor-day-button-variant: outline;
     --mx-recurrence-editor-day-button-size: md;
+    --mx-ribbon-menu-large-align: center;
     --mx-ribbon-menu-large-face-outline-toggled-hover-bg: rgb(0 0 0 / 0);
     --mx-ribbon-menu-large-face-ghost-toggled-hover-bg: rgb(0 0 0 / 0);
     --mx-ribbon-menu-medium-face-outline-toggled-hover-bg: rgb(0 0 0 / 0);
@@ -6957,7 +6961,6 @@
     --mx-ribbon-menu-body-border-width: initial;
     --mx-ribbon-menu-body-border-color: initial;
     --mx-ribbon-menu-body-shadow: initial;
-    --mx-ribbon-menu-large-icon-size: 1.5rem;
     --mx-ribbon-menu-hint-border-width: initial;
     --mx-ribbon-menu-hint-border-color: initial;
     --mx-ribbon-menu-hint-shadow: initial;
@@ -7423,7 +7426,6 @@
     --mx-recurrence-editor-days-label-margin-bottom: var(--mx-space-2);
     --mx-recurrence-editor-days-gap: var(--mx-space-2);
     --mx-resizable-grip-radius: var(--mx-radius-full);
-    --mx-ribbon-menu-row-height: var(--mx-control-height-md);
     --mx-ribbon-menu-indicator-inset: var(--mx-space-4);
     --mx-ribbon-menu-tabs-gap: var(--mx-space-1);
     --mx-ribbon-menu-tab-padding-inline: var(--mx-space-4);

@@ -22861,11 +22861,25 @@
     "value": "1.5rem"
   },
   {
+    "name": "ribbon-menu.large-align",
+    "cssVar": "--mx-ribbon-menu-large-align",
+    "type": "keyword",
+    "ref": null,
+    "value": "flex-start"
+  },
+  {
     "name": "ribbon-menu.indicator-inset",
     "cssVar": "--mx-ribbon-menu-indicator-inset",
     "type": "dimension",
     "ref": "control.padding.md",
     "value": "0.6875rem"
+  },
+  {
+    "name": "ribbon-menu.content-field.height.sm",
+    "cssVar": "--mx-ribbon-menu-content-field-height-sm",
+    "type": "dimension",
+    "ref": "control.height.sm",
+    "value": "1.5rem"
   },
   {
     "name": "ribbon-menu.large.variant",
@@ -22880,6 +22894,13 @@
     "type": "keyword",
     "ref": null,
     "value": "md"
+  },
+  {
+    "name": "ribbon-menu.large.face.radius",
+    "cssVar": "--mx-ribbon-menu-large-face-radius",
+    "type": "dimension",
+    "ref": "radius.md",
+    "value": "0.375rem"
   },
   {
     "name": "ribbon-menu.large.face.toggled.bg",

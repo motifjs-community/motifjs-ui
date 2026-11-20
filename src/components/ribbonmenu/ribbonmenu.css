@@ -192,7 +192,7 @@
   .mx-ribbon-menu__command[data-ribbon-size='large'] > .mx-button__main {
     flex: 1 1 auto;
     flex-direction: column;
-    justify-content: flex-start;
+    justify-content: var(--_ribbon-menu-large-align);
   }
 
   .mx-ribbon-menu__command[data-ribbon-size='large'] > .mx-button__arrow {

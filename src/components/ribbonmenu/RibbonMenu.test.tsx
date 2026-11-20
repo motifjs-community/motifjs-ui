@@ -508,6 +508,17 @@ describe('RibbonMenu', () => {
         expect(gridB.contains(kept.element)).toBe(true);
     });
 
+    it('names a gallery tile by its text alone: the icon is a picture of the choice, hidden from assistive technology', async () => {
+        const items = tabs();
+        (items[1].groups as unknown as { commands: RibbonCommand[] }[])[0].commands = [
+            { key: 'styles', type: 'gallery', text: 'Styles', items: [{ key: 'a', text: 'Normal', icon: () => <span class="preview">Aa</span> }] }
+        ];
+        const menu = await make({ items, value: 'insert' });
+        const tile = menu.element.querySelector<HTMLElement>('.mx-ribbon-menu__gallery-row > .mx-ribbon-menu__tile')!;
+        expect(tile.getAttribute('aria-label')).toBe('Normal');
+        expect(tile.querySelector('.preview')!.getAttribute('aria-hidden')).toBe('true');
+    });
+
     it('turns compact when it is narrow: a tab picker in place of the tabs, the simplified layout', async () => {
         const menu = await make({ items: tabs() });
         Object.defineProperty(menu.element, 'clientWidth', { configurable: true, get: () => 320 });

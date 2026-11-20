@@ -11,7 +11,11 @@
     },
     "row-height": {
       "$type": "dimension",
-      "$description": "The height of a row of commands, in both layouts, whatever stands in it: at least a small field, so the menu keeps its height from tab to tab."
+      "$description": "The height of a row of commands, in both layouts, whatever stands in it, so the menu keeps its height from tab to tab. A small field among the commands takes this height (the content-field place)."
+    },
+    "large-align": {
+      "$type": "keyword",
+      "$description": "Where the icon and the text of a large command stand in its height, which is the group’s: flex-start (at the top) or center."
     },
     "compact-size": {
       "$type": "dimension",
@@ -22,11 +26,18 @@
       "$description": "How far the mark of the tab shown keeps from the tab's sides."
     },
     "$places": {
+      "content-field": {
+        "$description": "A field the app places among the commands (a content command), such as a drop-down list or a number box: its small size, as high as a row.",
+        "selector": ".mx-ribbon-menu__content > .mx-field",
+        "part": "field",
+        "tokens": ["height.sm"]
+      },
       "large": {
-        "$description": "A large command, and the button a group folds into when there is no room: the icon above the text, as high as the group. Its variant and size, and the look of a toggle that is on.",
+        "$description": "A large command, and the button a group folds into when there is no room: the icon above the text, as high as the group. Its variant, size and corners, and the look of a toggle that is on.",
         "selector": ".mx-ribbon-menu__command[data-ribbon-size='large']",
         "part": "button",
         "tokens": [
+          "face.radius",
           "variant",
           "size",
           "face.toggled.bg",

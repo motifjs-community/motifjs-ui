@@ -860,8 +860,14 @@
     --_button-face-outline-toggled-hover-bg: var(--mx-recurrence-editor-day-button-face-outline-toggled-hover-bg);
   }
 
-  /* ribbon-menu: large — A large command, and the button a group folds into when there is no room: the icon above the text, as high as the group. Its variant and size, and the look of a toggle that is on. */
+  /* ribbon-menu: content-field — A field the app places among the commands (a content command), such as a drop-down list or a number box: its small size, as high as a row. */
+  .mx-ribbon-menu__content > .mx-field {
+    --_field-height-sm: var(--mx-ribbon-menu-content-field-height-sm);
+  }
+
+  /* ribbon-menu: large — A large command, and the button a group folds into when there is no room: the icon above the text, as high as the group. Its variant, size and corners, and the look of a toggle that is on. */
   .mx-ribbon-menu__command[data-ribbon-size='large'] {
+    --_button-face-radius: var(--mx-ribbon-menu-large-face-radius);
     --_button-variant: var(--mx-ribbon-menu-large-variant);
     --_button-size: var(--mx-ribbon-menu-large-size);
     --_button-face-toggled-bg: var(--mx-ribbon-menu-large-face-toggled-bg);

@@ -106,7 +106,8 @@ export class RibbonGallery extends Component<HTMLDivElement> {
         // Each tile takes its icon once: the row and the grid show the same choice twice.
         const icon = iconOf(item, inGrid);
         const glyph = icon ? null : glyphPart(tile, '', 'mx-ribbon-menu__tile-glyph');
-        if (icon) iconPart(tile, icon);
+        // The icon pictures the choice; the tile is named by its text, so the icon's own text is not read as its name.
+        if (icon) put(iconPart(tile, icon), 'aria-hidden', 'true');
         const caption = part<HTMLSpanElement>(tile, 'span', 'mx-ribbon-menu__tile-text');
         tile.bindings.watch(() => {
             const label = String(givenField(item, 'text') ?? '');

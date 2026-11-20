@@ -7,10 +7,22 @@
       "$value": 3
     },
     "row-height": {
-      "$value": "{field.height.sm}"
+      "$description": "32dp, the extra-small Material button: three rows make a large command 96dp high, the large Material button. A row of small fields (40dp) made the menu far too high.",
+      "$value": "{control.height.sm}"
+    },
+    "large-align": {
+      "$description": "A Material button holds its icon and label in its middle; a large command is as high as three rows of fields.",
+      "$value": "center"
     },
     "indicator-inset": {
       "$value": "{tabs.padding.md}"
+    },
+    "content-field": {
+      "height": {
+        "sm": {
+          "$value": "{ribbon-menu.row-height}"
+        }
+      }
     },
     "large": {
       "variant": {
@@ -20,6 +32,10 @@
         "$value": "md"
       },
       "face": {
+        "radius": {
+          "$description": "Corner medium (12dp), the square shape of a Material button: a full corner on a command as high as the group draws a capsule.",
+          "$value": "{radius.md}"
+        },
         "toggled": {
           "bg": {
             "$value": "{button.face.toggled.bg}"
@@ -449,8 +465,9 @@
     },
     "large-icon": {
       "size": {
+        "$description": "32dp, the icon of a large Material button: the command is as high as the group, a smaller icon is lost in it.",
         "$value": {
-          "value": 1.5,
+          "value": 2,
           "unit": "rem"
         }
       }

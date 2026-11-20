@@ -9,8 +9,18 @@
     "row-height": {
       "$value": "{field.height.sm}"
     },
+    "large-align": {
+      "$value": "flex-start"
+    },
     "indicator-inset": {
       "$value": "{tabs.padding.md}"
+    },
+    "content-field": {
+      "height": {
+        "sm": {
+          "$value": "{field.height.sm}"
+        }
+      }
     },
     "large": {
       "variant": {
@@ -20,6 +30,9 @@
         "$value": "md"
       },
       "face": {
+        "radius": {
+          "$value": "{button.face.radius}"
+        },
         "toggled": {
           "bg": {
             "$value": "{button.face.toggled.bg}"

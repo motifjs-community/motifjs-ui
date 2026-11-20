@@ -2974,6 +2974,7 @@
     --_ribbon-menu-font-family: var(--mx-ribbon-menu-font-family);
     --_ribbon-menu-rows: var(--mx-ribbon-menu-rows);
     --_ribbon-menu-row-height: var(--mx-ribbon-menu-row-height);
+    --_ribbon-menu-large-align: var(--mx-ribbon-menu-large-align);
     --_ribbon-menu-compact-size: var(--mx-ribbon-menu-compact-size);
     --_ribbon-menu-indicator-inset: var(--mx-ribbon-menu-indicator-inset);
     --_ribbon-menu-bar-start-gap: var(--mx-ribbon-menu-bar-start-gap);
