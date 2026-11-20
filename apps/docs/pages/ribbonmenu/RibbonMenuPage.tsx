@@ -40,10 +40,7 @@ export default function RibbonMenuPage() {
                 <Rich text="The commands of an application in tabs, each tab in named groups of large, medium and small commands. It adapts to the room it has, can show only its tabs or hide itself, and lets users arrange it to their liking. The menu holds nothing of its own: the tabs, the groups and the commands are given by the application." />
             </p>
             <p class="docs-note">
-                <Rich text="The menu in a whole application: a mail, calendar, people and tasks app whose tabs change with the part of the app shown, with a tab of its context while a message is written." />{' '}
-                <a href="/mail/" target="_blank" rel="noopener">
-                    <Rich text="Open the mail app" />
-                </a>
+                <Rich text="To see the menu in a complete application, open [Showcase: a mail application](/showcase/mail): its tabs change with the active area, and a contextual tab appears while a message is being written." />
             </p>
 
             <Section anchor="import" title="Import">

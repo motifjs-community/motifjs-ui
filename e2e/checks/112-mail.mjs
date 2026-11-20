@@ -1,4 +1,4 @@
-/** Real-browser checks of the mail app: the ribbon of each part, writing and sending, undo, flags that become tasks, the calendar, contacts and tasks. */
+/** Real-browser checks of the mail app: its docs page, the ribbon of each part, writing and sending, undo, flags that become tasks, the calendar, contacts and tasks. */
 export default async function ({ page, base, check, axeSource }) {
     const app = base + 'mail/';
     const open = async (screen = '') => {
@@ -15,6 +15,14 @@ export default async function ({ page, base, check, axeSource }) {
     const command = name => ribbon.getByRole('button', { name, exact: true }).first();
     const tab = name => page.getByRole('tab', { name, exact: true });
     await page.setViewportSize({ width: 1440, height: 900 });
+
+    // The docs page: the screenshot and the link open the application in a new tab.
+    await page.goto(base + 'showcase/mail', { waitUntil: 'load' });
+    const shot = page.locator('.showcase-shot img');
+    await shot.waitFor();
+    check('docs: the screenshot of the application is shown', await shot.evaluate(img => img.complete && img.naturalWidth > 0));
+    const links = await page.locator('a.showcase-shot, a.showcase-open').evaluateAll(list => list.map(a => `${a.getAttribute('href')} ${a.target}`));
+    check('docs: the screenshot and the link open the application in a new tab', links.length === 2 && links.every(l => l === '/mail/ _blank'), links.join(', '));
 
     // Mail: the folders, the list and the reading pane; the ribbon has the mail's tabs.
     await open();

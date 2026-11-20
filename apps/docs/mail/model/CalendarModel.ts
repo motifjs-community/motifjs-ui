@@ -1,4 +1,4 @@
-import { reactive } from '@motifx/core';
+import { reactive, untracked } from '@motifx/core';
 import { sampleCalendars, sampleEvents } from '../data/sample-calendar';
 import type { CalendarEvent } from './calendar-event';
 import type { CalendarInfo } from './calendar-info';
@@ -22,8 +22,9 @@ export class CalendarModel {
         this.calendars.forEach(c => this.applyShown(c));
     }
 
+    /** The calendar of an event. Its color and name do not change, so nothing follows the calendars for it. */
     calendarOf(e: CalendarEvent): CalendarInfo | undefined {
-        return this.calendars.find(c => c.id === e.calendarId);
+        return untracked(() => this.calendars.find(c => c.id === e.calendarId));
     }
 
     setShown(c: CalendarInfo, shown: boolean): void {

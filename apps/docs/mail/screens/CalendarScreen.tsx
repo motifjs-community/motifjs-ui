@@ -27,7 +27,7 @@ export default class CalendarScreen extends Component<HTMLDivElement> {
     private readonly desk = FromService(ComposeDesk)!;
     private readonly settings = FromService(AppSettings)!;
     private scheduler: Scheduler<CalendarEvent> | null = null;
-    private readonly display = reactive({ hours: true, scale: 30, now: true });
+    private readonly display = reactive({ hours: false, scale: 30 });
 
     constructor() {
         super('div');
@@ -190,8 +190,7 @@ export default class CalendarScreen extends Component<HTMLDivElement> {
                                 type: 'menu',
                                 menu: [60, 30, 15].map(n => ({ text: `${n} minutes`, checked: () => d.scale === n, click: () => (d.scale = n) }))
                             },
-                            { key: 'cal-hours', text: 'Day hours only', hint: 'Show 7:00 to 20:00 instead of the whole day', glyph: 'columns', type: 'toggle', pressed: () => d.hours, click: () => (d.hours = !d.hours) },
-                            { key: 'cal-now', text: 'Current time', glyph: 'dash', type: 'toggle', pressed: () => d.now, click: () => (d.now = !d.now) }
+                            { key: 'cal-hours', text: 'Day hours only', hint: 'Show 7:00 to 20:00 instead of the whole day', glyph: 'columns', type: 'toggle', pressed: () => d.hours, click: () => (d.hours = !d.hours) }
                         ]
                     },
                     {
@@ -253,13 +252,12 @@ export default class CalendarScreen extends Component<HTMLDivElement> {
                         views={VIEWS.map(v => v.key)}
                         currentView={cal.state.view}
                         currentDate={cal.state.date}
-                        startDayHour={() => (this.display.hours ? 7 : 0)}
-                        endDayHour={() => (this.display.hours ? 20 : 24)}
+                        //startDayHour={() => (this.display.hours ? 7 : 0)}
+                        //endDayHour={() => (this.display.hours ? 20 : 24)}
                         workStartHour={9}
                         workEndHour={18}
                         cellDuration={() => this.display.scale}
                         firstDayOfWeek={1}
-                        showCurrentTime={() => this.display.now}
                         dimPast
                         ref={(s: Scheduler<CalendarEvent>) => (this.scheduler = s)}
                         onViewChanged={e => (cal.state.view = e.to as CalendarView)}

@@ -2,7 +2,7 @@ import { Component, reactive, RouterView, untracked, useNavigation } from '@moti
 import { defaultDesignLanguage, designLanguages, type DesignLanguageName, type ThemeChoice } from '@motifx-community/design-system';
 import { Button, TextBox } from '@motifx-community/ui';
 import { version as VERSION } from "../../../package.json";
-import { APPS, GROUPS, PAGES, SECTIONS } from '../app/pages';
+import { GROUPS, PAGES, SECTIONS } from '../app/pages';
 import { PageOutline } from '../app/PageOutline';
 import { SiteSettings } from '../app/SiteSettings';
 import { tx } from '../app/texts';
@@ -327,13 +327,6 @@ export class DocsLayout extends Component<HTMLDivElement> {
                   <li key={p.id} x-wait={() => !this.matches(p, group.title)}>
                     <a rel="router" href={p.path} aria-current={() => (this.nav.meta.page === p.id ? 'page' : false)}>
                       {() => tx(p.label)}
-                    </a>
-                  </li>
-                ))}
-                {APPS.filter((a) => a.group === group.title).map((a) => (
-                  <li key={a.id} x-wait={() => !this.matches({ label: a.label, title: a.label }, group.title)}>
-                    <a href={a.href} target="_blank" rel="noopener" title={() => tx('Opens in a new tab')}>
-                      {() => tx(a.label)}
                     </a>
                   </li>
                 ))}

@@ -7,6 +7,7 @@ export const GROUPS = [
       { id: 'home', label: 'Overview', title: '@motifx-community/ui', path: '/', related: ['tokens', 'button', 'textbox'] },
       { id: 'showcase', label: 'Showcase', title: 'Showcase: an order screen', path: '/showcase', related: ['formlayout', 'lookup', 'tabs'] },
       { id: 'showcase-home', label: 'Showcase: smart home', title: 'Showcase: a smart home', path: '/showcase/home', related: ['gauge', 'chart', 'switch'] },
+      { id: 'showcase-mail', label: 'Showcase: mail', title: 'Showcase: a mail application', path: '/showcase/mail', related: ['ribbonmenu', 'scheduler', 'window'] },
       { id: 'tokens', label: 'Design tokens', title: 'Design tokens', path: '/tokens', related: ['button', 'textbox'] },
     ],
   },
@@ -278,9 +279,6 @@ export const GROUPS = [
 ] as const;
 
 export type PageId = (typeof GROUPS)[number]['pages'][number]['id'];
-
-/** Apps built with the kit that open on a page of their own, listed in the side menu under their group. */
-export const APPS = [{ id: 'mail', label: 'Showcase: mail app', group: 'Get started', href: '/mail/' }] as const;
 
 export const PAGES = GROUPS.flatMap((group) => group.pages.map((page) => ({ ...page, group: group.title, section: group.section })));
 

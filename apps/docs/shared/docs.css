@@ -1142,6 +1142,22 @@ ul.docs-list {
   transform-origin: 0 0;
 }
 
+/* The mail showcase: a screenshot of the application that opens it in a new tab. */
+
+.showcase-shot {
+  display: block;
+  overflow: hidden;
+  border: var(--mx-border-width-1) solid var(--mx-color-stroke-card);
+  border-radius: var(--mx-radius-lg);
+  box-shadow: var(--mx-elevation-card);
+}
+
+.showcase-shot img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
 /* Scheduler page. */
 
 .sched-demo {
