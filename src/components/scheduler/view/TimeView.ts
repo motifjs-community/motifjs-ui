@@ -233,6 +233,14 @@ export class TimeView<T> extends Component<HTMLDivElement, Props<T>> implements 
     this.parts.nows.show(model.todayColumns());
   }
 
+  /** The line at the time it is now, over a column of today; hidden outside the hours shown. */
+  private drawNow(now: Component<HTMLDivElement>, column: SchedulerColumn): void {
+    const at = this.host.model.nowAt();
+    kept(now, this.host.showCurrentTime() && at !== null);
+    css(now, '--_column', String(column.index));
+    css(now, 'inset-block-start', `${(at ?? 0) * 100}%`);
+  }
+
   /** The places of the rows' cells, as many as the columns built. */
   private shownPlaces(): number[] {
     const model = this.host.model;
@@ -553,20 +561,18 @@ export class TimeView<T> extends Component<HTMLDivElement, Props<T>> implements 
       rowCells: new WeakMap(),
       layer,
       boxes,
+      // A line is drawn as it is made: the parts only draw again the lines that stay.
       nows: new KeyedParts<SchedulerColumn, Component<HTMLDivElement>>(
         layer,
         (column) => String(column.index),
-        () => {
+        (column) => {
           const now = new Component<HTMLDivElement>('div');
           now.class.add('mx-scheduler__now');
           now.attr.add({ 'aria-hidden': 'true' });
+          this.drawNow(now, column);
           return now;
         },
-        (now, column) => {
-          kept(now, host.showCurrentTime() && model.nowAt() !== null);
-          css(now, '--_column', String(column.index));
-          css(now, 'inset-block-start', `${(model.nowAt() ?? 0) * 100}%`);
-        },
+        (now, column) => this.drawNow(now, column),
         () => boxes.size,
       ),
     };

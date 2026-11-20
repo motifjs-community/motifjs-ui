@@ -125,6 +125,24 @@ describe('Scheduler', () => {
     expect(s.currentDate.getMonth()).toBe(10);
   });
 
+  it('draws the line at the time it is now as soon as the line is made, also when a day view comes back', async () => {
+    const s = make({ currentDate: new Date() });
+    await tick();
+    const line = () => s.element.querySelector<HTMLElement>('.mx-scheduler__now');
+    const share = () => {
+      const now = new Date();
+      return ((now.getHours() * 60 + now.getMinutes()) / (24 * 60)) * 100;
+    };
+    const drawnAt = () => parseFloat(line()!.style.getPropertyValue('inset-block-start'));
+    expect(Math.abs(drawnAt() - share())).toBeLessThan(1);
+    expect(s.showView('month')).toBe(true);
+    await tick();
+    expect(s.showView('week')).toBe(true);
+    await tick();
+    expect(line()).not.toBeNull();
+    expect(Math.abs(drawnAt() - share())).toBeLessThan(1);
+  });
+
   it('a view can be refused, and a view of its own settings wins over the scheduler', async () => {
     const s = make({
       startDayHour: 8,
