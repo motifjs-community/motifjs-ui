@@ -33,6 +33,7 @@ export interface PivotViewHost<T> {
   cellClass(): ((ctx: PivotGridCellContext<T>) => string | undefined) | undefined;
   toggle(axis: 'row' | 'column', member: data.PivotMember): void;
   cellClick(ctx: PivotGridCellContext<T>, event: MouseEvent): void;
+  cellDblClick(ctx: PivotGridCellContext<T>, event: MouseEvent | KeyboardEvent): void;
   /** A data cell's name: its row, its column, its data field and its value, as the kit's language puts them. */
   cellLabel(row: string, column: string, field: string, value: string): string;
   /** Whether the user selects cells, and how many ranges. */
@@ -271,7 +272,9 @@ export class PivotView<T> {
       case 'Enter':
       case ' ': {
         const head = this.headerAt(row, column);
-        if (!head || head.cell.open === null) return false;
+        // Enter on a data cell is its double click: what drilling down starts from.
+        if (!head) return e.key === 'Enter' && this.dataCellKey(row, column, e);
+        if (head.cell.open === null) return false;
         this.host.toggle(head.axis, head.cell.member);
         return true;
       }
@@ -456,6 +459,19 @@ export class PivotView<T> {
     if (row.kind === 'header' || !layout.ready(row, column)) return '';
     const value = layout.value(row, column);
     return value === undefined ? this.host.emptyText() : this.texts!.value(layout.measureOf(row, column), value);
+  }
+
+  /** Enter on the data cell at a place: its double click, where it has a value read; whether it was one. */
+  private dataCellKey(row: number, column: number, e: KeyboardEvent): boolean {
+    const layout = this.layout!;
+    const r = row - layout.columnDepth;
+    const c = column - this.headerWidths.length;
+    if (r < 0 || c < 0 || r >= layout.rows.length || c >= layout.columns.length) return false;
+    const line = layout.rows.at(r);
+    const other = layout.columns.at(c);
+    if (line.kind === 'header' || !layout.ready(line, other)) return false;
+    this.host.cellDblClick(this.cellContext(line, other), e);
+    return true;
   }
 
   /** A data cell's context, as `onCellClick` gives it. */
@@ -1077,6 +1093,15 @@ export class PivotView<T> {
     }
     p.motif.on('click', (_: unknown, e: MouseEvent) => {
       if (!cell.loading) this.host.cellClick(cell.ctx, e);
+    });
+    // A double click drills into the cell: it selects no text of it.
+    p.motif.on('mousedown', (_: unknown, e: MouseEvent) => {
+      if (e.detail > 1) e.preventDefault();
+    });
+    p.motif.on('dblclick', (_: unknown, e: MouseEvent) => {
+      // A tree's heading line has no cell of its own to drill into.
+      const line = this.layout?.rows.at(cell.row);
+      if (!cell.loading && line && line.kind !== 'header') this.host.cellDblClick(cell.ctx, e);
     });
     this.writeKind(cell, row.line, column);
     this.writeClass(cell);

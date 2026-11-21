@@ -5,6 +5,13 @@ import type { PivotFields } from './PivotFields';
 
 const TYPES: Record<string, data.FieldType> = { text: 'string', number: 'number', date: 'date', datetime: 'datetime', boolean: 'boolean' };
 
+/** The fields' types as the data layer reads rows in memory with them, by the names the pivot asks for the fields by. */
+export function fieldTypes<T>(fields: PivotFields<T>): Record<string, data.FieldType> {
+  const types: Record<string, data.FieldType> = {};
+  for (const f of fields.fields) if (f.type && TYPES[f.type]) types[fields.nameOf(f)] = TYPES[f.type];
+  return types;
+}
+
 /**
  * Loads the pivot of the fields: rows in memory through an `ArrayAdapter` of its own, or a data source's query through
  * its adapter. Where the rows are in the browser every member is computed at once, so opening one only shows it; a
@@ -60,8 +67,7 @@ export class PivotLoader<T> {
 
   /** The adapter over the rows, with the fields' types; made again when the rows, the types or the locale change. */
   private adapterOf(rows: readonly T[], fields: PivotFields<T>, locale: string): data.ArrayAdapter<T & object, unknown> {
-    const types: Record<string, data.FieldType> = {};
-    for (const f of fields.fields) if (f.type && TYPES[f.type]) types[fields.nameOf(f)] = TYPES[f.type];
+    const types = fieldTypes(fields);
     const key = JSON.stringify(types);
     const own = this.own;
     if (own && own.rows === rows && own.key === key && own.locale === locale) return own.adapter;

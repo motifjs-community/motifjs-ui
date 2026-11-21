@@ -206,6 +206,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   `value` of its context are what it shows. Read in parts, the values a calculation needs are read with those in view,
   and running totals come from the data layer (`running` of `loadPivotCells`). Docs: a "Summaries and display" page,
   which takes the summaries from "Fields and areas", and its own browser check (`e2e/checks/125-pivotgrid-summaries.mjs`).
+- `PivotGrid` drill-down: `drillDown(cell, options)` resolves to the rows a data cell sums up, as a filter (its members
+  on every level, through their intervals, the fields' filters and the members they keep) and as a data source. Where
+  the backend applies the filter the data source reads from the pivot's source and query, a part at a time; a field
+  read with `value`, or a condition the backend cannot write, has the rows read and filtered in the browser.
+  `onCellDblClick` occurs on a double click on a data cell and on Enter there. Docs: a "Drill-down" page with the rows
+  of a cell in a window, and its own browser check (`e2e/checks/126-pivotgrid-drilldown.mjs`).
 
 ### Fixed
 

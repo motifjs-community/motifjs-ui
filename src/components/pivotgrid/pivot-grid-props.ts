@@ -4,6 +4,7 @@ import type { ControlProps } from '../../core/control';
 import type { UiStrings } from '../../core/ui-strings';
 import type { LayoutStorage } from '../datagrid/layout-storage';
 import type { PivotGridCellClickEventArgs } from './pivot-grid-cell-click-event-args';
+import type { PivotGridCellDblClickEventArgs } from './pivot-grid-cell-dbl-click-event-args';
 import type { PivotGridCellContext } from './pivot-grid-cell-context';
 import type { PivotGridContentReadyEventArgs } from './pivot-grid-content-ready-event-args';
 import type { PivotGridCellSelectionChangedEventArgs } from './pivot-grid-cell-selection-changed-event-args';
@@ -82,6 +83,7 @@ export interface PivotGridProps<T = any> extends ControlProps {
   /** The accessible name. */
   label?: Bind<string>;
   onCellClick?: (e: PivotGridCellClickEventArgs<T>) => void;
+  onCellDblClick?: (e: PivotGridCellDblClickEventArgs<T>) => void;
   onExpanding?: (e: PivotGridExpandingEventArgs) => void;
   onExpanded?: (e: PivotGridExpandedEventArgs) => void;
   onContentReady?: (e: PivotGridContentReadyEventArgs) => void;

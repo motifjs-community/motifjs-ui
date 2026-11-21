@@ -16,6 +16,8 @@ export type { PivotGridSummaryDisplayMode } from './pivot-grid-summary-display-m
 export type { PivotGridSummaryCell } from './pivot-grid-summary-cell';
 export type { PivotGridCellContext } from './pivot-grid-cell-context';
 export type { PivotGridCellClickEventArgs } from './pivot-grid-cell-click-event-args';
+export type { PivotGridCellDblClickEventArgs } from './pivot-grid-cell-dbl-click-event-args';
+export type { PivotGridDrillDown } from './pivot-grid-drill-down';
 export type { PivotGridExpandingEventArgs } from './pivot-grid-expanding-event-args';
 export type { PivotGridExpandedEventArgs } from './pivot-grid-expanded-event-args';
 export type { PivotGridContentReadyEventArgs } from './pivot-grid-content-ready-event-args';

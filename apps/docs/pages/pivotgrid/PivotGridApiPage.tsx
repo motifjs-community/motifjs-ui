@@ -23,7 +23,7 @@ const PROPS = [
   ['locale', '`Bind<string>`', 'the kit\'s language', 'The locale of numbers, dates, the names of months and days, and the order of texts.'],
   ['texts', '`Bind<Partial<UiStrings>>`', '—', 'Strings of this pivot over `uiLocale.strings` (the `pivot…` keys and `retry`).'],
   ['label', '`Bind<string>`', '—', 'The accessible name of the table (`aria-label` of its `grid`).'],
-  ['onCellClick, onExpanding, onExpanded, onContentReady, onDataErrorOccurred, onFieldsChanged, onContextMenuPreparing, onCellSelectionChanged, onCopying', '`(e) => void`', '—', 'The events below, by name.'],
+  ['onCellClick, onCellDblClick, onExpanding, onExpanded, onContentReady, onDataErrorOccurred, onFieldsChanged, onContextMenuPreparing, onCellSelectionChanged, onCopying', '`(e) => void`', '—', 'The events below, by name.'],
   ['enabled / disabled, visible, tabStop', 'see Control', '', 'Properties shared by all controls.'],
 ];
 
@@ -75,6 +75,7 @@ const METHODS = [
   ['resetState()', '`void`', 'Back to `fields` as given and the members as their fields open them; with `layoutKey`, forgets what was kept.'],
   ['selectCells(from, to?, add?)', '`boolean`', "Selects the cells from `from` to `to` (one cell without it), in place of the ranges or after them (`add`, with `cellSelection: 'multiple'`). Returns whether the table shows the range."],
   ['clearCellSelection()', '`void`', 'Clears the cell ranges.'],
+  ['drillDown(cell, options?)', '`Promise<PivotGridDrillDown<T>>`', "The rows a data cell sums up: `filter` (its members on every level, through their intervals, the fields' filters and the members they keep) and `dataSource` (over the pivot's source and query where its backend applies the filter, otherwise over the rows read and filtered here); `options` are the data source's. See [Drill-down](/pivotgrid/drill-down)."],
   ['copy()', '`Promise<string>`', 'Copies as Ctrl+C does and resolves to the text, or `\'\'` when nothing was copied. Read in parts, the pivot reads the cells of the ranges first, up to 100,000 of them.'],
   ['openFieldChooser() / closeFieldChooser()', '`void`', 'Opens the field chooser, unless `fieldChooser.enabled` is `false`, and closes it; with `onDemand`, closing it so applies nothing.'],
   ['fieldOption(field) / fieldOption(field, name) / fieldOption(field, name, value) / fieldOption(field, options)', '`PivotGridField` / its option / `void`', 'Reads a copy of a field as arranged or one of its options, or changes them the way the user\'s changes are kept. A field is named by its place in `fields`, its `name`, its `field` or its `title`. See [Arranging from code](/pivotgrid/panel#code).'],
@@ -82,6 +83,7 @@ const METHODS = [
 
 const EVENTS = [
   ['onCellClick', '`PivotGridCellClickEventArgs`', 'A data cell was clicked: its context (see below) and the `event`.'],
+  ['onCellDblClick', '`PivotGridCellDblClickEventArgs`', 'A data cell was double-clicked, or Enter was pressed on it: its context and the `event`. Where drilling down starts.'],
   ['onExpanding', '`{ area, path, expanded, cancel }`', 'Before a member opens (`expanded: true`) or closes, by the pointer or the keys. `cancel = true` keeps it as it is.'],
   ['onExpanded', '`{ area, path, expanded }`', 'After a member opened or closed and the table shows it; on a server, once its children arrived.'],
   ['onContentReady', '`{ result }`', 'A loaded pivot was drawn: after the first load, a reload, or a server\'s answer for an opened member. Read in parts, `result` is `null`.'],

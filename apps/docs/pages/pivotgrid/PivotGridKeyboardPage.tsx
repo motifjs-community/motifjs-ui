@@ -12,6 +12,7 @@ const KEYS = [
   ['Ctrl + Home / End', 'Move to the corner, or to the last cell of the last row.'],
   ['PageUp / PageDown', 'Move a screen of rows up or down; PageUp stops at the first row of values.'],
   ['Enter, Space', 'On the header of a member that opens, open or close it. The header keeps the focus.'],
+  ['Enter on a data cell', 'Raise `onCellDblClick`, as a double click does: where drilling down into the cell starts.'],
   ['Shift + arrow keys, Home / End, PageUp / PageDown', 'With `cellSelection`, run the last cell range among the data cells to where the key moves, or start one at the active cell; Home goes to the first data column, Ctrl + Shift + Home to the first data cell.'],
   ['Ctrl + A, Escape', 'With `cellSelection`, select every data cell, or clear the ranges. A move without Shift clears them too.'],
   ['Ctrl + C', 'Copy the cell ranges with the names of their rows and columns, or the active cell\'s text without them.'],

@@ -288,6 +288,7 @@ export const GROUPS = [
       { id: 'pivotgrid-sorting', label: 'Sorting and filtering', title: 'PivotGrid: Sorting and filtering', path: '/pivotgrid/sorting', related: ['pivotgrid-fields', 'pivotgrid-panel', 'datagrid-filtering'] },
       { id: 'pivotgrid-state', label: 'State and selection', title: 'PivotGrid: State and selection', path: '/pivotgrid/state', related: ['pivotgrid-panel', 'pivotgrid-api', 'datagrid-layout'] },
       { id: 'pivotgrid-remote', label: 'Remote data', title: 'PivotGrid: Remote data', path: '/pivotgrid/remote', related: ['pivotgrid', 'pivotgrid-api', 'datagrid-scrolling'] },
+      { id: 'pivotgrid-drilldown', label: 'Drill-down', title: 'PivotGrid: Drill-down', path: '/pivotgrid/drill-down', related: ['pivotgrid-state', 'datagrid', 'window'] },
       { id: 'pivotgrid-keyboard', label: 'Keyboard and accessibility', title: 'PivotGrid: Keyboard and accessibility', path: '/pivotgrid/keyboard', related: ['pivotgrid-layout', 'keyboard', 'language'] },
       { id: 'pivotgrid-api', label: 'API reference', title: 'PivotGrid: API reference', path: '/pivotgrid/api', related: ['pivotgrid', 'datagrid-api', 'control'] },
     ],

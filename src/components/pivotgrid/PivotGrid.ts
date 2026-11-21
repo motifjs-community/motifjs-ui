@@ -21,7 +21,7 @@ import { PivotExpansion } from './model/PivotExpansion';
 import { PivotFields } from './model/PivotFields';
 import { PivotFilterValues } from './model/PivotFilterValues';
 import { PivotLayout, type PivotLayoutOptions } from './model/PivotLayout';
-import { PivotLoader } from './model/PivotLoader';
+import { fieldTypes, PivotLoader } from './model/PivotLoader';
 import type { PivotCellKey } from './model/PivotCellRanges';
 import { copyCells, copyText } from './model/pivot-copy';
 import type { PivotWindowHeader, PivotWindowLine } from './model/PivotAxisWindow';
@@ -31,6 +31,9 @@ import { PivotTexts } from './model/PivotTexts';
 import { type PivotTable, PivotWholeTable } from './model/PivotTable';
 import { PivotWindows } from './model/PivotWindows';
 import type { PivotGridCellClickEventArgs } from './pivot-grid-cell-click-event-args';
+import type { PivotGridCellDblClickEventArgs } from './pivot-grid-cell-dbl-click-event-args';
+import type { PivotGridDrillDown } from './pivot-grid-drill-down';
+import { drillOf } from './model/PivotDrill';
 import type { PivotGridCellContext } from './pivot-grid-cell-context';
 import type { PivotGridCellPoint, PivotGridCellRange } from './pivot-grid-cell-range';
 import type { PivotGridCellSelectionChangedEventArgs } from './pivot-grid-cell-selection-changed-event-args';
@@ -137,6 +140,7 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
   /** Opened members that wait for a server's answer, told with `onExpanded` once it is drawn. */
   private waiting: PivotGridExpandedEventArgs[] = [];
   private readonly cellClickEmitter = new Emitter<PivotGridCellClickEventArgs<T>>();
+  private readonly cellDblClickEmitter = new Emitter<PivotGridCellDblClickEventArgs<T>>();
   private readonly expandingEmitter = new Emitter<PivotGridExpandingEventArgs>();
   private readonly expandedEmitter = new Emitter<PivotGridExpandedEventArgs>();
   private readonly contentReadyEmitter = new Emitter<PivotGridContentReadyEventArgs>();
@@ -233,6 +237,7 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
       cellClass: () => (this.props as PivotGridProps<T> | undefined)?.cellClass,
       toggle: (axis, member) => this.toggle(axis, member),
       cellClick: (ctx, event) => this.cellClickEmitter.fire({ ...ctx, event }),
+      cellDblClick: (ctx, event) => this.cellDblClickEmitter.fire({ ...ctx, event }),
       cellLabel: (row, column, field, value) => this.string('pivotCellLabel', { row, column, field, value }),
       selection: () => this.cellSelection,
       selectionChanged: (byUser) => this.cellSelectionChangedEmitter.fire({ ranges: this.cellRanges, byUser }),
@@ -241,6 +246,7 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
 
     for (const name of OWN) if (own[name] !== undefined) this.bindProperty(name, own[name]);
     if (own.onCellClick) this.onCellClick(own.onCellClick);
+    if (own.onCellDblClick) this.onCellDblClick(own.onCellDblClick);
     if (own.onExpanding) this.onExpanding(own.onExpanding);
     if (own.onExpanded) this.onExpanded(own.onExpanded);
     if (own.onContentReady) this.onContentReady(own.onContentReady);
@@ -292,6 +298,7 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
       this.copyingEmitter.dispose();
       this.watching?.dispose();
       this.cellClickEmitter.dispose();
+      this.cellDblClickEmitter.dispose();
       this.expandingEmitter.dispose();
       this.expandedEmitter.dispose();
       this.contentReadyEmitter.dispose();
@@ -422,6 +429,43 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
     const layout = this.drawn;
     if (!layout) return [];
     return this.table.ranges.cells(layout).map((c) => this.table.cellContext(layout.rows.at(c.row), layout.columns.at(c.column)));
+  }
+
+  /**
+   * The rows a data cell sums up (its row's and column's members, the fields' filters, the source's query): as a filter,
+   * and as a data source of them. Where the backend applies the filter the data source reads from it, a part at a time;
+   * a field read with `value`, or a condition the backend cannot write, has the rows read and filtered here. `options`
+   * are the data source's (`loadMode`, `pageSize`, `sort` …).
+   */
+  async drillDown(cell: Pick<PivotGridCellPoint, 'rowPath' | 'columnPath' | 'rowKind' | 'columnKind'>, options: Omit<Partial<data.DataSourceOptions<T, any>>, 'adapter' | 'filter'> = {}): Promise<PivotGridDrillDown<T>> {
+    const drill = drillOf(this.model, cell.rowPath, cell.columnPath);
+    const filter = data.and(...drill.parts);
+    const fields = fieldTypes(this.model);
+    const locale = this.locale;
+    const test = (parts: data.FilterExpression[]) => data.createRowFilter<T>(data.and(...parts), { locale, fields, filterValue: (field) => drill.reads.get(field) as ((row: unknown) => unknown) | undefined });
+    const source = this.dataSource;
+    if (!source) {
+      const rows = this.data;
+      const kept = drill.memory.length ? test(drill.memory) : null;
+      // A row is known by its place in `data`, so a grid can tell the rows apart without a key of their own.
+      const places = new WeakMap<object, number>();
+      rows.forEach((row, i) => typeof row === 'object' && row !== null && places.set(row, i));
+      const adapter = new data.ArrayAdapter<T & object, unknown>({ data: () => (kept ? rows.filter(kept) : rows) as (T & object)[], key: (row) => places.get(row), fields, locale });
+      return { filter, dataSource: new data.DataSource<T, any>({ ...options, adapter: adapter as unknown as data.DataAdapter<T, any>, filter }) };
+    }
+    const remote = drill.parts.filter((part) => source.adapter.canFilter(part));
+    const here = [...drill.parts.filter((part) => !remote.includes(part)), ...drill.memory];
+    if (!here.length) return { filter, dataSource: source.narrow(filter, options) };
+    // What the backend cannot apply is applied to the rows it gives.
+    const read = source.narrow(data.and(...remote), { loadMode: 'all' });
+    try {
+      await read.load();
+      const rows = read.rows.filter(test(here)) as (T & object)[];
+      const adapter = new data.ArrayAdapter<T & object, unknown>({ data: rows, key: source.adapter.keys.expr as data.KeyExpr<T & object> | undefined, fields, locale });
+      return { filter, dataSource: new data.DataSource<T, any>({ ...options, adapter: adapter as unknown as data.DataAdapter<T, any> }) };
+    } finally {
+      read.dispose();
+    }
   }
 
   /**
@@ -569,6 +613,10 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
   /** Occurs when a data cell is clicked. */
   get onCellClick(): MotifEvent<PivotGridCellClickEventArgs<T>> {
     return this.cellClickEmitter.event;
+  }
+  /** Occurs when a data cell is double-clicked, or Enter is pressed on it: where `drillDown` reads its rows. */
+  get onCellDblClick(): MotifEvent<PivotGridCellDblClickEventArgs<T>> {
+    return this.cellDblClickEmitter.event;
   }
   /** Occurs before a member opens or closes; `cancel` keeps it. */
   get onExpanding(): MotifEvent<PivotGridExpandingEventArgs> {
