@@ -205,13 +205,40 @@ describe('PivotGrid export of a pivot read in parts', () => {
     expect(texts(sheet)).toEqual(texts(whole));
     expect(sheet.rows.length).toBe(1 + 30 * 5 + 1);
     expect(sheet.merges).toEqual(whole.merges);
-    // 151 lines in runs of 5: progress after each.
-    expect(progress[0]).toBe('0/151');
-    expect(progress.at(-1)).toBe('151/151');
-    expect(progress.length).toBe(1 + Math.ceil(151 / 5));
+    expect([progress[0], progress.at(-1)]).toEqual(['0/151', '151/151']);
     expect(server.cellReads).toBeGreaterThan(reads);
     await grid.dispose();
     await memory.dispose();
+  });
+
+  it('reads a run at a time, each run’s lines and values there when it is written, past what the parts kept hold', async () => {
+    const server = new Server(MANY);
+    const grid = await make({ data: undefined, dataSource: new data.DataSource<Sale, number>({ adapter: server }), partSize: { rows: 1, columns: 2 } });
+    for (let i = 0; i < 6; i++) await settled();
+    grid.expandAll('row');
+    for (let i = 0; i < 6; i++) await settled();
+    const inside = grid as unknown as { windows: { readAll(...a: unknown[]): Promise<void> }; drawn: { rows: { at(i: number): { kind: string } }; columns: { length: number; at(i: number): unknown }; ready(r: unknown, c: unknown): boolean } };
+    const table = inside.drawn;
+    const runs: string[] = [];
+    let missing = 0;
+    // Four columns and 560 cells a run: 140 rows, their cities in parts of one, more than the 60 parts the window keeps.
+    await inside.windows.readAll(
+      (first: number, end: number) => {
+        runs.push(`${first}-${end}`);
+        for (let i = first; i < end; i++) {
+          const line = table.rows.at(i);
+          if (line.kind === 'loading') missing++;
+          for (let c = 0; c < table.columns.length; c++) if (!table.ready(line, table.columns.at(c))) missing++;
+        }
+      },
+      () => {},
+      () => {},
+      new AbortController().signal,
+      560,
+    );
+    expect(runs).toEqual(['0-140', '140-151']);
+    expect(missing).toBe(0);
+    await grid.dispose();
   });
 
   it('stops at its signal, and when the pivot changes meanwhile', async () => {
@@ -219,12 +246,12 @@ describe('PivotGrid export of a pivot read in parts', () => {
     const grid = await make({ data: undefined, dataSource: new data.DataSource<Sale, number>({ adapter: server }), partSize: { rows: 5, columns: 2 } });
     for (let i = 0; i < 6; i++) await settled();
     const controller = new AbortController();
-    const run = grid.exportSheet({ loadPanel: false, signal: controller.signal, onProgress: (loaded) => loaded >= 10 && controller.abort() }, (s) => s);
+    const run = grid.exportSheet({ loadPanel: false, signal: controller.signal, onProgress: () => controller.abort() }, (s) => s);
     await expect(run).rejects.toMatchObject({ name: 'AbortError' });
     const live = grid.element.querySelector('.mx-pivot-grid > .mx-sr-only[aria-live]')!;
     expect(live.textContent).toBe('The export was stopped.');
     // A member opened while it reads stops it too.
-    const changed = grid.exportSheet({ loadPanel: false, onProgress: (loaded) => loaded === 5 && grid.expandAll('row') }, (s) => s);
+    const changed = grid.exportSheet({ loadPanel: false, onProgress: (loaded) => loaded === 0 && grid.expandAll('row') }, (s) => s);
     await expect(changed).rejects.toMatchObject({ name: 'AbortError' });
     await grid.dispose();
   });
@@ -235,11 +262,11 @@ describe('PivotGrid export of a pivot read in parts', () => {
     for (let i = 0; i < 6; i++) await settled();
     const shown: string[] = [];
     const state = (grid as unknown as { exporting: { shown: boolean; loaded: number; total: number } }).exporting;
-    const run = grid.exportSheet({ onProgress: (loaded) => loaded === 10 && shown.push(`${state.shown} ${state.loaded}/${state.total} ${(grid as unknown as { exportMessage(): string }).exportMessage()}`) }, (s) => s);
+    const run = grid.exportSheet({ onProgress: (loaded) => loaded === 31 && shown.push(`${state.shown} ${state.loaded}/${state.total} ${(grid as unknown as { exportMessage(): string }).exportMessage()}`) }, (s) => s);
     await run;
-    expect(shown).toEqual(['true 10/31 Exporting… 10 of 31 rows']);
+    expect(shown).toEqual(['true 31/31 Exporting… 31 of 31 rows']);
     expect(state.shown).toBe(false);
-    const stopped = grid.exportSheet({ onProgress: (loaded) => loaded === 5 && grid.cancelExport() }, (s) => s);
+    const stopped = grid.exportSheet({ onProgress: (loaded) => loaded === 0 && grid.cancelExport() }, (s) => s);
     await expect(stopped).rejects.toMatchObject({ name: 'AbortError' });
     await grid.dispose();
   });

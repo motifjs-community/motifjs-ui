@@ -39,6 +39,9 @@ export default function PivotGridExportPage() {
         <p>
           <Rich text="A pivot [read in parts](/pivotgrid/remote#parts) is read whole first, a run of rows at a time with their values, while the load panel over the table tells the rows read and offers to stop (`loadPanel`, `onProgress`, `signal`; a stopped export rejects with an `AbortError`). A member opened or closed meanwhile stops it too: what it wrote would not be one table." />
         </p>
+        <p>
+          <Rich text="A run is as many rows as 20,000 cells across every column, and the next run is read while one is written. The million orders of the [Remote data](/pivotgrid/remote#parts) example, their 100,017 rows of regions and customers by year, export to CSV in about nine seconds in Chrome on a desktop machine, in 32 requests: the example's server, which answers one request at a time, takes about seven seconds of them, and the pivot about two." />
+        </p>
       </Section>
 
       <Section anchor="sheet" title="A writer of your own">

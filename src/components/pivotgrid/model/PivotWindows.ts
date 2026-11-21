@@ -141,10 +141,8 @@ export class PivotWindows<T> {
       }
     } finally {
       this.copying--;
-      if (!this.copying) {
-        this.rows.hold(false);
-        this.columns.hold(false);
-      }
+      this.rows.hold(false);
+      this.columns.hold(false);
     }
   }
 
@@ -172,9 +170,10 @@ export class PivotWindows<T> {
 
   /**
    * Reads the whole table for an export: every column line first, kept until the end (`columnsRead` is told then), then
-   * the rows a run at a time with their values, a run as many cells as `cells` allows; `take` writes each run before the
-   * next one is read, and runs written are let go of as the view's are. `progress` is told the rows read of all. Stops
-   * with an `AbortError` at `signal`, and where the windows are let go of or a member opens or closes meanwhile.
+   * the rows a run at a time with their values, a run as many rows as `cells` allows across every column; `take` writes
+   * each run before the next one is read, a run's lines kept until then whatever `cacheBlocks` says and let go of after.
+   * `progress` is told the rows read of all. Stops with an `AbortError` at `signal`, and where the windows are let go of
+   * or a member opens or closes meanwhile.
    */
   async readAll(take: (first: number, end: number) => void, columnsRead: () => void, progress: (loaded: number, total: number) => void, signal: AbortSignal, cells: number): Promise<void> {
     const opened = this.opened;
@@ -192,29 +191,46 @@ export class PivotWindows<T> {
       check();
       columnsRead();
       const total = this.rows.length;
-      const run = Math.max(1, Math.min(this.options.rowBlock, Math.floor(cells / Math.max(1, columns))));
+      const run = Math.max(1, Math.floor(cells / Math.max(1, columns)));
       progress(0, total);
-      for (let first = 0; first < total; first += run) {
-        const end = Math.min(total, first + run);
-        await this.rows.want(first, end);
-        await this.rows.idle();
-        check();
-        // Read again once the reads on their way came: the siblings they brought have values to read as well.
-        await this.values({ first, end }, { first: 0, end: columns });
-        await Promise.all([this.rows.idle(), this.columns.idle(), this.cells.idle()]);
-        check();
-        await this.values({ first, end }, { first: 0, end: columns });
-        await this.cells.idle();
-        check();
-        take(first, end);
-        progress(end, total);
+      // A run's lines, kept until the run is written.
+      const read = (first: number) => {
+        this.rows.hold(true);
+        const lines = this.rows.want(first, Math.min(total, first + run)).then(() => this.rows.idle());
+        lines.catch(() => undefined);
+        return lines;
+      };
+      let ahead: Promise<void> | null = total ? read(0) : null;
+      try {
+        for (let first = 0; first < total; first += run) {
+          const end = Math.min(total, first + run);
+          const lines = ahead;
+          ahead = null;
+          try {
+            await lines;
+            check();
+            // Read again once the reads on their way came: the siblings they brought have values to read as well.
+            await this.values({ first, end }, { first: 0, end: columns });
+            await Promise.all([this.rows.idle(), this.columns.idle(), this.cells.idle()]);
+            check();
+            await this.values({ first, end }, { first: 0, end: columns });
+            await this.cells.idle();
+            check();
+            // The next run's lines are read while this one is written.
+            if (end < total) ahead = read(end);
+            take(first, end);
+          } finally {
+            this.rows.hold(false);
+          }
+          progress(end, total);
+        }
+      } finally {
+        // A next run read and never written.
+        if (ahead) this.rows.hold(false);
       }
     } finally {
       this.copying--;
-      if (!this.copying) {
-        this.rows.hold(false);
-        this.columns.hold(false);
-      }
+      this.columns.hold(false);
     }
   }
 

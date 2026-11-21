@@ -223,8 +223,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   `onExporting` for any other format, and `onExported` follows. `exportSheet(options, write)` gives a writer the pivot
   as rows of cells: the rows of column headers and the corner, a row per line with its row headers, every open member's,
   headers merged over the lines and levels they cover, numbers with the format their cells show them with, totals bold.
-  A pivot read in parts is read whole first, a run of rows at a time, with the load panel's progress and stop button
-  (`loadPanel`, `onProgress`, `signal`, `cancelExport()`); a member opened meanwhile stops it. `exportPivotGrid` of
+  A pivot read in parts is read whole first, a run of rows at a time (as many as 20,000 cells across every column, the
+  next run read while one is written), with the load panel's progress and stop button (`loadPanel`, `onProgress`,
+  `signal`, `cancelExport()`); a member opened meanwhile stops it. The million orders of the Remote data example export
+  their 100,017 rows to CSV in about nine seconds, most of them the example's server. `exportPivotGrid` of
   `@motifx-community/ui/excel` writes it to an ExcelJS worksheet, the headers kept in view and, in the tree layout,
   members indented and their rows folding; a table larger than a worksheet goes on in worksheets added after it, the
   headers in each. `exportPivotGrid` of `@motifx-community/ui/pdf` draws it on a jsPDF document; columns that do not
@@ -237,6 +239,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Fixed
 
+- A `PivotGrid` read in parts lets go of the values it keeps past its limit many at once. One at a time, each one let go
+  of went past all those before it, and reading slowed down the longer the pivot was scrolled.
 - A `DataGrid` column's `headerFilterItems` with every entry chosen keeps the rows of those entries. The header filter
   took every entry chosen for every value and dropped the filter, though entries of a column's own need not cover every
   row.

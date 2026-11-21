@@ -116,7 +116,8 @@ export class PivotAxisWindow<T = unknown> {
   /** What stops the parts on their way: a new one after each `drop`. */
   private parts = new AbortController();
   private used = 0;
-  private held = false;
+  /** The copies and exports keeping every part read now. */
+  private holds = 0;
 
   constructor(
     private readonly options: PivotAxisWindowOptions<T>,
@@ -297,7 +298,7 @@ export class PivotAxisWindow<T = unknown> {
 
   /** Lets go of the parts on their way, unless a copy holds them: the view moved far from them. */
   drop() {
-    if (this.held) return;
+    if (this.holds) return;
     this.parts.abort();
     this.parts = new AbortController();
     this.loading.clear();
@@ -370,9 +371,13 @@ export class PivotAxisWindow<T = unknown> {
     return -1;
   }
 
-  /** Keeps every part read (`true`), until `false`: the parts of a copy stay until it is made. */
+  /**
+   * Keeps every part read (`true`) until it is let go of as often (`false`): the parts of a copy stay until it is made,
+   * those of an export's run until it is written. Let go of by all, the parts past `cacheBlocks` go.
+   */
   hold(on: boolean) {
-    this.held = on;
+    this.holds = Math.max(0, this.holds + (on ? 1 : -1));
+    if (!this.holds) this.forget();
   }
 
   /** Keeps the members these keys name through `cacheBlocks`: the active cell, the corners of the cell ranges. */
@@ -521,7 +526,7 @@ export class PivotAxisWindow<T = unknown> {
 
   /** Lets go of the parts used longest ago, past `cacheBlocks`: their closed members are read again when wanted. */
   private forget() {
-    if (this.held) return;
+    if (this.holds) return;
     const blocks: { parent: AxisNode; block: number; used: number }[] = [];
     const visit = (node: AxisNode) => {
       if (!node.whole) for (const [block, used] of node.blocks) blocks.push({ parent: node, block, used });

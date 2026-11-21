@@ -116,10 +116,7 @@ export class PivotCellWindow {
   private put(id: string, values: readonly unknown[] | null) {
     this.cells.delete(id);
     this.cells.set(id, values);
-    if (this.cells.size > this.limit) {
-      const first = this.cells.keys().next().value;
-      if (first !== undefined) this.cells.delete(first);
-    }
+    if (this.cells.size > this.limit) trim(this.cells, this.limit);
   }
 
   private putRun(key: string, id: string, value: unknown) {
@@ -127,10 +124,19 @@ export class PivotCellWindow {
     if (!runs) this.runs.set(key, (runs = new Map()));
     runs.delete(id);
     runs.set(id, value);
-    if (runs.size > this.limit) {
-      const first = runs.keys().next().value;
-      if (first !== undefined) runs.delete(first);
-    }
+    if (runs.size > this.limit) trim(runs, this.limit);
+  }
+}
+
+/**
+ * Lets go of the first entries read, down to nine tenths of `limit`, in one pass. One at a time, finding the first
+ * would pass over every entry let go of before it: a map keeps their places until it grows again.
+ */
+function trim(map: Map<string, unknown>, limit: number) {
+  let excess = map.size - Math.floor(limit * 0.9);
+  for (const key of map.keys()) {
+    if (excess-- <= 0) break;
+    map.delete(key);
   }
 }
 

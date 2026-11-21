@@ -27,6 +27,9 @@ export default function PivotGridRemotePage() {
         <p>
           <Rich text="Above, a million orders stand on a server in a worker that answers the REST adapter as an endpoint would, one request at a time; like a database, it finds the orders of regions and customers by an index and keeps the members it ordered. The note under the pivot counts what it answered: with the regions open, the first view takes four requests; with the customers across, three." />
         </p>
+        <p>
+          <Rich text="The button at the end of the field panel exports the pivot to CSV: it is read whole, a run of rows at a time, the next run read while one is written, and the panel over the table counts the rows ([Export](/pivotgrid/export#parts))." />
+        </p>
       </Section>
 
       <Section anchor="whole" title="What is read whole">

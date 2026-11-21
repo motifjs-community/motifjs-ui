@@ -209,4 +209,17 @@ describe('PivotCellWindow', () => {
     cells.clear();
     expect(cells.values(['West'], ['Tea'])).toBeUndefined();
   });
+
+  it('lets go of the first crossings read past its limit, many at once and quickly', async () => {
+    const limit = 1000;
+    const cells = new PivotCellWindow(async (rowPaths, columnPaths) => ({ values: (r: readonly unknown[], c: readonly unknown[]) => [`${r[0]}×${c[0]}`] }) as unknown as data.PivotCellsResult, limit);
+    const started = performance.now();
+    for (let i = 0; i < 50; i++) await cells.want(Array.from({ length: 100 }, (_, k) => [i * 100 + k]), [['a']]);
+    // 5,000 crossings read: those of the last 900 to 1,000 are kept, the first are gone.
+    expect(cells.values([4999], ['a'])).toEqual(['4999×a']);
+    expect(cells.values([4100], ['a'])).toEqual(['4100×a']);
+    expect(cells.values([0], ['a'])).toBeUndefined();
+    expect(cells.values([3800], ['a'])).toBeUndefined();
+    expect(performance.now() - started).toBeLessThan(2000);
+  });
 });

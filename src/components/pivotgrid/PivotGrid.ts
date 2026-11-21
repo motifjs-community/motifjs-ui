@@ -102,8 +102,8 @@ const CACHE_BLOCKS = 60;
 const SCROLL_STOP_MS = 120;
 /** The cells Ctrl+C reads before it copies, in a pivot read in parts. */
 const COPY_LIMIT = 100_000;
-/** The cells an export reads at a time, in a pivot read in parts. */
-const EXPORT_RUN_CELLS = 50_000;
+/** The cells an export reads at a time, in a pivot read in parts: a run of rows across every column. */
+const EXPORT_RUN_CELLS = 20_000;
 
 /**
  * A pivot table: the rows of `data` or a `dataSource` summed up by row fields down the side and column fields across

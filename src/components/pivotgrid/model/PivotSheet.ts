@@ -4,6 +4,7 @@ import type { TableSheetRow } from '../../../parts/table/table-sheet-row';
 import type { PivotGridExportCell } from '../pivot-grid-export-cell';
 import type { PivotGridSheet, PivotGridSheetCell } from '../pivot-grid-sheet';
 import type { PivotWindowHeader, PivotWindowLine } from './PivotAxisWindow';
+import { computes } from './PivotDisplay';
 import type { PivotTable } from './PivotTable';
 import type { PivotTexts } from './PivotTexts';
 import type { PivotLine } from './pivot-line';
@@ -91,6 +92,7 @@ export class PivotSheetBuilder<T> {
     const count = this.headerColumns;
     const columns = table.columns;
     const lines = Array.from({ length: columns.length }, (_, c) => columns.at(c));
+    const computed = table.fields.data.map((f) => computes(f));
     // The row headers that start on these lines, read once: one from a line above is merged down over them.
     const starts = new Map<number, PivotWindowHeader[]>();
     for (const cell of table.rows.headers(first, end)) {
@@ -108,9 +110,10 @@ export class PivotSheetBuilder<T> {
         cells[cell.depth] = this.header('row', cell, kind !== 'member');
         if (cell.span > 1 || cell.depthSpan > 1) this.merge(this.headerRows + i, cell.depth, cell.span, Math.min(cell.depthSpan, count - cell.depth));
       }
-      lines.forEach((column, c) => {
+      lines.forEach((column) => {
         const measure = table.measureOf(line, column);
-        const shown = line.kind === 'header' || !table.ready(line, column) ? undefined : table.value(line, column);
+        // A value not read is none; one worked out from other cells waits for all of them.
+        const shown = line.kind === 'header' || (computed[measure] && !table.ready(line, column)) ? undefined : table.value(line, column);
         const value = valueOf(shown);
         const text = value === null ? '' : texts.value(measure, shown);
         const formats = value === null ? undefined : texts.valueFormat(measure, shown);

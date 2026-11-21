@@ -69,6 +69,22 @@ export default async function ({ page, base, check, axeSource }) {
   check('pivotgrid export: the table’s menu offers it', own.includes('Export'), own.join(' | '));
   await page.keyboard.press('Escape');
 
+  // A pivot read in parts: the million orders of the Remote data page, read whole as they export, the panel counting.
+  await page.goto(base + 'pivotgrid/remote', { waitUntil: 'load' });
+  await page.waitForSelector('.pg-parts .mx-pivot-grid__cell:not([data-loading])', { timeout: 60000 });
+  const panelSeen = page.waitForFunction(() => /of 100,017 rows/.test(document.querySelector('.pg-parts .mx-load-panel')?.textContent ?? ''), null, { timeout: 120_000, polling: 100 }).then(
+    () => true,
+    () => false,
+  );
+  const [orders] = await Promise.all([page.waitForEvent('download', { timeout: 180_000 }), page.locator('.pg-parts .mx-pivot-grid__export-button').click()]);
+  const rows = readFileSync(await orders.path(), 'utf8').split('\r\n').filter(Boolean);
+  check('pivotgrid export: a pivot read in parts exports every line', orders.suggestedFilename() === 'Orders.csv' && rows.length === 100_019 && rows[2] === 'Aegean,,,', `${orders.suggestedFilename()} · ${rows.length} lines · ${rows.slice(0, 3).join(' / ')}`);
+  check('pivotgrid export: the panel counts the rows read', await panelSeen);
+  await page.waitForFunction(() => document.querySelector('.pg-parts-exported')?.textContent);
+  check('pivotgrid export: the example tells the time it took', /^Exported 100,017 rows in [\d.]+ s\.$/.test((await page.textContent('.pg-parts-exported')) ?? ''), await page.textContent('.pg-parts-exported'));
+  await page.goto(base + 'pivotgrid/export', { waitUntil: 'load' });
+  await page.waitForSelector(`${pivot} .mx-pivot-grid__cell`, { timeout: 30000 });
+
   for (const theme of ['light', 'dark']) {
     await useTheme(page, theme);
     await page.addScriptTag({ content: axeSource });
