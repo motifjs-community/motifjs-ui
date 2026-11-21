@@ -1,7 +1,8 @@
 /* PivotGrid. The look binds to data-kind (member | total | grand | header) on body rows, data-kind (member | total |
    grand | measure), data-axis (row | column), data-expandable and aria-expanded (its member opens, and is open) on
    header cells, data-resizing on a header or a title of the corner while its column is resized (the .mx-pivot-grid__resize
-   at its end), data-row-kind and data-column-kind (total | grand) on cells, and in the field panel data-area and
+   at its end), data-wrap-headers on the pivot (wrapColumnHeaders), data-row-kind and data-column-kind (total | grand)
+   on cells, and in the field panel data-area and
    data-drop on an area and data-area, data-sort (asc | desc), data-sortable, data-locked and data-dragging on a chip. Column widths come from --_columns
    on the viewport, the row height from --_row-px; a row header sticks at its offset from the start (--_at) and a
    tree's member sits in by --_level. Only the layout is here: every piece's look is a unit of the pivot's schema
@@ -117,6 +118,26 @@
   .mx-pivot-grid__resize:hover::after,
   [data-resizing] > .mx-pivot-grid__resize::after {
     inset-block: 0;
+  }
+
+  /* wrapColumnHeaders: the text of column headers and of the corner's titles wraps, and the rows of column headers grow
+     to hold it; row headers and cells keep one line, as the body's rows have one height. */
+  .mx-pivot-grid[data-wrap-headers] .mx-pivot-grid__head {
+    grid-template-rows: repeat(var(--_depth, 1), minmax(var(--_row-px), auto));
+  }
+
+  .mx-pivot-grid[data-wrap-headers] :is(.mx-pivot-grid__header[data-axis='column'], .mx-pivot-grid__corner) {
+    white-space: normal;
+  }
+
+  .mx-pivot-grid[data-wrap-headers] :is(.mx-pivot-grid__header[data-axis='column'], .mx-pivot-grid__corner) .mx-pivot-grid__text {
+    overflow-wrap: break-word;
+    hyphens: auto;
+    text-overflow: clip;
+  }
+
+  .mx-pivot-grid[data-wrap-headers] .mx-pivot-grid__header[data-axis='column'] .mx-pivot-grid__text {
+    text-align: center;
   }
 
   /* Row headers and the corner stay at the start while the cells scroll under them. */

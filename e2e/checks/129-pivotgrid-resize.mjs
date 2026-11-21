@@ -55,6 +55,29 @@ export default async function ({ page, base, check, axeSource }) {
   await page.keyboard.press('Escape');
   check('pivotgrid resize: Escape takes a width back', shrunk === 131 && (await columnWidth('Coffee')) === 151, `${shrunk} → ${await columnWidth('Coffee')}`);
 
+  // Narrow columns: the headers' text wraps and their row grows, and keeps one line with the switch off.
+  const height = (text) => page.locator(`${pivot} .mx-pivot-grid__header[data-axis="column"]`).filter({ hasText: text }).first().evaluate((el) => Math.round(el.getBoundingClientRect().height));
+  // The lines a header's text takes: its height over its line height.
+  const linesOf = (text) =>
+    page
+      .locator(`${pivot} .mx-pivot-grid__header[data-axis="column"]`)
+      .filter({ hasText: text })
+      .first()
+      .locator('.mx-pivot-grid__text')
+      .evaluate((el) => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)));
+  const single = await height('Olive oil');
+  const hb2 = await header.locator('.mx-pivot-grid__resize').boundingBox();
+  await page.mouse.move(hb2.x + hb2.width / 2, hb2.y + hb2.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(hb2.x + hb2.width / 2 - 120, hb2.y + hb2.height / 2, { steps: 6 });
+  await page.mouse.up();
+  const wrapped = await height('Olive oil');
+  const lines = await linesOf('Olive oil');
+  check('pivotgrid wrap: narrow column headers wrap, their row as tall as it takes', (await columnWidth('Olive oil')) === 60 && lines >= 2 && wrapped > single, `${await columnWidth('Olive oil')} px wide, ${lines} lines, ${single} → ${wrapped} px tall`);
+  await page.getByRole('checkbox', { name: 'Wrap column headers' }).uncheck();
+  await page.waitForTimeout(200);
+  check('pivotgrid wrap: without wrapColumnHeaders a header keeps one line', (await height('Olive oil')) === single && (await linesOf('Olive oil')) === 1, `${await height('Olive oil')} px, ${await linesOf('Olive oil')} lines`);
+
   for (const theme of ['light', 'dark']) {
     await useTheme(page, theme);
     await page.addScriptTag({ content: axeSource });

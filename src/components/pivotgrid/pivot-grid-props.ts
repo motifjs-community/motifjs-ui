@@ -91,6 +91,11 @@ export interface PivotGridProps<T = any> extends ControlProps {
   export?: Bind<PivotGridExport | undefined>;
   /** How the user resizes columns: by dragging a header's end, or with "Width" in its menu and the arrow keys. */
   columnResizing?: Bind<PivotGridColumnResizing>;
+  /**
+   * Lets the text of the column headers and of the corner's titles wrap onto more lines, the rows of column headers as tall
+   * as it takes; row headers and cells keep one line. The default is `false`.
+   */
+  wrapColumnHeaders?: Bind<boolean>;
   onCellClick?: (e: PivotGridCellClickEventArgs<T>) => void;
   onCellDblClick?: (e: PivotGridCellDblClickEventArgs<T>) => void;
   onExpanding?: (e: PivotGridExpandingEventArgs) => void;

@@ -6,7 +6,7 @@ import { part } from '../../core/draw-parts';
 import { fillText } from '../../core/fill-text';
 import { boxOf, isRtl, lengthOf, measure, onLayout, probeLengths } from '../../core/measure';
 import { onLanguage } from '../../core/on-language';
-import { kept, put, text } from '../../core/part-writes';
+import { kept, mark, put, text } from '../../core/part-writes';
 import { saveText } from '../../core/save-text';
 import { uiLocale } from '../../core/ui-locale';
 import type { UiStrings } from '../../core/ui-strings';
@@ -89,6 +89,7 @@ const OWN = [
   'label',
   'export',
   'columnResizing',
+  'wrapColumnHeaders',
 ] as const;
 /** What a new load is needed for; the other props only lay the result out again. */
 const LOADS = ['data', 'dataSource', 'fields'] as const;
@@ -329,6 +330,12 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
     this.observeProperty('fieldPanel', () => this.panelView.draw());
     this.observeProperty('fieldChooser', () => this.panelView.draw());
     this.observeProperty('export', () => this.panelView.draw());
+    // Column headers that wrap make the header taller: the rows under it are placed again.
+    this.observeProperty('wrapColumnHeaders', () => {
+      mark(this, 'data-wrap-headers', this.wrapColumnHeaders);
+      this.askMeasure();
+    });
+    mark(this, 'data-wrap-headers', this.wrapColumnHeaders);
     this.observeProperty('cellSelection', () => this.selectionModeChanged());
     for (const name of LAYS) this.observeProperty(name, () => this.layOut());
     this.observeProperty('label', () => this.writeLabel());
@@ -818,6 +825,12 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
   }
   set export(value: Bind<PivotGridExport | undefined>) {
     this.assignProperty('export', value);
+  }
+  get wrapColumnHeaders(): boolean {
+    return this.getProperty<boolean | undefined>('wrapColumnHeaders') === true;
+  }
+  set wrapColumnHeaders(value: Bind<boolean>) {
+    this.assignProperty('wrapColumnHeaders', value);
   }
   get columnResizing(): PivotGridColumnResizing {
     return this.getProperty<PivotGridColumnResizing | undefined>('columnResizing') ?? {};

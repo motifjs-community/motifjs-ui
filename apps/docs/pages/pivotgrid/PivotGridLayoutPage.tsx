@@ -44,6 +44,9 @@ export default function PivotGridLayoutPage() {
         <p>
           <Rich text="What the user made is kept in the `state` (and with `layoutKey`), over the fields' `width`, and `onColumnResized` tells each column resized with its `width`. `columnWidth(column)` reads a column's width and `resizeColumn(column, width)` sets it from code. `columnResizing` turns resizing off (`enabled: false`) and sets the least width (`minWidth`, 48 by default) and the steps of the keys (`step` and `fineStep`, 10 and 1 pixels); a field's `allowResizing: false` keeps its columns as they are." />
         </p>
+        <p>
+          <Rich text="`wrapColumnHeaders` lets the text of the column headers and of the corner's titles wrap onto more lines, and the rows of column headers grow to hold it. Row headers and cells keep one line: every row of the body has one height, which is what lets the pivot draw only the rows in view." />
+        </p>
       </Section>
 
       <Section anchor="expanding" title="Opening and closing members">

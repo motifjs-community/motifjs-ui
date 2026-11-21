@@ -24,6 +24,7 @@ const PROPS = [
   ['texts', '`Bind<Partial<UiStrings>>`', '—', 'Strings of this pivot over `uiLocale.strings` (the `pivot…` keys and `retry`).'],
   ['label', '`Bind<string>`', '—', 'The accessible name of the table (`aria-label` of its `grid`).'],
   ['export', '`Bind<PivotGridExport | undefined>`', '—', "What the pivot offers to export: `formats` (default `['csv']`), `fileName` and `enabled`. Given, an export button stands at the end of the field panel and “Export” in the table's menu. See [Export](/pivotgrid/export)."],
+  ['wrapColumnHeaders', '`Bind<boolean>`', '`false`', "Lets the text of the column headers and of the corner's titles wrap onto more lines, the rows of column headers as tall as it takes; row headers and cells keep one line. The pivot has `data-wrap-headers` then."],
   ['columnResizing', '`Bind<PivotGridColumnResizing>`', '`{}`', 'How the user resizes columns: `enabled` (default `true`), `minWidth` (48), and the arrow keys\' `step` and `fineStep` (10 and 1 pixels). See [Column widths](/pivotgrid/layout#widths).'],
   ['onCellClick, onCellDblClick, onExpanding, onExpanded, onContentReady, onDataErrorOccurred, onFieldsChanged, onContextMenuPreparing, onCellSelectionChanged, onCopying, onExporting, onExported, onColumnResized', '`(e) => void`', '—', 'The events below, by name.'],
   ['enabled / disabled, visible, tabStop', 'see Control', '', 'Properties shared by all controls.'],

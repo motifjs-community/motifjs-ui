@@ -134,6 +134,18 @@ describe('PivotGrid column resizing', () => {
     await grid.dispose();
   });
 
+  it('marks the pivot whose column headers wrap, and measures it again', async () => {
+    const grid = await make();
+    expect(grid.element.hasAttribute('data-wrap-headers')).toBe(false);
+    grid.wrapColumnHeaders = true;
+    await settled();
+    expect([grid.element.hasAttribute('data-wrap-headers'), grid.wrapColumnHeaders]).toEqual([true, true]);
+    grid.wrapColumnHeaders = false;
+    await settled();
+    expect(grid.element.hasAttribute('data-wrap-headers')).toBe(false);
+    await grid.dispose();
+  });
+
   it('leaves alone a field that allows no resizing, and every column with columnResizing off', async () => {
     const grid = await make({ fields: [...FIELDS.slice(0, 3), amount({ allowResizing: false })], columnResizing: { minWidth: 100 } });
     expect(handle(columnHeader(grid, 'Figs'))).toBeNull();

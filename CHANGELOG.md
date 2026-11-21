@@ -247,6 +247,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   no arrow and no `aria-expanded`, Enter and Space do nothing on them, and the menu has no such items, nor its level's
   on a title of the corner. `expanded`, `expandAll`, `collapseAll` and the state open them all the same. Changing it, or
   `allowResizing`, lays the pivot out again without loading it.
+- `PivotGrid` `wrapColumnHeaders`: the text of the column headers and of the corner's titles wraps onto more lines, and
+  the rows of column headers grow to hold it (`data-wrap-headers` on the pivot); row headers and cells keep one line.
 - A `TableSheet` may keep columns of row headers in view (`headerColumns`) and give a cell number and date formats of
   its own and a bold total (`numberFormat`, `dateFormat`, `strong`); the Excel and PDF writers follow them.
 
