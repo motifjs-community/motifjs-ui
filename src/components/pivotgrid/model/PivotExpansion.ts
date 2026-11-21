@@ -1,4 +1,5 @@
 import type { data } from '@motifx-community/data';
+import type { PivotGridAxisState } from '../pivot-grid-state';
 
 type Axis = 'row' | 'column';
 type Levels = readonly { readonly field: { readonly expanded?: boolean } }[];
@@ -46,6 +47,26 @@ export class PivotExpansion {
   keep(axis: Axis, depth: number) {
     for (const [key, e] of this.own[axis]) if (e.path.length > depth) this.own[axis].delete(key);
     for (const level of [...this.whole[axis].keys()]) if (level >= depth) this.whole[axis].delete(level);
+  }
+
+  /** What an axis opened or closed, as `PivotGridState` keeps it. */
+  stateOf(axis: Axis): PivotGridAxisState {
+    const out: PivotGridAxisState = {
+      levels: [...this.whole[axis]].map(([level, expanded]) => ({ level, expanded })),
+      members: [...this.own[axis].values()].map((e) => ({ path: [...e.path], expanded: e.open })),
+    };
+    const all = this.all[axis];
+    if (all !== null) out.all = all;
+    return out;
+  }
+
+  /** Takes what an axis opened or closed from a state, in place of what it had. */
+  takeState(axis: Axis, state: PivotGridAxisState) {
+    this.all[axis] = state.all ?? null;
+    this.whole[axis].clear();
+    for (const l of state.levels) this.whole[axis].set(l.level, l.expanded);
+    this.own[axis].clear();
+    for (const m of state.members) this.set(axis, m.path, m.expanded);
   }
 
   /** What a server is asked for on an axis: every member while members open by default, else the paths opened. */

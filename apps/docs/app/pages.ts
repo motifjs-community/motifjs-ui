@@ -284,6 +284,7 @@ export const GROUPS = [
       { id: 'pivotgrid-fields', label: 'Fields and areas', title: 'PivotGrid: Fields and areas', path: '/pivotgrid/fields', related: ['pivotgrid-layout', 'pivotgrid-api', 'datagrid-grouping'] },
       { id: 'pivotgrid-layout', label: 'Totals and layout', title: 'PivotGrid: Totals and layout', path: '/pivotgrid/layout', related: ['pivotgrid-fields', 'pivotgrid-keyboard', 'pivotgrid-api'] },
       { id: 'pivotgrid-panel', label: 'Field panel and chooser', title: 'PivotGrid: Field panel and chooser', path: '/pivotgrid/panel', related: ['pivotgrid-fields', 'pivotgrid-api', 'datagrid-grouping'] },
+      { id: 'pivotgrid-state', label: 'State and selection', title: 'PivotGrid: State and selection', path: '/pivotgrid/state', related: ['pivotgrid-panel', 'pivotgrid-api', 'datagrid-layout'] },
       { id: 'pivotgrid-keyboard', label: 'Keyboard and accessibility', title: 'PivotGrid: Keyboard and accessibility', path: '/pivotgrid/keyboard', related: ['pivotgrid-layout', 'keyboard', 'language'] },
       { id: 'pivotgrid-api', label: 'API reference', title: 'PivotGrid: API reference', path: '/pivotgrid/api', related: ['pivotgrid', 'datagrid-api', 'control'] },
     ],

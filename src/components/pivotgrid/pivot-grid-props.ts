@@ -2,10 +2,13 @@ import type { Bind } from '@motifx/core';
 import type { data } from '@motifx-community/data';
 import type { ControlProps } from '../../core/control';
 import type { UiStrings } from '../../core/ui-strings';
+import type { LayoutStorage } from '../datagrid/layout-storage';
 import type { PivotGridCellClickEventArgs } from './pivot-grid-cell-click-event-args';
 import type { PivotGridCellContext } from './pivot-grid-cell-context';
 import type { PivotGridContentReadyEventArgs } from './pivot-grid-content-ready-event-args';
+import type { PivotGridCellSelectionChangedEventArgs } from './pivot-grid-cell-selection-changed-event-args';
 import type { PivotGridContextMenuPreparingEventArgs } from './pivot-grid-context-menu-preparing-event-args';
+import type { PivotGridCopyingEventArgs } from './pivot-grid-copying-event-args';
 import type { PivotGridDataErrorEventArgs } from './pivot-grid-data-error-event-args';
 import type { PivotGridExpandedEventArgs } from './pivot-grid-expanded-event-args';
 import type { PivotGridExpandingEventArgs } from './pivot-grid-expanding-event-args';
@@ -13,8 +16,12 @@ import type { PivotGridField } from './pivot-grid-field';
 import type { PivotGridFieldChooser } from './pivot-grid-field-chooser';
 import type { PivotGridFieldPanel } from './pivot-grid-field-panel';
 import type { PivotGridFieldsChangedEventArgs } from './pivot-grid-fields-changed-event-args';
+import type { PivotGridState } from './pivot-grid-state';
 
-/** Props of `PivotGrid`. Each prop is also a settable property, and a function is tracked. */
+/**
+ * Props of `PivotGrid`. Each prop is also a settable property, and a function is tracked, except the callbacks and
+ * `state`, `layoutKey` and `layoutStorage`, which are read once.
+ */
 export interface PivotGridProps<T = any> extends ControlProps {
   /** Rows in memory, pivoted in the browser. */
   data?: Bind<readonly T[]>;
@@ -29,6 +36,20 @@ export interface PivotGridProps<T = any> extends ControlProps {
   fieldPanel?: Bind<PivotGridFieldPanel>;
   /** The field chooser window, where the user checks fields into the areas and out of them. */
   fieldChooser?: Bind<PivotGridFieldChooser>;
+  /**
+   * Whether the user selects data cells, and how many ranges: none (the default), one (`'single'`), or several with Ctrl
+   * (`'multiple'`). Ctrl+C copies the ranges, and the active cell without them.
+   */
+  cellSelection?: Bind<'none' | 'single' | 'multiple'>;
+  /** What the user arranged, as `state` read it before, laid over `fields` at first. */
+  state?: PivotGridState;
+  /**
+   * Keeps the state (what the user arranged and opened) in the browser's `localStorage` under this name. A pivot made
+   * again with the same name takes it back, over `state`.
+   */
+  layoutKey?: string;
+  /** Where `layoutKey` keeps the state: `sessionStorage`, or any object with `getItem`, `setItem` and `removeItem`. The default is `localStorage`. */
+  layoutStorage?: LayoutStorage;
   /** Row headers as a tree in one column, indented by level (`'tree'`), or a column per level (`'tabular'`). The default is `'tree'`. */
   rowHeaderLayout?: Bind<'tree' | 'tabular'>;
   /** Where several data fields run: across the columns, or down the rows. The default is `'column'`. */
@@ -62,4 +83,6 @@ export interface PivotGridProps<T = any> extends ControlProps {
   onDataErrorOccurred?: (e: PivotGridDataErrorEventArgs) => void;
   onFieldsChanged?: (e: PivotGridFieldsChangedEventArgs<T>) => void;
   onContextMenuPreparing?: (e: PivotGridContextMenuPreparingEventArgs<T>) => void;
+  onCellSelectionChanged?: (e: PivotGridCellSelectionChangedEventArgs) => void;
+  onCopying?: (e: PivotGridCopyingEventArgs) => void;
 }

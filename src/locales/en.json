@@ -930,5 +930,7 @@
   "pivotCollapseAll": "Collapse all",
   "pivotSortByColumn": "Sort “{field}” by this column",
   "pivotSortByRow": "Sort “{field}” by this row",
-  "pivotHideField": "Hide “{title}”"
+  "pivotHideField": "Hide “{title}”",
+  "pivotCopiedCell": "Cell copied",
+  "pivotCopiedCells": "{count, plural, one {# cell copied} other {# cells copied}}"
 }

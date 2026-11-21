@@ -981,4 +981,6 @@ export interface UiStrings {
   pivotSortByColumn: string;
   pivotSortByRow: string;
   pivotHideField: string;
+  pivotCopiedCell: string;
+  pivotCopiedCells: string;
 }

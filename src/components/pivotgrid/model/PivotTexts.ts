@@ -2,6 +2,7 @@ import type { data } from '@motifx-community/data';
 import type { UiStrings } from '../../../core/ui-strings';
 import type { CellFormatter } from '../../../parts/table/CellFormatter';
 import type { PivotAxisLevel, PivotFields } from './PivotFields';
+import type { PivotLine } from './pivot-line';
 
 type Text = (key: keyof UiStrings, values?: Record<string, unknown>) => string;
 
@@ -33,6 +34,23 @@ export class PivotTexts<T> {
   /** The text of a member's total ("Ankara total"), or of the grand total. */
   total(axis: 'row' | 'column', member: data.PivotMember): string {
     return member.path.length ? this.text('pivotTotal', { member: this.member(axis, member) }) : this.text('pivotGrandTotal');
+  }
+
+  /**
+   * A line as it is read out and copied: its members from the top down (“East › Ankara”), a total, or the grand total;
+   * with `measure`, the title of the data field the line shows after them.
+   */
+  line(axis: 'row' | 'column', line: PivotLine, measure = false): string {
+    const path = line.member.path;
+    let text = this.member(axis, line.member);
+    if (path.length) {
+      const levels = axis === 'row' ? this.fields.rows : this.fields.columns;
+      const parts = path.map((key, i) => (levels[i] ? this.key(levels[i], key) : String(key)));
+      if (line.kind === 'total') parts[parts.length - 1] = this.total(axis, line.member);
+      text = parts.join(' › ');
+    }
+    const field = measure && line.measure >= 0 ? this.fields.data[line.measure] : undefined;
+    return field ? `${text} › ${this.fields.title(field)}` : text;
   }
 
   /** A member's key as its level shows it: a year, a quarter, a month's or a weekday's name, a range, or the value formatted. */

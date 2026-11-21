@@ -930,5 +930,7 @@
   "pivotCollapseAll": "Tümünü daralt",
   "pivotSortByColumn": "“{field}” alanını bu sütuna göre sırala",
   "pivotSortByRow": "“{field}” alanını bu satıra göre sırala",
-  "pivotHideField": "“{title}” alanını gizle"
+  "pivotHideField": "“{title}” alanını gizle",
+  "pivotCopiedCell": "Hücre kopyalandı",
+  "pivotCopiedCells": "{count, number} hücre kopyalandı"
 }

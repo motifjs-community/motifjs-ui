@@ -21703,6 +21703,41 @@
     "value": "sm"
   },
   {
+    "name": "pivotgrid.range-fill",
+    "cssVar": "--mx-pivotgrid-range-fill",
+    "type": "color",
+    "ref": "color.accent.solid",
+    "value": "#c24523"
+  },
+  {
+    "name": "pivotgrid.range-fill-opacity",
+    "cssVar": "--mx-pivotgrid-range-fill-opacity",
+    "type": "number",
+    "ref": null,
+    "value": 0.14
+  },
+  {
+    "name": "pivotgrid.range-border-color",
+    "cssVar": "--mx-pivotgrid-range-border-color",
+    "type": "color",
+    "ref": "color.accent.solid",
+    "value": "#c24523"
+  },
+  {
+    "name": "pivotgrid.range-border-width",
+    "cssVar": "--mx-pivotgrid-range-border-width",
+    "type": "dimension",
+    "ref": "border.width.2",
+    "value": "2px"
+  },
+  {
+    "name": "pivotgrid.range-anchor-fill",
+    "cssVar": "--mx-pivotgrid-range-anchor-fill",
+    "type": "color",
+    "ref": "color.bg.surface",
+    "value": "#f8f7f3"
+  },
+  {
     "name": "popover.offset",
     "cssVar": "--mx-popover-offset",
     "type": "dimension",

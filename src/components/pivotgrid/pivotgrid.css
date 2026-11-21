@@ -142,6 +142,68 @@
     rotate: var(--_pivotgrid-expand-rotate-open);
   }
 
+  /* While the pointer draws a cell range, no text is selected. */
+  .mx-pivot-grid__viewport[data-selecting] {
+    user-select: none;
+  }
+
+  /* Cell ranges (cellSelection): data-range on the cells of a range, with the edges it draws (top, bottom, start, end)
+     and anchor on the cell the last range started on. Frame and fill are background layers over the cell's own look, so
+     the focus ring stays as it is. */
+  .mx-pivot-grid__cell[data-range] {
+    --_edge: linear-gradient(var(--_pivotgrid-range-border-color), var(--_pivotgrid-range-border-color));
+    --_edge-width: var(--_pivotgrid-range-border-width);
+    --_fill: color-mix(in srgb, var(--_pivotgrid-range-fill) calc(var(--_pivotgrid-range-fill-opacity) * 100%), transparent);
+
+    background-image:
+      var(--_edge-top, none), var(--_edge-bottom, none), var(--_edge-start, none), var(--_edge-end, none),
+      linear-gradient(var(--_fill), var(--_fill));
+    background-repeat: no-repeat;
+    background-position: top, bottom, left, right, 0 0;
+    background-size:
+      100% var(--_edge-width),
+      100% var(--_edge-width),
+      var(--_edge-width) 100%,
+      var(--_edge-width) 100%,
+      auto;
+  }
+
+  .mx-pivot-grid__cell[data-range]:dir(rtl) {
+    background-position: top, bottom, right, left, 0 0;
+  }
+
+  .mx-pivot-grid__cell[data-range~='anchor'] {
+    --_fill: var(--_pivotgrid-range-anchor-fill);
+  }
+
+  .mx-pivot-grid__cell[data-range~='top'] {
+    --_edge-top: var(--_edge);
+  }
+
+  .mx-pivot-grid__cell[data-range~='bottom'] {
+    --_edge-bottom: var(--_edge);
+  }
+
+  .mx-pivot-grid__cell[data-range~='start'] {
+    --_edge-start: var(--_edge);
+  }
+
+  .mx-pivot-grid__cell[data-range~='end'] {
+    --_edge-end: var(--_edge);
+  }
+
+  /* The system colors drop the layers: each cell of a range is framed, the anchor dashed (the focus ring wins). */
+  @media (forced-colors: active) {
+    .mx-pivot-grid__cell:where([data-range]) {
+      outline: var(--_pivotgrid-range-border-width) solid Highlight;
+      outline-offset: calc(var(--_pivotgrid-range-border-width) * -1);
+    }
+
+    .mx-pivot-grid__cell:where([data-range~='anchor']) {
+      outline-style: dashed;
+    }
+  }
+
   .mx-pivot-grid__note {
     display: flex;
     align-items: center;

@@ -2,15 +2,18 @@ import { reactive, type Component, type ComponentBase } from '@motifx/core';
 import type { data } from '@motifx-community/data';
 import { glyphPart, part, removePart } from '../../../core/draw-parts';
 import { focusOn, holdsFocus } from '../../../core/focus';
-import { isRtl, scrollTo } from '../../../core/measure';
+import { boxOf, isRtl, measure, scrollTo, type Point } from '../../../core/measure';
 import { orderControls } from '../../../core/order-controls';
 import { css, mark, put, text } from '../../../core/part-writes';
 import { OffsetList } from '../../../parts/table/OffsetList';
 import { ScrollGeometry } from '../../../parts/table/ScrollGeometry';
 import type { PivotGridCellContext } from '../pivot-grid-cell-context';
+import { autoScroll } from '../../../parts/drag/auto-scroll';
+import { PivotCellRanges, type PivotCellKey } from '../model/PivotCellRanges';
 import type { PivotHeaderCell } from '../model/pivot-header-cell';
 import type { PivotLayout } from '../model/PivotLayout';
 import type { PivotLine } from '../model/pivot-line';
+import { lineKey, placeKey } from '../model/pivot-line-key';
 import type { PivotTexts } from '../model/PivotTexts';
 
 /** Lines drawn past each edge of the view, so a short scroll shows cells already drawn. */
@@ -20,6 +23,8 @@ const EXTRA_COLUMNS = 2;
 const DATA_WIDTH = 120;
 const HEADER_WIDTH = 160;
 const TITLE_WIDTH = 120;
+/** The keys that move the active cell, and with Shift run a range. */
+const MOVES = new Set(['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp', 'Home', 'End', 'PageDown', 'PageUp']);
 
 /** What the view asks of the pivot it draws. */
 export interface PivotViewHost<T> {
@@ -30,6 +35,10 @@ export interface PivotViewHost<T> {
   cellClick(ctx: PivotGridCellContext<T>, event: MouseEvent): void;
   /** A data cell's name: its row, its column, its data field and its value, as the kit's language puts them. */
   cellLabel(row: string, column: string, field: string, value: string): string;
+  /** Whether the user selects cells, and how many ranges. */
+  selection(): 'none' | 'single' | 'multiple';
+  /** The cell ranges changed: by the user, or as a new layout left a range without its corner. */
+  selectionChanged(byUser: boolean): void;
 }
 
 type Context<T> = { -readonly [K in keyof PivotGridCellContext<T>]: PivotGridCellContext<T>[K] };
@@ -40,6 +49,9 @@ interface Cell<T> {
   ctx: Context<T>;
   content: ComponentBase | null;
   className: string;
+  /** Its row line's and column line's places, as last drawn. */
+  row: number;
+  column: number;
 }
 
 /** A header cell: its part, the arrow and text of a member that opens, and the part of its text. */
@@ -52,6 +64,8 @@ interface Head {
 interface Row<T> {
   part: Component<HTMLDivElement>;
   line: PivotLine;
+  /** Its line's place, as last drawn. */
+  index: number;
   heads: Map<string, Head>;
   cells: Map<string, Cell<T>>;
 }
@@ -73,9 +87,6 @@ export type PivotMenuPlace<T> =
   | { area: 'corner'; level: number; text: string }
   | { area: 'data'; cell: PivotGridCellContext<T> };
 
-const lineKey = (l: PivotLine) => `${l.kind}|${JSON.stringify(l.member.path)}|${l.measure}`;
-/** A line as the active cell remembers it: a member keeps it when it opens or closes (its line's kind changes). */
-const placeKey = (l: PivotLine) => `${l.kind === 'total' || l.kind === 'grand' ? l.kind : 'member'}|${JSON.stringify(l.member.path)}|${l.measure}`;
 const headKey = (c: PivotHeaderCell) => `${c.kind}|${c.depth}|${JSON.stringify(c.member.path)}|${c.measure}`;
 
 /**
@@ -117,6 +128,10 @@ export class PivotView<T> {
   private readonly rows = new Map<string, Row<T>>();
   /** The places of the corner's cells, the headers and the data cells, for the menu. */
   private readonly places = new WeakMap<ComponentBase, Place<T>>();
+  /** The cell ranges the user selected. */
+  readonly ranges = new PivotCellRanges();
+  /** A range drawn with the pointer: where it is, and what ends it. */
+  private drag: { pointer: Point | null; stop: () => void } | null = null;
 
   constructor(
     private readonly viewport: Component<HTMLDivElement>,
@@ -144,24 +159,43 @@ export class PivotView<T> {
     put(this.body, 'role', 'rowgroup');
     put(this.viewport, 'aria-rowcount', String(layout.columnDepth + layout.rows.length));
     put(this.viewport, 'aria-colcount', String(this.headerWidths.length + layout.columns.length));
+    put(this.viewport, 'aria-multiselectable', this.host.selection() === 'none' ? null : 'true');
     // A cell that had focus and went (its member opened) gives it to the active cell in its place.
     const focused = holdsFocus(this.viewport);
+    const ranges = this.ranges.ranges.length;
     this.place();
     if (focused && !holdsFocus(this.viewport)) this.focusActive(false);
+    // A range whose corner is gone left with the new layout.
+    if (this.ranges.rects(layout).length !== ranges) this.host.selectionChanged(false);
+  }
+
+  /** The selection mode changed, or the ranges were given: the drawn cells show them again. */
+  drawRanges() {
+    if (!this.layout) return;
+    put(this.viewport, 'aria-multiselectable', this.host.selection() === 'none' ? null : 'true');
+    for (const row of this.rows.values()) for (const cell of row.cells.values()) this.writeRange(cell);
   }
 
   /**
    * A key on the table: the arrows, Home and End (with Ctrl, to the first and last rows), Page Up and Page Down move the
-   * active cell, over a cell that spans several; Enter and Space open or close the member of a header. Whether it was
-   * used.
+   * active cell, over a cell that spans several; Enter and Space open or close the member of a header. With cells
+   * selected (`selection`), Shift and those keys run the last range to where they move among the data cells, Ctrl+A
+   * selects every data cell, Escape clears the ranges, and a move without Shift clears them too. Whether it was used.
    */
   key(e: KeyboardEvent): boolean {
     const layout = this.layout;
-    if (!layout || e.altKey || e.shiftKey) return false;
+    if (!layout || e.altKey) return false;
+    const selecting = this.host.selection() !== 'none';
+    const ctrl = e.ctrlKey || e.metaKey;
+    if (selecting && ctrl && !e.shiftKey && (e.key === 'a' || e.key === 'A' || e.code === 'KeyA')) return this.selectAll();
+    if (e.key === 'Escape' && !e.shiftKey && !ctrl) return this.clearRanges();
+    if (e.shiftKey && (!selecting || !MOVES.has(e.key))) return false;
     const depth = layout.columnDepth;
+    const count = this.headerWidths.length;
     const rows = depth + layout.rows.length;
-    const columns = this.headerWidths.length + layout.columns.length;
+    const columns = count + layout.columns.length;
     let { row, column } = this.position();
+    const was = { row, column };
     const from = this.cellAt(row, column);
     const step = (dr: number, dc: number) => {
       let r = row;
@@ -175,7 +209,6 @@ export class PivotView<T> {
       column = c;
     };
     const rtl = isRtl(this.viewport);
-    const ctrl = e.ctrlKey || e.metaKey;
     switch (e.key) {
       case 'ArrowRight':
         step(0, rtl ? -1 : 1);
@@ -213,9 +246,209 @@ export class PivotView<T> {
       default:
         return false;
     }
+    // Shift runs the last range among the data cells: Home goes to the first data column, Ctrl+Home to the first cell.
+    if (e.shiftKey) return this.extendTo(was, Math.max(row, depth), Math.max(column, count));
     this.setActive(row, column);
     this.focusActive(true);
+    if (!this.ranges.empty) {
+      this.ranges.clear();
+      this.rangesChanged(true);
+    }
     return true;
+  }
+
+  /**
+   * Starts a range at a data cell the pointer pressed, runs the last one to it (Shift), or adds one there (Ctrl, with
+   * `selection: 'multiple'`); the pointer then draws it over the cells, the view scrolling at its edges.
+   */
+  private pressCell(cell: Cell<T>, e: PointerEvent) {
+    const mode = this.host.selection();
+    if (e.button !== 0 || mode === 'none' || !this.layout || cell.content?.motif.isEventFrom(e)) return;
+    const at = this.keyOf(cell.row, cell.column);
+    let changed: boolean;
+    if (e.shiftKey) changed = (this.ranges.empty && this.startAtActive()) || this.ranges.extend(at);
+    else changed = this.ranges.start(at, mode === 'multiple' && (e.ctrlKey || e.metaKey));
+    if (changed) this.rangesChanged(true);
+    this.drawWithPointer(e);
+  }
+
+  /** The pointer, held down, runs the last range to the data cell under it. */
+  private drawWithPointer(e: PointerEvent) {
+    this.drag?.stop();
+    const viewport = this.viewport;
+    viewport.attr.add({ setPointerCapture: e.pointerId });
+    const drag = { pointer: { x: e.clientX, y: e.clientY } as Point | null, stop: () => {} };
+    const move = (_: unknown, ev: PointerEvent) => {
+      drag.pointer = { x: ev.clientX, y: ev.clientY };
+      this.runTo(drag);
+    };
+    const end = () => drag.stop();
+    // No text is selected while the press draws a range.
+    const quiet = (_: unknown, ev: Event) => ev.preventDefault();
+    viewport.motif.on('pointermove', move);
+    viewport.motif.on('pointerup', end);
+    viewport.motif.on('pointercancel', end);
+    viewport.motif.on('lostpointercapture', end);
+    viewport.motif.on('selectstart', quiet);
+    mark(viewport, 'data-selecting', true);
+    const fixed = this.headerWidths.reduce((a, w) => a + w, 0);
+    const stopScroll = autoScroll(viewport, viewport, () => drag.pointer, () => this.runTo(drag), { top: this.head, start: fixed });
+    drag.stop = () => {
+      void viewport.motif.off('pointermove', move);
+      void viewport.motif.off('pointerup', end);
+      void viewport.motif.off('pointercancel', end);
+      void viewport.motif.off('lostpointercapture', end);
+      void viewport.motif.off('selectstart', quiet);
+      mark(viewport, 'data-selecting', false);
+      stopScroll();
+      drag.pointer = null;
+      if (this.drag === drag) this.drag = null;
+    };
+    this.drag = drag;
+  }
+
+  /** The data cell under the pointer, read in a round of the measure layer, takes the last range's far corner. */
+  private runTo(drag: { pointer: Point | null }) {
+    const point = drag.pointer;
+    if (!point) return;
+    measure(
+      this.viewport,
+      () => this.cellUnder(point),
+      (at) => {
+        if (!at || drag.pointer !== point || !this.layout) return;
+        const key = this.keyOf(at.row, at.column);
+        const last = this.ranges.ranges.at(-1);
+        if (last && last.to.row === key.row && last.to.column === key.column) return;
+        if (this.ranges.extend(key)) this.rangesChanged(true);
+      },
+    );
+  }
+
+  /** The data cell under a point of the page, by the view's geometry, held to the data cells: places of its lines. */
+  private cellUnder(point: Point): { row: number; column: number } | null {
+    const layout = this.layout;
+    if (!layout || !layout.rows.length || !layout.columns.length) return null;
+    const box = boxOf(this.viewport);
+    const left = box.left + box.clientLeft;
+    const fixed = this.headerWidths.reduce((a, w) => a + w, 0);
+    const across = (box.rtl ? left + box.clientWidth - point.x : point.x - left) - fixed + box.scrollStart;
+    const geometry = this.geometry();
+    const top = Math.max(0, Math.min(box.scrollTop, geometry.spacerHeight - geometry.viewport));
+    const down = geometry.virtualFromScroll(top) + Math.max(0, point.y - (box.top + box.clientTop) - this.headHeight);
+    return {
+      row: Math.max(0, Math.min(layout.rows.length - 1, geometry.indexAt(down))),
+      column: Math.max(0, Math.min(layout.columns.length - 1, this.columns.indexAt(Math.max(0, across)))),
+    };
+  }
+
+  /** Shift and a key: the last range runs to the data cell at `row`, `column` of the table, which becomes active. */
+  private extendTo(was: { row: number; column: number }, row: number, column: number): boolean {
+    const layout = this.layout!;
+    const depth = layout.columnDepth;
+    const count = this.headerWidths.length;
+    if (row - depth >= layout.rows.length || column - count >= layout.columns.length) return true;
+    const to = this.keyOf(row - depth, column - count);
+    let changed = false;
+    if (this.ranges.empty) changed = this.ranges.start(was.row >= depth && was.column >= count ? this.keyOf(was.row - depth, was.column - count) : to, false);
+    changed = this.ranges.extend(to) || changed;
+    this.setActive(row, column);
+    this.focusActive(true);
+    if (changed) this.rangesChanged(true);
+    return true;
+  }
+
+  /** A range from the active cell, where it is a data cell; whether one started. */
+  private startAtActive(): boolean {
+    const depth = this.layout!.columnDepth;
+    const count = this.headerWidths.length;
+    const { row, column } = this.position();
+    return row >= depth && column >= count && this.ranges.start(this.keyOf(row - depth, column - count), false);
+  }
+
+  /** Every data cell, one range. */
+  private selectAll(): boolean {
+    const layout = this.layout!;
+    if (!layout.rows.length || !layout.columns.length) return true;
+    if (this.ranges.set([{ from: this.keyOf(0, 0), to: this.keyOf(layout.rows.length - 1, layout.columns.length - 1) }])) this.rangesChanged(true);
+    return true;
+  }
+
+  /** Clears the ranges; whether there were any. */
+  private clearRanges(): boolean {
+    if (!this.ranges.clear()) return false;
+    this.rangesChanged(true);
+    return true;
+  }
+
+  private rangesChanged(byUser: boolean) {
+    this.drawRanges();
+    this.host.selectionChanged(byUser);
+  }
+
+  /** The data cell of row line `row` and column line `column`, by the keys of its lines. */
+  keyOf(row: number, column: number): PivotCellKey {
+    const layout = this.layout!;
+    return { row: placeKey(layout.rows[row]), column: placeKey(layout.columns[column]) };
+  }
+
+  /** A data cell's range marks: in a range, with the edges it draws and whether the last range started there. */
+  private writeRange(cell: Cell<T>) {
+    const layout = this.layout;
+    if (!layout || this.host.selection() === 'none') {
+      put(cell.part, 'aria-selected', null);
+      put(cell.part, 'data-range', null);
+      return;
+    }
+    const marks = new Set<string>();
+    let inside = false;
+    for (const r of this.ranges.rects(layout)) {
+      if (cell.row < r.top || cell.row > r.bottom || cell.column < r.start || cell.column > r.end) continue;
+      inside = true;
+      if (cell.row === r.top) marks.add('top');
+      if (cell.row === r.bottom) marks.add('bottom');
+      if (cell.column === r.start) marks.add('start');
+      if (cell.column === r.end) marks.add('end');
+    }
+    const last = this.ranges.ranges.at(-1);
+    if (inside && last && last.from.row === placeKey(layout.rows[cell.row]) && last.from.column === placeKey(layout.columns[cell.column])) marks.add('anchor');
+    put(cell.part, 'aria-selected', inside ? 'true' : 'false');
+    // A cell inside a range, on none of its edges, has the attribute with no words.
+    const words = [...marks].join(' ');
+    if (inside && !words) mark(cell.part, 'data-range', true);
+    else put(cell.part, 'data-range', inside ? words : null);
+  }
+
+  /** What a data cell shows: its value as its data field formats it, `emptyText` where no row falls, nothing on a heading line. */
+  cellText(row: PivotLine, column: PivotLine): string {
+    const layout = this.layout!;
+    if (row.kind === 'header') return '';
+    const value = layout.value(row, column);
+    return value === undefined ? this.host.emptyText() : this.texts!.value(layout.measureOf(row, column), value);
+  }
+
+  /** A data cell's context, as `onCellClick` gives it. */
+  cellContext(row: PivotLine, column: PivotLine): PivotGridCellContext<T> {
+    const layout = this.layout!;
+    return this.context(row, column, layout.measureOf(row, column), layout.value(row, column), this.cellText(row, column), layout);
+  }
+
+  /** Whether an event came from the content `cellTemplate` put in a cell: its keys and presses are its own. */
+  fromContent(e: Event): boolean {
+    for (const row of this.rows.values()) for (const cell of row.cells.values()) if (cell.content?.motif.isEventFrom(e)) return true;
+    return false;
+  }
+
+  /** The active cell's text, as Ctrl+C copies it without ranges. */
+  activeText(): string {
+    const layout = this.layout;
+    if (!layout) return '';
+    const { row, column } = this.position();
+    const head = this.headerAt(row, column);
+    if (head) return this.headerText(head.cell, head.axis);
+    const depth = layout.columnDepth;
+    const count = this.headerWidths.length;
+    if (row < depth || column < count) return this.places.get(this.partAt(row, column) as ComponentBase)?.text ?? '';
+    return this.cellText(layout.rows[row - depth], layout.columns[column - count]);
   }
 
   /**
@@ -583,10 +816,11 @@ export class PivotView<T> {
       if (!row) {
         const p = part<HTMLDivElement>(this.body, 'div', 'mx-pivot-grid__row');
         p.attr.add({ role: 'row' });
-        row = { part: p, line, heads: new Map(), cells: new Map() };
+        row = { part: p, line, index: i, heads: new Map(), cells: new Map() };
         this.rows.set(key, row);
       }
       row.line = line;
+      row.index = i;
       put(row.part, 'data-kind', line.kind);
       put(row.part, 'aria-rowindex', String(layout.columnDepth + i + 1));
       css(row.part, 'transform', `translateY(${geometry.rowTop(i, top, virtualTop)}px)`);
@@ -655,6 +889,9 @@ export class PivotView<T> {
       } else {
         this.writeCell(cell, row.line, column, measure, value, shown, layout);
       }
+      cell.row = row.index;
+      cell.column = c;
+      this.writeRange(cell);
       css(cell.part, 'grid-column', String(count + 1 + c));
       put(cell.part, 'aria-colindex', String(count + 1 + c));
       // A cell no row falls in reads as having no value, whatever `emptyText` shows.
@@ -728,8 +965,9 @@ export class PivotView<T> {
     p.motif.on('focus', () => this.took(at.row, at.column));
     const template = this.host.cellTemplate();
     const ctx = template ? reactive(this.context(row.line, column, measure, value, shown, layout)) : this.context(row.line, column, measure, value, shown, layout);
-    const cell: Cell<T> = { part: p, ctx, content: null, className: '' };
+    const cell: Cell<T> = { part: p, ctx, content: null, className: '', row: row.index, column: 0 };
     this.places.set(p, { ...at, cell });
+    p.motif.on('pointerdown', (_: unknown, e: PointerEvent) => this.pressCell(cell, e));
     if (template) {
       const content = template(ctx);
       if (content && typeof content === 'object' && 'element' in (content as object)) {

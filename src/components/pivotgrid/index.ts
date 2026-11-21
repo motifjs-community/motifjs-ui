@@ -5,6 +5,7 @@ export type { PivotGridArea } from './pivot-grid-area';
 export type { PivotGridFieldPanel } from './pivot-grid-field-panel';
 export type { PivotGridFieldChooser } from './pivot-grid-field-chooser';
 export type { PivotGridFieldsChangedEventArgs } from './pivot-grid-fields-changed-event-args';
+export type { PivotGridAxisState, PivotGridFieldState, PivotGridState } from './pivot-grid-state';
 export type { PivotGridGroupInterval } from './pivot-grid-group-interval';
 export type { PivotGridSummaryType } from './pivot-grid-summary-type';
 export type { PivotGridCustomSummaryInfo } from './pivot-grid-custom-summary-info';
@@ -15,6 +16,9 @@ export type { PivotGridExpandedEventArgs } from './pivot-grid-expanded-event-arg
 export type { PivotGridContentReadyEventArgs } from './pivot-grid-content-ready-event-args';
 export type { PivotGridDataErrorEventArgs } from './pivot-grid-data-error-event-args';
 export type { PivotGridContextMenuPreparingEventArgs } from './pivot-grid-context-menu-preparing-event-args';
+export type { PivotGridCellPoint, PivotGridCellRange } from './pivot-grid-cell-range';
+export type { PivotGridCellSelectionChangedEventArgs } from './pivot-grid-cell-selection-changed-event-args';
+export type { PivotGridCopyingEventArgs } from './pivot-grid-copying-event-args';
 export type { PivotLayout, PivotLayoutOptions } from './model/PivotLayout';
 export type { PivotLine } from './model/pivot-line';
 export type { PivotHeaderCell } from './model/pivot-header-cell';

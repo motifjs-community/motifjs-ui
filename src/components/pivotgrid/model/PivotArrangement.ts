@@ -26,6 +26,19 @@ export class PivotArrangement<T> {
     return true;
   }
 
+  /** The options of the field at `at` changed over `fields`; one taken away is there as `undefined`. */
+  changesOf(at: number): Readonly<Partial<PivotGridField<T>>> {
+    return this.changes[at] ?? {};
+  }
+
+  /** Drops every change: the fields are as `fields` gives them again. Returns whether there was any. */
+  reset(): boolean {
+    if (!this.changes.some((c) => Object.keys(c).length > 0)) return false;
+    this.changes = this.given.map(() => ({}));
+    this.current = this.given;
+    return true;
+  }
+
   /** The place in `fields` of a field named by that place, its `name`, its `field` or its `title`; -1 for none. */
   find(id: number | string): number {
     if (typeof id === 'number') return Number.isInteger(id) && id >= 0 && id < this.current.length ? id : -1;

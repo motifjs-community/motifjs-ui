@@ -734,6 +734,21 @@
       "size": {
         "$value": "sm"
       }
+    },
+    "range-fill": {
+      "$value": "{color.accent.solid}"
+    },
+    "range-fill-opacity": {
+      "$value": 0.14
+    },
+    "range-border-color": {
+      "$value": "{color.accent.solid}"
+    },
+    "range-border-width": {
+      "$value": "{border.width.2}"
+    },
+    "range-anchor-fill": {
+      "$value": "{color.bg.surface}"
     }
   }
 }

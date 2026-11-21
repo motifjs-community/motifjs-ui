@@ -1,5 +1,6 @@
 import { Emitter, reactive, type Bind, type Component, type Event as MotifEvent, type IBaseProp, type IDisposable } from '@motifx/core';
 import { data } from '@motifx-community/data';
+import { writeClipboard } from '../../core/clipboard';
 import { Control } from '../../core/control';
 import { part } from '../../core/draw-parts';
 import { fillText } from '../../core/fill-text';
@@ -21,11 +22,20 @@ import { PivotFields } from './model/PivotFields';
 import { PivotFilterValues } from './model/PivotFilterValues';
 import { PivotLayout, type PivotLayoutOptions } from './model/PivotLayout';
 import { PivotLoader } from './model/PivotLoader';
+import type { PivotCellKey } from './model/PivotCellRanges';
+import { copyCells, copyText } from './model/pivot-copy';
+import type { PivotLine } from './model/pivot-line';
+import { placeKeyOf } from './model/pivot-line-key';
+import { PivotStateStore, readState } from './model/PivotStateStore';
 import { PivotTexts } from './model/PivotTexts';
 import type { PivotHeaderCell } from './model/pivot-header-cell';
 import type { PivotGridCellClickEventArgs } from './pivot-grid-cell-click-event-args';
+import type { PivotGridCellContext } from './pivot-grid-cell-context';
+import type { PivotGridCellPoint, PivotGridCellRange } from './pivot-grid-cell-range';
+import type { PivotGridCellSelectionChangedEventArgs } from './pivot-grid-cell-selection-changed-event-args';
 import type { PivotGridContentReadyEventArgs } from './pivot-grid-content-ready-event-args';
 import type { PivotGridContextMenuPreparingEventArgs } from './pivot-grid-context-menu-preparing-event-args';
+import type { PivotGridCopyingEventArgs } from './pivot-grid-copying-event-args';
 import type { PivotGridDataErrorEventArgs } from './pivot-grid-data-error-event-args';
 import type { PivotGridExpandedEventArgs } from './pivot-grid-expanded-event-args';
 import type { PivotGridExpandingEventArgs } from './pivot-grid-expanding-event-args';
@@ -34,6 +44,7 @@ import type { PivotGridFieldChooser } from './pivot-grid-field-chooser';
 import type { PivotGridFieldPanel } from './pivot-grid-field-panel';
 import type { PivotGridFieldsChangedEventArgs } from './pivot-grid-fields-changed-event-args';
 import type { PivotGridProps } from './pivot-grid-props';
+import type { PivotGridAxisState, PivotGridFieldState, PivotGridState } from './pivot-grid-state';
 import { PivotFieldChooser } from './view/PivotFieldChooser';
 import { PivotFieldPanel } from './view/PivotFieldPanel';
 import { PivotView, type PivotMenuPlace } from './view/PivotView';
@@ -44,6 +55,7 @@ const OWN = [
   'fields',
   'fieldPanel',
   'fieldChooser',
+  'cellSelection',
   'rowHeaderLayout',
   'dataFieldArea',
   'showRowTotals',
@@ -63,6 +75,8 @@ const LAYS = ['rowHeaderLayout', 'dataFieldArea', 'showRowTotals', 'showColumnTo
 const ROW_HEIGHT = 'var(--_row-height)';
 /** Field options that change only how the result is laid out: a change to them lays it out again without a load. */
 const LAYOUT_ONLY = new Set<string>(['title', 'format', 'sortBy', 'sortBySummaryField', 'sortBySummaryPath', 'showTotals', 'width', 'allowDragging', 'allowSorting', 'allowFiltering', 'name']);
+/** The field options a state keeps: those the user changes. */
+const STATE_KEYS = ['area', 'areaIndex', 'visible', 'sortOrder', 'sortBySummaryField', 'sortBySummaryPath', 'filterValues', 'filterType'] as const;
 /** The values a header filter's list shows at once. */
 const FILTER_ROWS = 10;
 
@@ -96,7 +110,10 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
   private readonly loader = new PivotLoader<T>();
   private readonly expansion = new PivotExpansion();
   private readonly arrangement = new PivotArrangement<T>();
-  private readonly state = reactive({ status: 'idle' as 'idle' | 'loading' | 'ready' | 'error' });
+  private readonly progress = reactive({ status: 'idle' as 'idle' | 'loading' | 'ready' | 'error' });
+  /** Where `layoutKey` keeps the state, and the kept state, taken once the fields are given. */
+  private readonly stateStore: PivotStateStore | null;
+  private pending: PivotGridState | null = null;
   private model = new PivotFields<T>([]);
   private loaded: data.PivotLoadResult | null = null;
   private laidOut: PivotLayout<T> | null = null;
@@ -113,11 +130,21 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
   private readonly dataErrorEmitter = new Emitter<PivotGridDataErrorEventArgs>();
   private readonly fieldsChangedEmitter = new Emitter<PivotGridFieldsChangedEventArgs<T>>();
   private readonly contextMenuPreparingEmitter = new Emitter<PivotGridContextMenuPreparingEventArgs<T>>();
+  private readonly cellSelectionChangedEmitter = new Emitter<PivotGridCellSelectionChangedEventArgs>();
+  private readonly copyingEmitter = new Emitter<PivotGridCopyingEventArgs>();
+  /** Says what Ctrl+C copied. */
+  private readonly live: Component<HTMLSpanElement>;
+  /** Cell ranges given before the first layout: taken once it is drawn. */
+  private givenRanges: readonly PivotGridCellRange[] | null = null;
+  /** The texts the last layout was drawn with. */
+  private drawnTexts: PivotTexts<T> | null = null;
 
   constructor(props?: IBaseProp<PivotGridProps<T>>) {
     super('div', props);
     const own = (this.props ?? {}) as PivotGridProps<T>;
     this.class.add('mx-pivot-grid');
+    this.stateStore = own.layoutKey ? new PivotStateStore(own.layoutKey, own.layoutStorage) : null;
+    this.pending = this.stateStore?.read() ?? (own.state ? readState(own.state) : null);
     // Over the table.
     this.panelView = new PivotFieldPanel<T>(this, {
       fields: () => this.arranged().fields,
@@ -179,7 +206,9 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
     this.retry.motif.on('click', () => this.refresh());
     this.note.controls.add(this.retry);
     kept(this.note, false);
-    this.panel = new LoadPanel({ target: this.viewport, value: () => this.state.status === 'loading', delay: 300 });
+    this.live = part<HTMLSpanElement>(this, 'span', 'mx-sr-only');
+    this.live.attr.add({ 'aria-live': 'polite' });
+    this.panel = new LoadPanel({ target: this.viewport, value: () => this.progress.status === 'loading', delay: 300 });
     this.controls.add(this.panel);
     // The table's menu, on its headers, the corner's titles and its data cells.
     this.menu = new ContextMenu({ target: this.viewport });
@@ -192,6 +221,8 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
       toggle: (axis, member) => this.toggle(axis, member),
       cellClick: (ctx, event) => this.cellClickEmitter.fire({ ...ctx, event }),
       cellLabel: (row, column, field, value) => this.string('pivotCellLabel', { row, column, field, value }),
+      selection: () => this.cellSelection,
+      selectionChanged: (byUser) => this.cellSelectionChangedEmitter.fire({ ranges: this.cellRanges, byUser }),
     });
 
     for (const name of OWN) if (own[name] !== undefined) this.bindProperty(name, own[name]);
@@ -202,6 +233,8 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
     if (own.onDataErrorOccurred) this.onDataErrorOccurred(own.onDataErrorOccurred);
     if (own.onFieldsChanged) this.onFieldsChanged(own.onFieldsChanged);
     if (own.onContextMenuPreparing) this.onContextMenuPreparing(own.onContextMenuPreparing);
+    if (own.onCellSelectionChanged) this.onCellSelectionChanged(own.onCellSelectionChanged);
+    if (own.onCopying) this.onCopying(own.onCopying);
 
     for (const name of LOADS) this.observeProperty(name, () => this.askLoad());
     this.observeProperty('dataSource', () => this.watchSource());
@@ -211,6 +244,7 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
     });
     this.observeProperty('fieldPanel', () => this.panelView.draw());
     this.observeProperty('fieldChooser', () => this.panelView.draw());
+    this.observeProperty('cellSelection', () => this.selectionModeChanged());
     for (const name of LAYS) this.observeProperty(name, () => this.layOut());
     this.observeProperty('label', () => this.writeLabel());
     this.observeProperty('rowHeight', () => this.askMeasure());
@@ -224,7 +258,13 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
     onLayout(this.viewport, 'look', () => this.askMeasure(), { owner: this });
     this.viewport.motif.on('scroll', () => this.askMeasure());
     this.viewport.motif.on('keydown', (_: unknown, e: KeyboardEvent) => {
-      if (this.table.key(e)) e.preventDefault();
+      // A cell template's content keeps its keys (a text field's arrows and Ctrl+C).
+      if (this.table.fromContent(e)) return;
+      const copying = (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === 'c' || e.key === 'C' || e.code === 'KeyC');
+      if (copying) {
+        e.preventDefault();
+        this.copy();
+      } else if (this.table.key(e)) e.preventDefault();
     });
     this.panelView.draw();
     this.motif.setDisposable(() => {
@@ -233,6 +273,8 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
       this.panelView.dispose();
       this.fieldsChangedEmitter.dispose();
       this.contextMenuPreparingEmitter.dispose();
+      this.cellSelectionChangedEmitter.dispose();
+      this.copyingEmitter.dispose();
       this.watching?.dispose();
       this.cellClickEmitter.dispose();
       this.expandingEmitter.dispose();
@@ -274,10 +316,130 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
   set fieldChooser(value: Bind<PivotGridFieldChooser>) {
     this.assignProperty('fieldChooser', value);
   }
+  get cellSelection(): 'none' | 'single' | 'multiple' {
+    const mode = this.getProperty<'none' | 'single' | 'multiple' | undefined>('cellSelection');
+    return mode === 'single' || mode === 'multiple' ? mode : 'none';
+  }
+  set cellSelection(value: Bind<'none' | 'single' | 'multiple'>) {
+    this.assignProperty('cellSelection', value);
+  }
 
   /** The fields as arranged now: `fields`, with the changes the user or `fieldOption` made to them since it was given. */
   get arrangedFields(): readonly PivotGridField<T>[] {
     return this.arranged().fields;
+  }
+
+  /**
+   * What the user arranged: the fields' areas, places, order and filters changed over `fields`, and the members opened
+   * or closed. Store it and give it back later, or set a `layoutKey`. Assigned, it starts again from `fields`.
+   */
+  get state(): PivotGridState {
+    const a = this.arranged();
+    const fields: PivotGridFieldState[] = [];
+    a.fields.forEach((_, at) => {
+      const own = a.changesOf(at);
+      const entry: Record<string, unknown> = { id: this.fieldId(a, at) };
+      let any = false;
+      for (const key of STATE_KEYS) {
+        if (!(key in own)) continue;
+        const v = own[key];
+        entry[key] = Array.isArray(v) ? [...v] : (v ?? null);
+        any = true;
+      }
+      if (any) fields.push(entry as unknown as PivotGridFieldState);
+    });
+    return { fields, expanded: { row: this.expansion.stateOf('row'), column: this.expansion.stateOf('column') } };
+  }
+  set state(value: PivotGridState) {
+    const state = readState(value);
+    if (!state) return;
+    this.pending = null;
+    const a = this.arranged();
+    a.reset();
+    this.takeState(state);
+    this.arrangedAnew(false);
+  }
+
+  /**
+   * The cell ranges (`cellSelection`), each from the cell where it started to its far corner, by its lines' members.
+   * Assign to set them (`[]` clears them); a range a corner of which the table does not show is left out.
+   */
+  get cellRanges(): PivotGridCellRange[] {
+    const layout = this.laidOut;
+    if (!layout) return [...(this.givenRanges ?? [])];
+    return this.table.ranges.ends(layout).map((r) => ({ from: this.pointOf(layout, r.from.row, r.from.column), to: this.pointOf(layout, r.to.row, r.to.column) }));
+  }
+  set cellRanges(ranges: readonly PivotGridCellRange[]) {
+    const mode = this.cellSelection;
+    const list = mode === 'none' ? [] : mode === 'single' ? ranges.slice(-1) : [...ranges];
+    this.takeRanges(list);
+  }
+
+  /**
+   * Selects the cells from `from` to `to` (one cell without it), in place of the ranges or after them (`add`, with
+   * `cellSelection: 'multiple'`). Returns whether the table shows the range.
+   */
+  selectCells(from: PivotGridCellPoint, to: PivotGridCellPoint = from, add = false): boolean {
+    const mode = this.cellSelection;
+    const layout = this.laidOut;
+    if (mode === 'none' || !layout) return false;
+    const range = { from: this.keyOfPoint(layout, from), to: this.keyOfPoint(layout, to) };
+    const ranges = this.table.ranges;
+    const list = [...(add && mode === 'multiple' ? ranges.ranges : []), range];
+    const changed = ranges.set(list);
+    const shown = ranges.rects(layout).length === list.length;
+    if (changed) {
+      this.table.drawRanges();
+      this.cellSelectionChangedEmitter.fire({ ranges: this.cellRanges, byUser: false });
+    }
+    return shown;
+  }
+
+  clearCellSelection(): void {
+    this.givenRanges = null;
+    if (!this.table.ranges.clear()) return;
+    this.table.drawRanges();
+    this.cellSelectionChangedEmitter.fire({ ranges: [], byUser: false });
+  }
+
+  /** The cells of the ranges, each once, row by row and in each row by column, as `onCellClick` gives a cell. */
+  get selectedCells(): PivotGridCellContext<T>[] {
+    const layout = this.laidOut;
+    if (!layout) return [];
+    return this.table.ranges.cells(layout).map((c) => this.table.cellContext(layout.rows[c.row], layout.columns[c.column]));
+  }
+
+  /**
+   * Copies as Ctrl+C does: the cells of the ranges under the names of their columns and beside those of their rows (a
+   * cell outside every range left empty), otherwise the active cell's text, as tab-separated text and an HTML table.
+   * Returns the text, or `''` when nothing was copied.
+   */
+  copy(): string {
+    const layout = this.laidOut;
+    const texts = this.drawnTexts;
+    if (!layout || !texts) return '';
+    const cells = this.table.ranges.cells(layout);
+    const fields = layout.fields;
+    const corner = fields.rows.map((l) => fields.title(l.field)).filter((t, i, all) => all.indexOf(t) === i).join(' › ');
+    const content = cells.length ? copyCells(layout, texts, cells, (row, column) => this.table.cellText(row, column), corner) : copyText(this.table.activeText());
+    if (!content || (!cells.length && !content.text)) return '';
+    const e: PivotGridCopyingEventArgs = { text: content.text, html: content.html, cells: content.cells, cancel: false };
+    this.copyingEmitter.fire(e);
+    if (e.cancel) return '';
+    writeClipboard(this, { text: e.text, html: e.html });
+    text(this.live, content.cells ? this.string('pivotCopiedCells', { count: content.cells }) : this.string('pivotCopiedCell'));
+    return e.text;
+  }
+
+  /** Back to `fields` as given, and the members as their fields open them; with `layoutKey`, nothing is kept any more. */
+  resetState(): void {
+    this.pending = null;
+    this.arranged().reset();
+    const none: PivotGridAxisState = { levels: [], members: [] };
+    this.expansion.takeState('row', none);
+    this.expansion.takeState('column', none);
+    this.arrangedAnew(false);
+    this.stateStore?.clear();
   }
   get rowHeaderLayout(): 'tree' | 'tabular' {
     return this.getProperty<'tree' | 'tabular' | undefined>('rowHeaderLayout') === 'tabular' ? 'tabular' : 'tree';
@@ -355,7 +517,7 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
 
   /** Whether the pivot is loading, drawn, failed, or has not loaded yet. */
   get status(): 'idle' | 'loading' | 'ready' | 'error' {
-    return this.state.status;
+    return this.progress.status;
   }
 
   /** The error of the last load, while `status` is `'error'`. */
@@ -401,6 +563,14 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
   get onContextMenuPreparing(): MotifEvent<PivotGridContextMenuPreparingEventArgs<T>> {
     return this.contextMenuPreparingEmitter.event;
   }
+  /** Occurs whenever the cell ranges change. */
+  get onCellSelectionChanged(): MotifEvent<PivotGridCellSelectionChangedEventArgs> {
+    return this.cellSelectionChangedEmitter.event;
+  }
+  /** Occurs before cells are copied (Ctrl+C, `copy()`); change `text` or `html`, or `cancel`. */
+  get onCopying(): MotifEvent<PivotGridCopyingEventArgs> {
+    return this.copyingEmitter.event;
+  }
 
   /**
    * Reads a field's options (a copy), or one of them; writes one or several, laid over `fields` as the user's changes
@@ -432,6 +602,7 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
     this.expansion.setAll(area, true, level);
     if (this.loader.remote(this.dataSource)) this.load();
     else this.layOut();
+    this.keepState();
   }
 
   /** Opens the field chooser window, unless `fieldChooser.enabled` is `false`. */
@@ -448,6 +619,7 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
   collapseAll(area: 'row' | 'column', level?: number): void {
     this.expansion.setAll(area, false, level);
     this.layOut();
+    this.keepState();
   }
 
   /** A string of `texts` or `uiLocale`, with `{name}` parts filled. */
@@ -465,10 +637,80 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
     });
   }
 
-  /** The arrangement of the fields, taken up to the `fields` that read now. */
+  /** The arrangement of the fields, taken up to the `fields` that read now; the kept state over the first fields given. */
   private arranged(): PivotArrangement<T> {
-    this.arrangement.use(this.fields);
+    const fields = this.fields;
+    if (this.arrangement.use(fields) && this.pending && fields.length) {
+      const pending = this.pending;
+      this.pending = null;
+      this.takeState(pending);
+    }
     return this.arrangement;
+  }
+
+  /** Lays a state over the arrangement as it is and takes its members opened or closed. */
+  private takeState(state: PivotGridState) {
+    const a = this.arrangement;
+    for (const f of state.fields) {
+      const at = a.find(f.id);
+      if (at < 0) continue;
+      const values: Record<string, unknown> = {};
+      for (const key of STATE_KEYS) if (key in f) values[key] = f[key] ?? undefined;
+      a.change(at, values as Partial<PivotGridField<T>>);
+    }
+    this.expansion.takeState('row', state.expanded.row);
+    this.expansion.takeState('column', state.expanded.column);
+  }
+
+  /** Takes cell ranges given from code; before the first layout they wait for it. */
+  private takeRanges(list: readonly PivotGridCellRange[]) {
+    const layout = this.laidOut;
+    if (!layout) {
+      this.givenRanges = list;
+      return;
+    }
+    this.givenRanges = null;
+    if (!this.table.ranges.set(list.map((r) => ({ from: this.keyOfPoint(layout, r.from), to: this.keyOfPoint(layout, r.to) })))) return;
+    this.table.drawRanges();
+    this.cellSelectionChangedEmitter.fire({ ranges: this.cellRanges, byUser: false });
+  }
+
+  /** A data cell of the layout drawn, by the places of its lines, as a cell range names it. */
+  private pointOf(layout: PivotLayout<T>, row: number, column: number): PivotGridCellPoint {
+    const r = layout.rows[row];
+    const c = layout.columns[column];
+    const kind = (l: PivotLine) => (l.kind === 'header' ? 'member' : l.kind);
+    const point: PivotGridCellPoint = { rowPath: [...r.member.path], columnPath: [...c.member.path], rowKind: kind(r), columnKind: kind(c) };
+    const measure = r.measure >= 0 ? r.measure : c.measure;
+    if (measure >= 0) point.dataField = measure;
+    return point;
+  }
+
+  /** A data cell named by its lines' members, as the keys of its lines in the layout drawn. */
+  private keyOfPoint(layout: PivotLayout<T>, p: PivotGridCellPoint): PivotCellKey {
+    const kind = (path: readonly unknown[], given: PivotGridCellPoint['rowKind']) => (given === 'total' || given === 'grand' ? given : path.length ? 'member' : 'grand');
+    const measure = (axis: 'row' | 'column') => (layout.measuresOn(axis) ? (p.dataField ?? 0) : -1);
+    return { row: placeKeyOf(kind(p.rowPath, p.rowKind), p.rowPath, measure('row')), column: placeKeyOf(kind(p.columnPath, p.columnKind), p.columnPath, measure('column')) };
+  }
+
+  /** `cellSelection` changed: no ranges without it, the last one alone with `'single'`. */
+  private selectionModeChanged() {
+    const ranges = this.table.ranges;
+    const mode = this.cellSelection;
+    const changed = mode === 'none' ? ranges.clear() : mode === 'single' && ranges.ranges.length > 1 ? ranges.set(ranges.ranges.slice(-1)) : false;
+    this.table.drawRanges();
+    if (changed) this.cellSelectionChangedEmitter.fire({ ranges: this.cellRanges, byUser: false });
+  }
+
+  /** With `layoutKey`, the state goes into the browser's storage. */
+  private keepState() {
+    this.stateStore?.write(this.state);
+  }
+
+  /** How a state names the field at `at`: its `name`, `field` or `title` where that finds it, else its place. */
+  private fieldId(a: PivotArrangement<T>, at: number): string | number {
+    const f = this.fields[at];
+    return [f?.name, f?.field, f?.title].find((id) => id !== undefined && a.find(id) === at) ?? at;
   }
 
   /**
@@ -488,7 +730,17 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
       this.model = after;
       this.layOut();
     } else this.load();
+    this.keepState();
     this.fieldsChangedEmitter.fire({ fields: a.fields, byUser });
+  }
+
+  /** A state was taken or dropped: the panel and the chooser draw again, the pivot loads again and `onFieldsChanged` tells it. */
+  private arrangedAnew(byUser: boolean) {
+    this.panelView.draw();
+    this.chooser.refresh();
+    this.load();
+    this.keepState();
+    this.fieldsChangedEmitter.fire({ fields: this.arrangement.fields, byUser });
   }
 
   /** A field's options as `next` has them, those `now` has and `next` does not taken away. */
@@ -509,7 +761,7 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
 
   private load() {
     this.model = new PivotFields(this.arranged().fields);
-    this.state.status = 'loading';
+    this.progress.status = 'loading';
     this.failure = null;
     kept(this.note, false);
     put(this.viewport, 'aria-busy', 'true');
@@ -518,7 +770,7 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
       (result) => {
         if (this.isDisposed) return;
         this.loaded = result;
-        this.state.status = 'ready';
+        this.progress.status = 'ready';
         put(this.viewport, 'aria-busy', null);
         this.layOut();
         this.contentReadyEmitter.fire({ result });
@@ -528,7 +780,7 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
         if (this.isDisposed || data.isAbortError(error)) return;
         const failure = data.DataError.from(error, 'load');
         this.failure = failure;
-        this.state.status = 'error';
+        this.progress.status = 'error';
         put(this.viewport, 'aria-busy', null);
         this.waiting = [];
         text(this.noteText, failure.plainMessage);
@@ -574,7 +826,9 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
     const formatter = this.formatter();
     const texts = new PivotTexts(this.model, formatter, (key, values) => this.string(key, values));
     this.laidOut = new PivotLayout(result, this.model, this.expansion, this.layoutOptions(), (axis, m) => texts.member(axis, m), formatter.collator);
+    this.drawnTexts = texts;
     this.table.draw(this.laidOut, texts);
+    if (this.givenRanges) this.takeRanges(this.givenRanges);
     this.writeLabel();
     this.askMeasure();
   }
@@ -591,6 +845,7 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
     this.expandingEmitter.fire(e);
     if (e.cancel) return;
     this.expansion.set(axis, member.path, !shown);
+    this.keepState();
     const told = { area: axis, path: member.path, expanded: !shown };
     // A server computes the children of the members open only: they come with the next load.
     if (!shown && !member.children && this.loader.remote(this.dataSource)) {

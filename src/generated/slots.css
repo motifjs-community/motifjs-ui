@@ -2732,6 +2732,11 @@
     --_pivotgrid-values-window-width: var(--mx-pivotgrid-values-window-width);
     --_pivotgrid-values-row-height: var(--mx-pivotgrid-values-row-height);
     --_pivotgrid-chooser-width: var(--mx-pivotgrid-chooser-width);
+    --_pivotgrid-range-fill: var(--mx-pivotgrid-range-fill);
+    --_pivotgrid-range-fill-opacity: var(--mx-pivotgrid-range-fill-opacity);
+    --_pivotgrid-range-border-color: var(--mx-pivotgrid-range-border-color);
+    --_pivotgrid-range-border-width: var(--mx-pivotgrid-range-border-width);
+    --_pivotgrid-range-anchor-fill: var(--mx-pivotgrid-range-anchor-fill);
     --_pivotgrid-grid-bg: var(--mx-pivotgrid-grid-bg);
     --_pivotgrid-grid-border-width: var(--mx-pivotgrid-grid-border-width);
     --_pivotgrid-grid-border-color: var(--mx-pivotgrid-grid-border-color);

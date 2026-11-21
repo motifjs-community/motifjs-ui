@@ -6,6 +6,10 @@ const PROPS = [
   ['fields', '`Bind<readonly PivotGridField<T>[]>`', '`[]`', 'The fields and their areas; see Fields below. A new list loads the pivot again and drops what the user arranged.'],
   ['fieldPanel', '`Bind<PivotGridFieldPanel>`', '`{}`', 'The field panel over the table: `visible`, `showFilterFields`, `showDataFields`, `showColumnFields`, `showRowFields` and `allowFieldDragging`. See [Field panel](/pivotgrid/panel#panel).'],
   ['fieldChooser', '`Bind<PivotGridFieldChooser>`', '`{}`', "The field chooser window: `enabled`, `layout` (`'side'` or `'stacked'`), `applyChangesMode` (`'instantly'` or `'onDemand'`), `allowSearch`, `title`, `width` and `height`. See [Field chooser](/pivotgrid/panel#chooser)."],
+  ['cellSelection', "`Bind<'none' | 'single' | 'multiple'>`", "`'none'`", 'Whether the user selects data cells: one range, or several with Ctrl. Ctrl+C copies the ranges, and the active cell without them. See [Selecting and copying cells](/pivotgrid/state#selection).'],
+  ['state', '`PivotGridState`', '—', 'What the user arranged, as `state` read it before, laid over `fields` at first. Read once.'],
+  ['layoutKey', '`string`', '—', 'Keeps the state in the browser\'s `localStorage` under this name; a pivot made again with the same name takes it back, over `state`. Read once. See [Keeping what the user arranged](/pivotgrid/state#state).'],
+  ['layoutStorage', '`LayoutStorage`', '`localStorage`', 'Where `layoutKey` keeps the state: `sessionStorage`, or any object with `getItem`, `setItem` and `removeItem`. Read once.'],
   ['rowHeaderLayout', "`Bind<'tree' | 'tabular'>`", "`'tree'`", 'Row headers in one column, each level further in, or a column per row field. See [Row headers and data fields](/pivotgrid/layout#layout).'],
   ['dataFieldArea', "`Bind<'column' | 'row'>`", "`'column'`", 'Where several data fields run: across the columns under each column member, or down the rows.'],
   ['showRowTotals, showColumnTotals', '`Bind<boolean>`', '`true`', 'The totals of open members on each axis. A field\'s `showTotals: false` leaves out those of its own members.'],
@@ -18,7 +22,7 @@ const PROPS = [
   ['locale', '`Bind<string>`', 'the kit\'s language', 'The locale of numbers, dates, the names of months and days, and the order of texts.'],
   ['texts', '`Bind<Partial<UiStrings>>`', '—', 'Strings of this pivot over `uiLocale.strings` (the `pivot…` keys and `retry`).'],
   ['label', '`Bind<string>`', '—', 'The accessible name of the table (`aria-label` of its `grid`).'],
-  ['onCellClick, onExpanding, onExpanded, onContentReady, onDataErrorOccurred, onFieldsChanged, onContextMenuPreparing', '`(e) => void`', '—', 'The events below, by name.'],
+  ['onCellClick, onExpanding, onExpanded, onContentReady, onDataErrorOccurred, onFieldsChanged, onContextMenuPreparing, onCellSelectionChanged, onCopying', '`(e) => void`', '—', 'The events below, by name.'],
   ['enabled / disabled, visible, tabStop', 'see Control', '', 'Properties shared by all controls.'],
 ];
 
@@ -47,6 +51,9 @@ const FIELD_FIELDS = [
 const PROPERTIES = [
   ['every prop above', 'read/write', '`pivot.rowHeaderLayout = \'tabular\'`, or a tracked function. Props that change the layout lay the last result out again; `data`, `dataSource` and `fields` load it again.'],
   ['arrangedFields', 'read-only', 'The fields as arranged now: `fields`, with the changes the user or `fieldOption` made since it was given.'],
+  ['state', 'read/write', '`PivotGridState`: the fields\' areas, places, order and filters changed over `fields` (`fields`, by `id`), and the members opened or closed on each axis (`expanded.row`, `expanded.column`: `all`, `levels`, `members`). Assigned, the pivot starts again from `fields` with it.'],
+  ['cellRanges', 'read/write', 'The cell ranges, each `{ from, to }` by its cells\' `rowPath`, `columnPath`, `rowKind`, `columnKind` and `dataField`. Assign to set them; `[]` clears them.'],
+  ['selectedCells', 'read-only', 'The cells of the ranges, each once, row by row, as `onCellClick` has a cell.'],
   ['status', 'read-only, reactive', "`'idle' | 'loading' | 'ready' | 'error'`."],
   ['error', 'read-only', 'The `DataError` of the last load, while `status` is `\'error\'`.'],
   ['result', 'read-only', 'The last `PivotLoadResult` of the data layer: the member trees of both axes (`rows`, `columns`) and `values(row, column)`.'],
@@ -58,6 +65,10 @@ const METHODS = [
   ['refresh()', '`void`', 'Loads the pivot again, after the rows changed.'],
   ['expandAll(area, level?)', '`void`', "Opens every member of `'row'` or `'column'`, or of one of its levels (0 is the top level). On a server, the members are loaded."],
   ['collapseAll(area, level?)', '`void`', 'Closes every member of an axis, or of one of its levels.'],
+  ['resetState()', '`void`', 'Back to `fields` as given and the members as their fields open them; with `layoutKey`, forgets what was kept.'],
+  ['selectCells(from, to?, add?)', '`boolean`', "Selects the cells from `from` to `to` (one cell without it), in place of the ranges or after them (`add`, with `cellSelection: 'multiple'`). Returns whether the table shows the range."],
+  ['clearCellSelection()', '`void`', 'Clears the cell ranges.'],
+  ['copy()', '`string`', 'Copies as Ctrl+C does and returns the text, or `\'\'` when nothing was copied.'],
   ['openFieldChooser() / closeFieldChooser()', '`void`', 'Opens the field chooser, unless `fieldChooser.enabled` is `false`, and closes it; with `onDemand`, closing it so applies nothing.'],
   ['fieldOption(field) / fieldOption(field, name) / fieldOption(field, name, value) / fieldOption(field, options)', '`PivotGridField` / its option / `void`', 'Reads a copy of a field as arranged or one of its options, or changes them the way the user\'s changes are kept. A field is named by its place in `fields`, its `name`, its `field` or its `title`. See [Arranging from code](/pivotgrid/panel#code).'],
 ];
@@ -70,6 +81,8 @@ const EVENTS = [
   ['onDataErrorOccurred', '`{ error }`', 'A load failed (`DataError`). The pivot also tells it under the table, with Retry.'],
   ['onFieldsChanged', '`{ fields, byUser }`', 'The fields were arranged anew: by the user in the field panel, a header filter, the field chooser or the menu (`byUser`), or by `fieldOption`. `fields` is `arrangedFields`.'],
   ['onContextMenuPreparing', '`{ area, kind, path, field, cell, items, cancel }`', "Before the menu of a header (`area` `'row'` or `'column'`, `kind` `member`, `total`, `grand` or `dataField`, `path`), a title of the corner (`'corner'`) or a data cell (`'data'`, `cell` as `onCellClick` has it) opens; `field` is the header's or title's field. Change `items`; `cancel = true` or an empty list opens none. See [Context menu](/pivotgrid/layout#menu)."],
+  ['onCellSelectionChanged', '`{ ranges, byUser }`', 'The cell ranges changed: by the user (`byUser`), or from code and as a new layout left a range without its corner.'],
+  ['onCopying', '`{ text, html, cells, cancel }`', 'Before cells are copied (Ctrl+C, `copy()`): the tab-separated text and the HTML table, which it can change, and the cells copied (0 for the active cell alone). `cancel = true` copies nothing.'],
 ];
 
 const CONTEXT = [
@@ -87,7 +100,7 @@ const HOOKS = [
   ['.mx-pivot-grid__corner', 'The corner over the row headers, with the row fields\' titles.'],
   ['.mx-pivot-grid__header', "A header: `data-axis` (`row` | `column`), `data-kind` (`member`, `total`, `grand`, `measure`), `data-expandable` and `aria-expanded` for a member that opens, `--_level` (tree depth) and `--_at` (where a row header sticks)."],
   ['.mx-pivot-grid__expand, __expand-icon, __text', 'The arrow and text of a member that opens, the arrow, and a header\'s text.'],
-  ['.mx-pivot-grid__cell', 'A data cell, with `data-row-kind` and `data-column-kind` (`total` | `grand`) and the classes of `cellClass`.'],
+  ['.mx-pivot-grid__cell', 'A data cell, with `data-row-kind` and `data-column-kind` (`total` | `grand`) and the classes of `cellClass`; in a cell range, `data-range` with the edges it draws (`top`, `bottom`, `start`, `end`) and `anchor` where the last range started, and `aria-selected`. The viewport has `data-selecting` while the pointer draws a range.'],
   ['.mx-pivot-grid__note, __note-text', 'The line that tells a failed load, with its Retry button.'],
   ['.mx-pivot-grid__field-panel, __field-area, __field-caption, __field-empty', 'The field panel, an area (`data-area`, `data-drop` while a dragged chip would land in it), its name, and its text while it has no field.'],
   ['.mx-pivot-grid__field-chip, __field-chip-text, __field-chip-sort, __field-chip-filter', 'A field\'s chip (`data-area`, `data-sort`, `data-sortable`, `data-filterable`, `data-filtered`, `data-locked`, `data-dragging`), its text, its arrow and its funnel.'],
@@ -101,6 +114,7 @@ const TOKENS = [
   ['pivotgrid.grid, head, corner, header, row, cell, expand, expand-icon, note', 'Units: the pivot, the column headers, the corner, a header (`expandable`, `hover`, `focus`, `column`, `row`, `total`, `grand`, `measure`), a row (`total`, `grand`), a cell (`total`, `grand`, `focus`), the arrow and text of a member that opens, the arrow, and the error line.'],
   ['pivotgrid.record-height, row-space, cell-inset, indent, line-width, icon-size', 'Sizes used by the layout: a row\'s content and the room it adds, a cell\'s inset, the step of a tree\'s level, the lines, the arrow.'],
   ['pivotgrid.expand-rotate-open', 'How far the arrow turns while its member is open.'],
+  ['pivotgrid.range-fill, range-fill-opacity, range-border-color, range-border-width, range-anchor-fill', 'The cell ranges, as `DataGrid` has them: the fill over their cells and how much of it shows, their frame, and the fill of the cell the last range started on.'],
   ['pivotgrid.field-panel, field-area, field-caption, field-empty, field-chip, field-chip-sort, field-chip-filter, field-drop, ghost', 'Units of the field panel: the panel, an area (`next`, `drop`), its name and empty text, a chip (`hover`, `focus`, `dragging`), its arrow, its funnel (`active`), the drop mark and the dragged copy (`target`).'],
   ['pivotgrid.chip-spacing, chip-height', 'The room between areas and chips, and a chip\'s height.'],
   ['pivotgrid.values, values-list, values-note, values-bar, value-count, values-window-width, values-row-height', 'The header filter window, as `DataGrid` has it; its buttons, popup and list are the places `values-apply`, `values-dismiss`, `values-popup` and `header-filter-list`.'],

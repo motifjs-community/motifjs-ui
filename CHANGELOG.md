@@ -164,6 +164,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   finds a data field by its `name`. `expandAll(area, level)` and `collapseAll(area, level)` take one level. The kit
   strings `pivotHeaderMenu`, `pivotCellMenu`, `pivotExpand`, `pivotCollapse`, `pivotExpandAll`, `pivotCollapseAll`,
   `pivotSortByColumn`, `pivotSortByRow` and `pivotHideField`.
+- `PivotGrid` state: `state` reads what the user arranged (the fields' areas, places, order and filters changed over
+  `fields`, and the members opened or closed one by one, a level whole or all at once) and takes it back, starting
+  again from `fields`; the `state` prop gives one at first. `layoutKey` keeps it in `localStorage` (`layoutStorage`:
+  another store) on every change and a pivot made again with the name takes it back; dates stay dates, and full or
+  blocked storage keeps nothing and fails nothing. `resetState()` goes back to `fields` and forgets what was kept.
+- `PivotGrid` cell selection (`cellSelection: 'single' | 'multiple'`): a press, Shift and a press, a drag (the table
+  scrolling at its edges), Ctrl and a press for another range, Shift with the arrows, Home, End, Page Up and Page Down,
+  Ctrl+A and Escape. Ranges stay on their cells through a new layout. `cellRanges`, `selectCells()`,
+  `clearCellSelection()`, `selectedCells` and `onCellSelectionChanged`. Ctrl+C and `copy()` put the ranges on the
+  clipboard under their columns' names and beside their rows' as tab-separated text and an HTML table, or the active
+  cell's text; `onCopying` changes or cancels it, and each copy is announced. The range tokens in the five design
+  languages, as `DataGrid` has them; the kit strings `pivotCopiedCell` and `pivotCopiedCells`. Keys and presses inside a
+  cell template's content stay its own. Docs: a "State and selection" page.
 
 ### Fixed
 

@@ -14,6 +14,11 @@
     "values-window-width": { "$type": "dimension", "$description": "The width of a field's header filter window." },
     "values-row-height": { "$type": "dimension", "$description": "The height of a row of the header filter's tree." },
     "chooser-width": { "$type": "dimension", "$description": "The width of the field chooser window." },
+    "range-fill": { "$type": "color", "$description": "The fill over the data cells of a cell range (`cellSelection`)." },
+    "range-fill-opacity": { "$type": "number", "$description": "How much of `range-fill` shows over a cell." },
+    "range-border-color": { "$type": "color", "$description": "The frame around a cell range." },
+    "range-border-width": { "$type": "dimension" },
+    "range-anchor-fill": { "$type": "color", "$description": "The fill of the cell the last range started on." },
     "$places": {
       "values-apply": {
         "$description": "The header filter's Apply.",

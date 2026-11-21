@@ -910,6 +910,7 @@
     --mx-pivotgrid-chooser-dismiss-size: sm;
     --mx-pivotgrid-chooser-button-variant: ghost;
     --mx-pivotgrid-chooser-button-size: sm;
+    --mx-pivotgrid-range-fill-opacity: 0.14;
     --mx-popover-enter-offset: 4px;
     --mx-popover-close-variant: ghost;
     --mx-popover-surface-max-width: 24rem;
@@ -3056,6 +3057,7 @@
     --mx-pivotgrid-chooser-area-border-color: var(--mx-color-stroke-divider);
     --mx-pivotgrid-chooser-area-radius: var(--mx-radius-sm);
     --mx-pivotgrid-chooser-bar-gap: var(--mx-space-2);
+    --mx-pivotgrid-range-border-width: var(--mx-border-width-2);
     --mx-popover-offset: var(--mx-space-2);
     --mx-popover-header-gap: var(--mx-space-2);
     --mx-popover-surface-border-width: var(--mx-border-width-1);
@@ -4855,6 +4857,9 @@
     --mx-pivotgrid-values-note-color: var(--mx-color-fg-secondary);
     --mx-pivotgrid-value-count-color: var(--mx-color-fg-tertiary);
     --mx-pivotgrid-field-chip-filter-active-color: var(--mx-color-accent-fg);
+    --mx-pivotgrid-range-fill: var(--mx-color-accent-solid);
+    --mx-pivotgrid-range-border-color: var(--mx-color-accent-solid);
+    --mx-pivotgrid-range-anchor-fill: var(--mx-color-bg-surface);
     --mx-popover-surface-bg: var(--mx-color-bg-surface);
     --mx-popover-surface-shadow: var(--mx-elevation-popup);
     --mx-popover-surface-color: var(--mx-color-fg-primary);
@@ -7892,6 +7897,7 @@
     --mx-pivotgrid-header-filter-list-frame-hover-border-color: var(--mx-color-fg-primary);
     --mx-pivotgrid-header-filter-list-frame-hover-border-bottom-color: var(--mx-color-fg-primary);
     --mx-pivotgrid-header-filter-list-frame-focus-border-color: var(--mx-color-accent-solid);
+    --mx-pivotgrid-range-anchor-fill: var(--mx-color-bg-card);
     --mx-popup-surface-bg: var(--mx-color-bg-layer);
     --mx-radiogroup-circle-border-color: var(--mx-color-fg-secondary);
     --mx-radiogroup-circle-hover-border-color: var(--mx-color-fg-primary);
