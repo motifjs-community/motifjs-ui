@@ -108,6 +108,8 @@ export class PivotAxisWindow<T = unknown> {
   /** The paths of the members kept through `cacheBlocks`, as `JSON` text. */
   private readonly pinned = new Set<string>();
   private readonly controller = new AbortController();
+  /** What stops the parts on their way: a new one after each `drop`. */
+  private parts = new AbortController();
   private used = 0;
   private held = false;
 
@@ -181,8 +183,11 @@ export class PivotAxisWindow<T = unknown> {
     return [...out.values()];
   }
 
-  /** Reads the parts the lines from `first` up to `end` wait for; resolves once they came. */
-  async want(first: number, end: number): Promise<void> {
+  /**
+   * Reads the parts the lines from `first` up to `end` wait for; resolves once they came, to whether it read any (a part
+   * already on its way is read by the call that asked for it).
+   */
+  async want(first: number, end: number): Promise<boolean> {
     const wanted = new Map<AxisNode, Set<number>>();
     for (let i = Math.max(0, first); i < Math.min(end, this.length); i++) {
       const at = this.locate(i);
@@ -198,6 +203,7 @@ export class PivotAxisWindow<T = unknown> {
       }
     }
     // One request per level for the parts it waits for.
+    const parts = this.parts;
     const byDepth = new Map<number, data.PivotSlice[]>();
     const parents = new Map<number, AxisNode[]>();
     for (const [parent, blocks] of wanted) {
@@ -212,19 +218,34 @@ export class PivotAxisWindow<T = unknown> {
         parents.set(depth, [...(parents.get(depth) ?? []), parent]);
       }
     }
+    let came = false;
     await Promise.all(
       [...byDepth].map(async ([depth, slices]) => {
         try {
           const level = this.options.levels[depth];
-          const r = await this.source.members(this.dataLevels(depth + 1), slices, { sortBySummary: level.summary }, this.controller.signal);
-          if (this.controller.signal.aborted) return;
+          const r = await this.source.members(this.dataLevels(depth + 1), slices, { sortBySummary: level.summary }, parts.signal);
+          if (parts.signal.aborted) return;
           r.slices.forEach((slice, i) => this.fill(parents.get(depth)![i], slice, slices[i].skip ?? 0, false));
+          came = true;
+        } catch (error) {
+          // A part let go of is no failure.
+          if (!parts.signal.aborted) throw error;
         } finally {
-          for (const s of slices) this.loading.delete(`${JSON.stringify(s.parent)}#${Math.floor((s.skip ?? 0) / this.options.block)}`);
+          // After a drop the parts are asked for anew, under the same names.
+          if (this.parts === parts) for (const s of slices) this.loading.delete(`${JSON.stringify(s.parent)}#${Math.floor((s.skip ?? 0) / this.options.block)}`);
         }
       }),
     );
     this.forget();
+    return came;
+  }
+
+  /** Lets go of the parts on their way, unless a copy holds them: the view moved far from them. */
+  drop() {
+    if (this.held) return;
+    this.parts.abort();
+    this.parts = new AbortController();
+    this.loading.clear();
   }
 
   /** Opens or closes a member one by one; a member opened has the number of its children (and its open children) read. */
@@ -312,6 +333,7 @@ export class PivotAxisWindow<T = unknown> {
   /** Stops what it reads. */
   dispose() {
     this.controller.abort();
+    this.parts.abort();
   }
 
   /** The first line of a member: its parent's first line of children and the lines of the children before it. */
@@ -371,11 +393,13 @@ export class PivotAxisWindow<T = unknown> {
         }),
       );
     }
+    // A member whose children are not counted yet has its first part read: its answer counts them too.
     const counted = paged.filter((n) => n.total < 0);
     if (counted.length) {
+      const block = this.options.block;
       tasks.push(
-        this.source.counts(this.dataLevels(depth + 1), counted.map((n) => n.member.path), signal).then((r) => {
-          for (const n of counted) n.total = r.childCount(n.member.path);
+        this.source.members(this.dataLevels(depth + 1), counted.map((n) => ({ parent: n.member.path, skip: 0, take: block })), { sortBySummary: level.summary }, signal).then((r) => {
+          if (!signal.aborted) r.slices.forEach((slice, i) => this.fill(counted[i], slice, 0, false));
         }),
       );
     }

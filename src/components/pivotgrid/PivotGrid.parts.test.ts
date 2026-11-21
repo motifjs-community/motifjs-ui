@@ -19,6 +19,10 @@ const FIELDS: PivotGridField<Sale>[] = [
 /** A server that computes the parts of pivots, and never a whole one: it tells what it was asked. */
 class Server extends data.ArrayAdapter<Sale, number> {
   readonly asked: string[] = [];
+  /** The parts of members let go of while the server computed them. */
+  readonly dropped: string[] = [];
+  /** How long the server takes for the members, in ms. */
+  slow = 0;
   constructor() {
     super({ data: SALES, key: 'id', locale: 'en-US' });
   }
@@ -30,7 +34,10 @@ class Server extends data.ArrayAdapter<Sale, number> {
     return Promise.reject(new Error('no whole pivots here'));
   }
   protected override async loadPivotMemberSlices(o: data.PivotMembersOptions<Sale>): Promise<unknown> {
-    this.asked.push(`members ${o.slices.map((s) => `${s.skip ?? 0}+${s.take ?? 'all'}`).join(',')}${o.find?.length ? ' find' : ''}`);
+    const asked = `members ${o.slices.map((s) => `${s.skip ?? 0}+${s.take ?? 'all'}`).join(',')}${o.find?.length ? ' find' : ''}`;
+    this.asked.push(asked);
+    if (this.slow) await new Promise((done) => setTimeout(done, this.slow));
+    if (o.signal?.aborted) this.dropped.push(asked);
     return data.pivotMembers(SALES, o, this.evaluateContext);
   }
   protected override async loadPivotChildCounts(o: data.PivotCountsOptions<Sale>): Promise<unknown> {
@@ -61,6 +68,13 @@ async function make(props: Partial<PivotGridProps<Sale>> = {}) {
   return { grid, server };
 }
 
+const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+
+const scrollTo = (grid: PivotGrid<Sale>, row: number) => {
+  Object.defineProperty(grid.viewport.element, 'scrollTop', { configurable: true, get: () => row * 30 });
+  grid.viewport.element.dispatchEvent(new Event('scroll'));
+};
+
 const rows = (grid: PivotGrid<Sale>) =>
   [...grid.body.element.querySelectorAll<HTMLElement>('.mx-pivot-grid__row')]
     .map((r) => ({ y: Number(/translateY\((-?[\d.]+)px\)/.exec(r.style.transform)?.[1] ?? 0), text: [...r.children].map((c) => c.textContent!.trim()).join(' | ') }))
@@ -74,7 +88,9 @@ afterEach(() => {
 describe('PivotGrid read in parts', () => {
   it('reads the parts in view from a source that computes them, never the whole pivot', async () => {
     const { grid, server } = await make();
-    expect(server.asked).not.toContain('whole');
+    // The first view in three requests: the first part of each axis with its number, then the values of those parts:
+    // 100 customers by the 12 months (their totals came with them).
+    expect(server.asked).toEqual(['members 0+100', 'members 0+40', 'cells 100x12']);
     // 1,000 customers and the grand total under a header row; 12 months and the grand total across.
     expect([grid.viewport.element.getAttribute('aria-rowcount'), grid.viewport.element.getAttribute('aria-colcount')]).toEqual(['1002', '14']);
     const whole = data.queryPivot(SALES, { rows: [{ field: 'customer' }], columns: [{ field: 'month' }], measures: [{ type: 'sum', field: 'amount' }] }, { locale: 'en-US' });
@@ -87,18 +103,50 @@ describe('PivotGrid read in parts', () => {
     await grid.dispose();
   });
 
+  it('reads whole parts of lines, so a scroll within those read asks for nothing', async () => {
+    const { grid, server } = await make();
+    const asked = server.asked.length;
+    for (const row of [5, 15, 30]) {
+      scrollTo(grid, row);
+      await settle();
+    }
+    expect(server.asked.slice(asked)).toEqual([]);
+    // Half a part before its end, the next part is read with its values.
+    scrollTo(grid, 45);
+    await settle();
+    expect(server.asked.slice(asked)).toEqual(['members 100+100', 'cells 100x12']);
+    await grid.dispose();
+  });
+
   it('reads the part a far scroll reaches once the scroll stops, and draws it', async () => {
     const { grid, server } = await make();
     const asked = server.asked.length;
-    Object.defineProperty(grid.viewport.element, 'scrollTop', { configurable: true, get: () => 600 * 30 });
-    grid.viewport.element.dispatchEvent(new Event('scroll'));
+    scrollTo(grid, 600);
     await settled();
     // The lines in view wait: they read as loading until their part comes, once the scroll stops.
     expect(grid.body.element.querySelectorAll('.mx-pivot-grid__row[data-kind="loading"]').length).toBeGreaterThan(0);
-    await new Promise((done) => setTimeout(done, 200));
+    await wait(200);
     await settle();
     expect(server.asked.slice(asked).some((a) => a.startsWith('members') && a.includes('600+100'))).toBe(true);
     expect(rows(grid).some((r) => r.startsWith('C0600'))).toBe(true);
+    expect(grid.body.element.querySelectorAll('.mx-pivot-grid__row[data-kind="loading"]').length).toBe(0);
+    await grid.dispose();
+  });
+
+  it('lets go of the parts on their way when the view moves far from them, and reads those it reaches', async () => {
+    const { grid, server } = await make();
+    server.slow = 400;
+    scrollTo(grid, 600);
+    // The scroll stopped: the parts around customer 600 are on their way when the view moves on.
+    await wait(160);
+    scrollTo(grid, 900);
+    await wait(1000);
+    await settle();
+    expect(server.dropped).toEqual([expect.stringMatching(/^members .*600\+100/)]);
+    expect(server.asked.at(-2)).toMatch(/^members .*900\+100/);
+    // Let go of is no failure.
+    expect(grid.status).toBe('ready');
+    expect(rows(grid).some((r) => r.startsWith('C0900'))).toBe(true);
     expect(grid.body.element.querySelectorAll('.mx-pivot-grid__row[data-kind="loading"]').length).toBe(0);
     await grid.dispose();
   });
@@ -109,11 +157,13 @@ describe('PivotGrid read in parts', () => {
     expect(grid.viewport.element.getAttribute('aria-rowcount')).toBe('6');
     const opened: string[] = [];
     grid.onExpanded((e) => opened.push(String(e.path)));
+    const before = server.asked.length;
     [...grid.element.querySelectorAll<HTMLElement>('.mx-pivot-grid__header[data-expandable]')].find((h) => h.textContent!.includes('City 1'))!.click();
     await settle();
-    // City 1's 250 customers, its total line, and the members around it.
+    // City 1's 250 customers, its total line, and the members around it: its first part came with their number.
     expect([opened, grid.viewport.element.getAttribute('aria-rowcount')]).toEqual([['City 1'], String(6 + 250 + 1)]);
-    expect(server.asked).toContain('counts');
+    expect(server.asked.slice(before)).toContain('members 0+100');
+    expect(server.asked).not.toContain('counts');
     expect(rows(grid).some((r) => r.includes('C0001'))).toBe(true);
     await grid.dispose();
   });

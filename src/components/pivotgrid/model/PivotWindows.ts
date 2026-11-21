@@ -30,6 +30,8 @@ export class PivotWindows<T> {
   private drawn: PivotWindowTable<T> | null = null;
   private last: { rows: Range; columns: Range } | null = null;
   private timer: ReturnType<typeof setTimeout> | undefined;
+  /** The copies reading their cells now: what they read is not let go of. */
+  private copying = 0;
   private disposed = false;
 
   constructor(
@@ -61,9 +63,9 @@ export class PivotWindows<T> {
   }
 
   /**
-   * The view shows these lines: the parts they wait for are read, with a part more past each edge, then their values. A
-   * move of more than a part waits until the scroll stops, so the parts passed over are not read. `came` is told when
-   * something came; `failed` when reading failed.
+   * The view shows these lines: the parts of lines they and half a part past each edge reach are read, a part at a time,
+   * then their values. A move of more than a part waits until the scroll stops, so the parts passed over are not read,
+   * and lets go of what was on its way. `came` is told when something came; `failed` when reading failed.
    */
   view(rows: Range, columns: Range, pinned: { rows: readonly string[]; columns: readonly string[] }, came: () => void, failed: (error: unknown) => void) {
     clearTimeout(this.timer);
@@ -71,6 +73,11 @@ export class PivotWindows<T> {
     const jump = !!last && (Math.abs(rows.first - last.rows.first) > this.options.rowBlock || Math.abs(columns.first - last.columns.first) > this.options.columnBlock);
     const run = () => {
       if (this.disposed) return;
+      if (jump && !this.copying) {
+        this.rows.drop();
+        this.columns.drop();
+        this.cells.drop();
+      }
       this.last = { rows, columns };
       this.rows.pin(pinned.rows);
       this.columns.pin(pinned.columns);
@@ -92,6 +99,7 @@ export class PivotWindows<T> {
    * copies. The parts read stay until then, whatever `cacheBlocks` says.
    */
   async readRects(rects: readonly { top: number; bottom: number; start: number; end: number }[]): Promise<void> {
+    this.copying++;
     this.rows.hold(true);
     this.columns.hold(true);
     try {
@@ -102,8 +110,11 @@ export class PivotWindows<T> {
         if (rowPaths.length && columnPaths.length) await this.cells.want(rowPaths, columnPaths);
       }
     } finally {
-      this.rows.hold(false);
-      this.columns.hold(false);
+      this.copying--;
+      if (!this.copying) {
+        this.rows.hold(false);
+        this.columns.hold(false);
+      }
     }
   }
 
@@ -120,23 +131,19 @@ export class PivotWindows<T> {
     this.columns.dispose();
   }
 
-  /** Reads the parts of the lines in view and then their values; whether anything came. */
+  /**
+   * Reads the parts of the lines in view and then their values; whether this call read anything. A part another call
+   * has on its way is drawn when that one ends: telling it here as well would draw again and again, never letting it end.
+   */
   private async read(rows: Range, columns: Range): Promise<boolean> {
-    const before = this.missing(rows, columns);
-    const rowBlock = this.options.rowBlock;
-    const columnBlock = this.options.columnBlock;
-    await Promise.all([this.rows.want(rows.first - rowBlock, rows.end + rowBlock), this.columns.want(columns.first - columnBlock, columns.end + columnBlock)]);
+    const rowLines = reach(rows, this.options.rowBlock);
+    const columnLines = reach(columns, this.options.columnBlock);
+    const [rowParts, columnParts] = await Promise.all([this.rows.want(rowLines.first, rowLines.end), this.columns.want(columnLines.first, columnLines.end)]);
     if (this.disposed) return false;
-    const rowPaths = this.paths(this.rows, rows);
-    const columnPaths = this.paths(this.columns, columns);
+    const rowPaths = this.paths(this.rows, rowLines);
+    const columnPaths = this.paths(this.columns, columnLines);
     const values = rowPaths.length && columnPaths.length ? await this.cells.want(rowPaths, columnPaths) : false;
-    return before || values;
-  }
-
-  /** Whether lines in view wait for their parts. */
-  private missing(rows: Range, columns: Range): boolean {
-    const waits = (window: PivotAxisWindow<T>, range: Range) => window.lines(range.first, range.end).some((l) => l.kind === 'loading');
-    return waits(this.rows, rows) || waits(this.columns, columns);
+    return rowParts || columnParts || values;
   }
 
   /** The members of the lines read in a range whose values are wanted: members, totals and the grand total. */
@@ -212,4 +219,13 @@ export class PivotWindows<T> {
   private dataLevels(axis: Axis): data.PivotLevel<T>[] {
     return (axis === 'row' ? this.fields.rows : this.fields.columns).map((l) => this.fields.level(l));
   }
+}
+
+/**
+ * The lines read for a view: the whole parts of lines that it and half a part past each edge reach. The next part is
+ * read as the view nears it, and a scroll within the parts read asks for nothing.
+ */
+function reach(range: Range, block: number): Range {
+  const more = Math.floor(block / 2);
+  return { first: Math.floor(Math.max(0, range.first - more) / block) * block, end: Math.ceil((range.end + more) / block) * block };
 }

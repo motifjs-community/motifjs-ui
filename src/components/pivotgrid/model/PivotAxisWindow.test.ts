@@ -133,12 +133,12 @@ describe('PivotAxisWindow', () => {
     const { layout, window, asked } = await both(c);
     // South among the top members, Konya among South's children: one request a level.
     expect([asked.find, window.length]).toEqual([2, layout.rows.length]);
-    // Before any part: the top members wait, Konya's products are counted and placed already.
-    expect(window.line(0).kind).toBe('loading');
+    // Laid out: the first part of each member counted came with its number; the others wait.
+    expect([asked.counts, window.lines(0, 2).map((l) => l.member.path)]).toEqual([0, [['East'], ['North']]]);
+    expect(window.lines(0, window.length).filter((l) => l.kind === 'loading').length).toBeGreaterThan(0);
     const members = asked.members;
     await window.want(0, 2);
-    expect([asked.members - members, window.lines(0, 2).map((l) => l.member.path)]).toEqual([1, [['East'], ['North']]]);
-    expect(window.lines(0, window.length).filter((l) => l.kind === 'loading').length).toBeGreaterThan(0);
+    expect(asked.members - members).toBe(0);
     await window.want(0, window.length);
     expect(window.lines(0, window.length).map(lineText)).toEqual(layout.rows.map(lineText));
   });

@@ -39,8 +39,9 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     include: ['src/**/*.test.{ts,tsx}', 'tests/**/*.test.{ts,tsx}'],
-    // The test document has no element scroll methods, and core's attr keys write through them.
-    setupFiles: ['tests/setup/scroll-methods.ts'],
+    // The test document has no element scroll methods, and core's attr keys write through them; nor a Worker, which a
+    // docs example starts.
+    setupFiles: ['tests/setup/scroll-methods.ts', 'tests/setup/worker.ts'],
     // The docs examples the tree test mounts import the kit by its name: the source, not a build.
     alias: [
       { find: /^@motifx-community\/ui$/, replacement: entry('./src/index.ts') },

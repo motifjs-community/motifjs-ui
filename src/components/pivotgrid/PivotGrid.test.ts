@@ -253,6 +253,31 @@ describe('PivotGrid', () => {
     await grid.dispose();
   });
 
+  it('scales the scroll across where the columns are wider than a browser scrolls, drawing those in view', async () => {
+    // 100,000 columns of 120 pixels: 12 million pixels, past the 10 million the scroll room keeps.
+    const wide = Array.from({ length: 100_000 }, (_, i) => ({ id: i + 1, region: 'East', city: 'x', product: `P${String(i).padStart(6, '0')}`, amount: i }));
+    const grid = await make({ data: wide, fields: [{ field: 'region', title: 'Region', area: 'row' }, { field: 'product', title: 'Product', area: 'column' }, FIELDS[3]] });
+    const tracks = () => grid.viewport.element.style.getPropertyValue('--_columns').split(' ').map((t) => parseFloat(t));
+    const sum = (list: number[]) => list.reduce((a, b) => a + b, 0);
+    expect(sum(tracks()) - 160).toBe(10_000_000);
+    expect(tracks().length).toBeLessThan(30);
+    const columns = () => [...grid.head.element.querySelectorAll<HTMLElement>('.mx-pivot-grid__header[data-axis="column"]')].map((h) => h.textContent!.trim());
+    expect(columns()[0]).toBe('P000000');
+    // The far end of the scroll shows the last columns and the grand total, whatever the scale.
+    Object.defineProperty(grid.viewport.element, 'scrollLeft', { configurable: true, get: () => 10_000_000 - (900 - 160) });
+    grid.viewport.element.dispatchEvent(new Event('scroll'));
+    await settled();
+    expect(columns()).toContain('Grand total');
+    expect(columns()).toContain('P099999');
+    expect(sum(tracks()) - 160).toBe(10_000_000);
+    // Half way: the columns half way through the whole.
+    Object.defineProperty(grid.viewport.element, 'scrollLeft', { configurable: true, get: () => (10_000_000 - 740) / 2 });
+    grid.viewport.element.dispatchEvent(new Event('scroll'));
+    await settled();
+    expect(columns().some((c) => c.startsWith('P0499') || c.startsWith('P0500'))).toBe(true);
+    await grid.dispose();
+  });
+
   it('places no row past the end of the body, however far the viewport says it is scrolled', async () => {
     const many = Array.from({ length: 100 }, (_, i) => ({ id: i + 1, region: `R${String(i).padStart(3, '0')}`, city: 'x', product: 'Tea', amount: i }));
     const grid = await make({ data: many });

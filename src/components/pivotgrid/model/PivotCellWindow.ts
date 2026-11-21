@@ -29,34 +29,48 @@ export class PivotCellWindow {
     this.put(idOf(rowPath, columnPath), values);
   }
 
-  /** Reads the crossings of these members not read yet; resolves once they came (or at once when none is missing). */
+  /**
+   * Reads the crossings of these members not read yet; resolves once they came, to whether this call read any (`false`
+   * at once when none is missing, or when they were let go of).
+   */
   async want(rowPaths: readonly (readonly unknown[])[], columnPaths: readonly (readonly unknown[])[]): Promise<boolean> {
-    const missing = (r: readonly unknown[], c: readonly unknown[]) => {
-      const id = idOf(r, c);
+    const missing = (r: Named, c: Named) => {
+      const id = `${r.text}\u0002${c.text}`;
       return !this.cells.has(id) && !this.asked.has(id);
     };
-    const rows = unique(rowPaths).filter((r) => columnPaths.some((c) => missing(r, c)));
+    const allColumns = named(columnPaths);
+    const rows = named(rowPaths).filter((r) => allColumns.some((c) => missing(r, c)));
     if (!rows.length) return false;
-    const columns = unique(columnPaths).filter((c) => rows.some((r) => missing(r, c)));
-    const ids = rows.flatMap((r) => columns.map((c) => idOf(r, c)));
+    const columns = allColumns.filter((c) => rows.some((r) => missing(r, c)));
+    const ids = rows.flatMap((r) => columns.map((c) => `${r.text}\u0002${c.text}`));
     for (const id of ids) this.asked.add(id);
     const signal = this.controller.signal;
     try {
-      const result = await this.source(rows, columns, signal);
+      const result = await this.source(rows.map((r) => r.path), columns.map((c) => c.path), signal);
       if (signal.aborted) return false;
-      for (const r of rows) for (const c of columns) this.put(idOf(r, c), result.values(r, c) ?? null);
+      for (const r of rows) for (const c of columns) this.put(`${r.text}\u0002${c.text}`, result.values(r.path, c.path) ?? null);
       return true;
+    } catch (error) {
+      // A read let go of is no failure.
+      if (signal.aborted) return false;
+      throw error;
     } finally {
-      for (const id of ids) this.asked.delete(id);
+      // After a drop the crossings are asked for anew, under the same names.
+      if (this.controller.signal === signal) for (const id of ids) this.asked.delete(id);
     }
+  }
+
+  /** Lets go of the values on their way: the view moved far from them. */
+  drop() {
+    this.controller.abort();
+    this.controller = new AbortController();
+    this.asked.clear();
   }
 
   /** Forgets every value and stops what it reads: the pivot's rows changed. */
   clear() {
-    this.controller.abort();
-    this.controller = new AbortController();
+    this.drop();
     this.cells.clear();
-    this.asked.clear();
   }
 
   private put(id: string, values: readonly unknown[] | null) {
@@ -69,12 +83,22 @@ export class PivotCellWindow {
   }
 }
 
+/** A member's path and its text, written once for every crossing it is in. */
+interface Named {
+  path: readonly unknown[];
+  text: string;
+}
+
 function idOf(rowPath: readonly unknown[], columnPath: readonly unknown[]): string {
   return `${JSON.stringify(rowPath)}\u0002${JSON.stringify(columnPath)}`;
 }
 
-function unique(paths: readonly (readonly unknown[])[]): (readonly unknown[])[] {
-  const seen = new Map<string, readonly unknown[]>();
-  for (const path of paths) seen.set(JSON.stringify(path), path);
+/** The paths with their texts, each once. */
+function named(paths: readonly (readonly unknown[])[]): Named[] {
+  const seen = new Map<string, Named>();
+  for (const path of paths) {
+    const text = JSON.stringify(path);
+    if (!seen.has(text)) seen.set(text, { path, text });
+  }
   return [...seen.values()];
 }

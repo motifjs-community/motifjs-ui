@@ -185,6 +185,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   that starts from the members). Docs: a "Sorting and filtering" page, which takes the order and filters of members
   from "Fields and areas" and the header filter from "Field panel and chooser", and its own browser check
   (`e2e/checks/123-pivotgrid-sorting.mjs`).
+- `PivotGrid` reads a pivot in parts where its source computes them (`capabilities.pivotWindow` of `motifjs-data`):
+  only the members and values the view reaches, never the whole result. The first view takes three requests (the
+  first part of each axis, which tells how many members it has, then their values; a level open by default adds one).
+  Members and values are read a part at a time (`partSize`, 100 rows and 40 columns by default), the next half a part
+  before the view reaches it; a long move waits until the scroll stops and lets go of the requests still on their way.
+  A member not read yet is an empty line that reads as loading (`data-kind="loading"`, cells with `data-loading`).
+  Cell ranges and the active cell keep their members through the parts; Ctrl+C and `copy()`, which resolves to the
+  text, read the cells of the ranges first, up to 100,000. `result` and `layout` are `null` then, and `onContentReady`
+  gives no result. Columns are drawn as rows are, only those in view, and past ten million pixels the scroll across is
+  scaled, so 100,000 columns scroll as a hundred do. Docs: a "Remote data" page with a million orders on a server in a
+  worker, and its own browser check (`e2e/checks/124-pivotgrid-remote.mjs`).
 
 ### Fixed
 

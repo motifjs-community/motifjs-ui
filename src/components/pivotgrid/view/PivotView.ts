@@ -6,6 +6,7 @@ import { boxOf, isRtl, measure, scrollTo, type Point } from '../../../core/measu
 import { orderControls } from '../../../core/order-controls';
 import { css, mark, put, text } from '../../../core/part-writes';
 import { OffsetList } from '../../../parts/table/OffsetList';
+import { ScaledOffsets } from '../../../parts/table/ScaledOffsets';
 import { ScrollGeometry } from '../../../parts/table/ScrollGeometry';
 import type { PivotGridCellContext } from '../pivot-grid-cell-context';
 import { autoScroll } from '../../../parts/drag/auto-scroll';
@@ -362,7 +363,7 @@ export class PivotView<T> {
     const box = boxOf(this.viewport);
     const left = box.left + box.clientLeft;
     const fixed = this.headerWidths.reduce((a, w) => a + w, 0);
-    const across = (box.rtl ? left + box.clientWidth - point.x : point.x - left) - fixed + box.scrollStart;
+    const across = (box.rtl ? left + box.clientWidth - point.x : point.x - left) - fixed + this.across().virtualFromScroll(box.scrollStart);
     const geometry = this.geometry();
     const top = Math.max(0, Math.min(box.scrollTop, geometry.spacerHeight - geometry.viewport));
     const down = geometry.virtualFromScroll(top) + Math.max(0, point.y - (box.top + box.clientTop) - this.headHeight);
@@ -557,7 +558,7 @@ export class PivotView<T> {
     const layout = this.layout;
     if (!layout) return;
     const fixed = this.headerWidths.reduce((a, w) => a + w, 0);
-    this.window = this.columns.range(this.start, Math.max(0, this.width - fixed), EXTRA_COLUMNS);
+    this.window = this.columns.range(this.across().virtualFromScroll(this.start), Math.max(0, this.width - fixed), EXTRA_COLUMNS);
     this.position();
     this.placeTracks();
     css(this.viewport, '--_row-px', `${this.rowHeight}px`);
@@ -565,7 +566,8 @@ export class PivotView<T> {
     this.placeHead(layout);
     this.placeRows(layout);
     this.syncTabStop();
-    if (layout.parts) this.host.viewing(this.rowWindow, this.window);
+    // Only a view measured knows which lines it shows.
+    if (layout.parts && this.width > 0 && this.height > 0) this.host.viewing(this.rowWindow, this.window);
   }
 
   /**
@@ -575,17 +577,39 @@ export class PivotView<T> {
   private placeTracks() {
     const tracks = this.headerWidths.map((w) => `${w}px`);
     this.tracks.clear();
+    const scale = this.across();
+    const virtual = scale.virtualFromScroll(this.start);
+    const room = scale.room;
+    // Where each column drawn starts in the scroll room: where it is, or from the scroll position on a scaled scroll; the
+    // active column out of view stays just past the columns in view, out of sight.
+    const { first, end } = this.window;
+    const windowStart = scale.placeOf(first, this.start, virtual);
+    const windowEnd = scale.placeOf(Math.max(first, end - 1), this.start, virtual) + (end > first ? this.columns.sizeOf(end - 1) : 0);
+    const placed = [...new Set(this.shownColumns())]
+      .sort((a, b) => a - b)
+      .map((c) => {
+        const size = this.columns.sizeOf(c);
+        let x = scale.placeOf(c, this.start, virtual);
+        if (scale.scaled && c < first) x = Math.max(0, windowStart - size);
+        else if (scale.scaled && c >= end) x = Math.min(room - size, windowEnd);
+        return { c, x: Math.max(0, Math.min(x, room - size)), size };
+      })
+      .sort((a, b) => a.x - b.x);
     let at = 0;
-    for (const c of [...new Set(this.shownColumns())].sort((a, b) => a - b)) {
-      const room = this.columns.offsetOf(c) - this.columns.offsetOf(at);
-      if (room > 0) tracks.push(`${room}px`);
-      tracks.push(`${this.sizes[c]}px`);
-      this.tracks.set(c, tracks.length);
-      at = c + 1;
+    for (const p of placed) {
+      if (p.x > at) tracks.push(`${p.x - at}px`);
+      tracks.push(`${p.size}px`);
+      this.tracks.set(p.c, tracks.length);
+      at = Math.max(at, p.x + p.size);
     }
-    const rest = this.columns.offsetOf(this.sizes.length) - this.columns.offsetOf(at);
-    if (rest > 0) tracks.push(`${rest}px`);
+    if (room > at) tracks.push(`${room - at}px`);
     css(this.viewport, '--_columns', tracks.join(' '));
+  }
+
+  /** The data columns across the scroll, scaled where the browser could not scroll them all. */
+  private across(): ScaledOffsets {
+    const fixed = this.headerWidths.reduce((a, w) => a + w, 0);
+    return new ScaledOffsets(this.columns, Math.max(0, this.width - fixed));
   }
 
   /** The grid track of a data column drawn. */
@@ -744,11 +768,10 @@ export class PivotView<T> {
     }
     const c = column - this.headerWidths.length;
     if (c >= 0) {
-      const room = Math.max(0, this.width - this.atOf(this.headerWidths.length));
-      const start = this.columns.offsetOf(c);
-      const end = start + this.columns.sizeOf(c);
-      if (start < this.start) place.start = start;
-      else if (end > this.start + room) place.start = Math.min(start, end - room);
+      const scale = this.across();
+      const virtual = scale.virtualFromScroll(this.start);
+      const to = scale.reveal(virtual, c);
+      if (to !== virtual) place.start = scale.scrollFromVirtual(to);
     }
     if (place.top !== undefined || place.start !== undefined) scrollTo(this.viewport, place);
   }
