@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.1.0-beta.14] - 2026-11-22
+
+Needs `@motifx/core` 1.2.0-rc.31 and `@motifx-community/data` 0.1.0-beta.2.
+
 ### Added
 
 - `Markdown`: shows markdown given at once or as it arrives from a model (`append`, `end`, or `text` with
