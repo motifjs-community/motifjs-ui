@@ -174,6 +174,7 @@ const LOAD: Record<PageId, () => Promise<unknown>> = {
   'pivotgrid-state': () => import('../pages/pivotgrid/PivotGridStatePage'),
   'pivotgrid-remote': () => import('../pages/pivotgrid/PivotGridRemotePage'),
   'pivotgrid-drilldown': () => import('../pages/pivotgrid/PivotGridDrillDownPage'),
+  'pivotgrid-chart': () => import('../pages/pivotgrid/PivotGridChartPage'),
   'pivotgrid-keyboard': () => import('../pages/pivotgrid/PivotGridKeyboardPage'),
   'pivotgrid-api': () => import('../pages/pivotgrid/PivotGridApiPage'),
 };

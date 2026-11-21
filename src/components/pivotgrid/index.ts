@@ -18,6 +18,8 @@ export type { PivotGridCellContext } from './pivot-grid-cell-context';
 export type { PivotGridCellClickEventArgs } from './pivot-grid-cell-click-event-args';
 export type { PivotGridCellDblClickEventArgs } from './pivot-grid-cell-dbl-click-event-args';
 export type { PivotGridDrillDown } from './pivot-grid-drill-down';
+export type { PivotGridChartOptions } from './pivot-grid-chart-options';
+export type { PivotGridChartData, PivotGridChartRow } from './pivot-grid-chart-data';
 export type { PivotGridExpandingEventArgs } from './pivot-grid-expanding-event-args';
 export type { PivotGridExpandedEventArgs } from './pivot-grid-expanded-event-args';
 export type { PivotGridContentReadyEventArgs } from './pivot-grid-content-ready-event-args';

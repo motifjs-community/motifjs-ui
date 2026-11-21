@@ -77,6 +77,11 @@ export class PivotLayout<T> {
     return this.fields.data.length > 1 && this.options.dataFieldArea === axis;
   }
 
+  /** Members of one parent in the order the axis shows them. */
+  ordered(axis: Axis, members: readonly data.PivotMember[]): readonly data.PivotMember[] {
+    return this.sorted(axis, members);
+  }
+
   /** The summaries where two members cross, by their paths; `null` where no row falls or a member is not laid out. */
   valuesAt(rowPath: readonly unknown[], columnPath: readonly unknown[]): readonly unknown[] | null {
     const row = rowPath.length ? this.members.get('row' + JSON.stringify(rowPath)) : this.result.rows;

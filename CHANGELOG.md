@@ -212,6 +212,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   read with `value`, or a condition the backend cannot write, has the rows read and filtered in the browser.
   `onCellDblClick` occurs on a double click on a data cell and on Enter there. Docs: a "Drill-down" page with the rows
   of a cell in a window, and its own browser check (`e2e/checks/126-pivotgrid-drilldown.mjs`).
+- `PivotGrid` chart: `chartData(options)` gives the kit's `Chart` its `data`, `xField` and `series` from the pivot: the
+  lines of one axis (`argumentAxis`, the rows by default) along the chart's axis, the other axis's lines as series (one
+  per data field where there are several), the values and texts the cells show; `totals`, `grandTotals`, `dataFields`,
+  `level` (every member of a level, wherever the table stands) and `type`. `data` and `series` are tracked: the chart
+  follows the pivot as it loads, opens a member, scrolls or is arranged anew. Read in parts, it draws the lines in view
+  and reads a `level` whole. Docs: a "Chart" page, and its own browser check (`e2e/checks/127-pivotgrid-chart.mjs`).
 
 ### Fixed
 

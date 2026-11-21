@@ -146,6 +146,28 @@ export class PivotWindows<T> {
     }
   }
 
+  /**
+   * Every member of a level of an axis, in the axis's order, with their values where they cross these members of the
+   * other axis read into `cells`: what a chart of the level draws. The children are read whole, level by level.
+   */
+  async levelMembers(axis: Axis, level: number, others: readonly (readonly unknown[])[]): Promise<data.PivotMember[]> {
+    const fields = this.fields;
+    const levels = this.dataLevels(axis);
+    const window = axis === 'row' ? this.rows : this.columns;
+    let members: data.PivotMember[] = [];
+    let parents: (readonly unknown[])[] = [[]];
+    for (let depth = 0; depth <= level && depth < levels.length && parents.length && !this.disposed; depth++) {
+      const r = await this.source.loadPivotMembers({ filter: fields.filter(), keep: fields.keep(), measures: fields.options(true, true).measures ?? [], levels: levels.slice(0, depth + 1), slices: parents.map((parent) => ({ parent })), sortBySummary: this.orders[axis][depth] ?? undefined });
+      const order = window.orderOf(depth);
+      members = r.slices.flatMap((slice) => (order ? [...slice.members].sort(order) : slice.members)).map((m) => ({ key: m.key, path: m.path, count: m.count }));
+      parents = members.map((m) => m.path);
+    }
+    // With the grand total, which a chart may draw after them.
+    const own = [...parents, []];
+    if (members.length && others.length && !this.disposed) await (axis === 'row' ? this.cells.want(own, others) : this.cells.want(others, own));
+    return members;
+  }
+
   /** Opens or closes a member; the table is made anew. */
   async setOpen(axis: Axis, path: readonly unknown[], open: boolean): Promise<void> {
     await (axis === 'row' ? this.rows : this.columns).setOpen(path, open);

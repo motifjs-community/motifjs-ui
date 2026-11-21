@@ -1,4 +1,4 @@
-import { Emitter, reactive, type Bind, type Component, type Event as MotifEvent, type IBaseProp, type IDisposable } from '@motifx/core';
+import { Emitter, reactive, untracked, type Bind, type Component, type Event as MotifEvent, type IBaseProp, type IDisposable } from '@motifx/core';
 import { data } from '@motifx-community/data';
 import { writeClipboard } from '../../core/clipboard';
 import { Control } from '../../core/control';
@@ -28,8 +28,11 @@ import type { PivotWindowHeader, PivotWindowLine } from './model/PivotAxisWindow
 import { placeKeyOf } from './model/pivot-line-key';
 import { PivotStateStore, readState } from './model/PivotStateStore';
 import { PivotTexts } from './model/PivotTexts';
-import { type PivotTable, PivotWholeTable } from './model/PivotTable';
+import { type PivotTable, PivotWholeTable, type PivotWindowTable } from './model/PivotTable';
 import { PivotWindows } from './model/PivotWindows';
+import { chartEntries, chartOf, levelArguments, memberArgument, shownArguments, type PivotChart, type PivotChartArgument } from './model/PivotChart';
+import type { PivotGridChartData } from './pivot-grid-chart-data';
+import type { PivotGridChartOptions } from './pivot-grid-chart-options';
 import type { PivotGridCellClickEventArgs } from './pivot-grid-cell-click-event-args';
 import type { PivotGridCellDblClickEventArgs } from './pivot-grid-cell-dbl-click-event-args';
 import type { PivotGridDrillDown } from './pivot-grid-drill-down';
@@ -155,6 +158,12 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
   private givenRanges: readonly PivotGridCellRange[] | null = null;
   /** The texts the last layout was drawn with. */
   private drawnTexts: PivotTexts<T> | null = null;
+  /** Counts the draws, the parts read and the moves of the view: what a chart of the pivot follows. */
+  private readonly charted = reactive({ n: 0 });
+  /** The lines in view, read in parts. */
+  private lastView: { rows: { first: number; end: number }; columns: { first: number; end: number } } | null = null;
+  /** The members of levels charts read, by the windows they were read from. */
+  private readonly levels = new WeakMap<PivotWindows<T>, Map<string, data.PivotMember[] | 'reading'>>();
 
   constructor(props?: IBaseProp<PivotGridProps<T>>) {
     super('div', props);
@@ -466,6 +475,72 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
     } finally {
       read.dispose();
     }
+  }
+
+  /**
+   * The pivot as a `Chart` draws it: a row per line of the argument axis (the rows by default), a series per line of the
+   * other axis and data field, the values and texts the cells show. `data` and `series` are tracked: the chart follows
+   * the pivot. Read in parts, it draws the lines in view; a `level` is read whole.
+   *
+   * @example
+   * const chart = pivot.chartData({ argumentAxis: 'row', type: 'bar' });
+   * <Chart data={chart.data} xField={chart.xField} series={chart.series} />
+   */
+  chartData(options: PivotGridChartOptions = {}): PivotGridChartData {
+    let kept: { n: number; chart: PivotChart } | null = null;
+    const chart = (): PivotChart => {
+      const n = this.charted.n;
+      if (kept?.n !== n) kept = { n, chart: untracked(() => this.chartOf(options)) };
+      return kept.chart;
+    };
+    return { data: () => chart().rows, xField: 'x', series: () => chart().series };
+  }
+
+  private chartOf(o: PivotGridChartOptions): PivotChart {
+    const table = this.drawn;
+    const texts = this.drawnTexts;
+    if (!table || !texts) return { rows: [], series: [] };
+    const axis = o.argumentAxis ?? 'row';
+    const other = axis === 'row' ? 'column' : 'row';
+    const view = (a: 'row' | 'column') => (this.lastView ? (a === 'row' ? this.lastView.rows : this.lastView.columns) : null);
+    const others = chartEntries(table, texts, other, o, view(other));
+    let args: PivotChartArgument[];
+    if (o.level === undefined) args = shownArguments(table, texts, axis, o, view(axis));
+    else if (table instanceof PivotWholeTable) args = levelArguments(table.layout, texts, axis, o.level, o);
+    else args = this.levelInParts(table as PivotWindowTable<T>, texts, axis, o.level, o, others);
+    return chartOf(table, texts, args, others, o);
+  }
+
+  /** The members of a level of a pivot read in parts, read whole once and kept with the windows; none while they come. */
+  private levelInParts(table: PivotWindowTable<T>, texts: PivotTexts<T>, axis: 'row' | 'column', level: number, o: PivotGridChartOptions, others: readonly { line(m: number): PivotWindowLine | undefined }[]): PivotChartArgument[] {
+    const windows = this.windows;
+    if (!windows) return [];
+    let kept = this.levels.get(windows);
+    if (!kept) this.levels.set(windows, (kept = new Map()));
+    const paths = [...new Map(others.map((e) => e.line(-1) ?? e.line(0)).filter((l): l is PivotWindowLine => !!l).map((l) => [JSON.stringify(l.member.path), l.member.path])).values()];
+    const key = JSON.stringify([axis, level, paths]);
+    const members = kept.get(key);
+    if (members === undefined) {
+      kept.set(key, 'reading');
+      windows.levelMembers(axis, level, paths).then(
+        (read) => {
+          if (this.windows !== windows || this.isDisposed) return;
+          kept.set(key, read);
+          this.charted.n++;
+        },
+        (error: unknown) => {
+          kept.delete(key);
+          if (this.windows === windows) this.failed(error);
+        },
+      );
+      return [];
+    }
+    if (members === 'reading') return [];
+    const cells = table.cells;
+    const value = (path: readonly unknown[]) => (line: PivotWindowLine, m: number) => (axis === 'row' ? cells.values(path, line.member.path) : cells.values(line.member.path, path))?.[m];
+    const out = members.map((member) => memberArgument(texts, axis, member, value(member.path)));
+    if (o.grandTotals) out.push(memberArgument(texts, axis, { key: undefined, path: [], count: 0 }, value([])));
+    return out;
   }
 
   /**
@@ -938,12 +1013,17 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
   private viewing(rows: { first: number; end: number }, columns: { first: number; end: number }) {
     const windows = this.windows;
     if (!windows) return;
+    // A chart of a pivot read in parts draws the lines in view.
+    this.lastView = { rows, columns };
+    this.charted.n++;
     windows.view(
       rows,
       columns,
       this.table.keys(),
       () => {
-        if (this.windows === windows && !this.isDisposed) this.table.refresh();
+        if (this.windows !== windows || this.isDisposed) return;
+        this.table.refresh();
+        this.charted.n++;
       },
       (error) => {
         if (this.windows === windows) this.failed(error);
@@ -995,6 +1075,7 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
       this.drawn = windows.table();
       this.drawnTexts = texts;
       this.table.draw(this.drawn, texts);
+      this.charted.n++;
       if (this.givenRanges) this.takeRanges(this.givenRanges);
       this.writeLabel();
       this.askMeasure();
@@ -1008,6 +1089,7 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
     this.drawnTexts = texts;
     this.drawn = new PivotWholeTable(this.laidOut);
     this.table.draw(this.drawn, texts);
+    this.charted.n++;
     if (this.givenRanges) this.takeRanges(this.givenRanges);
     this.writeLabel();
     this.askMeasure();

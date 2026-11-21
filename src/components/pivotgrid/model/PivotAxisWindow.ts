@@ -236,6 +236,11 @@ export class PivotAxisWindow<T = unknown> {
     return { index: node.index, count: Math.max(0, parent.total), at: (i) => parent.known.get(i)?.member.path };
   }
 
+  /** How the members of a level are ordered here, where the axis orders them itself (`order`). */
+  orderOf(depth: number): PivotWindowLevel<T>['order'] {
+    return this.options.levels[depth]?.order;
+  }
+
   /** Whether a member's siblings stand in an order of the axis's own (`order`): they are all known, and added up here. */
   orderedHere(path: readonly unknown[]): boolean {
     return !!path.length && !!this.options.levels[path.length - 1]?.order;
