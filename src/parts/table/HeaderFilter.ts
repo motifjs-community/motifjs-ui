@@ -81,7 +81,7 @@ export class HeaderFilter {
     this.popup?.close('code');
   }
 
-  /** Applies the chosen values: none, or every one of them, is no value filter. */
+  /** Applies the chosen values: none, or every one of them (unless the entries are partial), is no value filter. */
   async apply(): Promise<void> {
     if (this.treeView) {
       this.applyTree();
@@ -93,7 +93,7 @@ export class HeaderFilter {
     const field = this.field;
     const chosen = (Array.isArray(list.value) ? list.value : []) as unknown[];
     const total = values.source.total;
-    const everything = !list.listItems.searchText && total !== undefined && chosen.length >= total;
+    const everything = !values.partial && !list.listItems.searchText && total !== undefined && chosen.length >= total;
     if (!chosen.length || everything) {
       this.host.clearValues(field);
       this.close();
@@ -134,7 +134,7 @@ export class HeaderFilter {
         const chosen = Array.isArray(e.value) ? e.value.length : 0;
         const total = values.source.total;
         if (!chosen) this.excluding = false;
-        else if (!list.listItems.searchText && total !== undefined && chosen >= total) this.excluding = true;
+        else if (!values.partial && !list.listItems.searchText && total !== undefined && chosen >= total) this.excluding = true;
       },
     });
     this.list = list;

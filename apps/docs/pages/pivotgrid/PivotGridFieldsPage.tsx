@@ -2,9 +2,7 @@ import { Example, Rich, Section } from '../../shared/doc';
 import { sources } from '../../shared/sources';
 import Areas from './examples/Areas';
 import Computed from './examples/Computed';
-import Filtering from './examples/Filtering';
 import Intervals from './examples/Intervals';
-import Sorting from './examples/Sorting';
 import Summaries from './examples/Summaries';
 
 const code = sources(import.meta.glob('./examples/*', { query: '?raw', import: 'default', eager: true }));
@@ -31,24 +29,6 @@ export default function PivotGridFieldsPage() {
         </p>
         <Example files={code('Intervals.tsx', 'sales.ts')} stack>
           <Intervals />
-        </Example>
-      </Section>
-
-      <Section anchor="sorting" title="Order of members">
-        <p>
-          <Rich text="Members are ordered by their values (`sortBy: 'value'`, the default: months from January), by their texts (`sortBy: 'text'`), or by a data field's grand total (`sortBySummaryField`: the data field's `name`, `title`, `field` or place among the data fields). With `sortBySummaryPath` as well, they are ordered by their values in one member of the other axis instead, named by its keys from the top level down (`['Tea']`); the pivot's menu sets both from a row or column header. `sortOrder: 'desc'` turns any of them around; members with the same total keep their order." />
-        </p>
-        <Example files={code('Sorting.tsx', 'sales.ts')} stack>
-          <Sorting />
-        </Example>
-      </Section>
-
-      <Section anchor="filtering" title="Filtering">
-        <p>
-          <Rich text="`filterValues` keeps the rows with those values of the field (`filterType: 'include'`, the default) or every row but those (`'exclude'`); `null` stands for empty values. It applies in every area, and to a field read with `value`. A field grouped by an interval keeps members: a value is a member of its first level (`2025`, a year) and a list a member from the first level down (`[2024, 1]`, the first quarter of 2024). A `dataSource`'s own filter applies first." />
-        </p>
-        <Example files={code('Filtering.tsx', 'sales.ts')} stack>
-          <Filtering />
         </Example>
       </Section>
 

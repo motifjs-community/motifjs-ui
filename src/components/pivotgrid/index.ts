@@ -1,6 +1,9 @@
 export { PivotGrid } from './PivotGrid';
 export type { PivotGridProps } from './pivot-grid-props';
 export type { PivotGridField } from './pivot-grid-field';
+export type { PivotGridFilterValue } from './pivot-grid-filter-value';
+export type { PivotGridHeaderFilterItems } from './pivot-grid-header-filter-items';
+export type { PivotGridHeaderFilterItemsRequest } from './pivot-grid-header-filter-items-request';
 export type { PivotGridArea } from './pivot-grid-area';
 export type { PivotGridFieldPanel } from './pivot-grid-field-panel';
 export type { PivotGridFieldChooser } from './pivot-grid-field-chooser';

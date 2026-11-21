@@ -177,9 +177,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   cell's text; `onCopying` changes or cancels it, and each copy is announced. The range tokens in the five design
   languages, as `DataGrid` has them; the kit strings `pivotCopiedCell` and `pivotCopiedCells`. Keys and presses inside a
   cell template's content stay its own. Docs: a "State and selection" page.
+- `PivotGrid` sorting and filtering: a field's `compare` orders its members by their keys with a function of the app's
+  (in memory and over a server's members; `sortOrder` turns it around, empty members stay last), and its header filter
+  lists them in that order. A filter expression among `filterValues` keeps the rows it passes with the values, or
+  leaves them out with them, on a field grouped by an interval too (`keep` with a `filter`, from `motifjs-data`).
+  `headerFilterItems` gives a field's header filter entries of its own (members or filter expressions, or a function
+  that starts from the members). Docs: a "Sorting and filtering" page, which takes the order and filters of members
+  from "Fields and areas" and the header filter from "Field panel and chooser", and its own browser check
+  (`e2e/checks/123-pivotgrid-sorting.mjs`).
 
 ### Fixed
 
+- A `DataGrid` column's `headerFilterItems` with every entry chosen keeps the rows of those entries. The header filter
+  took every entry chosen for every value and dropped the filter, though entries of a column's own need not cover every
+  row.
 - An open `ContextMenu` that follows the element it opened on through a scroll places itself again as a read the
   measure layer allows. It read the layout in the middle of a write, which development reported and which laid the page
   out once more.

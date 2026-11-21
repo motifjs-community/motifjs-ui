@@ -23,7 +23,7 @@ export default function PivotGridPanelPage() {
 
       <Section anchor="filter" title="Header filter">
         <p>
-          <Rich text="The funnel in a chip, or “Filter values” in its menu, opens the field's header filter: its values over every row of the source, each with its rows, a search box and “Select all”. The values chosen become the field's `filterValues`; choosing every value and then leaving some out keeps every value but those (`filterType: 'exclude'`), so values that come later are kept too. A field grouped in more than one level (`['year', 'quarter']`) shows a tree, and a member is kept from the first level down. The values come from the data layer: in the browser for rows in memory, from the server where the adapter computes pivots. A field's `allowFiltering: false` offers no filter." />
+          <Rich text="The funnel in a chip, or “Filter values” in its menu, opens the field's header filter: its values with their rows, a search box and “Select all”, or entries of the app's own. What it keeps and where its values come from is told under [Header filter](/pivotgrid/sorting#header-filter)." />
         </p>
       </Section>
 

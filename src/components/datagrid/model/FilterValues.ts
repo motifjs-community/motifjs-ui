@@ -176,6 +176,7 @@ export class FilterValues<T> implements HeaderFilterHost {
         await ask(new AbortController().signal);
         return items.map((_, i) => entryOf(i));
       },
+      partial: true,
     };
   }
 

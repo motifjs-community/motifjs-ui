@@ -193,6 +193,11 @@ describe('DataGrid header filter intervals and sources', () => {
     grid.filters = JSON.parse(JSON.stringify(grid.filters));
     await open(grid, 'amount');
     expect(hf(grid).listBox.value).toEqual(['item:0', 'item:2']);
+    // Entries of its own need not cover every row: every one of them chosen still keeps only their rows.
+    hf(grid).listBox.value = ['item:0', 'item:1', 'item:2'];
+    await hf(grid).apply();
+    await settle();
+    expect([grid.filters.amount?.values?.length, shownIds(grid)]).toEqual([3, [1, 2, 5, 7, 8]]);
     await grid.dispose();
   });
 

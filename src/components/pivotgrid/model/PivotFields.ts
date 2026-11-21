@@ -78,16 +78,18 @@ export class PivotFields<T> {
   }
 
   /**
-   * The rows the `filterValues` of the fields read from `field` as they are keep: one of the values (`include`), or none
-   * of them (`exclude`); `null` among them stands for empty values. The others are kept by their members (`keep`).
+   * The rows the `filterValues` of the fields read from `field` as they are keep: one of the values or a row a filter
+   * expression among them passes (`include`), or none of them (`exclude`); `null` among them stands for empty values.
+   * The others are kept by their members (`keep`).
    */
   filter(): data.FilterExpression | null {
     const parts: data.FilterExpression[] = [];
     for (const f of this.fields) {
       const values = f.filterValues;
       if (!values?.length || f.field === undefined || f.value || f.groupInterval !== undefined) continue;
-      const given = values.filter((v) => v !== null && v !== undefined);
-      const kept = data.or(given.length ? data.where(f.field, 'in', given) : null, given.length < values.length ? data.where(f.field, 'isblank') : null)!;
+      const { members, passes } = this.splitFilter(values);
+      const given = members.filter((v) => v !== null && v !== undefined);
+      const kept = data.or(given.length ? data.where(f.field, 'in', given) : null, given.length < members.length ? data.where(f.field, 'isblank') : null, passes)!;
       parts.push(f.filterType === 'exclude' ? data.not(kept) : kept);
     }
     return data.and(...parts);
@@ -95,7 +97,8 @@ export class PivotFields<T> {
 
   /**
    * The members the `filterValues` of the fields grouped by an interval or read with `value` keep: a value names a
-   * member of the field's first level, a list of values a member from the first level down (`[2024, 2]`).
+   * member of the field's first level, a list of values a member from the first level down (`[2024, 2]`); the rows the
+   * filter expressions among them pass count as members.
    */
   keep(): data.PivotKeep<T>[] {
     const out: data.PivotKeep<T>[] = [];
@@ -104,11 +107,19 @@ export class PivotFields<T> {
       if (!values?.length || (!f.value && f.groupInterval === undefined)) continue;
       const given = f.groupInterval;
       const intervals = given === undefined ? [] : Array.isArray(given) ? [...(given as readonly data.PivotInterval[])] : [given as data.PivotInterval];
-      const keep: data.PivotKeep<T> = { field: this.nameOf(f), intervals, paths: values.map((v) => (Array.isArray(v) ? v : [v])), type: f.filterType ?? 'include' };
+      const { members, passes } = this.splitFilter(values);
+      const keep: data.PivotKeep<T> = { field: this.nameOf(f), intervals, paths: members.map((v) => (Array.isArray(v) ? v : [v])), type: f.filterType ?? 'include' };
       if (f.value) keep.value = f.value;
+      if (passes) keep.filter = passes;
       out.push(keep);
     }
     return out;
+  }
+
+  /** A field's `filterValues` as the members they name and the filter expressions among them, joined with `or`. */
+  private splitFilter(values: readonly unknown[]): { members: unknown[]; passes: data.FilterExpression | null } {
+    const members = values.filter((v) => !data.isFilterExpression(v));
+    return { members, passes: data.or(...values.filter((v): v is data.FilterExpression => data.isFilterExpression(v))) };
   }
 
   /** A field's levels, one per interval of its list, wherever it stands. */

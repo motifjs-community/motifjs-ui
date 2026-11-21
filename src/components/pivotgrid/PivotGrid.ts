@@ -74,7 +74,7 @@ const LOADS = ['data', 'dataSource', 'fields'] as const;
 const LAYS = ['rowHeaderLayout', 'dataFieldArea', 'showRowTotals', 'showColumnTotals', 'showRowGrandTotals', 'showColumnGrandTotals', 'showTotalsPrior', 'emptyText', 'locale', 'texts'] as const;
 const ROW_HEIGHT = 'var(--_row-height)';
 /** Field options that change only how the result is laid out: a change to them lays it out again without a load. */
-const LAYOUT_ONLY = new Set<string>(['title', 'format', 'sortBy', 'sortBySummaryField', 'sortBySummaryPath', 'showTotals', 'width', 'allowDragging', 'allowSorting', 'allowFiltering', 'name']);
+const LAYOUT_ONLY = new Set<string>(['title', 'format', 'sortBy', 'compare', 'sortBySummaryField', 'sortBySummaryPath', 'showTotals', 'width', 'allowDragging', 'allowSorting', 'allowFiltering', 'headerFilterItems', 'name']);
 /** The field options a state keeps: those the user changes. */
 const STATE_KEYS = ['area', 'areaIndex', 'visible', 'sortOrder', 'sortBySummaryField', 'sortBySummaryPath', 'filterValues', 'filterType'] as const;
 /** The values a header filter's list shows at once. */

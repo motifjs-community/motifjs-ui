@@ -1,6 +1,7 @@
 import type { PivotGridArea } from './pivot-grid-area';
 import type { PivotGridCustomSummaryInfo } from './pivot-grid-custom-summary-info';
 import type { PivotGridGroupInterval } from './pivot-grid-group-interval';
+import type { PivotGridHeaderFilterItems } from './pivot-grid-header-filter-items';
 import type { PivotGridSummaryType } from './pivot-grid-summary-type';
 
 /**
@@ -32,6 +33,12 @@ export interface PivotGridField<T = any> {
   groupInterval?: PivotGridGroupInterval;
   /** Orders the members by their values (the default) or by their text. */
   sortBy?: 'value' | 'text';
+  /**
+   * Orders the members by their keys with this function, as `Array.sort` takes one, instead of by their values or texts;
+   * members without a value stay last. `sortOrder: 'desc'` turns it around, `sortBySummaryField` comes before it, and
+   * the header filter lists the members in its order too.
+   */
+  compare?: (a: unknown, b: unknown) => number;
   /** The default is `'asc'`. */
   sortOrder?: 'asc' | 'desc';
   /**
@@ -47,12 +54,18 @@ export interface PivotGridField<T = any> {
   /**
    * Keeps only the rows with these values of the field (`'include'`), or every row but those (`'exclude'`); `null`
    * stands for empty values. A field grouped by an interval keeps members: a value is a member of its first level (a
-   * year), a list a member from the first level down (`[2024, 2]`, the second quarter of 2024). It applies in every
+   * year), a list a member from the first level down (`[2024, 2]`, the second quarter of 2024). A filter expression
+   * among them (`data.where('amount', '>', 1000)`) counts the rows it passes as one of the values. It applies in every
    * area, and to a field read with `value` too.
    */
   filterValues?: readonly unknown[];
   /** The default is `'include'`. */
   filterType?: 'include' | 'exclude';
+  /**
+   * Entries of the field's header filter in place of its members: `{ text, value }` items, where a value is a member as
+   * `filterValues` takes it or a filter expression, or a function that returns them (and can start from the members).
+   */
+  headerFilterItems?: PivotGridHeaderFilterItems<T>;
   /** Opens every member of the field's levels at first (a field with a list of intervals opens all of them). */
   expanded?: boolean;
   /** Shows the totals of the field's open members. The default is `true`; the pivot's `show…Totals` come first. */

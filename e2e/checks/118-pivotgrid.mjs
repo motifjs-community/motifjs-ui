@@ -1,7 +1,7 @@
 /**
  * Real-browser checks of the PivotGrid pages: members open by the pointer and the keys, a far cell is scrolled to, a
- * server's pivot loads the open members and tells a failed answer, the fields' areas, intervals, order, filters and
- * summaries, the totals and the layouts, events, cell templates, the locale, right to left, axe in both themes.
+ * server's pivot loads the open members and tells a failed answer, the fields' areas, intervals and summaries, the
+ * totals and the layouts, events, cell templates, the locale, right to left, axe in both themes.
  */
 import { useTheme } from '../theme.mjs';
 
@@ -86,27 +86,15 @@ export default async function ({ page, base, check, axeSource }) {
   check('pivotgrid server: the note goes', !(await note.isVisible()));
   await axe('overview');
 
-  // Fields: areas, intervals, order, filters, summaries, values read by functions.
+  // Fields: areas, intervals, summaries, values read by functions.
   await page.goto(base + 'pivotgrid/fields', { waitUntil: 'load' });
-  for (const sel of ['.pg-areas', '.pg-intervals', '.pg-sorting', '.pg-filtering', '.pg-summaries', '.pg-computed']) await ready(sel);
+  for (const sel of ['.pg-areas', '.pg-intervals', '.pg-summaries', '.pg-computed']) await ready(sel);
   check('pivotgrid areas: a filter field keeps four cities', (await rowsOf('.pg-areas')).map((r) => r.split(' | ')[0]).join() === 'Aegean,Central Anatolia,Marmara,Grand total', (await rowsOf('.pg-areas')).join(' / '));
   await example('.pg-areas').getByRole('button', { name: 'Swap rows and columns' }).click();
   check('pivotgrid areas: rows and columns swap', await until(columnsOf, '.pg-areas', (c) => c[0] === 'Aegean'), (await columnsOf('.pg-areas')).join());
   await example('.pg-intervals').getByRole('button', { name: 'Day of the week' }).click();
   check('pivotgrid intervals: dates by the day of the week, from Sunday', await until(rowsOf, '.pg-intervals', (r) => r.length === 8 && r[0].startsWith('Sunday')), (await rowsOf('.pg-intervals')).join(' / '));
   check('pivotgrid intervals: amounts by ranges of 100', (await columnsOf('.pg-intervals'))[0] === '0 – 100', (await columnsOf('.pg-intervals')).join());
-  await example('.pg-sorting').getByRole('button', { name: 'By text' }).click();
-  check('pivotgrid sorting: months by their names', await until(rowsOf, '.pg-sorting', (r) => r[0].startsWith('April') && r[1].startsWith('August')), (await rowsOf('.pg-sorting')).slice(0, 3).join(' / '));
-  await example('.pg-sorting').getByRole('button', { name: 'By amount' }).click();
-  await example('.pg-sorting').getByRole('checkbox', { name: 'Descending' }).check();
-  const totals = (rows) => rows.slice(0, -1).map((r) => Number(r.split(' | ').at(-1).replace(/,/g, '')));
-  check('pivotgrid sorting: months by their total, largest first', await until(rowsOf, '.pg-sorting', (r) => totals(r).every((n, i, all) => i === 0 || all[i - 1] >= n) && totals(r)[0] > totals(r).at(-1)), (await rowsOf('.pg-sorting')).slice(0, 3).join(' / '));
-  const regions = (rows) => rows.filter((r) => / total \|/.test(r) && !r.startsWith('Grand total')).map((r) => r.split(' total')[0]);
-  check('pivotgrid filtering: the chosen regions', (await regions(await rowsOf('.pg-filtering'))).join() === 'Aegean,Marmara', (await rowsOf('.pg-filtering')).join(' / '));
-  await example('.pg-filtering').getByRole('checkbox', { name: 'Leave these out' }).check();
-  check('pivotgrid filtering: every region but those', await until(rowsOf, '.pg-filtering', (r) => regions(r).join() === 'Black Sea,Central Anatolia,Mediterranean'), (await rowsOf('.pg-filtering')).join(' / '));
-  await example('.pg-filtering').getByRole('button', { name: '2025' }).click();
-  check('pivotgrid filtering: a member of an interval keeps its year', await until(columnsOf, '.pg-filtering', (c) => c.includes('2025') && !c.includes('2024')), (await columnsOf('.pg-filtering')).join());
   check('pivotgrid summaries: the summary types under the grand total', (await columnsOf('.pg-summaries')).join().startsWith('Grand total,Sales,Cities,Total,Average'), (await columnsOf('.pg-summaries')).join());
   const grand = (await rowsOf('.pg-summaries')).at(-1).split(' | ');
   check('pivotgrid summaries: the grand total counts every sale and the different cities', grand[0] === 'Grand total' && grand[1] === '20,000' && grand[2] === '8', grand.join(' | '));

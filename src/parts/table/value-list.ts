@@ -10,4 +10,9 @@ export interface ValueList {
   toValue(entry: unknown): unknown;
   /** Every entry the list offers, without a search. */
   all(): Promise<unknown[]>;
+  /**
+   * The entries need not cover every row (a component's own entries): every entry chosen still filters, and leaving
+   * some out of every entry keeps the rows of those chosen, not every value but those.
+   */
+  partial?: boolean;
 }

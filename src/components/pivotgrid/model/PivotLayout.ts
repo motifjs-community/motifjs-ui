@@ -23,8 +23,8 @@ const rank = (v: unknown) => (typeof v === 'number' ? v : v instanceof Date ? v.
 /**
  * A pivot result laid out: the lines of both axes in order, the totals where the options put them, and each axis's
  * header cells with what they span. Members open as `PivotExpansion` says; their order is the data layer's (by value),
- * or by their text (`sortBy: 'text'`), or by a data field's grand total (`sortBySummaryField`) or its value in a member
- * of the other axis (`sortBySummaryPath`).
+ * or by their text (`sortBy: 'text'`), or the field's own (`compare`), or by a data field's grand total
+ * (`sortBySummaryField`) or its value in a member of the other axis (`sortBySummaryPath`).
  */
 export class PivotLayout<T> {
   readonly rows: readonly PivotLine[];
@@ -145,6 +145,14 @@ export class PivotLayout<T> {
         const y = total(b);
         if (x === null || y === null) return x === null ? (y === null ? 0 : 1) : -1;
         return desc ? y - x : x - y;
+      });
+    }
+    const compare = field.compare;
+    if (compare) {
+      return [...list].sort((a, b) => {
+        if (a.key === null || b.key === null) return a.key === null ? (b.key === null ? 0 : 1) : -1;
+        const c = compare(a.key, b.key);
+        return desc ? -c : c;
       });
     }
     if (field.sortBy === 'text') {
