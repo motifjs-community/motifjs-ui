@@ -756,6 +756,12 @@
     --_button-size: var(--mx-pivotgrid-chooser-button-size);
   }
 
+  /* pivotgrid: export-button — The field panel's button that exports the pivot, beside the field chooser's. */
+  .mx-pivot-grid__field-panel > .mx-pivot-grid__export-button {
+    --_button-variant: var(--mx-pivotgrid-export-button-variant);
+    --_button-size: var(--mx-pivotgrid-export-button-size);
+  }
+
   /* pivotgrid: header-filter-list — The list of values in the header filter's popup: its frame, fill and corners there (a language may leave the popup's frame alone). */
   .mx-pivot-grid__values .mx-pivot-grid__values-list > .mx-list-box {
     --_field-frame-display: var(--mx-pivotgrid-header-filter-list-frame-display);

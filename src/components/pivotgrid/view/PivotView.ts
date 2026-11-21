@@ -454,6 +454,12 @@ export class PivotView<T> {
   }
 
   /** What a data cell shows: its value as its data field formats it, `emptyText` where no row falls, nothing on a heading line. */
+  /** The widths of the columns of row headers and of the data columns as the table lays them out, in pixels: what an export keeps. */
+  widths(): { header: readonly number[]; data: (column: number) => number } {
+    const sizes = this.sizes;
+    return { header: [...this.headerWidths], data: (column) => sizes[column] ?? DATA_WIDTH };
+  }
+
   cellText(row: PivotWindowLine, column: PivotWindowLine): string {
     const layout = this.layout!;
     if (row.kind === 'header' || !layout.ready(row, column)) return '';

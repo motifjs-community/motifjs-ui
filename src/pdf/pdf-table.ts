@@ -1,4 +1,5 @@
 import type { jsPDF } from 'jspdf';
+import { sliceSheet } from '../parts/table/slice-sheet';
 import type { TableSheet } from '../parts/table/table-sheet';
 import type { TableSheetCell } from '../parts/table/table-sheet-cell';
 import type { TableSheetRow } from '../parts/table/table-sheet-row';
@@ -17,6 +18,11 @@ type Placed<C> = { cell: PdfCell; source: C; columns: number; rows: number } | n
 
 /** What the table reads of an export's options; its hooks get the sheet's own cells. */
 export type PdfTableOptions<C> = Pick<PdfExportOptions, 'jsPDFDocument' | 'topLeft' | 'columnWidths' | 'margin' | 'indent' | 'repeatHeaders' | 'onRowExporting' | 'fitColumns' | 'wordWrapEnabled' | 'fontSize'> & {
+  /**
+   * Where the columns are wider than the page, draws those that fit, then the others on the next pages, each time after
+   * the sheet's header columns again; a part across is drawn down all its pages before the next one.
+   */
+  splitColumns?: boolean;
   /** Called for every cell, before the rows are measured. */
   customizeCell?: (cell: C, pdfCell: PdfCell) => void;
   /** Called before a cell is drawn; `cancel` leaves its background and text to the hook. */
@@ -27,7 +33,8 @@ export type PdfTableOptions<C> = Pick<PdfExportOptions, 'jsPDFDocument' | 'topLe
  * Draws a sheet on a jsPDF document as a table, with jsPDF's own drawing calls only: the
  * header rows (bands over their columns), the group rows across the row, the data rows with the
  * grid's text and alignment, the group footers and the totals. Rows that do not fit go on to the
- * next page, under the header rows again (`repeatHeaders`). Right to left, the columns run from the
+ * next page, under the header rows again (`repeatHeaders`); with `splitColumns`, columns that do not
+ * fit go on to the next pages, after the header columns again. Right to left, the columns run from the
  * right edge.
  */
 export class PdfTable<C extends TableSheetCell> {
@@ -48,6 +55,21 @@ export class PdfTable<C extends TableSheetCell> {
 
   draw(): PdfExportResult {
     const { doc, sheet, options } = this;
+    const parts = options.splitColumns ? this.bands() : [];
+    if (parts.length > 1) {
+      let result: PdfExportResult = { page: doc.getCurrentPageInfo().pageNumber, y: 0 };
+      const side = sheet.headerColumns ?? 0;
+      parts.forEach(([from, to], i) => {
+        if (i > 0) doc.addPage();
+        const given = options.columnWidths;
+        const columnWidths = given && [...given.slice(0, side), ...given.slice(from, to)];
+        const part = sliceSheet<C, TableSheet<C>>(sheet, sheet.headerRows, sheet.rows.length, from, to);
+        // The parts after the first start at the top of their page.
+        const topLeft = i > 0 ? { x: options.topLeft?.x, y: 0 } : options.topLeft;
+        result = new PdfTable(part, { ...options, splitColumns: false, columnWidths, topLeft, fitColumns: 'shrink' }).draw();
+      });
+      return result;
+    }
     const saved = { font: doc.getFont(), size: doc.getFontSize(), text: doc.getTextColor(), draw: doc.getDrawColor(), fill: doc.getFillColor(), line: doc.getLineWidth() };
     try {
       const pageWidth = doc.internal.pageSize.getWidth();
@@ -120,6 +142,32 @@ export class PdfTable<C extends TableSheetCell> {
     return { top: given?.top ?? all, right: given?.right ?? all, bottom: given?.bottom ?? all, left: given?.left ?? all };
   }
 
+  /**
+   * The columns of each part across a table wider than the page, from and up to: as many after the header columns as
+   * fit beside them at their own widths, one at least.
+   */
+  private bands(): [number, number][] {
+    const { doc, sheet, options } = this;
+    const side = sheet.headerColumns ?? 0;
+    const margin = this.margin();
+    const room = Math.max(0, doc.internal.pageSize.getWidth() - margin.left - margin.right - (options.topLeft?.x ?? 0));
+    const widths = sheet.columns.map((c, j) => options.columnWidths?.[j] ?? this.pt(Math.max(0, c.width) * PX));
+    const fixed = widths.slice(0, side).reduce((a, w) => a + w, 0);
+    const out: [number, number][] = [];
+    let from = side;
+    let used = fixed;
+    for (let j = side; j < widths.length; j++) {
+      if (j > from && used + widths[j] > room) {
+        out.push([from, j]);
+        from = j;
+        used = fixed;
+      }
+      used += widths[j];
+    }
+    if (from < widths.length || !out.length) out.push([from, widths.length]);
+    return out;
+  }
+
   /** The columns' widths: the ones given, else the grid's, made to fit `room` as `fitColumns` says. */
   private widths(room: number): number[] {
     const { sheet, options } = this;
@@ -139,7 +187,7 @@ export class PdfTable<C extends TableSheetCell> {
   private place(): Placed<C>[][] {
     const { sheet, options } = this;
     const out: Placed<C>[][] = sheet.rows.map((row) =>
-      row.cells.map((c, j) => ({ cell: this.baseCell(row.rowType, j, c.text), source: c, columns: 1, rows: 1 })),
+      row.cells.map((c, j) => ({ cell: this.baseCell(row.rowType, j, c.text, !!c.strong), source: c, columns: 1, rows: 1 })),
     );
     for (const m of sheet.merges) {
       const origin = out[m.row]?.[m.column];
@@ -158,8 +206,8 @@ export class PdfTable<C extends TableSheetCell> {
     return out;
   }
 
-  /** A cell's look before `customizeCell`: the row type's font and colors, the column's alignment. */
-  private baseCell(rowType: RowType, j: number, text: string): PdfCell {
+  /** A cell's look before `customizeCell`: the row type's font and colors (bold for a total's cell), the column's alignment. */
+  private baseCell(rowType: RowType, j: number, text: string, strong: boolean): PdfCell {
     const doc = this.doc;
     const col = this.sheet.columns[j];
     const align = rowType === 'group' && j === 0 ? 'start' : (col?.align ?? 'start');
@@ -167,7 +215,7 @@ export class PdfTable<C extends TableSheetCell> {
     const pad = this.pt(5);
     return {
       text,
-      font: { size: this.options.fontSize ?? 10, name: doc.getFont().fontName, style: rowType === 'data' || rowType === 'header' ? 'normal' : 'bold' },
+      font: { size: this.options.fontSize ?? 10, name: doc.getFont().fontName, style: (rowType === 'data' && !strong) || rowType === 'header' ? 'normal' : 'bold' },
       textColor: rowType === 'header' ? '#979797' : '#000000',
       borderColor: '#979797',
       borderWidth: this.pt(0.5),

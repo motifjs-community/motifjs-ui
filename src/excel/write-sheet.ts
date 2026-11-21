@@ -51,12 +51,24 @@ export function writeSheet<C extends TableSheetCell>(sheet: TableSheet<C>, works
       numbers: new Map(),
     }),
   );
+  // A cell with formats of its own has a writer per set of them.
+  const own = new Map<string, ColumnWriter>();
+  const writerOf = (cell: C, j: number): ColumnWriter => {
+    if (!formats || (!cell.numberFormat && !cell.dateFormat)) return writers[j];
+    const key = JSON.stringify([cell.numberFormat ?? null, cell.dateFormat ?? null]);
+    let writer = own.get(key);
+    if (!writer) {
+      writer = { number: cell.numberFormat ? new Intl.NumberFormat(sheet.locale, cell.numberFormat) : null, date: cell.dateFormat ? excelDateFormat(new Intl.DateTimeFormat(sheet.locale, cell.dateFormat)) : null, numbers: new Map() };
+      own.set(key, writer);
+    }
+    return writer;
+  };
   sheet.rows.forEach((row, i) => {
     const excelRow = worksheet.getRow(start.row + i);
     if (row.rowType !== 'header' && options.outline !== false) excelRow.outlineLevel = Math.min(MAX_LEVEL, row.level);
     row.cells.forEach((cell, j) => {
       const excelCell = excelRow.getCell(start.column + j);
-      writeCell(excelCell, cell, row.rowType, j, cols[j], writers[j], sheet.rtl, options);
+      writeCell(excelCell, cell, row.rowType, j, cols[j], writerOf(cell, j), sheet.rtl, options);
       customize?.(cell, excelCell);
       if (options.encodeExecutableContent && typeof excelCell.value === 'string') excelCell.value = guardFormula(excelCell.value);
     });
@@ -64,6 +76,11 @@ export function writeSheet<C extends TableSheetCell>(sheet: TableSheet<C>, works
   });
   const view = { ...(worksheet.views[0] ?? {}) };
   if (sheet.rtl) view.rightToLeft = true;
+  // The columns of row headers stay in view beside the header rows.
+  const headerColumns = sheet.headerColumns ?? 0;
+  if (headerColumns > 0 && options.frozenHeader !== false && !('state' in view)) {
+    Object.assign(view, { state: 'frozen', xSplit: start.column + headerColumns - 1, ...(sheet.headerRows > 0 ? { ySplit: start.row + sheet.headerRows - 1 } : {}) });
+  }
   if (sheet.headerRows > 0) {
     if (options.frozenHeader !== false && !('state' in view)) Object.assign(view, { state: 'frozen', ySplit: start.row + sheet.headerRows - 1 });
     if (options.autoFilterEnabled && !worksheet.autoFilter && sheet.rows.length > 0) worksheet.autoFilter = { from: { row: start.row + sheet.headerRows - 1, column: start.column }, to: { ...range.to } };
@@ -84,8 +101,8 @@ function writeCell(excelCell: Cell, cell: TableSheetCell, rowType: RowType, inde
   if (value === null) return;
   const header = rowType === 'header';
   const groupText = rowType === 'group' && index === 0;
-  // Header, group and summary cells are bold; the header centered, a group's text at the start.
-  if (rowType !== 'data') excelCell.font = { ...excelCell.font, bold: true };
+  // Header, group, summary and total cells are bold; the header centered, a group's text at the start.
+  if (rowType !== 'data' || cell.strong) excelCell.font = { ...excelCell.font, bold: true };
   const align = header ? 'center' : groupText ? 'start' : col.align;
   const alignment: Partial<Alignment> = { ...excelCell.alignment, horizontal: align === 'center' ? 'center' : (align === 'end') !== rtl ? 'right' : 'left', vertical: 'top' };
   if (typeof value === 'string' && value.includes('\n')) alignment.wrapText = true;

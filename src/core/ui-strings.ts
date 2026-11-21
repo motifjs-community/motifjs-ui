@@ -984,4 +984,12 @@ export interface UiStrings {
   pivotCopiedCell: string;
   pivotCopiedCells: string;
   pivotCopyTooMany: string;
+  pivotExport: string;
+  pivotExportTo: string;
+  pivotExporting: string;
+  pivotExported: string;
+  pivotExportFailed: string;
+  pivotExportCanceled: string;
+  pivotExportProgress: string;
+  pivotExportCancel: string;
 }

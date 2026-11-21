@@ -12,6 +12,8 @@ export interface TableSheet<C extends TableSheetCell = TableSheetCell, K extends
   readonly rows: readonly TableSheetRow<C>[];
   /** The header rows at the start, or 0 without a header. */
   readonly headerRows: number;
+  /** The columns of row headers at the start, which a writer keeps in view as it does the header rows; 0 by default. */
+  readonly headerColumns?: number;
   /** Merged cells, which a writer merges. */
   readonly merges: readonly TableSheetMerge[];
   /** The number of outline levels the rows go down to. */

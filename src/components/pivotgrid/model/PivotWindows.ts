@@ -31,8 +31,10 @@ export class PivotWindows<T> {
   private drawn: PivotWindowTable<T> | null = null;
   private last: { rows: Range; columns: Range } | null = null;
   private timer: ReturnType<typeof setTimeout> | undefined;
-  /** The copies reading their cells now: what they read is not let go of. */
+  /** The copies and exports reading their cells now: what they read is not let go of. */
   private copying = 0;
+  /** Counts the members opened and closed: an export reading the whole table stops at one. */
+  private opened = 0;
   private disposed = false;
   /** How each level of an axis is ordered by a data field; `null` for its own order. */
   private readonly orders: Record<Axis, (data.PivotSummarySort<T> | null)[]> = { row: [], column: [] };
@@ -168,8 +170,57 @@ export class PivotWindows<T> {
     return members;
   }
 
+  /**
+   * Reads the whole table for an export: every column line first, kept until the end (`columnsRead` is told then), then
+   * the rows a run at a time with their values, a run as many cells as `cells` allows; `take` writes each run before the
+   * next one is read, and runs written are let go of as the view's are. `progress` is told the rows read of all. Stops
+   * with an `AbortError` at `signal`, and where the windows are let go of or a member opens or closes meanwhile.
+   */
+  async readAll(take: (first: number, end: number) => void, columnsRead: () => void, progress: (loaded: number, total: number) => void, signal: AbortSignal, cells: number): Promise<void> {
+    const opened = this.opened;
+    const check = () => {
+      signal.throwIfAborted();
+      if (this.disposed || this.opened !== opened) throw new DOMException('The pivot changed while it was exported.', 'AbortError');
+    };
+    this.copying++;
+    this.columns.hold(true);
+    try {
+      // What the view reads meanwhile is passed over by `want`: it is waited for.
+      const columns = this.columns.length;
+      await this.columns.want(0, columns);
+      await this.columns.idle();
+      check();
+      columnsRead();
+      const total = this.rows.length;
+      const run = Math.max(1, Math.min(this.options.rowBlock, Math.floor(cells / Math.max(1, columns))));
+      progress(0, total);
+      for (let first = 0; first < total; first += run) {
+        const end = Math.min(total, first + run);
+        await this.rows.want(first, end);
+        await this.rows.idle();
+        check();
+        // Read again once the reads on their way came: the siblings they brought have values to read as well.
+        await this.values({ first, end }, { first: 0, end: columns });
+        await Promise.all([this.rows.idle(), this.columns.idle(), this.cells.idle()]);
+        check();
+        await this.values({ first, end }, { first: 0, end: columns });
+        await this.cells.idle();
+        check();
+        take(first, end);
+        progress(end, total);
+      }
+    } finally {
+      this.copying--;
+      if (!this.copying) {
+        this.rows.hold(false);
+        this.columns.hold(false);
+      }
+    }
+  }
+
   /** Opens or closes a member; the table is made anew. */
   async setOpen(axis: Axis, path: readonly unknown[], open: boolean): Promise<void> {
+    this.opened++;
     await (axis === 'row' ? this.rows : this.columns).setOpen(path, open);
     this.drawn = null;
   }

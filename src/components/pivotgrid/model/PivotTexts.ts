@@ -112,4 +112,23 @@ export class PivotTexts<T> {
     const type = number ? 'number' : (field.type ?? (typeof value === 'number' ? 'number' : value instanceof Date ? 'date' : 'text'));
     return this.formatter.text({ type, format: field.format }, {}, value);
   }
+
+  /**
+   * The `Intl` options a value of a data field shows with, as `value` writes it: what a file writes a number or a date
+   * with, kept a number or a date. `undefined` for any other value, and where the field's `format` is a function.
+   */
+  valueFormat(measure: number, value: unknown): { number?: Intl.NumberFormatOptions; date?: Intl.DateTimeFormatOptions } | undefined {
+    const field = this.fields.data[measure];
+    if (!field || typeof field.format === 'function') return undefined;
+    const given = field.format;
+    if (value instanceof Date) return { date: (given as Intl.DateTimeFormatOptions | undefined) ?? (field.type === 'datetime' && !field.calculateSummaryValue ? { dateStyle: 'short', timeStyle: 'short' } : { dateStyle: 'short' }) };
+    if (typeof value !== 'number' || Number.isNaN(value)) return undefined;
+    if (!field.calculateSummaryValue) {
+      if (shows(field) === 'percent' && !given) return { number: PERCENT };
+      const summary = field.summaryType ?? 'count';
+      const number = summary === 'count' || summary === 'countDistinct' || summary === 'sum' || summary === 'avg';
+      if (!number && field.type !== undefined && field.type !== 'number') return undefined;
+    }
+    return { number: (given as Intl.NumberFormatOptions | undefined) ?? {} };
+  }
 }

@@ -1,5 +1,5 @@
 import { data } from '@motifx-community/data';
-import { loose } from '../../../core/draw-parts';
+import { saveText } from '../../../core/save-text';
 import type { GridColumn } from '../grid-column';
 import type { GridExportCell } from '../grid-export-cell';
 import type { GridExportOptions } from '../grid-export-options';
@@ -304,14 +304,9 @@ export class GridExport<T> {
     if (lookups.length) await model.lookups.load(lookups, rows, (row, col) => model.value(model.rowIdOf(row), row, col));
   }
 
-  /** Saves text as a file through a link the browser downloads; the link needs no place in the page. */
+  /** Saves CSV text as a file the browser downloads. */
   download(text: string, fileName: string) {
-    if (typeof URL.createObjectURL !== 'function') return;
-    const url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
-    const link = loose<HTMLAnchorElement>('a');
-    link.attr.add({ href: url, download: fileName, click: true });
-    void link.dispose();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    saveText(text, fileName, 'text/csv;charset=utf-8');
   }
 
   private async rows(options: Pick<GridExportOptions, 'selected' | 'pageSize' | 'onProgress'>, signal: AbortSignal): Promise<T[]> {

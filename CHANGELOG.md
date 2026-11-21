@@ -218,6 +218,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   `level` (every member of a level, wherever the table stands) and `type`. `data` and `series` are tracked: the chart
   follows the pivot as it loads, opens a member, scrolls or is arranged anew. Read in parts, it draws the lines in view
   and reads a `level` whole. Docs: a "Chart" page, and its own browser check (`e2e/checks/127-pivotgrid-chart.mjs`).
+- `PivotGrid` export: the `export` prop (`formats`, `fileName`, `enabled`) puts an export button at the end of the field
+  panel and "Export" in the table's menu. The pivot writes CSV itself (`exportCsv`); `exportTo(format)` raises
+  `onExporting` for any other format, and `onExported` follows. `exportSheet(options, write)` gives a writer the pivot
+  as rows of cells: the rows of column headers and the corner, a row per line with its row headers, every open member's,
+  headers merged over the lines and levels they cover, numbers with the format their cells show them with, totals bold.
+  A pivot read in parts is read whole first, a run of rows at a time, with the load panel's progress and stop button
+  (`loadPanel`, `onProgress`, `signal`, `cancelExport()`); a member opened meanwhile stops it. `exportPivotGrid` of
+  `@motifx-community/ui/excel` writes it to an ExcelJS worksheet, the headers kept in view and, in the tree layout,
+  members indented and their rows folding; a table larger than a worksheet goes on in worksheets added after it, the
+  headers in each. `exportPivotGrid` of `@motifx-community/ui/pdf` draws it on a jsPDF document; columns that do not
+  fit go on to the next pages after the row headers again (`splitColumns`). The strings `pivotExport`, `pivotExportTo`,
+  `pivotExporting`, `pivotExported`, `pivotExportFailed`, `pivotExportCanceled`, `pivotExportProgress`,
+  `pivotExportCancel`, and the place `pivotgrid.export-button`. Docs: an "Export" page, and its own browser check
+  (`e2e/checks/128-pivotgrid-export.mjs`).
+- A `TableSheet` may keep columns of row headers in view (`headerColumns`) and give a cell number and date formats of
+  its own and a bold total (`numberFormat`, `dateFormat`, `strong`); the Excel and PDF writers follow them.
 
 ### Fixed
 

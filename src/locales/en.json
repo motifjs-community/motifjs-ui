@@ -933,5 +933,13 @@
   "pivotHideField": "Hide “{title}”",
   "pivotCopiedCell": "Cell copied",
   "pivotCopiedCells": "{count, plural, one {# cell copied} other {# cells copied}}",
-  "pivotCopyTooMany": "Too many cells to copy: {count, number} of at most {limit, number}"
+  "pivotCopyTooMany": "Too many cells to copy: {count, number} of at most {limit, number}",
+  "pivotExport": "Export",
+  "pivotExportTo": "Export to {format}",
+  "pivotExporting": "Exporting…",
+  "pivotExported": "{count, plural, one {# row exported} other {# rows exported}}",
+  "pivotExportFailed": "The export failed.",
+  "pivotExportCanceled": "The export was stopped.",
+  "pivotExportProgress": "{loaded, number} of {total, plural, one {# row} other {# rows}}",
+  "pivotExportCancel": "Stop"
 }

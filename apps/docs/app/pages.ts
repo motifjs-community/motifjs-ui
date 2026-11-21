@@ -290,6 +290,7 @@ export const GROUPS = [
       { id: 'pivotgrid-remote', label: 'Remote data', title: 'PivotGrid: Remote data', path: '/pivotgrid/remote', related: ['pivotgrid', 'pivotgrid-api', 'datagrid-scrolling'] },
       { id: 'pivotgrid-drilldown', label: 'Drill-down', title: 'PivotGrid: Drill-down', path: '/pivotgrid/drill-down', related: ['pivotgrid-state', 'datagrid', 'window'] },
       { id: 'pivotgrid-chart', label: 'Chart', title: 'PivotGrid: Chart', path: '/pivotgrid/chart', related: ['chart', 'pivotgrid-summaries', 'pivotgrid-api'] },
+      { id: 'pivotgrid-export', label: 'Export', title: 'PivotGrid: Export', path: '/pivotgrid/export', related: ['datagrid-selection', 'pivotgrid-remote', 'pivotgrid-api'] },
       { id: 'pivotgrid-keyboard', label: 'Keyboard and accessibility', title: 'PivotGrid: Keyboard and accessibility', path: '/pivotgrid/keyboard', related: ['pivotgrid-layout', 'keyboard', 'language'] },
       { id: 'pivotgrid-api', label: 'API reference', title: 'PivotGrid: API reference', path: '/pivotgrid/api', related: ['pivotgrid', 'datagrid-api', 'control'] },
     ],

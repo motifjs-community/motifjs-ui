@@ -106,6 +106,8 @@ export class PivotAxisWindow<T = unknown> {
   /** The members opened or closed one by one, by their paths' keys, with their paths as given. */
   private readonly explicit = new Map<string, { path: readonly unknown[]; open: boolean }>();
   private readonly loading = new Set<string>();
+  /** The reads of parts on their way. */
+  private readonly flying = new Set<Promise<void>>();
   /** The members known, by their paths as `JSON` text. */
   private readonly byPath = new Map<string, AxisNode>();
   /** The paths of the members kept through `cacheBlocks`, as `JSON` text. */
@@ -264,25 +266,33 @@ export class PivotAxisWindow<T = unknown> {
       }
     }
     let came = false;
-    await Promise.all(
-      [...byDepth].map(async ([depth, slices]) => {
-        try {
-          const level = this.options.levels[depth];
-          const r = await this.source.members(this.dataLevels(depth + 1), slices, { sortBySummary: level.summary }, parts.signal);
-          if (parts.signal.aborted) return;
-          r.slices.forEach((slice, i) => this.fill(parents.get(depth)![i], slice, slices[i].skip ?? 0, false));
-          came = true;
-        } catch (error) {
-          // A part let go of is no failure.
-          if (!parts.signal.aborted) throw error;
-        } finally {
-          // After a drop the parts are asked for anew, under the same names.
-          if (this.parts === parts) for (const s of slices) this.loading.delete(`${JSON.stringify(s.parent)}#${Math.floor((s.skip ?? 0) / this.options.block)}`);
-        }
-      }),
-    );
+    const reads = [...byDepth].map(async ([depth, slices]) => {
+      try {
+        const level = this.options.levels[depth];
+        const r = await this.source.members(this.dataLevels(depth + 1), slices, { sortBySummary: level.summary }, parts.signal);
+        if (parts.signal.aborted) return;
+        r.slices.forEach((slice, i) => this.fill(parents.get(depth)![i], slice, slices[i].skip ?? 0, false));
+        came = true;
+      } catch (error) {
+        // A part let go of is no failure.
+        if (!parts.signal.aborted) throw error;
+      } finally {
+        // After a drop the parts are asked for anew, under the same names.
+        if (this.parts === parts) for (const s of slices) this.loading.delete(`${JSON.stringify(s.parent)}#${Math.floor((s.skip ?? 0) / this.options.block)}`);
+      }
+    });
+    for (const read of reads) {
+      this.flying.add(read);
+      void read.finally(() => this.flying.delete(read)).catch(() => undefined);
+    }
+    await Promise.all(reads);
     this.forget();
     return came;
+  }
+
+  /** Resolves once the parts on their way now have come: `want` passes over the parts another call reads. */
+  async idle(): Promise<void> {
+    await Promise.allSettled([...this.flying]);
   }
 
   /** Lets go of the parts on their way, unless a copy holds them: the view moved far from them. */

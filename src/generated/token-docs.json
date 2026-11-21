@@ -21703,6 +21703,20 @@
     "value": "sm"
   },
   {
+    "name": "pivotgrid.export-button.variant",
+    "cssVar": "--mx-pivotgrid-export-button-variant",
+    "type": "keyword",
+    "ref": null,
+    "value": "ghost"
+  },
+  {
+    "name": "pivotgrid.export-button.size",
+    "cssVar": "--mx-pivotgrid-export-button-size",
+    "type": "keyword",
+    "ref": null,
+    "value": "sm"
+  },
+  {
     "name": "pivotgrid.range-fill",
     "cssVar": "--mx-pivotgrid-range-fill",
     "type": "color",

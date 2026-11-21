@@ -910,6 +910,8 @@
     --mx-pivotgrid-chooser-dismiss-size: sm;
     --mx-pivotgrid-chooser-button-variant: ghost;
     --mx-pivotgrid-chooser-button-size: sm;
+    --mx-pivotgrid-export-button-variant: ghost;
+    --mx-pivotgrid-export-button-size: sm;
     --mx-pivotgrid-range-fill-opacity: 0.14;
     --mx-popover-enter-offset: 4px;
     --mx-popover-close-variant: ghost;

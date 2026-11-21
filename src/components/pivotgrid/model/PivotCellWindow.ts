@@ -25,6 +25,8 @@ export class PivotCellWindow {
   /** The running totals of crossings, by the running total's name; `null` for none. */
   private readonly runs = new Map<string, Map<string, unknown>>();
   private readonly asked = new Set<string>();
+  /** The reads on their way. */
+  private readonly flying = new Set<Promise<unknown>>();
   private controller = new AbortController();
 
   constructor(
@@ -67,8 +69,10 @@ export class PivotCellWindow {
     const ids = rows.flatMap((r) => columns.map((c) => `${r.text}\u0002${c.text}\u0003${totals}`));
     for (const id of ids) this.asked.add(id);
     const signal = this.controller.signal;
+    const read = this.source(rows.map((r) => r.path), columns.map((c) => c.path), running.map((r) => r.total), signal);
+    this.flying.add(read);
     try {
-      const result = await this.source(rows.map((r) => r.path), columns.map((c) => c.path), running.map((r) => r.total), signal);
+      const result = await read;
       if (signal.aborted) return false;
       for (const r of rows) {
         for (const c of columns) {
@@ -84,9 +88,15 @@ export class PivotCellWindow {
       if (signal.aborted) return false;
       throw error;
     } finally {
+      this.flying.delete(read);
       // After a drop the crossings are asked for anew, under the same names.
       if (this.controller.signal === signal) for (const id of ids) this.asked.delete(id);
     }
+  }
+
+  /** Resolves once the reads on their way now have ended: `want` passes over the crossings they read. */
+  async idle(): Promise<void> {
+    await Promise.allSettled([...this.flying]);
   }
 
   /** Lets go of the values on their way: the view moved far from them. */

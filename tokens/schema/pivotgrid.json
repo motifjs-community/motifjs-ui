@@ -56,6 +56,12 @@
         "part": "button",
         "tokens": ["variant", "size"]
       },
+      "export-button": {
+        "$description": "The field panel's button that exports the pivot, beside the field chooser's.",
+        "selector": ".mx-pivot-grid__field-panel > .mx-pivot-grid__export-button",
+        "part": "button",
+        "tokens": ["variant", "size"]
+      },
       "header-filter-list": {
         "$description": "The list of values in the header filter's popup: its frame, fill and corners there (a language may leave the popup's frame alone).",
         "selector": ".mx-pivot-grid__values .mx-pivot-grid__values-list > .mx-list-box",

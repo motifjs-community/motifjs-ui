@@ -13,6 +13,9 @@ import type { PivotGridCopyingEventArgs } from './pivot-grid-copying-event-args'
 import type { PivotGridDataErrorEventArgs } from './pivot-grid-data-error-event-args';
 import type { PivotGridExpandedEventArgs } from './pivot-grid-expanded-event-args';
 import type { PivotGridExpandingEventArgs } from './pivot-grid-expanding-event-args';
+import type { PivotGridExport } from './pivot-grid-export';
+import type { PivotGridExportedEventArgs } from './pivot-grid-exported-event-args';
+import type { PivotGridExportingEventArgs } from './pivot-grid-exporting-event-args';
 import type { PivotGridField } from './pivot-grid-field';
 import type { PivotGridFieldChooser } from './pivot-grid-field-chooser';
 import type { PivotGridFieldPanel } from './pivot-grid-field-panel';
@@ -82,6 +85,8 @@ export interface PivotGridProps<T = any> extends ControlProps {
   texts?: Bind<Partial<UiStrings>>;
   /** The accessible name. */
   label?: Bind<string>;
+  /** What the pivot offers to export: a button at the end of the field panel and "Export" in the table's menu. */
+  export?: Bind<PivotGridExport | undefined>;
   onCellClick?: (e: PivotGridCellClickEventArgs<T>) => void;
   onCellDblClick?: (e: PivotGridCellDblClickEventArgs<T>) => void;
   onExpanding?: (e: PivotGridExpandingEventArgs) => void;
@@ -92,4 +97,6 @@ export interface PivotGridProps<T = any> extends ControlProps {
   onContextMenuPreparing?: (e: PivotGridContextMenuPreparingEventArgs<T>) => void;
   onCellSelectionChanged?: (e: PivotGridCellSelectionChangedEventArgs) => void;
   onCopying?: (e: PivotGridCopyingEventArgs) => void;
+  onExporting?: (e: PivotGridExportingEventArgs) => void;
+  onExported?: (e: PivotGridExportedEventArgs) => void;
 }

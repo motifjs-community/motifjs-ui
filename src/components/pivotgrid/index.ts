@@ -28,6 +28,14 @@ export type { PivotGridContextMenuPreparingEventArgs } from './pivot-grid-contex
 export type { PivotGridCellPoint, PivotGridCellRange } from './pivot-grid-cell-range';
 export type { PivotGridCellSelectionChangedEventArgs } from './pivot-grid-cell-selection-changed-event-args';
 export type { PivotGridCopyingEventArgs } from './pivot-grid-copying-event-args';
+export type { PivotGridExport } from './pivot-grid-export';
+export type { PivotGridExportCell } from './pivot-grid-export-cell';
+export type { PivotGridExportOptions } from './pivot-grid-export-options';
+export type { PivotGridExportingEventArgs } from './pivot-grid-exporting-event-args';
+export type { PivotGridExportedEventArgs } from './pivot-grid-exported-event-args';
+export type { PivotGridLoadPanel } from './pivot-grid-load-panel';
+export type { PivotGridSheet, PivotGridSheetCell } from './pivot-grid-sheet';
+export type { PivotGridSheetOptions } from './pivot-grid-sheet-options';
 export type { PivotLayout, PivotLayoutOptions } from './model/PivotLayout';
 export type { PivotLine } from './model/pivot-line';
 export type { PivotHeaderCell } from './model/pivot-header-cell';

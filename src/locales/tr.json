@@ -933,5 +933,13 @@
   "pivotHideField": "“{title}” alanını gizle",
   "pivotCopiedCell": "Hücre kopyalandı",
   "pivotCopiedCells": "{count, number} hücre kopyalandı",
-  "pivotCopyTooMany": "Kopyalamak için çok fazla hücre: {count, number}, en çok {limit, number}"
+  "pivotCopyTooMany": "Kopyalamak için çok fazla hücre: {count, number}, en çok {limit, number}",
+  "pivotExport": "Dışa aktar",
+  "pivotExportTo": "{format} olarak dışa aktar",
+  "pivotExporting": "Dışa aktarılıyor…",
+  "pivotExported": "{count, number} satır dışa aktarıldı",
+  "pivotExportFailed": "Dışa aktarılamadı.",
+  "pivotExportCanceled": "Dışa aktarma durduruldu.",
+  "pivotExportProgress": "{loaded, number} / {total, number} satır",
+  "pivotExportCancel": "Durdur"
 }

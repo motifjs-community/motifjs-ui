@@ -1,12 +1,13 @@
-import { Emitter, reactive, untracked, type Bind, type Component, type Event as MotifEvent, type IBaseProp, type IDisposable } from '@motifx/core';
+import { DisposableStore, Emitter, errorHandler, reactive, untracked, type Bind, type Component, type Event as MotifEvent, type IBaseProp, type IDisposable } from '@motifx/core';
 import { data } from '@motifx-community/data';
 import { writeClipboard } from '../../core/clipboard';
 import { Control } from '../../core/control';
 import { part } from '../../core/draw-parts';
 import { fillText } from '../../core/fill-text';
-import { boxOf, lengthOf, measure, onLayout, probeLengths } from '../../core/measure';
+import { boxOf, isRtl, lengthOf, measure, onLayout, probeLengths } from '../../core/measure';
 import { onLanguage } from '../../core/on-language';
 import { kept, put, text } from '../../core/part-writes';
+import { saveText } from '../../core/save-text';
 import { uiLocale } from '../../core/ui-locale';
 import type { UiStrings } from '../../core/ui-strings';
 import type { MenuItem } from '../../parts/menu/menu-item';
@@ -24,6 +25,8 @@ import { PivotLayout, type PivotLayoutOptions } from './model/PivotLayout';
 import { fieldTypes, PivotLoader } from './model/PivotLoader';
 import type { PivotCellKey } from './model/PivotCellRanges';
 import { copyCells, copyText } from './model/pivot-copy';
+import { pivotCsv } from './model/pivot-csv';
+import { PivotSheetBuilder } from './model/PivotSheet';
 import type { PivotWindowHeader, PivotWindowLine } from './model/PivotAxisWindow';
 import { placeKeyOf } from './model/pivot-line-key';
 import { PivotStateStore, readState } from './model/PivotStateStore';
@@ -46,6 +49,12 @@ import type { PivotGridCopyingEventArgs } from './pivot-grid-copying-event-args'
 import type { PivotGridDataErrorEventArgs } from './pivot-grid-data-error-event-args';
 import type { PivotGridExpandedEventArgs } from './pivot-grid-expanded-event-args';
 import type { PivotGridExpandingEventArgs } from './pivot-grid-expanding-event-args';
+import type { PivotGridExport } from './pivot-grid-export';
+import type { PivotGridExportOptions } from './pivot-grid-export-options';
+import type { PivotGridExportedEventArgs } from './pivot-grid-exported-event-args';
+import type { PivotGridExportingEventArgs } from './pivot-grid-exporting-event-args';
+import type { PivotGridSheet } from './pivot-grid-sheet';
+import type { PivotGridSheetOptions } from './pivot-grid-sheet-options';
 import type { PivotGridField } from './pivot-grid-field';
 import type { PivotGridFieldChooser } from './pivot-grid-field-chooser';
 import type { PivotGridFieldPanel } from './pivot-grid-field-panel';
@@ -75,6 +84,7 @@ const OWN = [
   'locale',
   'texts',
   'label',
+  'export',
 ] as const;
 /** What a new load is needed for; the other props only lay the result out again. */
 const LOADS = ['data', 'dataSource', 'fields'] as const;
@@ -92,6 +102,8 @@ const CACHE_BLOCKS = 60;
 const SCROLL_STOP_MS = 120;
 /** The cells Ctrl+C reads before it copies, in a pivot read in parts. */
 const COPY_LIMIT = 100_000;
+/** The cells an export reads at a time, in a pivot read in parts. */
+const EXPORT_RUN_CELLS = 50_000;
 
 /**
  * A pivot table: the rows of `data` or a `dataSource` summed up by row fields down the side and column fields across
@@ -152,6 +164,18 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
   private readonly contextMenuPreparingEmitter = new Emitter<PivotGridContextMenuPreparingEventArgs<T>>();
   private readonly cellSelectionChangedEmitter = new Emitter<PivotGridCellSelectionChangedEventArgs>();
   private readonly copyingEmitter = new Emitter<PivotGridCopyingEventArgs>();
+  private readonly exportingEmitter = new Emitter<PivotGridExportingEventArgs>();
+  private readonly exportedEmitter = new Emitter<PivotGridExportedEventArgs>();
+  /** Who listens to `onExporting`: a format the pivot does not write is written there. */
+  private exportingListeners = 0;
+  private exportingEvent: MotifEvent<PivotGridExportingEventArgs> | null = null;
+  /** The panel over the table while an export runs, and what it shows. */
+  private readonly exportPanel: LoadPanel;
+  private readonly exporting = reactive({ shown: false, text: '', progress: true, cancel: true, loaded: 0, total: 0 });
+  /** Stops the export the panel shows. */
+  private stopPanelExport: (() => void) | null = null;
+  /** The exports running, stopped when the pivot goes. */
+  private readonly exportRuns = new Set<AbortController>();
   /** Says what Ctrl+C copied. */
   private readonly live: Component<HTMLSpanElement>;
   /** Cell ranges given before the first layout: taken once it is drawn. */
@@ -180,6 +204,7 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
       filter: (at, anchor) => this.headerFilter.open(String(at), anchor, anchor),
       chooser: () => this.fieldChooser.enabled !== false,
       openChooser: () => this.openFieldChooser(),
+      exports: () => this.exportCommands(),
       text: (key, values) => this.string(key, values),
     });
     this.filterValues = new PivotFilterValues<T>({
@@ -236,6 +261,16 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
     this.live.attr.add({ 'aria-live': 'polite' });
     this.panel = new LoadPanel({ target: this.viewport, value: () => this.progress.status === 'loading', delay: 300 });
     this.controls.add(this.panel);
+    this.exportPanel = new LoadPanel({
+      target: this.viewport,
+      value: () => this.exporting.shown,
+      delay: 300,
+      message: () => this.exportMessage(),
+      cancelable: () => this.exporting.cancel,
+      cancelText: () => this.string('pivotExportCancel'),
+      onCancel: () => this.cancelExport(),
+    });
+    this.controls.add(this.exportPanel);
     // The table's menu, on its headers, the corner's titles and its data cells.
     this.menu = new ContextMenu({ target: this.viewport });
     this.menu.onOpening((e) => this.menuOpening(e));
@@ -264,6 +299,8 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
     if (own.onContextMenuPreparing) this.onContextMenuPreparing(own.onContextMenuPreparing);
     if (own.onCellSelectionChanged) this.onCellSelectionChanged(own.onCellSelectionChanged);
     if (own.onCopying) this.onCopying(own.onCopying);
+    if (own.onExporting) this.onExporting(own.onExporting);
+    if (own.onExported) this.onExported(own.onExported);
 
     for (const name of LOADS) this.observeProperty(name, () => this.askLoad());
     this.observeProperty('dataSource', () => this.watchSource());
@@ -273,6 +310,7 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
     });
     this.observeProperty('fieldPanel', () => this.panelView.draw());
     this.observeProperty('fieldChooser', () => this.panelView.draw());
+    this.observeProperty('export', () => this.panelView.draw());
     this.observeProperty('cellSelection', () => this.selectionModeChanged());
     for (const name of LAYS) this.observeProperty(name, () => this.layOut());
     this.observeProperty('label', () => this.writeLabel());
@@ -305,6 +343,9 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
       this.contextMenuPreparingEmitter.dispose();
       this.cellSelectionChangedEmitter.dispose();
       this.copyingEmitter.dispose();
+      this.exportingEmitter.dispose();
+      this.exportedEmitter.dispose();
+      for (const run of this.exportRuns) run.abort();
       this.watching?.dispose();
       this.cellClickEmitter.dispose();
       this.cellDblClickEmitter.dispose();
@@ -581,6 +622,61 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
     return e.text;
   }
 
+  /**
+   * Saves the pivot in a CSV file a spreadsheet opens: the rows of column headers, then a row per line of the table,
+   * every open member's (read whole where the pivot is read in parts), as `exportSheet` lays them out; UTF-8 with a byte
+   * order mark and the locale's separator. `onExporting` comes first. Resolves to the text, `''` when it was canceled.
+   */
+  async exportCsv(options: PivotGridExportOptions = {}): Promise<string> {
+    const e: PivotGridExportingEventArgs = { format: 'csv', component: this, options: { ...options }, cancel: false };
+    this.exportingEmitter.fire(e);
+    if (e.cancel) return '';
+    const o = e.options;
+    const sheet = await this.runExport(o, (progress, signal) => this.sheetOf(o, progress, signal));
+    const csv = pivotCsv(sheet, o, this.formatter());
+    if (o.download !== false) {
+      const name = (o.fileName ?? this.export?.fileName ?? (this.label || 'export')).replace(/[\\/:*?"<>|]+/g, '-');
+      saveText(csv, /\.csv$/i.test(name) ? name : `${name}.csv`, 'text/csv;charset=utf-8');
+    }
+    this.exported('csv', sheet, csv);
+    return csv;
+  }
+
+  /**
+   * Exports in a format, as the export button and "Export" in the menu do: `'csv'` runs `exportCsv`; any other format
+   * raises `onExporting` with that `format`, where the application writes the file (`exportPivotGrid` of the `excel`
+   * entry for `'xlsx'`, of the `pdf` entry for `'pdf'`).
+   */
+  async exportTo(format: string, options: PivotGridExportOptions = {}): Promise<void> {
+    if (format === 'csv') {
+      await this.exportCsv(options);
+      return;
+    }
+    if (!this.exportingListeners) {
+      errorHandler.reportSuppressed('PivotGrid.export', new Error(`PivotGrid: nothing writes '${format}' files. Write them in onExporting (exportPivotGrid from @motifx-community/ui/excel for 'xlsx', from @motifx-community/ui/pdf for 'pdf').`));
+      return;
+    }
+    this.exportingEmitter.fire({ format, component: this, options: { ...options }, cancel: false });
+  }
+
+  /**
+   * Passes the pivot to `write`, a file writer, as a sheet of cells: the rows of column headers and the corner, then a
+   * row per line of the table, every open member's. A pivot read in parts is read whole first, a run of rows at a time,
+   * with progress, stopped by `signal` or the load panel's button. `onExported` follows once `write` finishes. It raises
+   * no `onExporting`, because an `onExporting` handler calls it (`exportPivotGrid` does).
+   */
+  async exportSheet<R>(options: PivotGridSheetOptions, write: (sheet: PivotGridSheet<T>) => R | Promise<R>): Promise<R> {
+    const sheet = await this.runExport(options, (progress, signal) => this.sheetOf(options, progress, signal));
+    const result = await write(sheet);
+    this.exported(options.format ?? 'xlsx', sheet);
+    return result;
+  }
+
+  /** Stops the export the load panel shows; its promise rejects with an `AbortError`. */
+  cancelExport(): void {
+    this.stopPanelExport?.();
+  }
+
   /** Back to `fields` as given, and the members as their fields open them; with `layoutKey`, nothing is kept any more. */
   resetState(): void {
     this.pending = null;
@@ -664,6 +760,12 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
   set label(value: Bind<string>) {
     this.assignProperty('label', value);
   }
+  get export(): PivotGridExport | undefined {
+    return this.getProperty<PivotGridExport | undefined>('export');
+  }
+  set export(value: Bind<PivotGridExport | undefined>) {
+    this.assignProperty('export', value);
+  }
 
   /** Whether the pivot is loading, drawn, failed, or has not loaded yet. */
   get status(): 'idle' | 'loading' | 'ready' | 'error' {
@@ -724,6 +826,34 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
   /** Occurs before cells are copied (Ctrl+C, `copy()`); change `text` or `html`, or `cancel`. */
   get onCopying(): MotifEvent<PivotGridCopyingEventArgs> {
     return this.copyingEmitter.event;
+  }
+  /**
+   * Occurs before an export starts: for CSV change its `options` or `cancel`; another format (`'xlsx'`, `'pdf'`) is
+   * written here, with `exportPivotGrid` of the `excel` or `pdf` entry.
+   */
+  get onExporting(): MotifEvent<PivotGridExportingEventArgs> {
+    // Counted: a format the pivot does not write needs someone here.
+    this.exportingEvent ??= (listener, thisArgs, disposables) => {
+      const sub = this.exportingEmitter.event(listener, thisArgs);
+      this.exportingListeners++;
+      let done = false;
+      const handle: IDisposable = {
+        dispose: () => {
+          if (done) return;
+          done = true;
+          this.exportingListeners--;
+          sub.dispose();
+        },
+      };
+      if (disposables instanceof DisposableStore) disposables.add(handle);
+      else disposables?.push(handle);
+      return handle;
+    };
+    return this.exportingEvent;
+  }
+  /** Occurs after an export is written. */
+  get onExported(): MotifEvent<PivotGridExportedEventArgs> {
+    return this.exportedEmitter.event;
   }
 
   /**
@@ -1168,7 +1298,7 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
     };
   }
 
-  /** The menu's own items: the member opened or closed, its whole level, the other axis sorted by it, its field hidden, the field chooser. */
+  /** The menu's own items: the member opened or closed, its whole level, the other axis sorted by it, its field hidden, the field chooser, the exports. */
   private menuItems(place: PivotMenuPlace<T>, layout: PivotTable<T>): MenuItem[] {
     const fields = layout.fields;
     const groups: MenuItem[][] = [];
@@ -1186,6 +1316,10 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
       groups.push(place.level < levels.length - 1 ? this.levelItems('row', place.level) : [], this.hideItems(levels[place.level]?.field, fields));
     }
     if (this.fieldChooser.enabled !== false) groups.push([{ text: this.string('pivotFieldChooser'), click: () => this.openFieldChooser() }]);
+    // The exports: one by itself, several under "Export".
+    const exports = this.exportCommands();
+    if (exports.length === 1) groups.push([{ text: exports[0].text, click: () => exports[0].run() }]);
+    else if (exports.length > 1) groups.push([{ text: this.string('pivotExport'), items: exports.map((e) => ({ text: e.text, click: () => e.run() })) }]);
     return groups.filter((g) => g.length).flatMap((g, i) => g.map((item, j) => (i > 0 && j === 0 ? { ...item, beginGroup: true } : item)));
   }
 
@@ -1226,6 +1360,123 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
       out.push(measures.length === 1 ? { text, checked: sorted(measures[0]), click: choose(measures[0]) } : { text, items: measures.map((m) => ({ text: fields.title(fields.data[m]), checked: sorted(m), click: choose(m) })) });
     }
     return out;
+  }
+
+  /** The exports the pivot offers, one per format of `export`, as its button and its menu run them. */
+  private exportCommands(): { text: string; run: () => void }[] {
+    const given = this.export;
+    if (!given || given.enabled === false) return [];
+    return (given.formats ?? ['csv']).map((format) => ({
+      text: this.string('pivotExportTo', { format: this.formatName(format) }),
+      run: () =>
+        void this.exportTo(format).catch((error: unknown) => {
+          // Stopped is no failure; the live region says how it ended either way.
+          if (!data.isAbortError(error)) errorHandler.report(error instanceof Error ? error : new Error(String(error)));
+        }),
+    }));
+  }
+
+  private formatName(format: string): string {
+    if (format === 'xlsx') return this.string('gridFormatXlsx');
+    if (format === 'csv') return this.string('gridFormatCsv');
+    if (format === 'pdf') return this.string('gridFormatPdf');
+    return format.toUpperCase();
+  }
+
+  /** What the load panel says while an export runs: its text, and the rows read of all. */
+  private exportMessage(): string {
+    const e = this.exporting;
+    const own = e.text || this.string('pivotExporting');
+    return e.progress && e.total > 0 ? `${own} ${this.string('pivotExportProgress', { loaded: e.loaded, total: e.total })}` : own;
+  }
+
+  /**
+   * Collects an export: after a load under way, with the load panel over the table (the rows read of all, a button that
+   * stops it) where it is enabled; the live region says how it ended.
+   */
+  private async runExport<R>(options: PivotGridSheetOptions, collect: (progress: (loaded: number, total: number) => void, signal: AbortSignal) => Promise<R>): Promise<R> {
+    const controller = new AbortController();
+    const stop = () => controller.abort();
+    const given = options.signal;
+    given?.addEventListener('abort', stop, { once: true });
+    if (given?.aborted) stop();
+    this.exportRuns.add(controller);
+    const panel = typeof options.loadPanel === 'object' ? options.loadPanel : { enabled: options.loadPanel !== false };
+    // One export at a time shows in the panel.
+    const shows = panel.enabled !== false && !this.stopPanelExport;
+    if (shows) {
+      Object.assign(this.exporting, { shown: true, text: panel.text ?? '', progress: panel.showProgress !== false, cancel: panel.cancelButton !== false, loaded: 0, total: 0 });
+      this.stopPanelExport = stop;
+    }
+    text(this.live, this.string('pivotExporting'));
+    try {
+      await this.whenLoaded(controller.signal);
+      controller.signal.throwIfAborted();
+      if (this.progress.status === 'error' && this.failure) throw this.failure;
+      const result = await collect((loaded, total) => {
+        if (shows) {
+          this.exporting.loaded = loaded;
+          this.exporting.total = total;
+        }
+        options.onProgress?.(loaded, total);
+      }, controller.signal);
+      controller.signal.throwIfAborted();
+      return result;
+    } catch (error) {
+      const aborted = controller.signal.aborted || data.isAbortError(error);
+      if (!this.isDisposed) text(this.live, this.string(aborted ? 'pivotExportCanceled' : 'pivotExportFailed'));
+      // Stopped: the abort's reason, whatever the read failed with.
+      throw controller.signal.aborted ? controller.signal.reason : error;
+    } finally {
+      given?.removeEventListener('abort', stop);
+      this.exportRuns.delete(controller);
+      if (shows && this.stopPanelExport === stop) {
+        this.stopPanelExport = null;
+        this.exporting.shown = false;
+      }
+    }
+  }
+
+  /** Resolves once a load asked for or under way has ended, or at `signal`: an export writes what it loaded. */
+  private whenLoaded(signal: AbortSignal): Promise<void> {
+    if (this.progress.status !== 'loading' && !this.loadAsked) return Promise.resolve();
+    return new Promise((resolve) => {
+      const done = () => {
+        ready.dispose();
+        failed.dispose();
+        signal.removeEventListener('abort', done);
+        resolve();
+      };
+      const ready = this.contentReadyEmitter.event(done);
+      const failed = this.dataErrorEmitter.event(done);
+      signal.addEventListener('abort', done, { once: true });
+    });
+  }
+
+  /** The pivot as a sheet of cells: a pivot read in parts is read whole first, a run of rows at a time. */
+  private async sheetOf(options: PivotGridSheetOptions, progress: (loaded: number, total: number) => void, signal: AbortSignal): Promise<PivotGridSheet<T>> {
+    const table = this.drawn;
+    const texts = this.drawnTexts;
+    const rtl = isRtl(this);
+    if (!table || !texts) return { columns: [], rows: [], headerRows: 0, headerColumns: 0, merges: [], groupLevels: 0, locale: this.locale, rtl, rowHeaderLayout: this.rowHeaderLayout };
+    const widths = this.table.widths();
+    const builder = new PivotSheetBuilder(table, texts, { headers: options.headers !== false, headerWidths: widths.header, dataWidth: widths.data, locale: this.locale, rtl });
+    const windows = this.windows;
+    if (table.parts && windows) {
+      await windows.readAll((first, end) => builder.add(first, end), () => builder.writeHead(), progress, signal, EXPORT_RUN_CELLS);
+    } else {
+      builder.writeHead();
+      builder.add(0, table.rows.length);
+      progress(table.rows.length, table.rows.length);
+    }
+    return builder.sheet();
+  }
+
+  /** An export written: the live region says so, and `onExported` tells it. */
+  private exported(format: string, sheet: PivotGridSheet<T>, csv?: string) {
+    const rows = sheet.rows.length - sheet.headerRows;
+    if (!this.isDisposed) text(this.live, this.string('pivotExported', { count: rows }));
+    this.exportedEmitter.fire(csv === undefined ? { format, rows } : { format, rows, text: csv });
   }
 
   private askMeasure() {

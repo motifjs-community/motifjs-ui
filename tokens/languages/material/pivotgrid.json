@@ -732,6 +732,14 @@
         "$value": "sm"
       }
     },
+    "export-button": {
+      "variant": {
+        "$value": "ghost"
+      },
+      "size": {
+        "$value": "sm"
+      }
+    },
     "range-fill": {
       "$value": "{color.accent.solid}"
     },

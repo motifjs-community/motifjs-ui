@@ -3102,6 +3102,8 @@ export const componentTokens = {
   'pivotgrid.chooser-dismiss.size': { cssVar: '--mx-pivotgrid-chooser-dismiss-size', type: 'keyword', layer: 'component' },
   'pivotgrid.chooser-button.variant': { cssVar: '--mx-pivotgrid-chooser-button-variant', type: 'keyword', layer: 'component' },
   'pivotgrid.chooser-button.size': { cssVar: '--mx-pivotgrid-chooser-button-size', type: 'keyword', layer: 'component' },
+  'pivotgrid.export-button.variant': { cssVar: '--mx-pivotgrid-export-button-variant', type: 'keyword', layer: 'component' },
+  'pivotgrid.export-button.size': { cssVar: '--mx-pivotgrid-export-button-size', type: 'keyword', layer: 'component' },
   'pivotgrid.range-fill': { cssVar: '--mx-pivotgrid-range-fill', type: 'color', layer: 'component' },
   'pivotgrid.range-fill-opacity': { cssVar: '--mx-pivotgrid-range-fill-opacity', type: 'number', layer: 'component' },
   'pivotgrid.range-border-color': { cssVar: '--mx-pivotgrid-range-border-color', type: 'color', layer: 'component' },

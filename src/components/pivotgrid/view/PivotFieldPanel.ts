@@ -44,6 +44,8 @@ export interface PivotFieldPanelHost<T> {
   /** Whether the panel offers the field chooser, and opens it. */
   chooser?(): boolean;
   openChooser?(): void;
+  /** The exports the panel offers, one per format: one runs at once, several are offered in a menu. */
+  exports?(): readonly { text: string; run: () => void }[];
   text(key: keyof UiStrings, values?: Record<string, unknown>): string;
 }
 
@@ -70,6 +72,7 @@ export class PivotFieldPanel<T> {
   private readonly hint: Component<HTMLSpanElement>;
   private readonly live: Component<HTMLSpanElement>;
   private readonly chooserButton: Button;
+  private readonly exportButton: Button;
   private readonly ghost: DragGhost;
   /** The field whose chip has the Tab stop. */
   private active = -1;
@@ -100,6 +103,10 @@ export class PivotFieldPanel<T> {
     this.chooserButton = new Button({ icon: glyph('columns'), onclick: () => host.openChooser?.() });
     this.chooserButton.class.add('mx-pivot-grid__chooser-button');
     this.part.controls.add(this.chooserButton);
+    // Beside it: the button that exports, where the pivot offers it.
+    this.exportButton = new Button({ icon: glyph('download'), onclick: () => this.export() });
+    this.exportButton.class.add('mx-pivot-grid__export-button');
+    this.part.controls.add(this.exportButton);
     this.hint = part<HTMLSpanElement>(this.part, 'span', 'mx-sr-only');
     this.hint.attr.add({ id: this.hintId });
     this.live = part<HTMLSpanElement>(this.part, 'span', 'mx-sr-only');
@@ -127,6 +134,14 @@ export class PivotFieldPanel<T> {
     if (chooser) {
       this.chooserButton.hint = this.host.text('pivotFieldChooser');
       put(this.chooserButton, 'aria-label', this.host.text('pivotFieldChooser'));
+    }
+    const exports = this.host.exports?.() ?? [];
+    kept(this.exportButton, exports.length > 0);
+    if (exports.length) {
+      const name = exports.length === 1 ? exports[0].text : this.host.text('pivotExport');
+      this.exportButton.hint = name;
+      put(this.exportButton, 'aria-label', name);
+      put(this.exportButton, 'aria-haspopup', exports.length > 1 ? 'menu' : null);
     }
     const wanted = new Map<number, Area>();
     for (const area of AREAS) if (options[SHOW[area]] !== false) for (const f of model.inArea(area)) wanted.set(fields.indexOf(f), area);
@@ -349,6 +364,21 @@ export class PivotFieldPanel<T> {
     put(menu.list, 'aria-label', this.host.text('pivotFieldMenu', { title: field.title ?? field.field ?? '' }));
     menu.list.setItems(items);
     menu.popup.open(chip.part, { toggle: chip.part, returnFocus: chip.part });
+    menu.list.focusItem('first');
+  }
+
+  /** The export button: its one export runs, several are offered in a menu under it. */
+  private export() {
+    const exports = this.host.exports?.() ?? [];
+    if (exports.length === 1) {
+      exports[0].run();
+      return;
+    }
+    if (!exports.length) return;
+    const menu = this.menu ?? this.makeMenu();
+    put(menu.list, 'aria-label', this.host.text('pivotExport'));
+    menu.list.setItems(exports.map((e) => ({ text: e.text, click: () => e.run() })));
+    menu.popup.open(this.exportButton, { toggle: this.exportButton, returnFocus: this.exportButton });
     menu.list.focusItem('first');
   }
 

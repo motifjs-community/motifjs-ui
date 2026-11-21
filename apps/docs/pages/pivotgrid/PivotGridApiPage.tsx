@@ -23,7 +23,8 @@ const PROPS = [
   ['locale', '`Bind<string>`', 'the kit\'s language', 'The locale of numbers, dates, the names of months and days, and the order of texts.'],
   ['texts', '`Bind<Partial<UiStrings>>`', '—', 'Strings of this pivot over `uiLocale.strings` (the `pivot…` keys and `retry`).'],
   ['label', '`Bind<string>`', '—', 'The accessible name of the table (`aria-label` of its `grid`).'],
-  ['onCellClick, onCellDblClick, onExpanding, onExpanded, onContentReady, onDataErrorOccurred, onFieldsChanged, onContextMenuPreparing, onCellSelectionChanged, onCopying', '`(e) => void`', '—', 'The events below, by name.'],
+  ['export', '`Bind<PivotGridExport | undefined>`', '—', "What the pivot offers to export: `formats` (default `['csv']`), `fileName` and `enabled`. Given, an export button stands at the end of the field panel and “Export” in the table's menu. See [Export](/pivotgrid/export)."],
+  ['onCellClick, onCellDblClick, onExpanding, onExpanded, onContentReady, onDataErrorOccurred, onFieldsChanged, onContextMenuPreparing, onCellSelectionChanged, onCopying, onExporting, onExported', '`(e) => void`', '—', 'The events below, by name.'],
   ['enabled / disabled, visible, tabStop', 'see Control', '', 'Properties shared by all controls.'],
 ];
 
@@ -78,6 +79,10 @@ const METHODS = [
   ['chartData(options?)', '`PivotGridChartData`', "What a `Chart` draws of the pivot, `{ data, xField, series }`: the lines of `argumentAxis` (the rows by default) along its axis, the other axis's lines as series, the cells' values and texts; `data` and `series` follow the pivot. Options: `totals`, `grandTotals`, `dataFields`, `level`, `type`. See [Chart](/pivotgrid/chart)."],
   ['drillDown(cell, options?)', '`Promise<PivotGridDrillDown<T>>`', "The rows a data cell sums up: `filter` (its members on every level, through their intervals, the fields' filters and the members they keep) and `dataSource` (over the pivot's source and query where its backend applies the filter, otherwise over the rows read and filtered here); `options` are the data source's. See [Drill-down](/pivotgrid/drill-down)."],
   ['copy()', '`Promise<string>`', 'Copies as Ctrl+C does and resolves to the text, or `\'\'` when nothing was copied. Read in parts, the pivot reads the cells of the ranges first, up to 100,000 of them.'],
+  ['exportCsv(options?)', '`Promise<string>`', "Saves the pivot in a CSV file a spreadsheet opens, after `onExporting`, and resolves to the text (`''` when it was canceled). Options: `values` (`'shown'` or `'raw'`), `fileName`, `download`, `separator`, `bom`, `escapeFormulas`, `headers`, `onProgress`, `signal`, `loadPanel`. See [Export](/pivotgrid/export)."],
+  ['exportTo(format, options?)', '`Promise<void>`', "Exports as the export button does: `'csv'` runs `exportCsv`, any other format raises `onExporting`, where the file is written."],
+  ['exportSheet(options, write)', '`Promise<R>`', "Gives `write` the pivot as a `PivotGridSheet`: the rows of column headers and the corner, the columns of row headers, the merges, and each cell's value, text and number format with its `pivotCell`; read whole where the pivot is read in parts. Options: `format`, `headers`, `onProgress`, `signal`, `loadPanel`. `exportPivotGrid` of the `excel` and `pdf` entries is written on it."],
+  ['cancelExport()', '`void`', 'Stops the export the load panel shows; its promise rejects with an `AbortError`.'],
   ['openFieldChooser() / closeFieldChooser()', '`void`', 'Opens the field chooser, unless `fieldChooser.enabled` is `false`, and closes it; with `onDemand`, closing it so applies nothing.'],
   ['fieldOption(field) / fieldOption(field, name) / fieldOption(field, name, value) / fieldOption(field, options)', '`PivotGridField` / its option / `void`', 'Reads a copy of a field as arranged or one of its options, or changes them the way the user\'s changes are kept. A field is named by its place in `fields`, its `name`, its `field` or its `title`. See [Arranging from code](/pivotgrid/panel#code).'],
 ];
@@ -93,6 +98,8 @@ const EVENTS = [
   ['onContextMenuPreparing', '`{ area, kind, path, field, cell, items, cancel }`', "Before the menu of a header (`area` `'row'` or `'column'`, `kind` `member`, `total`, `grand` or `dataField`, `path`), a title of the corner (`'corner'`) or a data cell (`'data'`, `cell` as `onCellClick` has it) opens; `field` is the header's or title's field. Change `items`; `cancel = true` or an empty list opens none. See [Context menu](/pivotgrid/layout#menu)."],
   ['onCellSelectionChanged', '`{ ranges, byUser }`', 'The cell ranges changed: by the user (`byUser`), or from code and as a new layout left a range without its corner.'],
   ['onCopying', '`{ text, html, cells, cancel }`', 'Before cells are copied (Ctrl+C, `copy()`): the tab-separated text and the HTML table, which it can change, and the cells copied (0 for the active cell alone). `cancel = true` copies nothing.'],
+  ['onExporting', '`{ format, component, options, cancel }`', "Before an export starts (`exportCsv`, `exportTo`, the export button, the menu). For `'csv'`, change `options` or set `cancel = true`; another format (`'xlsx'`, `'pdf'`) is written here with `exportPivotGrid`."],
+  ['onExported', '`{ format, rows, text? }`', 'After an export was written: its format, the rows of lines written, and for CSV the text.'],
 ];
 
 const CONTEXT = [
@@ -117,6 +124,7 @@ const HOOKS = [
   ['.mx-pivot-grid__field-drop, __ghost, __menu', 'Where a dragged chip lands, the copy next to the pointer, and a chip\'s menu.'],
   ['.mx-pivot-grid__values, __values-list, __values-tree, __values-all, __values-bar, __apply, __dismiss, __value-text, __value-count', 'The header filter window: its list or tree, “Select all”, its buttons, and a value\'s text and rows.'],
   ['.mx-pivot-grid__chooser-window, __chooser, __chooser-list, __chooser-areas, __chooser-bar, __chooser-button', 'The field chooser: its window, its content (`data-layout`), the list of every field, the areas, OK and Cancel, and the field panel\'s button that opens it.'],
+  ['.mx-pivot-grid__export-button', "The field panel's export button, beside the field chooser's."],
   ['.mx-pivot-grid > .mx-context-menu', 'The menu of the headers and cells: the kit\'s `ContextMenu`, with its look and tokens.'],
 ];
 
@@ -129,6 +137,7 @@ const TOKENS = [
   ['pivotgrid.chip-spacing, chip-height', 'The room between areas and chips, and a chip\'s height.'],
   ['pivotgrid.values, values-list, values-note, values-bar, value-count, values-window-width, values-row-height', 'The header filter window, as `DataGrid` has it; its buttons, popup and list are the places `values-apply`, `values-dismiss`, `values-popup` and `header-filter-list`.'],
   ['pivotgrid.chooser, chooser-panel, chooser-area, chooser-bar, chooser-width', 'The field chooser: the room in it, its areas without the panel\'s frame, an area as a box, its buttons\' bar and its width; its OK, Cancel and the panel\'s button are the places `chooser-apply`, `chooser-dismiss` and `chooser-button`.'],
+  ['pivotgrid.export-button', "The field panel's export button: a place of the kit's `Button` (`variant`, `size`)."],
 ];
 
 export default function PivotGridApiPage() {
