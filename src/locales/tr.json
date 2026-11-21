@@ -932,5 +932,6 @@
   "pivotSortByRow": "“{field}” alanını bu satıra göre sırala",
   "pivotHideField": "“{title}” alanını gizle",
   "pivotCopiedCell": "Hücre kopyalandı",
-  "pivotCopiedCells": "{count, number} hücre kopyalandı"
+  "pivotCopiedCells": "{count, number} hücre kopyalandı",
+  "pivotCopyTooMany": "Kopyalamak için çok fazla hücre: {count, number}, en çok {limit, number}"
 }

@@ -121,11 +121,11 @@ describe('PivotGrid cell selection', () => {
     expect(copies[0]).toMatchObject({ text: '20', cells: 0 });
     press(cell(grid, 'East, Tea'));
     press(cell(grid, 'Grand total, Grand total'), { shiftKey: true });
-    expect(grid.copy()).toBe('Region › City\tTea\tGrand total\r\nEast\t15\t35\r\nWest\t3\t10\r\nGrand total\t18\t45');
+    expect(await grid.copy()).toBe('Region › City\tTea\tGrand total\r\nEast\t15\t35\r\nWest\t3\t10\r\nGrand total\t18\t45');
     expect(copies[1].html).toBe('<table><thead><tr><th>Region › City</th><th>Tea</th><th>Grand total</th></tr></thead><tbody><tr><td>East</td><td>15</td><td>35</td></tr><tr><td>West</td><td>3</td><td>10</td></tr><tr><td>Grand total</td><td>18</td><td>45</td></tr></tbody></table>');
     expect(grid.element.querySelector('.mx-sr-only[aria-live]:not(.mx-pivot-grid__field-panel *)')!.textContent).toBe('6 cells copied');
     grid.onCopying((e) => (e.cancel = true));
-    expect(grid.copy()).toBe('');
+    expect(await grid.copy()).toBe('');
     await grid.dispose();
   });
 

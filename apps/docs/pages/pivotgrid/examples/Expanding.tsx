@@ -36,7 +36,7 @@ export default function Expanding() {
           }
         }}
         onExpanded={(e) => log(`${e.expanded ? 'Opened' : 'Closed'} ${e.path.join(' › ')}`)}
-        onContentReady={(e) => log(`Drawn: ${e.result.rows.children?.length ?? 0} regions`)}
+        onContentReady={(e) => log(`Drawn: ${e.result?.rows.children?.length ?? 0} regions`)}
         ref={(g: PivotGrid<Sale>) => (grid = g)}
       />
       <Stack orientation="horizontal" wrap align="center">

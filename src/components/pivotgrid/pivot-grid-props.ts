@@ -50,6 +50,11 @@ export interface PivotGridProps<T = any> extends ControlProps {
   layoutKey?: string;
   /** Where `layoutKey` keeps the state: `sessionStorage`, or any object with `getItem`, `setItem` and `removeItem`. The default is `localStorage`. */
   layoutStorage?: LayoutStorage;
+  /**
+   * The members a part holds on each axis, where the source computes the parts of pivots (`capabilities.pivotWindow`)
+   * and the pivot is read as the view reaches it. The default is 100 rows and 40 columns; read at each load.
+   */
+  partSize?: { rows?: number; columns?: number };
   /** Row headers as a tree in one column, indented by level (`'tree'`), or a column per level (`'tabular'`). The default is `'tree'`. */
   rowHeaderLayout?: Bind<'tree' | 'tabular'>;
   /** Where several data fields run: across the columns, or down the rows. The default is `'column'`. */

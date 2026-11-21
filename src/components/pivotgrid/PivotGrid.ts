@@ -24,11 +24,12 @@ import { PivotLayout, type PivotLayoutOptions } from './model/PivotLayout';
 import { PivotLoader } from './model/PivotLoader';
 import type { PivotCellKey } from './model/PivotCellRanges';
 import { copyCells, copyText } from './model/pivot-copy';
-import type { PivotLine } from './model/pivot-line';
+import type { PivotWindowHeader, PivotWindowLine } from './model/PivotAxisWindow';
 import { placeKeyOf } from './model/pivot-line-key';
 import { PivotStateStore, readState } from './model/PivotStateStore';
 import { PivotTexts } from './model/PivotTexts';
-import type { PivotHeaderCell } from './model/pivot-header-cell';
+import { type PivotTable, PivotWholeTable } from './model/PivotTable';
+import { PivotWindows } from './model/PivotWindows';
 import type { PivotGridCellClickEventArgs } from './pivot-grid-cell-click-event-args';
 import type { PivotGridCellContext } from './pivot-grid-cell-context';
 import type { PivotGridCellPoint, PivotGridCellRange } from './pivot-grid-cell-range';
@@ -79,6 +80,12 @@ const LAYOUT_ONLY = new Set<string>(['title', 'format', 'sortBy', 'compare', 'so
 const STATE_KEYS = ['area', 'areaIndex', 'visible', 'sortOrder', 'sortBySummaryField', 'sortBySummaryPath', 'filterValues', 'filterType'] as const;
 /** The values a header filter's list shows at once. */
 const FILTER_ROWS = 10;
+/** A pivot read in parts: the members a part holds on each axis, the parts kept, a jump's wait for the scroll to stop. */
+const PART_SIZE = { rows: 100, columns: 40 };
+const CACHE_BLOCKS = 60;
+const SCROLL_STOP_MS = 120;
+/** The cells Ctrl+C reads before it copies, in a pivot read in parts. */
+const COPY_LIMIT = 100_000;
 
 /**
  * A pivot table: the rows of `data` or a `dataSource` summed up by row fields down the side and column fields across
@@ -117,6 +124,12 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
   private model = new PivotFields<T>([]);
   private loaded: data.PivotLoadResult | null = null;
   private laidOut: PivotLayout<T> | null = null;
+  /** The table drawn: the whole layout, or the lines and values read in parts. */
+  private drawn: PivotTable<T> | null = null;
+  /** A source that computes the parts of pivots: the pivot is read in parts as the view reaches them. */
+  private windows: PivotWindows<T> | null = null;
+  /** The layout the windows were made for: another one makes them anew. */
+  private windowsShape = '';
   private formatterCache: CellFormatter | null = null;
   private failure: data.DataError | null = null;
   private watching: IDisposable | null = null;
@@ -223,6 +236,7 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
       cellLabel: (row, column, field, value) => this.string('pivotCellLabel', { row, column, field, value }),
       selection: () => this.cellSelection,
       selectionChanged: (byUser) => this.cellSelectionChangedEmitter.fire({ ranges: this.cellRanges, byUser }),
+      viewing: (rows, columns) => this.viewing(rows, columns),
     });
 
     for (const name of OWN) if (own[name] !== undefined) this.bindProperty(name, own[name]);
@@ -263,12 +277,13 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
       const copying = (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === 'c' || e.key === 'C' || e.code === 'KeyC');
       if (copying) {
         e.preventDefault();
-        this.copy();
+        void this.copy();
       } else if (this.table.key(e)) e.preventDefault();
     });
     this.panelView.draw();
     this.motif.setDisposable(() => {
       this.loader.dispose();
+      this.windows?.dispose();
       this.chooser.close(false);
       this.panelView.dispose();
       this.fieldsChangedEmitter.dispose();
@@ -365,7 +380,7 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
    * Assign to set them (`[]` clears them); a range a corner of which the table does not show is left out.
    */
   get cellRanges(): PivotGridCellRange[] {
-    const layout = this.laidOut;
+    const layout = this.drawn;
     if (!layout) return [...(this.givenRanges ?? [])];
     return this.table.ranges.ends(layout).map((r) => ({ from: this.pointOf(layout, r.from.row, r.from.column), to: this.pointOf(layout, r.to.row, r.to.column) }));
   }
@@ -381,7 +396,7 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
    */
   selectCells(from: PivotGridCellPoint, to: PivotGridCellPoint = from, add = false): boolean {
     const mode = this.cellSelection;
-    const layout = this.laidOut;
+    const layout = this.drawn;
     if (mode === 'none' || !layout) return false;
     const range = { from: this.keyOfPoint(layout, from), to: this.keyOfPoint(layout, to) };
     const ranges = this.table.ranges;
@@ -404,20 +419,36 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
 
   /** The cells of the ranges, each once, row by row and in each row by column, as `onCellClick` gives a cell. */
   get selectedCells(): PivotGridCellContext<T>[] {
-    const layout = this.laidOut;
+    const layout = this.drawn;
     if (!layout) return [];
-    return this.table.ranges.cells(layout).map((c) => this.table.cellContext(layout.rows[c.row], layout.columns[c.column]));
+    return this.table.ranges.cells(layout).map((c) => this.table.cellContext(layout.rows.at(c.row), layout.columns.at(c.column)));
   }
 
   /**
    * Copies as Ctrl+C does: the cells of the ranges under the names of their columns and beside those of their rows (a
    * cell outside every range left empty), otherwise the active cell's text, as tab-separated text and an HTML table.
-   * Returns the text, or `''` when nothing was copied.
+   * Read in parts, the cells are read first, up to 100,000 of them. Resolves to the text, or `''` when nothing was copied.
    */
-  copy(): string {
-    const layout = this.laidOut;
+  async copy(): Promise<string> {
+    const layout = this.drawn;
     const texts = this.drawnTexts;
     if (!layout || !texts) return '';
+    const windows = this.windows;
+    // Read in parts, the cells of the ranges are read first, up to a limit: past it nothing is copied, and that is told.
+    if (layout.parts && windows && !this.table.ranges.empty) {
+      const size = this.table.ranges.size(layout);
+      if (size > COPY_LIMIT) {
+        text(this.live, this.string('pivotCopyTooMany', { count: size, limit: COPY_LIMIT }));
+        return '';
+      }
+      try {
+        await windows.readRects(this.table.ranges.rects(layout));
+      } catch (error) {
+        this.failed(error);
+        return '';
+      }
+      if (this.windows !== windows || this.drawn !== layout || this.isDisposed) return '';
+    }
     const cells = this.table.ranges.cells(layout);
     const fields = layout.fields;
     const corner = fields.rows.map((l) => fields.title(l.field)).filter((t, i, all) => all.indexOf(t) === i).join(' › ');
@@ -600,7 +631,8 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
   /** Opens every member of an axis, or of one of its levels (0 is the top level). On a server, the members are loaded. */
   expandAll(area: 'row' | 'column', level?: number): void {
     this.expansion.setAll(area, true, level);
-    if (this.loader.remote(this.dataSource)) this.load();
+    if (this.windows && this.dataSource) this.loadParts(this.dataSource, this.windows.cells);
+    else if (this.loader.remote(this.dataSource)) this.load();
     else this.layOut();
     this.keepState();
   }
@@ -618,7 +650,8 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
   /** Closes every member of an axis, or of one of its levels (0 is the top level). */
   collapseAll(area: 'row' | 'column', level?: number): void {
     this.expansion.setAll(area, false, level);
-    this.layOut();
+    if (this.windows && this.dataSource) this.loadParts(this.dataSource, this.windows.cells);
+    else this.layOut();
     this.keepState();
   }
 
@@ -664,7 +697,7 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
 
   /** Takes cell ranges given from code; before the first layout they wait for it. */
   private takeRanges(list: readonly PivotGridCellRange[]) {
-    const layout = this.laidOut;
+    const layout = this.drawn;
     if (!layout) {
       this.givenRanges = list;
       return;
@@ -676,10 +709,10 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
   }
 
   /** A data cell of the layout drawn, by the places of its lines, as a cell range names it. */
-  private pointOf(layout: PivotLayout<T>, row: number, column: number): PivotGridCellPoint {
-    const r = layout.rows[row];
-    const c = layout.columns[column];
-    const kind = (l: PivotLine) => (l.kind === 'header' ? 'member' : l.kind);
+  private pointOf(layout: PivotTable<T>, row: number, column: number): PivotGridCellPoint {
+    const r = layout.rows.at(row);
+    const c = layout.columns.at(column);
+    const kind = (l: PivotWindowLine) => (l.kind === 'header' || l.kind === 'loading' ? 'member' : l.kind);
     const point: PivotGridCellPoint = { rowPath: [...r.member.path], columnPath: [...c.member.path], rowKind: kind(r), columnKind: kind(c) };
     const measure = r.measure >= 0 ? r.measure : c.measure;
     if (measure >= 0) point.dataField = measure;
@@ -687,7 +720,7 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
   }
 
   /** A data cell named by its lines' members, as the keys of its lines in the layout drawn. */
-  private keyOfPoint(layout: PivotLayout<T>, p: PivotGridCellPoint): PivotCellKey {
+  private keyOfPoint(layout: PivotTable<T>, p: PivotGridCellPoint): PivotCellKey {
     const kind = (path: readonly unknown[], given: PivotGridCellPoint['rowKind']) => (given === 'total' || given === 'grand' ? given : path.length ? 'member' : 'grand');
     const measure = (axis: 'row' | 'column') => (layout.measuresOn(axis) ? (p.dataField ?? 0) : -1);
     return { row: placeKeyOf(kind(p.rowPath, p.rowKind), p.rowPath, measure('row')), column: placeKeyOf(kind(p.columnPath, p.columnKind), p.columnPath, measure('column')) };
@@ -729,6 +762,10 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
     if (layOnly && this.loaded) {
       this.model = after;
       this.layOut();
+    } else if (layOnly && this.windows && this.dataSource) {
+      // Read in parts, the order of members is the windows': they are made anew, the values read staying.
+      this.model = after;
+      this.loadParts(this.dataSource, this.windows.cells);
     } else this.load();
     this.keepState();
     this.fieldsChangedEmitter.fire({ fields: a.fields, byUser });
@@ -766,6 +803,12 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
     kept(this.note, false);
     put(this.viewport, 'aria-busy', 'true');
     const source = this.dataSource;
+    if (source && this.readsInParts(source)) {
+      this.loadParts(source, null);
+      return;
+    }
+    this.windows?.dispose();
+    this.windows = null;
     this.loader.load(this.data, source, this.model, this.expansion, this.locale).then(
       (result) => {
         if (this.isDisposed) return;
@@ -776,16 +819,86 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
         this.contentReadyEmitter.fire({ result });
         for (const e of this.waiting.splice(0)) this.expandedEmitter.fire(e);
       },
-      (error: unknown) => {
-        if (this.isDisposed || data.isAbortError(error)) return;
-        const failure = data.DataError.from(error, 'load');
-        this.failure = failure;
-        this.progress.status = 'error';
+      (error: unknown) => this.failed(error),
+    );
+  }
+
+  /** Whether the pivot is read in parts: its source computes the parts of pivots, and all the fields ask for. */
+  private readsInParts(source: data.DataSource<T, any>): boolean {
+    const adapter = source.adapter;
+    return adapter.capabilities.pivotWindow === true && adapter.computesPivot(this.model.options(true, true));
+  }
+
+  /**
+   * Makes the windows of a pivot read in parts and reads where its open members stand, then draws it; the values read
+   * before (`cells`) stay where the fields and the query are the same.
+   */
+  private loadParts(source: data.DataSource<T, any>, cells: PivotWindows<T>['cells'] | null) {
+    this.windows?.dispose();
+    this.loader.stop();
+    this.progress.status = 'loading';
+    put(this.viewport, 'aria-busy', 'true');
+    const formatter = this.formatter();
+    const texts = new PivotTexts(this.model, formatter, (key, values) => this.string(key, values));
+    const size = this.partSize();
+    const windows = new PivotWindows<T>(source, this.model, this.expansion, this.layoutOptions(), texts, formatter.collator, { rowBlock: size.rows, columnBlock: size.columns, cacheBlocks: CACHE_BLOCKS, scrollStopMs: SCROLL_STOP_MS }, cells ?? undefined);
+    this.windows = windows;
+    this.windowsShape = this.shapeOf();
+    windows.prepare().then(
+      () => {
+        if (this.isDisposed || this.windows !== windows) return;
+        this.loaded = null;
+        this.laidOut = null;
+        this.progress.status = 'ready';
         put(this.viewport, 'aria-busy', null);
-        this.waiting = [];
-        text(this.noteText, failure.plainMessage);
-        kept(this.note, true);
-        this.dataErrorEmitter.fire({ error: failure });
+        this.layOut();
+        this.contentReadyEmitter.fire({ result: null });
+        for (const e of this.waiting.splice(0)) this.expandedEmitter.fire(e);
+      },
+      (error: unknown) => {
+        if (this.windows === windows) this.failed(error);
+      },
+    );
+  }
+
+  /** The layout windows are made for: their lines stand by it. */
+  private shapeOf(): string {
+    return `${JSON.stringify(this.layoutOptions())}|${this.locale}`;
+  }
+
+  /** The members a part holds on each axis, in a pivot read in parts. */
+  private partSize(): { rows: number; columns: number } {
+    const given = (this.props as PivotGridProps<T> | undefined)?.partSize;
+    const whole = (n: unknown, d: number) => (typeof n === 'number' && Number.isInteger(n) && n > 0 ? n : d);
+    return { rows: whole(given?.rows, PART_SIZE.rows), columns: whole(given?.columns, PART_SIZE.columns) };
+  }
+
+  /** A load failed: the note under the table tells it, with a way to try again. */
+  private failed(error: unknown) {
+    if (this.isDisposed || data.isAbortError(error)) return;
+    const failure = data.DataError.from(error, 'load');
+    this.failure = failure;
+    this.progress.status = 'error';
+    put(this.viewport, 'aria-busy', null);
+    this.waiting = [];
+    text(this.noteText, failure.plainMessage);
+    kept(this.note, true);
+    this.dataErrorEmitter.fire({ error: failure });
+  }
+
+  /** The view shows these lines of a pivot read in parts: the parts they wait for are read, and drawn once they came. */
+  private viewing(rows: { first: number; end: number }, columns: { first: number; end: number }) {
+    const windows = this.windows;
+    if (!windows) return;
+    windows.view(
+      rows,
+      columns,
+      this.table.keys(),
+      () => {
+        if (this.windows === windows && !this.isDisposed) this.table.refresh();
+      },
+      (error) => {
+        if (this.windows === windows) this.failed(error);
       },
     );
   }
@@ -821,13 +934,32 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
 
   /** Lays the last result out again with the props as they read now. */
   private layOut() {
+    if (this.isDisposed) return;
+    const windows = this.windows;
+    if (windows) {
+      // Read in parts: another layout makes the windows anew (their lines stand by it), keeping the values read.
+      if (this.shapeOf() !== this.windowsShape) {
+        if (this.dataSource) this.loadParts(this.dataSource, windows.cells);
+        return;
+      }
+      if (this.progress.status !== 'ready') return;
+      const texts = new PivotTexts(this.model, this.formatter(), (key, values) => this.string(key, values));
+      this.drawn = windows.table();
+      this.drawnTexts = texts;
+      this.table.draw(this.drawn, texts);
+      if (this.givenRanges) this.takeRanges(this.givenRanges);
+      this.writeLabel();
+      this.askMeasure();
+      return;
+    }
     const result = this.loaded;
-    if (!result || this.isDisposed) return;
+    if (!result) return;
     const formatter = this.formatter();
     const texts = new PivotTexts(this.model, formatter, (key, values) => this.string(key, values));
     this.laidOut = new PivotLayout(result, this.model, this.expansion, this.layoutOptions(), (axis, m) => texts.member(axis, m), formatter.collator);
     this.drawnTexts = texts;
-    this.table.draw(this.laidOut, texts);
+    this.drawn = new PivotWholeTable(this.laidOut);
+    this.table.draw(this.drawn, texts);
     if (this.givenRanges) this.takeRanges(this.givenRanges);
     this.writeLabel();
     this.askMeasure();
@@ -835,18 +967,33 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
 
   /** The table's name, once it is a table: a name on an element with no role is no name. */
   private writeLabel() {
-    put(this.viewport, 'aria-label', this.laidOut && this.label ? this.label : null);
+    put(this.viewport, 'aria-label', this.drawn && this.label ? this.label : null);
   }
 
   private toggle(axis: 'row' | 'column', member: data.PivotMember) {
     const levels = axis === 'row' ? this.model.rows : this.model.columns;
-    const shown = !!member.children && this.expansion.isOpen(axis, member, levels);
+    const windows = this.windows;
+    // Read in parts, a member has no children until they are read: it is open as the expansion opens it.
+    const shown = (windows ? true : !!member.children) && this.expansion.isOpen(axis, member, levels);
     const e: PivotGridExpandingEventArgs = { area: axis, path: member.path, expanded: !shown, cancel: false };
     this.expandingEmitter.fire(e);
     if (e.cancel) return;
     this.expansion.set(axis, member.path, !shown);
     this.keepState();
     const told = { area: axis, path: member.path, expanded: !shown };
+    if (windows) {
+      windows.setOpen(axis, member.path, !shown).then(
+        () => {
+          if (this.windows !== windows || this.isDisposed) return;
+          this.layOut();
+          this.expandedEmitter.fire(told);
+        },
+        (error: unknown) => {
+          if (this.windows === windows) this.failed(error);
+        },
+      );
+      return;
+    }
     // A server computes the children of the members open only: they come with the next load.
     if (!shown && !member.children && this.loader.remote(this.dataSource)) {
       this.waiting.push(told);
@@ -860,8 +1007,9 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
   /** The table's menu for the part it opens on, as `onContextMenuPreparing` leaves it; nothing outside the cells. */
   private menuOpening(e: ContextMenuOpeningEventArgs) {
     const place = this.table.menuAt(e.part);
-    const layout = this.laidOut;
-    if (!place || !layout) {
+    const layout = this.drawn;
+    // A member not read yet has no menu: what it would act on is not known.
+    if (!place || !layout || ((place.area === 'row' || place.area === 'column') && place.header.kind === 'loading')) {
       e.cancel = true;
       return;
     }
@@ -876,7 +1024,7 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
   }
 
   /** What the menu opens on, as `onContextMenuPreparing` tells it. */
-  private menuTarget(place: PivotMenuPlace<T>, layout: PivotLayout<T>): Omit<PivotGridContextMenuPreparingEventArgs<T>, 'items' | 'cancel'> {
+  private menuTarget(place: PivotMenuPlace<T>, layout: PivotTable<T>): Omit<PivotGridContextMenuPreparingEventArgs<T>, 'items' | 'cancel'> {
     const fields = layout.fields;
     if (place.area === 'data') return { area: 'data', cell: place.cell };
     if (place.area === 'corner') return { area: 'corner', field: fields.rows[place.level]?.field };
@@ -884,14 +1032,14 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
     const levels = place.area === 'row' ? fields.rows : fields.columns;
     return {
       area: place.area,
-      kind: cell.kind === 'measure' ? 'dataField' : cell.kind,
+      kind: cell.kind === 'measure' ? 'dataField' : cell.kind === 'loading' ? 'member' : cell.kind,
       path: cell.member.path,
       field: cell.kind === 'measure' ? fields.data[cell.measure] : levels[cell.member.path.length - 1]?.field,
     };
   }
 
   /** The menu's own items: the member opened or closed, its whole level, the other axis sorted by it, its field hidden, the field chooser. */
-  private menuItems(place: PivotMenuPlace<T>, layout: PivotLayout<T>): MenuItem[] {
+  private menuItems(place: PivotMenuPlace<T>, layout: PivotTable<T>): MenuItem[] {
     const fields = layout.fields;
     const groups: MenuItem[][] = [];
     if (place.area === 'row' || place.area === 'column') {
@@ -929,7 +1077,7 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
    * Sorts each field of the other axis by the values of a header's row or column: by the data field of a title, else by
    * one picked in a submenu where there are several. Checked while it does; chosen again, the field has its own order.
    */
-  private sortItems(axis: 'row' | 'column', cell: PivotHeaderCell, fields: PivotFields<T>): MenuItem[] {
+  private sortItems(axis: 'row' | 'column', cell: PivotWindowHeader, fields: PivotFields<T>): MenuItem[] {
     const measures = cell.kind === 'measure' ? [cell.measure] : fields.data.map((_, m) => m);
     if (!measures.length) return [];
     const path = cell.member.path;

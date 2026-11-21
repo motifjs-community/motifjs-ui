@@ -983,4 +983,5 @@ export interface UiStrings {
   pivotHideField: string;
   pivotCopiedCell: string;
   pivotCopiedCells: string;
+  pivotCopyTooMany: string;
 }

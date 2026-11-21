@@ -10,9 +10,8 @@ import { ScrollGeometry } from '../../../parts/table/ScrollGeometry';
 import type { PivotGridCellContext } from '../pivot-grid-cell-context';
 import { autoScroll } from '../../../parts/drag/auto-scroll';
 import { PivotCellRanges, type PivotCellKey } from '../model/PivotCellRanges';
-import type { PivotHeaderCell } from '../model/pivot-header-cell';
-import type { PivotLayout } from '../model/PivotLayout';
-import type { PivotLine } from '../model/pivot-line';
+import type { PivotWindowHeader, PivotWindowLine } from '../model/PivotAxisWindow';
+import type { PivotTable } from '../model/PivotTable';
 import { lineKey, placeKey } from '../model/pivot-line-key';
 import type { PivotTexts } from '../model/PivotTexts';
 
@@ -39,6 +38,8 @@ export interface PivotViewHost<T> {
   selection(): 'none' | 'single' | 'multiple';
   /** The cell ranges changed: by the user, or as a new layout left a range without its corner. */
   selectionChanged(byUser: boolean): void;
+  /** The lines in view of a table read in parts, drawn or kept: their parts are read where they are missing. */
+  viewing(rows: { first: number; end: number }, columns: { first: number; end: number }): void;
 }
 
 type Context<T> = { -readonly [K in keyof PivotGridCellContext<T>]: PivotGridCellContext<T>[K] };
@@ -52,6 +53,8 @@ interface Cell<T> {
   /** Its row line's and column line's places, as last drawn. */
   row: number;
   column: number;
+  /** Its value is on its way, in a table read in parts: a press tells nothing yet. */
+  loading: boolean;
 }
 
 /** A header cell: its part, the arrow and text of a member that opens, and the part of its text. */
@@ -63,7 +66,7 @@ interface Head {
 
 interface Row<T> {
   part: Component<HTMLDivElement>;
-  line: PivotLine;
+  line: PivotWindowLine;
   /** Its line's place, as last drawn. */
   index: number;
   heads: Map<string, Head>;
@@ -83,11 +86,11 @@ interface Place<T> {
  * in the tabular layout, else -1), or a data cell.
  */
 export type PivotMenuPlace<T> =
-  | { area: 'row' | 'column'; header: PivotHeaderCell; text: string }
+  | { area: 'row' | 'column'; header: PivotWindowHeader; text: string }
   | { area: 'corner'; level: number; text: string }
   | { area: 'data'; cell: PivotGridCellContext<T> };
 
-const headKey = (c: PivotHeaderCell) => `${c.kind}|${c.depth}|${JSON.stringify(c.member.path)}|${c.measure}`;
+const headKey = (c: PivotWindowHeader) => `${c.kind}|${c.depth}|${JSON.stringify(c.member.path)}|${c.measure}`;
 
 /**
  * The table of a pivot: the column headers in one grid that stays at the top, and the rows of the body placed where
@@ -98,7 +101,7 @@ const headKey = (c: PivotHeaderCell) => `${c.kind}|${c.depth}|${JSON.stringify(c
  * in the first of them in view, as tall as the rows left, so its text stays in view.
  */
 export class PivotView<T> {
-  private layout: PivotLayout<T> | null = null;
+  private layout: PivotTable<T> | null = null;
   private texts: PivotTexts<T> | null = null;
   private rowHeight = 36;
   /** The viewport: its scroll from the top and from the inline start, its room. */
@@ -121,6 +124,10 @@ export class PivotView<T> {
   private at = { row: 0, column: 0 };
   private tabStop: Component | null = null;
   private window = { first: 0, end: 0 };
+  /** The lines of the body drawn, with a few more past each edge. */
+  private rowWindow = { first: 0, end: 0 };
+  /** The grid track of each data column drawn. */
+  private readonly tracks = new Map<number, number>();
   private readonly heads = new Map<string, Head>();
   private readonly corners = new Map<string, Component<HTMLDivElement>>();
   /** A row of header cells per level, which places nothing itself: its cells are on the header's grid. */
@@ -141,7 +148,7 @@ export class PivotView<T> {
   ) {}
 
   /** Draws a new layout: the widths, the header and the rows in view; what stays is written in place. */
-  draw(layout: PivotLayout<T>, texts: PivotTexts<T>) {
+  draw(layout: PivotTable<T>, texts: PivotTexts<T>) {
     this.layout = layout;
     this.texts = texts;
     const fields = layout.fields;
@@ -151,7 +158,9 @@ export class PivotView<T> {
     if (layout.measuresOn('row')) this.headerWidths.push(TITLE_WIDTH);
     // A column of one data field takes its width; with the data fields down the rows, or none, the default.
     const only = fields.data.length === 1 ? 0 : -1;
-    this.sizes = layout.columns.map((c) => fields.data[c.measure >= 0 ? c.measure : only]?.width ?? DATA_WIDTH);
+    // Every member across has a column per data field running along the columns: a column's data field is its place among them.
+    const along = layout.measuresOn('column') ? fields.data.length : 0;
+    this.sizes = Array.from({ length: layout.columns.length }, (_, c) => fields.data[along ? c % along : only]?.width ?? DATA_WIDTH);
     this.columns = new OffsetList(this.sizes);
     // The roles come with the first layout: a grid and its row groups have rows, and an empty one is no grid.
     put(this.viewport, 'role', 'grid');
@@ -167,6 +176,28 @@ export class PivotView<T> {
     if (focused && !holdsFocus(this.viewport)) this.focusActive(false);
     // A range whose corner is gone left with the new layout.
     if (this.ranges.rects(layout).length !== ranges) this.host.selectionChanged(false);
+  }
+
+  /** The keys of the lines a table read in parts keeps: the active cell's and the corners of the ranges. */
+  keys(): { rows: string[]; columns: string[] } {
+    const rows: string[] = [];
+    const columns: string[] = [];
+    const a = this.active;
+    if (a && !/^h\d+$/.test(a.row)) rows.push(a.row);
+    if (a && !/^r\d+$/.test(a.column)) columns.push(a.column);
+    for (const r of this.ranges.ranges) {
+      rows.push(r.from.row, r.to.row);
+      columns.push(r.from.column, r.to.column);
+    }
+    return { rows, columns };
+  }
+
+  /** Parts of a table read in parts came: the lines and cells in view are drawn again, as they read now. */
+  refresh() {
+    if (!this.layout) return;
+    const focused = holdsFocus(this.viewport);
+    this.place();
+    if (focused && !holdsFocus(this.viewport)) this.focusActive(false);
   }
 
   /** The selection mode changed, or the ranges were given: the drawn cells show them again. */
@@ -388,7 +419,7 @@ export class PivotView<T> {
   /** The data cell of row line `row` and column line `column`, by the keys of its lines. */
   keyOf(row: number, column: number): PivotCellKey {
     const layout = this.layout!;
-    return { row: placeKey(layout.rows[row]), column: placeKey(layout.columns[column]) };
+    return { row: placeKey(layout.rows.at(row)), column: placeKey(layout.columns.at(column)) };
   }
 
   /** A data cell's range marks: in a range, with the edges it draws and whether the last range started there. */
@@ -410,7 +441,7 @@ export class PivotView<T> {
       if (cell.column === r.end) marks.add('end');
     }
     const last = this.ranges.ranges.at(-1);
-    if (inside && last && last.from.row === placeKey(layout.rows[cell.row]) && last.from.column === placeKey(layout.columns[cell.column])) marks.add('anchor');
+    if (inside && last && last.from.row === placeKey(layout.rows.at(cell.row)) && last.from.column === placeKey(layout.columns.at(cell.column))) marks.add('anchor');
     put(cell.part, 'aria-selected', inside ? 'true' : 'false');
     // A cell inside a range, on none of its edges, has the attribute with no words.
     const words = [...marks].join(' ');
@@ -419,15 +450,15 @@ export class PivotView<T> {
   }
 
   /** What a data cell shows: its value as its data field formats it, `emptyText` where no row falls, nothing on a heading line. */
-  cellText(row: PivotLine, column: PivotLine): string {
+  cellText(row: PivotWindowLine, column: PivotWindowLine): string {
     const layout = this.layout!;
-    if (row.kind === 'header') return '';
+    if (row.kind === 'header' || !layout.ready(row, column)) return '';
     const value = layout.value(row, column);
     return value === undefined ? this.host.emptyText() : this.texts!.value(layout.measureOf(row, column), value);
   }
 
   /** A data cell's context, as `onCellClick` gives it. */
-  cellContext(row: PivotLine, column: PivotLine): PivotGridCellContext<T> {
+  cellContext(row: PivotWindowLine, column: PivotWindowLine): PivotGridCellContext<T> {
     const layout = this.layout!;
     return this.context(row, column, layout.measureOf(row, column), layout.value(row, column), this.cellText(row, column), layout);
   }
@@ -448,7 +479,7 @@ export class PivotView<T> {
     const depth = layout.columnDepth;
     const count = this.headerWidths.length;
     if (row < depth || column < count) return this.places.get(this.partAt(row, column) as ComponentBase)?.text ?? '';
-    return this.cellText(layout.rows[row - depth], layout.columns[column - count]);
+    return this.cellText(layout.rows.at(row - depth), layout.columns.at(column - count));
   }
 
   /**
@@ -527,14 +558,39 @@ export class PivotView<T> {
     if (!layout) return;
     const fixed = this.headerWidths.reduce((a, w) => a + w, 0);
     this.window = this.columns.range(this.start, Math.max(0, this.width - fixed), EXTRA_COLUMNS);
-    // Every column has its track: a cell is placed on its own, the active one too wherever the view is.
-    css(this.viewport, '--_columns', [...this.headerWidths, ...this.sizes].map((w) => `${w}px`).join(' '));
+    this.position();
+    this.placeTracks();
     css(this.viewport, '--_row-px', `${this.rowHeight}px`);
     css(this.head, '--_depth', String(layout.columnDepth));
-    this.position();
     this.placeHead(layout);
     this.placeRows(layout);
     this.syncTabStop();
+    if (layout.parts) this.host.viewing(this.rowWindow, this.window);
+  }
+
+  /**
+   * The tracks of the columns: the row headers', then a track per data column drawn and one for the room of the columns
+   * between them, so the grid has as many tracks as the columns in view, however many the table has.
+   */
+  private placeTracks() {
+    const tracks = this.headerWidths.map((w) => `${w}px`);
+    this.tracks.clear();
+    let at = 0;
+    for (const c of [...new Set(this.shownColumns())].sort((a, b) => a - b)) {
+      const room = this.columns.offsetOf(c) - this.columns.offsetOf(at);
+      if (room > 0) tracks.push(`${room}px`);
+      tracks.push(`${this.sizes[c]}px`);
+      this.tracks.set(c, tracks.length);
+      at = c + 1;
+    }
+    const rest = this.columns.offsetOf(this.sizes.length) - this.columns.offsetOf(at);
+    if (rest > 0) tracks.push(`${rest}px`);
+    css(this.viewport, '--_columns', tracks.join(' '));
+  }
+
+  /** The grid track of a data column drawn. */
+  private trackOf(column: number): number {
+    return this.tracks.get(column) ?? this.headerWidths.length + 1 + column;
   }
 
   /** The active cell's data column, kept drawn; -1 for a column of row headers. */
@@ -571,18 +627,18 @@ export class PivotView<T> {
       else {
         // Where it was first, else looked for.
         const i = this.at.row - depth;
-        if (i >= 0 && i < layout.rows.length && placeKey(layout.rows[i]) === a.row) row = this.at.row;
+        if (i >= 0 && i < layout.rows.length && placeKey(layout.rows.at(i)) === a.row) row = this.at.row;
         else {
-          const found = layout.rows.findIndex((l) => placeKey(l) === a.row);
+          const found = layout.rows.indexOf(a.row);
           row = found >= 0 ? depth + found : -1;
         }
       }
       if (/^r\d+$/.test(a.column)) column = Number(a.column.slice(1)) < count ? Number(a.column.slice(1)) : -1;
       else {
         const c = this.at.column - count;
-        if (c >= 0 && c < layout.columns.length && placeKey(layout.columns[c]) === a.column) column = this.at.column;
+        if (c >= 0 && c < layout.columns.length && placeKey(layout.columns.at(c)) === a.column) column = this.at.column;
         else {
-          const found = layout.columns.findIndex((l) => placeKey(l) === a.column);
+          const found = layout.columns.indexOf(a.column);
           column = found >= 0 ? count + found : -1;
         }
       }
@@ -599,8 +655,8 @@ export class PivotView<T> {
     const depth = layout.columnDepth;
     const count = this.headerWidths.length;
     this.active = {
-      row: row < depth ? `h${row}` : placeKey(layout.rows[row - depth]),
-      column: column < count ? `r${column}` : placeKey(layout.columns[column - count]),
+      row: row < depth ? `h${row}` : placeKey(layout.rows.at(row - depth)),
+      column: column < count ? `r${column}` : placeKey(layout.columns.at(column - count)),
     };
     this.at = { row, column };
   }
@@ -632,18 +688,18 @@ export class PivotView<T> {
   }
 
   /** The column header or row header at a place, with its axis; `null` for the corner and the data cells. */
-  private headerAt(row: number, column: number): { axis: 'row' | 'column'; cell: PivotHeaderCell } | null {
+  private headerAt(row: number, column: number): { axis: 'row' | 'column'; cell: PivotWindowHeader } | null {
     const layout = this.layout!;
     const depth = layout.columnDepth;
     const count = this.headerWidths.length;
     if (row < depth && column >= count) {
       const c = column - count;
-      const cell = layout.columnHeaders.find((h) => h.depth <= row && row < h.depth + h.depthSpan && h.line <= c && c < h.line + h.span);
+      const cell = layout.columns.headers(c, c + 1).find((h) => h.depth <= row && row < h.depth + h.depthSpan);
       return cell ? { axis: 'column', cell } : null;
     }
     if (row >= depth && column < count) {
       const i = row - depth;
-      const cell = layout.rowHeaders.find((h) => h.depth <= column && column < h.depth + h.depthSpan && h.line <= i && i < h.line + h.span);
+      const cell = layout.rows.headers(i, i + 1).find((h) => h.depth <= column && column < h.depth + h.depthSpan);
       return cell ? { axis: 'row', cell } : null;
     }
     return null;
@@ -665,8 +721,8 @@ export class PivotView<T> {
       return null;
     }
     if (row < depth) return this.corners.get(row < depth - 1 ? 'corner' : `title${column}`) ?? null;
-    const line = layout.rows[row - depth];
-    const column_ = layout.columns[column - count];
+    const line = layout.rows.at(row - depth);
+    const column_ = layout.columns.at(column - count);
     return line && column_ ? (this.rows.get(lineKey(line))?.cells.get(lineKey(column_))?.part ?? null) : null;
   }
 
@@ -698,7 +754,7 @@ export class PivotView<T> {
   }
 
   /** The corner and the column headers in the columns in view. */
-  private placeHead(layout: PivotLayout<T>) {
+  private placeHead(layout: PivotTable<T>) {
     const texts = this.texts!;
     const seen = new Set<string>();
     const depth = layout.columnDepth;
@@ -720,7 +776,12 @@ export class PivotView<T> {
     for (let i = 0; i < count; i++) order[depth - 1].push({ at: i - count, part: this.corner(`title${i}`, depth, 1, i + 1, 1, titles[i] ?? '', seen) });
     const { first, end } = this.window;
     const kept = this.keptColumn;
-    for (const cell of layout.columnHeaders) {
+    const cells = layout.columns.headers(first, end);
+    if (kept >= 0 && kept < layout.columns.length && (kept < first || kept >= end)) {
+      const known = new Set(cells.map((c) => `${c.line}|${c.depth}`));
+      cells.push(...layout.columns.headers(kept, kept + 1).filter((c) => !known.has(`${c.line}|${c.depth}`)));
+    }
+    for (const cell of cells) {
       // The part in view of a header over several columns, so its text shows; else the active column's.
       let from = Math.max(cell.line, first);
       let to = Math.min(cell.line + cell.span, end);
@@ -733,12 +794,12 @@ export class PivotView<T> {
       seen.add(key);
       let c = this.heads.get(key);
       if (!c) {
-        c = this.headerCell(this.headRows[cell.depth], cell, 'column', `h${cell.depth}`, placeKey(layout.columns[cell.line]));
+        c = this.headerCell(this.headRows[cell.depth], cell, 'column', `h${cell.depth}`, placeKey(layout.columns.at(cell.line)));
         this.heads.set(key, c);
       }
       order[cell.depth].push({ at: from, part: c.part });
       this.writeHeader(c, cell, 'column', texts);
-      css(c.part, 'grid-column', `${count + 1 + from} / span ${to - from}`);
+      css(c.part, 'grid-column', `${this.trackOf(from)} / span ${to - from}`);
       css(c.part, 'grid-row', `${cell.depth + 1} / span ${cell.depthSpan}`);
       put(c.part, 'aria-colindex', String(count + 1 + cell.line));
       put(c.part, 'aria-colspan', cell.span > 1 ? String(cell.span) : null);
@@ -779,7 +840,7 @@ export class PivotView<T> {
     return c;
   }
 
-  private placeRows(layout: PivotLayout<T>) {
+  private placeRows(layout: PivotTable<T>) {
     const geometry = this.geometry();
     css(this.body, 'block-size', `${geometry.spacerHeight}px`);
     // The rows are placed for a scroll the body can have: a row placed past its end would make the page longer, and the
@@ -789,6 +850,7 @@ export class PivotView<T> {
     const range = geometry.visibleRange(virtualTop);
     const first = Math.max(0, range.first - EXTRA_ROWS);
     const end = Math.min(layout.rows.length, range.end + EXTRA_ROWS);
+    this.rowWindow = { first, end };
     const lines: number[] = [];
     for (let i = first; i < end; i++) lines.push(i);
     const kept = this.keptLine;
@@ -796,20 +858,24 @@ export class PivotView<T> {
     if (apart) lines.push(kept);
     // The row headers each line drawn draws: those that start on it, on the first one in view those that started above,
     // and on the active line apart from them those over it.
-    const heads = new Map<number, PivotHeaderCell[]>();
-    const add = (at: number, cell: PivotHeaderCell) => {
+    const heads = new Map<number, PivotWindowHeader[]>();
+    const add = (at: number, cell: PivotWindowHeader) => {
       const list = heads.get(at);
       if (list) list.push(cell);
       else heads.set(at, [cell]);
     };
-    for (const cell of layout.rowHeaders) {
-      if (apart && cell.line <= kept && kept < cell.line + cell.span) add(kept, cell);
-      if (cell.line + cell.span <= first || cell.line >= end) continue;
-      add(Math.max(cell.line, first), cell);
+    const cells = layout.rows.headers(first, end);
+    const known = new Set(cells.map((c) => `${c.line}|${c.depth}`));
+    for (const cell of cells) add(Math.max(cell.line, first), cell);
+    if (apart) {
+      for (const cell of layout.rows.headers(kept, kept + 1)) {
+        add(kept, cell);
+        if (!known.has(`${cell.line}|${cell.depth}`) && cell.line + cell.span > first && cell.line < end) add(Math.max(cell.line, first), cell);
+      }
     }
     const seen = new Set<string>();
     for (const i of lines) {
-      const line = layout.rows[i];
+      const line = layout.rows.at(i);
       const key = lineKey(line);
       seen.add(key);
       let row = this.rows.get(key);
@@ -829,7 +895,7 @@ export class PivotView<T> {
       // Its headers first, by level, then its cells by column: the order they show in.
       const order = [...row.heads.entries()].sort((a, b) => Number(a[0].split('|')[1]) - Number(b[0].split('|')[1])).map((e) => e[1].part as ComponentBase);
       for (const c of this.shownColumns().sort((a, b) => a - b)) {
-        const cell = row.cells.get(lineKey(layout.columns[c]));
+        const cell = row.cells.get(lineKey(layout.columns.at(c)));
         if (cell) order.push(cell.part);
       }
       orderControls(row.part, order);
@@ -842,7 +908,7 @@ export class PivotView<T> {
     }
   }
 
-  private placeRowHeads(row: Row<T>, cells: readonly PivotHeaderCell[], at: number, layout: PivotLayout<T>) {
+  private placeRowHeads(row: Row<T>, cells: readonly PivotWindowHeader[], at: number, layout: PivotTable<T>) {
     const texts = this.texts!;
     const seen = new Set<string>();
     for (const cell of cells) {
@@ -850,7 +916,7 @@ export class PivotView<T> {
       seen.add(key);
       let c = row.heads.get(key);
       if (!c) {
-        c = this.headerCell(row.part, cell, 'row', placeKey(layout.rows[cell.line]), `r${cell.depth}`);
+        c = this.headerCell(row.part, cell, 'row', placeKey(layout.rows.at(cell.line)), `r${cell.depth}`);
         row.heads.set(key, c);
       }
       this.writeHeader(c, cell, 'row', texts);
@@ -871,17 +937,19 @@ export class PivotView<T> {
     }
   }
 
-  private placeCells(row: Row<T>, layout: PivotLayout<T>) {
+  private placeCells(row: Row<T>, layout: PivotTable<T>) {
     const texts = this.texts!;
     const count = this.headerWidths.length;
     const seen = new Set<string>();
     for (const c of this.shownColumns()) {
-      const column = layout.columns[c];
+      const column = layout.columns.at(c);
       const key = lineKey(column);
       seen.add(key);
       const measure = layout.measureOf(row.line, column);
       const value = layout.value(row.line, column);
-      const shown = row.line.kind === 'header' ? '' : value === undefined ? this.host.emptyText() : texts.value(measure, value);
+      // A value on its way shows nothing yet, and reads as loading.
+      const ready = layout.ready(row.line, column);
+      const shown = row.line.kind === 'header' || !ready ? '' : value === undefined ? this.host.emptyText() : texts.value(measure, value);
       let cell = row.cells.get(key);
       if (!cell) {
         cell = this.dataCell(row, column, measure, value, shown, layout);
@@ -891,12 +959,16 @@ export class PivotView<T> {
       }
       cell.row = row.index;
       cell.column = c;
+      cell.loading = !ready;
+      mark(cell.part, 'data-loading', !ready);
       this.writeRange(cell);
-      css(cell.part, 'grid-column', String(count + 1 + c));
+      css(cell.part, 'grid-column', String(this.trackOf(c)));
       put(cell.part, 'aria-colindex', String(count + 1 + c));
       // A cell no row falls in reads as having no value, whatever `emptyText` shows.
       const read = value === undefined ? '' : shown;
-      put(cell.part, 'aria-label', row.line.kind === 'header' ? null : this.host.cellLabel(this.pathText('row', row.line), this.pathText('column', column), layout.fields.data[measure] ? layout.fields.title(layout.fields.data[measure]) : '', read || texts.noValue()));
+      const waiting = row.line.kind === 'loading' || column.kind === 'loading';
+      const label = waiting ? texts.loading() : this.host.cellLabel(this.pathText('row', row.line), this.pathText('column', column), layout.fields.data[measure] ? layout.fields.title(layout.fields.data[measure]) : '', ready ? read || texts.noValue() : texts.loading());
+      put(cell.part, 'aria-label', row.line.kind === 'header' ? null : label);
     }
     for (const [key, cell] of row.cells) {
       if (!seen.has(key)) {
@@ -906,7 +978,7 @@ export class PivotView<T> {
     }
   }
 
-  private headerCell(parent: ComponentBase, cell: PivotHeaderCell, axis: 'row' | 'column', row: string, column: string): Head {
+  private headerCell(parent: ComponentBase, cell: PivotWindowHeader, axis: 'row' | 'column', row: string, column: string): Head {
     const c = part<HTMLDivElement>(parent, 'div', 'mx-pivot-grid__header');
     c.attr.add({ role: axis === 'row' ? 'rowheader' : 'columnheader', tabindex: '-1' });
     put(c, 'data-axis', axis);
@@ -922,21 +994,24 @@ export class PivotView<T> {
     return { part: c, toggle, label: part<HTMLSpanElement>(toggle, 'span', 'mx-pivot-grid__text') };
   }
 
-  private writeHeader(c: Head, cell: PivotHeaderCell, axis: 'row' | 'column', texts: PivotTexts<T>) {
+  private writeHeader(c: Head, cell: PivotWindowHeader, axis: 'row' | 'column', texts: PivotTexts<T>) {
     put(c.part, 'data-kind', cell.kind);
     text(c.label, this.headerText(cell, axis, texts));
+    // A member not read yet shows nothing, and reads as loading.
+    put(c.part, 'aria-label', cell.kind === 'loading' ? texts.loading() : null);
     put(c.part, 'aria-expanded', c.toggle ? String(cell.open === true) : null);
   }
 
   /** What a header shows: its data field's title, its member's total, or its member. */
-  private headerText(cell: PivotHeaderCell, axis: 'row' | 'column', texts = this.texts!): string {
+  private headerText(cell: PivotWindowHeader, axis: 'row' | 'column', texts = this.texts!): string {
     const layout = this.layout!;
     if (cell.kind === 'measure') return layout.fields.title(layout.fields.data[cell.measure]);
+    if (cell.kind === 'loading') return '';
     return cell.kind === 'total' ? texts.total(axis, cell.member) : texts.member(axis, cell.member);
   }
 
   /** A line as it is read out: the members from the top down ("East › Ankara"), a total, or the grand total. */
-  private pathText(axis: 'row' | 'column', line: PivotLine): string {
+  private pathText(axis: 'row' | 'column', line: PivotWindowLine): string {
     const texts = this.texts!;
     const path = line.member.path;
     if (!path.length) return texts.member(axis, line.member);
@@ -946,26 +1021,26 @@ export class PivotView<T> {
     return parts.join(' › ');
   }
 
-  private context(line: PivotLine, column: PivotLine, measure: number, value: unknown, shown: string, layout: PivotLayout<T>): Context<T> {
+  private context(line: PivotWindowLine, column: PivotWindowLine, measure: number, value: unknown, shown: string, layout: PivotTable<T>): Context<T> {
     return {
       rowPath: line.member.path,
       columnPath: column.member.path,
-      rowKind: line.kind === 'header' ? 'member' : line.kind,
-      columnKind: column.kind === 'header' ? 'member' : column.kind,
+      rowKind: line.kind === 'header' || line.kind === 'loading' ? 'member' : line.kind,
+      columnKind: column.kind === 'header' || column.kind === 'loading' ? 'member' : column.kind,
       dataField: layout.fields.data[measure],
       value,
       text: shown,
     };
   }
 
-  private dataCell(row: Row<T>, column: PivotLine, measure: number, value: unknown, shown: string, layout: PivotLayout<T>): Cell<T> {
+  private dataCell(row: Row<T>, column: PivotWindowLine, measure: number, value: unknown, shown: string, layout: PivotTable<T>): Cell<T> {
     const p = part<HTMLDivElement>(row.part, 'div', 'mx-pivot-grid__cell');
     p.attr.add({ role: 'gridcell', tabindex: '-1' });
     const at = { row: placeKey(row.line), column: placeKey(column) };
     p.motif.on('focus', () => this.took(at.row, at.column));
     const template = this.host.cellTemplate();
     const ctx = template ? reactive(this.context(row.line, column, measure, value, shown, layout)) : this.context(row.line, column, measure, value, shown, layout);
-    const cell: Cell<T> = { part: p, ctx, content: null, className: '', row: row.index, column: 0 };
+    const cell: Cell<T> = { part: p, ctx, content: null, className: '', row: row.index, column: 0, loading: false };
     this.places.set(p, { ...at, cell });
     p.motif.on('pointerdown', (_: unknown, e: PointerEvent) => this.pressCell(cell, e));
     if (template) {
@@ -977,13 +1052,15 @@ export class PivotView<T> {
     } else {
       text(p, shown);
     }
-    p.motif.on('click', (_: unknown, e: MouseEvent) => this.host.cellClick(cell.ctx, e));
+    p.motif.on('click', (_: unknown, e: MouseEvent) => {
+      if (!cell.loading) this.host.cellClick(cell.ctx, e);
+    });
     this.writeKind(cell, row.line, column);
     this.writeClass(cell);
     return cell;
   }
 
-  private writeCell(cell: Cell<T>, line: PivotLine, column: PivotLine, measure: number, value: unknown, shown: string, layout: PivotLayout<T>) {
+  private writeCell(cell: Cell<T>, line: PivotWindowLine, column: PivotWindowLine, measure: number, value: unknown, shown: string, layout: PivotTable<T>) {
     const ctx = cell.ctx;
     const next = this.context(line, column, measure, value, shown, layout);
     const changed = ctx.value !== next.value || ctx.text !== next.text || ctx.dataField !== next.dataField;
@@ -995,7 +1072,7 @@ export class PivotView<T> {
     this.writeKind(cell, line, column);
   }
 
-  private writeKind(cell: Cell<T>, line: PivotLine, column: PivotLine) {
+  private writeKind(cell: Cell<T>, line: PivotWindowLine, column: PivotWindowLine) {
     put(cell.part, 'data-row-kind', line.kind === 'member' ? null : line.kind);
     put(cell.part, 'data-column-kind', column.kind === 'member' ? null : column.kind);
   }

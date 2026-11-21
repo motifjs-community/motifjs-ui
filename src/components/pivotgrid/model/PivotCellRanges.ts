@@ -1,5 +1,4 @@
-import type { PivotLine } from './pivot-line';
-import { placeKey } from './pivot-line-key';
+import type { PivotAxisLines } from './PivotTable';
 
 /** A data cell by the keys of its row line and its column line (`placeKey`). */
 export interface PivotCellKey {
@@ -21,10 +20,10 @@ export interface PivotCellRect {
   end: number;
 }
 
-/** The lines of both axes, as a layout has them. */
+/** The lines of both axes, as a table has them. */
 interface Lines {
-  readonly rows: readonly PivotLine[];
-  readonly columns: readonly PivotLine[];
+  readonly rows: PivotAxisLines;
+  readonly columns: PivotAxisLines;
 }
 
 /**
@@ -33,7 +32,7 @@ interface Lines {
  */
 export class PivotCellRanges {
   private list: PivotCellRangeKeys[] = [];
-  private placed: { lines: Lines; rects: PivotCellRect[]; rows: Map<string, number>; columns: Map<string, number> } | null = null;
+  private placed: { lines: Lines; rects: PivotCellRect[]; ends: { from: { row: number; column: number }; to: { row: number; column: number } }[] } | null = null;
 
   get ranges(): readonly PivotCellRangeKeys[] {
     return this.list;
@@ -71,35 +70,40 @@ export class PivotCellRanges {
   rects(lines: Lines): readonly PivotCellRect[] {
     const placed = this.placed;
     if (placed?.lines === lines) return placed.rects;
-    const rows = new Map(lines.rows.map((l, i) => [placeKey(l), i]));
-    const columns = new Map(lines.columns.map((l, i) => [placeKey(l), i]));
     const rects: PivotCellRect[] = [];
+    const ends: { from: { row: number; column: number }; to: { row: number; column: number } }[] = [];
     const kept: PivotCellRangeKeys[] = [];
     for (const r of this.list) {
-      const top = rows.get(r.from.row);
-      const bottom = rows.get(r.to.row);
-      const start = columns.get(r.from.column);
-      const end = columns.get(r.to.column);
-      if (top === undefined || bottom === undefined || start === undefined || end === undefined) continue;
+      const top = lines.rows.indexOf(r.from.row);
+      const bottom = lines.rows.indexOf(r.to.row);
+      const start = lines.columns.indexOf(r.from.column);
+      const end = lines.columns.indexOf(r.to.column);
+      if (top < 0 || bottom < 0 || start < 0 || end < 0) continue;
       kept.push(r);
+      ends.push({ from: { row: top, column: start }, to: { row: bottom, column: end } });
       rects.push({ top: Math.min(top, bottom), bottom: Math.max(top, bottom), start: Math.min(start, end), end: Math.max(start, end) });
     }
     this.list = kept;
-    this.placed = { lines, rects, rows, columns };
+    this.placed = { lines, rects, ends };
     return rects;
   }
 
   /** The corners of the ranges as places of the lines of `lines`; those with a corner gone leave. */
   ends(lines: Lines): { from: { row: number; column: number }; to: { row: number; column: number } }[] {
     this.rects(lines);
-    const { rows, columns } = this.placed!;
-    const at = (k: PivotCellKey) => ({ row: rows.get(k.row)!, column: columns.get(k.column)! });
-    return this.list.map((r) => ({ from: at(r.from), to: at(r.to) }));
+    return this.placed!.ends;
   }
 
   /** Whether the cell of row line `row` and column line `column` of `lines` is in a range. */
   has(lines: Lines, row: number, column: number): boolean {
     return this.rects(lines).some((r) => row >= r.top && row <= r.bottom && column >= r.start && column <= r.end);
+  }
+
+  /** The number of cells in the ranges, each once. */
+  size(lines: Lines): number {
+    const rects = this.rects(lines);
+    if (rects.length < 2) return rects.reduce((n, r) => n + (r.bottom - r.top + 1) * (r.end - r.start + 1), 0);
+    return this.cells(lines).length;
   }
 
   /** The cells in a range, each once, row by row and in each row by column: places of the lines of `lines`. */

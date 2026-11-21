@@ -157,6 +157,27 @@ describe('PivotAxisWindow', () => {
     expect(window.length).toBe(closed.layout.rows.length);
   });
 
+  it('finds the place of a line by its key, a member not read yet by its place, a pinned member through the cache', async () => {
+    const keyOf = (l: PivotWindowLine) => `${l.kind === 'total' || l.kind === 'grand' ? l.kind : 'member'}|${JSON.stringify(l.member.path)}|${l.measure}`;
+    for (const layout of [{}, { rowHeaderLayout: 'tree' as const, showTotalsPrior: 'rows' as const }, { dataFieldArea: 'row' as const }]) {
+      const { window } = await both({ fields: [region, city, product, amount, count], open: [{ path: ['South'], open: true }, { path: ['South', 'Konya'], open: true }], layout, block: 2 });
+      const waiting = window.lines(0, window.length).map((l, i) => [i, keyOf(l)] as const);
+      expect(waiting.filter(([i, key]) => window.indexOf(key) !== i)).toEqual([]);
+      await window.want(0, window.length);
+      const read = window.lines(0, window.length).map((l, i) => [i, keyOf(l)] as const);
+      expect(read.filter(([i, key]) => window.indexOf(key) !== i)).toEqual([]);
+      // The keys of members not read stay good once they are read.
+      expect(waiting.filter(([i, key]) => window.indexOf(key) !== i)).toEqual([]);
+    }
+    const { window } = await both({ fields: [region, city, amount], open: [{ path: ['South'], open: true }], block: 1 });
+    (window as unknown as { options: { cacheBlocks: number } }).options.cacheBlocks = 1;
+    await window.want(0, 1);
+    const east = keyOf(window.line(0));
+    window.pin([east]);
+    await window.want(window.length - 2, window.length);
+    expect([window.indexOf(east), window.line(0).kind]).toEqual([0, 'member']);
+  });
+
   it('lets go of the parts used longest ago past its cache, and reads them again when wanted', async () => {
     const { window, asked } = await both({ fields: [region, city, amount], open: [{ path: ['South'], open: true }], block: 1 });
     (window as unknown as { options: { cacheBlocks: number } }).options.cacheBlocks = 2;

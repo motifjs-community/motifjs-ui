@@ -76,7 +76,7 @@ afterEach(async () => {
 describe('PivotGrid', () => {
   it('draws the members, the values and the totals of rows in memory, and names its parts for assistive technology', async () => {
     const ready: number[] = [];
-    const grid = await make({ onContentReady: (e) => ready.push(e.result.rows.count) });
+    const grid = await make({ onContentReady: (e) => ready.push(e.result!.rows.count) });
     expect(head(grid)).toEqual(['Figs', 'Tea', 'Grand total']);
     expect(rows(grid)).toEqual(['East | 20 | 15 | 35', 'West | 7 | 3 | 10', 'Grand total | 27 | 18 | 45']);
     expect([grid.status, ready]).toEqual(['ready', [5]]);

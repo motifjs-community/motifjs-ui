@@ -5,12 +5,14 @@ import { uiLocale } from '../../../core/ui-locale';
 import type { UiStrings } from '../../../core/ui-strings';
 import { CellFormatter } from '../../../parts/table/CellFormatter';
 import type { PivotGridField } from '../pivot-grid-field';
+import type { PivotWindowLine } from './PivotAxisWindow';
 import { PivotCellRanges } from './PivotCellRanges';
 import { copyCells, copyText } from './pivot-copy';
 import { placeKey } from './pivot-line-key';
 import { PivotExpansion } from './PivotExpansion';
 import { PivotFields } from './PivotFields';
 import { PivotLayout } from './PivotLayout';
+import { PivotWholeTable } from './PivotTable';
 import { PivotTexts } from './PivotTexts';
 
 type Sale = { region: string; city: string; product: string; amount: number };
@@ -38,11 +40,11 @@ function layout(open: (e: PivotExpansion) => void = () => {}) {
   open(expansion);
   const texts = new PivotTexts(model, new CellFormatter('en-US', () => ['Yes', 'No']), text);
   const out = new PivotLayout(result, model, expansion, { rowHeaderLayout: 'tree', dataFieldArea: 'column', showRowTotals: true, showColumnTotals: true, showRowGrandTotals: true, showColumnGrandTotals: true, showTotalsPrior: 'none' }, (axis, m) => texts.member(axis, m), new Intl.Collator('en'));
-  return { out, texts };
+  return { out: new PivotWholeTable(out), texts };
 }
 
 /** The cell of row line `row` and column line `column`, by its keys. */
-const at = (l: PivotLayout<Sale>, row: number, column: number) => ({ row: placeKey(l.rows[row]), column: placeKey(l.columns[column]) });
+const at = (l: PivotWholeTable<Sale>, row: number, column: number) => ({ row: placeKey(l.rows.at(row)), column: placeKey(l.columns.at(column)) });
 
 describe('PivotCellRanges', () => {
   it('keeps ranges by their lines through a new layout, and drops one whose corner is gone', () => {
@@ -83,7 +85,7 @@ describe('copyCells', () => {
     r.start(at(out, 1, 0), false);
     r.extend(at(out, 2, 1));
     r.start(at(out, 4, 2), true);
-    const shown = (row: (typeof out.rows)[number], column: (typeof out.columns)[number]) => String(out.value(row, column) ?? '–');
+    const shown = (row: PivotWindowLine, column: PivotWindowLine) => String(out.value(row, column) ?? '–');
     const copy = copyCells(out, texts, r.cells(out), shown, 'Region › City')!;
     expect(copy.text.split('\r\n')).toEqual(['Region › City\tFigs\tTea\tGrand total', 'East › Ankara\t20\t10\t', 'East › Bursa\t–\t5\t', 'West\t\t\t7']);
     expect(copy.cells).toBe(5);

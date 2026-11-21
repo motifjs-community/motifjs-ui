@@ -21,6 +21,16 @@ export class PivotExpansion {
     return this.whole[axis].get(level) ?? this.all[axis] ?? levels[level]?.field.expanded === true;
   }
 
+  /** Whether the members of a level (0 is the top) are open unless opened or closed one by one. */
+  levelOpen(axis: Axis, level: number, levels: Levels): boolean {
+    return this.whole[axis].get(level) ?? this.all[axis] ?? levels[level]?.field.expanded === true;
+  }
+
+  /** The members of an axis opened or closed one by one. */
+  explicit(axis: Axis): { path: unknown[]; open: boolean }[] {
+    return [...this.own[axis].values()].map((e) => ({ path: [...e.path], open: e.open }));
+  }
+
   set(axis: Axis, path: readonly unknown[], open: boolean) {
     this.own[axis].set(JSON.stringify(path), { path: [...path], open });
   }

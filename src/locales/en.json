@@ -932,5 +932,6 @@
   "pivotSortByRow": "Sort “{field}” by this row",
   "pivotHideField": "Hide “{title}”",
   "pivotCopiedCell": "Cell copied",
-  "pivotCopiedCells": "{count, plural, one {# cell copied} other {# cells copied}}"
+  "pivotCopiedCells": "{count, plural, one {# cell copied} other {# cells copied}}",
+  "pivotCopyTooMany": "Too many cells to copy: {count, number} of at most {limit, number}"
 }

@@ -84,6 +84,11 @@ export class PivotTexts<T> {
     return this.text('pivotNoValue');
   }
 
+  /** What a member or a value not read yet is read as, in a pivot read in parts. */
+  loading(): string {
+    return this.text('loading');
+  }
+
   /** A value of a data field; `''` for none. A count shows as a plain number unless the field has a format. */
   value(measure: number, value: unknown): string {
     const field = this.fields.data[measure];

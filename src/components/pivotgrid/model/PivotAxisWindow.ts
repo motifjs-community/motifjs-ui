@@ -18,7 +18,7 @@ export interface PivotWindowLevel<T = unknown> {
   /** Orders the members of the level here, as the axis shows them; their parent's children then come whole. */
   readonly order?: (a: data.PivotMember, b: data.PivotMember) => number;
   /** Orders them on the data layer by a data field. */
-  readonly summary?: data.PivotSummarySort;
+  readonly summary?: data.PivotSummarySort<T>;
   /** An open member of the level has a total line. */
   readonly totals: boolean;
   /** The members of the level are open unless they are closed one by one. */
@@ -27,7 +27,7 @@ export interface PivotWindowLevel<T = unknown> {
 
 /** The members and numbers an axis loaded in parts reads; the pivot adds its filter, kept members and data fields. */
 export interface PivotAxisSource<T = unknown> {
-  members(levels: readonly data.PivotLevel<T>[], slices: readonly data.PivotSlice[], more: { childCounts?: boolean; find?: readonly (readonly unknown[])[]; sortBySummary?: data.PivotSummarySort }, signal: AbortSignal): Promise<data.PivotMembersResult>;
+  members(levels: readonly data.PivotLevel<T>[], slices: readonly data.PivotSlice[], more: { childCounts?: boolean; find?: readonly (readonly unknown[])[]; sortBySummary?: data.PivotSummarySort<T> }, signal: AbortSignal): Promise<data.PivotMembersResult>;
   counts(levels: readonly data.PivotLevel<T>[], paths: readonly (readonly unknown[])[], signal: AbortSignal): Promise<data.PivotCountsResult>;
 }
 
@@ -105,8 +105,11 @@ export class PivotAxisWindow<T = unknown> {
   /** The members opened or closed one by one, by their paths' keys, with their paths as given. */
   private readonly explicit = new Map<string, { path: readonly unknown[]; open: boolean }>();
   private readonly loading = new Set<string>();
+  /** The paths of the members kept through `cacheBlocks`, as `JSON` text. */
+  private readonly pinned = new Set<string>();
   private readonly controller = new AbortController();
   private used = 0;
+  private held = false;
 
   constructor(
     private readonly options: PivotAxisWindowOptions<T>,
@@ -244,9 +247,99 @@ export class PivotAxisWindow<T = unknown> {
     this.measure(this.root);
   }
 
+  /**
+   * The place of the line a key names (`placeKey`): a member known, its total, the grand total, or the member at a place
+   * not read yet (its key holds `{ loading: place }`); -1 for a member not known.
+   */
+  indexOf(key: string): number {
+    const bar = key.indexOf('|');
+    const last = key.lastIndexOf('|');
+    if (bar < 0 || last <= bar) return -1;
+    const kind = key.slice(0, bar);
+    const measure = Number(key.slice(last + 1));
+    let path: unknown[];
+    try {
+      path = JSON.parse(key.slice(bar + 1, last)) as unknown[];
+    } catch {
+      return -1;
+    }
+    const through = Math.max(0, measure);
+    if (kind === 'grand') {
+      const before = this.before(this.root).reduce((sum, p) => sum + p.lines, 0);
+      return before ? through : before + this.root.childLines + through;
+    }
+    const tail = path[path.length - 1];
+    if (tail && typeof tail === 'object' && 'loading' in tail) {
+      const parent = this.nodeAt(path.slice(0, -1));
+      const index = Number((tail as { loading: unknown }).loading);
+      if (!parent || !parent.open || !(index >= 0 && index < parent.total)) return -1;
+      return this.childStart(parent, index) + through;
+    }
+    const node = this.nodeAt(path);
+    if (!node || node === this.root) return -1;
+    const start = this.startOf(node);
+    if (kind === 'member') {
+      if (!node.open) return start + through;
+      // An open member's own line is its heading line, in the tree layout.
+      return this.before(node).some((p) => p.kind === 'header') ? start : -1;
+    }
+    if (kind !== 'total' || !node.open) return -1;
+    let at = start;
+    for (const p of this.before(node)) {
+      if (p.kind === 'total') return at + through;
+      at += p.lines;
+    }
+    at += node.childLines;
+    for (const p of this.after(node)) if (p.kind === 'total') return at + through;
+    return -1;
+  }
+
+  /** Keeps every part read (`true`), until `false`: the parts of a copy stay until it is made. */
+  hold(on: boolean) {
+    this.held = on;
+  }
+
+  /** Keeps the members these keys name through `cacheBlocks`: the active cell, the corners of the cell ranges. */
+  pin(keys: readonly string[]) {
+    this.pinned.clear();
+    for (const key of keys) {
+      const bar = key.indexOf('|');
+      const last = key.lastIndexOf('|');
+      if (bar >= 0 && last > bar) this.pinned.add(key.slice(bar + 1, last));
+    }
+  }
+
   /** Stops what it reads. */
   dispose() {
     this.controller.abort();
+  }
+
+  /** The first line of a member: its parent's first line of children and the lines of the children before it. */
+  private startOf(node: AxisNode): number {
+    if (!node.parent) return 0;
+    return this.childStart(node.parent, node.index);
+  }
+
+  /** Where the child at a place of an open member starts. */
+  private childStart(parent: AxisNode, index: number): number {
+    const own = parent.parent ? this.startOf(parent) : 0;
+    const before = this.before(parent).reduce((sum, p) => sum + p.lines, 0);
+    const opened = parent.opened;
+    let lo = 0;
+    let hi = opened.length - 1;
+    let k = -1;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      if (opened[mid].index <= index) {
+        k = mid;
+        lo = mid + 1;
+      } else hi = mid - 1;
+    }
+    let offset: number;
+    if (k < 0) offset = index * this.options.unit;
+    else if (opened[k].index === index) offset = parent.starts[k].line;
+    else offset = parent.starts[k].line + opened[k].lines + (index - opened[k].index - 1) * this.options.unit;
+    return own + before + offset;
   }
 
   /** The data layer's levels down to `n`. */
@@ -349,6 +442,7 @@ export class PivotAxisWindow<T = unknown> {
 
   /** Lets go of the parts used longest ago, past `cacheBlocks`: their closed members are read again when wanted. */
   private forget() {
+    if (this.held) return;
     const blocks: { parent: AxisNode; block: number; used: number }[] = [];
     const visit = (node: AxisNode) => {
       if (!node.whole) for (const [block, used] of node.blocks) blocks.push({ parent: node, block, used });
@@ -362,7 +456,7 @@ export class PivotAxisWindow<T = unknown> {
       const from = block * this.options.block;
       for (let index = from; index < from + this.options.block; index++) {
         const node = parent.known.get(index);
-        if (node && !node.open) parent.known.delete(index);
+        if (node && !node.open && !this.pinned.has(JSON.stringify(node.member.path))) parent.known.delete(index);
       }
     }
   }
