@@ -17,6 +17,7 @@ const KEYS = [
   ['Ctrl + A, Escape', 'With `cellSelection`, select every data cell, or clear the ranges. A move without Shift clears them too.'],
   ['Ctrl + C', 'Copy the cell ranges with the names of their rows and columns, or the active cell\'s text without them.'],
   ['Shift + F10, the menu key','Open the menu of the active header, title or cell, at it, with the focus on its first item: open and close, the whole level, sorting by its row or column, hiding its field, the field chooser. Escape gives the focus back to the cell.'],
+  ['Left / Right after “Width” in a menu', 'Resize the column of the header or title the menu opened on, by `columnResizing.step` pixels, with Shift by `fineStep`; Enter or Tab keeps the width, Escape takes it back. Each step is announced (“Amount: 130 pixels”).'],
   ['Arrow keys, Home / End on a chip', 'In the field panel, which is one Tab stop of its own, move from chip to chip across the areas, or to the first and the last.'],
   ['Enter, Space on a chip', 'Turn the order of a row or column field\'s members around.'],
   ['Shift + Left / Right, Delete on a chip', 'Move the chip along its area, or take the field out of the areas.'],

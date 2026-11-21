@@ -38,7 +38,7 @@ export default async function ({ page, base, check, axeSource }) {
 
   await header('Marmara').click({ button: 'right' });
   await page.waitForSelector(menu, { timeout: 5000 });
-  check('pivotgrid menu: a right click on a row header opens its items', (await items()) === 'Expand,Expand all,Collapse all,Sort “Product” by this row ›,Hide “Region”,Field chooser', await items());
+  check('pivotgrid menu: a right click on a row header opens its items', (await items()) === 'Expand,Expand all,Collapse all,Sort “Product” by this row ›,Hide “Region”,Width,Field chooser', await items());
   await page.keyboard.press('Escape');
 
   await header('Coffee').click({ button: 'right' });

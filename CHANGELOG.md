@@ -234,6 +234,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   `pivotExporting`, `pivotExported`, `pivotExportFailed`, `pivotExportCanceled`, `pivotExportProgress`,
   `pivotExportCancel`, and the place `pivotgrid.export-button`. Docs: an "Export" page, and its own browser check
   (`e2e/checks/128-pivotgrid-export.mjs`).
+- `PivotGrid` column widths: the end of a column header drags its column wider or narrower, and the end of a title of
+  the corner a column of row headers; "Width" in a header's menu resizes with the arrow keys (Shift a pixel, Enter or
+  Tab keeps it, Escape takes it back, each step announced). A data column takes its data field's width, so every column
+  of the data field follows. The widths are kept in the `state` (a field's `width` in its entry, those of the tree's
+  column, the data field titles and the data columns of several data fields in `widths`) over the fields' `width`;
+  `onColumnResized`, `columnWidth(column)`, `resizeColumn(column, width)`, `columnResizing` (`enabled`, `minWidth`,
+  `step`, `fineStep`) and a field's `allowResizing`. The strings `pivotResizeColumn`, `pivotResizingHint`,
+  `pivotWidthIs`, the unit `pivotgrid.resize` and the token `pivotgrid.resize-hit-width`. Docs: "Column widths" on the
+  "Totals and layout" page, and its own browser check (`e2e/checks/129-pivotgrid-resize.mjs`).
 - A `TableSheet` may keep columns of row headers in view (`headerColumns`) and give a cell number and date formats of
   its own and a bold total (`numberFormat`, `dateFormat`, `strong`); the Excel and PDF writers follow them.
 

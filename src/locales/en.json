@@ -941,5 +941,8 @@
   "pivotExportFailed": "The export failed.",
   "pivotExportCanceled": "The export was stopped.",
   "pivotExportProgress": "{loaded, number} of {total, plural, one {# row} other {# rows}}",
-  "pivotExportCancel": "Stop"
+  "pivotExportCancel": "Stop",
+  "pivotResizeColumn": "Width",
+  "pivotResizingHint": "Resizing {title}. Left and right arrows change the width, Enter keeps it, Escape cancels.",
+  "pivotWidthIs": "{title}: {width} pixels"
 }

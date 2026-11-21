@@ -992,4 +992,7 @@ export interface UiStrings {
   pivotExportCanceled: string;
   pivotExportProgress: string;
   pivotExportCancel: string;
+  pivotResizeColumn: string;
+  pivotResizingHint: string;
+  pivotWidthIs: string;
 }

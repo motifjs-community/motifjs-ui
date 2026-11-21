@@ -2737,6 +2737,7 @@
     --_pivotgrid-range-border-color: var(--mx-pivotgrid-range-border-color);
     --_pivotgrid-range-border-width: var(--mx-pivotgrid-range-border-width);
     --_pivotgrid-range-anchor-fill: var(--mx-pivotgrid-range-anchor-fill);
+    --_pivotgrid-resize-hit-width: var(--mx-pivotgrid-resize-hit-width);
     --_pivotgrid-grid-bg: var(--mx-pivotgrid-grid-bg);
     --_pivotgrid-grid-border-width: var(--mx-pivotgrid-grid-border-width);
     --_pivotgrid-grid-border-color: var(--mx-pivotgrid-grid-border-color);
@@ -2804,6 +2805,10 @@
     --_pivotgrid-note-padding-inline: var(--mx-pivotgrid-note-padding-inline);
     --_pivotgrid-note-gap: var(--mx-pivotgrid-note-gap);
     --_pivotgrid-note-color: var(--mx-pivotgrid-note-color);
+    --_pivotgrid-resize-width: var(--mx-pivotgrid-resize-width);
+    --_pivotgrid-resize-bg: var(--mx-pivotgrid-resize-bg);
+    --_pivotgrid-resize-active-width: var(--mx-pivotgrid-resize-active-width);
+    --_pivotgrid-resize-active-bg: var(--mx-pivotgrid-resize-active-bg);
     --_pivotgrid-field-panel-padding-block: var(--mx-pivotgrid-field-panel-padding-block);
     --_pivotgrid-field-panel-padding-inline: var(--mx-pivotgrid-field-panel-padding-inline);
     --_pivotgrid-field-panel-bg: var(--mx-pivotgrid-field-panel-bg);

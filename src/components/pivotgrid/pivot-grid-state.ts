@@ -10,6 +10,11 @@ export interface PivotGridState {
   fields: PivotGridFieldState[];
   /** The members opened or closed on the rows and on the columns. */
   expanded: { row: PivotGridAxisState; column: PivotGridAxisState };
+  /**
+   * The widths the user gave the columns of no field, in pixels: the column of row headers in the tree layout, the column
+   * of data field titles, and the data columns where each shows several data fields or none.
+   */
+  widths?: { tree?: number; titles?: number; data?: number };
 }
 
 /** A field's options the user changed; `null` for one taken away (a field taken out of every area has `area: null`). */
@@ -24,6 +29,8 @@ export interface PivotGridFieldState {
   sortBySummaryPath?: readonly unknown[] | null;
   filterValues?: readonly unknown[] | null;
   filterType?: 'include' | 'exclude' | null;
+  /** The width of the field's columns the user resized, in pixels. */
+  width?: number | null;
 }
 
 /** The members of an axis opened or closed: all at once, a level whole, or one by one. */

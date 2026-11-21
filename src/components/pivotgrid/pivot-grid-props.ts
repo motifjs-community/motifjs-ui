@@ -8,6 +8,8 @@ import type { PivotGridCellDblClickEventArgs } from './pivot-grid-cell-dbl-click
 import type { PivotGridCellContext } from './pivot-grid-cell-context';
 import type { PivotGridContentReadyEventArgs } from './pivot-grid-content-ready-event-args';
 import type { PivotGridCellSelectionChangedEventArgs } from './pivot-grid-cell-selection-changed-event-args';
+import type { PivotGridColumnResizedEventArgs } from './pivot-grid-column-resized-event-args';
+import type { PivotGridColumnResizing } from './pivot-grid-column-resizing';
 import type { PivotGridContextMenuPreparingEventArgs } from './pivot-grid-context-menu-preparing-event-args';
 import type { PivotGridCopyingEventArgs } from './pivot-grid-copying-event-args';
 import type { PivotGridDataErrorEventArgs } from './pivot-grid-data-error-event-args';
@@ -87,6 +89,8 @@ export interface PivotGridProps<T = any> extends ControlProps {
   label?: Bind<string>;
   /** What the pivot offers to export: a button at the end of the field panel and "Export" in the table's menu. */
   export?: Bind<PivotGridExport | undefined>;
+  /** How the user resizes columns: by dragging a header's end, or with "Width" in its menu and the arrow keys. */
+  columnResizing?: Bind<PivotGridColumnResizing>;
   onCellClick?: (e: PivotGridCellClickEventArgs<T>) => void;
   onCellDblClick?: (e: PivotGridCellDblClickEventArgs<T>) => void;
   onExpanding?: (e: PivotGridExpandingEventArgs) => void;
@@ -99,4 +103,5 @@ export interface PivotGridProps<T = any> extends ControlProps {
   onCopying?: (e: PivotGridCopyingEventArgs) => void;
   onExporting?: (e: PivotGridExportingEventArgs) => void;
   onExported?: (e: PivotGridExportedEventArgs) => void;
+  onColumnResized?: (e: PivotGridColumnResizedEventArgs<T>) => void;
 }

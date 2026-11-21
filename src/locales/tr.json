@@ -941,5 +941,8 @@
   "pivotExportFailed": "Dışa aktarılamadı.",
   "pivotExportCanceled": "Dışa aktarma durduruldu.",
   "pivotExportProgress": "{loaded, number} / {total, number} satır",
-  "pivotExportCancel": "Durdur"
+  "pivotExportCancel": "Durdur",
+  "pivotResizeColumn": "Genişlik",
+  "pivotResizingHint": "{title} genişliği değişiyor. Sol ve sağ oklar değiştirir, Enter bırakır, Esc vazgeçer.",
+  "pivotWidthIs": "{title}: {width} piksel"
 }

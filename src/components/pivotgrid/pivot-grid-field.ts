@@ -80,6 +80,8 @@ export interface PivotGridField<T = any> {
   allowSorting?: boolean;
   /** Whether the user can choose the values the field keeps, in its header filter. The default is `true`. */
   allowFiltering?: boolean;
+  /** Whether the user can resize the field's columns (`columnResizing`). The default is `true`. */
+  allowResizing?: boolean;
   /** The width of the field's column of row headers in the tabular layout, or of a data field's cells, in pixels. */
   width?: number;
   /** How a data field sums up its rows. The default is `'count'`. */

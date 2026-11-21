@@ -1,6 +1,7 @@
 /* PivotGrid. The look binds to data-kind (member | total | grand | header) on body rows, data-kind (member | total |
    grand | measure), data-axis (row | column), data-expandable and aria-expanded (its member opens, and is open) on
-   header cells, data-row-kind and data-column-kind (total | grand) on cells, and in the field panel data-area and
+   header cells, data-resizing on a header or a title of the corner while its column is resized (the .mx-pivot-grid__resize
+   at its end), data-row-kind and data-column-kind (total | grand) on cells, and in the field panel data-area and
    data-drop on an area and data-area, data-sort (asc | desc), data-sortable, data-locked and data-dragging on a chip. Column widths come from --_columns
    on the viewport, the row height from --_row-px; a row header sticks at its offset from the start (--_at) and a
    tree's member sits in by --_level. Only the layout is here: every piece's look is a unit of the pivot's schema
@@ -91,7 +92,31 @@
   }
 
   .mx-pivot-grid__header[data-axis='column'] {
+    position: relative;
     justify-content: center;
+  }
+
+  /* The place at a header's end where its column is resized, and its line (the `resize` unit), the whole height while it
+     is used. */
+  .mx-pivot-grid__resize {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    inline-size: var(--_pivotgrid-resize-hit-width);
+    cursor: col-resize;
+    touch-action: none;
+  }
+
+  .mx-pivot-grid__resize::after {
+    content: '';
+    position: absolute;
+    inset-block: 25%;
+    inset-inline-end: 0;
+  }
+
+  .mx-pivot-grid__resize:hover::after,
+  [data-resizing] > .mx-pivot-grid__resize::after {
+    inset-block: 0;
   }
 
   /* Row headers and the corner stay at the start while the cells scroll under them. */

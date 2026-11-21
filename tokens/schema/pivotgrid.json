@@ -19,6 +19,7 @@
     "range-border-color": { "$type": "color", "$description": "The frame around a cell range." },
     "range-border-width": { "$type": "dimension" },
     "range-anchor-fill": { "$type": "color", "$description": "The fill of the cell the last range started on." },
+    "resize-hit-width": { "$type": "dimension", "$description": "How wide the place to resize a column at its header's end is, for the pointer." },
     "$places": {
       "values-apply": {
         "$description": "The header filter's Apply.",
@@ -129,6 +130,13 @@
       "note": {
         "$description": "The line under the table that tells a failed load, with its Retry button.",
         "selector": ".mx-pivot-grid__note"
+      },
+      "resize": {
+        "$description": "The line at a header's end where its column is resized (`active`: under the pointer, or while it is resized).",
+        "selector": ".mx-pivot-grid__resize::after",
+        "states": {
+          "active": ".mx-pivot-grid__resize:hover::after, [data-resizing] > .mx-pivot-grid__resize::after"
+        }
       },
       "field-panel": {
         "$description": "The field panel over the table: the areas of the filter, data, column and row fields.",

@@ -93,12 +93,12 @@ afterEach(async () => {
 });
 
 describe('PivotGrid context menu', () => {
-  it('opens the kit’s menu on a row header: open and close it, the whole level, sort the other axis by it, hide its field, the field chooser', async () => {
+  it('opens the kit’s menu on a row header: open and close it, the whole level, sort the other axis by it, hide its field, its column’s width, the field chooser', async () => {
     const grid = await make();
     expect(rightClick(header(grid, 'East'))).toBe(true);
     expect(opened(grid)).toBe(true);
     expect(popup(grid)!.querySelector('.mx-menu')!.getAttribute('aria-label')).toBe('East menu');
-    expect(menu(grid)).toEqual(['Expand', 'Expand all', 'Collapse all', 'Sort “Product” by this row', 'Hide “Region”', 'Field chooser']);
+    expect(menu(grid)).toEqual(['Expand', 'Expand all', 'Collapse all', 'Sort “Product” by this row', 'Hide “Region”', 'Width', 'Field chooser']);
     await choose(grid, 'Expand');
     expect(opened(grid)).toBe(false);
     expect(rows(grid)).toEqual(['East |  |  | ', 'Ankara | 20 | 10 | 30', 'Bursa |  | 5 | 5', 'East total | 20 | 15 | 35', 'West | 7 | 3 | 10', 'Grand total | 27 | 18 | 45']);
@@ -106,7 +106,7 @@ describe('PivotGrid context menu', () => {
     expect(menu(grid)[0]).toBe('Collapse');
     // The last level opens nothing; its field sorts the columns and hides.
     rightClick(header(grid, 'Ankara'));
-    expect(menu(grid)).toEqual(['Sort “Product” by this row', 'Hide “City”', 'Field chooser']);
+    expect(menu(grid)).toEqual(['Sort “Product” by this row', 'Hide “City”', 'Width', 'Field chooser']);
     await grid.dispose();
   });
 
@@ -164,7 +164,7 @@ describe('PivotGrid context menu', () => {
     expect(head(grid)).toEqual(['Figs', 'Tea', 'Grand total']);
     // Tea: East 15, West 3; the grand total column sorts by the grand totals.
     rightClick(header(grid, 'Tea'));
-    expect(menu(grid)).toEqual(['Sort “Region” by this column', 'Sort “City” by this column', 'Hide “Product”', 'Field chooser']);
+    expect(menu(grid)).toEqual(['Sort “Region” by this column', 'Sort “City” by this column', 'Hide “Product”', 'Width', 'Field chooser']);
     await choose(grid, 'Sort “Region” by this column');
     expect(rows(grid).map((r) => r.split(' | ')[0])).toEqual(['West', 'East', 'Grand total']);
     grid.fieldOption('region', 'sortOrder', 'desc');
@@ -182,7 +182,7 @@ describe('PivotGrid context menu', () => {
     const titles = [...grid.head.element.querySelectorAll<HTMLElement>('.mx-pivot-grid__header[data-kind="measure"]')];
     const count = titles.find((t, i) => t.textContent!.trim() === 'Count' && i >= 2)!;
     rightClick(count);
-    expect(menu(grid)).toEqual(['Sort “Region” by this column', 'Sort “City” by this column', 'Hide “Count”', 'Field chooser']);
+    expect(menu(grid)).toEqual(['Sort “Region” by this column', 'Sort “City” by this column', 'Hide “Count”', 'Width', 'Field chooser']);
     await choose(grid, 'Sort “Region” by this column');
     expect(grid.fieldOption('region')).toMatchObject({ sortBySummaryField: 'Count', sortBySummaryPath: ['Tea'] });
     expect(rows(grid).map((r) => r.split(' | ')[0])).toEqual(['West', 'East', 'Grand total']);
@@ -207,9 +207,9 @@ describe('PivotGrid context menu', () => {
   it('holds a level’s items on a title of the corner in the tabular layout', async () => {
     const grid = await make({ rowHeaderLayout: 'tabular', fields: FIELDS.map((f) => (f.field === 'city' ? { ...f, allowDragging: false } : f)) });
     rightClick(corner(grid, 'Region'));
-    expect(menu(grid)).toEqual(['Expand all', 'Collapse all', 'Hide “Region”', 'Field chooser']);
+    expect(menu(grid)).toEqual(['Expand all', 'Collapse all', 'Hide “Region”', 'Width', 'Field chooser']);
     rightClick(corner(grid, 'City'));
-    expect(menu(grid)).toEqual(['Field chooser']);
+    expect(menu(grid)).toEqual(['Width', 'Field chooser']);
     await grid.dispose();
   });
 
@@ -242,7 +242,7 @@ describe('PivotGrid context menu', () => {
       },
     });
     rightClick(header(grid, 'West'));
-    expect(menu(grid)).toEqual(['Expand', 'Expand all', 'Collapse all', 'Sort “Product” by this row', 'Hide “Region”']);
+    expect(menu(grid)).toEqual(['Expand', 'Expand all', 'Collapse all', 'Sort “Product” by this row', 'Hide “Region”', 'Width']);
     expect(seen[0]).toMatchObject({ area: 'row', kind: 'member', path: ['West'], field: { field: 'region' } });
     press('Escape');
     expect(rightClick(header(grid, 'Tea'))).toBe(false);

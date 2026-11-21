@@ -43,6 +43,9 @@ import { drillOf } from './model/PivotDrill';
 import type { PivotGridCellContext } from './pivot-grid-cell-context';
 import type { PivotGridCellPoint, PivotGridCellRange } from './pivot-grid-cell-range';
 import type { PivotGridCellSelectionChangedEventArgs } from './pivot-grid-cell-selection-changed-event-args';
+import type { PivotGridColumn } from './pivot-grid-column';
+import type { PivotGridColumnResizedEventArgs } from './pivot-grid-column-resized-event-args';
+import type { PivotGridColumnResizing } from './pivot-grid-column-resizing';
 import type { PivotGridContentReadyEventArgs } from './pivot-grid-content-ready-event-args';
 import type { PivotGridContextMenuPreparingEventArgs } from './pivot-grid-context-menu-preparing-event-args';
 import type { PivotGridCopyingEventArgs } from './pivot-grid-copying-event-args';
@@ -63,7 +66,7 @@ import type { PivotGridProps } from './pivot-grid-props';
 import type { PivotGridAxisState, PivotGridFieldState, PivotGridState } from './pivot-grid-state';
 import { PivotFieldChooser } from './view/PivotFieldChooser';
 import { PivotFieldPanel } from './view/PivotFieldPanel';
-import { PivotView, type PivotMenuPlace } from './view/PivotView';
+import { PivotView, sameColumn, type PivotMenuPlace } from './view/PivotView';
 
 const OWN = [
   'data',
@@ -85,10 +88,13 @@ const OWN = [
   'texts',
   'label',
   'export',
+  'columnResizing',
 ] as const;
 /** What a new load is needed for; the other props only lay the result out again. */
 const LOADS = ['data', 'dataSource', 'fields'] as const;
-const LAYS = ['rowHeaderLayout', 'dataFieldArea', 'showRowTotals', 'showColumnTotals', 'showRowGrandTotals', 'showColumnGrandTotals', 'showTotalsPrior', 'emptyText', 'locale', 'texts'] as const;
+const LAYS = ['rowHeaderLayout', 'dataFieldArea', 'showRowTotals', 'showColumnTotals', 'showRowGrandTotals', 'showColumnGrandTotals', 'showTotalsPrior', 'emptyText', 'locale', 'texts', 'columnResizing'] as const;
+/** How the user resizes columns where `columnResizing` says nothing. */
+const RESIZING = { minWidth: 48, step: 10, fineStep: 1 };
 const ROW_HEIGHT = 'var(--_row-height)';
 /** Field options that change only how the result is laid out: a change to them lays it out again without a load. */
 const LAYOUT_ONLY = new Set<string>(['title', 'format', 'sortBy', 'compare', 'sortBySummaryField', 'sortBySummaryPath', 'showTotals', 'width', 'allowDragging', 'allowSorting', 'allowFiltering', 'headerFilterItems', 'name', 'summaryDisplayMode', 'displayAlong', 'runningTotal', 'calculateSummaryValue']);
@@ -176,6 +182,12 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
   private stopPanelExport: (() => void) | null = null;
   /** The exports running, stopped when the pivot goes. */
   private readonly exportRuns = new Set<AbortController>();
+  /** The widths the user gave columns: a field's by its place in `fields`, and those of the columns of no field. */
+  private readonly fieldWidths = new Map<number, number>();
+  private readonly ownWidths: { tree?: number; titles?: number; data?: number } = {};
+  private readonly columnResizedEmitter = new Emitter<PivotGridColumnResizedEventArgs<T>>();
+  /** A column resized with the arrow keys ("Width" in its menu): its width before, and now. */
+  private adjusting: { column: PivotGridColumn<T>; original: number; width: number } | null = null;
   /** Says what Ctrl+C copied. */
   private readonly live: Component<HTMLSpanElement>;
   /** Cell ranges given before the first layout: taken once it is drawn. */
@@ -286,6 +298,10 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
       selection: () => this.cellSelection,
       selectionChanged: (byUser) => this.cellSelectionChangedEmitter.fire({ ranges: this.cellRanges, byUser }),
       viewing: (rows, columns) => this.viewing(rows, columns),
+      width: (column) => this.userWidth(column),
+      resizable: (column) => this.canResize(column),
+      minWidth: () => this.resizing().minWidth,
+      resized: (column, width) => this.applyWidth(column, width, true),
     });
 
     for (const name of OWN) if (own[name] !== undefined) this.bindProperty(name, own[name]);
@@ -301,6 +317,7 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
     if (own.onCopying) this.onCopying(own.onCopying);
     if (own.onExporting) this.onExporting(own.onExporting);
     if (own.onExported) this.onExported(own.onExported);
+    if (own.onColumnResized) this.onColumnResized(own.onColumnResized);
 
     for (const name of LOADS) this.observeProperty(name, () => this.askLoad());
     this.observeProperty('dataSource', () => this.watchSource());
@@ -328,11 +345,21 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
       // A cell template's content keeps its keys (a text field's arrows and Ctrl+C).
       if (this.table.fromContent(e)) return;
       const copying = (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === 'c' || e.key === 'C' || e.code === 'KeyC');
+      // While a column is resized with the arrow keys, they are its.
+      if (this.adjusting && this.adjustKey(e)) {
+        e.preventDefault();
+        return;
+      }
       if (copying) {
         e.preventDefault();
         void this.copy();
       } else if (this.table.key(e)) e.preventDefault();
     });
+    // A resize with the keys is kept when the focus leaves the table, or the pointer presses on it.
+    this.viewport.motif.on('focusout', (_: unknown, e: FocusEvent) => {
+      if (this.adjusting && !(e.relatedTarget instanceof Node && this.viewport.element.contains(e.relatedTarget))) this.endAdjust(true);
+    });
+    this.viewport.motif.on('pointerdown', () => this.endAdjust(true));
     this.panelView.draw();
     this.motif.setDisposable(() => {
       this.loader.dispose();
@@ -345,6 +372,7 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
       this.copyingEmitter.dispose();
       this.exportingEmitter.dispose();
       this.exportedEmitter.dispose();
+      this.columnResizedEmitter.dispose();
       for (const run of this.exportRuns) run.abort();
       this.watching?.dispose();
       this.cellClickEmitter.dispose();
@@ -418,9 +446,17 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
         entry[key] = Array.isArray(v) ? [...v] : (v ?? null);
         any = true;
       }
+      // The width the user gave its columns.
+      const width = this.fieldWidths.get(at);
+      if (width !== undefined) {
+        entry.width = width;
+        any = true;
+      }
       if (any) fields.push(entry as unknown as PivotGridFieldState);
     });
-    return { fields, expanded: { row: this.expansion.stateOf('row'), column: this.expansion.stateOf('column') } };
+    const state: PivotGridState = { fields, expanded: { row: this.expansion.stateOf('row'), column: this.expansion.stateOf('column') } };
+    if (Object.keys(this.ownWidths).length) state.widths = { ...this.ownWidths };
+    return state;
   }
   set state(value: PivotGridState) {
     const state = readState(value);
@@ -677,10 +713,26 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
     this.stopPanelExport?.();
   }
 
+  /** How wide a column is now, in pixels: as the user made it, else as its field's `width`, else the default. */
+  columnWidth(column: PivotGridColumn<T>): number {
+    return this.table.widthOf(this.drawnColumn(column) ?? column);
+  }
+
+  /**
+   * Resizes a column as the user does, kept in the state and told by `onColumnResized` (`byUser: false`): a row field's
+   * column of row headers, a data field's data columns, or a column of no field. Never narrower than
+   * `columnResizing.minWidth`.
+   */
+  resizeColumn(column: PivotGridColumn<T>, width: number): void {
+    if (Number.isFinite(width)) this.applyWidth(column, width, false);
+  }
+
   /** Back to `fields` as given, and the members as their fields open them; with `layoutKey`, nothing is kept any more. */
   resetState(): void {
     this.pending = null;
     this.arranged().reset();
+    this.fieldWidths.clear();
+    for (const key of ['tree', 'titles', 'data'] as const) delete this.ownWidths[key];
     const none: PivotGridAxisState = { levels: [], members: [] };
     this.expansion.takeState('row', none);
     this.expansion.takeState('column', none);
@@ -765,6 +817,12 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
   }
   set export(value: Bind<PivotGridExport | undefined>) {
     this.assignProperty('export', value);
+  }
+  get columnResizing(): PivotGridColumnResizing {
+    return this.getProperty<PivotGridColumnResizing | undefined>('columnResizing') ?? {};
+  }
+  set columnResizing(value: Bind<PivotGridColumnResizing>) {
+    this.assignProperty('columnResizing', value);
   }
 
   /** Whether the pivot is loading, drawn, failed, or has not loaded yet. */
@@ -855,6 +913,10 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
   get onExported(): MotifEvent<PivotGridExportedEventArgs> {
     return this.exportedEmitter.event;
   }
+  /** Occurs after a column was resized: by the user's drag or keys, or by `resizeColumn`. */
+  get onColumnResized(): MotifEvent<PivotGridColumnResizedEventArgs<T>> {
+    return this.columnResizedEmitter.event;
+  }
 
   /**
    * Reads a field's options (a copy), or one of them; writes one or several, laid over `fields` as the user's changes
@@ -872,6 +934,8 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
     if (name === undefined) return { ...a.fields[at] };
     if (typeof name === 'string' && args.length < 2) return a.fields[at][name as keyof PivotGridField<T>];
     const values = (typeof name === 'string' ? { [name]: value } : name) as Partial<PivotGridField<T>>;
+    // A width given from code shows: the one the user gave the field's columns goes.
+    if ('width' in values) this.fieldWidths.delete(at);
     this.rearrange((arr) => arr.change(at, values), false, Object.keys(values).every((key) => LAYOUT_ONLY.has(key)));
     return undefined;
   }
@@ -926,23 +990,34 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
   /** The arrangement of the fields, taken up to the `fields` that read now; the kept state over the first fields given. */
   private arranged(): PivotArrangement<T> {
     const fields = this.fields;
-    if (this.arrangement.use(fields) && this.pending && fields.length) {
-      const pending = this.pending;
-      this.pending = null;
-      this.takeState(pending);
+    if (this.arrangement.use(fields)) {
+      // Another list drops what the user changed, the widths of its fields' columns too.
+      this.fieldWidths.clear();
+      if (this.pending && fields.length) {
+        const pending = this.pending;
+        this.pending = null;
+        this.takeState(pending);
+      }
     }
     return this.arrangement;
   }
 
-  /** Lays a state over the arrangement as it is and takes its members opened or closed. */
+  /** Lays a state over the arrangement as it is and takes its members opened or closed and its columns' widths. */
   private takeState(state: PivotGridState) {
     const a = this.arrangement;
+    this.fieldWidths.clear();
     for (const f of state.fields) {
       const at = a.find(f.id);
       if (at < 0) continue;
       const values: Record<string, unknown> = {};
       for (const key of STATE_KEYS) if (key in f) values[key] = f[key] ?? undefined;
       a.change(at, values as Partial<PivotGridField<T>>);
+      if (typeof f.width === 'number') this.fieldWidths.set(at, f.width);
+    }
+    for (const key of ['tree', 'titles', 'data'] as const) {
+      const width = state.widths?.[key];
+      if (width === undefined) delete this.ownWidths[key];
+      else this.ownWidths[key] = width;
     }
     this.expansion.takeState('row', state.expanded.row);
     this.expansion.takeState('column', state.expanded.column);
@@ -1315,6 +1390,9 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
       const levels = fields.rows;
       groups.push(place.level < levels.length - 1 ? this.levelItems('row', place.level) : [], this.hideItems(levels[place.level]?.field, fields));
     }
+    // The column under the place resized with the arrow keys.
+    const column = this.table.columnOfPlace(place);
+    if (column && this.canResize(column)) groups.push([{ text: this.string('pivotResizeColumn'), click: () => this.startAdjust(column) }]);
     if (this.fieldChooser.enabled !== false) groups.push([{ text: this.string('pivotFieldChooser'), click: () => this.openFieldChooser() }]);
     // The exports: one by itself, several under "Export".
     const exports = this.exportCommands();
@@ -1360,6 +1438,99 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
       out.push(measures.length === 1 ? { text, checked: sorted(measures[0]), click: choose(measures[0]) } : { text, items: measures.map((m) => ({ text: fields.title(fields.data[m]), checked: sorted(m), click: choose(m) })) });
     }
     return out;
+  }
+
+  /** How the user resizes columns: `columnResizing` with its defaults. */
+  private resizing(): { enabled: boolean; minWidth: number; step: number; fineStep: number } {
+    const given = this.columnResizing;
+    const positive = (n: unknown, d: number) => (typeof n === 'number' && Number.isFinite(n) && n > 0 ? n : d);
+    return { enabled: given.enabled !== false, minWidth: positive(given.minWidth, RESIZING.minWidth), step: positive(given.step, RESIZING.step), fineStep: positive(given.fineStep, RESIZING.fineStep) };
+  }
+
+  /** Whether the user may resize a column: resizing is on, and its field allows it. */
+  private canResize(column: PivotGridColumn<T>): boolean {
+    const field = 'field' in column ? column.field : undefined;
+    return this.resizing().enabled && field?.allowResizing !== false;
+  }
+
+  /** A field's place in `fields`, from whichever list holds it: the drawn layout's, the arrangement's or `fields`. */
+  private placeOf(field: PivotGridField<T>): number {
+    for (const list of [this.drawn?.fields.fields, this.model.fields, this.arranged().fields, this.fields]) {
+      const at = list ? list.indexOf(field) : -1;
+      if (at >= 0) return at;
+    }
+    return -1;
+  }
+
+  /** The same column with the drawn layout's field, as the view knows it; `null` for a field not in `fields`. */
+  private drawnColumn(column: PivotGridColumn<T>): PivotGridColumn<T> | null {
+    if (!('field' in column) || !column.field) return column;
+    const at = this.placeOf(column.field);
+    if (at < 0) return null;
+    const field = this.drawn?.fields.fields[at] ?? this.arranged().fields[at];
+    return column.area === 'row' ? { area: 'row', field } : { area: 'data', field };
+  }
+
+  /** The width the user gave a column: a field's by its place in `fields`, the others' by their kind. */
+  private userWidth(column: PivotGridColumn<T>): number | undefined {
+    if ('field' in column && column.field) return this.fieldWidths.get(this.placeOf(column.field));
+    return this.ownWidths[column.area === 'tree' ? 'tree' : column.area === 'titles' ? 'titles' : 'data'];
+  }
+
+  /** Keeps a column's width as the user's, draws it and tells it. */
+  private applyWidth(column: PivotGridColumn<T>, width: number, byUser: boolean) {
+    const shown = this.drawnColumn(column);
+    if (!shown) return;
+    const px = Math.max(this.resizing().minWidth, Math.round(width));
+    if ('field' in shown && shown.field) this.fieldWidths.set(this.placeOf(shown.field), px);
+    else this.ownWidths[shown.area === 'tree' ? 'tree' : shown.area === 'titles' ? 'titles' : 'data'] = px;
+    this.table.widen(shown, px);
+    this.keepState();
+    this.columnResizedEmitter.fire({ column: shown, width: px, byUser });
+  }
+
+  /** "Width" in a header's menu: the arrow keys resize its column until Enter, Tab or the focus leaving keeps it, or Escape takes it back. */
+  private startAdjust(column: PivotGridColumn<T>) {
+    this.endAdjust(true);
+    const width = this.table.widthOf(column);
+    this.adjusting = { column, original: width, width };
+    text(this.live, this.string('pivotResizingHint', { title: this.columnTitle(column) }));
+  }
+
+  /** A key while a column is resized with the keys; whether it was its. */
+  private adjustKey(e: KeyboardEvent): boolean {
+    const a = this.adjusting!;
+    if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.altKey && !e.ctrlKey && !e.metaKey) {
+      const r = this.resizing();
+      const grow = (e.key === 'ArrowRight') !== isRtl(this);
+      a.width = Math.max(r.minWidth, a.width + (grow ? 1 : -1) * (e.shiftKey ? r.fineStep : r.step));
+      this.table.widen(a.column, a.width);
+      text(this.live, this.string('pivotWidthIs', { title: this.columnTitle(a.column), width: a.width }));
+      return true;
+    }
+    if (e.key === 'Enter' || e.key === 'Escape') {
+      this.endAdjust(e.key === 'Enter');
+      return true;
+    }
+    if (e.key === 'Tab') this.endAdjust(true);
+    return false;
+  }
+
+  /** Ends a resize with the keys: its width kept, or the one before it drawn again. */
+  private endAdjust(keep: boolean) {
+    const a = this.adjusting;
+    if (!a) return;
+    this.adjusting = null;
+    if (!keep) this.table.widen(a.column, a.original);
+    else if (a.width !== a.original) this.applyWidth(a.column, a.width, true);
+  }
+
+  /** What a column is called as its width is read out: its field's title, the row fields' titles, or the data fields'. */
+  private columnTitle(column: PivotGridColumn<T>): string {
+    const fields = this.model;
+    if ('field' in column && column.field) return fields.title(column.field);
+    if (column.area === 'tree') return fields.rows.map((l) => fields.title(l.field)).filter((t, i, all) => all.indexOf(t) === i).join(' · ') || this.string('pivotRowFields');
+    return this.string('pivotDataFields');
   }
 
   /** The exports the pivot offers, one per format of `export`, as its button and its menu run them. */

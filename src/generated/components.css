@@ -3017,6 +3017,10 @@
     --mx-pivotgrid-note-padding-block: var(--mx-space-2);
     --mx-pivotgrid-note-padding-inline: var(--mx-space-3);
     --mx-pivotgrid-note-gap: var(--mx-space-3);
+    --mx-pivotgrid-resize-hit-width: var(--mx-space-2);
+    --mx-pivotgrid-resize-width: var(--mx-border-width-1);
+    --mx-pivotgrid-resize-bg: var(--mx-color-stroke-control-default);
+    --mx-pivotgrid-resize-active-width: var(--mx-border-width-2);
     --mx-pivotgrid-chip-spacing: var(--mx-space-1);
     --mx-pivotgrid-chip-height: var(--mx-control-height-sm);
     --mx-pivotgrid-field-panel-padding-block: var(--mx-space-2);
@@ -4843,6 +4847,7 @@
     --mx-pivotgrid-cell-focus-outline-offset: calc(var(--mx-focus-ring-width) * -1);
     --mx-pivotgrid-expand-icon-color: var(--mx-color-fg-secondary);
     --mx-pivotgrid-note-color: var(--mx-color-danger-fg);
+    --mx-pivotgrid-resize-active-bg: var(--mx-color-accent-solid);
     --mx-pivotgrid-field-panel-bg: var(--mx-color-bg-bar);
     --mx-pivotgrid-field-area-drop-image: linear-gradient(var(--mx-color-accent-subtle), var(--mx-color-accent-subtle));
     --mx-pivotgrid-field-empty-color: var(--mx-color-fg-secondary);

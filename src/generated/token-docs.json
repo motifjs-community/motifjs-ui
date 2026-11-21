@@ -21122,6 +21122,41 @@
     "value": "#b03659"
   },
   {
+    "name": "pivotgrid.resize-hit-width",
+    "cssVar": "--mx-pivotgrid-resize-hit-width",
+    "type": "dimension",
+    "ref": "space.2",
+    "value": "0.5rem"
+  },
+  {
+    "name": "pivotgrid.resize.width",
+    "cssVar": "--mx-pivotgrid-resize-width",
+    "type": "dimension",
+    "ref": "border.width.1",
+    "value": "1px"
+  },
+  {
+    "name": "pivotgrid.resize.bg",
+    "cssVar": "--mx-pivotgrid-resize-bg",
+    "type": "color",
+    "ref": "color.stroke.control.default",
+    "value": "rgb(0 0 0 / 0.12)"
+  },
+  {
+    "name": "pivotgrid.resize.active.width",
+    "cssVar": "--mx-pivotgrid-resize-active-width",
+    "type": "dimension",
+    "ref": "border.width.2",
+    "value": "2px"
+  },
+  {
+    "name": "pivotgrid.resize.active.bg",
+    "cssVar": "--mx-pivotgrid-resize-active-bg",
+    "type": "color",
+    "ref": "color.accent.solid",
+    "value": "#c24523"
+  },
+  {
     "name": "pivotgrid.chip-spacing",
     "cssVar": "--mx-pivotgrid-chip-spacing",
     "type": "dimension",

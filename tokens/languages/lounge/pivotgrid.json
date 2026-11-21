@@ -269,6 +269,25 @@
         "$value": "{color.danger.fg}"
       }
     },
+    "resize-hit-width": {
+      "$value": "{space.2}"
+    },
+    "resize": {
+      "width": {
+        "$value": "{border.width.1}"
+      },
+      "bg": {
+        "$value": "{color.stroke.control.default}"
+      },
+      "active": {
+        "width": {
+          "$value": "{border.width.2}"
+        },
+        "bg": {
+          "$value": "{color.accent.solid}"
+        }
+      }
+    },
     "chip-spacing": {
       "$value": "{space.1}"
     },

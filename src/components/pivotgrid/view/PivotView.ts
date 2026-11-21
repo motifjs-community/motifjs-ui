@@ -4,8 +4,10 @@ import { glyphPart, part, removePart } from '../../../core/draw-parts';
 import { focusOn, holdsFocus } from '../../../core/focus';
 import { boxOf, isRtl, measure, scrollTo, type Point } from '../../../core/measure';
 import { orderControls } from '../../../core/order-controls';
-import { css, mark, put, text } from '../../../core/part-writes';
+import { css, kept as shown, mark, put, text } from '../../../core/part-writes';
 import { OffsetList } from '../../../parts/table/OffsetList';
+import { followPointer } from '../../../parts/window/follow-pointer';
+import type { PivotGridColumn } from '../pivot-grid-column';
 import { ScaledOffsets } from '../../../parts/table/ScaledOffsets';
 import { ScrollGeometry } from '../../../parts/table/ScrollGeometry';
 import type { PivotGridCellContext } from '../pivot-grid-cell-context';
@@ -42,7 +44,17 @@ export interface PivotViewHost<T> {
   selectionChanged(byUser: boolean): void;
   /** The lines in view of a table read in parts, drawn or kept: their parts are read where they are missing. */
   viewing(rows: { first: number; end: number }, columns: { first: number; end: number }): void;
+  /** The width the user gave a column, over its field's `width`, if any. */
+  width(column: PivotGridColumn<T>): number | undefined;
+  /** Whether the user may resize a column, and the least width it takes. */
+  resizable(column: PivotGridColumn<T>): boolean;
+  minWidth(): number;
+  /** A drag at a header's end resized a column. */
+  resized(column: PivotGridColumn<T>, width: number): void;
 }
+
+/** Whether two columns are the same, as their widths are kept. */
+export const sameColumn = (a: PivotGridColumn, b: PivotGridColumn): boolean => a.area === b.area && ('field' in a ? a.field : undefined) === ('field' in b ? b.field : undefined);
 
 type Context<T> = { -readonly [K in keyof PivotGridCellContext<T>]: PivotGridCellContext<T>[K] };
 
@@ -59,11 +71,12 @@ interface Cell<T> {
   loading: boolean;
 }
 
-/** A header cell: its part, the arrow and text of a member that opens, and the part of its text. */
+/** A header cell: its part, the arrow and text of a member that opens, the part of its text, and the place to resize its column at its end. */
 interface Head {
   part: Component<HTMLDivElement>;
   toggle: Component<HTMLSpanElement> | null;
   label: Component<HTMLSpanElement>;
+  resize: Component<HTMLSpanElement> | null;
 }
 
 interface Row<T> {
@@ -89,7 +102,7 @@ interface Place<T> {
  */
 export type PivotMenuPlace<T> =
   | { area: 'row' | 'column'; header: PivotWindowHeader; text: string }
-  | { area: 'corner'; level: number; text: string }
+  | { area: 'corner'; level: number; text: string; column: number }
   | { area: 'data'; cell: PivotGridCellContext<T> };
 
 const headKey = (c: PivotWindowHeader) => `${c.kind}|${c.depth}|${JSON.stringify(c.member.path)}|${c.measure}`;
@@ -132,6 +145,10 @@ export class PivotView<T> {
   private readonly tracks = new Map<number, number>();
   private readonly heads = new Map<string, Head>();
   private readonly corners = new Map<string, Component<HTMLDivElement>>();
+  /** The part of a corner cell's text, and the place to resize its column at its end (a title's). */
+  private readonly cornerParts = new WeakMap<ComponentBase, { label: Component<HTMLSpanElement>; resize: Component<HTMLSpanElement> | null }>();
+  /** A drag at a header's end just ended: the click it ends with opens no member. */
+  private suppressClick = false;
   /** A row of header cells per level, which places nothing itself: its cells are on the header's grid. */
   private headRows: Component<HTMLDivElement>[] = [];
   private readonly rows = new Map<string, Row<T>>();
@@ -156,13 +173,17 @@ export class PivotView<T> {
     const fields = layout.fields;
     // A column of row headers per row level (and one of data field titles), or one in the tree layout.
     const levels = layout.options.rowHeaderLayout === 'tree' ? [] : fields.rows;
-    this.headerWidths = levels.length ? levels.map((l) => l.field.width ?? HEADER_WIDTH) : [Math.max(HEADER_WIDTH, ...fields.rows.map((l) => l.field.width ?? 0))];
-    if (layout.measuresOn('row')) this.headerWidths.push(TITLE_WIDTH);
-    // A column of one data field takes its width; with the data fields down the rows, or none, the default.
-    const only = fields.data.length === 1 ? 0 : -1;
-    // Every member across has a column per data field running along the columns: a column's data field is its place among them.
-    const along = layout.measuresOn('column') ? fields.data.length : 0;
-    this.sizes = Array.from({ length: layout.columns.length }, (_, c) => fields.data[along ? c % along : only]?.width ?? DATA_WIDTH);
+    // A column is as wide as the user made it, else as its field's `width`, else the default.
+    const host = this.host;
+    this.headerWidths = levels.length ? levels.map((l) => host.width({ area: 'row', field: l.field }) ?? l.field.width ?? HEADER_WIDTH) : [host.width({ area: 'tree' }) ?? Math.max(HEADER_WIDTH, ...fields.rows.map((l) => l.field.width ?? 0))];
+    if (layout.measuresOn('row')) this.headerWidths.push(host.width({ area: 'titles' }) ?? TITLE_WIDTH);
+    // A column of one data field takes its width; with the data fields down the rows, or none, that of the data columns.
+    const measures = fields.data.map((f) => host.width({ area: 'data', field: f }) ?? f.width ?? DATA_WIDTH);
+    const own = host.width({ area: 'data' }) ?? DATA_WIDTH;
+    this.sizes = Array.from({ length: layout.columns.length }, (_, c) => {
+      const m = this.measureOfColumn(c);
+      return m >= 0 ? measures[m] : own;
+    });
     this.columns = new OffsetList(this.sizes);
     // The roles come with the first layout: a grid and its row groups have rows, and an empty one is no grid.
     put(this.viewport, 'role', 'grid');
@@ -460,6 +481,79 @@ export class PivotView<T> {
     return { header: [...this.headerWidths], data: (column) => sizes[column] ?? DATA_WIDTH };
   }
 
+  /** The column a column of row headers is, as its width is kept: a row field's, the one of the tree layout, or the titles'. */
+  headerColumn(index: number): PivotGridColumn<T> {
+    const layout = this.layout!;
+    const rows = layout.fields.rows;
+    if (layout.measuresOn('row') && index === this.headerWidths.length - 1) return { area: 'titles' };
+    if (layout.options.rowHeaderLayout === 'tree' || !rows.length) return { area: 'tree' };
+    return { area: 'row', field: rows[index].field };
+  }
+
+  /** The column a data column is, as its width is kept: one of its data field's, or of none where it shows several or none. */
+  dataColumn(c: number): PivotGridColumn<T> {
+    const m = this.measureOfColumn(c);
+    return m >= 0 ? { area: 'data', field: this.layout!.fields.data[m] } : { area: 'data' };
+  }
+
+  /**
+   * The column a place of the menu names, as its width is kept: a title of the corner's column, a row header's column,
+   * a column header's where it stands over one column at the bottom; `null` for any other.
+   */
+  columnOfPlace(place: PivotMenuPlace<T>): PivotGridColumn<T> | null {
+    const layout = this.layout;
+    if (!layout) return null;
+    if (place.area === 'corner') return place.column >= 0 ? this.headerColumn(place.column) : null;
+    if (place.area === 'row') return this.headerColumn(Math.min(place.header.depth, this.headerWidths.length - 1));
+    if (place.area === 'column') {
+      const h = place.header;
+      return h.span === 1 && h.depth + h.depthSpan >= layout.columnDepth ? this.dataColumn(h.line) : null;
+    }
+    return null;
+  }
+
+  /** A column's width now, in pixels. */
+  widthOf(column: PivotGridColumn<T>): number {
+    for (let j = 0; j < this.headerWidths.length; j++) if (sameColumn(this.headerColumn(j), column)) return this.headerWidths[j];
+    for (let c = 0; c < this.sizes.length; c++) if (sameColumn(this.dataColumn(c), column)) return this.sizes[c];
+    return this.host.width(column) ?? ('field' in column ? column.field?.width : undefined) ?? (column.area === 'data' ? DATA_WIDTH : column.area === 'titles' ? TITLE_WIDTH : HEADER_WIDTH);
+  }
+
+  /** Gives a column another width at once, while a drag or the keys resize it; the next `draw` reads the widths kept. */
+  widen(column: PivotGridColumn<T>, px: number) {
+    const layout = this.layout;
+    if (!layout) return;
+    let changed = false;
+    this.headerWidths.forEach((w, j) => {
+      if (w !== px && sameColumn(this.headerColumn(j), column)) {
+        this.headerWidths[j] = px;
+        changed = true;
+      }
+    });
+    if (column.area === 'data') {
+      const m = column.field ? layout.fields.data.indexOf(column.field) : -1;
+      let wider = false;
+      if (!column.field || m >= 0) {
+        for (let c = 0; c < this.sizes.length; c++) {
+          if (this.measureOfColumn(c) !== m || this.sizes[c] === px) continue;
+          this.sizes[c] = px;
+          wider = true;
+        }
+      }
+      if (wider) this.columns = new OffsetList(this.sizes);
+      changed ||= wider;
+    }
+    if (changed) this.place();
+  }
+
+  /** The data field a data column shows: its place among those running along the columns, or the only one; -1 for several down the rows, or none. */
+  private measureOfColumn(c: number): number {
+    const layout = this.layout!;
+    const count = layout.fields.data.length;
+    if (layout.measuresOn('column')) return c % count;
+    return count === 1 ? 0 : -1;
+  }
+
   cellText(row: PivotWindowLine, column: PivotWindowLine): string {
     const layout = this.layout!;
     if (row.kind === 'header' || !layout.ready(row, column)) return '';
@@ -524,7 +618,8 @@ export class PivotView<T> {
     if (head) return { area: head.axis, header: head.cell, text: this.headerText(head.cell, head.axis) };
     if (place.cell) return { area: 'data', cell: { ...place.cell.ctx } };
     const tabular = layout.options.rowHeaderLayout !== 'tree';
-    return { area: 'corner', level: tabular && row === layout.columnDepth - 1 && column < layout.fields.rows.length ? column : -1, text: place.text ?? '' };
+    const title = row === layout.columnDepth - 1 && column < this.headerWidths.length;
+    return { area: 'corner', level: tabular && title && column < layout.fields.rows.length ? column : -1, text: place.text ?? '', column: title ? column : -1 };
   }
 
   /** Focuses the active cell (drawn first); with `reveal`, scrolls it into view. */
@@ -844,6 +939,7 @@ export class PivotView<T> {
       }
       order[cell.depth].push({ at: from, part: c.part });
       this.writeHeader(c, cell, 'column', texts);
+      if (c.resize) shown(c.resize, cell.span === 1 && cell.depth + cell.depthSpan >= depth && this.host.resizable(this.dataColumn(cell.line)));
       css(c.part, 'grid-column', `${this.trackOf(from)} / span ${to - from}`);
       css(c.part, 'grid-row', `${cell.depth + 1} / span ${cell.depthSpan}`);
       put(c.part, 'aria-colindex', String(count + 1 + cell.line));
@@ -869,13 +965,18 @@ export class PivotView<T> {
     seen.add(key);
     let c = this.corners.get(key);
     if (!c) {
-      c = part<HTMLDivElement>(this.headRows[row - 1], 'div', 'mx-pivot-grid__corner');
-      c.attr.add({ tabindex: '-1' });
-      c.motif.on('focus', () => this.took(`h${row - 1}`, `r${column - 1}`));
-      this.corners.set(key, c);
+      const made = part<HTMLDivElement>(this.headRows[row - 1], 'div', 'mx-pivot-grid__corner');
+      made.attr.add({ tabindex: '-1' });
+      made.motif.on('focus', () => this.took(`h${row - 1}`, `r${column - 1}`));
+      // A title of the corner stands over a column of row headers: its end resizes that column.
+      this.cornerParts.set(made, { label: part<HTMLSpanElement>(made, 'span', 'mx-pivot-grid__text'), resize: key === 'corner' ? null : this.resizeHandle(made, () => this.headerColumn(column - 1)) });
+      this.corners.set(key, made);
+      c = made;
     }
+    const own = this.cornerParts.get(c)!;
     this.places.set(c, { row: `h${row - 1}`, column: `r${column - 1}`, text: value });
-    text(c, value);
+    text(own.label, value);
+    if (own.resize) shown(own.resize, this.host.resizable(this.headerColumn(column - 1)));
     // A header names something; an empty corner is a plain cell.
     put(c, 'role', value ? 'columnheader' : 'gridcell');
     css(c, 'grid-row', `${row} / span ${rows}`);
@@ -1029,14 +1130,59 @@ export class PivotView<T> {
     put(c, 'data-axis', axis);
     c.motif.on('focus', () => this.took(row, column));
     this.places.set(c, { row, column });
-    if (cell.open === null) return { part: c, toggle: null, label: part<HTMLSpanElement>(c, 'span', 'mx-pivot-grid__text') };
+    // A column header at the bottom over one column resizes it at its end (`placeHead` shows the place there): the column
+    // of its line, wherever the line stands now.
+    const resizeOf = () => (axis === 'column' ? this.resizeHandle(c, () => this.dataColumn(this.layout!.columns.indexOf(column))) : null);
+    if (cell.open === null) {
+      const label = part<HTMLSpanElement>(c, 'span', 'mx-pivot-grid__text');
+      return { part: c, toggle: null, label, resize: resizeOf() };
+    }
     // The whole header opens its member, by the pointer anywhere on it and by Enter or Space (`key`).
     const toggle = part<HTMLSpanElement>(c, 'span', 'mx-pivot-grid__expand');
     glyphPart(toggle, 'chevron-end', 'mx-pivot-grid__expand-icon');
     const member = cell.member;
     mark(c, 'data-expandable', true);
-    c.motif.on('click', () => this.host.toggle(axis, member));
-    return { part: c, toggle, label: part<HTMLSpanElement>(toggle, 'span', 'mx-pivot-grid__text') };
+    c.motif.on('click', () => {
+      if (!this.suppressClick) this.host.toggle(axis, member);
+    });
+    return { part: c, toggle, label: part<HTMLSpanElement>(toggle, 'span', 'mx-pivot-grid__text'), resize: resizeOf() };
+  }
+
+  /** The place at a cell's end where its column is resized by dragging; hidden until the column can be. */
+  private resizeHandle(cell: Component<HTMLDivElement>, column: () => PivotGridColumn<T>): Component<HTMLSpanElement> {
+    const handle = part<HTMLSpanElement>(cell, 'span', 'mx-pivot-grid__resize');
+    handle.attr.add({ 'aria-hidden': 'true' });
+    handle.motif.on('pointerdown', (_: unknown, e: PointerEvent) => this.pressResize(column(), cell, handle, e));
+    // A press on it opens no member.
+    handle.motif.on('click', (_: unknown, e: MouseEvent) => e.stopPropagation());
+    shown(handle, false);
+    return handle;
+  }
+
+  /** Drags a column's end: the column is as wide as the pointer makes it at once, and its width is kept once let go. */
+  private pressResize(column: PivotGridColumn<T>, cell: ComponentBase, handle: ComponentBase, e: PointerEvent) {
+    if (e.button !== 0 || !this.layout || !this.host.resizable(column)) return;
+    e.stopPropagation();
+    e.preventDefault();
+    const start = this.widthOf(column);
+    const min = this.host.minWidth();
+    const rtl = isRtl(this.viewport);
+    let width = start;
+    mark(cell, 'data-resizing', true);
+    followPointer(
+      handle,
+      e,
+      (dx) => {
+        width = Math.max(min, Math.round(start + (rtl ? -dx : dx)));
+        this.widen(column, width);
+      },
+      () => {
+        mark(cell, 'data-resizing', false);
+        this.suppressClick = true;
+        setTimeout(() => (this.suppressClick = false));
+        if (width !== start) this.host.resized(column, width);
+      },
+    );
   }
 
   private writeHeader(c: Head, cell: PivotWindowHeader, axis: 'row' | 'column', texts: PivotTexts<T>) {

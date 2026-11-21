@@ -7003,6 +7003,16 @@
     color: var(--_pivotgrid-note-color, inherit);
   }
 
+  .mx-pivot-grid__resize::after {
+    inline-size: var(--_pivotgrid-resize-width, auto);
+    background-color: var(--_pivotgrid-resize-bg, transparent);
+  }
+
+  .mx-pivot-grid__resize:hover::after, [data-resizing] > .mx-pivot-grid__resize::after {
+    inline-size: var(--_pivotgrid-resize-active-width, var(--_pivotgrid-resize-width, auto));
+    background-color: var(--_pivotgrid-resize-active-bg, var(--_pivotgrid-resize-bg, transparent));
+  }
+
   .mx-pivot-grid__field-panel {
     padding-block-start: var(--_pivotgrid-field-panel-padding-block, 0px);
     padding-inline-end: var(--_pivotgrid-field-panel-padding-inline, 0px);

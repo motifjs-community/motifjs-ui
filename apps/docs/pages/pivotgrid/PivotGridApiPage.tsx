@@ -24,7 +24,8 @@ const PROPS = [
   ['texts', '`Bind<Partial<UiStrings>>`', '—', 'Strings of this pivot over `uiLocale.strings` (the `pivot…` keys and `retry`).'],
   ['label', '`Bind<string>`', '—', 'The accessible name of the table (`aria-label` of its `grid`).'],
   ['export', '`Bind<PivotGridExport | undefined>`', '—', "What the pivot offers to export: `formats` (default `['csv']`), `fileName` and `enabled`. Given, an export button stands at the end of the field panel and “Export” in the table's menu. See [Export](/pivotgrid/export)."],
-  ['onCellClick, onCellDblClick, onExpanding, onExpanded, onContentReady, onDataErrorOccurred, onFieldsChanged, onContextMenuPreparing, onCellSelectionChanged, onCopying, onExporting, onExported', '`(e) => void`', '—', 'The events below, by name.'],
+  ['columnResizing', '`Bind<PivotGridColumnResizing>`', '`{}`', 'How the user resizes columns: `enabled` (default `true`), `minWidth` (48), and the arrow keys\' `step` and `fineStep` (10 and 1 pixels). See [Column widths](/pivotgrid/layout#widths).'],
+  ['onCellClick, onCellDblClick, onExpanding, onExpanded, onContentReady, onDataErrorOccurred, onFieldsChanged, onContextMenuPreparing, onCellSelectionChanged, onCopying, onExporting, onExported, onColumnResized', '`(e) => void`', '—', 'The events below, by name.'],
   ['enabled / disabled, visible, tabStop', 'see Control', '', 'Properties shared by all controls.'],
 ];
 
@@ -38,6 +39,7 @@ const FIELD_FIELDS = [
   ['area, areaIndex', "`'row' | 'column' | 'data' | 'filter'`, and the place in the area; fields without one follow in the order of `fields`. A field without an area takes no part."],
   ['visible', 'The default is `true`; a hidden field takes no part.'],
   ['allowDragging, allowSorting, allowFiltering', 'Whether the user can move the field in the field panel or hide it from the menu, turn the order of its members around or sort them by a row or column, and choose the values it keeps in its header filter. The defaults are `true`.'],
+  ['allowResizing', 'Whether the user can resize the field\'s columns (`columnResizing`). The default is `true`.'],
   ['groupInterval', "A part of a date (`'year'`, `'quarter'`, `'month'`, `'day'`, `'dayOfWeek'`, `'date'`), the width of number ranges, or a list of them, a level per entry, the largest first. See [Dates and number ranges](/pivotgrid/fields#intervals)."],
   ['sortBy, sortOrder', "`'value' | 'text'` (default `'value'`), and `'asc' | 'desc'` (default `'asc'`). See [Order of members](/pivotgrid/sorting#sorting)."],
   ['compare', '`(a, b) => number`. Orders the members by their keys with this function, as `Array.sort` takes one, instead of by their values or texts; members without a value stay last, and the header filter lists them in its order. See [An order of your own](/pivotgrid/sorting#compare).'],
@@ -59,7 +61,7 @@ const FIELD_FIELDS = [
 const PROPERTIES = [
   ['every prop above', 'read/write', '`pivot.rowHeaderLayout = \'tabular\'`, or a tracked function. Props that change the layout lay the last result out again; `data`, `dataSource` and `fields` load it again.'],
   ['arrangedFields', 'read-only', 'The fields as arranged now: `fields`, with the changes the user or `fieldOption` made since it was given.'],
-  ['state', 'read/write', '`PivotGridState`: the fields\' areas, places, order and filters changed over `fields` (`fields`, by `id`), and the members opened or closed on each axis (`expanded.row`, `expanded.column`: `all`, `levels`, `members`). Assigned, the pivot starts again from `fields` with it.'],
+  ['state', 'read/write', '`PivotGridState`: the fields\' areas, places, order, filters and column widths changed over `fields` (`fields`, by `id`), the members opened or closed on each axis (`expanded.row`, `expanded.column`: `all`, `levels`, `members`), and the widths of the columns of no field (`widths`). Assigned, the pivot starts again from `fields` with it.'],
   ['cellRanges', 'read/write', 'The cell ranges, each `{ from, to }` by its cells\' `rowPath`, `columnPath`, `rowKind`, `columnKind` and `dataField`. Assign to set them; `[]` clears them.'],
   ['selectedCells', 'read-only', 'The cells of the ranges, each once, row by row, as `onCellClick` has a cell.'],
   ['status', 'read-only, reactive', "`'idle' | 'loading' | 'ready' | 'error'`."],
@@ -83,6 +85,8 @@ const METHODS = [
   ['exportTo(format, options?)', '`Promise<void>`', "Exports as the export button does: `'csv'` runs `exportCsv`, any other format raises `onExporting`, where the file is written."],
   ['exportSheet(options, write)', '`Promise<R>`', "Gives `write` the pivot as a `PivotGridSheet`: the rows of column headers and the corner, the columns of row headers, the merges, and each cell's value, text and number format with its `pivotCell`; read whole where the pivot is read in parts. Options: `format`, `headers`, `onProgress`, `signal`, `loadPanel`. `exportPivotGrid` of the `excel` and `pdf` entries is written on it."],
   ['cancelExport()', '`void`', 'Stops the export the load panel shows; its promise rejects with an `AbortError`.'],
+  ['columnWidth(column)', '`number`', "A column's width in pixels: `{ area: 'row', field }`, `{ area: 'tree' }`, `{ area: 'titles' }` or `{ area: 'data', field? }`. As the user made it, else its field's `width`, else the default."],
+  ['resizeColumn(column, width)', '`void`', "Resizes a column as the user does: kept in the `state`, told by `onColumnResized` with `byUser: false`. See [Column widths](/pivotgrid/layout#widths)."],
   ['openFieldChooser() / closeFieldChooser()', '`void`', 'Opens the field chooser, unless `fieldChooser.enabled` is `false`, and closes it; with `onDemand`, closing it so applies nothing.'],
   ['fieldOption(field) / fieldOption(field, name) / fieldOption(field, name, value) / fieldOption(field, options)', '`PivotGridField` / its option / `void`', 'Reads a copy of a field as arranged or one of its options, or changes them the way the user\'s changes are kept. A field is named by its place in `fields`, its `name`, its `field` or its `title`. See [Arranging from code](/pivotgrid/panel#code).'],
 ];
@@ -100,6 +104,7 @@ const EVENTS = [
   ['onCopying', '`{ text, html, cells, cancel }`', 'Before cells are copied (Ctrl+C, `copy()`): the tab-separated text and the HTML table, which it can change, and the cells copied (0 for the active cell alone). `cancel = true` copies nothing.'],
   ['onExporting', '`{ format, component, options, cancel }`', "Before an export starts (`exportCsv`, `exportTo`, the export button, the menu). For `'csv'`, change `options` or set `cancel = true`; another format (`'xlsx'`, `'pdf'`) is written here with `exportPivotGrid`."],
   ['onExported', '`{ format, rows, text? }`', 'After an export was written: its format, the rows of lines written, and for CSV the text.'],
+  ['onColumnResized', '`{ column, width, byUser }`', 'After a column was resized: by the user\'s drag or keys (`byUser`), or by `resizeColumn`.'],
 ];
 
 const CONTEXT = [
@@ -125,6 +130,7 @@ const HOOKS = [
   ['.mx-pivot-grid__values, __values-list, __values-tree, __values-all, __values-bar, __apply, __dismiss, __value-text, __value-count', 'The header filter window: its list or tree, “Select all”, its buttons, and a value\'s text and rows.'],
   ['.mx-pivot-grid__chooser-window, __chooser, __chooser-list, __chooser-areas, __chooser-bar, __chooser-button', 'The field chooser: its window, its content (`data-layout`), the list of every field, the areas, OK and Cancel, and the field panel\'s button that opens it.'],
   ['.mx-pivot-grid__export-button', "The field panel's export button, beside the field chooser's."],
+  ['.mx-pivot-grid__resize', 'The place at the end of a column header or a title of the corner where its column is resized; the header or title has `data-resizing` while it is.'],
   ['.mx-pivot-grid > .mx-context-menu', 'The menu of the headers and cells: the kit\'s `ContextMenu`, with its look and tokens.'],
 ];
 
@@ -138,6 +144,7 @@ const TOKENS = [
   ['pivotgrid.values, values-list, values-note, values-bar, value-count, values-window-width, values-row-height', 'The header filter window, as `DataGrid` has it; its buttons, popup and list are the places `values-apply`, `values-dismiss`, `values-popup` and `header-filter-list`.'],
   ['pivotgrid.chooser, chooser-panel, chooser-area, chooser-bar, chooser-width', 'The field chooser: the room in it, its areas without the panel\'s frame, an area as a box, its buttons\' bar and its width; its OK, Cancel and the panel\'s button are the places `chooser-apply`, `chooser-dismiss` and `chooser-button`.'],
   ['pivotgrid.export-button', "The field panel's export button: a place of the kit's `Button` (`variant`, `size`)."],
+  ['pivotgrid.resize, resize-hit-width', "The line at a header's end where its column is resized (`active` under the pointer and while it is), and how wide the place to press there is."],
 ];
 
 export default function PivotGridApiPage() {

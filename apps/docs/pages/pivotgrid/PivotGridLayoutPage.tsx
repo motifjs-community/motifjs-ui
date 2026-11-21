@@ -1,6 +1,7 @@
 import { Code, Example, Rich, Section } from '../../shared/doc';
 import { sources } from '../../shared/sources';
 import Cells from './examples/Cells';
+import ColumnWidths from './examples/ColumnWidths';
 import ContextMenu from './examples/ContextMenu';
 import Expanding from './examples/Expanding';
 import Tabular from './examples/Tabular';
@@ -31,6 +32,18 @@ export default function PivotGridLayoutPage() {
         <Example files={code('Tabular.tsx', 'sales.ts')} stack>
           <Tabular />
         </Example>
+      </Section>
+
+      <Section anchor="widths" title="Column widths">
+        <p>
+          <Rich text="The end of a column's header resizes its column by dragging, and so does the end of a title of the corner for a column of row headers; “Width” in a header's menu resizes it with the arrow keys. A data column takes its data field's width, so every column of that data field follows; a row field's column of row headers is its own, and the tree's one column, the column of data field titles and the data columns of several data fields down the rows have widths of their own." />
+        </p>
+        <Example files={code('ColumnWidths.tsx', 'sales.ts')} stack>
+          <ColumnWidths />
+        </Example>
+        <p>
+          <Rich text="What the user made is kept in the `state` (and with `layoutKey`), over the fields' `width`, and `onColumnResized` tells each column resized with its `width`. `columnWidth(column)` reads a column's width and `resizeColumn(column, width)` sets it from code. `columnResizing` turns resizing off (`enabled: false`) and sets the least width (`minWidth`, 48 by default) and the steps of the keys (`step` and `fineStep`, 10 and 1 pixels); a field's `allowResizing: false` keeps its columns as they are." />
+        </p>
       </Section>
 
       <Section anchor="expanding" title="Opening and closing members">

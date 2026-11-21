@@ -28,6 +28,9 @@ export type { PivotGridContextMenuPreparingEventArgs } from './pivot-grid-contex
 export type { PivotGridCellPoint, PivotGridCellRange } from './pivot-grid-cell-range';
 export type { PivotGridCellSelectionChangedEventArgs } from './pivot-grid-cell-selection-changed-event-args';
 export type { PivotGridCopyingEventArgs } from './pivot-grid-copying-event-args';
+export type { PivotGridColumn } from './pivot-grid-column';
+export type { PivotGridColumnResizing } from './pivot-grid-column-resizing';
+export type { PivotGridColumnResizedEventArgs } from './pivot-grid-column-resized-event-args';
 export type { PivotGridExport } from './pivot-grid-export';
 export type { PivotGridExportCell } from './pivot-grid-export-cell';
 export type { PivotGridExportOptions } from './pivot-grid-export-options';

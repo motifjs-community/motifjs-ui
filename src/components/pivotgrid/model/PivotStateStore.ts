@@ -52,8 +52,16 @@ export class PivotStateStore {
 export function readState(value: unknown): PivotGridState | null {
   if (!isObject(value) || !Array.isArray(value.fields) || !isObject(value.expanded)) return null;
   const fields = value.fields.filter((f): f is PivotGridFieldState => isObject(f) && (typeof f.id === 'string' || typeof f.id === 'number')).map(readField);
-  return { fields, expanded: { row: readAxis(value.expanded.row), column: readAxis(value.expanded.column) } };
+  const state: PivotGridState = { fields, expanded: { row: readAxis(value.expanded.row), column: readAxis(value.expanded.column) } };
+  if (isObject(value.widths)) {
+    const widths: NonNullable<PivotGridState['widths']> = {};
+    for (const key of ['tree', 'titles', 'data'] as const) if (isWidth(value.widths[key])) widths[key] = value.widths[key] as number;
+    if (Object.keys(widths).length) state.widths = widths;
+  }
+  return state;
 }
+
+const isWidth = (v: unknown): boolean => typeof v === 'number' && Number.isFinite(v) && v > 0;
 
 function readField(f: PivotGridFieldState): PivotGridFieldState {
   const out: PivotGridFieldState = { id: f.id };
@@ -70,6 +78,7 @@ function readField(f: PivotGridFieldState): PivotGridFieldState {
   take('sortBySummaryPath', Array.isArray);
   take('filterValues', Array.isArray);
   take('filterType', (v) => v === 'include' || v === 'exclude');
+  take('width', isWidth);
   return out;
 }
 
