@@ -36,7 +36,7 @@ export default function PivotGridFieldsPage() {
 
       <Section anchor="sorting" title="Order of members">
         <p>
-          <Rich text="Members are ordered by their values (`sortBy: 'value'`, the default: months from January), by their texts (`sortBy: 'text'`), or by a data field's grand total (`sortBySummaryField`: the data field's `title`, `field` or place among the data fields). `sortOrder: 'desc'` turns any of them around; members with the same total keep their order." />
+          <Rich text="Members are ordered by their values (`sortBy: 'value'`, the default: months from January), by their texts (`sortBy: 'text'`), or by a data field's grand total (`sortBySummaryField`: the data field's `name`, `title`, `field` or place among the data fields). With `sortBySummaryPath` as well, they are ordered by their values in one member of the other axis instead, named by its keys from the top level down (`['Tea']`); the pivot's menu sets both from a row or column header. `sortOrder: 'desc'` turns any of them around; members with the same total keep their order." />
         </p>
         <Example files={code('Sorting.tsx', 'sales.ts')} stack>
           <Sorting />

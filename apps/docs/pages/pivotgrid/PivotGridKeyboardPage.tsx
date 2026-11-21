@@ -12,6 +12,7 @@ const KEYS = [
   ['Ctrl + Home / End', 'Move to the corner, or to the last cell of the last row.'],
   ['PageUp / PageDown', 'Move a screen of rows up or down; PageUp stops at the first row of values.'],
   ['Enter, Space', 'On the header of a member that opens, open or close it. The header keeps the focus.'],
+  ['Shift + F10, the menu key', 'Open the menu of the active header, title or cell, at it, with the focus on its first item: open and close, the whole level, sorting by its row or column, hiding its field, the field chooser. Escape gives the focus back to the cell.'],
   ['Arrow keys, Home / End on a chip', 'In the field panel, which is one Tab stop of its own, move from chip to chip across the areas, or to the first and the last.'],
   ['Enter, Space on a chip', 'Turn the order of a row or column field\'s members around.'],
   ['Shift + Left / Right, Delete on a chip', 'Move the chip along its area, or take the field out of the areas.'],
@@ -26,6 +27,7 @@ const A11Y = [
   ['Cell names', 'A data cell is named by its row, its column, its data field and its value: “Marmara › İstanbul, 2024 › Q1, Amount: 31,200”. A cell no row falls in reads “no value”, whatever `emptyText` shows.'],
   ['One Tab stop', 'Only the active cell is in the Tab order. It stays drawn while it scrolls out of view, so the focus is never lost, and the keys scroll it back.'],
   ['Loading', 'The table is a grid once it has rows, and has `aria-busy` while it loads. A load that lasts shows the kit\'s load panel over the table. A failed load is told under the table with `role="alert"` and a Retry button.'],
+  ['Menu', 'The kit\'s context menu, named by the header or title it opens on (“Marmara menu”), else “Cell menu”. Its sort items are check items, checked while the field is sorted that way; with several data fields each opens a submenu of them.'],
   ['Field panel', 'A `group` named “Fields”, each area a `group` named by its visible name. A chip is a button named by its field, the order of its members and whether it is filtered (“Region, ascending, filtered”), and described by the keys it takes. Every drag has its keys, and every move is announced through a polite live region.'],
 ];
 

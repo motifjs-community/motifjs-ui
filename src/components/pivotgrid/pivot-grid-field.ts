@@ -35,10 +35,15 @@ export interface PivotGridField<T = any> {
   /** The default is `'asc'`. */
   sortOrder?: 'asc' | 'desc';
   /**
-   * Orders the members by a data field's grand total (its `title`, `field` or place among the data fields) instead of
-   * by themselves; members of the same total keep their order.
+   * Orders the members by a data field's grand total (its `name`, `title`, `field` or place among the data fields)
+   * instead of by themselves; members of the same total keep their order.
    */
   sortBySummaryField?: string | number;
+  /**
+   * With `sortBySummaryField`, orders the members by their values in one member of the other axis instead of by their
+   * grand totals: its keys from the top level down (`['East']`, `['East', 'Ankara']`).
+   */
+  sortBySummaryPath?: readonly unknown[];
   /**
    * Keeps only the rows with these values of the field (`'include'`), or every row but those (`'exclude'`); `null`
    * stands for empty values. A field grouped by an interval keeps members: a value is a member of its first level (a

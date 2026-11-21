@@ -5,6 +5,7 @@ import type { UiStrings } from '../../core/ui-strings';
 import type { PivotGridCellClickEventArgs } from './pivot-grid-cell-click-event-args';
 import type { PivotGridCellContext } from './pivot-grid-cell-context';
 import type { PivotGridContentReadyEventArgs } from './pivot-grid-content-ready-event-args';
+import type { PivotGridContextMenuPreparingEventArgs } from './pivot-grid-context-menu-preparing-event-args';
 import type { PivotGridDataErrorEventArgs } from './pivot-grid-data-error-event-args';
 import type { PivotGridExpandedEventArgs } from './pivot-grid-expanded-event-args';
 import type { PivotGridExpandingEventArgs } from './pivot-grid-expanding-event-args';
@@ -60,4 +61,5 @@ export interface PivotGridProps<T = any> extends ControlProps {
   onContentReady?: (e: PivotGridContentReadyEventArgs) => void;
   onDataErrorOccurred?: (e: PivotGridDataErrorEventArgs) => void;
   onFieldsChanged?: (e: PivotGridFieldsChangedEventArgs<T>) => void;
+  onContextMenuPreparing?: (e: PivotGridContextMenuPreparingEventArgs<T>) => void;
 }

@@ -1,5 +1,5 @@
-import { Component, reactive, type ComponentBase } from '@motifx/core';
-import { afterEach, describe, expect, it } from 'vitest';
+import { Component, errorHandler, reactive, type ComponentBase } from '@motifx/core';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mountHost, tick } from '../../../tests/helpers';
 import { measureNow } from '../../core/measure';
 import type { MenuItemClickEventArgs } from '../../parts/menu/menu-item-click-event-args';
@@ -191,12 +191,17 @@ describe('ContextMenu', () => {
       measureNow(menu);
     };
 
-    // The late scroll a press makes when it moves focus: the menu goes along.
+    // The late scroll a press makes when it moves focus: the menu goes along, placed again without a stray layout read.
+    const development = vi.spyOn(errorHandler, 'isDevelopment').mockReturnValue(true);
+    const heard = vi.spyOn(errorHandler, 'reportSuppressed');
     rightClick(zone, 40, 60);
     await mounted();
     scroll(30);
     expect(shown(menu)).toBe(true);
     expect([anchor.style.left, anchor.style.top]).toEqual(['40px', '30px']);
+    expect(heard.mock.calls.filter(([kind]) => kind === 'measure').map(([, error]) => String(error))).toEqual([]);
+    heard.mockRestore();
+    development.mockRestore();
     // Another element scrolled, and the element it opened on stayed: nothing moves.
     const other = document.createElement('div');
     document.body.append(other);

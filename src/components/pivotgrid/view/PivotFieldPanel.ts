@@ -1,6 +1,7 @@
 import type { Component, ComponentBase } from '@motifx/core';
 import { glyphPart, loose, part, removePart } from '../../../core/draw-parts';
 import { focusOn, holdsFocus } from '../../../core/focus';
+import { glyph } from '../../../core/glyphs';
 import { isRtl, rectOf } from '../../../core/measure';
 import { nextId } from '../../../core/next-id';
 import { orderControls } from '../../../core/order-controls';
@@ -96,7 +97,7 @@ export class PivotFieldPanel<T> {
       this.areas.set(area, { part: zone, caption, empty, drop });
     }
     // After the areas: the button that opens the field chooser, where the pivot offers one.
-    this.chooserButton = new Button({ icon: 'columns', onclick: () => host.openChooser?.() });
+    this.chooserButton = new Button({ icon: glyph('columns'), onclick: () => host.openChooser?.() });
     this.chooserButton.class.add('mx-pivot-grid__chooser-button');
     this.part.controls.add(this.chooserButton);
     this.hint = part<HTMLSpanElement>(this.part, 'span', 'mx-sr-only');

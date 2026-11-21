@@ -44,12 +44,24 @@ export class PivotFields<T> {
     return field.title ?? field.field ?? '';
   }
 
-  /** The data field `sortBySummaryField` names: by its title, its `field` or its place among the data fields; -1 for none. */
+  /**
+   * The data field `sortBySummaryField` names: by its `name`, its title, its `field` or its place among the data fields;
+   * -1 for none.
+   */
   dataIndex(name: string | number | undefined): number {
     if (name === undefined) return -1;
     if (typeof name === 'number') return Number.isInteger(name) && name >= 0 && name < this.data.length ? name : -1;
-    const at = this.data.findIndex((f) => f.title === name);
-    return at >= 0 ? at : this.data.findIndex((f) => f.field === name);
+    for (const read of [(f: PivotGridField<T>) => f.name, (f: PivotGridField<T>) => f.title, (f: PivotGridField<T>) => f.field]) {
+      const at = this.data.findIndex((f) => read(f) === name);
+      if (at >= 0) return at;
+    }
+    return -1;
+  }
+
+  /** How `sortBySummaryField` names a data field so that it finds that one: its `name`, title or `field`, else its place. */
+  dataRef(at: number): string | number {
+    const f = this.data[at];
+    return [f?.name, f?.title, f?.field].find((ref) => ref !== undefined && this.dataIndex(ref) === at) ?? at;
   }
 
   /** What the data layer is asked: the levels, the measures, the filter and the members kept, with those open on each axis. */

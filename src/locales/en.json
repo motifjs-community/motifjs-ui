@@ -921,5 +921,14 @@
   "pivotFieldFiltered": "{label}, filtered",
   "pivotFilterValues": "Filter values",
   "pivotFieldChooser": "Field chooser",
-  "pivotAllFields": "All fields"
+  "pivotAllFields": "All fields",
+  "pivotHeaderMenu": "{title} menu",
+  "pivotCellMenu": "Cell menu",
+  "pivotExpand": "Expand",
+  "pivotCollapse": "Collapse",
+  "pivotExpandAll": "Expand all",
+  "pivotCollapseAll": "Collapse all",
+  "pivotSortByColumn": "Sort “{field}” by this column",
+  "pivotSortByRow": "Sort “{field}” by this row",
+  "pivotHideField": "Hide “{title}”"
 }

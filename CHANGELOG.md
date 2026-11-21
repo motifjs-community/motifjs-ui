@@ -156,9 +156,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   its rows, else the row fields; its chips move and filter as in the panel. Changes apply at once or with OK
   (`applyChangesMode`). The pivot's token scope covers its header filter, menus and chooser wherever they open. The kit
   strings `pivotFieldChooser` and `pivotAllFields`, and the chooser's units and places in the five design languages.
+- `PivotGrid` context menu: a right click, a long press, the Menu key or Shift+F10 on a header, a title of the corner
+  or a data cell opens the kit's `ContextMenu`. It opens or closes the member, every member of its level, sorts each
+  field of the other axis by the header's row or column (a submenu of the data fields where there are several), hides
+  the field, and opens the field chooser. `onContextMenuPreparing` changes the items or cancels. A field's
+  `sortBySummaryPath` orders its members by their values in one member of the other axis; `sortBySummaryField` also
+  finds a data field by its `name`. `expandAll(area, level)` and `collapseAll(area, level)` take one level. The kit
+  strings `pivotHeaderMenu`, `pivotCellMenu`, `pivotExpand`, `pivotCollapse`, `pivotExpandAll`, `pivotCollapseAll`,
+  `pivotSortByColumn`, `pivotSortByRow` and `pivotHideField`.
 
 ### Fixed
 
+- An open `ContextMenu` that follows the element it opened on through a scroll places itself again as a read the
+  measure layer allows. It read the layout in the middle of a write, which development reported and which laid the page
+  out once more.
 - A dragged copy (a `DataGrid` header or chip, a tab, a `Sortable`, `Draggable` or `TileView` item) is as large as what
   it copies, to the fraction of a pixel. Its size was rounded, and a copy rounded down could cut its text short.
 - A `Toolbar` given its room back hides its "more" button once every item is in the bar again. When only its room

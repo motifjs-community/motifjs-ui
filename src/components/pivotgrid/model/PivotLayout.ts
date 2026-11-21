@@ -23,7 +23,8 @@ const rank = (v: unknown) => (typeof v === 'number' ? v : v instanceof Date ? v.
 /**
  * A pivot result laid out: the lines of both axes in order, the totals where the options put them, and each axis's
  * header cells with what they span. Members open as `PivotExpansion` says; their order is the data layer's (by value),
- * or by their text (`sortBy: 'text'`), or by a data field's grand total (`sortBySummaryField`).
+ * or by their text (`sortBy: 'text'`), or by a data field's grand total (`sortBySummaryField`) or its value in a member
+ * of the other axis (`sortBySummaryPath`).
  */
 export class PivotLayout<T> {
   readonly rows: readonly PivotLine[];
@@ -77,6 +78,16 @@ export class PivotLayout<T> {
     return axis === 'row' ? this.fields.rows : this.fields.columns;
   }
 
+  /** The member of an axis at a path of keys, if the result has it. */
+  private memberAt(root: data.PivotMember, path: readonly unknown[]): data.PivotMember | null {
+    let member: data.PivotMember | undefined = root;
+    for (const key of path) {
+      const k = JSON.stringify(key);
+      member = member?.children?.find((c) => JSON.stringify(c.key) === k);
+    }
+    return member ?? null;
+  }
+
   private lines(axis: Axis): PivotLine[] {
     const o = this.options;
     const row = axis === 'row';
@@ -125,7 +136,9 @@ export class PivotLayout<T> {
     const by = this.fields.dataIndex(field.sortBySummaryField);
     if (by >= 0) {
       const result = this.result;
-      const total = (m: data.PivotMember) => rank((axis === 'row' ? result.values(m, result.columns) : result.values(result.rows, m))?.[by]);
+      // The grand total of the other axis, or its member at `sortBySummaryPath`; one the result has not: no totals.
+      const other = this.memberAt(axis === 'row' ? result.columns : result.rows, field.sortBySummaryPath ?? []);
+      const total = (m: data.PivotMember) => (other ? rank((axis === 'row' ? result.values(m, other) : result.values(other, m))?.[by]) : null);
       // Members without a total go last either way.
       return [...list].sort((a, b) => {
         const x = total(a);

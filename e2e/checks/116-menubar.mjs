@@ -187,5 +187,7 @@ export default async function ({ page, base, check, axeSource }) {
 
     // The API reference opens with every table.
     await page.goto(base + 'menus/api', { waitUntil: 'load' });
-    check('the API reference lists the merging props', (await page.getByText('mergeWhen', { exact: true }).count()) > 0);
+    // The page draws its tables after `load`: wait for the text.
+    const listed = await page.getByText('mergeWhen', { exact: true }).first().waitFor({ timeout: 10000 }).then(() => true, () => false);
+    check('the API reference lists the merging props', listed);
 }

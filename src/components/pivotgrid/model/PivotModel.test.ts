@@ -84,6 +84,10 @@ describe('PivotFields', () => {
     expect(options.filter).toEqual(data.not(data.or(data.where('note', 'in', ['x']), data.where('note', 'isblank'))!));
     expect([options.expandedRows, options.expandedColumns]).toEqual([[['East']], true]);
     expect([model.dataIndex('Amount'), model.dataIndex('amount'), model.dataIndex(1), model.dataIndex('none'), model.dataIndex(9)]).toEqual([0, 0, 1, -1, -1]);
+    // The second data field shares the first one's `field`: it is named by its place, or by a `name`.
+    expect([model.dataRef(0), model.dataRef(1)]).toEqual(['Amount', 1]);
+    const named = new PivotFields<Sale>([...FIELDS, { field: 'amount', name: 'count', area: 'data' }]);
+    expect([named.dataIndex('count'), named.dataRef(1)]).toEqual([1, 'count']);
   });
 
   it('runs a custom summary through start, calculate and finalize for every crossing and total', () => {
@@ -165,6 +169,27 @@ describe('PivotExpansion', () => {
     e.setAll('column', true);
     expect(e.request('column', levels)).toBe(true);
   });
+
+  it('opens or closes a level whole over what was opened in it one by one, and forgets it with the levels it keeps', () => {
+    const e = new PivotExpansion();
+    const levels = [{ field: {} }, { field: {} }];
+    const east = { key: 'East', path: ['East'], count: 3 };
+    const ankara = { key: 'Ankara', path: ['East', 'Ankara'], count: 2 };
+    e.set('row', ['East'], false);
+    e.set('row', ['East', 'Ankara'], true);
+    e.setAll('row', true, 0);
+    // The first level opens whole, the member closed in it too; the second keeps what was opened in it.
+    expect([e.isOpen('row', east, levels), e.isOpen('row', ankara, levels), e.request('row', levels)]).toEqual([true, true, true]);
+    e.setAll('row', false, 1);
+    expect([e.isOpen('row', east, levels), e.isOpen('row', ankara, levels)]).toEqual([true, false]);
+    e.keep('row', 1);
+    expect([e.isOpen('row', east, levels), e.isOpen('row', ankara, levels)]).toEqual([true, false]);
+    e.keep('row', 0);
+    expect([e.isOpen('row', east, levels), e.request('row', levels)]).toEqual([false, []]);
+    e.setAll('row', true, 1);
+    e.setAll('row', false);
+    expect([e.isOpen('row', ankara, levels), e.request('row', levels)]).toEqual([false, []]);
+  });
 });
 
 describe('PivotLayout', () => {
@@ -241,6 +266,19 @@ describe('PivotLayout', () => {
     const byTotal = (sortOrder: 'asc' | 'desc') => linesOf(layout(FIELDS.map((f) => (f.field === 'region' ? { ...f, sortBySummaryField: 'Amount', sortOrder } : f))), 'row');
     expect(byTotal('asc')).toEqual(['West', 'East', 'Grand total']);
     expect(byTotal('desc')).toEqual(['East', 'West', 'Grand total']);
+  });
+
+  it('orders members by their values in a member of the other axis with sortBySummaryPath', () => {
+    const byQuarter = (path?: unknown[]) =>
+      linesOf(layout(FIELDS.map((f) => (f.field === 'region' ? { ...f, area: undefined } : f.field === 'city' ? { ...f, sortBySummaryField: 'Amount', sortBySummaryPath: path } : f))), 'row');
+    // Ankara 10 and 20, Bursa 5 in Q1 alone, İzmir 3 and 7.
+    expect(byQuarter()).toEqual(['Bursa', 'İzmir', 'Ankara', 'Grand total']);
+    expect(byQuarter([1])).toEqual(['İzmir', 'Bursa', 'Ankara', 'Grand total']);
+    expect(byQuarter([2])).toEqual(['İzmir', 'Ankara', 'Bursa', 'Grand total']);
+    // A member the result has not: the members keep their order.
+    expect(byQuarter([4])).toEqual(['Ankara', 'Bursa', 'İzmir', 'Grand total']);
+    const columns = linesOf(layout(FIELDS.map((f) => (f.field === 'date' ? { ...f, sortBySummaryField: 0, sortBySummaryPath: ['West'], sortOrder: 'desc' as const } : f))), 'column');
+    expect(columns).toEqual(['Q2', 'Q1', 'Grand total']);
   });
 
   it('opens every member of a field with expanded, and closes them again with the axis setting', () => {

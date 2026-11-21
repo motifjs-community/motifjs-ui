@@ -8,9 +8,12 @@ import { onLanguage } from '../../core/on-language';
 import { kept, put, text } from '../../core/part-writes';
 import { uiLocale } from '../../core/ui-locale';
 import type { UiStrings } from '../../core/ui-strings';
+import type { MenuItem } from '../../parts/menu/menu-item';
 import { CellFormatter } from '../../parts/table/CellFormatter';
 import { HeaderFilter } from '../../parts/table/HeaderFilter';
 import { Button } from '../button/Button';
+import { ContextMenu } from '../contextmenu/ContextMenu';
+import type { ContextMenuOpeningEventArgs } from '../contextmenu/context-menu-opening-event-args';
 import { LoadPanel } from '../loadpanel/LoadPanel';
 import { PivotArrangement } from './model/PivotArrangement';
 import { PivotExpansion } from './model/PivotExpansion';
@@ -19,8 +22,10 @@ import { PivotFilterValues } from './model/PivotFilterValues';
 import { PivotLayout, type PivotLayoutOptions } from './model/PivotLayout';
 import { PivotLoader } from './model/PivotLoader';
 import { PivotTexts } from './model/PivotTexts';
+import type { PivotHeaderCell } from './model/pivot-header-cell';
 import type { PivotGridCellClickEventArgs } from './pivot-grid-cell-click-event-args';
 import type { PivotGridContentReadyEventArgs } from './pivot-grid-content-ready-event-args';
+import type { PivotGridContextMenuPreparingEventArgs } from './pivot-grid-context-menu-preparing-event-args';
 import type { PivotGridDataErrorEventArgs } from './pivot-grid-data-error-event-args';
 import type { PivotGridExpandedEventArgs } from './pivot-grid-expanded-event-args';
 import type { PivotGridExpandingEventArgs } from './pivot-grid-expanding-event-args';
@@ -31,7 +36,7 @@ import type { PivotGridFieldsChangedEventArgs } from './pivot-grid-fields-change
 import type { PivotGridProps } from './pivot-grid-props';
 import { PivotFieldChooser } from './view/PivotFieldChooser';
 import { PivotFieldPanel } from './view/PivotFieldPanel';
-import { PivotView } from './view/PivotView';
+import { PivotView, type PivotMenuPlace } from './view/PivotView';
 
 const OWN = [
   'data',
@@ -57,7 +62,7 @@ const LOADS = ['data', 'dataSource', 'fields'] as const;
 const LAYS = ['rowHeaderLayout', 'dataFieldArea', 'showRowTotals', 'showColumnTotals', 'showRowGrandTotals', 'showColumnGrandTotals', 'showTotalsPrior', 'emptyText', 'locale', 'texts'] as const;
 const ROW_HEIGHT = 'var(--_row-height)';
 /** Field options that change only how the result is laid out: a change to them lays it out again without a load. */
-const LAYOUT_ONLY = new Set<string>(['title', 'format', 'sortBy', 'sortBySummaryField', 'showTotals', 'width', 'allowDragging', 'allowSorting', 'allowFiltering', 'name']);
+const LAYOUT_ONLY = new Set<string>(['title', 'format', 'sortBy', 'sortBySummaryField', 'sortBySummaryPath', 'showTotals', 'width', 'allowDragging', 'allowSorting', 'allowFiltering', 'name']);
 /** The values a header filter's list shows at once. */
 const FILTER_ROWS = 10;
 
@@ -87,6 +92,7 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
   private readonly headerFilter: HeaderFilter;
   private readonly filterValues: PivotFilterValues<T>;
   private readonly chooser: PivotFieldChooser<T>;
+  private readonly menu: ContextMenu;
   private readonly loader = new PivotLoader<T>();
   private readonly expansion = new PivotExpansion();
   private readonly arrangement = new PivotArrangement<T>();
@@ -106,6 +112,7 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
   private readonly contentReadyEmitter = new Emitter<PivotGridContentReadyEventArgs>();
   private readonly dataErrorEmitter = new Emitter<PivotGridDataErrorEventArgs>();
   private readonly fieldsChangedEmitter = new Emitter<PivotGridFieldsChangedEventArgs<T>>();
+  private readonly contextMenuPreparingEmitter = new Emitter<PivotGridContextMenuPreparingEventArgs<T>>();
 
   constructor(props?: IBaseProp<PivotGridProps<T>>) {
     super('div', props);
@@ -174,6 +181,10 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
     kept(this.note, false);
     this.panel = new LoadPanel({ target: this.viewport, value: () => this.state.status === 'loading', delay: 300 });
     this.controls.add(this.panel);
+    // The table's menu, on its headers, the corner's titles and its data cells.
+    this.menu = new ContextMenu({ target: this.viewport });
+    this.menu.onOpening((e) => this.menuOpening(e));
+    this.controls.add(this.menu);
     this.table = new PivotView<T>(this.viewport, this.head, this.body, {
       emptyText: () => this.emptyText,
       cellTemplate: () => (this.props as PivotGridProps<T> | undefined)?.cellTemplate,
@@ -190,6 +201,7 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
     if (own.onContentReady) this.onContentReady(own.onContentReady);
     if (own.onDataErrorOccurred) this.onDataErrorOccurred(own.onDataErrorOccurred);
     if (own.onFieldsChanged) this.onFieldsChanged(own.onFieldsChanged);
+    if (own.onContextMenuPreparing) this.onContextMenuPreparing(own.onContextMenuPreparing);
 
     for (const name of LOADS) this.observeProperty(name, () => this.askLoad());
     this.observeProperty('dataSource', () => this.watchSource());
@@ -220,6 +232,7 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
       this.chooser.close(false);
       this.panelView.dispose();
       this.fieldsChangedEmitter.dispose();
+      this.contextMenuPreparingEmitter.dispose();
       this.watching?.dispose();
       this.cellClickEmitter.dispose();
       this.expandingEmitter.dispose();
@@ -384,6 +397,10 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
   get onFieldsChanged(): MotifEvent<PivotGridFieldsChangedEventArgs<T>> {
     return this.fieldsChangedEmitter.event;
   }
+  /** Occurs before the menu of a header, a title of the corner or a data cell opens; change its `items`, or `cancel`. */
+  get onContextMenuPreparing(): MotifEvent<PivotGridContextMenuPreparingEventArgs<T>> {
+    return this.contextMenuPreparingEmitter.event;
+  }
 
   /**
    * Reads a field's options (a copy), or one of them; writes one or several, laid over `fields` as the user's changes
@@ -410,9 +427,9 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
     this.load();
   }
 
-  /** Opens every member of an axis. On a server, the members are loaded. */
-  expandAll(area: 'row' | 'column'): void {
-    this.expansion.setAll(area, true);
+  /** Opens every member of an axis, or of one of its levels (0 is the top level). On a server, the members are loaded. */
+  expandAll(area: 'row' | 'column', level?: number): void {
+    this.expansion.setAll(area, true, level);
     if (this.loader.remote(this.dataSource)) this.load();
     else this.layOut();
   }
@@ -427,9 +444,9 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
     this.chooser.close(false);
   }
 
-  /** Closes every member of an axis. */
-  collapseAll(area: 'row' | 'column'): void {
-    this.expansion.setAll(area, false);
+  /** Closes every member of an axis, or of one of its levels (0 is the top level). */
+  collapseAll(area: 'row' | 'column', level?: number): void {
+    this.expansion.setAll(area, false, level);
     this.layOut();
   }
 
@@ -583,6 +600,99 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
     }
     this.layOut();
     this.expandedEmitter.fire(told);
+  }
+
+  /** The table's menu for the part it opens on, as `onContextMenuPreparing` leaves it; nothing outside the cells. */
+  private menuOpening(e: ContextMenuOpeningEventArgs) {
+    const place = this.table.menuAt(e.part);
+    const layout = this.laidOut;
+    if (!place || !layout) {
+      e.cancel = true;
+      return;
+    }
+    const args: PivotGridContextMenuPreparingEventArgs<T> = { ...this.menuTarget(place, layout), items: this.menuItems(place, layout), cancel: false };
+    this.contextMenuPreparingEmitter.fire(args);
+    if (args.cancel) {
+      e.cancel = true;
+      return;
+    }
+    this.menu.label = place.area === 'data' || !place.text ? this.string('pivotCellMenu') : this.string('pivotHeaderMenu', { title: place.text });
+    e.items = args.items;
+  }
+
+  /** What the menu opens on, as `onContextMenuPreparing` tells it. */
+  private menuTarget(place: PivotMenuPlace<T>, layout: PivotLayout<T>): Omit<PivotGridContextMenuPreparingEventArgs<T>, 'items' | 'cancel'> {
+    const fields = layout.fields;
+    if (place.area === 'data') return { area: 'data', cell: place.cell };
+    if (place.area === 'corner') return { area: 'corner', field: fields.rows[place.level]?.field };
+    const cell = place.header;
+    const levels = place.area === 'row' ? fields.rows : fields.columns;
+    return {
+      area: place.area,
+      kind: cell.kind === 'measure' ? 'dataField' : cell.kind,
+      path: cell.member.path,
+      field: cell.kind === 'measure' ? fields.data[cell.measure] : levels[cell.member.path.length - 1]?.field,
+    };
+  }
+
+  /** The menu's own items: the member opened or closed, its whole level, the other axis sorted by it, its field hidden, the field chooser. */
+  private menuItems(place: PivotMenuPlace<T>, layout: PivotLayout<T>): MenuItem[] {
+    const fields = layout.fields;
+    const groups: MenuItem[][] = [];
+    if (place.area === 'row' || place.area === 'column') {
+      const axis = place.area;
+      const cell = place.header;
+      const levels = axis === 'row' ? fields.rows : fields.columns;
+      const level = cell.member.path.length - 1;
+      const open: MenuItem[] = [];
+      if (cell.open !== null) open.push({ text: this.string(cell.open ? 'pivotCollapse' : 'pivotExpand'), click: () => this.toggle(axis, cell.member) });
+      if (cell.kind !== 'measure' && level >= 0 && level < levels.length - 1) open.push(...this.levelItems(axis, level));
+      groups.push(open, this.sortItems(axis, cell, fields), this.hideItems(cell.kind === 'measure' ? fields.data[cell.measure] : levels[level]?.field, fields));
+    } else if (place.area === 'corner' && place.level >= 0) {
+      const levels = fields.rows;
+      groups.push(place.level < levels.length - 1 ? this.levelItems('row', place.level) : [], this.hideItems(levels[place.level]?.field, fields));
+    }
+    if (this.fieldChooser.enabled !== false) groups.push([{ text: this.string('pivotFieldChooser'), click: () => this.openFieldChooser() }]);
+    return groups.filter((g) => g.length).flatMap((g, i) => g.map((item, j) => (i > 0 && j === 0 ? { ...item, beginGroup: true } : item)));
+  }
+
+  private levelItems(axis: 'row' | 'column', level: number): MenuItem[] {
+    return [
+      { text: this.string('pivotExpandAll'), click: () => this.expandAll(axis, level) },
+      { text: this.string('pivotCollapseAll'), click: () => this.collapseAll(axis, level) },
+    ];
+  }
+
+  /** Hides a field from the table: out of every area, as the field panel takes it out. */
+  private hideItems(field: PivotGridField<T> | undefined, fields: PivotFields<T>): MenuItem[] {
+    const at = field ? fields.fields.indexOf(field) : -1;
+    if (!field || at < 0 || field.allowDragging === false || this.fieldPanel.allowFieldDragging === false) return [];
+    return [{ text: this.string('pivotHideField', { title: fields.title(field) }), click: () => this.rearrange((a) => a.move(at, undefined, 0), true, false) }];
+  }
+
+  /**
+   * Sorts each field of the other axis by the values of a header's row or column: by the data field of a title, else by
+   * one picked in a submenu where there are several. Checked while it does; chosen again, the field has its own order.
+   */
+  private sortItems(axis: 'row' | 'column', cell: PivotHeaderCell, fields: PivotFields<T>): MenuItem[] {
+    const measures = cell.kind === 'measure' ? [cell.measure] : fields.data.map((_, m) => m);
+    if (!measures.length) return [];
+    const path = cell.member.path;
+    const key = JSON.stringify(path);
+    const out: MenuItem[] = [];
+    const seen = new Set<PivotGridField<T>>();
+    for (const level of axis === 'row' ? fields.columns : fields.rows) {
+      const field = level.field;
+      if (seen.has(field) || field.allowSorting === false) continue;
+      seen.add(field);
+      const at = fields.fields.indexOf(field);
+      const sorted = (m: number) => fields.dataIndex(field.sortBySummaryField) === m && JSON.stringify(field.sortBySummaryPath ?? []) === key;
+      const choose = (m: number) => () =>
+        this.rearrange((a) => a.change(at, sorted(m) ? { sortBySummaryField: undefined, sortBySummaryPath: undefined } : { sortBySummaryField: fields.dataRef(m), sortBySummaryPath: path.length ? [...path] : undefined }), true, true);
+      const text = this.string(axis === 'row' ? 'pivotSortByRow' : 'pivotSortByColumn', { field: fields.title(field) });
+      out.push(measures.length === 1 ? { text, checked: sorted(measures[0]), click: choose(measures[0]) } : { text, items: measures.map((m) => ({ text: fields.title(fields.data[m]), checked: sorted(m), click: choose(m) })) });
+    }
+    return out;
   }
 
   private askMeasure() {

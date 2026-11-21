@@ -1,6 +1,7 @@
 import { Code, Example, Rich, Section } from '../../shared/doc';
 import { sources } from '../../shared/sources';
 import Cells from './examples/Cells';
+import ContextMenu from './examples/ContextMenu';
 import Expanding from './examples/Expanding';
 import Tabular from './examples/Tabular';
 import Totals from './examples/Totals';
@@ -11,7 +12,7 @@ export default function PivotGridLayoutPage() {
   return (
     <>
       <p class="lead">
-        <Rich text="How the result is laid out: the totals and where they stand, the row headers as a tree or in columns, where several data fields run, which members are open, and what a data cell shows. Changing any of these lays the last result out again without loading it." />
+        <Rich text="How the result is laid out: the totals and where they stand, the row headers as a tree or in columns, where several data fields run, which members are open, the menu of the headers and cells, and what a data cell shows. Changing these settings lays the last result out again without loading it." />
       </p>
 
       <Section anchor="totals" title="Totals">
@@ -34,10 +35,22 @@ export default function PivotGridLayoutPage() {
 
       <Section anchor="expanding" title="Opening and closing members">
         <p>
-          <Rich text="A field with `expanded` opens every member of its levels at first. A member's header opens and closes it, by the pointer anywhere on it and by Enter or Space. `onExpanding` comes first, with the member's `area`, `path` and `expanded` (`true` when it opens), and `cancel` keeps it as it is; `onExpanded` follows once the table shows it, after a server's answer where the children are loaded. `expandAll(area)` and `collapseAll(area)` open and close every member of an axis at once, without these events." />
+          <Rich text="A field with `expanded` opens every member of its levels at first. A member's header opens and closes it, by the pointer anywhere on it and by Enter or Space. `onExpanding` comes first, with the member's `area`, `path` and `expanded` (`true` when it opens), and `cancel` keeps it as it is; `onExpanded` follows once the table shows it, after a server's answer where the children are loaded. `expandAll(area)` and `collapseAll(area)` open and close every member of an axis at once, and `expandAll(area, level)` and `collapseAll(area, level)` every member of one of its levels (0 is the top level), without these events." />
         </p>
         <Example files={code('Expanding.tsx', 'sales.ts')} stack>
           <Expanding />
+        </Example>
+      </Section>
+
+      <Section anchor="menu" title="Context menu">
+        <p>
+          <Rich text="A right click, a long press, the Menu key or Shift and F10 opens the kit's context menu on a header, a title of the corner or a data cell, which becomes the active cell. On a member's header it opens or closes the member, opens or closes every member of its level, sorts each field of the other axis by the values of its row or column (with several data fields, by one picked in a submenu; chosen again, the field has its own order), and hides its field; on a data field's title it sorts by that data field and hides it. Each menu ends with the field chooser while `fieldChooser.enabled` is not `false`. A field's `allowSorting: false` or `allowDragging: false` leaves out its items." />
+        </p>
+        <p>
+          <Rich text="`onContextMenuPreparing` comes before it opens, with the `area` (`'row'`, `'column'`, `'corner'` or `'data'`), a header's `kind` and `path`, the `field` of the header's level or title, a data cell's `cell` as `onCellClick` has it, and the `items`, which it can add to, take from or reorder; `cancel` opens nothing, and so does an empty list, which leaves the browser's own menu." />
+        </p>
+        <Example files={code('ContextMenu.tsx', 'sales.ts')} stack>
+          <ContextMenu />
         </Example>
       </Section>
 

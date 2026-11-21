@@ -921,5 +921,14 @@
   "pivotFieldFiltered": "{label}, filtreli",
   "pivotFilterValues": "Değerleri filtrele",
   "pivotFieldChooser": "Alan seçici",
-  "pivotAllFields": "Tüm alanlar"
+  "pivotAllFields": "Tüm alanlar",
+  "pivotHeaderMenu": "{title} menüsü",
+  "pivotCellMenu": "Hücre menüsü",
+  "pivotExpand": "Genişlet",
+  "pivotCollapse": "Daralt",
+  "pivotExpandAll": "Tümünü genişlet",
+  "pivotCollapseAll": "Tümünü daralt",
+  "pivotSortByColumn": "“{field}” alanını bu sütuna göre sırala",
+  "pivotSortByRow": "“{field}” alanını bu satıra göre sırala",
+  "pivotHideField": "“{title}” alanını gizle"
 }

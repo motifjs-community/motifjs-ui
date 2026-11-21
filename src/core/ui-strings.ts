@@ -972,4 +972,13 @@ export interface UiStrings {
   pivotFilterValues: string;
   pivotFieldChooser: string;
   pivotAllFields: string;
+  pivotHeaderMenu: string;
+  pivotCellMenu: string;
+  pivotExpand: string;
+  pivotCollapse: string;
+  pivotExpandAll: string;
+  pivotCollapseAll: string;
+  pivotSortByColumn: string;
+  pivotSortByRow: string;
+  pivotHideField: string;
 }

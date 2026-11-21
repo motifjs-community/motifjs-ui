@@ -1,7 +1,7 @@
 import { Component, ComponentBase, Emitter, createSignal, read, untracked, type Bind, type Event as MotifEvent, type IBaseProp, type Signal } from '@motifx/core';
 import { part } from '../../core/draw-parts';
 import { css, put } from '../../core/part-writes';
-import { isInPage, isRtl, measure, mediaOf, onLayout, pageOf, rectOf, sameWindow, visibleRectOf, type Point, type Rect } from '../../core/measure';
+import { isInPage, isRtl, measure, mediaOf, onLayout, pageOf, readAgain, rectOf, sameWindow, visibleRectOf, type Point, type Rect } from '../../core/measure';
 import { placeOnPage } from '../../core/page-layer';
 import { onWindow } from '../../core/window-events';
 import { parseAccessKey } from '../../core/access-key';
@@ -546,8 +546,9 @@ export class ContextMenu extends Control<HTMLDivElement, ContextMenuProps> {
     follow.top = read.box.top;
     css(parts.anchor, 'left', `${follow.left + follow.x}px`);
     css(parts.anchor, 'top', `${follow.top + follow.y}px`);
-    // Placed by where the anchor is now, not where it was when the popup heard the scroll.
-    parts.popup?.place();
+    // Placed by where the anchor is now, not where it was when the popup heard the scroll: the popup measures itself
+    // after the anchor moved, the one layout read on purpose.
+    readAgain(() => parts.popup?.place());
   }
 }
 

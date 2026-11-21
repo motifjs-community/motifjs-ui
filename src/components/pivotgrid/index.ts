@@ -14,6 +14,7 @@ export type { PivotGridExpandingEventArgs } from './pivot-grid-expanding-event-a
 export type { PivotGridExpandedEventArgs } from './pivot-grid-expanded-event-args';
 export type { PivotGridContentReadyEventArgs } from './pivot-grid-content-ready-event-args';
 export type { PivotGridDataErrorEventArgs } from './pivot-grid-data-error-event-args';
+export type { PivotGridContextMenuPreparingEventArgs } from './pivot-grid-context-menu-preparing-event-args';
 export type { PivotLayout, PivotLayoutOptions } from './model/PivotLayout';
 export type { PivotLine } from './model/pivot-line';
 export type { PivotHeaderCell } from './model/pivot-header-cell';

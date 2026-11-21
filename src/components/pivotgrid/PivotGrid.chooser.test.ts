@@ -56,6 +56,8 @@ describe('PivotGrid field chooser', () => {
     const grid = await make();
     const button = grid.element.querySelector<HTMLElement>('.mx-pivot-grid__chooser-button')!;
     expect(button.getAttribute('aria-label')).toBe('Field chooser');
+    // The kit's glyph, not an image of that address.
+    expect([!!button.querySelector('.mx-glyph[data-icon="columns"]'), button.querySelector('img')]).toEqual([true, null]);
     button.click();
     await settle();
     expect(chooser(grid).opened).toBe(true);

@@ -18,7 +18,7 @@ const PROPS = [
   ['locale', '`Bind<string>`', 'the kit\'s language', 'The locale of numbers, dates, the names of months and days, and the order of texts.'],
   ['texts', '`Bind<Partial<UiStrings>>`', '—', 'Strings of this pivot over `uiLocale.strings` (the `pivot…` keys and `retry`).'],
   ['label', '`Bind<string>`', '—', 'The accessible name of the table (`aria-label` of its `grid`).'],
-  ['onCellClick, onExpanding, onExpanded, onContentReady, onDataErrorOccurred, onFieldsChanged', '`(e) => void`', '—', 'The events below, by name.'],
+  ['onCellClick, onExpanding, onExpanded, onContentReady, onDataErrorOccurred, onFieldsChanged, onContextMenuPreparing', '`(e) => void`', '—', 'The events below, by name.'],
   ['enabled / disabled, visible, tabStop', 'see Control', '', 'Properties shared by all controls.'],
 ];
 
@@ -31,10 +31,11 @@ const FIELD_FIELDS = [
   ['format', '`Intl` options for numbers and dates, or `(value) => string`, for members and values alike.'],
   ['area, areaIndex', "`'row' | 'column' | 'data' | 'filter'`, and the place in the area; fields without one follow in the order of `fields`. A field without an area takes no part."],
   ['visible', 'The default is `true`; a hidden field takes no part.'],
-  ['allowDragging, allowSorting, allowFiltering', 'Whether the user can move the field in the field panel, turn the order of its members around, and choose the values it keeps in its header filter. The defaults are `true`.'],
+  ['allowDragging, allowSorting, allowFiltering', 'Whether the user can move the field in the field panel or hide it from the menu, turn the order of its members around or sort them by a row or column, and choose the values it keeps in its header filter. The defaults are `true`.'],
   ['groupInterval', "A part of a date (`'year'`, `'quarter'`, `'month'`, `'day'`, `'dayOfWeek'`, `'date'`), the width of number ranges, or a list of them, a level per entry, the largest first. See [Dates and number ranges](/pivotgrid/fields#intervals)."],
   ['sortBy, sortOrder', "`'value' | 'text'` (default `'value'`), and `'asc' | 'desc'` (default `'asc'`)."],
-  ['sortBySummaryField', 'Orders the members by a data field\'s grand total: its `title`, its `field` or its place among the data fields.'],
+  ['sortBySummaryField', 'Orders the members by a data field\'s grand total: its `name`, its `title`, its `field` or its place among the data fields.'],
+  ['sortBySummaryPath', 'With `sortBySummaryField`, orders the members by their values in one member of the other axis instead: its keys from the top level down (`[\'Tea\']`). See [Order of members](/pivotgrid/fields#sorting).'],
   ['filterValues, filterType', "The values kept (`'include'`, the default) or left out (`'exclude'`); `null` stands for empty values. A field grouped by an interval takes members: a value of its first level, or a list from the first level down (`[2024, 1]`). See [Filtering](/pivotgrid/fields#filtering)."],
   ['expanded', 'Opens every member of the field\'s levels at first.'],
   ['showTotals', 'The totals of the field\'s open members. The default is `true`; the pivot\'s `show…Totals` come first.'],
@@ -55,8 +56,8 @@ const PROPERTIES = [
 
 const METHODS = [
   ['refresh()', '`void`', 'Loads the pivot again, after the rows changed.'],
-  ['expandAll(area)', '`void`', "Opens every member of `'row'` or `'column'`. On a server, the members are loaded."],
-  ['collapseAll(area)', '`void`', 'Closes every member of an axis.'],
+  ['expandAll(area, level?)', '`void`', "Opens every member of `'row'` or `'column'`, or of one of its levels (0 is the top level). On a server, the members are loaded."],
+  ['collapseAll(area, level?)', '`void`', 'Closes every member of an axis, or of one of its levels.'],
   ['openFieldChooser() / closeFieldChooser()', '`void`', 'Opens the field chooser, unless `fieldChooser.enabled` is `false`, and closes it; with `onDemand`, closing it so applies nothing.'],
   ['fieldOption(field) / fieldOption(field, name) / fieldOption(field, name, value) / fieldOption(field, options)', '`PivotGridField` / its option / `void`', 'Reads a copy of a field as arranged or one of its options, or changes them the way the user\'s changes are kept. A field is named by its place in `fields`, its `name`, its `field` or its `title`. See [Arranging from code](/pivotgrid/panel#code).'],
 ];
@@ -67,7 +68,8 @@ const EVENTS = [
   ['onExpanded', '`{ area, path, expanded }`', 'After a member opened or closed and the table shows it; on a server, once its children arrived.'],
   ['onContentReady', '`{ result }`', 'A loaded pivot was drawn: after the first load, a reload, or a server\'s answer for an opened member.'],
   ['onDataErrorOccurred', '`{ error }`', 'A load failed (`DataError`). The pivot also tells it under the table, with Retry.'],
-  ['onFieldsChanged', '`{ fields, byUser }`', 'The fields were arranged anew: by the user in the field panel or its header filter (`byUser`), or by `fieldOption`. `fields` is `arrangedFields`.'],
+  ['onFieldsChanged', '`{ fields, byUser }`', 'The fields were arranged anew: by the user in the field panel, a header filter, the field chooser or the menu (`byUser`), or by `fieldOption`. `fields` is `arrangedFields`.'],
+  ['onContextMenuPreparing', '`{ area, kind, path, field, cell, items, cancel }`', "Before the menu of a header (`area` `'row'` or `'column'`, `kind` `member`, `total`, `grand` or `dataField`, `path`), a title of the corner (`'corner'`) or a data cell (`'data'`, `cell` as `onCellClick` has it) opens; `field` is the header's or title's field. Change `items`; `cancel = true` or an empty list opens none. See [Context menu](/pivotgrid/layout#menu)."],
 ];
 
 const CONTEXT = [
@@ -92,6 +94,7 @@ const HOOKS = [
   ['.mx-pivot-grid__field-drop, __ghost, __menu', 'Where a dragged chip lands, the copy next to the pointer, and a chip\'s menu.'],
   ['.mx-pivot-grid__values, __values-list, __values-tree, __values-all, __values-bar, __apply, __dismiss, __value-text, __value-count', 'The header filter window: its list or tree, “Select all”, its buttons, and a value\'s text and rows.'],
   ['.mx-pivot-grid__chooser-window, __chooser, __chooser-list, __chooser-areas, __chooser-bar, __chooser-button', 'The field chooser: its window, its content (`data-layout`), the list of every field, the areas, OK and Cancel, and the field panel\'s button that opens it.'],
+  ['.mx-pivot-grid > .mx-context-menu', 'The menu of the headers and cells: the kit\'s `ContextMenu`, with its look and tokens.'],
 ];
 
 const TOKENS = [

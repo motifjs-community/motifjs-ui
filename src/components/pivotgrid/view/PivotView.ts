@@ -56,6 +56,23 @@ interface Row<T> {
   cells: Map<string, Cell<T>>;
 }
 
+/** Where a part of the table stands, as the active cell names it; a data cell's own, a title's text. */
+interface Place<T> {
+  row: string;
+  column: string;
+  cell?: Cell<T>;
+  text?: string;
+}
+
+/**
+ * What the table's menu opens on (`menuAt`): a row or column header with its text, a title of the corner (its row level
+ * in the tabular layout, else -1), or a data cell.
+ */
+export type PivotMenuPlace<T> =
+  | { area: 'row' | 'column'; header: PivotHeaderCell; text: string }
+  | { area: 'corner'; level: number; text: string }
+  | { area: 'data'; cell: PivotGridCellContext<T> };
+
 const lineKey = (l: PivotLine) => `${l.kind}|${JSON.stringify(l.member.path)}|${l.measure}`;
 /** A line as the active cell remembers it: a member keeps it when it opens or closes (its line's kind changes). */
 const placeKey = (l: PivotLine) => `${l.kind === 'total' || l.kind === 'grand' ? l.kind : 'member'}|${JSON.stringify(l.member.path)}|${l.measure}`;
@@ -98,6 +115,8 @@ export class PivotView<T> {
   /** A row of header cells per level, which places nothing itself: its cells are on the header's grid. */
   private headRows: Component<HTMLDivElement>[] = [];
   private readonly rows = new Map<string, Row<T>>();
+  /** The places of the corner's cells, the headers and the data cells, for the menu. */
+  private readonly places = new WeakMap<ComponentBase, Place<T>>();
 
   constructor(
     private readonly viewport: Component<HTMLDivElement>,
@@ -197,6 +216,28 @@ export class PivotView<T> {
     this.setActive(row, column);
     this.focusActive(true);
     return true;
+  }
+
+  /**
+   * What the table's menu opens on: the header, the title of the corner or the data cell `part` is (or is inside), which
+   * becomes the active cell; `null` outside them.
+   */
+  menuAt(part: ComponentBase | null): PivotMenuPlace<T> | null {
+    let at = part;
+    let place = at ? this.places.get(at) : undefined;
+    while (at && !place && at !== this.viewport) {
+      at = at.parent ?? null;
+      place = at ? this.places.get(at) : undefined;
+    }
+    const layout = this.layout;
+    if (!place || !layout) return null;
+    this.took(place.row, place.column);
+    const { row, column } = this.at;
+    const head = this.headerAt(row, column);
+    if (head) return { area: head.axis, header: head.cell, text: this.headerText(head.cell, head.axis) };
+    if (place.cell) return { area: 'data', cell: { ...place.cell.ctx } };
+    const tabular = layout.options.rowHeaderLayout !== 'tree';
+    return { area: 'corner', level: tabular && row === layout.columnDepth - 1 && column < layout.fields.rows.length ? column : -1, text: place.text ?? '' };
   }
 
   /** Focuses the active cell (drawn first); with `reveal`, scrolls it into view. */
@@ -494,6 +535,7 @@ export class PivotView<T> {
       c.motif.on('focus', () => this.took(`h${row - 1}`, `r${column - 1}`));
       this.corners.set(key, c);
     }
+    this.places.set(c, { row: `h${row - 1}`, column: `r${column - 1}`, text: value });
     text(c, value);
     // A header names something; an empty corner is a plain cell.
     put(c, 'role', value ? 'columnheader' : 'gridcell');
@@ -632,6 +674,7 @@ export class PivotView<T> {
     c.attr.add({ role: axis === 'row' ? 'rowheader' : 'columnheader', tabindex: '-1' });
     put(c, 'data-axis', axis);
     c.motif.on('focus', () => this.took(row, column));
+    this.places.set(c, { row, column });
     if (cell.open === null) return { part: c, toggle: null, label: part<HTMLSpanElement>(c, 'span', 'mx-pivot-grid__text') };
     // The whole header opens its member, by the pointer anywhere on it and by Enter or Space (`key`).
     const toggle = part<HTMLSpanElement>(c, 'span', 'mx-pivot-grid__expand');
@@ -643,16 +686,16 @@ export class PivotView<T> {
   }
 
   private writeHeader(c: Head, cell: PivotHeaderCell, axis: 'row' | 'column', texts: PivotTexts<T>) {
-    const layout = this.layout!;
-    const value =
-      cell.kind === 'measure'
-        ? layout.fields.title(layout.fields.data[cell.measure])
-        : cell.kind === 'total'
-          ? texts.total(axis, cell.member)
-          : texts.member(axis, cell.member);
     put(c.part, 'data-kind', cell.kind);
-    text(c.label, value);
+    text(c.label, this.headerText(cell, axis, texts));
     put(c.part, 'aria-expanded', c.toggle ? String(cell.open === true) : null);
+  }
+
+  /** What a header shows: its data field's title, its member's total, or its member. */
+  private headerText(cell: PivotHeaderCell, axis: 'row' | 'column', texts = this.texts!): string {
+    const layout = this.layout!;
+    if (cell.kind === 'measure') return layout.fields.title(layout.fields.data[cell.measure]);
+    return cell.kind === 'total' ? texts.total(axis, cell.member) : texts.member(axis, cell.member);
   }
 
   /** A line as it is read out: the members from the top down ("East › Ankara"), a total, or the grand total. */
@@ -686,6 +729,7 @@ export class PivotView<T> {
     const template = this.host.cellTemplate();
     const ctx = template ? reactive(this.context(row.line, column, measure, value, shown, layout)) : this.context(row.line, column, measure, value, shown, layout);
     const cell: Cell<T> = { part: p, ctx, content: null, className: '' };
+    this.places.set(p, { ...at, cell });
     if (template) {
       const content = template(ctx);
       if (content && typeof content === 'object' && 'element' in (content as object)) {
