@@ -1,0 +1,191 @@
+import { data } from '@motifx-community/data';
+import { describe, expect, it } from 'vitest';
+import type { PivotGridField } from '../pivot-grid-field';
+import { PivotAxisWindow, type PivotAxisSource, type PivotWindowHeader, type PivotWindowLine } from './PivotAxisWindow';
+import { PivotCellWindow } from './PivotCellWindow';
+import { PivotExpansion } from './PivotExpansion';
+import { PivotFields } from './PivotFields';
+import { PivotLayout, type PivotLayoutOptions } from './PivotLayout';
+
+type Sale = { region: string | null; city: string; product: string; amount: number };
+
+const REGIONS = ['East', 'West', 'North', 'South', null];
+const CITIES = ['Ankara', 'Bursa', 'İzmir', 'Konya', 'Van'];
+const PRODUCTS = ['Tea', 'Coffee', 'Figs'];
+const SALES: Sale[] = Array.from({ length: 90 }, (_, i) => ({ region: REGIONS[i % 5], city: CITIES[(i * 3) % 5], product: PRODUCTS[(i * 7) % 3], amount: (i * 37) % 101 }));
+const ctx: data.EvaluateContext = { locale: 'en-US' };
+const LAYOUT: PivotLayoutOptions = { rowHeaderLayout: 'tabular', dataFieldArea: 'column', showRowTotals: true, showColumnTotals: true, showRowGrandTotals: true, showColumnGrandTotals: true, showTotalsPrior: 'none' };
+
+/** A source over the sales in memory, counting what it is asked. */
+function sourceOf(measures: readonly data.PivotMeasure<any>[]) {
+  const asked = { members: 0, counts: 0, find: 0 };
+  const source: PivotAxisSource<Sale> = {
+    members: async (levels, slices, more) => {
+      asked.members++;
+      if (more.find) asked.find++;
+      return data.pivotMembers(SALES, { levels, slices, measures, ...more }, ctx);
+    },
+    counts: async (levels, paths) => {
+      asked.counts++;
+      return data.pivotCounts(SALES, { levels, paths }, ctx);
+    },
+  };
+  return { source, asked };
+}
+
+interface Case {
+  fields: PivotGridField<Sale>[];
+  layout?: Partial<PivotLayoutOptions>;
+  open?: { path: unknown[]; open: boolean }[];
+  /** The levels opened whole, from the top. */
+  whole?: number[];
+  block?: number;
+}
+
+/** The whole layout `PivotLayout` gives, and the window over the same fields, read to its end. */
+async function both(c: Case) {
+  const fields = new PivotFields<Sale>(c.fields);
+  const expansion = new PivotExpansion();
+  for (const level of c.whole ?? []) expansion.setAll('row', true, level);
+  for (const e of c.open ?? []) expansion.set('row', e.path, e.open);
+  const options = { ...LAYOUT, ...c.layout };
+  const result = data.queryPivot(SALES, fields.options(true, true), ctx);
+  const collator = new Intl.Collator('en-US');
+  const text = (_: unknown, m: data.PivotMember) => String(m.key ?? '');
+  const layout = new PivotLayout(result, fields, expansion, options, text, collator);
+  const measures = fields.options(true, true).measures ?? [];
+  const { source, asked } = sourceOf(measures);
+  const here = layout.measuresOn('row');
+  const window = new PivotAxisWindow<Sale>(
+    {
+      levels: fields.rows.map((l, i) => ({
+        level: fields.level(l),
+        totals: options.showRowTotals && l.field.showTotals !== false,
+        open: (c.whole ?? []).includes(i),
+        summary: fields.dataIndex(l.field.sortBySummaryField) >= 0 ? { measure: fields.dataIndex(l.field.sortBySummaryField) } : undefined,
+        order: l.field.compare
+          ? (a, b) => {
+              if (a.key === null || b.key === null) return a.key === null ? (b.key === null ? 0 : 1) : -1;
+              const n = l.field.compare!(a.key, b.key);
+              return l.field.sortOrder === 'desc' ? -n : n;
+            }
+          : undefined,
+      })),
+      unit: here ? fields.data.length : 1,
+      prior: options.showTotalsPrior === 'both' || options.showTotalsPrior === 'rows',
+      tree: options.rowHeaderLayout === 'tree',
+      grand: options.showRowGrandTotals || !fields.rows.length,
+      block: c.block ?? 2,
+      cacheBlocks: 1000,
+      explicit: c.open ?? [],
+    },
+    source,
+  );
+  await window.prepare();
+  return { layout, window, asked };
+}
+
+const lineText = (l: PivotWindowLine) => `${l.kind}|${JSON.stringify(l.member.path)}|${l.measure}|${l.position}`;
+const headText = (h: PivotWindowHeader) => `${h.line}+${h.span}|${h.depth}+${h.depthSpan}|${h.kind}|${JSON.stringify(h.member.path)}|${h.measure}|${h.open}`;
+
+async function expectSame(c: Case) {
+  const { layout, window } = await both(c);
+  await window.want(0, window.length);
+  expect(window.lines(0, window.length).map(lineText)).toEqual(layout.rows.map(lineText));
+  expect(window.headers(0, window.length).map(headText).sort()).toEqual(layout.rowHeaders.map(headText).sort());
+  expect(window.depth).toBe(layout.rowDepth);
+}
+
+const region: PivotGridField<Sale> = { field: 'region', area: 'row' };
+const city: PivotGridField<Sale> = { field: 'city', area: 'row' };
+const product: PivotGridField<Sale> = { field: 'product', area: 'row' };
+const amount: PivotGridField<Sale> = { field: 'amount', area: 'data', summaryType: 'sum' };
+const count: PivotGridField<Sale> = { name: 'n', field: 'amount', area: 'data', summaryType: 'count' };
+
+describe('PivotAxisWindow', () => {
+  it('lays out the lines and headers PivotLayout lays out, read to the end', async () => {
+    await expectSame({ fields: [region, city, amount], open: [{ path: ['South'], open: true }] });
+    await expectSame({ fields: [region, city, amount], open: [{ path: ['South'], open: true }, { path: [null], open: true }], layout: { showTotalsPrior: 'rows' } });
+    await expectSame({ fields: [region, city, amount], open: [{ path: ['East'], open: true }], layout: { showRowTotals: false, showRowGrandTotals: false } });
+    await expectSame({ fields: [amount] });
+  });
+
+  it('in the tree layout, with totals before or after, and with the data fields along the rows', async () => {
+    await expectSame({ fields: [region, city, amount], open: [{ path: ['West'], open: true }], layout: { rowHeaderLayout: 'tree' } });
+    await expectSame({ fields: [region, city, amount], open: [{ path: ['West'], open: true }], layout: { rowHeaderLayout: 'tree', showTotalsPrior: 'rows' } });
+    await expectSame({ fields: [region, city, amount, count], open: [{ path: ['North'], open: true }], layout: { dataFieldArea: 'row' } });
+    await expectSame({ fields: [region, city, amount, count], open: [{ path: ['North'], open: true }], layout: { dataFieldArea: 'row', rowHeaderLayout: 'tree', showTotalsPrior: 'rows' } });
+  });
+
+  it('with a level opened whole and a member closed one by one, three levels deep', async () => {
+    await expectSame({ fields: [region, city, product, amount], whole: [0], open: [{ path: ['East'], open: false }, { path: ['South', 'Bursa'], open: true }] });
+    await expectSame({ fields: [region, city, product, amount], whole: [0, 1], open: [{ path: ['West', 'Konya'], open: false }], layout: { rowHeaderLayout: 'tree' } });
+  });
+
+  it('ordered by a data field on the data layer and by the field own order here', async () => {
+    await expectSame({ fields: [{ ...region, sortBySummaryField: 'amount', sortOrder: 'desc' }, city, amount], open: [{ path: ['South'], open: true }] });
+    const backwards = (a: unknown, b: unknown) => String(b).localeCompare(String(a));
+    await expectSame({ fields: [region, { ...city, compare: backwards }, amount], open: [{ path: ['South'], open: true }, { path: ['East'], open: true }] });
+  });
+
+  it('finds a member opened one by one deep under a member read in parts, and reads only the parts in view', async () => {
+    const c: Case = { fields: [region, city, product, amount], open: [{ path: ['South'], open: true }, { path: ['South', 'Konya'], open: true }], block: 2 };
+    const { layout, window, asked } = await both(c);
+    // South among the top members, Konya among South's children: one request a level.
+    expect([asked.find, window.length]).toEqual([2, layout.rows.length]);
+    // Before any part: the top members wait, Konya's products are counted and placed already.
+    expect(window.line(0).kind).toBe('loading');
+    const members = asked.members;
+    await window.want(0, 2);
+    expect([asked.members - members, window.lines(0, 2).map((l) => l.member.path)]).toEqual([1, [['East'], ['North']]]);
+    expect(window.lines(0, window.length).filter((l) => l.kind === 'loading').length).toBeGreaterThan(0);
+    await window.want(0, window.length);
+    expect(window.lines(0, window.length).map(lineText)).toEqual(layout.rows.map(lineText));
+  });
+
+  it('opens and closes a member after it was laid out, as a new layout would', async () => {
+    const c: Case = { fields: [region, city, product, amount], open: [{ path: ['South'], open: true }] };
+    const { window } = await both(c);
+    await window.want(0, window.length);
+    await window.setOpen(['South', 'Ankara'], true);
+    await window.want(0, window.length);
+    const opened = await both({ ...c, open: [...c.open!, { path: ['South', 'Ankara'], open: true }] });
+    await opened.window.want(0, opened.window.length);
+    expect(window.lines(0, window.length).map(lineText)).toEqual(opened.layout.rows.map(lineText));
+    await window.setOpen(['South'], false);
+    const closed = await both({ ...c, open: [] });
+    expect(window.length).toBe(closed.layout.rows.length);
+  });
+
+  it('lets go of the parts used longest ago past its cache, and reads them again when wanted', async () => {
+    const { window, asked } = await both({ fields: [region, city, amount], open: [{ path: ['South'], open: true }], block: 1 });
+    (window as unknown as { options: { cacheBlocks: number } }).options.cacheBlocks = 2;
+    await window.want(0, window.length);
+    const all = asked.members;
+    await window.want(0, 1);
+    expect(asked.members).toBeGreaterThan(all);
+  });
+});
+
+describe('PivotCellWindow', () => {
+  it('reads the crossings missing, keeps those read, and takes the members own values', async () => {
+    const asked: [number, number][] = [];
+    const rows = [{ field: 'region' }];
+    const columns = [{ field: 'product' }];
+    const measures = [{ type: 'sum', field: 'amount' }] as const;
+    const cells = new PivotCellWindow(async (rowPaths, columnPaths) => {
+      asked.push([rowPaths.length, columnPaths.length]);
+      return data.pivotCells(SALES, { rows, columns, measures: [...measures], rowPaths, columnPaths }, ctx);
+    });
+    const whole = data.queryPivot(SALES, { rows, columns, measures: [...measures] }, ctx);
+    cells.seed(['East'], [], whole.values(whole.rows.children![0], whole.columns)!);
+    expect(await cells.want([['East'], ['West']], [[]])).toBe(true);
+    expect(asked).toEqual([[1, 1]]);
+    expect(await cells.want([['East'], ['West']], [[], ['Tea']])).toBe(true);
+    expect(asked[1]).toEqual([2, 1]);
+    expect(await cells.want([['East']], [['Tea']])).toBe(false);
+    expect([cells.values(['West'], ['Tea']), cells.values(['East'], ['Nothing'])]).toEqual([whole.values(whole.rows.children!.find((m) => m.key === 'West')!, whole.columns.children!.find((m) => m.key === 'Tea')!), undefined]);
+    cells.clear();
+    expect(cells.values(['West'], ['Tea'])).toBeUndefined();
+  });
+});
