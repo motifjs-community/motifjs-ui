@@ -1,6 +1,6 @@
 # TextBox
 
-> Editors · @motifx-community/ui 0.1.0-beta.13
+> Editors · @motifx-community/ui 0.1.0-beta.14
 
 A single-line text input with a label, help text and error display. It supports a placeholder, a prefix and suffix, buttons inside the box, a clear button, a password reveal button, a character counter, an input mask and validation, either on its own, in a group, or across all fields in a panel.
 
@@ -400,6 +400,7 @@ export default function Localization() {
 | `validateOn` | `Bind<ValidateOn>` | `'blur'` | `blur`, `input`, `manual`. |
 | `validationGroup` | `Bind<ValidationGroup \| null>` | — | The group the field is validated with. |
 | `inputMode, autocomplete, spellcheck, name` | `Bind<…>` | — | Passed to the `<input>`. |
+| `enterKeyHint` | `Bind<EnterKeyHint>` | — | What the Enter key of an on-screen keyboard says: `enter`, `done`, `go`, `next`, `previous`, `search` or `send`. It does not change what Enter does. |
 | `enabled / disabled, visible, tabStop, tabIndex` | see Control |  | Properties shared by all controls. |
 
 ### Properties

@@ -1,6 +1,6 @@
 # AppMenu: API reference
 
-> AppMenu · @motifx-community/ui 0.1.0-beta.13
+> AppMenu · @motifx-community/ui 0.1.0-beta.14
 
 Everything `AppMenu` takes, offers and reports. Every prop is also a settable property, and a function is followed.
 

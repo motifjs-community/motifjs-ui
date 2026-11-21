@@ -1,6 +1,6 @@
 # Design tokens
 
-> Get started · @motifx-community/ui 0.1.0-beta.13
+> Get started · @motifx-community/ui 0.1.0-beta.14
 
 The token system has five layers. The first four (primitives, design language scales, semantic tokens per theme, and density) come from `@motifx-community/design-system` and are listed here for reference. The fifth layer, component tokens, belongs to this kit: each component has its own tokens, written in `@layer mx.components`, and each one references a design system token. Every design language provides its own value for each component token.
 
@@ -864,6 +864,409 @@ Source: `tokens/schema/*.json` for names and types, and `tokens/languages/<langu
 | `chart.reference-label.font-size` | `--mx-chart-reference-label-font-size` | `font.size.caption` | `0.75rem` |
 | `chart.selected.color` | `--mx-chart-selected-color` | `color.fg.primary` | `#1d1c1a` |
 | `chart.brush.color` | `--mx-chart-brush-color` | `color.accent.solid` | `#c24523` |
+| `chat-composer.usage-fill` | `--mx-chat-composer-usage-fill` | `color.accent.fg` | `#983318` |
+| `chat-composer.usage-high` | `--mx-chat-composer-usage-high` | `color.caution.fg` | `#754702` |
+| `chat-composer.usage-track` | `--mx-chat-composer-usage-track` | `color.fill.subtle.secondary` | `rgb(0 0 0 / 0.0373)` |
+| `chat-composer.box.variant` | `--mx-chat-composer-box-variant` | `` | `outline` |
+| `chat-composer.box.padding.sm` | `--mx-chat-composer-box-padding-sm` | `space.1` | `0.25rem` |
+| `chat-composer.box.padding.md` | `--mx-chat-composer-box-padding-md` | `space.1` | `0.25rem` |
+| `chat-composer.box.padding.lg` | `--mx-chat-composer-box-padding-lg` | `space.1` | `0.25rem` |
+| `chat-composer.box.box.bg` | `--mx-chat-composer-box-box-bg` | `` | `rgb(0 0 0 / 0)` |
+| `chat-composer.box.box.hover.bg` | `--mx-chat-composer-box-box-hover-bg` | `` | `rgb(0 0 0 / 0)` |
+| `chat-composer.box.box.focus.bg` | `--mx-chat-composer-box-box-focus-bg` | `` | `rgb(0 0 0 / 0)` |
+| `chat-composer.box.box.focus.shadow` | `--mx-chat-composer-box-box-focus-shadow` | `` | `0px 0px 0px 0px rgb(0 0 0 / 0)` |
+| `chat-composer.box.box.radius` | `--mx-chat-composer-box-box-radius` | `` | `0px` |
+| `chat-composer.box.box.shadow` | `--mx-chat-composer-box-box-shadow` | `` | `0px 0px 0px 0px rgb(0 0 0 / 0)` |
+| `chat-composer.box.box.invalid-hover.bg` | `--mx-chat-composer-box-box-invalid-hover-bg` | `` | `rgb(0 0 0 / 0)` |
+| `chat-composer.box.box.invalid-focus.bg` | `--mx-chat-composer-box-box-invalid-focus-bg` | `` | `rgb(0 0 0 / 0)` |
+| `chat-composer.box.box.invalid-focus.shadow` | `--mx-chat-composer-box-box-invalid-focus-shadow` | `` | `0px 0px 0px 0px rgb(0 0 0 / 0)` |
+| `chat-composer.box.box.readonly-focus.shadow` | `--mx-chat-composer-box-box-readonly-focus-shadow` | `` | `0px 0px 0px 0px rgb(0 0 0 / 0)` |
+| `chat-composer.box.box.disabled.shadow` | `--mx-chat-composer-box-box-disabled-shadow` | `` | `inset 0px 1px 2px 0px rgb(0 0 0 / 0.12)` |
+| `chat-composer.box.box.readonly-invalid-focus.shadow` | `--mx-chat-composer-box-box-readonly-invalid-focus-shadow` | `` | `0px 0px 0px 0px rgb(0 0 0 / 0)` |
+| `chat-composer.box.border-width` | `--mx-chat-composer-box-border-width` | `` | `0px` |
+| `chat-composer.box.frame.display` | `--mx-chat-composer-box-frame-display` | `` | `none` |
+| `chat-composer.box.indicator.display` | `--mx-chat-composer-box-indicator-display` | `` | `none` |
+| `chat-composer.box.foot.display` | `--mx-chat-composer-box-foot-display` | `` | `none` |
+| `chat-composer.box.padding-start.sm` | `--mx-chat-composer-box-padding-start-sm` | `space.1` | `0.25rem` |
+| `chat-composer.box.padding-start.md` | `--mx-chat-composer-box-padding-start-md` | `space.1` | `0.25rem` |
+| `chat-composer.box.padding-start.lg` | `--mx-chat-composer-box-padding-start-lg` | `space.1` | `0.25rem` |
+| `chat-composer.box.padding-end.sm` | `--mx-chat-composer-box-padding-end-sm` | `space.1` | `0.25rem` |
+| `chat-composer.box.padding-end.md` | `--mx-chat-composer-box-padding-end-md` | `space.1` | `0.25rem` |
+| `chat-composer.box.padding-end.lg` | `--mx-chat-composer-box-padding-end-lg` | `space.1` | `0.25rem` |
+| `chat-composer.attach.variant` | `--mx-chat-composer-attach-variant` | `` | `ghost` |
+| `chat-composer.attach.tone` | `--mx-chat-composer-attach-tone` | `` | `standard` |
+| `chat-composer.attach.size` | `--mx-chat-composer-attach-size` | `` | `sm` |
+| `chat-composer.commands.variant` | `--mx-chat-composer-commands-variant` | `` | `ghost` |
+| `chat-composer.commands.tone` | `--mx-chat-composer-commands-tone` | `` | `standard` |
+| `chat-composer.commands.size` | `--mx-chat-composer-commands-size` | `` | `sm` |
+| `chat-composer.mode.variant` | `--mx-chat-composer-mode-variant` | `` | `ghost` |
+| `chat-composer.mode.tone` | `--mx-chat-composer-mode-tone` | `` | `standard` |
+| `chat-composer.mode.size` | `--mx-chat-composer-mode-size` | `` | `sm` |
+| `chat-composer.model.variant` | `--mx-chat-composer-model-variant` | `` | `ghost` |
+| `chat-composer.model.tone` | `--mx-chat-composer-model-tone` | `` | `standard` |
+| `chat-composer.model.size` | `--mx-chat-composer-model-size` | `` | `sm` |
+| `chat-composer.send.variant` | `--mx-chat-composer-send-variant` | `` | `solid` |
+| `chat-composer.send.tone` | `--mx-chat-composer-send-tone` | `` | `accent` |
+| `chat-composer.send.size` | `--mx-chat-composer-send-size` | `` | `sm` |
+| `chat-composer.frame.bg` | `--mx-chat-composer-frame-bg` | `color.bg.surface` | `#f8f7f3` |
+| `chat-composer.frame.border-style` | `--mx-chat-composer-frame-border-style` | `` | `solid` |
+| `chat-composer.frame.border-top-width` | `--mx-chat-composer-frame-border-top-width` | `border.width.1` | `1px` |
+| `chat-composer.frame.border-top-color` | `--mx-chat-composer-frame-border-top-color` | `color.stroke.divider` | `rgb(0 0 0 / 0.1)` |
+| `chat-composer.frame.padding-inline` | `--mx-chat-composer-frame-padding-inline` | `space.3` | `0.75rem` |
+| `chat-composer.frame.padding-block` | `--mx-chat-composer-frame-padding-block` | `space.3` | `0.75rem` |
+| `chat-composer.field.bg` | `--mx-chat-composer-field-bg` | `color.bg.card` | `#f5f4f0` |
+| `chat-composer.field.border-style` | `--mx-chat-composer-field-border-style` | `` | `solid` |
+| `chat-composer.field.border-width` | `--mx-chat-composer-field-border-width` | `border.width.1` | `1px` |
+| `chat-composer.field.border-color` | `--mx-chat-composer-field-border-color` | `color.stroke.card` | `rgb(0 0 0 / 0.08)` |
+| `chat-composer.field.radius` | `--mx-chat-composer-field-radius` | `radius.lg` | `0.625rem` |
+| `chat-composer.field.padding-inline` | `--mx-chat-composer-field-padding-inline` | `space.2` | `0.5rem` |
+| `chat-composer.field.padding-block` | `--mx-chat-composer-field-padding-block` | `space.1` | `0.25rem` |
+| `chat-composer.field.gap` | `--mx-chat-composer-field-gap` | `space.1` | `0.25rem` |
+| `chat-composer.field.focus.border-color` | `--mx-chat-composer-field-focus-border-color` | `color.accent.fg` | `#983318` |
+| `chat-composer.field.dragover.border-color` | `--mx-chat-composer-field-dragover-border-color` | `color.accent.fg` | `#983318` |
+| `chat-composer.field.dragover.bg` | `--mx-chat-composer-field-dragover-bg` | `color.accent.subtle` | `#fbe6de` |
+| `chat-composer.files.gap` | `--mx-chat-composer-files-gap` | `space.1` | `0.25rem` |
+| `chat-composer.files.padding-top` | `--mx-chat-composer-files-padding-top` | `space.1` | `0.25rem` |
+| `chat-composer.context.gap` | `--mx-chat-composer-context-gap` | `space.1` | `0.25rem` |
+| `chat-composer.menu-label.font-weight` | `--mx-chat-composer-menu-label-font-weight` | `font.weight.semibold` | `600` |
+| `chat-composer.menu-description.font-size` | `--mx-chat-composer-menu-description-font-size` | `font.size.caption` | `0.75rem` |
+| `chat-composer.menu-description.line-height` | `--mx-chat-composer-menu-description-line-height` | `font.line.caption` | `1rem` |
+| `chat-composer.menu-description.color` | `--mx-chat-composer-menu-description-color` | `color.fg.secondary` | `#5e5c55` |
+| `chat-composer.menu-description.padding-start` | `--mx-chat-composer-menu-description-padding-start` | `space.2` | `0.5rem` |
+| `chat-composer.tools.gap` | `--mx-chat-composer-tools-gap` | `space.1` | `0.25rem` |
+| `chat-composer.usage.gap` | `--mx-chat-composer-usage-gap` | `space.1` | `0.25rem` |
+| `chat-composer.usage.font-size` | `--mx-chat-composer-usage-font-size` | `font.size.caption` | `0.75rem` |
+| `chat-composer.usage.line-height` | `--mx-chat-composer-usage-line-height` | `font.line.caption` | `1rem` |
+| `chat-composer.usage.color` | `--mx-chat-composer-usage-color` | `color.fg.secondary` | `#5e5c55` |
+| `chat-composer.usage.padding-inline` | `--mx-chat-composer-usage-padding-inline` | `space.1` | `0.25rem` |
+| `chat-composer.usage-ring.size` | `--mx-chat-composer-usage-ring-size` | `space.3` | `0.75rem` |
+| `chat-composer.usage-ring.radius` | `--mx-chat-composer-usage-ring-radius` | `radius.full` | `9999px` |
+| `chat.turns-gap` | `--mx-chat-turns-gap` | `space.6` | `1.5rem` |
+| `chat.jump-offset` | `--mx-chat-jump-offset` | `space.3` | `0.75rem` |
+| `chat.clamp-lines` | `--mx-chat-clamp-lines` | `` | `3` |
+| `chat.status-spin` | `--mx-chat-status-spin` | `` | `2000ms` |
+| `chat.older-button.variant` | `--mx-chat-older-button-variant` | `` | `ghost` |
+| `chat.older-button.tone` | `--mx-chat-older-button-tone` | `` | `standard` |
+| `chat.older-button.size` | `--mx-chat-older-button-size` | `` | `sm` |
+| `chat.jump.variant` | `--mx-chat-jump-variant` | `` | `solid` |
+| `chat.jump.tone` | `--mx-chat-jump-tone` | `` | `standard` |
+| `chat.jump.size` | `--mx-chat-jump-size` | `` | `sm` |
+| `chat.more.variant` | `--mx-chat-more-variant` | `` | `ghost` |
+| `chat.more.tone` | `--mx-chat-more-tone` | `` | `standard` |
+| `chat.more.size` | `--mx-chat-more-size` | `` | `sm` |
+| `chat.queued-remove.variant` | `--mx-chat-queued-remove-variant` | `` | `ghost` |
+| `chat.queued-remove.tone` | `--mx-chat-queued-remove-tone` | `` | `standard` |
+| `chat.queued-remove.size` | `--mx-chat-queued-remove-size` | `` | `sm` |
+| `chat.list.padding-inline` | `--mx-chat-list-padding-inline` | `space.4` | `1rem` |
+| `chat.list.padding-block` | `--mx-chat-list-padding-block` | `space.4` | `1rem` |
+| `chat.turn.gap` | `--mx-chat-turn-gap` | `space.3` | `0.75rem` |
+| `chat.turn.radius` | `--mx-chat-turn-radius` | `radius.md` | `0.375rem` |
+| `chat.turn.focus.outline-style` | `--mx-chat-turn-focus-outline-style` | `` | `solid` |
+| `chat.turn.focus.outline-width` | `--mx-chat-turn-focus-outline-width` | `focus.ring.width` | `2px` |
+| `chat.turn.focus.outline-color` | `--mx-chat-turn-focus-outline-color` | `focus.ring.color` | `#1d1c1a` |
+| `chat.turn.focus.outline-offset` | `--mx-chat-turn-focus-outline-offset` | `focus.ring.width` | `2px` |
+| `chat.search.gap` | `--mx-chat-search-gap` | `space.2` | `0.5rem` |
+| `chat.search.padding-inline` | `--mx-chat-search-padding-inline` | `space.4` | `1rem` |
+| `chat.search.padding-block` | `--mx-chat-search-padding-block` | `space.2` | `0.5rem` |
+| `chat.search.border-style` | `--mx-chat-search-border-style` | `` | `solid` |
+| `chat.search.border-bottom-width` | `--mx-chat-search-border-bottom-width` | `border.width.1` | `1px` |
+| `chat.search.border-bottom-color` | `--mx-chat-search-border-bottom-color` | `color.stroke.divider` | `rgb(0 0 0 / 0.1)` |
+| `chat.search-count.font-size` | `--mx-chat-search-count-font-size` | `font.size.caption` | `0.75rem` |
+| `chat.search-count.line-height` | `--mx-chat-search-count-line-height` | `font.line.caption` | `1rem` |
+| `chat.search-count.color` | `--mx-chat-search-count-color` | `color.fg.secondary` | `#5e5c55` |
+| `chat.found.bg` | `--mx-chat-found-bg` | `color.caution.subtle` | `#fff4ce` |
+| `chat.found.color` | `--mx-chat-found-color` | `color.fg.primary` | `#1d1c1a` |
+| `chat.found.radius` | `--mx-chat-found-radius` | `radius.sm` | `0.25rem` |
+| `chat.search-previous.variant` | `--mx-chat-search-previous-variant` | `` | `ghost` |
+| `chat.search-previous.tone` | `--mx-chat-search-previous-tone` | `` | `standard` |
+| `chat.search-previous.size` | `--mx-chat-search-previous-size` | `` | `sm` |
+| `chat.search-next.variant` | `--mx-chat-search-next-variant` | `` | `ghost` |
+| `chat.search-next.tone` | `--mx-chat-search-next-tone` | `` | `standard` |
+| `chat.search-next.size` | `--mx-chat-search-next-size` | `` | `sm` |
+| `chat.search-close.variant` | `--mx-chat-search-close-variant` | `` | `ghost` |
+| `chat.search-close.tone` | `--mx-chat-search-close-tone` | `` | `standard` |
+| `chat.search-close.size` | `--mx-chat-search-close-size` | `` | `sm` |
+| `chat.question.gap` | `--mx-chat-question-gap` | `space.1` | `0.25rem` |
+| `chat.question-head.gap` | `--mx-chat-question-head-gap` | `space.2` | `0.5rem` |
+| `chat.question-actions.gap` | `--mx-chat-question-actions-gap` | `space.1` | `0.25rem` |
+| `chat.edit.gap` | `--mx-chat-edit-gap` | `space.2` | `0.5rem` |
+| `chat.edit-actions.gap` | `--mx-chat-edit-actions-gap` | `space.2` | `0.5rem` |
+| `chat.turn-actions.gap` | `--mx-chat-turn-actions-gap` | `space.1` | `0.25rem` |
+| `chat.compaction.gap` | `--mx-chat-compaction-gap` | `space.3` | `0.75rem` |
+| `chat.compaction-line.border-style` | `--mx-chat-compaction-line-border-style` | `` | `solid` |
+| `chat.compaction-line.border-top-width` | `--mx-chat-compaction-line-border-top-width` | `border.width.1` | `1px` |
+| `chat.compaction-line.border-top-color` | `--mx-chat-compaction-line-border-top-color` | `color.stroke.divider` | `rgb(0 0 0 / 0.1)` |
+| `chat.compaction-head.font-size` | `--mx-chat-compaction-head-font-size` | `font.size.caption` | `0.75rem` |
+| `chat.compaction-head.line-height` | `--mx-chat-compaction-head-line-height` | `font.line.caption` | `1rem` |
+| `chat.compaction-head.color` | `--mx-chat-compaction-head-color` | `color.fg.secondary` | `#5e5c55` |
+| `chat.compaction-head.cursor` | `--mx-chat-compaction-head-cursor` | `` | `pointer` |
+| `chat.compaction-head.radius` | `--mx-chat-compaction-head-radius` | `radius.sm` | `0.25rem` |
+| `chat.compaction-head.padding-inline` | `--mx-chat-compaction-head-padding-inline` | `space.1` | `0.25rem` |
+| `chat.compaction-head.hover.color` | `--mx-chat-compaction-head-hover-color` | `color.fg.primary` | `#1d1c1a` |
+| `chat.compaction-head.focus.outline-style` | `--mx-chat-compaction-head-focus-outline-style` | `` | `solid` |
+| `chat.compaction-head.focus.outline-width` | `--mx-chat-compaction-head-focus-outline-width` | `focus.ring.width` | `2px` |
+| `chat.compaction-head.focus.outline-color` | `--mx-chat-compaction-head-focus-outline-color` | `focus.ring.color` | `#1d1c1a` |
+| `chat.compaction-head.focus.outline-offset` | `--mx-chat-compaction-head-focus-outline-offset` | `focus.ring.width` | `2px` |
+| `chat.compaction-text.color` | `--mx-chat-compaction-text-color` | `color.fg.secondary` | `#5e5c55` |
+| `chat.compaction-text.padding-start` | `--mx-chat-compaction-text-padding-start` | `space.3` | `0.75rem` |
+| `chat.compaction-text.padding-top` | `--mx-chat-compaction-text-padding-top` | `space.2` | `0.5rem` |
+| `chat.compaction-text.border-style` | `--mx-chat-compaction-text-border-style` | `` | `solid` |
+| `chat.compaction-text.border-start-width` | `--mx-chat-compaction-text-border-start-width` | `border.width.2` | `2px` |
+| `chat.compaction-text.border-start-color` | `--mx-chat-compaction-text-border-start-color` | `color.stroke.divider` | `rgb(0 0 0 / 0.1)` |
+| `chat.time.font-size` | `--mx-chat-time-font-size` | `font.size.caption` | `0.75rem` |
+| `chat.time.line-height` | `--mx-chat-time-line-height` | `font.line.caption` | `1rem` |
+| `chat.time.color` | `--mx-chat-time-color` | `color.fg.secondary` | `#5e5c55` |
+| `chat.files.gap` | `--mx-chat-files-gap` | `space.1` | `0.25rem` |
+| `chat.bubble.bg` | `--mx-chat-bubble-bg` | `color.fill.subtle.secondary` | `rgb(0 0 0 / 0.0373)` |
+| `chat.bubble.border-style` | `--mx-chat-bubble-border-style` | `` | `solid` |
+| `chat.bubble.border-width` | `--mx-chat-bubble-border-width` | `border.width.1` | `1px` |
+| `chat.bubble.border-color` | `--mx-chat-bubble-border-color` | `color.stroke.card` | `rgb(0 0 0 / 0.08)` |
+| `chat.bubble.radius` | `--mx-chat-bubble-radius` | `radius.md` | `0.375rem` |
+| `chat.bubble.padding-inline` | `--mx-chat-bubble-padding-inline` | `space.3` | `0.75rem` |
+| `chat.bubble.padding-block` | `--mx-chat-bubble-padding-block` | `space.2` | `0.5rem` |
+| `chat.bubble.white-space` | `--mx-chat-bubble-white-space` | `` | `pre-wrap` |
+| `chat.flow.gap` | `--mx-chat-flow-gap` | `space.3` | `0.75rem` |
+| `chat.entry.gap` | `--mx-chat-entry-gap` | `space.3` | `0.75rem` |
+| `chat.dot.size` | `--mx-chat-dot-size` | `space.2` | `0.5rem` |
+| `chat.dot.radius` | `--mx-chat-dot-radius` | `radius.full` | `9999px` |
+| `chat.dot.bg` | `--mx-chat-dot-bg` | `color.fg.secondary` | `#5e5c55` |
+| `chat.dot.margin-top` | `--mx-chat-dot-margin-top` | `space.2` | `0.5rem` |
+| `chat.dot.running.bg` | `--mx-chat-dot-running-bg` | `color.accent.fg` | `#983318` |
+| `chat.dot.waiting.bg` | `--mx-chat-dot-waiting-bg` | `color.accent.fg` | `#983318` |
+| `chat.dot.done.bg` | `--mx-chat-dot-done-bg` | `color.success.fg` | `#006402` |
+| `chat.dot.error.bg` | `--mx-chat-dot-error-bg` | `color.danger.fg` | `#b03659` |
+| `chat.dot.alert.bg` | `--mx-chat-dot-alert-bg` | `color.danger.fg` | `#b03659` |
+| `chat.main.gap` | `--mx-chat-main-gap` | `space.2` | `0.5rem` |
+| `chat.tool-head.gap` | `--mx-chat-tool-head-gap` | `space.2` | `0.5rem` |
+| `chat.tool-head.color` | `--mx-chat-tool-head-color` | `color.fg.primary` | `#1d1c1a` |
+| `chat.tool-head.cursor` | `--mx-chat-tool-head-cursor` | `` | `pointer` |
+| `chat.tool-head.radius` | `--mx-chat-tool-head-radius` | `radius.sm` | `0.25rem` |
+| `chat.tool-head.focus.outline-style` | `--mx-chat-tool-head-focus-outline-style` | `` | `solid` |
+| `chat.tool-head.focus.outline-width` | `--mx-chat-tool-head-focus-outline-width` | `focus.ring.width` | `2px` |
+| `chat.tool-head.focus.outline-color` | `--mx-chat-tool-head-focus-outline-color` | `focus.ring.color` | `#1d1c1a` |
+| `chat.tool-head.focus.outline-offset` | `--mx-chat-tool-head-focus-outline-offset` | `focus.ring.width` | `2px` |
+| `chat.tool-name.font-weight` | `--mx-chat-tool-name-font-weight` | `font.weight.semibold` | `600` |
+| `chat.tool-title.color` | `--mx-chat-tool-title-color` | `color.fg.secondary` | `#5e5c55` |
+| `chat.tool-wait.font-size` | `--mx-chat-tool-wait-font-size` | `font.size.caption` | `0.75rem` |
+| `chat.tool-wait.line-height` | `--mx-chat-tool-wait-line-height` | `font.line.caption` | `1rem` |
+| `chat.tool-wait.color` | `--mx-chat-tool-wait-color` | `color.fg.secondary` | `#5e5c55` |
+| `chat.tool-box.bg` | `--mx-chat-tool-box-bg` | `color.bg.card` | `#f5f4f0` |
+| `chat.tool-box.border-style` | `--mx-chat-tool-box-border-style` | `` | `solid` |
+| `chat.tool-box.border-width` | `--mx-chat-tool-box-border-width` | `border.width.1` | `1px` |
+| `chat.tool-box.border-color` | `--mx-chat-tool-box-border-color` | `color.stroke.card` | `rgb(0 0 0 / 0.08)` |
+| `chat.tool-box.radius` | `--mx-chat-tool-box-radius` | `radius.md` | `0.375rem` |
+| `chat.tool-box.padding-inline` | `--mx-chat-tool-box-padding-inline` | `space.3` | `0.75rem` |
+| `chat.tool-box.padding-block` | `--mx-chat-tool-box-padding-block` | `space.2` | `0.5rem` |
+| `chat.tool-box.gap` | `--mx-chat-tool-box-gap` | `space.2` | `0.5rem` |
+| `chat.tool-side.gap` | `--mx-chat-tool-side-gap` | `space.3` | `0.75rem` |
+| `chat.tool-label.font-size` | `--mx-chat-tool-label-font-size` | `font.size.caption` | `0.75rem` |
+| `chat.tool-label.line-height` | `--mx-chat-tool-label-line-height` | `font.line.caption` | `1rem` |
+| `chat.tool-label.color` | `--mx-chat-tool-label-color` | `color.fg.secondary` | `#5e5c55` |
+| `chat.tool-label.font-weight` | `--mx-chat-tool-label-font-weight` | `font.weight.semibold` | `600` |
+| `chat.tool-code.font-size` | `--mx-chat-tool-code-font-size` | `font.size.caption` | `0.75rem` |
+| `chat.tool-code.line-height` | `--mx-chat-tool-code-line-height` | `font.line.caption` | `1rem` |
+| `chat.tool-code.white-space` | `--mx-chat-tool-code-white-space` | `` | `pre-wrap` |
+| `chat.diff-line.added.bg` | `--mx-chat-diff-line-added-bg` | `color.success.subtle` | `#dff6dd` |
+| `chat.diff-line.added.color` | `--mx-chat-diff-line-added-color` | `color.success.fg` | `#006402` |
+| `chat.diff-line.removed.bg` | `--mx-chat-diff-line-removed-bg` | `color.danger.subtle` | `#fde7e9` |
+| `chat.diff-line.removed.color` | `--mx-chat-diff-line-removed-color` | `color.danger.fg` | `#b03659` |
+| `chat.thinking-head.gap` | `--mx-chat-thinking-head-gap` | `space.2` | `0.5rem` |
+| `chat.thinking-head.color` | `--mx-chat-thinking-head-color` | `color.fg.secondary` | `#5e5c55` |
+| `chat.thinking-head.cursor` | `--mx-chat-thinking-head-cursor` | `` | `pointer` |
+| `chat.thinking-head.radius` | `--mx-chat-thinking-head-radius` | `radius.sm` | `0.25rem` |
+| `chat.thinking-head.hover.color` | `--mx-chat-thinking-head-hover-color` | `color.fg.primary` | `#1d1c1a` |
+| `chat.thinking-head.focus.outline-style` | `--mx-chat-thinking-head-focus-outline-style` | `` | `solid` |
+| `chat.thinking-head.focus.outline-width` | `--mx-chat-thinking-head-focus-outline-width` | `focus.ring.width` | `2px` |
+| `chat.thinking-head.focus.outline-color` | `--mx-chat-thinking-head-focus-outline-color` | `focus.ring.color` | `#1d1c1a` |
+| `chat.thinking-head.focus.outline-offset` | `--mx-chat-thinking-head-focus-outline-offset` | `focus.ring.width` | `2px` |
+| `chat.thinking-note.font-size` | `--mx-chat-thinking-note-font-size` | `font.size.caption` | `0.75rem` |
+| `chat.thinking-note.line-height` | `--mx-chat-thinking-note-line-height` | `font.line.caption` | `1rem` |
+| `chat.thinking-note.color` | `--mx-chat-thinking-note-color` | `color.fg.secondary` | `#5e5c55` |
+| `chat.thinking-body.color` | `--mx-chat-thinking-body-color` | `color.fg.secondary` | `#5e5c55` |
+| `chat.thinking-body.gap` | `--mx-chat-thinking-body-gap` | `space.2` | `0.5rem` |
+| `chat.thinking-body.padding-start` | `--mx-chat-thinking-body-padding-start` | `space.3` | `0.75rem` |
+| `chat.thinking-body.border-style` | `--mx-chat-thinking-body-border-style` | `` | `solid` |
+| `chat.thinking-body.border-start-width` | `--mx-chat-thinking-body-border-start-width` | `border.width.2` | `2px` |
+| `chat.thinking-body.border-start-color` | `--mx-chat-thinking-body-border-start-color` | `color.stroke.divider` | `rgb(0 0 0 / 0.1)` |
+| `chat.thinking-item.font-size` | `--mx-chat-thinking-item-font-size` | `font.size.caption` | `0.75rem` |
+| `chat.thinking-item.line-height` | `--mx-chat-thinking-item-line-height` | `font.line.caption` | `1rem` |
+| `chat.todo-title.font-size` | `--mx-chat-todo-title-font-size` | `font.size.caption` | `0.75rem` |
+| `chat.todo-title.line-height` | `--mx-chat-todo-title-line-height` | `font.line.caption` | `1rem` |
+| `chat.todo-title.color` | `--mx-chat-todo-title-color` | `color.fg.secondary` | `#5e5c55` |
+| `chat.todo-title.font-weight` | `--mx-chat-todo-title-font-weight` | `font.weight.semibold` | `600` |
+| `chat.todo-list.gap` | `--mx-chat-todo-list-gap` | `space.1` | `0.25rem` |
+| `chat.todo-item.gap` | `--mx-chat-todo-item-gap` | `space.2` | `0.5rem` |
+| `chat.todo-item.active.font-weight` | `--mx-chat-todo-item-active-font-weight` | `font.weight.semibold` | `600` |
+| `chat.todo-item.done.color` | `--mx-chat-todo-item-done-color` | `color.fg.secondary` | `#5e5c55` |
+| `chat.todo-item.done.text-decoration` | `--mx-chat-todo-item-done-text-decoration` | `` | `line-through` |
+| `chat.todo-glyph.color` | `--mx-chat-todo-glyph-color` | `color.fg.secondary` | `#5e5c55` |
+| `chat.notice.font-size` | `--mx-chat-notice-font-size` | `font.size.caption` | `0.75rem` |
+| `chat.notice.line-height` | `--mx-chat-notice-line-height` | `font.line.caption` | `1rem` |
+| `chat.notice.color` | `--mx-chat-notice-color` | `color.fg.secondary` | `#5e5c55` |
+| `chat.notice.error.color` | `--mx-chat-notice-error-color` | `color.danger.fg` | `#b03659` |
+| `chat.status.gap` | `--mx-chat-status-gap` | `space.2` | `0.5rem` |
+| `chat.status.color` | `--mx-chat-status-color` | `color.accent.fg` | `#983318` |
+| `chat.status.padding-inline` | `--mx-chat-status-padding-inline` | `space.4` | `1rem` |
+| `chat.status.padding-block` | `--mx-chat-status-padding-block` | `space.2` | `0.5rem` |
+| `chat.status-detail.font-size` | `--mx-chat-status-detail-font-size` | `font.size.caption` | `0.75rem` |
+| `chat.status-detail.line-height` | `--mx-chat-status-detail-line-height` | `font.line.caption` | `1rem` |
+| `chat.status-detail.color` | `--mx-chat-status-detail-color` | `color.fg.secondary` | `#5e5c55` |
+| `chat.queue.gap` | `--mx-chat-queue-gap` | `space.1` | `0.25rem` |
+| `chat.queue.padding-inline` | `--mx-chat-queue-padding-inline` | `space.3` | `0.75rem` |
+| `chat.queue.padding-top` | `--mx-chat-queue-padding-top` | `space.2` | `0.5rem` |
+| `chat.queued.bg` | `--mx-chat-queued-bg` | `color.fill.subtle.secondary` | `rgb(0 0 0 / 0.0373)` |
+| `chat.queued.radius` | `--mx-chat-queued-radius` | `radius.md` | `0.375rem` |
+| `chat.queued.padding-start` | `--mx-chat-queued-padding-start` | `space.3` | `0.75rem` |
+| `chat.queued.gap` | `--mx-chat-queued-gap` | `space.2` | `0.5rem` |
+| `chat.queued-text.color` | `--mx-chat-queued-text-color` | `color.fg.secondary` | `#5e5c55` |
+| `chat.queued-text.white-space` | `--mx-chat-queued-text-white-space` | `` | `nowrap` |
+| `chat.older.padding-block` | `--mx-chat-older-padding-block` | `space.2` | `0.5rem` |
+| `chat.question-action.variant` | `--mx-chat-question-action-variant` | `` | `ghost` |
+| `chat.question-action.tone` | `--mx-chat-question-action-tone` | `` | `standard` |
+| `chat.question-action.size` | `--mx-chat-question-action-size` | `` | `sm` |
+| `chat.turn-action.variant` | `--mx-chat-turn-action-variant` | `` | `ghost` |
+| `chat.turn-action.tone` | `--mx-chat-turn-action-tone` | `` | `standard` |
+| `chat.turn-action.size` | `--mx-chat-turn-action-size` | `` | `sm` |
+| `chat.edit-cancel.variant` | `--mx-chat-edit-cancel-variant` | `` | `ghost` |
+| `chat.edit-cancel.tone` | `--mx-chat-edit-cancel-tone` | `` | `standard` |
+| `chat.edit-cancel.size` | `--mx-chat-edit-cancel-size` | `` | `sm` |
+| `chat.edit-send.variant` | `--mx-chat-edit-send-variant` | `` | `solid` |
+| `chat.edit-send.tone` | `--mx-chat-edit-send-tone` | `` | `accent` |
+| `chat.edit-send.size` | `--mx-chat-edit-send-size` | `` | `sm` |
+| `chat.asked-button.variant` | `--mx-chat-asked-button-variant` | `` | `outline` |
+| `chat.asked-button.tone` | `--mx-chat-asked-button-tone` | `` | `standard` |
+| `chat.asked-button.size` | `--mx-chat-asked-button-size` | `` | `sm` |
+| `chat.ask-previous.variant` | `--mx-chat-ask-previous-variant` | `` | `ghost` |
+| `chat.ask-previous.tone` | `--mx-chat-ask-previous-tone` | `` | `standard` |
+| `chat.ask-previous.size` | `--mx-chat-ask-previous-size` | `` | `sm` |
+| `chat.ask-next.variant` | `--mx-chat-ask-next-variant` | `` | `ghost` |
+| `chat.ask-next.tone` | `--mx-chat-ask-next-tone` | `` | `standard` |
+| `chat.ask-next.size` | `--mx-chat-ask-next-size` | `` | `sm` |
+| `chat.ask-decline.variant` | `--mx-chat-ask-decline-variant` | `` | `outline` |
+| `chat.ask-decline.tone` | `--mx-chat-ask-decline-tone` | `` | `standard` |
+| `chat.ask-decline.size` | `--mx-chat-ask-decline-size` | `` | `sm` |
+| `chat.ask-submit.variant` | `--mx-chat-ask-submit-variant` | `` | `solid` |
+| `chat.ask-submit.tone` | `--mx-chat-ask-submit-tone` | `` | `accent` |
+| `chat.ask-submit.size` | `--mx-chat-ask-submit-size` | `` | `sm` |
+| `chat.request.gap` | `--mx-chat-request-gap` | `space.2` | `0.5rem` |
+| `chat.answer.font-size` | `--mx-chat-answer-font-size` | `font.size.caption` | `0.75rem` |
+| `chat.answer.line-height` | `--mx-chat-answer-line-height` | `font.line.caption` | `1rem` |
+| `chat.answer.color` | `--mx-chat-answer-color` | `color.fg.secondary` | `#5e5c55` |
+| `chat.answer.yes.color` | `--mx-chat-answer-yes-color` | `color.success.fg` | `#006402` |
+| `chat.answer.no.color` | `--mx-chat-answer-no-color` | `color.danger.fg` | `#b03659` |
+| `chat.plan.bg` | `--mx-chat-plan-bg` | `color.bg.card` | `#f5f4f0` |
+| `chat.plan.border-style` | `--mx-chat-plan-border-style` | `` | `solid` |
+| `chat.plan.border-width` | `--mx-chat-plan-border-width` | `border.width.1` | `1px` |
+| `chat.plan.border-color` | `--mx-chat-plan-border-color` | `color.stroke.card` | `rgb(0 0 0 / 0.08)` |
+| `chat.plan.radius` | `--mx-chat-plan-radius` | `radius.md` | `0.375rem` |
+| `chat.plan.padding-inline` | `--mx-chat-plan-padding-inline` | `space.3` | `0.75rem` |
+| `chat.plan.padding-block` | `--mx-chat-plan-padding-block` | `space.2` | `0.5rem` |
+| `chat.plan.gap` | `--mx-chat-plan-gap` | `space.2` | `0.5rem` |
+| `chat.plan-title.font-size` | `--mx-chat-plan-title-font-size` | `font.size.caption` | `0.75rem` |
+| `chat.plan-title.line-height` | `--mx-chat-plan-title-line-height` | `font.line.caption` | `1rem` |
+| `chat.plan-title.color` | `--mx-chat-plan-title-color` | `color.fg.secondary` | `#5e5c55` |
+| `chat.plan-title.font-weight` | `--mx-chat-plan-title-font-weight` | `font.weight.semibold` | `600` |
+| `chat.asked-head.gap` | `--mx-chat-asked-head-gap` | `space.2` | `0.5rem` |
+| `chat.asked-count.font-weight` | `--mx-chat-asked-count-font-weight` | `font.weight.semibold` | `600` |
+| `chat.asked-state.font-size` | `--mx-chat-asked-state-font-size` | `font.size.caption` | `0.75rem` |
+| `chat.asked-state.line-height` | `--mx-chat-asked-state-line-height` | `font.line.caption` | `1rem` |
+| `chat.asked-state.color` | `--mx-chat-asked-state-color` | `color.fg.secondary` | `#5e5c55` |
+| `chat.asked-list.gap` | `--mx-chat-asked-list-gap` | `space.2` | `0.5rem` |
+| `chat.asked-pair.gap` | `--mx-chat-asked-pair-gap` | `space.1` | `0.25rem` |
+| `chat.asked-question.font-size` | `--mx-chat-asked-question-font-size` | `font.size.caption` | `0.75rem` |
+| `chat.asked-question.line-height` | `--mx-chat-asked-question-line-height` | `font.line.caption` | `1rem` |
+| `chat.asked-question.color` | `--mx-chat-asked-question-color` | `color.fg.secondary` | `#5e5c55` |
+| `chat.ask.bg` | `--mx-chat-ask-bg` | `color.bg.surface` | `#f8f7f3` |
+| `chat.ask.border-style` | `--mx-chat-ask-border-style` | `` | `solid` |
+| `chat.ask.border-top-width` | `--mx-chat-ask-border-top-width` | `border.width.1` | `1px` |
+| `chat.ask.border-top-color` | `--mx-chat-ask-border-top-color` | `color.stroke.divider` | `rgb(0 0 0 / 0.1)` |
+| `chat.ask.padding-inline` | `--mx-chat-ask-padding-inline` | `space.3` | `0.75rem` |
+| `chat.ask.padding-block` | `--mx-chat-ask-padding-block` | `space.3` | `0.75rem` |
+| `chat.ask.gap` | `--mx-chat-ask-gap` | `space.3` | `0.75rem` |
+| `chat.ask-header.gap` | `--mx-chat-ask-header-gap` | `space.2` | `0.5rem` |
+| `chat.ask-tabs.gap` | `--mx-chat-ask-tabs-gap` | `space.1` | `0.25rem` |
+| `chat.ask-tab.font-size` | `--mx-chat-ask-tab-font-size` | `font.size.caption` | `0.75rem` |
+| `chat.ask-tab.line-height` | `--mx-chat-ask-tab-line-height` | `font.line.caption` | `1rem` |
+| `chat.ask-tab.color` | `--mx-chat-ask-tab-color` | `color.fg.secondary` | `#5e5c55` |
+| `chat.ask-tab.gap` | `--mx-chat-ask-tab-gap` | `space.1` | `0.25rem` |
+| `chat.ask-tab.cursor` | `--mx-chat-ask-tab-cursor` | `` | `pointer` |
+| `chat.ask-tab.radius` | `--mx-chat-ask-tab-radius` | `radius.sm` | `0.25rem` |
+| `chat.ask-tab.padding-inline` | `--mx-chat-ask-tab-padding-inline` | `space.2` | `0.5rem` |
+| `chat.ask-tab.padding-block` | `--mx-chat-ask-tab-padding-block` | `space.1` | `0.25rem` |
+| `chat.ask-tab.hover.color` | `--mx-chat-ask-tab-hover-color` | `color.fg.primary` | `#1d1c1a` |
+| `chat.ask-tab.focus.outline-style` | `--mx-chat-ask-tab-focus-outline-style` | `` | `solid` |
+| `chat.ask-tab.focus.outline-width` | `--mx-chat-ask-tab-focus-outline-width` | `focus.ring.width` | `2px` |
+| `chat.ask-tab.focus.outline-color` | `--mx-chat-ask-tab-focus-outline-color` | `focus.ring.color` | `#1d1c1a` |
+| `chat.ask-tab.focus.outline-offset` | `--mx-chat-ask-tab-focus-outline-offset` | `focus.ring.width` | `2px` |
+| `chat.ask-tab.selected.bg` | `--mx-chat-ask-tab-selected-bg` | `color.fill.subtle.secondary` | `rgb(0 0 0 / 0.0373)` |
+| `chat.ask-tab.selected.color` | `--mx-chat-ask-tab-selected-color` | `color.fg.primary` | `#1d1c1a` |
+| `chat.ask-tab.selected.font-weight` | `--mx-chat-ask-tab-selected-font-weight` | `font.weight.semibold` | `600` |
+| `chat.ask-tab-check.color` | `--mx-chat-ask-tab-check-color` | `color.success.fg` | `#006402` |
+| `chat.ask-count.font-size` | `--mx-chat-ask-count-font-size` | `font.size.caption` | `0.75rem` |
+| `chat.ask-count.line-height` | `--mx-chat-ask-count-line-height` | `font.line.caption` | `1rem` |
+| `chat.ask-count.color` | `--mx-chat-ask-count-color` | `color.fg.secondary` | `#5e5c55` |
+| `chat.ask-body.gap` | `--mx-chat-ask-body-gap` | `space.2` | `0.5rem` |
+| `chat.ask-text.font-weight` | `--mx-chat-ask-text-font-weight` | `font.weight.semibold` | `600` |
+| `chat.ask-choice.gap` | `--mx-chat-ask-choice-gap` | `space.3` | `0.75rem` |
+| `chat.ask-options.gap` | `--mx-chat-ask-options-gap` | `space.1` | `0.25rem` |
+| `chat.ask-option.gap` | `--mx-chat-ask-option-gap` | `space.3` | `0.75rem` |
+| `chat.ask-option.color` | `--mx-chat-ask-option-color` | `color.fg.primary` | `#1d1c1a` |
+| `chat.ask-option.cursor` | `--mx-chat-ask-option-cursor` | `` | `pointer` |
+| `chat.ask-option.radius` | `--mx-chat-ask-option-radius` | `radius.sm` | `0.25rem` |
+| `chat.ask-option.padding-inline` | `--mx-chat-ask-option-padding-inline` | `space.2` | `0.5rem` |
+| `chat.ask-option.padding-block` | `--mx-chat-ask-option-padding-block` | `space.2` | `0.5rem` |
+| `chat.ask-option.hover.bg` | `--mx-chat-ask-option-hover-bg` | `color.fill.subtle.secondary` | `rgb(0 0 0 / 0.0373)` |
+| `chat.ask-option.focus.outline-style` | `--mx-chat-ask-option-focus-outline-style` | `` | `solid` |
+| `chat.ask-option.focus.outline-width` | `--mx-chat-ask-option-focus-outline-width` | `focus.ring.width` | `2px` |
+| `chat.ask-option.focus.outline-color` | `--mx-chat-ask-option-focus-outline-color` | `focus.ring.color` | `#1d1c1a` |
+| `chat.ask-option.focus.outline-offset` | `--mx-chat-ask-option-focus-outline-offset` | `focus.ring.width` | `2px` |
+| `chat.ask-option.focus.bg` | `--mx-chat-ask-option-focus-bg` | `color.fill.subtle.secondary` | `rgb(0 0 0 / 0.0373)` |
+| `chat.ask-option.checked.bg` | `--mx-chat-ask-option-checked-bg` | `color.accent.subtle` | `#fbe6de` |
+| `chat.ask-key.font-size` | `--mx-chat-ask-key-font-size` | `font.size.caption` | `0.75rem` |
+| `chat.ask-key.line-height` | `--mx-chat-ask-key-line-height` | `font.line.caption` | `1rem` |
+| `chat.ask-key.color` | `--mx-chat-ask-key-color` | `color.fg.secondary` | `#5e5c55` |
+| `chat.ask-key.font-weight` | `--mx-chat-ask-key-font-weight` | `font.weight.semibold` | `600` |
+| `chat.ask-description.font-size` | `--mx-chat-ask-description-font-size` | `font.size.caption` | `0.75rem` |
+| `chat.ask-description.line-height` | `--mx-chat-ask-description-line-height` | `font.line.caption` | `1rem` |
+| `chat.ask-description.color` | `--mx-chat-ask-description-color` | `color.fg.secondary` | `#5e5c55` |
+| `chat.ask-check.color` | `--mx-chat-ask-check-color` | `color.accent.fg` | `#983318` |
+| `chat.ask-preview.bg` | `--mx-chat-ask-preview-bg` | `color.bg.card` | `#f5f4f0` |
+| `chat.ask-preview.border-style` | `--mx-chat-ask-preview-border-style` | `` | `solid` |
+| `chat.ask-preview.border-width` | `--mx-chat-ask-preview-border-width` | `border.width.1` | `1px` |
+| `chat.ask-preview.border-color` | `--mx-chat-ask-preview-border-color` | `color.stroke.card` | `rgb(0 0 0 / 0.08)` |
+| `chat.ask-preview.radius` | `--mx-chat-ask-preview-radius` | `radius.md` | `0.375rem` |
+| `chat.ask-preview.padding-inline` | `--mx-chat-ask-preview-padding-inline` | `space.3` | `0.75rem` |
+| `chat.ask-preview.padding-block` | `--mx-chat-ask-preview-padding-block` | `space.2` | `0.5rem` |
+| `chat.ask-missing.font-size` | `--mx-chat-ask-missing-font-size` | `font.size.caption` | `0.75rem` |
+| `chat.ask-missing.line-height` | `--mx-chat-ask-missing-line-height` | `font.line.caption` | `1rem` |
+| `chat.ask-missing.color` | `--mx-chat-ask-missing-color` | `color.danger.fg` | `#b03659` |
+| `chat.ask-actions.gap` | `--mx-chat-ask-actions-gap` | `space.2` | `0.5rem` |
+| `chat.form-cancel.variant` | `--mx-chat-form-cancel-variant` | `` | `ghost` |
+| `chat.form-cancel.tone` | `--mx-chat-form-cancel-tone` | `` | `standard` |
+| `chat.form-cancel.size` | `--mx-chat-form-cancel-size` | `` | `sm` |
+| `chat.form-source.font-size` | `--mx-chat-form-source-font-size` | `font.size.caption` | `0.75rem` |
+| `chat.form-source.line-height` | `--mx-chat-form-source-line-height` | `font.line.caption` | `1rem` |
+| `chat.form-source.color` | `--mx-chat-form-source-color` | `color.fg.secondary` | `#5e5c55` |
+| `chat.form-message.color` | `--mx-chat-form-message-color` | `color.fg.primary` | `#1d1c1a` |
+| `chat.sources.gap` | `--mx-chat-sources-gap` | `space.1` | `0.25rem` |
+| `chat.source.font-size` | `--mx-chat-source-font-size` | `font.size.caption` | `0.75rem` |
+| `chat.source.line-height` | `--mx-chat-source-line-height` | `font.line.caption` | `1rem` |
+| `chat.source.gap` | `--mx-chat-source-gap` | `space.1` | `0.25rem` |
+| `chat.source.color` | `--mx-chat-source-color` | `color.fg.primary` | `#1d1c1a` |
+| `chat.source.bg` | `--mx-chat-source-bg` | `color.fill.subtle.secondary` | `rgb(0 0 0 / 0.0373)` |
+| `chat.source.radius` | `--mx-chat-source-radius` | `radius.sm` | `0.25rem` |
+| `chat.source.padding-inline` | `--mx-chat-source-padding-inline` | `space.2` | `0.5rem` |
+| `chat.source.padding-block` | `--mx-chat-source-padding-block` | `space.0` | `0px` |
+| `chat.source.text-decoration` | `--mx-chat-source-text-decoration` | `` | `none` |
+| `chat.source.hover.bg` | `--mx-chat-source-hover-bg` | `color.fill.subtle.tertiary` | `rgb(0 0 0 / 0.0241)` |
+| `chat.source.focus.outline-style` | `--mx-chat-source-focus-outline-style` | `` | `solid` |
+| `chat.source.focus.outline-width` | `--mx-chat-source-focus-outline-width` | `focus.ring.width` | `2px` |
+| `chat.source.focus.outline-color` | `--mx-chat-source-focus-outline-color` | `focus.ring.color` | `#1d1c1a` |
+| `chat.source.focus.outline-offset` | `--mx-chat-source-focus-outline-offset` | `focus.ring.width` | `2px` |
+| `chat.source-index.color` | `--mx-chat-source-index-color` | `color.fg.secondary` | `#5e5c55` |
+| `chat.source-index.font-weight` | `--mx-chat-source-index-font-weight` | `font.weight.semibold` | `600` |
+| `chat.source-title.color` | `--mx-chat-source-title-color` | `color.fg.primary` | `#1d1c1a` |
+| `chat.source-site.color` | `--mx-chat-source-site-color` | `color.fg.secondary` | `#5e5c55` |
 | `checkbox.gap` | `--mx-checkbox-gap` | `space.2` | `0.5rem` |
 | `checkbox.size.sm` | `--mx-checkbox-size-sm` | `` | `0.875rem` |
 | `checkbox.size.md` | `--mx-checkbox-size-md` | `icon.size.md` | `1rem` |
@@ -2270,6 +2673,117 @@ Source: `tokens/schema/*.json` for names and types, and `tokens/languages/<langu
 | `lookup.header.color` | `--mx-lookup-header-color` | `color.fg.secondary` | `#5e5c55` |
 | `lookup.header.border-bottom-width` | `--mx-lookup-header-border-bottom-width` | `border.width.1` | `1px` |
 | `lookup.header.border-bottom-color` | `--mx-lookup-header-border-bottom-color` | `color.stroke.divider` | `rgb(0 0 0 / 0.1)` |
+| `markdown.flow-gap` | `--mx-markdown-flow-gap` | `space.3` | `0.75rem` |
+| `markdown.item-gap` | `--mx-markdown-item-gap` | `space.1` | `0.25rem` |
+| `markdown.copy.variant` | `--mx-markdown-copy-variant` | `` | `ghost` |
+| `markdown.copy.tone` | `--mx-markdown-copy-tone` | `` | `standard` |
+| `markdown.copy.size` | `--mx-markdown-copy-size` | `` | `sm` |
+| `markdown.code-more.variant` | `--mx-markdown-code-more-variant` | `` | `ghost` |
+| `markdown.code-more.tone` | `--mx-markdown-code-more-tone` | `` | `standard` |
+| `markdown.code-more.size` | `--mx-markdown-code-more-size` | `` | `sm` |
+| `markdown.h1.font-size` | `--mx-markdown-h1-font-size` | `font.size.title` | `1.75rem` |
+| `markdown.h1.line-height` | `--mx-markdown-h1-line-height` | `font.line.title` | `2.25rem` |
+| `markdown.h1.font-weight` | `--mx-markdown-h1-font-weight` | `font.weight.semibold` | `600` |
+| `markdown.h2.font-size` | `--mx-markdown-h2-font-size` | `font.size.subtitle` | `1.25rem` |
+| `markdown.h2.line-height` | `--mx-markdown-h2-line-height` | `font.line.subtitle` | `1.75rem` |
+| `markdown.h2.font-weight` | `--mx-markdown-h2-font-weight` | `font.weight.semibold` | `600` |
+| `markdown.h3.font-size` | `--mx-markdown-h3-font-size` | `font.size.body-large` | `1.125rem` |
+| `markdown.h3.line-height` | `--mx-markdown-h3-line-height` | `font.line.body-large` | `1.5rem` |
+| `markdown.h3.font-weight` | `--mx-markdown-h3-font-weight` | `font.weight.semibold` | `600` |
+| `markdown.h4.font-size` | `--mx-markdown-h4-font-size` | `font.size.body` | `0.875rem` |
+| `markdown.h4.line-height` | `--mx-markdown-h4-line-height` | `font.line.body` | `1.25rem` |
+| `markdown.h4.font-weight` | `--mx-markdown-h4-font-weight` | `font.weight.semibold` | `600` |
+| `markdown.h5.font-size` | `--mx-markdown-h5-font-size` | `font.size.body` | `0.875rem` |
+| `markdown.h5.line-height` | `--mx-markdown-h5-line-height` | `font.line.body` | `1.25rem` |
+| `markdown.h5.font-weight` | `--mx-markdown-h5-font-weight` | `font.weight.semibold` | `600` |
+| `markdown.h6.font-size` | `--mx-markdown-h6-font-size` | `font.size.body` | `0.875rem` |
+| `markdown.h6.line-height` | `--mx-markdown-h6-line-height` | `font.line.body` | `1.25rem` |
+| `markdown.h6.font-weight` | `--mx-markdown-h6-font-weight` | `font.weight.semibold` | `600` |
+| `markdown.h6.color` | `--mx-markdown-h6-color` | `color.fg.secondary` | `#5e5c55` |
+| `markdown.strong.font-weight` | `--mx-markdown-strong-font-weight` | `font.weight.semibold` | `600` |
+| `markdown.link.color` | `--mx-markdown-link-color` | `color.accent.fg` | `#983318` |
+| `markdown.link.text-decoration` | `--mx-markdown-link-text-decoration` | `` | `underline` |
+| `markdown.link.hover.text-decoration` | `--mx-markdown-link-hover-text-decoration` | `` | `none` |
+| `markdown.inline-code.bg` | `--mx-markdown-inline-code-bg` | `color.fill.subtle.secondary` | `rgb(0 0 0 / 0.0373)` |
+| `markdown.inline-code.padding-inline` | `--mx-markdown-inline-code-padding-inline` | `space.1` | `0.25rem` |
+| `markdown.inline-code.radius` | `--mx-markdown-inline-code-radius` | `radius.sm` | `0.25rem` |
+| `markdown.inline-code.font-size` | `--mx-markdown-inline-code-font-size` | `` | `0.9em` |
+| `markdown.quote.border-style` | `--mx-markdown-quote-border-style` | `` | `solid` |
+| `markdown.quote.border-start-width` | `--mx-markdown-quote-border-start-width` | `border.width.2` | `2px` |
+| `markdown.quote.border-start-color` | `--mx-markdown-quote-border-start-color` | `color.stroke.divider` | `rgb(0 0 0 / 0.1)` |
+| `markdown.quote.padding-start` | `--mx-markdown-quote-padding-start` | `space.3` | `0.75rem` |
+| `markdown.quote.color` | `--mx-markdown-quote-color` | `color.fg.secondary` | `#5e5c55` |
+| `markdown.list.padding-start` | `--mx-markdown-list-padding-start` | `space.6` | `1.5rem` |
+| `markdown.task.border-style` | `--mx-markdown-task-border-style` | `` | `solid` |
+| `markdown.task.border-width` | `--mx-markdown-task-border-width` | `border.width.1` | `1px` |
+| `markdown.task.border-color` | `--mx-markdown-task-border-color` | `color.stroke.control.strong` | `rgb(0 0 0 / 0.4458)` |
+| `markdown.task.size` | `--mx-markdown-task-size` | `` | `1em` |
+| `markdown.task.radius` | `--mx-markdown-task-radius` | `radius.xs` | `0.25rem` |
+| `markdown.task.margin-end` | `--mx-markdown-task-margin-end` | `space.1` | `0.25rem` |
+| `markdown.task.done.bg` | `--mx-markdown-task-done-bg` | `color.accent.solid` | `#c24523` |
+| `markdown.task.done.border-color` | `--mx-markdown-task-done-border-color` | `color.accent.solid` | `#c24523` |
+| `markdown.task.done.color` | `--mx-markdown-task-done-color` | `color.accent.on-solid` | `#ffffff` |
+| `markdown.rule.border-style` | `--mx-markdown-rule-border-style` | `` | `solid` |
+| `markdown.rule.border-width` | `--mx-markdown-rule-border-width` | `space.0` | `0px` |
+| `markdown.rule.border-top-width` | `--mx-markdown-rule-border-top-width` | `border.width.1` | `1px` |
+| `markdown.rule.border-top-color` | `--mx-markdown-rule-border-top-color` | `color.stroke.divider` | `rgb(0 0 0 / 0.1)` |
+| `markdown.code-block.border-style` | `--mx-markdown-code-block-border-style` | `` | `solid` |
+| `markdown.code-block.border-width` | `--mx-markdown-code-block-border-width` | `border.width.1` | `1px` |
+| `markdown.code-block.border-color` | `--mx-markdown-code-block-border-color` | `color.stroke.card` | `rgb(0 0 0 / 0.08)` |
+| `markdown.code-block.bg` | `--mx-markdown-code-block-bg` | `color.fill.subtle.secondary` | `rgb(0 0 0 / 0.0373)` |
+| `markdown.code-block.radius` | `--mx-markdown-code-block-radius` | `radius.md` | `0.375rem` |
+| `markdown.code-block.drawn.bg` | `--mx-markdown-code-block-drawn-bg` | `` | `transparent` |
+| `markdown.code-block.drawn.border-width` | `--mx-markdown-code-block-drawn-border-width` | `space.0` | `0px` |
+| `markdown.code-header.border-style` | `--mx-markdown-code-header-border-style` | `` | `solid` |
+| `markdown.code-header.border-bottom-width` | `--mx-markdown-code-header-border-bottom-width` | `border.width.1` | `1px` |
+| `markdown.code-header.border-bottom-color` | `--mx-markdown-code-header-border-bottom-color` | `color.stroke.divider` | `rgb(0 0 0 / 0.1)` |
+| `markdown.code-header.padding-start` | `--mx-markdown-code-header-padding-start` | `space.3` | `0.75rem` |
+| `markdown.code-header.padding-end` | `--mx-markdown-code-header-padding-end` | `space.1` | `0.25rem` |
+| `markdown.code-header.padding-block` | `--mx-markdown-code-header-padding-block` | `space.1` | `0.25rem` |
+| `markdown.code-header.gap` | `--mx-markdown-code-header-gap` | `space.2` | `0.5rem` |
+| `markdown.code-header.font-size` | `--mx-markdown-code-header-font-size` | `font.size.caption` | `0.75rem` |
+| `markdown.code-header.line-height` | `--mx-markdown-code-header-line-height` | `font.line.caption` | `1rem` |
+| `markdown.code-header.color` | `--mx-markdown-code-header-color` | `color.fg.secondary` | `#5e5c55` |
+| `markdown.code-text.padding-inline` | `--mx-markdown-code-text-padding-inline` | `space.3` | `0.75rem` |
+| `markdown.code-text.padding-block` | `--mx-markdown-code-text-padding-block` | `space.2` | `0.5rem` |
+| `markdown.code-text.font-size` | `--mx-markdown-code-text-font-size` | `font.size.caption` | `0.75rem` |
+| `markdown.code-text.line-height` | `--mx-markdown-code-text-line-height` | `font.line.body` | `1.25rem` |
+| `markdown.code-text.white-space` | `--mx-markdown-code-text-white-space` | `` | `pre-wrap` |
+| `markdown.table.border-style` | `--mx-markdown-table-border-style` | `` | `solid` |
+| `markdown.table.border-width` | `--mx-markdown-table-border-width` | `border.width.1` | `1px` |
+| `markdown.table.border-color` | `--mx-markdown-table-border-color` | `color.stroke.divider` | `rgb(0 0 0 / 0.1)` |
+| `markdown.cell.border-style` | `--mx-markdown-cell-border-style` | `` | `solid` |
+| `markdown.cell.border-width` | `--mx-markdown-cell-border-width` | `border.width.1` | `1px` |
+| `markdown.cell.border-color` | `--mx-markdown-cell-border-color` | `color.stroke.divider` | `rgb(0 0 0 / 0.1)` |
+| `markdown.cell.padding-inline` | `--mx-markdown-cell-padding-inline` | `space.2` | `0.5rem` |
+| `markdown.cell.padding-block` | `--mx-markdown-cell-padding-block` | `space.1` | `0.25rem` |
+| `markdown.cell.head.bg` | `--mx-markdown-cell-head-bg` | `color.fill.subtle.secondary` | `rgb(0 0 0 / 0.0373)` |
+| `markdown.cell.head.font-weight` | `--mx-markdown-cell-head-font-weight` | `font.weight.semibold` | `600` |
+| `markdown.image.radius` | `--mx-markdown-image-radius` | `radius.md` | `0.375rem` |
+| `markdown.math-block.padding-block` | `--mx-markdown-math-block-padding-block` | `space.1` | `0.25rem` |
+| `markdown.math-text.font-size` | `--mx-markdown-math-text-font-size` | `font.size.caption` | `0.75rem` |
+| `markdown.math-text.line-height` | `--mx-markdown-math-text-line-height` | `font.line.body` | `1.25rem` |
+| `markdown.math-text.white-space` | `--mx-markdown-math-text-white-space` | `` | `pre-wrap` |
+| `markdown.math-text.color` | `--mx-markdown-math-text-color` | `color.fg.secondary` | `#5e5c55` |
+| `markdown.footnote-ref.font-size` | `--mx-markdown-footnote-ref-font-size` | `` | `0.75em` |
+| `markdown.footnote-ref.line-height` | `--mx-markdown-footnote-ref-line-height` | `` | `0` |
+| `markdown.footnotes.font-size` | `--mx-markdown-footnotes-font-size` | `font.size.caption` | `0.75rem` |
+| `markdown.footnotes.line-height` | `--mx-markdown-footnotes-line-height` | `font.line.caption` | `1rem` |
+| `markdown.footnotes.color` | `--mx-markdown-footnotes-color` | `color.fg.secondary` | `#5e5c55` |
+| `markdown.footnotes.padding-start` | `--mx-markdown-footnotes-padding-start` | `space.6` | `1.5rem` |
+| `markdown.footnotes.padding-top` | `--mx-markdown-footnotes-padding-top` | `space.2` | `0.5rem` |
+| `markdown.footnotes.border-style` | `--mx-markdown-footnotes-border-style` | `` | `solid` |
+| `markdown.footnotes.border-width` | `--mx-markdown-footnotes-border-width` | `space.0` | `0px` |
+| `markdown.footnotes.border-top-width` | `--mx-markdown-footnotes-border-top-width` | `border.width.1` | `1px` |
+| `markdown.footnotes.border-top-color` | `--mx-markdown-footnotes-border-top-color` | `color.stroke.divider` | `rgb(0 0 0 / 0.1)` |
+| `markdown.footnote.radius` | `--mx-markdown-footnote-radius` | `radius.sm` | `0.25rem` |
+| `markdown.footnote.focus.outline-style` | `--mx-markdown-footnote-focus-outline-style` | `` | `solid` |
+| `markdown.footnote.focus.outline-width` | `--mx-markdown-footnote-focus-outline-width` | `focus.ring.width` | `2px` |
+| `markdown.footnote.focus.outline-color` | `--mx-markdown-footnote-focus-outline-color` | `focus.ring.color` | `#1d1c1a` |
+| `markdown.footnote.focus.outline-offset` | `--mx-markdown-footnote-focus-outline-offset` | `focus.ring.width` | `2px` |
+| `markdown.footnote-back.color` | `--mx-markdown-footnote-back-color` | `color.accent.fg` | `#983318` |
+| `markdown.footnote-back.text-decoration` | `--mx-markdown-footnote-back-text-decoration` | `` | `none` |
+| `markdown.footnote-back.margin-end` | `--mx-markdown-footnote-back-margin-end` | `space.1` | `0.25rem` |
 | `menu.item-height` | `--mx-menu-item-height` | `control.height.md` | `2rem` |
 | `menu.item-white-space` | `--mx-menu-item-white-space` | `` | `nowrap` |
 | `menu.item.padding-inline` | `--mx-menu-item-padding-inline` | `control.padding.md` | `0.6875rem` |
@@ -2439,6 +2953,175 @@ Source: `tokens/schema/*.json` for names and types, and `tokens/languages/<langu
 | `pagination.info.color` | `--mx-pagination-info-color` | `color.fg.secondary` | `#5e5c55` |
 | `pagination.info.font-size` | `--mx-pagination-info-font-size` | `font.size.body` | `0.875rem` |
 | `pagination.info.padding-inline` | `--mx-pagination-info-padding-inline` | `space.2` | `0.5rem` |
+| `pivotgrid.record-height` | `--mx-pivotgrid-record-height` | `control.height.md` | `2rem` |
+| `pivotgrid.row-space` | `--mx-pivotgrid-row-space` | `space.1` | `0.25rem` |
+| `pivotgrid.cell-inset` | `--mx-pivotgrid-cell-inset` | `control.padding.sm` | `0.5rem` |
+| `pivotgrid.indent` | `--mx-pivotgrid-indent` | `space.5` | `1.25rem` |
+| `pivotgrid.line-width` | `--mx-pivotgrid-line-width` | `border.width.1` | `1px` |
+| `pivotgrid.icon-size` | `--mx-pivotgrid-icon-size` | `icon.size.sm` | `0.75rem` |
+| `pivotgrid.expand-rotate-open` | `--mx-pivotgrid-expand-rotate-open` | `` | `90deg` |
+| `pivotgrid.grid.bg` | `--mx-pivotgrid-grid-bg` | `color.bg.surface` | `#f8f7f3` |
+| `pivotgrid.grid.border-width` | `--mx-pivotgrid-grid-border-width` | `border.width.1` | `1px` |
+| `pivotgrid.grid.border-color` | `--mx-pivotgrid-grid-border-color` | `color.stroke.card` | `rgb(0 0 0 / 0.08)` |
+| `pivotgrid.grid.radius` | `--mx-pivotgrid-grid-radius` | `radius.md` | `0.375rem` |
+| `pivotgrid.grid.color` | `--mx-pivotgrid-grid-color` | `color.fg.primary` | `#1d1c1a` |
+| `pivotgrid.grid.font-size` | `--mx-pivotgrid-grid-font-size` | `font.size.body` | `0.875rem` |
+| `pivotgrid.head.bg` | `--mx-pivotgrid-head-bg` | `color.bg.bar` | `#ebeae5` |
+| `pivotgrid.head.border-bottom-width` | `--mx-pivotgrid-head-border-bottom-width` | `border.width.1` | `1px` |
+| `pivotgrid.head.border-bottom-color` | `--mx-pivotgrid-head-border-bottom-color` | `color.stroke.control.default` | `rgb(0 0 0 / 0.12)` |
+| `pivotgrid.head.color` | `--mx-pivotgrid-head-color` | `color.fg.secondary` | `#5e5c55` |
+| `pivotgrid.head.font-weight` | `--mx-pivotgrid-head-font-weight` | `font.weight.medium` | `500` |
+| `pivotgrid.corner.bg` | `--mx-pivotgrid-corner-bg` | `color.bg.bar` | `#ebeae5` |
+| `pivotgrid.corner.padding-inline` | `--mx-pivotgrid-corner-padding-inline` | `control.padding.sm` | `0.5rem` |
+| `pivotgrid.corner.border-end-width` | `--mx-pivotgrid-corner-border-end-width` | `border.width.1` | `1px` |
+| `pivotgrid.corner.border-end-color` | `--mx-pivotgrid-corner-border-end-color` | `color.stroke.divider` | `rgb(0 0 0 / 0.1)` |
+| `pivotgrid.corner.focus.glow` | `--mx-pivotgrid-corner-focus-glow` | `focus.ring.halo-inset` | `inset 0px 0px 0px 3px rgb(255 255 255 / 0.7)` |
+| `pivotgrid.corner.focus.outline-width` | `--mx-pivotgrid-corner-focus-outline-width` | `focus.ring.width` | `2px` |
+| `pivotgrid.corner.focus.outline-color` | `--mx-pivotgrid-corner-focus-outline-color` | `focus.ring.color` | `#1d1c1a` |
+| `pivotgrid.corner.focus.outline-offset` | `--mx-pivotgrid-corner-focus-outline-offset` | `` | `calc(2px * -1)` |
+| `pivotgrid.header.bg` | `--mx-pivotgrid-header-bg` | `color.bg.surface` | `#f8f7f3` |
+| `pivotgrid.header.padding-inline` | `--mx-pivotgrid-header-padding-inline` | `control.padding.sm` | `0.5rem` |
+| `pivotgrid.header.gap` | `--mx-pivotgrid-header-gap` | `space.1` | `0.25rem` |
+| `pivotgrid.header.border-end-width` | `--mx-pivotgrid-header-border-end-width` | `border.width.1` | `1px` |
+| `pivotgrid.header.border-end-color` | `--mx-pivotgrid-header-border-end-color` | `color.stroke.divider` | `rgb(0 0 0 / 0.1)` |
+| `pivotgrid.header.border-bottom-width` | `--mx-pivotgrid-header-border-bottom-width` | `border.width.1` | `1px` |
+| `pivotgrid.header.border-bottom-color` | `--mx-pivotgrid-header-border-bottom-color` | `color.stroke.divider` | `rgb(0 0 0 / 0.1)` |
+| `pivotgrid.header.expandable.cursor` | `--mx-pivotgrid-header-expandable-cursor` | `` | `pointer` |
+| `pivotgrid.header.focus.glow` | `--mx-pivotgrid-header-focus-glow` | `focus.ring.halo-inset` | `inset 0px 0px 0px 3px rgb(255 255 255 / 0.7)` |
+| `pivotgrid.header.focus.outline-width` | `--mx-pivotgrid-header-focus-outline-width` | `focus.ring.width` | `2px` |
+| `pivotgrid.header.focus.outline-color` | `--mx-pivotgrid-header-focus-outline-color` | `focus.ring.color` | `#1d1c1a` |
+| `pivotgrid.header.focus.outline-offset` | `--mx-pivotgrid-header-focus-outline-offset` | `` | `calc(2px * -1)` |
+| `pivotgrid.header.hover.image` | `--mx-pivotgrid-header-hover-image` | `` | `linear-gradient(rgb(0 0 0 / 0.0373), rgb(0 0 0 / 0.0373))` |
+| `pivotgrid.header.column.bg` | `--mx-pivotgrid-header-column-bg` | `color.bg.bar` | `#ebeae5` |
+| `pivotgrid.header.row.color` | `--mx-pivotgrid-header-row-color` | `color.fg.primary` | `#1d1c1a` |
+| `pivotgrid.header.row.font-weight` | `--mx-pivotgrid-header-row-font-weight` | `font.weight.regular` | `400` |
+| `pivotgrid.header.total.bg` | `--mx-pivotgrid-header-total-bg` | `color.bg.bar` | `#ebeae5` |
+| `pivotgrid.header.total.color` | `--mx-pivotgrid-header-total-color` | `color.fg.primary` | `#1d1c1a` |
+| `pivotgrid.header.total.font-weight` | `--mx-pivotgrid-header-total-font-weight` | `font.weight.medium` | `500` |
+| `pivotgrid.header.grand.bg` | `--mx-pivotgrid-header-grand-bg` | `color.bg.bar` | `#ebeae5` |
+| `pivotgrid.header.grand.color` | `--mx-pivotgrid-header-grand-color` | `color.fg.primary` | `#1d1c1a` |
+| `pivotgrid.header.grand.font-weight` | `--mx-pivotgrid-header-grand-font-weight` | `font.weight.medium` | `500` |
+| `pivotgrid.row.total.color` | `--mx-pivotgrid-row-total-color` | `color.fg.primary` | `#1d1c1a` |
+| `pivotgrid.row.total.font-weight` | `--mx-pivotgrid-row-total-font-weight` | `font.weight.medium` | `500` |
+| `pivotgrid.row.grand.color` | `--mx-pivotgrid-row-grand-color` | `color.fg.primary` | `#1d1c1a` |
+| `pivotgrid.row.grand.font-weight` | `--mx-pivotgrid-row-grand-font-weight` | `font.weight.medium` | `500` |
+| `pivotgrid.cell.bg` | `--mx-pivotgrid-cell-bg` | `color.bg.surface` | `#f8f7f3` |
+| `pivotgrid.cell.padding-inline` | `--mx-pivotgrid-cell-padding-inline` | `control.padding.sm` | `0.5rem` |
+| `pivotgrid.cell.border-bottom-width` | `--mx-pivotgrid-cell-border-bottom-width` | `border.width.1` | `1px` |
+| `pivotgrid.cell.border-bottom-color` | `--mx-pivotgrid-cell-border-bottom-color` | `color.stroke.divider` | `rgb(0 0 0 / 0.1)` |
+| `pivotgrid.cell.border-end-width` | `--mx-pivotgrid-cell-border-end-width` | `border.width.1` | `1px` |
+| `pivotgrid.cell.border-end-color` | `--mx-pivotgrid-cell-border-end-color` | `color.stroke.divider` | `rgb(0 0 0 / 0.1)` |
+| `pivotgrid.cell.total.bg` | `--mx-pivotgrid-cell-total-bg` | `color.bg.bar` | `#ebeae5` |
+| `pivotgrid.cell.total.color` | `--mx-pivotgrid-cell-total-color` | `color.fg.primary` | `#1d1c1a` |
+| `pivotgrid.cell.total.font-weight` | `--mx-pivotgrid-cell-total-font-weight` | `font.weight.medium` | `500` |
+| `pivotgrid.cell.grand.bg` | `--mx-pivotgrid-cell-grand-bg` | `color.bg.bar` | `#ebeae5` |
+| `pivotgrid.cell.grand.color` | `--mx-pivotgrid-cell-grand-color` | `color.fg.primary` | `#1d1c1a` |
+| `pivotgrid.cell.grand.font-weight` | `--mx-pivotgrid-cell-grand-font-weight` | `font.weight.medium` | `500` |
+| `pivotgrid.cell.focus.glow` | `--mx-pivotgrid-cell-focus-glow` | `focus.ring.halo-inset` | `inset 0px 0px 0px 3px rgb(255 255 255 / 0.7)` |
+| `pivotgrid.cell.focus.outline-width` | `--mx-pivotgrid-cell-focus-outline-width` | `focus.ring.width` | `2px` |
+| `pivotgrid.cell.focus.outline-color` | `--mx-pivotgrid-cell-focus-outline-color` | `focus.ring.color` | `#1d1c1a` |
+| `pivotgrid.cell.focus.outline-offset` | `--mx-pivotgrid-cell-focus-outline-offset` | `` | `calc(2px * -1)` |
+| `pivotgrid.expand.gap` | `--mx-pivotgrid-expand-gap` | `space.1` | `0.25rem` |
+| `pivotgrid.expand-icon.color` | `--mx-pivotgrid-expand-icon-color` | `color.fg.secondary` | `#5e5c55` |
+| `pivotgrid.note.padding-block` | `--mx-pivotgrid-note-padding-block` | `space.2` | `0.5rem` |
+| `pivotgrid.note.padding-inline` | `--mx-pivotgrid-note-padding-inline` | `space.3` | `0.75rem` |
+| `pivotgrid.note.gap` | `--mx-pivotgrid-note-gap` | `space.3` | `0.75rem` |
+| `pivotgrid.note.color` | `--mx-pivotgrid-note-color` | `color.danger.fg` | `#b03659` |
+| `pivotgrid.resize-hit-width` | `--mx-pivotgrid-resize-hit-width` | `space.2` | `0.5rem` |
+| `pivotgrid.resize.width` | `--mx-pivotgrid-resize-width` | `border.width.1` | `1px` |
+| `pivotgrid.resize.bg` | `--mx-pivotgrid-resize-bg` | `color.stroke.control.default` | `rgb(0 0 0 / 0.12)` |
+| `pivotgrid.resize.active.width` | `--mx-pivotgrid-resize-active-width` | `border.width.2` | `2px` |
+| `pivotgrid.resize.active.bg` | `--mx-pivotgrid-resize-active-bg` | `color.accent.solid` | `#c24523` |
+| `pivotgrid.chip-spacing` | `--mx-pivotgrid-chip-spacing` | `space.1` | `0.25rem` |
+| `pivotgrid.chip-height` | `--mx-pivotgrid-chip-height` | `control.height.sm` | `1.5rem` |
+| `pivotgrid.field-panel.padding-block` | `--mx-pivotgrid-field-panel-padding-block` | `space.2` | `0.5rem` |
+| `pivotgrid.field-panel.padding-inline` | `--mx-pivotgrid-field-panel-padding-inline` | `control.padding.sm` | `0.5rem` |
+| `pivotgrid.field-panel.bg` | `--mx-pivotgrid-field-panel-bg` | `color.bg.bar` | `#ebeae5` |
+| `pivotgrid.field-panel.border-bottom-width` | `--mx-pivotgrid-field-panel-border-bottom-width` | `border.width.1` | `1px` |
+| `pivotgrid.field-panel.border-bottom-color` | `--mx-pivotgrid-field-panel-border-bottom-color` | `color.stroke.control.default` | `rgb(0 0 0 / 0.12)` |
+| `pivotgrid.field-area.padding-inline` | `--mx-pivotgrid-field-area-padding-inline` | `space.1` | `0.25rem` |
+| `pivotgrid.field-area.radius` | `--mx-pivotgrid-field-area-radius` | `radius.sm` | `0.25rem` |
+| `pivotgrid.field-area.drop.image` | `--mx-pivotgrid-field-area-drop-image` | `` | `linear-gradient(#fbe6de, #fbe6de)` |
+| `pivotgrid.field-area.next.border-start-width` | `--mx-pivotgrid-field-area-next-border-start-width` | `border.width.1` | `1px` |
+| `pivotgrid.field-area.next.border-start-color` | `--mx-pivotgrid-field-area-next-border-start-color` | `color.stroke.divider` | `rgb(0 0 0 / 0.1)` |
+| `pivotgrid.field-empty.color` | `--mx-pivotgrid-field-empty-color` | `color.fg.secondary` | `#5e5c55` |
+| `pivotgrid.field-chip.padding-inline` | `--mx-pivotgrid-field-chip-padding-inline` | `control.padding.sm` | `0.5rem` |
+| `pivotgrid.field-chip.bg` | `--mx-pivotgrid-field-chip-bg` | `color.fill.subtle.secondary` | `rgb(0 0 0 / 0.0373)` |
+| `pivotgrid.field-chip.border-width` | `--mx-pivotgrid-field-chip-border-width` | `border.width.1` | `1px` |
+| `pivotgrid.field-chip.border-color` | `--mx-pivotgrid-field-chip-border-color` | `color.stroke.control.default` | `rgb(0 0 0 / 0.12)` |
+| `pivotgrid.field-chip.radius` | `--mx-pivotgrid-field-chip-radius` | `radius.sm` | `0.25rem` |
+| `pivotgrid.field-chip.color` | `--mx-pivotgrid-field-chip-color` | `color.fg.primary` | `#1d1c1a` |
+| `pivotgrid.field-chip.hover.bg` | `--mx-pivotgrid-field-chip-hover-bg` | `color.fill.subtle.secondary` | `rgb(0 0 0 / 0.0373)` |
+| `pivotgrid.field-chip.dragging.opacity` | `--mx-pivotgrid-field-chip-dragging-opacity` | `opacity.disabled` | `0.5` |
+| `pivotgrid.field-chip.focus.glow` | `--mx-pivotgrid-field-chip-focus-glow` | `focus.ring.halo-inset` | `inset 0px 0px 0px 3px rgb(255 255 255 / 0.7)` |
+| `pivotgrid.field-chip.focus.outline-width` | `--mx-pivotgrid-field-chip-focus-outline-width` | `focus.ring.width` | `2px` |
+| `pivotgrid.field-chip.focus.outline-color` | `--mx-pivotgrid-field-chip-focus-outline-color` | `focus.ring.color` | `#1d1c1a` |
+| `pivotgrid.field-chip.focus.outline-offset` | `--mx-pivotgrid-field-chip-focus-outline-offset` | `` | `calc(2px * -1)` |
+| `pivotgrid.field-chip-sort.color` | `--mx-pivotgrid-field-chip-sort-color` | `color.fg.secondary` | `#5e5c55` |
+| `pivotgrid.field-drop.width` | `--mx-pivotgrid-field-drop-width` | `border.width.2` | `2px` |
+| `pivotgrid.field-drop.bg` | `--mx-pivotgrid-field-drop-bg` | `color.accent.solid` | `#c24523` |
+| `pivotgrid.ghost.radius` | `--mx-pivotgrid-ghost-radius` | `radius.sm` | `0.25rem` |
+| `pivotgrid.ghost.shadow` | `--mx-pivotgrid-ghost-shadow` | `elevation.popup` | `0px 8px 16px 0px rgb(0 0 0 / 0.14), 0px 0px 2px 0px rgb(0 0 0 / 0.12)` |
+| `pivotgrid.ghost.target.outline-width` | `--mx-pivotgrid-ghost-target-outline-width` | `border.width.2` | `2px` |
+| `pivotgrid.ghost.target.outline-color` | `--mx-pivotgrid-ghost-target-outline-color` | `color.accent.solid` | `#c24523` |
+| `pivotgrid.field-caption.color` | `--mx-pivotgrid-field-caption-color` | `color.fg.secondary` | `#5e5c55` |
+| `pivotgrid.field-caption.font-size` | `--mx-pivotgrid-field-caption-font-size` | `font.size.caption` | `0.75rem` |
+| `pivotgrid.values-window-width` | `--mx-pivotgrid-values-window-width` | `` | `16rem` |
+| `pivotgrid.values-row-height` | `--mx-pivotgrid-values-row-height` | `control.height.sm` | `1.5rem` |
+| `pivotgrid.values-apply.variant` | `--mx-pivotgrid-values-apply-variant` | `` | `solid` |
+| `pivotgrid.values-apply.size` | `--mx-pivotgrid-values-apply-size` | `` | `sm` |
+| `pivotgrid.values-dismiss.variant` | `--mx-pivotgrid-values-dismiss-variant` | `` | `outline` |
+| `pivotgrid.values-dismiss.size` | `--mx-pivotgrid-values-dismiss-size` | `` | `sm` |
+| `pivotgrid.values-popup.surface.padding-block` | `--mx-pivotgrid-values-popup-surface-padding-block` | `space.2` | `0.5rem` |
+| `pivotgrid.values-popup.surface.padding-inline` | `--mx-pivotgrid-values-popup-surface-padding-inline` | `space.2` | `0.5rem` |
+| `pivotgrid.header-filter-list.box.bg` | `--mx-pivotgrid-header-filter-list-box-bg` | `` | `rgb(0 0 0 / 0)` |
+| `pivotgrid.header-filter-list.box.hover.bg` | `--mx-pivotgrid-header-filter-list-box-hover-bg` | `` | `rgb(0 0 0 / 0)` |
+| `pivotgrid.header-filter-list.box.focus.bg` | `--mx-pivotgrid-header-filter-list-box-focus-bg` | `` | `rgb(0 0 0 / 0)` |
+| `pivotgrid.header-filter-list.box.focus.shadow` | `--mx-pivotgrid-header-filter-list-box-focus-shadow` | `` | `0px 0px 0px 0px rgb(0 0 0 / 0)` |
+| `pivotgrid.header-filter-list.box.radius` | `--mx-pivotgrid-header-filter-list-box-radius` | `radius.md` | `0.375rem` |
+| `pivotgrid.header-filter-list.box.shadow` | `--mx-pivotgrid-header-filter-list-box-shadow` | `` | `0px 0px 0px 0px rgb(0 0 0 / 0)` |
+| `pivotgrid.header-filter-list.box.invalid-hover.bg` | `--mx-pivotgrid-header-filter-list-box-invalid-hover-bg` | `` | `rgb(0 0 0 / 0)` |
+| `pivotgrid.header-filter-list.box.invalid-focus.bg` | `--mx-pivotgrid-header-filter-list-box-invalid-focus-bg` | `` | `rgb(0 0 0 / 0)` |
+| `pivotgrid.header-filter-list.box.invalid-focus.shadow` | `--mx-pivotgrid-header-filter-list-box-invalid-focus-shadow` | `` | `0px 0px 0px 0px rgb(0 0 0 / 0)` |
+| `pivotgrid.header-filter-list.box.readonly-focus.shadow` | `--mx-pivotgrid-header-filter-list-box-readonly-focus-shadow` | `` | `0px 0px 0px 0px rgb(0 0 0 / 0)` |
+| `pivotgrid.header-filter-list.box.disabled.shadow` | `--mx-pivotgrid-header-filter-list-box-disabled-shadow` | `` | `inset 0px 1px 2px 0px rgb(0 0 0 / 0.12)` |
+| `pivotgrid.header-filter-list.box.readonly-invalid-focus.shadow` | `--mx-pivotgrid-header-filter-list-box-readonly-invalid-focus-shadow` | `` | `0px 0px 0px 0px rgb(0 0 0 / 0)` |
+| `pivotgrid.header-filter-list.frame.border-color` | `--mx-pivotgrid-header-filter-list-frame-border-color` | `color.stroke.control.default` | `rgb(0 0 0 / 0.12)` |
+| `pivotgrid.header-filter-list.frame.hover.border-color` | `--mx-pivotgrid-header-filter-list-frame-hover-border-color` | `color.stroke.control.default` | `rgb(0 0 0 / 0.12)` |
+| `pivotgrid.header-filter-list.frame.hover.border-bottom-color` | `--mx-pivotgrid-header-filter-list-frame-hover-border-bottom-color` | `color.stroke.control.default` | `rgb(0 0 0 / 0.12)` |
+| `pivotgrid.header-filter-list.frame.focus.border-color` | `--mx-pivotgrid-header-filter-list-frame-focus-border-color` | `color.stroke.control.default` | `rgb(0 0 0 / 0.12)` |
+| `pivotgrid.header-filter-list.frame.focus.border-bottom-color` | `--mx-pivotgrid-header-filter-list-frame-focus-border-bottom-color` | `color.accent.solid` | `#c24523` |
+| `pivotgrid.header-filter-list.frame.border-bottom-color` | `--mx-pivotgrid-header-filter-list-frame-border-bottom-color` | `color.stroke.control.default` | `rgb(0 0 0 / 0.12)` |
+| `pivotgrid.header-filter-list.frame.display` | `--mx-pivotgrid-header-filter-list-frame-display` | `` | `none` |
+| `pivotgrid.header-filter-list.indicator.display` | `--mx-pivotgrid-header-filter-list-indicator-display` | `` | `none` |
+| `pivotgrid.values.gap` | `--mx-pivotgrid-values-gap` | `space.2` | `0.5rem` |
+| `pivotgrid.values-list.gap` | `--mx-pivotgrid-values-list-gap` | `space.2` | `0.5rem` |
+| `pivotgrid.values-note.color` | `--mx-pivotgrid-values-note-color` | `color.fg.secondary` | `#5e5c55` |
+| `pivotgrid.values-bar.gap` | `--mx-pivotgrid-values-bar-gap` | `space.2` | `0.5rem` |
+| `pivotgrid.value-count.padding-start` | `--mx-pivotgrid-value-count-padding-start` | `space.2` | `0.5rem` |
+| `pivotgrid.value-count.color` | `--mx-pivotgrid-value-count-color` | `color.fg.tertiary` | `#8c8a82` |
+| `pivotgrid.field-chip-filter.active.color` | `--mx-pivotgrid-field-chip-filter-active-color` | `color.accent.fg` | `#983318` |
+| `pivotgrid.chooser-width` | `--mx-pivotgrid-chooser-width` | `` | `40rem` |
+| `pivotgrid.chooser.gap` | `--mx-pivotgrid-chooser-gap` | `space.3` | `0.75rem` |
+| `pivotgrid.chooser-area.padding-block` | `--mx-pivotgrid-chooser-area-padding-block` | `space.2` | `0.5rem` |
+| `pivotgrid.chooser-area.padding-inline` | `--mx-pivotgrid-chooser-area-padding-inline` | `space.2` | `0.5rem` |
+| `pivotgrid.chooser-area.border-width` | `--mx-pivotgrid-chooser-area-border-width` | `border.width.1` | `1px` |
+| `pivotgrid.chooser-area.border-color` | `--mx-pivotgrid-chooser-area-border-color` | `color.stroke.divider` | `rgb(0 0 0 / 0.1)` |
+| `pivotgrid.chooser-area.radius` | `--mx-pivotgrid-chooser-area-radius` | `radius.sm` | `0.25rem` |
+| `pivotgrid.chooser-bar.gap` | `--mx-pivotgrid-chooser-bar-gap` | `space.2` | `0.5rem` |
+| `pivotgrid.chooser-apply.variant` | `--mx-pivotgrid-chooser-apply-variant` | `` | `solid` |
+| `pivotgrid.chooser-apply.size` | `--mx-pivotgrid-chooser-apply-size` | `` | `sm` |
+| `pivotgrid.chooser-dismiss.variant` | `--mx-pivotgrid-chooser-dismiss-variant` | `` | `outline` |
+| `pivotgrid.chooser-dismiss.size` | `--mx-pivotgrid-chooser-dismiss-size` | `` | `sm` |
+| `pivotgrid.chooser-button.variant` | `--mx-pivotgrid-chooser-button-variant` | `` | `ghost` |
+| `pivotgrid.chooser-button.size` | `--mx-pivotgrid-chooser-button-size` | `` | `sm` |
+| `pivotgrid.export-button.variant` | `--mx-pivotgrid-export-button-variant` | `` | `ghost` |
+| `pivotgrid.export-button.size` | `--mx-pivotgrid-export-button-size` | `` | `sm` |
+| `pivotgrid.range-fill` | `--mx-pivotgrid-range-fill` | `color.accent.solid` | `#c24523` |
+| `pivotgrid.range-fill-opacity` | `--mx-pivotgrid-range-fill-opacity` | `` | `0.14` |
+| `pivotgrid.range-border-color` | `--mx-pivotgrid-range-border-color` | `color.accent.solid` | `#c24523` |
+| `pivotgrid.range-border-width` | `--mx-pivotgrid-range-border-width` | `border.width.2` | `2px` |
+| `pivotgrid.range-anchor-fill` | `--mx-pivotgrid-range-anchor-fill` | `color.bg.surface` | `#f8f7f3` |
 | `popover.offset` | `--mx-popover-offset` | `space.2` | `0.5rem` |
 | `popover.enter-offset` | `--mx-popover-enter-offset` | `` | `4px` |
 | `popover.header-gap` | `--mx-popover-header-gap` | `space.2` | `0.5rem` |
@@ -2761,9 +3444,12 @@ Source: `tokens/schema/*.json` for names and types, and `tokens/languages/<langu
 | `ribbon-menu.font-family` | `--mx-ribbon-menu-font-family` | `font.family.sans` | `Archivo, system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif` |
 | `ribbon-menu.rows` | `--mx-ribbon-menu-rows` | `` | `3` |
 | `ribbon-menu.row-height` | `--mx-ribbon-menu-row-height` | `control.height.sm` | `1.5rem` |
+| `ribbon-menu.large-align` | `--mx-ribbon-menu-large-align` | `` | `flex-start` |
 | `ribbon-menu.indicator-inset` | `--mx-ribbon-menu-indicator-inset` | `control.padding.md` | `0.6875rem` |
+| `ribbon-menu.content-field.height.sm` | `--mx-ribbon-menu-content-field-height-sm` | `control.height.sm` | `1.5rem` |
 | `ribbon-menu.large.variant` | `--mx-ribbon-menu-large-variant` | `` | `ghost` |
 | `ribbon-menu.large.size` | `--mx-ribbon-menu-large-size` | `` | `md` |
+| `ribbon-menu.large.face.radius` | `--mx-ribbon-menu-large-face-radius` | `radius.md` | `0.375rem` |
 | `ribbon-menu.large.face.toggled.bg` | `--mx-ribbon-menu-large-face-toggled-bg` | `color.fill.control.tertiary` | `#e1e0da` |
 | `ribbon-menu.large.face.toggled.color` | `--mx-ribbon-menu-large-face-toggled-color` | `` | `initial` |
 | `ribbon-menu.large.face.toggled-hover.bg` | `--mx-ribbon-menu-large-face-toggled-hover-bg` | `color.fill.control.secondary` | `#ebeae5` |

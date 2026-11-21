@@ -1,6 +1,6 @@
 # Sortable
 
-> Navigation · @motifx-community/ui 0.1.0-beta.13
+> Navigation · @motifx-community/ui 0.1.0-beta.14
 
 Lets users reorder items by dragging them with the pointer or a finger, or with the keyboard. Lists in the same group can exchange items. A drop moves the element and reports the indexes, while your data stays under your control.
 
@@ -124,11 +124,8 @@ export default function Handle() {
                 items={() => s.tags}
                 itemTemplate={tag => {
                     const chip = new Chip({ text: tag });
-                    const grip = document.createElement('span');
-                    grip.className = 'mx-glyph so-grip';
-                    grip.dataset.icon = 'drag-dots';
-                    grip.setAttribute('aria-label', `Move ${tag}`);
-                    chip.element.prepend(grip);
+                    // The handle is a component of the item: `handle` finds it among them and makes it the button.
+                    chip.controls.insert(0, <span class="mx-glyph so-grip" data-icon="drag-dots" aria-label={`Move ${tag}`} />);
                     return chip;
                 }}
                 onDragStarting={e => {

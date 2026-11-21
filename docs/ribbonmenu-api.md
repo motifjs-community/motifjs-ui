@@ -1,6 +1,6 @@
 # RibbonMenu: API reference
 
-> RibbonMenu · @motifx-community/ui 0.1.0-beta.13
+> RibbonMenu · @motifx-community/ui 0.1.0-beta.14
 
 Everything `RibbonMenu` takes, offers and reports. Every prop is also a settable property, and a function is followed.
 
@@ -22,6 +22,7 @@ Everything `RibbonMenu` takes, offers and reports. Every prop is also a settable
 | `keyHints` | `Bind<boolean>` | `true` | Alt and F10 show the key hints. |
 | `customizable` | `Bind<boolean>` | `true` | The context menu that lets the user hide, move and add commands. |
 | `customization` | `Bind<RibbonMenuCustomization \| null>` | none | What the user changed, to give back: the menu starts from it. |
+| `toolbarTargets` | `Bind<boolean>` | `true` | On a command that names a command of the app, the context menu offers to add it to each customizable toolbar of the page, or to take it away ([Toolbar: Customization](toolbar-customization.md#send)); also when `customizable` is off. |
 | `text, enabled, visible, tabStop, tabIndex` | see Control |  | Props shared by all controls. |
 
 ## RibbonTab

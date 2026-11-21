@@ -1,6 +1,6 @@
 # MenuBar: ContextMenu
 
-> MenuBar · @motifx-community/ui 0.1.0-beta.13
+> MenuBar · @motifx-community/ui 0.1.0-beta.14
 
 The menu of an element: it opens on a right-click at the pointer, and with the Menu key or Shift+F10 at the focused element. Its items are the same as those of a menu bar.
 
@@ -118,6 +118,7 @@ export default function AttachedMenu() {
 | `Closing` | Escape, a click outside or choosing an item closes the menu; focus returns to the element it opened on. |
 | `Scrolling` | The menu follows the element it opened on while the page scrolls, and closes once the element is out of view (`closeOnScroll`). |
 | `Room` | A menu taller than the window scrolls inside and keeps its scroll position. |
+| `Inside the menu` | A right-click, the Menu key or Shift+F10 on an item that names a command of the app offers to add it to each customizable toolbar of the page or to take it away (`toolbarTargets`, see [Toolbar: Customization](toolbar-customization.md#send)). Elsewhere in the menu nothing opens, not even the browser’s own menu. |
 
 The props, properties and events of `ContextMenu` are in the [API reference](menus-api.md).
 

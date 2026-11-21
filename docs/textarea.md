@@ -1,6 +1,6 @@
 # TextArea
 
-> Editors · @motifx-community/ui 0.1.0-beta.13
+> Editors · @motifx-community/ui 0.1.0-beta.14
 
 A multi-line text input. The box can grow with its content or be resized by the user, and it supports a character counter, a clear button and Ctrl+Enter to submit, along with the label, help text and validation common to all fields.
 
@@ -275,6 +275,7 @@ TextArea uses the field tokens (`field.*`, see TextBox) and has none of its own,
 | `readOnly, required, size, variant, stretch` | see TextBox |  | States and appearance common to all fields. |
 | `rules, error, validateOn, validationGroup` | see TextBox |  | Validation works the same way as for all fields. |
 | `spellcheck, name, autocomplete` | `Bind<…>` | — | Passed to the `<textarea>`. |
+| `enterKeyHint` | `Bind<EnterKeyHint>` | — | What the Enter key of an on-screen keyboard says: `enter`, `done`, `go`, `next`, `previous`, `search` or `send`. It does not change what Enter does. |
 | `enabled / disabled, visible, tabStop, tabIndex` | see Control |  | Properties shared by all controls. |
 
 ### Properties
@@ -284,6 +285,7 @@ TextArea uses the field tokens (`field.*`, see TextBox) and has none of its own,
 | `every prop above` | read/write, reactive | Accepts a value or a function, the same as the prop. |
 | `isValid, validationMessage, validating` | read-only, reactive | The validation result. |
 | `textAreaPart` | read-only | The native `<textarea>`. |
+| `selectionStart, selectionEnd` | read-only | Where the selection starts and ends in the text; the caret when nothing is selected. |
 
 ### Methods
 
@@ -293,6 +295,7 @@ TextArea uses the field tokens (`field.*`, see TextBox) and has none of its own,
 | `resetValidation()` | `void` | Clears the results of previous validation. |
 | `focus()` | `boolean` | Sets focus on the textarea. |
 | `select()` | `void` | Selects all text. |
+| `setSelectionRange(start, end?)` | `void` | Selects from `start` to `end`, or puts the caret at `start` alone. |
 | `clear()` | `void` | Clears the field, as the clear button does. |
 
 ### Events

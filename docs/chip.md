@@ -1,6 +1,6 @@
 # Chip and ChipGroup
 
-> Display · @motifx-community/ui 0.1.0-beta.13
+> Display · @motifx-community/ui 0.1.0-beta.14
 
 A compact element with short text and an optional leading icon or avatar. Use it as a filter, as a choice among a few options, or to represent a selected item that can be removed. A group handles single or multiple selection and arrow key navigation.
 
@@ -193,7 +193,7 @@ export default function Removing() {
 | --- | --- |
 | `Selectable` | A button with `aria-pressed`. |
 | `In a group that selects` | The group is a `listbox` (`aria-multiselectable` for multiple selection), and each chip is an `option` with `aria-selected`. |
-| `Remove` | The remove button is named “Remove Ada” in the kit language. Keyboard users reach it with Delete on the chip. |
+| `Remove` | The remove button is named “Remove Ada” in the kit language. Keyboard users reach it with Delete on the chip, which names Delete and Backspace as its shortcuts (`aria-keyshortcuts`). A chip that is a button or an option itself holds no button inside: its remove mark is then for the pointer only (`aria-hidden`), and the keys remove it. |
 | `Disabled state` | Removed from the Tab order and marked with `aria-disabled`. |
 
 ## Localization

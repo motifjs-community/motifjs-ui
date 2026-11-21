@@ -1,6 +1,6 @@
 # MenuBar: Customization
 
-> MenuBar · @motifx-community/ui 0.1.0-beta.13
+> MenuBar · @motifx-community/ui 0.1.0-beta.14
 
 With `customizable`, the user arranges the bar: hides and moves items, renames them, adds commands and menus, and changes keyboard shortcuts. The items you give stay as they are; what the user changed is one object for the app to save.
 
@@ -88,6 +88,10 @@ bar.onCustomized((e) => localStorage.setItem('menu', JSON.stringify(e.customizat
 | `moves` | `Record<string, string>` | The items the user moved to another menu, and the menu each went to. |
 | `texts` | `Record<string, string>` | The names the user gave to items. |
 | `added` | `MenuBarAddedItem[]` | The commands and menus the user added, each with its `id` (`user:1`). |
+
+## Sending commands to a toolbar
+
+On an item that names a command of the app (`command: 'save'`), the menu of a right-click offers “Add to the “Quick access” toolbar” for each customizable toolbar of the page, or “Remove from…” where the command is shown already. The lines come with the bar’s own commands, or alone when the bar is not `customizable`; `toolbarTargets: false` leaves them out. See [Toolbar: Customization](toolbar-customization.md#send).
 
 ## Commands of your own in the menu
 

@@ -1,8 +1,8 @@
 # Toolbar
 
-> Navigation · @motifx-community/ui 0.1.0-beta.13
+> Toolbar · @motifx-community/ui 0.1.0-beta.14
 
-A command bar that holds buttons, toggle buttons, menus and fields, organized in groups with separators. The toolbar is a single Tab stop, and the arrow keys move between its controls. Items that do not fit move into an overflow menu at the end. You can define items as data, as JSX children, or both.
+A command bar that holds buttons, toggle buttons, menus and fields, organized in groups with separators. The toolbar is a single Tab stop, and the arrow keys move between its controls. Items that do not fit move into an overflow menu at the end. You can define items as data, as JSX children, or both. The user can arrange a toolbar and send commands to it from the menus of the page ([Customization](toolbar-customization.md)); every prop, method and event is in the [API reference](toolbar-api.md).
 
 ## Import
 
@@ -150,6 +150,7 @@ export const ImageIcon = icon('M2.5 3.5h11v9h-11zM2.5 10.5l3-3 3 3 2-2 3 3M10 6.
 | `Home / End` | Moves to the first or last control. |
 | `In a text field` | The arrow keys, Home and End move within the text, and Tab leaves the field. |
 | `Down on a menu button` | Opens the menu (horizontal toolbar). |
+| `Shift+F10 / Menu key` | Opens the menu of the right button at the focused item, when the toolbar is `customizable` or the app adds commands to it. |
 
 ## Accessibility
 
@@ -163,7 +164,7 @@ export const ImageIcon = icon('M2.5 3.5h11v9h-11zM2.5 10.5l3-3 3 3 2-2 3 3M10 6.
 
 ## Localization
 
-The only string a toolbar displays on its own is the name of its overflow button, from `uiLocale.strings.moreOptions`.
+A toolbar displays on its own the name of its overflow button, from `uiLocale.strings.moreOptions`. A customizable toolbar also writes the commands of its menu (`toolbarHide`, `toolbarDisplay` and the others) and the customizer’s texts (`customizer…`), and its name in the menus that send commands to it is its `label` (`toolbarUnnamed` without one).
 
 ```tsx
 import { reactive } from '@motifx/core';
@@ -203,55 +204,6 @@ export default function Localization() {
 | --- | --- |
 | `toolbar.height` | The minimum height of the bar, which uses the density-aware bar height. |
 | `toolbar.bar, toolbar.separator` | Units: the bar (`vertical`: a column of controls) and the separators. |
-
-## API reference
-
-### Props
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `items` | `Bind<readonly ToolbarItem[]>` | `[]` | Items defined as data, drawn before the JSX children (see Items). |
-| `label` | `Bind<string>` | `''` | The accessible name of the toolbar (`aria-label`). This is the same property as `text`. |
-| `orientation` | `Bind<'horizontal' \| 'vertical'>` | `'horizontal'` | The direction of the toolbar. The arrow keys follow it. |
-| `size` | `Bind<ControlSize>` | `'md'` | Applied to child controls that do not set their own `size`. |
-| `buttonVariant` | `Bind<ButtonVariant>` | `'ghost'` | Applied to child buttons that do not set their own `variant`. |
-| `overflow` | `Bind<'menu' \| 'wrap' \| 'scroll'>` | `'menu'` | `menu` moves items that do not fit into an overflow menu, `wrap` adds a second row, and `scroll` makes the bar scroll. |
-| `enabled / disabled, visible, tabStop, tabIndex` | see Control |  | `enabled={false}` disables every control inside. |
-
-### ToolbarItem
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `type` | `Bind<'button' \| 'toggle' \| 'separator' \| 'menu'>` | The default is `'button'`. |
-| `text, icon, hint` | `Bind<…>` | The caption (`&Bold` assigns an access key), an icon and a tooltip. An icon-only button is named by its `hint`. |
-| `pressed` | `Bind<boolean>` | The state of a toggle. As a function, the item tracks application state, and `click` changes the value it reads. |
-| `enabled, visible` | `Bind<boolean>` | Dims the item or removes it. |
-| `menu` | `Bind<readonly MenuItem[]>` | The commands of a `menu` item, including submenus, check and radio items, and shortcuts. |
-| `overflow` | `Bind<'auto' \| 'always' \| 'never'>` | Controls whether the item can move into the overflow menu, and takes precedence over the toolbar. A JSX child sets it with `data-overflow`. |
-| `click` | `(e) => void` | Occurs when the item is pressed, in the bar or in the overflow menu. `e`: `{ item, source, event }`. |
-| `data` | `unknown` | A custom value. |
-
-### Properties
-
-| Property | Access | Description |
-| --- | --- | --- |
-| `every prop above` | read/write, reactive | Accepts a value or a function, the same as the prop. |
-| `overflowed` | read-only, reactive | The controls currently in the overflow menu. |
-
-### Methods
-
-| Method | Returns | Description |
-| --- | --- | --- |
-| `controlOf(item)` | `Control \| null` | The control created for an item in `items`. |
-| `updateOverflow()` | `void` | Recalculates what fits, for example after a control changes width. |
-| `refresh()` | `void` | Your items can be plain or reactive, and the toolbar reads them as they are. After changing them in place, call `refresh()`. The list and each item's fields are read again, and controls for items that remain are kept. |
-| `focus()` | `boolean` | Sets focus on the control that Tab reaches. |
-
-### Events
-
-| Event | When |
-| --- | --- |
-| `onItemClick(e)` | Occurs when an item in `items` is pressed, after its own `click`. `e`: `{ item, source, event }`. |
 
 ## Feedback
 

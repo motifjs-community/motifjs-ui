@@ -1,6 +1,6 @@
 # MenuBar: API reference
 
-> MenuBar · @motifx-community/ui 0.1.0-beta.13
+> MenuBar · @motifx-community/ui 0.1.0-beta.14
 
 Every prop, property, method and event of `MenuBar` and `ContextMenu`, the fields of a menu item, and the styling hooks and tokens.
 
@@ -17,6 +17,7 @@ Every prop, property, method and event of `MenuBar` and `ContextMenu`, the field
 | `commands` | `Bind<readonly MenuItem[]>` | The app’s commands | The commands the user can add in the customizer, each with a `key`. |
 | `customizer` | `Bind<boolean>` | `true` | The menu of a right-click offers the customizer when `customizable` is on. |
 | `customizerKeyboard` | `Bind<boolean>` | `true` | The customizer has a Keyboard page ([ShortcutEditor](shortcuteditor.md)). |
+| `toolbarTargets` | `Bind<boolean>` | `true` | On an item that names a command, the menu of a right-click offers to add it to each customizable toolbar of the page, or to take it away ([Toolbar: Customization](toolbar-customization.md#send)); also when `customizable` is off. |
 | `mergeHost` | `Bind<boolean>` | `false` | The app’s bar: other bars merge their items into it. |
 | `mergeName` | `Bind<string>` | `'main'` | The name of the app’s bar, when there are several. |
 | `mergeInto` | `Bind<string \| MenuBar \| null>` | `null` | The app’s bar to merge into: its name or the bar itself. |
@@ -35,6 +36,7 @@ Every prop, property, method and event of `MenuBar` and `ContextMenu`, the field
 | `keyboard` | `Bind<boolean>` | `true` | The Menu key and Shift+F10 open the menu at the focused element. |
 | `closeOnScroll` | `Bind<boolean>` | `true` | Scrolling the element out of view closes the menu. Until then, the menu follows the element. |
 | `openOnHover` | `Bind<boolean>` | `true` | Hovering an item opens its submenu. |
+| `toolbarTargets` | `Bind<boolean>` | `true` | In the open menu, a right-click on an item that names a command offers to add it to each customizable toolbar of the page, or to take it away ([Toolbar: Customization](toolbar-customization.md#send)). |
 | `enabled` | `Bind<boolean>` | `true` | `false` shows the browser’s own menu. |
 
 ## MenuItem
