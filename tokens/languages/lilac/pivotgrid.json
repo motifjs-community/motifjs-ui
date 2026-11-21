@@ -674,6 +674,63 @@
           "$value": "{color.accent.fg}"
         }
       }
+    },
+    "chooser-width": {
+      "$value": {
+        "value": 40,
+        "unit": "rem"
+      }
+    },
+    "chooser": {
+      "gap": {
+        "$value": "{space.3}"
+      }
+    },
+    "chooser-area": {
+      "padding-block": {
+        "$value": "{space.2}"
+      },
+      "padding-inline": {
+        "$value": "{space.2}"
+      },
+      "border-width": {
+        "$value": "{border.width.1}"
+      },
+      "border-color": {
+        "$value": "{color.stroke.divider}"
+      },
+      "radius": {
+        "$value": "{radius.sm}"
+      }
+    },
+    "chooser-bar": {
+      "gap": {
+        "$value": "{space.2}"
+      }
+    },
+    "chooser-apply": {
+      "variant": {
+        "$value": "solid"
+      },
+      "size": {
+        "$value": "sm"
+      }
+    },
+    "chooser-dismiss": {
+      "variant": {
+        "$value": "outline"
+      },
+      "size": {
+        "$value": "sm"
+      }
+    },
+    "chooser-button": {
+      "variant": {
+        "$value": "ghost"
+      },
+      "size": {
+        "$value": "sm"
+      }
     }
   }
 }

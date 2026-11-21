@@ -150,6 +150,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   value of the field in the source, from the data layer: in the browser, or from the server where the adapter computes
   pivots. The choice becomes the field's `filterValues` and `filterType`, and a filtered chip shows it. A field's
   `allowFiltering`; the kit strings `pivotFieldFiltered` and `pivotFilterValues`.
+- `PivotGrid` field chooser (`fieldChooser`, `openFieldChooser()`, `closeFieldChooser()`, and a button at the end of
+  the field panel): a window with every field in a list that searches, checked while it is in an area, beside the four
+  areas or over them (`layout`). A field checked in takes the area it was given, else the data fields when it sums up
+  its rows, else the row fields; its chips move and filter as in the panel. Changes apply at once or with OK
+  (`applyChangesMode`). The pivot's token scope covers its header filter, menus and chooser wherever they open. The kit
+  strings `pivotFieldChooser` and `pivotAllFields`, and the chooser's units and places in the five design languages.
 
 ### Fixed
 

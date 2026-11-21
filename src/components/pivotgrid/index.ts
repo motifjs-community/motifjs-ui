@@ -3,6 +3,7 @@ export type { PivotGridProps } from './pivot-grid-props';
 export type { PivotGridField } from './pivot-grid-field';
 export type { PivotGridArea } from './pivot-grid-area';
 export type { PivotGridFieldPanel } from './pivot-grid-field-panel';
+export type { PivotGridFieldChooser } from './pivot-grid-field-chooser';
 export type { PivotGridFieldsChangedEventArgs } from './pivot-grid-fields-changed-event-args';
 export type { PivotGridGroupInterval } from './pivot-grid-group-interval';
 export type { PivotGridSummaryType } from './pivot-grid-summary-type';

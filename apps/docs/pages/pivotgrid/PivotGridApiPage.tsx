@@ -5,6 +5,7 @@ const PROPS = [
   ['dataSource', '`Bind<DataSource | null>`', '—', 'A `DataSource` of any adapter. The pivot covers its query (filter, search) and loads again when the query changes or the source reloads. An adapter with `capabilities.pivot` computes the pivot (the members open only); any other adapter\'s rows are loaded and pivoted in the browser. Takes precedence over `data`.'],
   ['fields', '`Bind<readonly PivotGridField<T>[]>`', '`[]`', 'The fields and their areas; see Fields below. A new list loads the pivot again and drops what the user arranged.'],
   ['fieldPanel', '`Bind<PivotGridFieldPanel>`', '`{}`', 'The field panel over the table: `visible`, `showFilterFields`, `showDataFields`, `showColumnFields`, `showRowFields` and `allowFieldDragging`. See [Field panel](/pivotgrid/panel#panel).'],
+  ['fieldChooser', '`Bind<PivotGridFieldChooser>`', '`{}`', "The field chooser window: `enabled`, `layout` (`'side'` or `'stacked'`), `applyChangesMode` (`'instantly'` or `'onDemand'`), `allowSearch`, `title`, `width` and `height`. See [Field chooser](/pivotgrid/panel#chooser)."],
   ['rowHeaderLayout', "`Bind<'tree' | 'tabular'>`", "`'tree'`", 'Row headers in one column, each level further in, or a column per row field. See [Row headers and data fields](/pivotgrid/layout#layout).'],
   ['dataFieldArea', "`Bind<'column' | 'row'>`", "`'column'`", 'Where several data fields run: across the columns under each column member, or down the rows.'],
   ['showRowTotals, showColumnTotals', '`Bind<boolean>`', '`true`', 'The totals of open members on each axis. A field\'s `showTotals: false` leaves out those of its own members.'],
@@ -56,6 +57,7 @@ const METHODS = [
   ['refresh()', '`void`', 'Loads the pivot again, after the rows changed.'],
   ['expandAll(area)', '`void`', "Opens every member of `'row'` or `'column'`. On a server, the members are loaded."],
   ['collapseAll(area)', '`void`', 'Closes every member of an axis.'],
+  ['openFieldChooser() / closeFieldChooser()', '`void`', 'Opens the field chooser, unless `fieldChooser.enabled` is `false`, and closes it; with `onDemand`, closing it so applies nothing.'],
   ['fieldOption(field) / fieldOption(field, name) / fieldOption(field, name, value) / fieldOption(field, options)', '`PivotGridField` / its option / `void`', 'Reads a copy of a field as arranged or one of its options, or changes them the way the user\'s changes are kept. A field is named by its place in `fields`, its `name`, its `field` or its `title`. See [Arranging from code](/pivotgrid/panel#code).'],
 ];
 
@@ -89,6 +91,7 @@ const HOOKS = [
   ['.mx-pivot-grid__field-chip, __field-chip-text, __field-chip-sort, __field-chip-filter', 'A field\'s chip (`data-area`, `data-sort`, `data-sortable`, `data-filterable`, `data-filtered`, `data-locked`, `data-dragging`), its text, its arrow and its funnel.'],
   ['.mx-pivot-grid__field-drop, __ghost, __menu', 'Where a dragged chip lands, the copy next to the pointer, and a chip\'s menu.'],
   ['.mx-pivot-grid__values, __values-list, __values-tree, __values-all, __values-bar, __apply, __dismiss, __value-text, __value-count', 'The header filter window: its list or tree, “Select all”, its buttons, and a value\'s text and rows.'],
+  ['.mx-pivot-grid__chooser-window, __chooser, __chooser-list, __chooser-areas, __chooser-bar, __chooser-button', 'The field chooser: its window, its content (`data-layout`), the list of every field, the areas, OK and Cancel, and the field panel\'s button that opens it.'],
 ];
 
 const TOKENS = [
@@ -98,6 +101,7 @@ const TOKENS = [
   ['pivotgrid.field-panel, field-area, field-caption, field-empty, field-chip, field-chip-sort, field-chip-filter, field-drop, ghost', 'Units of the field panel: the panel, an area (`next`, `drop`), its name and empty text, a chip (`hover`, `focus`, `dragging`), its arrow, its funnel (`active`), the drop mark and the dragged copy (`target`).'],
   ['pivotgrid.chip-spacing, chip-height', 'The room between areas and chips, and a chip\'s height.'],
   ['pivotgrid.values, values-list, values-note, values-bar, value-count, values-window-width, values-row-height', 'The header filter window, as `DataGrid` has it; its buttons, popup and list are the places `values-apply`, `values-dismiss`, `values-popup` and `header-filter-list`.'],
+  ['pivotgrid.chooser, chooser-panel, chooser-area, chooser-bar, chooser-width', 'The field chooser: the room in it, its areas without the panel\'s frame, an area as a box, its buttons\' bar and its width; its OK, Cancel and the panel\'s button are the places `chooser-apply`, `chooser-dismiss` and `chooser-button`.'],
 ];
 
 export default function PivotGridApiPage() {

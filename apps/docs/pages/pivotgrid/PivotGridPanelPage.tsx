@@ -1,5 +1,6 @@
 import { Example, Rich, Section } from '../../shared/doc';
 import { sources } from '../../shared/sources';
+import FieldChooser from './examples/FieldChooser';
 import FieldPanel from './examples/FieldPanel';
 
 const code = sources(import.meta.glob('./examples/*', { query: '?raw', import: 'default', eager: true }));
@@ -24,6 +25,15 @@ export default function PivotGridPanelPage() {
         <p>
           <Rich text="The funnel in a chip, or “Filter values” in its menu, opens the field's header filter: its values over every row of the source, each with its rows, a search box and “Select all”. The values chosen become the field's `filterValues`; choosing every value and then leaving some out keeps every value but those (`filterType: 'exclude'`), so values that come later are kept too. A field grouped in more than one level (`['year', 'quarter']`) shows a tree, and a member is kept from the first level down. The values come from the data layer: in the browser for rows in memory, from the server where the adapter computes pivots. A field's `allowFiltering: false` offers no filter." />
         </p>
+      </Section>
+
+      <Section anchor="chooser" title="Field chooser">
+        <p>
+          <Rich text="The field chooser is a window with every field in a list that searches, each checked while it is in an area, beside the four areas (`layout: 'side'`, the default) or over them (`'stacked'`). A field checked in takes the area it was given, else the data fields when it sums up its rows, else the row fields; unchecked, it leaves every area. In the areas, chips move and filter as in the field panel. Changes apply at once (`applyChangesMode: 'instantly'`), or with OK (`'onDemand'`), and Cancel, Escape or the close button leave the pivot as it was. The panel's button opens it, and so does `openFieldChooser()`; `fieldChooser: { enabled: false }` offers none." />
+        </p>
+        <Example files={code('FieldChooser.tsx', 'sales.ts')} stack>
+          <FieldChooser />
+        </Example>
       </Section>
 
       <Section anchor="keyboard" title="From the keys">

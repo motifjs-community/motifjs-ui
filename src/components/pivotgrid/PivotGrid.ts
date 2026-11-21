@@ -25,9 +25,11 @@ import type { PivotGridDataErrorEventArgs } from './pivot-grid-data-error-event-
 import type { PivotGridExpandedEventArgs } from './pivot-grid-expanded-event-args';
 import type { PivotGridExpandingEventArgs } from './pivot-grid-expanding-event-args';
 import type { PivotGridField } from './pivot-grid-field';
+import type { PivotGridFieldChooser } from './pivot-grid-field-chooser';
 import type { PivotGridFieldPanel } from './pivot-grid-field-panel';
 import type { PivotGridFieldsChangedEventArgs } from './pivot-grid-fields-changed-event-args';
 import type { PivotGridProps } from './pivot-grid-props';
+import { PivotFieldChooser } from './view/PivotFieldChooser';
 import { PivotFieldPanel } from './view/PivotFieldPanel';
 import { PivotView } from './view/PivotView';
 
@@ -36,6 +38,7 @@ const OWN = [
   'dataSource',
   'fields',
   'fieldPanel',
+  'fieldChooser',
   'rowHeaderLayout',
   'dataFieldArea',
   'showRowTotals',
@@ -83,6 +86,7 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
   private readonly panelView: PivotFieldPanel<T>;
   private readonly headerFilter: HeaderFilter;
   private readonly filterValues: PivotFilterValues<T>;
+  private readonly chooser: PivotFieldChooser<T>;
   private readonly loader = new PivotLoader<T>();
   private readonly expansion = new PivotExpansion();
   private readonly arrangement = new PivotArrangement<T>();
@@ -114,6 +118,8 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
       move: (at, area, place) => this.rearrange((a) => a.move(at, area, place), true, false),
       sort: (at, order) => this.rearrange((a) => a.change(at, { sortOrder: order }), true, false),
       filter: (at, anchor) => this.headerFilter.open(String(at), anchor, anchor),
+      chooser: () => this.fieldChooser.enabled !== false,
+      openChooser: () => this.openFieldChooser(),
       text: (key, values) => this.string(key, values),
     });
     this.filterValues = new PivotFilterValues<T>({
@@ -140,6 +146,20 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
       this,
       'mx-pivot-grid',
     );
+    this.chooser = new PivotFieldChooser<T>({
+      owner: this,
+      fields: () => this.arranged().fields,
+      given: (at) => this.fields[at]?.area,
+      options: () => this.fieldChooser,
+      apply: (fields) => this.rearrange((a) => fields.reduce((any, f, at) => a.change(at, this.withUnset(a.fields[at], f)) || any, false), true, false),
+      values: () => this.filterValues,
+      count: (n) => this.formatter().count(n),
+      text: (key, values) => this.string(key, values),
+      // Not into a pivot going away with its window.
+      returnFocus: () => {
+        if (!this.isDisposed) this.table.focusActive(false);
+      },
+    });
     // The table takes its roles and its name when it is first drawn (`PivotView.draw`, `writeLabel`).
     this.viewport = part<HTMLDivElement>(this, 'div', 'mx-pivot-grid__viewport');
     this.viewport.attr.add({ tabindex: '0' });
@@ -173,8 +193,12 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
 
     for (const name of LOADS) this.observeProperty(name, () => this.askLoad());
     this.observeProperty('dataSource', () => this.watchSource());
-    this.observeProperty('fields', () => this.panelView.draw());
+    this.observeProperty('fields', () => {
+      this.panelView.draw();
+      this.chooser.refresh();
+    });
     this.observeProperty('fieldPanel', () => this.panelView.draw());
+    this.observeProperty('fieldChooser', () => this.panelView.draw());
     for (const name of LAYS) this.observeProperty(name, () => this.layOut());
     this.observeProperty('label', () => this.writeLabel());
     this.observeProperty('rowHeight', () => this.askMeasure());
@@ -193,6 +217,7 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
     this.panelView.draw();
     this.motif.setDisposable(() => {
       this.loader.dispose();
+      this.chooser.close(false);
       this.panelView.dispose();
       this.fieldsChangedEmitter.dispose();
       this.watching?.dispose();
@@ -229,6 +254,12 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
   }
   set fieldPanel(value: Bind<PivotGridFieldPanel>) {
     this.assignProperty('fieldPanel', value);
+  }
+  get fieldChooser(): PivotGridFieldChooser {
+    return this.getProperty<PivotGridFieldChooser | undefined>('fieldChooser') ?? {};
+  }
+  set fieldChooser(value: Bind<PivotGridFieldChooser>) {
+    this.assignProperty('fieldChooser', value);
   }
 
   /** The fields as arranged now: `fields`, with the changes the user or `fieldOption` made to them since it was given. */
@@ -386,6 +417,16 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
     else this.layOut();
   }
 
+  /** Opens the field chooser window, unless `fieldChooser.enabled` is `false`. */
+  openFieldChooser(): void {
+    if (this.fieldChooser.enabled !== false) this.chooser.open();
+  }
+
+  /** Closes the field chooser; in `onDemand` mode without applying what was changed in it. */
+  closeFieldChooser(): void {
+    this.chooser.close(false);
+  }
+
   /** Closes every member of an axis. */
   collapseAll(area: 'row' | 'column'): void {
     this.expansion.setAll(area, false);
@@ -425,11 +466,19 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
     this.expansion.keep('row', this.levelsKept(before, after, 'row'));
     this.expansion.keep('column', this.levelsKept(before, after, 'column'));
     this.panelView.draw();
+    this.chooser.refresh();
     if (layOnly && this.loaded) {
       this.model = after;
       this.layOut();
     } else this.load();
     this.fieldsChangedEmitter.fire({ fields: a.fields, byUser });
+  }
+
+  /** A field's options as `next` has them, those `now` has and `next` does not taken away. */
+  private withUnset(now: PivotGridField<T>, next: PivotGridField<T>): Partial<PivotGridField<T>> {
+    const out: Record<string, unknown> = { ...next };
+    for (const key of Object.keys(now)) if (!(key in next)) out[key] = undefined;
+    return out as Partial<PivotGridField<T>>;
   }
 
   /** How many levels from the top an axis keeps through a change: the same field grouped by the same interval. */

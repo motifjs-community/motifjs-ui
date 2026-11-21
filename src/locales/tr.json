@@ -919,5 +919,7 @@
   "pivotFieldMoved": "{title}: {area}, {count} alandan {position}. sırada",
   "pivotFieldRemoved": "{title} çıkarıldı",
   "pivotFieldFiltered": "{label}, filtreli",
-  "pivotFilterValues": "Değerleri filtrele"
+  "pivotFilterValues": "Değerleri filtrele",
+  "pivotFieldChooser": "Alan seçici",
+  "pivotAllFields": "Tüm alanlar"
 }

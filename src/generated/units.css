@@ -7125,6 +7125,46 @@
     color: var(--_pivotgrid-value-count-color, inherit);
   }
 
+  .mx-pivot-grid__chooser {
+    gap: var(--_pivotgrid-chooser-gap, normal);
+  }
+
+  .mx-pivot-grid__chooser .mx-pivot-grid__field-panel {
+    padding-block-start: 0px;
+    padding-inline-end: 0px;
+    padding-block-end: 0px;
+    padding-inline-start: 0px;
+    background-color: transparent;
+    border-block-start-width: 0px;
+    border-inline-end-width: 0px;
+    border-block-end-width: 0px;
+    border-inline-start-width: 0px;
+  }
+
+  .mx-pivot-grid__chooser .mx-pivot-grid__field-area {
+    padding-block-start: var(--_pivotgrid-chooser-area-padding-block, 0px);
+    padding-inline-end: var(--_pivotgrid-chooser-area-padding-inline, 0px);
+    padding-block-end: var(--_pivotgrid-chooser-area-padding-block, 0px);
+    padding-inline-start: var(--_pivotgrid-chooser-area-padding-inline, 0px);
+    border-style: solid;
+    border-block-start-width: var(--_pivotgrid-chooser-area-border-width, 0px);
+    border-inline-end-width: var(--_pivotgrid-chooser-area-border-width, 0px);
+    border-block-end-width: var(--_pivotgrid-chooser-area-border-width, 0px);
+    border-inline-start-width: var(--_pivotgrid-chooser-area-border-width, 0px);
+    border-block-start-color: var(--_pivotgrid-chooser-area-border-color, currentcolor);
+    border-inline-end-color: var(--_pivotgrid-chooser-area-border-color, currentcolor);
+    border-block-end-color: var(--_pivotgrid-chooser-area-border-color, currentcolor);
+    border-inline-start-color: var(--_pivotgrid-chooser-area-border-color, currentcolor);
+    border-start-start-radius: var(--_pivotgrid-chooser-area-radius, 0px);
+    border-start-end-radius: var(--_pivotgrid-chooser-area-radius, 0px);
+    border-end-start-radius: var(--_pivotgrid-chooser-area-radius, 0px);
+    border-end-end-radius: var(--_pivotgrid-chooser-area-radius, 0px);
+  }
+
+  .mx-pivot-grid__chooser-bar {
+    gap: var(--_pivotgrid-chooser-bar-gap, normal);
+  }
+
   .mx-pivot-grid__field-drop {
     inline-size: var(--_pivotgrid-field-drop-width, auto);
     background-color: var(--_pivotgrid-field-drop-bg, transparent);

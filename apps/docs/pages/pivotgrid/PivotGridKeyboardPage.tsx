@@ -16,6 +16,7 @@ const KEYS = [
   ['Enter, Space on a chip', 'Turn the order of a row or column field\'s members around.'],
   ['Shift + Left / Right, Delete on a chip', 'Move the chip along its area, or take the field out of the areas.'],
   ['Alt + Down, Shift + F10, the menu key on a chip', 'Open the chip\'s menu: sort, the header filter, the moves to the other areas, earlier, later and out. Escape gives the focus back to the chip.'],
+  ['Space in the field chooser\'s list, Escape', 'Check a field into its area or out of every area; close the chooser (with `onDemand`, as Cancel). Its areas take the keys of the field panel\'s chips.'],
 ];
 
 const A11Y = [

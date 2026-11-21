@@ -270,6 +270,50 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* The field chooser: the list of every field beside the areas, or over them (`stacked`); the areas two by two, each
+     a box whose chips stand one under the other. */
+  .mx-pivot-grid__chooser {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    min-block-size: 0;
+  }
+
+  .mx-pivot-grid__chooser[data-layout='stacked'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mx-pivot-grid__chooser-list,
+  .mx-pivot-grid__chooser-areas {
+    min-inline-size: 0;
+    min-block-size: 0;
+  }
+
+  .mx-pivot-grid__chooser-list > .mx-field {
+    inline-size: 100%;
+  }
+
+  .mx-pivot-grid__chooser .mx-pivot-grid__field-panel {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mx-pivot-grid__chooser .mx-pivot-grid__field-area {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    min-block-size: calc(var(--_pivotgrid-chip-height) * 4);
+  }
+
+  .mx-pivot-grid__chooser .mx-pivot-grid__field-chip-text {
+    flex: 1 1 auto;
+    text-align: start;
+  }
+
+  .mx-pivot-grid__chooser-bar {
+    display: flex;
+    justify-content: flex-end;
+  }
+
   /* The mark takes no room, half a gap on each side of its line: the chips stay where they are while one is dragged. */
   .mx-pivot-grid__field-drop {
     align-self: stretch;

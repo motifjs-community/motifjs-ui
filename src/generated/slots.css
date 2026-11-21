@@ -2719,7 +2719,7 @@
     --_pagination-info-padding-inline: var(--mx-pagination-info-padding-inline);
   }
 
-  .mx-pivot-grid {
+  .mx-pivot-grid, .mx-pivot-grid__values, .mx-pivot-grid__menu, .mx-pivot-grid__chooser-window {
     --_pivotgrid-record-height: var(--mx-pivotgrid-record-height);
     --_pivotgrid-row-space: var(--mx-pivotgrid-row-space);
     --_pivotgrid-cell-inset: var(--mx-pivotgrid-cell-inset);
@@ -2731,6 +2731,7 @@
     --_pivotgrid-chip-height: var(--mx-pivotgrid-chip-height);
     --_pivotgrid-values-window-width: var(--mx-pivotgrid-values-window-width);
     --_pivotgrid-values-row-height: var(--mx-pivotgrid-values-row-height);
+    --_pivotgrid-chooser-width: var(--mx-pivotgrid-chooser-width);
     --_pivotgrid-grid-bg: var(--mx-pivotgrid-grid-bg);
     --_pivotgrid-grid-border-width: var(--mx-pivotgrid-grid-border-width);
     --_pivotgrid-grid-border-color: var(--mx-pivotgrid-grid-border-color);
@@ -2837,6 +2838,13 @@
     --_pivotgrid-value-count-padding-start: var(--mx-pivotgrid-value-count-padding-start);
     --_pivotgrid-value-count-color: var(--mx-pivotgrid-value-count-color);
     --_pivotgrid-field-chip-filter-active-color: var(--mx-pivotgrid-field-chip-filter-active-color);
+    --_pivotgrid-chooser-gap: var(--mx-pivotgrid-chooser-gap);
+    --_pivotgrid-chooser-area-padding-block: var(--mx-pivotgrid-chooser-area-padding-block);
+    --_pivotgrid-chooser-area-padding-inline: var(--mx-pivotgrid-chooser-area-padding-inline);
+    --_pivotgrid-chooser-area-border-width: var(--mx-pivotgrid-chooser-area-border-width);
+    --_pivotgrid-chooser-area-border-color: var(--mx-pivotgrid-chooser-area-border-color);
+    --_pivotgrid-chooser-area-radius: var(--mx-pivotgrid-chooser-area-radius);
+    --_pivotgrid-chooser-bar-gap: var(--mx-pivotgrid-chooser-bar-gap);
   }
 
   .mx-popover {

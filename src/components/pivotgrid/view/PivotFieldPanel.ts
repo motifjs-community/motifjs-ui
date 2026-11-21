@@ -11,6 +11,7 @@ import { MenuList } from '../../../parts/menu/MenuList';
 import type { MenuItem } from '../../../parts/menu/menu-item';
 import type { MenuItemClickEventArgs } from '../../../parts/menu/menu-item-click-event-args';
 import { Popup } from '../../../parts/popup/Popup';
+import { Button } from '../../button/Button';
 import { PivotFields } from '../model/PivotFields';
 import type { PivotGridField } from '../pivot-grid-field';
 import type { PivotGridFieldPanel } from '../pivot-grid-field-panel';
@@ -39,6 +40,9 @@ export interface PivotFieldPanelHost<T> {
   sort(at: number, order: 'asc' | 'desc'): void;
   /** Opens the header filter of the field at `at` next to its chip. */
   filter(at: number, anchor: ComponentBase): void;
+  /** Whether the panel offers the field chooser, and opens it. */
+  chooser?(): boolean;
+  openChooser?(): void;
   text(key: keyof UiStrings, values?: Record<string, unknown>): string;
 }
 
@@ -64,6 +68,7 @@ export class PivotFieldPanel<T> {
   private readonly hintId = nextId('pivot-field-hint');
   private readonly hint: Component<HTMLSpanElement>;
   private readonly live: Component<HTMLSpanElement>;
+  private readonly chooserButton: Button;
   private readonly ghost: DragGhost;
   /** The field whose chip has the Tab stop. */
   private active = -1;
@@ -90,6 +95,10 @@ export class PivotFieldPanel<T> {
       kept(drop, false);
       this.areas.set(area, { part: zone, caption, empty, drop });
     }
+    // After the areas: the button that opens the field chooser, where the pivot offers one.
+    this.chooserButton = new Button({ icon: 'columns', onclick: () => host.openChooser?.() });
+    this.chooserButton.class.add('mx-pivot-grid__chooser-button');
+    this.part.controls.add(this.chooserButton);
     this.hint = part<HTMLSpanElement>(this.part, 'span', 'mx-sr-only');
     this.hint.attr.add({ id: this.hintId });
     this.live = part<HTMLSpanElement>(this.part, 'span', 'mx-sr-only');
@@ -112,6 +121,12 @@ export class PivotFieldPanel<T> {
     const focused = holdsFocus(this.part) ? this.active : -1;
     put(this.part, 'aria-label', this.host.text('pivotFieldPanel'));
     text(this.hint, this.host.text('pivotFieldChipHint'));
+    const chooser = this.host.chooser?.() === true;
+    kept(this.chooserButton, chooser);
+    if (chooser) {
+      this.chooserButton.hint = this.host.text('pivotFieldChooser');
+      put(this.chooserButton, 'aria-label', this.host.text('pivotFieldChooser'));
+    }
     const wanted = new Map<number, Area>();
     for (const area of AREAS) if (options[SHOW[area]] !== false) for (const f of model.inArea(area)) wanted.set(fields.indexOf(f), area);
     for (const [at, chip] of this.chips) {

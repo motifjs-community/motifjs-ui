@@ -970,4 +970,6 @@ export interface UiStrings {
   pivotFieldRemoved: string;
   pivotFieldFiltered: string;
   pivotFilterValues: string;
+  pivotFieldChooser: string;
+  pivotAllFields: string;
 }

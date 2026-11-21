@@ -903,6 +903,13 @@
     --mx-pivotgrid-header-filter-list-box-readonly-invalid-focus-shadow: 0px 0px 0px 0px rgb(0 0 0 / 0);
     --mx-pivotgrid-header-filter-list-frame-display: none;
     --mx-pivotgrid-header-filter-list-indicator-display: none;
+    --mx-pivotgrid-chooser-width: 40rem;
+    --mx-pivotgrid-chooser-apply-variant: solid;
+    --mx-pivotgrid-chooser-apply-size: sm;
+    --mx-pivotgrid-chooser-dismiss-variant: outline;
+    --mx-pivotgrid-chooser-dismiss-size: sm;
+    --mx-pivotgrid-chooser-button-variant: ghost;
+    --mx-pivotgrid-chooser-button-size: sm;
     --mx-popover-enter-offset: 4px;
     --mx-popover-close-variant: ghost;
     --mx-popover-surface-max-width: 24rem;
@@ -3042,6 +3049,13 @@
     --mx-pivotgrid-values-list-gap: var(--mx-space-2);
     --mx-pivotgrid-values-bar-gap: var(--mx-space-2);
     --mx-pivotgrid-value-count-padding-start: var(--mx-space-2);
+    --mx-pivotgrid-chooser-gap: var(--mx-space-3);
+    --mx-pivotgrid-chooser-area-padding-block: var(--mx-space-2);
+    --mx-pivotgrid-chooser-area-padding-inline: var(--mx-space-2);
+    --mx-pivotgrid-chooser-area-border-width: var(--mx-border-width-1);
+    --mx-pivotgrid-chooser-area-border-color: var(--mx-color-stroke-divider);
+    --mx-pivotgrid-chooser-area-radius: var(--mx-radius-sm);
+    --mx-pivotgrid-chooser-bar-gap: var(--mx-space-2);
     --mx-popover-offset: var(--mx-space-2);
     --mx-popover-header-gap: var(--mx-space-2);
     --mx-popover-surface-border-width: var(--mx-border-width-1);
@@ -5590,6 +5604,7 @@
     --mx-pivotgrid-record-height: 2.5rem;
     --mx-pivotgrid-values-dismiss-variant: solid;
     --mx-pivotgrid-header-filter-list-box-disabled-shadow: 0px 0px 0px 0px rgb(0 0 0 / 0);
+    --mx-pivotgrid-chooser-dismiss-variant: solid;
     --mx-popover-enter-offset: 10px;
     --mx-popover-header-border-bottom-width: initial;
     --mx-popover-header-border-bottom-color: initial;
@@ -7069,6 +7084,7 @@
     --mx-pivotgrid-field-chip-bg: initial;
     --mx-pivotgrid-values-dismiss-variant: ghost;
     --mx-pivotgrid-header-filter-list-box-disabled-shadow: 0px 0px 0px 0px rgb(0 0 0 / 0);
+    --mx-pivotgrid-chooser-dismiss-variant: ghost;
     --mx-popover-enter-offset: 0px;
     --mx-popover-surface-border-width: initial;
     --mx-popover-surface-border-color: initial;

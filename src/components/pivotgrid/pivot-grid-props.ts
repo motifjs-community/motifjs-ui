@@ -9,6 +9,7 @@ import type { PivotGridDataErrorEventArgs } from './pivot-grid-data-error-event-
 import type { PivotGridExpandedEventArgs } from './pivot-grid-expanded-event-args';
 import type { PivotGridExpandingEventArgs } from './pivot-grid-expanding-event-args';
 import type { PivotGridField } from './pivot-grid-field';
+import type { PivotGridFieldChooser } from './pivot-grid-field-chooser';
 import type { PivotGridFieldPanel } from './pivot-grid-field-panel';
 import type { PivotGridFieldsChangedEventArgs } from './pivot-grid-fields-changed-event-args';
 
@@ -25,6 +26,8 @@ export interface PivotGridProps<T = any> extends ControlProps {
   fields?: Bind<readonly PivotGridField<T>[]>;
   /** The field panel over the table, where the user moves the fields between the areas and along them. */
   fieldPanel?: Bind<PivotGridFieldPanel>;
+  /** The field chooser window, where the user checks fields into the areas and out of them. */
+  fieldChooser?: Bind<PivotGridFieldChooser>;
   /** Row headers as a tree in one column, indented by level (`'tree'`), or a column per level (`'tabular'`). The default is `'tree'`. */
   rowHeaderLayout?: Bind<'tree' | 'tabular'>;
   /** Where several data fields run: across the columns, or down the rows. The default is `'column'`. */

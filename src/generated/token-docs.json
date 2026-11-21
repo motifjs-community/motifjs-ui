@@ -21605,6 +21605,104 @@
     "value": "#983318"
   },
   {
+    "name": "pivotgrid.chooser-width",
+    "cssVar": "--mx-pivotgrid-chooser-width",
+    "type": "dimension",
+    "ref": null,
+    "value": "40rem"
+  },
+  {
+    "name": "pivotgrid.chooser.gap",
+    "cssVar": "--mx-pivotgrid-chooser-gap",
+    "type": "dimension",
+    "ref": "space.3",
+    "value": "0.75rem"
+  },
+  {
+    "name": "pivotgrid.chooser-area.padding-block",
+    "cssVar": "--mx-pivotgrid-chooser-area-padding-block",
+    "type": "dimension",
+    "ref": "space.2",
+    "value": "0.5rem"
+  },
+  {
+    "name": "pivotgrid.chooser-area.padding-inline",
+    "cssVar": "--mx-pivotgrid-chooser-area-padding-inline",
+    "type": "dimension",
+    "ref": "space.2",
+    "value": "0.5rem"
+  },
+  {
+    "name": "pivotgrid.chooser-area.border-width",
+    "cssVar": "--mx-pivotgrid-chooser-area-border-width",
+    "type": "dimension",
+    "ref": "border.width.1",
+    "value": "1px"
+  },
+  {
+    "name": "pivotgrid.chooser-area.border-color",
+    "cssVar": "--mx-pivotgrid-chooser-area-border-color",
+    "type": "color",
+    "ref": "color.stroke.divider",
+    "value": "rgb(0 0 0 / 0.1)"
+  },
+  {
+    "name": "pivotgrid.chooser-area.radius",
+    "cssVar": "--mx-pivotgrid-chooser-area-radius",
+    "type": "dimension",
+    "ref": "radius.sm",
+    "value": "0.25rem"
+  },
+  {
+    "name": "pivotgrid.chooser-bar.gap",
+    "cssVar": "--mx-pivotgrid-chooser-bar-gap",
+    "type": "dimension",
+    "ref": "space.2",
+    "value": "0.5rem"
+  },
+  {
+    "name": "pivotgrid.chooser-apply.variant",
+    "cssVar": "--mx-pivotgrid-chooser-apply-variant",
+    "type": "keyword",
+    "ref": null,
+    "value": "solid"
+  },
+  {
+    "name": "pivotgrid.chooser-apply.size",
+    "cssVar": "--mx-pivotgrid-chooser-apply-size",
+    "type": "keyword",
+    "ref": null,
+    "value": "sm"
+  },
+  {
+    "name": "pivotgrid.chooser-dismiss.variant",
+    "cssVar": "--mx-pivotgrid-chooser-dismiss-variant",
+    "type": "keyword",
+    "ref": null,
+    "value": "outline"
+  },
+  {
+    "name": "pivotgrid.chooser-dismiss.size",
+    "cssVar": "--mx-pivotgrid-chooser-dismiss-size",
+    "type": "keyword",
+    "ref": null,
+    "value": "sm"
+  },
+  {
+    "name": "pivotgrid.chooser-button.variant",
+    "cssVar": "--mx-pivotgrid-chooser-button-variant",
+    "type": "keyword",
+    "ref": null,
+    "value": "ghost"
+  },
+  {
+    "name": "pivotgrid.chooser-button.size",
+    "cssVar": "--mx-pivotgrid-chooser-button-size",
+    "type": "keyword",
+    "ref": null,
+    "value": "sm"
+  },
+  {
     "name": "popover.offset",
     "cssVar": "--mx-popover-offset",
     "type": "dimension",

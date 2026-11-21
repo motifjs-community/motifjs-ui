@@ -919,5 +919,7 @@
   "pivotFieldMoved": "{title}: {area}, position {position} of {count}",
   "pivotFieldRemoved": "{title} taken out",
   "pivotFieldFiltered": "{label}, filtered",
-  "pivotFilterValues": "Filter values"
+  "pivotFilterValues": "Filter values",
+  "pivotFieldChooser": "Field chooser",
+  "pivotAllFields": "All fields"
 }

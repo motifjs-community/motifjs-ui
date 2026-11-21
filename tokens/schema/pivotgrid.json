@@ -1,7 +1,7 @@
 {
   "pivotgrid": {
     "$description": "PivotGrid: rows summed up by row members down the side and column members across the top, a value where they cross, with totals.",
-    "$selector": ".mx-pivot-grid",
+    "$selector": ".mx-pivot-grid, .mx-pivot-grid__values, .mx-pivot-grid__menu, .mx-pivot-grid__chooser-window",
     "record-height": { "$type": "dimension", "$description": "The height of a row's content; with `row-space`, a row's height." },
     "row-space": { "$type": "dimension", "$description": "The room a row adds to its content." },
     "cell-inset": { "$type": "dimension", "$description": "The room at a cell's start and end." },
@@ -13,6 +13,7 @@
     "chip-height": { "$type": "dimension", "$description": "The height of a field's chip, and the least height of an area of the field panel." },
     "values-window-width": { "$type": "dimension", "$description": "The width of a field's header filter window." },
     "values-row-height": { "$type": "dimension", "$description": "The height of a row of the header filter's tree." },
+    "chooser-width": { "$type": "dimension", "$description": "The width of the field chooser window." },
     "$places": {
       "values-apply": {
         "$description": "The header filter's Apply.",
@@ -31,6 +32,24 @@
         "selector": ".mx-pivot-grid .mx-pivot-grid__values",
         "part": "popup",
         "tokens": ["surface.padding-block", "surface.padding-inline"]
+      },
+      "chooser-apply": {
+        "$description": "The field chooser's OK.",
+        "selector": ".mx-pivot-grid__chooser-bar > .mx-pivot-grid__apply",
+        "part": "button",
+        "tokens": ["variant", "size"]
+      },
+      "chooser-dismiss": {
+        "$description": "The field chooser's Cancel.",
+        "selector": ".mx-pivot-grid__chooser-bar > .mx-pivot-grid__dismiss",
+        "part": "button",
+        "tokens": ["variant", "size"]
+      },
+      "chooser-button": {
+        "$description": "The field panel's button that opens the field chooser.",
+        "selector": ".mx-pivot-grid__field-panel > .mx-pivot-grid__chooser-button",
+        "part": "button",
+        "tokens": ["variant", "size"]
       },
       "header-filter-list": {
         "$description": "The list of values in the header filter's popup: its frame, fill and corners there (a language may leave the popup's frame alone).",
@@ -163,6 +182,23 @@
       "value-count": {
         "$description": "How many rows a value has.",
         "selector": ".mx-pivot-grid__value-count"
+      },
+      "chooser": {
+        "$description": "The field chooser's content: the list of every field and the areas, side by side or one over the other.",
+        "selector": ".mx-pivot-grid__chooser"
+      },
+      "chooser-panel": {
+        "$description": "The areas in the field chooser: the field panel without the frame and fill it has over the table.",
+        "selector": ".mx-pivot-grid__chooser .mx-pivot-grid__field-panel",
+        "defaults": { "bg": "transparent", "padding": "0px", "border-width": "0px" }
+      },
+      "chooser-area": {
+        "$description": "An area of the field chooser, a box with its name and its chips.",
+        "selector": ".mx-pivot-grid__chooser .mx-pivot-grid__field-area"
+      },
+      "chooser-bar": {
+        "$description": "The field chooser's OK and Cancel.",
+        "selector": ".mx-pivot-grid__chooser-bar"
       },
       "field-drop": {
         "$description": "Where a dragged chip lands among the chips of an area.",
