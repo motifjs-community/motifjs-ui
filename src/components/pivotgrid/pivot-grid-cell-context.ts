@@ -10,7 +10,10 @@ export interface PivotGridCellContext<T = any> {
   readonly columnKind: 'member' | 'total' | 'grand';
   /** The data field the cell shows; `undefined` without data fields. */
   readonly dataField: PivotGridField<T> | undefined;
-  /** The summary value; `undefined` when no row falls in both. */
+  /**
+   * The value the cell shows: the summary, or what its data field's display calculation makes of it (a share as a
+   * fraction, `0.25` for 25%); `undefined` when no row falls in both, or the calculation gives nothing.
+   */
   readonly value: unknown;
   /** The value as the cell shows it. */
   readonly text: string;

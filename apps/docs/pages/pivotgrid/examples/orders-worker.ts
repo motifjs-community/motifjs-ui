@@ -87,12 +87,16 @@ function answer(body: Record<string, unknown>): unknown {
     }
     case 'cells': {
       const o = body as unknown as data.PivotCellsOptions<Order>;
-      // The orders of one axis's members hold every crossing: those of the axis that has fewer are counted.
-      const byRows = under(o.rows, o.rowPaths);
-      const byColumns = under(o.columns, o.columnPaths);
-      const r = data.pivotCells(byRows && byColumns ? (byRows.length <= byColumns.length ? byRows : byColumns) : (byRows ?? byColumns ?? orders), o, ctx);
-      // As a server answers: the crossings some order falls in.
-      return o.rowPaths.flatMap((rows) => o.columnPaths.filter((columns) => r.count(rows, columns) > 0).map((columns) => ({ rows, columns, count: r.count(rows, columns), values: r.values(rows, columns) })));
+      // The orders of one axis's members hold every crossing: those of the axis that has fewer are counted. A running
+      // total adds up the siblings too, in an order that may read their totals: the orders under the members' parents on
+      // its axis, and all of them across it.
+      const along = new Set(o.running?.map((r) => r.axis));
+      const parents = (paths: readonly (readonly unknown[])[]) => paths.map((p) => p.slice(0, -1));
+      const byRows = along.has('columns') ? null : under(o.rows, along.has('rows') ? parents(o.rowPaths) : o.rowPaths);
+      const byColumns = along.has('rows') ? null : under(o.columns, along.has('columns') ? parents(o.columnPaths) : o.columnPaths);
+      const rows = byRows && byColumns ? (byRows.length <= byColumns.length ? byRows : byColumns) : (byRows ?? byColumns ?? orders);
+      // As a server answers: the crossings some order falls in, with the running totals asked for.
+      return data.pivotCellGroups(rows, o, ctx);
     }
     default:
       return data.pivotGroups(orders, body as data.PivotLoadOptions, ctx);

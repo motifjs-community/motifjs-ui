@@ -2,6 +2,8 @@ import type { PivotGridArea } from './pivot-grid-area';
 import type { PivotGridCustomSummaryInfo } from './pivot-grid-custom-summary-info';
 import type { PivotGridGroupInterval } from './pivot-grid-group-interval';
 import type { PivotGridHeaderFilterItems } from './pivot-grid-header-filter-items';
+import type { PivotGridSummaryCell } from './pivot-grid-summary-cell';
+import type { PivotGridSummaryDisplayMode } from './pivot-grid-summary-display-mode';
 import type { PivotGridSummaryType } from './pivot-grid-summary-type';
 
 /**
@@ -84,4 +86,19 @@ export interface PivotGridField<T = any> {
   summaryType?: PivotGridSummaryType;
   /** The summary of a `custom` data field, computed in memory. */
   calculateCustomSummary?: (info: PivotGridCustomSummaryInfo<T>) => void;
+  /**
+   * What a data field shows of its summary: the value (the default), its share of the row's, the column's or the grand
+   * total, or of its parent member's value on the rows or the columns, or how far it moved from the member before it
+   * along `displayAlong`, as a difference or a share. A share shows as a percentage unless the field has a `format`.
+   */
+  summaryDisplayMode?: PivotGridSummaryDisplayMode;
+  /** The axis a variation looks back along: the column before (`'column'`, the default) or the row before. */
+  displayAlong?: 'row' | 'column';
+  /**
+   * Adds up the values of a data field along the columns or the rows, among the members of one parent; the display mode
+   * works on the sums.
+   */
+  runningTotal?: 'row' | 'column';
+  /** What a data field shows, worked out from the cell and the cells around it; `null` shows nothing. */
+  calculateSummaryValue?: (cell: PivotGridSummaryCell<T>) => unknown;
 }

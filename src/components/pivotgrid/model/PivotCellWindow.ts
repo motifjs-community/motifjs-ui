@@ -1,16 +1,29 @@
 import type { data } from '@motifx-community/data';
 
-/** The crossings a cell window reads; the pivot adds its filter, kept members, levels and data fields. */
-export type PivotCellSource = (rowPaths: readonly (readonly unknown[])[], columnPaths: readonly (readonly unknown[])[], signal: AbortSignal) => Promise<data.PivotCellsResult>;
+/** The crossings a cell window reads, with running totals; the pivot adds its filter, kept members, levels and data fields. */
+export type PivotCellSource = (
+  rowPaths: readonly (readonly unknown[])[],
+  columnPaths: readonly (readonly unknown[])[],
+  running: readonly data.PivotRunningTotal<any>[],
+  signal: AbortSignal,
+) => Promise<data.PivotCellsResult>;
+
+/** A running total a data field shows, under the name its values are kept by. */
+export interface PivotCellRunning {
+  readonly key: string;
+  readonly total: data.PivotRunningTotal<any>;
+}
 
 /**
  * The values of a pivot loaded in parts, for the cells a view shows: the crossings of the row and column members in
  * view are read where they are missing, those read stay (up to `limit`, the first read going first), and the members'
- * own values at the other axis's total come with the members.
+ * own values at the other axis's total come with the members. Running totals are read with them where asked for.
  */
 export class PivotCellWindow {
   /** The values of crossings by their paths; `null` for a crossing no row falls in. */
   private readonly cells = new Map<string, readonly unknown[] | null>();
+  /** The running totals of crossings, by the running total's name; `null` for none. */
+  private readonly runs = new Map<string, Map<string, unknown>>();
   private readonly asked = new Set<string>();
   private controller = new AbortController();
 
@@ -29,26 +42,42 @@ export class PivotCellWindow {
     this.put(idOf(rowPath, columnPath), values);
   }
 
+  /** A running total read where a row member and a column member cross: `{ value }`, `undefined` while not read. */
+  running(key: string, rowPath: readonly unknown[], columnPath: readonly unknown[]): { value: unknown } | undefined {
+    const runs = this.runs.get(key);
+    const id = idOf(rowPath, columnPath);
+    return runs?.has(id) ? { value: runs.get(id) } : undefined;
+  }
+
   /**
-   * Reads the crossings of these members not read yet; resolves once they came, to whether this call read any (`false`
-   * at once when none is missing, or when they were let go of).
+   * Reads the crossings of these members not read yet, and their running totals asked for; resolves once they came, to
+   * whether this call read any (`false` at once when none is missing, or when they were let go of).
    */
-  async want(rowPaths: readonly (readonly unknown[])[], columnPaths: readonly (readonly unknown[])[]): Promise<boolean> {
+  async want(rowPaths: readonly (readonly unknown[])[], columnPaths: readonly (readonly unknown[])[], running: readonly PivotCellRunning[] = []): Promise<boolean> {
+    // A crossing asked for with other running totals is asked for again.
+    const totals = running.map((r) => r.key).join('\u0003');
     const missing = (r: Named, c: Named) => {
       const id = `${r.text}\u0002${c.text}`;
-      return !this.cells.has(id) && !this.asked.has(id);
+      return (!this.cells.has(id) || running.some((s) => !this.runs.get(s.key)?.has(id))) && !this.asked.has(`${id}\u0003${totals}`);
     };
-    const allColumns = named(columnPaths);
-    const rows = named(rowPaths).filter((r) => allColumns.some((c) => missing(r, c)));
+    const allColumns = namedPaths(columnPaths);
+    const rows = namedPaths(rowPaths).filter((r) => allColumns.some((c) => missing(r, c)));
     if (!rows.length) return false;
     const columns = allColumns.filter((c) => rows.some((r) => missing(r, c)));
-    const ids = rows.flatMap((r) => columns.map((c) => `${r.text}\u0002${c.text}`));
+    const ids = rows.flatMap((r) => columns.map((c) => `${r.text}\u0002${c.text}\u0003${totals}`));
     for (const id of ids) this.asked.add(id);
     const signal = this.controller.signal;
     try {
-      const result = await this.source(rows.map((r) => r.path), columns.map((c) => c.path), signal);
+      const result = await this.source(rows.map((r) => r.path), columns.map((c) => c.path), running.map((r) => r.total), signal);
       if (signal.aborted) return false;
-      for (const r of rows) for (const c of columns) this.put(`${r.text}\u0002${c.text}`, result.values(r.path, c.path) ?? null);
+      for (const r of rows) {
+        for (const c of columns) {
+          const id = `${r.text}\u0002${c.text}`;
+          this.put(id, result.values(r.path, c.path) ?? null);
+          const sums = running.length ? result.running?.(r.path, c.path) : undefined;
+          running.forEach((s, k) => this.putRun(s.key, id, sums?.[k] ?? null));
+        }
+      }
       return true;
     } catch (error) {
       // A read let go of is no failure.
@@ -71,6 +100,7 @@ export class PivotCellWindow {
   clear() {
     this.drop();
     this.cells.clear();
+    this.runs.clear();
   }
 
   private put(id: string, values: readonly unknown[] | null) {
@@ -79,6 +109,17 @@ export class PivotCellWindow {
     if (this.cells.size > this.limit) {
       const first = this.cells.keys().next().value;
       if (first !== undefined) this.cells.delete(first);
+    }
+  }
+
+  private putRun(key: string, id: string, value: unknown) {
+    let runs = this.runs.get(key);
+    if (!runs) this.runs.set(key, (runs = new Map()));
+    runs.delete(id);
+    runs.set(id, value);
+    if (runs.size > this.limit) {
+      const first = runs.keys().next().value;
+      if (first !== undefined) runs.delete(first);
     }
   }
 }
@@ -94,7 +135,7 @@ function idOf(rowPath: readonly unknown[], columnPath: readonly unknown[]): stri
 }
 
 /** The paths with their texts, each once. */
-function named(paths: readonly (readonly unknown[])[]): Named[] {
+function namedPaths(paths: readonly (readonly unknown[])[]): Named[] {
   const seen = new Map<string, Named>();
   for (const path of paths) {
     const text = JSON.stringify(path);

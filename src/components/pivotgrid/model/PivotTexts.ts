@@ -1,10 +1,14 @@
 import type { data } from '@motifx-community/data';
 import type { UiStrings } from '../../../core/ui-strings';
 import type { CellFormatter } from '../../../parts/table/CellFormatter';
+import { shows } from './PivotDisplay';
 import type { PivotAxisLevel, PivotFields } from './PivotFields';
 import type { PivotLine } from './pivot-line';
 
 type Text = (key: keyof UiStrings, values?: Record<string, unknown>) => string;
+
+/** How a share shows without a format of its field's own. */
+const PERCENT: Intl.NumberFormatOptions = { style: 'percent', maximumFractionDigits: 2 };
 
 /**
  * The texts of a pivot: a member by its level's interval and its field's type and format, a total by its member, a
@@ -89,10 +93,18 @@ export class PivotTexts<T> {
     return this.text('loading');
   }
 
-  /** A value of a data field; `''` for none. A count shows as a plain number unless the field has a format. */
+  /**
+   * A value of a data field as its cell shows it; `''` for none. A count shows as a plain number and a share as a
+   * percentage, unless the field has a format; what `calculateSummaryValue` gives, by what it is.
+   */
   value(measure: number, value: unknown): string {
     const field = this.fields.data[measure];
     if (!field || value === undefined || value === null || (typeof value === 'number' && Number.isNaN(value))) return '';
+    if (field.calculateSummaryValue) {
+      const type = typeof value === 'number' ? 'number' : value instanceof Date ? 'date' : null;
+      return type ? this.formatter.text({ type, format: field.format }, {}, value) : String(value);
+    }
+    if (shows(field) === 'percent' && !field.format && typeof value === 'number') return this.formatter.text({ type: 'number', format: PERCENT }, {}, value);
     const summary = field.summaryType ?? 'count';
     const count = summary === 'count' || summary === 'countDistinct';
     if (count && !field.format && typeof value === 'number') return this.formatter.count(value);

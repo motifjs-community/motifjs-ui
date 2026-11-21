@@ -1,6 +1,7 @@
 import type { data } from '@motifx-community/data';
 import { PivotAxisWindow, type PivotWindowLevel } from './PivotAxisWindow';
-import { PivotCellWindow } from './PivotCellWindow';
+import { type PivotCellRunning, PivotCellWindow } from './PivotCellWindow';
+import { computes } from './PivotDisplay';
 import type { PivotExpansion } from './PivotExpansion';
 import type { PivotAxisLevel, PivotFields } from './PivotFields';
 import type { PivotLayoutOptions } from './PivotLayout';
@@ -33,6 +34,14 @@ export class PivotWindows<T> {
   /** The copies reading their cells now: what they read is not let go of. */
   private copying = 0;
   private disposed = false;
+  /** How each level of an axis is ordered by a data field; `null` for its own order. */
+  private readonly orders: Record<Axis, (data.PivotSummarySort<T> | null)[]> = { row: [], column: [] };
+  /** The running totals the data fields show, by data field. */
+  private readonly runs = new Map<number, PivotCellRunning>();
+  /** Some data field works out what it shows from other cells. */
+  private readonly displays: boolean;
+  /** What display calculations read beside a member on each axis: the siblings next to it, its parent. */
+  private readonly beside: Record<Axis, { siblings: boolean; parent: boolean }>;
 
   constructor(
     private readonly source: data.DataSource<T, any>,
@@ -45,9 +54,25 @@ export class PivotWindows<T> {
     cells?: PivotCellWindow,
   ) {
     const base = { filter: fields.filter(), keep: fields.keep(), measures: fields.options(true, true).measures ?? [] };
-    this.cells = cells ?? new PivotCellWindow((rowPaths, columnPaths, signal) => source.loadPivotCells({ ...base, rows: this.dataLevels('row'), columns: this.dataLevels('column'), rowPaths, columnPaths, signal }));
+    this.cells =
+      cells ??
+      new PivotCellWindow((rowPaths, columnPaths, running, signal) =>
+        source.loadPivotCells({ ...base, rows: this.dataLevels('row'), columns: this.dataLevels('column'), rowPaths, columnPaths, ...(running.length ? { running } : {}), signal }),
+      );
     this.rows = this.axis('row');
     this.columns = this.axis('column');
+    this.displays = fields.data.some((f) => computes(f));
+    const besides = (axis: Axis) => ({
+      siblings: fields.data.some((f) => !!f.calculateSummaryValue || ((f.summaryDisplayMode ?? 'value').endsWith('Variation') && (f.displayAlong ?? 'column') === axis)),
+      parent: fields.data.some((f) => !!f.calculateSummaryValue || f.summaryDisplayMode === (axis === 'row' ? 'percentOfRowParent' : 'percentOfColumnParent')),
+    });
+    this.beside = { row: besides('row'), column: besides('column') };
+    fields.data.forEach((field, measure) => {
+      const along = field.runningTotal;
+      if (!along) return;
+      const orders = this.orders[along];
+      this.runs.set(measure, { key: `${measure}|${along}|${JSON.stringify(orders)}`, total: { measure, axis: along === 'row' ? 'rows' : 'columns', orders } });
+    });
   }
 
   /** Reads where the open members stand on both axes. */
@@ -58,7 +83,12 @@ export class PivotWindows<T> {
 
   /** The table as it stands now. */
   table(): PivotWindowTable<T> {
-    this.drawn ??= new PivotWindowTable(this.fields, this.layout, this.rows, this.columns, this.cells);
+    this.drawn ??= new PivotWindowTable(this.fields, this.layout, this.rows, this.columns, this.cells, (axis, rowPath, columnPath, measure) => {
+      // Siblings in an order of the pivot's own are all known: they are added up here.
+      if ((axis === 'row' ? this.rows : this.columns).orderedHere(axis === 'row' ? rowPath : columnPath)) return 'here';
+      const run = this.runs.get(measure);
+      return run ? this.cells.running(run.key, rowPath, columnPath) : 'here';
+    });
     return this.drawn;
   }
 
@@ -105,9 +135,7 @@ export class PivotWindows<T> {
     try {
       for (const r of rects) {
         await Promise.all([this.rows.want(r.top, r.bottom + 1), this.columns.want(r.start, r.end + 1)]);
-        const rowPaths = this.paths(this.rows, { first: r.top, end: r.bottom + 1 });
-        const columnPaths = this.paths(this.columns, { first: r.start, end: r.end + 1 });
-        if (rowPaths.length && columnPaths.length) await this.cells.want(rowPaths, columnPaths);
+        await this.values({ first: r.top, end: r.bottom + 1 }, { first: r.start, end: r.end + 1 });
       }
     } finally {
       this.copying--;
@@ -140,10 +168,53 @@ export class PivotWindows<T> {
     const columnLines = reach(columns, this.options.columnBlock);
     const [rowParts, columnParts] = await Promise.all([this.rows.want(rowLines.first, rowLines.end), this.columns.want(columnLines.first, columnLines.end)]);
     if (this.disposed) return false;
-    const rowPaths = this.paths(this.rows, rowLines);
-    const columnPaths = this.paths(this.columns, columnLines);
-    const values = rowPaths.length && columnPaths.length ? await this.cells.want(rowPaths, columnPaths) : false;
+    const values = await this.values(rowLines, columnLines);
     return rowParts || columnParts || values;
+  }
+
+  /**
+   * Reads the values of the lines read in two ranges, with what display calculations need of them: the parts of the
+   * siblings before and after, then the values where the members, their parents, those siblings and the grand totals
+   * cross, with the running totals. Whether it read any.
+   */
+  private async values(rowLines: Range, columnLines: Range): Promise<boolean> {
+    let rowPaths = this.paths(this.rows, rowLines);
+    let columnPaths = this.paths(this.columns, columnLines);
+    let near = false;
+    if (this.displays) {
+      const [rows, columns] = await Promise.all([this.beside.row.siblings ? this.rows.wantSiblings(rowPaths) : false, this.beside.column.siblings ? this.columns.wantSiblings(columnPaths) : false]);
+      if (this.disposed) return false;
+      near = rows || columns;
+      rowPaths = this.around('row', rowPaths);
+      columnPaths = this.around('column', columnPaths);
+    }
+    const values = rowPaths.length && columnPaths.length ? await this.cells.want(rowPaths, columnPaths, [...this.runs.values()]) : false;
+    return near || values;
+  }
+
+  /**
+   * Members with what display calculations read beside them: the grand total, each one's parent and the siblings just
+   * before and after it where a calculation reads them, and where a running total is added up here, every sibling before it.
+   */
+  private around(axis: Axis, paths: readonly (readonly unknown[])[]): (readonly unknown[])[] {
+    const window = axis === 'row' ? this.rows : this.columns;
+    const { siblings: near, parent } = this.beside[axis];
+    const here = this.fields.data.some((f) => f.runningTotal === axis);
+    const seen = new Map<string, readonly unknown[]>([['[]', []]]);
+    const add = (path: readonly unknown[] | undefined) => path && seen.set(JSON.stringify(path), path);
+    for (const path of paths) {
+      add(path);
+      if (!path.length) continue;
+      if (parent) add(path.slice(0, -1));
+      const all = here && window.orderedHere(path);
+      if (!near && !all) continue;
+      const siblings = window.siblings(path);
+      if (!siblings) continue;
+      const first = all ? 0 : siblings.index - 1;
+      const last = near ? siblings.index + 1 : siblings.index;
+      for (let i = Math.max(0, first); i <= Math.min(siblings.count - 1, last); i++) add(siblings.at(i));
+    }
+    return [...seen.values()];
   }
 
   /** The members of the lines read in a range whose values are wanted: members, totals and the grand total. */
@@ -162,9 +233,11 @@ export class PivotWindows<T> {
     const o = this.layout;
     const here = fields.data.length > 1 && o.dataFieldArea === axis;
     const totals = axis === 'row' ? o.showRowTotals : o.showColumnTotals;
+    const own = levels.map((l, i) => this.level(axis, l, i, totals));
+    this.orders[axis] = own.map((l) => l.summary ?? null);
     return new PivotAxisWindow<T>(
       {
-        levels: levels.map((l, i) => this.level(axis, l, i, totals)),
+        levels: own,
         unit: here ? fields.data.length : 1,
         prior: o.showTotalsPrior === 'both' || o.showTotalsPrior === (axis === 'row' ? 'rows' : 'columns'),
         tree: axis === 'row' && o.rowHeaderLayout === 'tree',

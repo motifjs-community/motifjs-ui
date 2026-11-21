@@ -196,6 +196,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   gives no result. Columns are drawn as rows are, only those in view, and past ten million pixels the scroll across is
   scaled, so 100,000 columns scroll as a hundred do. Docs: a "Remote data" page with a million orders on a server in a
   worker, and its own browser check (`e2e/checks/124-pivotgrid-remote.mjs`).
+- `PivotGrid` display calculations: a data field's `summaryDisplayMode` shows its value as a share of its row's, its
+  column's or the grand total, or of its parent member's value on the rows or the columns (`percentOfRowTotal`,
+  `percentOfColumnTotal`, `percentOfGrandTotal`, `percentOfRowParent`, `percentOfColumnParent`), or how far it moved
+  from the member before it (`absoluteVariation`, `percentVariation`, along `displayAlong`). `runningTotal` adds the
+  values up along the columns or the rows among the members of one parent, and the display mode works on the sums.
+  `calculateSummaryValue` works out what a cell shows from the cell and the cells around it (`PivotGridSummaryCell`).
+  Shares show as percentages unless the field has a format. A cell's text, its name, what Ctrl+C copies and the
+  `value` of its context are what it shows. Read in parts, the values a calculation needs are read with those in view,
+  and running totals come from the data layer (`running` of `loadPivotCells`). Docs: a "Summaries and display" page,
+  which takes the summaries from "Fields and areas", and its own browser check (`e2e/checks/125-pivotgrid-summaries.mjs`).
 
 ### Fixed
 

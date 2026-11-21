@@ -21,8 +21,8 @@ class Server extends data.ArrayAdapter<Sale, number> {
   readonly asked: string[] = [];
   /** The parts of members let go of while the server computed them. */
   readonly dropped: string[] = [];
-  /** How long the server takes for the members, in ms. */
-  slow = 0;
+  /** While set, the server holds the members until it settles. */
+  gate: Promise<void> | null = null;
   constructor() {
     super({ data: SALES, key: 'id', locale: 'en-US' });
   }
@@ -36,7 +36,7 @@ class Server extends data.ArrayAdapter<Sale, number> {
   protected override async loadPivotMemberSlices(o: data.PivotMembersOptions<Sale>): Promise<unknown> {
     const asked = `members ${o.slices.map((s) => `${s.skip ?? 0}+${s.take ?? 'all'}`).join(',')}${o.find?.length ? ' find' : ''}`;
     this.asked.push(asked);
-    if (this.slow) await new Promise((done) => setTimeout(done, this.slow));
+    if (this.gate) await this.gate;
     if (o.signal?.aborted) this.dropped.push(asked);
     return data.pivotMembers(SALES, o, this.evaluateContext);
   }
@@ -46,10 +46,9 @@ class Server extends data.ArrayAdapter<Sale, number> {
     return { counts: o.paths.map((path) => ({ path, count: r.childCount(path) })) };
   }
   protected override async loadPivotCellGroups(o: data.PivotCellsOptions<Sale>): Promise<unknown> {
-    this.asked.push(`cells ${o.rowPaths.length}x${o.columnPaths.length}`);
-    const r = data.pivotCells(SALES, o, this.evaluateContext);
-    // As a server answers: the crossings some row falls in.
-    return o.rowPaths.flatMap((rows) => o.columnPaths.filter((columns) => r.count(rows, columns) > 0).map((columns) => ({ rows, columns, count: r.count(rows, columns), values: r.values(rows, columns) })));
+    this.asked.push(`cells ${o.rowPaths.length}x${o.columnPaths.length}${o.running ? ' running' : ''}`);
+    // As a server answers: the crossings some row falls in, with the running totals asked for.
+    return data.pivotCellGroups(SALES, o, this.evaluateContext);
   }
 }
 
@@ -69,6 +68,12 @@ async function make(props: Partial<PivotGridProps<Sale>> = {}) {
 }
 
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+
+/** Waits until a test holds, a little at a time; fails after five seconds. */
+async function until(test: () => boolean) {
+  for (let i = 0; i < 500 && !test(); i++) await wait(10);
+  expect(test()).toBe(true);
+}
 
 const scrollTo = (grid: PivotGrid<Sale>, row: number) => {
   Object.defineProperty(grid.viewport.element, 'scrollTop', { configurable: true, get: () => row * 30 });
@@ -135,12 +140,15 @@ describe('PivotGrid read in parts', () => {
 
   it('lets go of the parts on their way when the view moves far from them, and reads those it reaches', async () => {
     const { grid, server } = await make();
-    server.slow = 400;
+    let open!: () => void;
+    server.gate = new Promise((done) => (open = done));
     scrollTo(grid, 600);
     // The scroll stopped: the parts around customer 600 are on their way when the view moves on.
-    await wait(160);
+    await until(() => server.asked.some((a) => /^members .*600\+100/.test(a)));
     scrollTo(grid, 900);
-    await wait(1000);
+    await until(() => server.asked.some((a) => /^members .*900\+100/.test(a)));
+    open();
+    await until(() => rows(grid).some((r) => r.startsWith('C0900')));
     await settle();
     expect(server.dropped).toEqual([expect.stringMatching(/^members .*600\+100/)]);
     expect(server.asked.at(-2)).toMatch(/^members .*900\+100/);
@@ -166,6 +174,36 @@ describe('PivotGrid read in parts', () => {
     expect(server.asked).not.toContain('counts');
     expect(rows(grid).some((r) => r.includes('C0001'))).toBe(true);
     await grid.dispose();
+  });
+
+  it('works out display calculations in parts: what they need is read with the values in view, running totals with them', async () => {
+    const whole = data.queryPivot(SALES, { rows: [{ field: 'customer' }], columns: [{ field: 'month' }], measures: [{ type: 'sum', field: 'amount' }] }, { locale: 'en-US' });
+    const v = (customer: string, month?: number) => {
+      const row = whole.rows.children!.find((r) => r.key === customer)!;
+      const column = month === undefined ? whole.columns : whole.columns.children!.find((c) => c.key === month)!;
+      return whole.values(row, column)?.[0] as number | undefined;
+    };
+    const both = (a: number | undefined, b: number | undefined, f: (a: number, b: number) => number) => (a === undefined || b === undefined ? undefined : f(a, b));
+    const shown = async (more: Partial<PivotGridField<Sale>>, customer: Partial<PivotGridField<Sale>> = {}) => {
+      const { grid, server } = await make({ cellSelection: 'multiple', fields: [{ ...FIELDS[0], ...customer }, FIELDS[1], { ...FIELDS[2], ...more }] });
+      grid.selectCells({ rowPath: ['C0001'], columnPath: [1] }, { rowPath: ['C0001'], columnPath: [4] });
+      const values = grid.selectedCells.map((c) => c.value);
+      await grid.dispose();
+      return { values, asked: server.asked };
+    };
+    const months = [1, 2, 3, 4];
+    const share = await shown({ summaryDisplayMode: 'percentOfRowTotal' });
+    expect(share.values).toEqual(months.map((m) => both(v('C0001', m), v('C0001'), (a, b) => a / b)));
+    // Down the rows: C0001 after C0000.
+    const change = await shown({ summaryDisplayMode: 'absoluteVariation', displayAlong: 'row' });
+    expect(change.values).toEqual(months.map((m) => both(v('C0001', m), v('C0000', m), (a, b) => a - b)));
+    const running = await shown({ runningTotal: 'row' });
+    expect(running.values).toEqual(months.map((m) => [v('C0000', m), v('C0001', m)].reduce<number | undefined>((sum, x) => (x === undefined ? sum : (sum ?? 0) + x), undefined)));
+    // The running totals come from the data layer with the values, in one request.
+    expect(running.asked.filter((a) => a.startsWith('cells'))).toEqual([expect.stringMatching(/^cells \d+x\d+ running$/)]);
+    // Customers ordered here by their texts come whole, and are added up here.
+    const here = await shown({ runningTotal: 'row' }, { sortBy: 'text' });
+    expect(here.values).toEqual(running.values);
   });
 
   it('copies the ranges once their cells are read, and tells when they are too many', async () => {

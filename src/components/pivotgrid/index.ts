@@ -12,6 +12,8 @@ export type { PivotGridAxisState, PivotGridFieldState, PivotGridState } from './
 export type { PivotGridGroupInterval } from './pivot-grid-group-interval';
 export type { PivotGridSummaryType } from './pivot-grid-summary-type';
 export type { PivotGridCustomSummaryInfo } from './pivot-grid-custom-summary-info';
+export type { PivotGridSummaryDisplayMode } from './pivot-grid-summary-display-mode';
+export type { PivotGridSummaryCell } from './pivot-grid-summary-cell';
 export type { PivotGridCellContext } from './pivot-grid-cell-context';
 export type { PivotGridCellClickEventArgs } from './pivot-grid-cell-click-event-args';
 export type { PivotGridExpandingEventArgs } from './pivot-grid-expanding-event-args';

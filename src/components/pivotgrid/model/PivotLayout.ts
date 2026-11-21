@@ -1,4 +1,5 @@
 import type { data } from '@motifx-community/data';
+import type { PivotSiblings } from './PivotDisplay';
 import type { PivotExpansion } from './PivotExpansion';
 import type { PivotAxisLevel, PivotFields } from './PivotFields';
 import type { PivotHeaderCell } from './pivot-header-cell';
@@ -36,6 +37,8 @@ export class PivotLayout<T> {
   /** The rows of column headers: one per level, and one for data field titles. */
   readonly columnDepth: number;
   private readonly members = new Map<string, data.PivotMember>();
+  /** Each member laid out, by axis and path: its siblings in the order shown and its place among them. */
+  private readonly places = new Map<string, { list: readonly data.PivotMember[]; index: number }>();
 
   constructor(
     readonly result: data.PivotLoadResult,
@@ -74,6 +77,19 @@ export class PivotLayout<T> {
     return this.fields.data.length > 1 && this.options.dataFieldArea === axis;
   }
 
+  /** The summaries where two members cross, by their paths; `null` where no row falls or a member is not laid out. */
+  valuesAt(rowPath: readonly unknown[], columnPath: readonly unknown[]): readonly unknown[] | null {
+    const row = rowPath.length ? this.members.get('row' + JSON.stringify(rowPath)) : this.result.rows;
+    const column = columnPath.length ? this.members.get('column' + JSON.stringify(columnPath)) : this.result.columns;
+    return row && column ? (this.result.values(row, column) ?? null) : null;
+  }
+
+  /** A member's siblings in the order shown, and its place among them; `null` for the grand total and a member not laid out. */
+  siblings(axis: Axis, path: readonly unknown[]): PivotSiblings | null {
+    const place = this.places.get(axis + JSON.stringify(path));
+    return place ? { index: place.index, count: place.list.length, at: (i) => place.list[i]?.path } : null;
+  }
+
   private levelsOf(axis: Axis): readonly PivotAxisLevel<T>[] {
     return axis === 'row' ? this.fields.rows : this.fields.columns;
   }
@@ -107,7 +123,9 @@ export class PivotLayout<T> {
       position++;
     };
     const walk = (list: readonly data.PivotMember[]) => {
-      for (const member of this.sorted(axis, list)) {
+      const sorted = this.sorted(axis, list);
+      sorted.forEach((member, index) => this.places.set(axis + JSON.stringify(member.path), { list: sorted, index }));
+      for (const member of sorted) {
         this.members.set(axis + JSON.stringify(member.path), member);
         const depth = member.path.length;
         const open = !!member.children && depth < levels.length && this.expansion.isOpen(axis, member, levels);

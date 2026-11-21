@@ -283,6 +283,7 @@ export const GROUPS = [
       { id: 'pivotgrid', label: 'Overview', title: 'PivotGrid', path: '/pivotgrid', related: ['pivotgrid-fields', 'pivotgrid-layout', 'pivotgrid-api'] },
       { id: 'pivotgrid-fields', label: 'Fields and areas', title: 'PivotGrid: Fields and areas', path: '/pivotgrid/fields', related: ['pivotgrid-sorting', 'pivotgrid-layout', 'pivotgrid-api'] },
       { id: 'pivotgrid-layout', label: 'Totals and layout', title: 'PivotGrid: Totals and layout', path: '/pivotgrid/layout', related: ['pivotgrid-fields', 'pivotgrid-keyboard', 'pivotgrid-api'] },
+      { id: 'pivotgrid-summaries', label: 'Summaries and display', title: 'PivotGrid: Summaries and display', path: '/pivotgrid/summaries', related: ['pivotgrid-fields', 'pivotgrid-layout', 'pivotgrid-api'] },
       { id: 'pivotgrid-panel', label: 'Field panel and chooser', title: 'PivotGrid: Field panel and chooser', path: '/pivotgrid/panel', related: ['pivotgrid-sorting', 'pivotgrid-fields', 'pivotgrid-api'] },
       { id: 'pivotgrid-sorting', label: 'Sorting and filtering', title: 'PivotGrid: Sorting and filtering', path: '/pivotgrid/sorting', related: ['pivotgrid-fields', 'pivotgrid-panel', 'datagrid-filtering'] },
       { id: 'pivotgrid-state', label: 'State and selection', title: 'PivotGrid: State and selection', path: '/pivotgrid/state', related: ['pivotgrid-panel', 'pivotgrid-api', 'datagrid-layout'] },

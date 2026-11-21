@@ -1,5 +1,6 @@
 import type { PivotAxisWindow, PivotWindowHeader, PivotWindowLine } from './PivotAxisWindow';
 import type { PivotCellWindow } from './PivotCellWindow';
+import { computes, PivotDisplay, type PivotDisplaySource } from './PivotDisplay';
 import type { PivotFields } from './PivotFields';
 import type { PivotHeaderCell } from './pivot-header-cell';
 import type { PivotLayout, PivotLayoutOptions } from './PivotLayout';
@@ -33,11 +34,17 @@ export interface PivotTable<T> {
   measuresOn(axis: Axis): boolean;
   /** The data field a cell shows: the row's, else the column's, else the only one; -1 without data fields. */
   measureOf(row: PivotWindowLine, column: PivotWindowLine): number;
-  /** The value where two lines cross; `undefined` where no row falls, on a heading line, and while not read. */
+  /**
+   * The value where two lines cross, as the cell shows it (its data field's display calculation done); `undefined` where
+   * no row falls, on a heading line, and while not read.
+   */
   value(row: PivotWindowLine, column: PivotWindowLine): unknown;
-  /** Whether the value where two lines cross is known (a heading line's is: it has none). */
+  /** Whether the value where two lines cross is known, and all it is worked out from (a heading line's is: it has none). */
   ready(row: PivotWindowLine, column: PivotWindowLine): boolean;
 }
+
+type Kind = 'member' | 'total' | 'grand';
+const kindOf = (line: PivotWindowLine): Kind => (line.kind === 'header' || line.kind === 'loading' ? 'member' : line.kind);
 
 /** An axis whose lines are all known: those of a layout. */
 class WholeAxis implements PivotAxisLines {
@@ -71,10 +78,12 @@ export class PivotWholeTable<T> implements PivotTable<T> {
   readonly rows: PivotAxisLines;
   readonly columns: PivotAxisLines;
   readonly parts = false;
+  private readonly display: PivotDisplay<T>;
 
   constructor(readonly layout: PivotLayout<T>) {
     this.rows = new WholeAxis(layout.rows, layout.rowHeaders);
     this.columns = new WholeAxis(layout.columns, layout.columnHeaders);
+    this.display = new PivotDisplay(layout.fields, { values: (r, c) => layout.valuesAt(r, c), siblings: (axis, path) => layout.siblings(axis, path) });
   }
 
   get fields(): PivotFields<T> {
@@ -102,7 +111,9 @@ export class PivotWholeTable<T> implements PivotTable<T> {
   }
 
   value(row: PivotWindowLine, column: PivotWindowLine): unknown {
-    return this.layout.value(row as PivotLine, column as PivotLine);
+    const measure = this.measureOf(row, column);
+    if (row.kind === 'header' || column.kind === 'header' || !computes(this.fields.data[measure])) return this.layout.value(row as PivotLine, column as PivotLine);
+    return this.display.shown(row.member.path, column.member.path, kindOf(row), kindOf(column), measure).value;
   }
 
   ready(): boolean {
@@ -139,6 +150,7 @@ export class PivotWindowTable<T> implements PivotTable<T> {
   readonly rows: PivotAxisLines;
   readonly columns: PivotAxisLines;
   readonly parts = true;
+  private readonly display: PivotDisplay<T>;
 
   constructor(
     readonly fields: PivotFields<T>,
@@ -146,9 +158,15 @@ export class PivotWindowTable<T> implements PivotTable<T> {
     readonly rowWindow: PivotAxisWindow<T>,
     readonly columnWindow: PivotAxisWindow<T>,
     readonly cells: PivotCellWindow,
+    running: NonNullable<PivotDisplaySource['running']>,
   ) {
     this.rows = new WindowAxis(rowWindow);
     this.columns = new WindowAxis(columnWindow);
+    this.display = new PivotDisplay(fields, {
+      values: (r, c) => cells.values(r, c),
+      siblings: (axis, path) => (axis === 'row' ? rowWindow : columnWindow).siblings(path),
+      running,
+    });
   }
 
   get rowDepth(): number {
@@ -172,12 +190,16 @@ export class PivotWindowTable<T> implements PivotTable<T> {
   value(row: PivotWindowLine, column: PivotWindowLine): unknown {
     if (row.kind === 'header' || column.kind === 'header' || row.kind === 'loading' || column.kind === 'loading') return undefined;
     const measure = this.measureOf(row, column);
-    return measure < 0 ? undefined : (this.cells.values(row.member.path, column.member.path) ?? undefined)?.[measure];
+    if (measure < 0) return undefined;
+    if (computes(this.fields.data[measure])) return this.display.shown(row.member.path, column.member.path, kindOf(row), kindOf(column), measure).value;
+    return (this.cells.values(row.member.path, column.member.path) ?? undefined)?.[measure];
   }
 
   ready(row: PivotWindowLine, column: PivotWindowLine): boolean {
     if (row.kind === 'header' || column.kind === 'header') return true;
     if (row.kind === 'loading' || column.kind === 'loading') return false;
+    const measure = this.measureOf(row, column);
+    if (measure >= 0 && computes(this.fields.data[measure])) return this.display.shown(row.member.path, column.member.path, kindOf(row), kindOf(column), measure).ready;
     return this.cells.values(row.member.path, column.member.path) !== undefined;
   }
 }

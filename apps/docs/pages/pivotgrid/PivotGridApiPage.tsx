@@ -49,6 +49,10 @@ const FIELD_FIELDS = [
   ['width', 'In pixels: the field\'s column of row headers in the tabular layout, or a data field\'s cells.'],
   ['summaryType', "How a data field sums up its rows: `'count'` (default), `'countDistinct'`, `'sum'`, `'avg'`, `'min'`, `'max'`, `'custom'`."],
   ['calculateCustomSummary', "`(info: PivotGridCustomSummaryInfo<T>) => void`. The summary of a `custom` data field, in memory: called with `summaryProcess` `'start'`, `'calculate'` per row (`value`, `row`) and `'finalize'`, keeping its value in `totalValue`."],
+  ['summaryDisplayMode', "`'value'` (default), `'percentOfRowTotal'`, `'percentOfColumnTotal'`, `'percentOfGrandTotal'`, `'percentOfRowParent'`, `'percentOfColumnParent'`, `'absoluteVariation'`, `'percentVariation'`. What a data field shows of its summary: the value, a share of a total or of its parent member's value, or how far it moved from the member before it. A share shows as a percentage unless the field has a `format`. See [Shares](/pivotgrid/summaries#shares)."],
+  ['displayAlong', "`'column' | 'row'`. The axis a variation looks back along; the default is `'column'`."],
+  ['runningTotal', "`'column' | 'row'`. Adds up a data field's values along the columns or the rows, among the members of one parent; the display mode works on the sums. See [Changes and running totals](/pivotgrid/summaries#running)."],
+  ['calculateSummaryValue', '`(cell: PivotGridSummaryCell<T>) => unknown`. What a data field shows, worked out from the cell and the cells around it (`value()`, `parent()`, `previous()`, `next()`, `total()`, `grandTotal()`); `null` shows nothing. See [A calculation of your own](/pivotgrid/summaries#own).'],
 ];
 
 const PROPERTIES = [
@@ -92,7 +96,7 @@ const CONTEXT = [
   ['rowPath, columnPath', 'The keys from the top level down to the cell\'s member; empty for the grand total.'],
   ['rowKind, columnKind', "`'member' | 'total' | 'grand'`."],
   ['dataField', 'The data field the cell shows; `undefined` without data fields.'],
-  ['value, text', 'The summary value (`undefined` when no row falls in both), and the text the cell shows.'],
+  ['value, text', "The value the cell shows: the summary, or what its data field's display calculation makes of it (a share as a fraction, `0.25` for 25%; `undefined` when no row falls in both); and the cell's text."],
 ];
 
 const HOOKS = [

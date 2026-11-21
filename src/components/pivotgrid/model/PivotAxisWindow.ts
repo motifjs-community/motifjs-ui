@@ -1,4 +1,5 @@
 import type { data } from '@motifx-community/data';
+import type { PivotSiblings } from './PivotDisplay';
 import type { PivotHeaderCell } from './pivot-header-cell';
 import type { PivotLine } from './pivot-line';
 
@@ -105,6 +106,8 @@ export class PivotAxisWindow<T = unknown> {
   /** The members opened or closed one by one, by their paths' keys, with their paths as given. */
   private readonly explicit = new Map<string, { path: readonly unknown[]; open: boolean }>();
   private readonly loading = new Set<string>();
+  /** The members known, by their paths as `JSON` text. */
+  private readonly byPath = new Map<string, AxisNode>();
   /** The paths of the members kept through `cacheBlocks`, as `JSON` text. */
   private readonly pinned = new Set<string>();
   private readonly controller = new AbortController();
@@ -202,7 +205,44 @@ export class PivotAxisWindow<T = unknown> {
         at.leaf.parent.blocks.set(block, ++this.used);
       }
     }
-    // One request per level for the parts it waits for.
+    return this.readParts(wanted);
+  }
+
+  /**
+   * Reads the parts that hold the siblings just before and after these members, where they are not known: what a
+   * variation or a calculation of a data field reads. Resolves to whether it read any.
+   */
+  async wantSiblings(paths: readonly (readonly unknown[])[]): Promise<boolean> {
+    const wanted = new Map<AxisNode, Set<number>>();
+    for (const path of paths) {
+      const node = this.nodeAt(path);
+      const parent = node?.parent;
+      if (!node || !parent) continue;
+      for (const i of [node.index - 1, node.index + 1]) {
+        if (i < 0 || i >= parent.total || parent.known.has(i)) continue;
+        const blocks = wanted.get(parent) ?? new Set<number>();
+        blocks.add(Math.floor(i / this.options.block));
+        wanted.set(parent, blocks);
+      }
+    }
+    return wanted.size ? this.readParts(wanted) : false;
+  }
+
+  /** A member's siblings as the axis orders them, and its place among them; `null` for the grand total and a member not known. */
+  siblings(path: readonly unknown[]): PivotSiblings | null {
+    const node = this.nodeAt(path);
+    const parent = node?.parent;
+    if (!node || !parent || node.index < 0) return null;
+    return { index: node.index, count: Math.max(0, parent.total), at: (i) => parent.known.get(i)?.member.path };
+  }
+
+  /** Whether a member's siblings stand in an order of the axis's own (`order`): they are all known, and added up here. */
+  orderedHere(path: readonly unknown[]): boolean {
+    return !!path.length && !!this.options.levels[path.length - 1]?.order;
+  }
+
+  /** Reads the parts of these parents' children, one request per level; whether it read any. */
+  private async readParts(wanted: ReadonlyMap<AxisNode, ReadonlySet<number>>): Promise<boolean> {
     const parts = this.parts;
     const byDepth = new Map<number, data.PivotSlice[]>();
     const parents = new Map<number, AxisNode[]>();
@@ -414,7 +454,7 @@ export class PivotAxisWindow<T = unknown> {
             const node = parent.known.get(index) ?? new AxisNode({ key: path[depth], path, count: 0 }, parent);
             node.index = index;
             node.open = true;
-            parent.known.set(index, node);
+            this.know(parent, index, node);
             if (!parent.opened.includes(node)) parent.opened.push(node);
           });
         }),
@@ -451,7 +491,7 @@ export class PivotAxisWindow<T = unknown> {
       node.values = m.values;
       node.index = index;
       node.read = true;
-      parent.known.set(index, node);
+      this.know(parent, index, node);
       if (whole) {
         node.open = this.isOpen(m.path);
         if (node.open) {
@@ -480,26 +520,23 @@ export class PivotAxisWindow<T = unknown> {
       const from = block * this.options.block;
       for (let index = from; index < from + this.options.block; index++) {
         const node = parent.known.get(index);
-        if (node && !node.open && !this.pinned.has(JSON.stringify(node.member.path))) parent.known.delete(index);
+        const id = node && JSON.stringify(node.member.path);
+        if (!node || node.open || this.pinned.has(id!)) continue;
+        parent.known.delete(index);
+        if (this.byPath.get(id!) === node) this.byPath.delete(id!);
       }
     }
   }
 
   /** A member known by its path. */
   private nodeAt(path: readonly unknown[]): AxisNode | null {
-    let node: AxisNode | undefined = this.root;
-    for (let k = 1; k <= path.length && node; k++) {
-      const id = JSON.stringify(path.slice(0, k));
-      let next: AxisNode | undefined;
-      for (const child of node.known.values()) {
-        if (JSON.stringify(child.member.path) === id) {
-          next = child;
-          break;
-        }
-      }
-      node = next;
-    }
-    return node ?? null;
+    return path.length ? (this.byPath.get(JSON.stringify(path)) ?? null) : this.root;
+  }
+
+  /** Takes a member as known under its parent, at its place. */
+  private know(parent: AxisNode, index: number, node: AxisNode) {
+    parent.known.set(index, node);
+    this.byPath.set(JSON.stringify(node.member.path), node);
   }
 
   /** The lines and places of a member and of what it shows below it, its open children measured first. */

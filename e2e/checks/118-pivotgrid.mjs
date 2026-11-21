@@ -86,22 +86,15 @@ export default async function ({ page, base, check, axeSource }) {
   check('pivotgrid server: the note goes', !(await note.isVisible()));
   await axe('overview');
 
-  // Fields: areas, intervals, summaries, values read by functions.
+  // Fields: areas, intervals, values read by functions (the summaries: 125-pivotgrid-summaries.mjs).
   await page.goto(base + 'pivotgrid/fields', { waitUntil: 'load' });
-  for (const sel of ['.pg-areas', '.pg-intervals', '.pg-summaries', '.pg-computed']) await ready(sel);
+  for (const sel of ['.pg-areas', '.pg-intervals', '.pg-computed']) await ready(sel);
   check('pivotgrid areas: a filter field keeps four cities', (await rowsOf('.pg-areas')).map((r) => r.split(' | ')[0]).join() === 'Aegean,Central Anatolia,Marmara,Grand total', (await rowsOf('.pg-areas')).join(' / '));
   await example('.pg-areas').getByRole('button', { name: 'Swap rows and columns' }).click();
   check('pivotgrid areas: rows and columns swap', await until(columnsOf, '.pg-areas', (c) => c[0] === 'Aegean'), (await columnsOf('.pg-areas')).join());
   await example('.pg-intervals').getByRole('button', { name: 'Day of the week' }).click();
   check('pivotgrid intervals: dates by the day of the week, from Sunday', await until(rowsOf, '.pg-intervals', (r) => r.length === 8 && r[0].startsWith('Sunday')), (await rowsOf('.pg-intervals')).join(' / '));
   check('pivotgrid intervals: amounts by ranges of 100', (await columnsOf('.pg-intervals'))[0] === '0 – 100', (await columnsOf('.pg-intervals')).join());
-  check('pivotgrid summaries: the summary types under the grand total', (await columnsOf('.pg-summaries')).join().startsWith('Grand total,Sales,Cities,Total,Average'), (await columnsOf('.pg-summaries')).join());
-  const grand = (await rowsOf('.pg-summaries')).at(-1).split(' | ');
-  check('pivotgrid summaries: the grand total counts every sale and the different cities', grand[0] === 'Grand total' && grand[1] === '20,000' && grand[2] === '8', grand.join(' | '));
-  await page.locator('.pg-summaries [tabindex="0"]').focus();
-  await page.keyboard.press('Control+End');
-  const perUnit = await page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? '');
-  check('pivotgrid summaries: a custom summary', /^Grand total, Grand total, Per unit: \d+\.\d{1,2}$/.test(perUnit), perUnit);
   check('pivotgrid computed: members read and shown by functions, in their order', (await columnsOf('.pg-computed')).join() === 'Winter,Spring,Summer,Autumn,Grand total', (await columnsOf('.pg-computed')).join());
   check('pivotgrid computed: values shown by a function', (await rowsOf('.pg-computed'))[0].endsWith(' pcs'), (await rowsOf('.pg-computed'))[0]);
   await axe('fields');

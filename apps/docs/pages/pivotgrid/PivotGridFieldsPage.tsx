@@ -3,7 +3,6 @@ import { sources } from '../../shared/sources';
 import Areas from './examples/Areas';
 import Computed from './examples/Computed';
 import Intervals from './examples/Intervals';
-import Summaries from './examples/Summaries';
 
 const code = sources(import.meta.glob('./examples/*', { query: '?raw', import: 'default', eager: true }));
 
@@ -11,7 +10,7 @@ export default function PivotGridFieldsPage() {
   return (
     <>
       <p class="lead">
-        <Rich text="A field is a value of the rows placed in an area. Its place, its levels, the order and filter of its members, and how a data field sums up its rows are all set on the field." />
+        <Rich text="A field is a value of the rows placed in an area. Its place, its levels, the order and filter of its members, and how a data field sums up its rows are all set on the field; the summaries and what a data field shows of them are on [Summaries and display](/pivotgrid/summaries)." />
       </p>
 
       <Section anchor="areas" title="Areas of the pivot">
@@ -30,18 +29,6 @@ export default function PivotGridFieldsPage() {
         <Example files={code('Intervals.tsx', 'sales.ts')} stack>
           <Intervals />
         </Example>
-      </Section>
-
-      <Section anchor="summaries" title="Summaries">
-        <p>
-          <Rich text="A data field's `summaryType` sums up the rows of each cell and total: `count` (the default), `countDistinct` (the different values that are not empty), `sum`, `avg`, `min` and `max`. `custom` calls `calculateCustomSummary` once with `summaryProcess: 'start'`, once per row with `'calculate'`, and once with `'finalize'`: it keeps its running value in `totalValue`, which becomes the cell's value. A custom summary is computed in memory, so a server's rows are loaded for it." />
-        </p>
-        <Example files={code('Summaries.tsx', 'sales.ts')} stack>
-          <Summaries />
-        </Example>
-        <p>
-          <Rich text="A count shows as a plain number. `format` takes `Intl` options for numbers and dates, or a function of the value." />
-        </p>
       </Section>
 
       <Section anchor="computed" title="Values read by a function">

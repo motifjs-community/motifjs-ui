@@ -49,7 +49,7 @@ export default function PivotGridRemotePage() {
 
       <Section anchor="contract" title="A server of your own">
         <p>
-          <Rich text="A REST endpoint answers the parts as the data layer asks for them, a body with `kind` (`members`, `counts` or `cells`); the data layer's README gives each body and answer. Its memory engine computes them over rows a server holds (`pivotMembers`, `pivotCounts`, `pivotCells`), as the worker above does." />
+          <Rich text="A REST endpoint answers the parts as the data layer asks for them, a body with `kind` (`members`, `counts` or `cells`); the data layer's README gives each body and answer. Its memory engine computes them over rows a server holds (`pivotMembers`, `pivotCounts`, `pivotCellGroups`), as the worker above does." />
         </p>
       </Section>
     </>
