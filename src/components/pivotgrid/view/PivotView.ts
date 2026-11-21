@@ -34,6 +34,8 @@ export interface PivotViewHost<T> {
   cellTemplate(): ((ctx: PivotGridCellContext<T>) => unknown) | undefined;
   cellClass(): ((ctx: PivotGridCellContext<T>) => string | undefined) | undefined;
   toggle(axis: 'row' | 'column', member: data.PivotMember): void;
+  /** Whether the user opens and closes a member: its field's `allowExpanding`. */
+  canToggle(axis: 'row' | 'column', member: data.PivotMember): boolean;
   cellClick(ctx: PivotGridCellContext<T>, event: MouseEvent): void;
   cellDblClick(ctx: PivotGridCellContext<T>, event: MouseEvent | KeyboardEvent): void;
   /** A data cell's name: its row, its column, its data field and its value, as the kit's language puts them. */
@@ -295,7 +297,7 @@ export class PivotView<T> {
         const head = this.headerAt(row, column);
         // Enter on a data cell is its double click: what drilling down starts from.
         if (!head) return e.key === 'Enter' && this.dataCellKey(row, column, e);
-        if (head.cell.open === null) return false;
+        if (!this.toggles(head.axis, head.cell)) return false;
         this.host.toggle(head.axis, head.cell.member);
         return true;
       }
@@ -853,7 +855,7 @@ export class PivotView<T> {
     const count = this.headerWidths.length;
     const head = this.headerAt(row, column);
     if (head) {
-      const key = headKey(head.cell);
+      const key = this.headId(head.axis, head.cell);
       if (head.axis === 'column') return this.heads.get(key)?.part ?? null;
       for (const r of this.rows.values()) {
         const h = r.heads.get(key);
@@ -930,7 +932,7 @@ export class PivotView<T> {
         to = kept + 1;
       }
       if (from >= to) continue;
-      const key = headKey(cell);
+      const key = this.headId('column', cell);
       seen.add(key);
       let c = this.heads.get(key);
       if (!c) {
@@ -1058,7 +1060,7 @@ export class PivotView<T> {
     const texts = this.texts!;
     const seen = new Set<string>();
     for (const cell of cells) {
-      const key = headKey(cell);
+      const key = this.headId('row', cell);
       seen.add(key);
       let c = row.heads.get(key);
       if (!c) {
@@ -1133,7 +1135,7 @@ export class PivotView<T> {
     // A column header at the bottom over one column resizes it at its end (`placeHead` shows the place there): the column
     // of its line, wherever the line stands now.
     const resizeOf = () => (axis === 'column' ? this.resizeHandle(c, () => this.dataColumn(this.layout!.columns.indexOf(column))) : null);
-    if (cell.open === null) {
+    if (!this.toggles(axis, cell)) {
       const label = part<HTMLSpanElement>(c, 'span', 'mx-pivot-grid__text');
       return { part: c, toggle: null, label, resize: resizeOf() };
     }
@@ -1146,6 +1148,16 @@ export class PivotView<T> {
       if (!this.suppressClick) this.host.toggle(axis, member);
     });
     return { part: c, toggle, label: part<HTMLSpanElement>(toggle, 'span', 'mx-pivot-grid__text'), resize: resizeOf() };
+  }
+
+  /** Whether the user opens and closes the member of a header: it opens, and its field allows it. */
+  private toggles(axis: 'row' | 'column', cell: PivotWindowHeader): boolean {
+    return cell.open !== null && this.host.canToggle(axis, cell.member);
+  }
+
+  /** What a header cell is kept by: its member and kind, and whether the user opens it (a header that becomes so is made again). */
+  private headId(axis: 'row' | 'column', cell: PivotWindowHeader): string {
+    return `${headKey(cell)}|${this.toggles(axis, cell) ? 'open' : 'fixed'}`;
   }
 
   /** The place at a cell's end where its column is resized by dragging; hidden until the column can be. */

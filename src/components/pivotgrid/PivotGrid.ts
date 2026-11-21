@@ -97,7 +97,7 @@ const LAYS = ['rowHeaderLayout', 'dataFieldArea', 'showRowTotals', 'showColumnTo
 const RESIZING = { minWidth: 48, step: 10, fineStep: 1 };
 const ROW_HEIGHT = 'var(--_row-height)';
 /** Field options that change only how the result is laid out: a change to them lays it out again without a load. */
-const LAYOUT_ONLY = new Set<string>(['title', 'format', 'sortBy', 'compare', 'sortBySummaryField', 'sortBySummaryPath', 'showTotals', 'width', 'allowDragging', 'allowSorting', 'allowFiltering', 'headerFilterItems', 'name', 'summaryDisplayMode', 'displayAlong', 'runningTotal', 'calculateSummaryValue']);
+const LAYOUT_ONLY = new Set<string>(['title', 'format', 'sortBy', 'compare', 'sortBySummaryField', 'sortBySummaryPath', 'showTotals', 'width', 'allowDragging', 'allowSorting', 'allowFiltering', 'allowResizing', 'allowExpanding', 'headerFilterItems', 'name', 'summaryDisplayMode', 'displayAlong', 'runningTotal', 'calculateSummaryValue']);
 /** The field options a state keeps: those the user changes. */
 const STATE_KEYS = ['area', 'areaIndex', 'visible', 'sortOrder', 'sortBySummaryField', 'sortBySummaryPath', 'filterValues', 'filterType'] as const;
 /** The values a header filter's list shows at once. */
@@ -292,6 +292,7 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
       cellTemplate: () => (this.props as PivotGridProps<T> | undefined)?.cellTemplate,
       cellClass: () => (this.props as PivotGridProps<T> | undefined)?.cellClass,
       toggle: (axis, member) => this.toggle(axis, member),
+      canToggle: (axis, member) => this.canToggle(axis, member),
       cellClick: (ctx, event) => this.cellClickEmitter.fire({ ...ctx, event }),
       cellDblClick: (ctx, event) => this.cellDblClickEmitter.fire({ ...ctx, event }),
       cellLabel: (row, column, field, value) => this.string('pivotCellLabel', { row, column, field, value }),
@@ -1305,6 +1306,13 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
     put(this.viewport, 'aria-label', this.drawn && this.label ? this.label : null);
   }
 
+  /** Whether the user opens and closes a member: its level's field allows it (`allowExpanding`). */
+  private canToggle(axis: 'row' | 'column', member: data.PivotMember): boolean {
+    const fields = this.drawn?.fields ?? this.model;
+    const levels = axis === 'row' ? fields.rows : fields.columns;
+    return levels[member.path.length - 1]?.field.allowExpanding !== false;
+  }
+
   private toggle(axis: 'row' | 'column', member: data.PivotMember) {
     const levels = axis === 'row' ? this.model.rows : this.model.columns;
     const windows = this.windows;
@@ -1383,12 +1391,14 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
       const levels = axis === 'row' ? fields.rows : fields.columns;
       const level = cell.member.path.length - 1;
       const open: MenuItem[] = [];
-      if (cell.open !== null) open.push({ text: this.string(cell.open ? 'pivotCollapse' : 'pivotExpand'), click: () => this.toggle(axis, cell.member) });
-      if (cell.kind !== 'measure' && level >= 0 && level < levels.length - 1) open.push(...this.levelItems(axis, level));
+      // A field that allows no opening has none of these items.
+      const opens = cell.kind !== 'measure' && levels[level]?.field.allowExpanding !== false;
+      if (cell.open !== null && opens) open.push({ text: this.string(cell.open ? 'pivotCollapse' : 'pivotExpand'), click: () => this.toggle(axis, cell.member) });
+      if (opens && level >= 0 && level < levels.length - 1) open.push(...this.levelItems(axis, level));
       groups.push(open, this.sortItems(axis, cell, fields), this.hideItems(cell.kind === 'measure' ? fields.data[cell.measure] : levels[level]?.field, fields));
     } else if (place.area === 'corner' && place.level >= 0) {
       const levels = fields.rows;
-      groups.push(place.level < levels.length - 1 ? this.levelItems('row', place.level) : [], this.hideItems(levels[place.level]?.field, fields));
+      groups.push(place.level < levels.length - 1 && levels[place.level].field.allowExpanding !== false ? this.levelItems('row', place.level) : [], this.hideItems(levels[place.level]?.field, fields));
     }
     // The column under the place resized with the arrow keys.
     const column = this.table.columnOfPlace(place);

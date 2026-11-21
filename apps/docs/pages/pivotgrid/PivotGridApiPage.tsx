@@ -40,6 +40,7 @@ const FIELD_FIELDS = [
   ['visible', 'The default is `true`; a hidden field takes no part.'],
   ['allowDragging, allowSorting, allowFiltering', 'Whether the user can move the field in the field panel or hide it from the menu, turn the order of its members around or sort them by a row or column, and choose the values it keeps in its header filter. The defaults are `true`.'],
   ['allowResizing', 'Whether the user can resize the field\'s columns (`columnResizing`). The default is `true`.'],
+  ['allowExpanding', 'Whether the user can open and close the field\'s members: by their headers, Enter and Space, and the menu. The default is `true`; `expanded`, `expandAll`, `collapseAll` and the state open them either way.'],
   ['groupInterval', "A part of a date (`'year'`, `'quarter'`, `'month'`, `'day'`, `'dayOfWeek'`, `'date'`), the width of number ranges, or a list of them, a level per entry, the largest first. See [Dates and number ranges](/pivotgrid/fields#intervals)."],
   ['sortBy, sortOrder', "`'value' | 'text'` (default `'value'`), and `'asc' | 'desc'` (default `'asc'`). See [Order of members](/pivotgrid/sorting#sorting)."],
   ['compare', '`(a, b) => number`. Orders the members by their keys with this function, as `Array.sort` takes one, instead of by their values or texts; members without a value stay last, and the header filter lists them in its order. See [An order of your own](/pivotgrid/sorting#compare).'],

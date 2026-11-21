@@ -82,6 +82,11 @@ export interface PivotGridField<T = any> {
   allowFiltering?: boolean;
   /** Whether the user can resize the field's columns (`columnResizing`). The default is `true`. */
   allowResizing?: boolean;
+  /**
+   * Whether the user can open and close the field's members: by their headers, Enter and Space, and the menu. The default
+   * is `true`; `expanded`, `expandAll`, `collapseAll` and the state open them either way.
+   */
+  allowExpanding?: boolean;
   /** The width of the field's column of row headers in the tabular layout, or of a data field's cells, in pixels. */
   width?: number;
   /** How a data field sums up its rows. The default is `'count'`. */

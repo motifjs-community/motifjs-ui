@@ -243,6 +243,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   `step`, `fineStep`) and a field's `allowResizing`. The strings `pivotResizeColumn`, `pivotResizingHint`,
   `pivotWidthIs`, the unit `pivotgrid.resize` and the token `pivotgrid.resize-hit-width`. Docs: "Column widths" on the
   "Totals and layout" page, and its own browser check (`e2e/checks/129-pivotgrid-resize.mjs`).
+- A `PivotGrid` field's `allowExpanding: false` keeps the user from opening and closing its members: their headers have
+  no arrow and no `aria-expanded`, Enter and Space do nothing on them, and the menu has no such items, nor its level's
+  on a title of the corner. `expanded`, `expandAll`, `collapseAll` and the state open them all the same. Changing it, or
+  `allowResizing`, lays the pivot out again without loading it.
 - A `TableSheet` may keep columns of row headers in view (`headerColumns`) and give a cell number and date formats of
   its own and a bold total (`numberFormat`, `dateFormat`, `strong`); the Excel and PDF writers follow them.
 

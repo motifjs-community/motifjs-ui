@@ -119,6 +119,10 @@ export default async function ({ page, base, check, axeSource }) {
   check('pivotgrid expanding: onExpanding keeps a member closed', (await header(expanding, 'Mediterranean').getAttribute('aria-expanded')) === 'false' && (await log()).includes('Mediterranean stays closed'), await log());
   await header(expanding, 'Marmara').click();
   check('pivotgrid expanding: onExpanded tells an opened member', await until(log, null, (t) => t.includes('Opened Marmara')), await log());
+  // The years' field allows no opening: their headers neither show it nor open, and code opens them.
+  const year = page.locator('.pg-expanding .mx-pivot-grid__header[data-axis="column"]', { hasText: '2024' }).first();
+  await year.click();
+  check('pivotgrid expanding: the headers of a field that allows no opening do not open', (await year.getAttribute('data-expandable')) === null && (await year.getAttribute('aria-expanded')) === null && !(await columnsOf('.pg-expanding')).includes('Q1'), (await columnsOf('.pg-expanding')).join());
   await example('.pg-expanding').getByRole('button', { name: 'Open every column' }).click();
   check('pivotgrid expanding: expandAll opens every column member', await until(columnsOf, '.pg-expanding', (c) => c.includes('Q1') && c.includes('2024 total')), (await columnsOf('.pg-expanding')).join());
   const empty = page.locator('.pg-cells .mx-pivot-grid__cell', { hasText: '–' }).first();

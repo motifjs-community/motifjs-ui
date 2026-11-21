@@ -7,11 +7,12 @@ const sales = makeSales(20000);
 const fields: PivotGridField<Sale>[] = [
   { field: 'region', title: 'Region', area: 'row' },
   { field: 'city', title: 'City', area: 'row' },
-  { field: 'date', title: 'Date', type: 'date', area: 'column', groupInterval: ['year', 'quarter'] },
+  // The years open from code only: their headers have no arrow.
+  { field: 'date', title: 'Date', type: 'date', area: 'column', groupInterval: ['year', 'quarter'], allowExpanding: false },
   { field: 'amount', title: 'Amount', type: 'number', area: 'data', summaryType: 'sum', format: { maximumFractionDigits: 0 } },
 ];
 
-/** Every member opened and closed from code, a member kept closed by `onExpanding`, and a log of the events. */
+/** Every member opened and closed from code, a member kept closed by `onExpanding`, years the user does not open, and a log of the events. */
 export default function Expanding() {
   const s = reactive({ log: [] as { id: number; text: string }[] });
   let next = 0;

@@ -53,6 +53,9 @@ export default function PivotGridLayoutPage() {
         <Example files={code('Expanding.tsx', 'sales.ts')} stack>
           <Expanding />
         </Example>
+        <p>
+          <Rich text="A field's `allowExpanding: false` keeps the user from opening and closing its members: their headers have no arrow, Enter and Space do nothing on them, and the menu has no such items. `expanded`, `expandAll`, `collapseAll` and the state open them all the same, as the years above." />
+        </p>
       </Section>
 
       <Section anchor="menu" title="Context menu">
