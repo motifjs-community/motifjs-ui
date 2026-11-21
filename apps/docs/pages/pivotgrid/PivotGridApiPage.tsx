@@ -16,6 +16,8 @@ const PROPS = [
   ['showRowTotals, showColumnTotals', '`Bind<boolean>`', '`true`', 'The totals of open members on each axis. A field\'s `showTotals: false` leaves out those of its own members.'],
   ['showRowGrandTotals, showColumnGrandTotals', '`Bind<boolean>`', '`true`', 'The grand total on each axis. An axis without fields shows it anyway, as its only line.'],
   ['showTotalsPrior', "`Bind<'none' | 'rows' | 'columns' | 'both'>`", "`'none'`", 'Puts totals before their members\' children on these axes.'],
+  ['showEmptyRows', '`Bind<boolean>`', '`true`', '`false` leaves out the rows whose data fields are all empty at the grand total column, with what is below them. See [Empty rows and columns](/pivotgrid/layout#empty).'],
+  ['showEmptyColumns', '`Bind<boolean>`', '`true`', '`false` leaves out the columns whose data fields are all empty at the grand total row, with what is below them.'],
   ['emptyText', '`Bind<string>`', "`''`", 'The text of a cell no row falls in. It is not read: such a cell is named with `pivotNoValue`.'],
   ['rowHeight', '`Bind<number>`', 'from CSS', 'The height of a row in pixels. By default it follows the design language and the density.'],
   ['cellTemplate', '`(ctx: PivotGridCellContext<T>) => component | string`', '—', 'Content of a data cell in place of its text, made once per cell. The context is written in place, so read it in getters.'],

@@ -7,23 +7,30 @@ import { PivotExpansion } from './PivotExpansion';
 import { PivotFields } from './PivotFields';
 import { PivotLayout, type PivotLayoutOptions } from './PivotLayout';
 
-type Sale = { region: string | null; city: string; product: string; amount: number };
+type Sale = { region: string | null; city: string; product: string; amount: number; score: number | null };
 
 const REGIONS = ['East', 'West', 'North', 'South', null];
 const CITIES = ['Ankara', 'Bursa', 'İzmir', 'Konya', 'Van'];
 const PRODUCTS = ['Tea', 'Coffee', 'Figs'];
-const SALES: Sale[] = Array.from({ length: 90 }, (_, i) => ({ region: REGIONS[i % 5], city: CITIES[(i * 3) % 5], product: PRODUCTS[(i * 7) % 3], amount: (i * 37) % 101 }));
+// No score in the West, nor for figs.
+const SALES: Sale[] = Array.from({ length: 90 }, (_, i) => ({
+  region: REGIONS[i % 5],
+  city: CITIES[(i * 3) % 5],
+  product: PRODUCTS[(i * 7) % 3],
+  amount: (i * 37) % 101,
+  score: i % 5 === 1 || (i * 7) % 3 === 2 ? null : (i * 13) % 17,
+}));
 const ctx: data.EvaluateContext = { locale: 'en-US' };
 const LAYOUT: PivotLayoutOptions = { rowHeaderLayout: 'tabular', dataFieldArea: 'column', showRowTotals: true, showColumnTotals: true, showRowGrandTotals: true, showColumnGrandTotals: true, showTotalsPrior: 'none' };
 
 /** A source over the sales in memory, counting what it is asked. */
-function sourceOf(measures: readonly data.PivotMeasure<any>[]) {
+function sourceOf(measures: readonly data.PivotMeasure<any>[], nonEmpty = false) {
   const asked = { members: 0, counts: 0, find: 0 };
   const source: PivotAxisSource<Sale> = {
     members: async (levels, slices, more) => {
       asked.members++;
       if (more.find) asked.find++;
-      return data.pivotMembers(SALES, { levels, slices, measures, ...more }, ctx);
+      return data.pivotMembers(SALES, { levels, slices, measures, ...more, ...(nonEmpty ? { nonEmpty } : {}) }, ctx);
     },
     counts: async (levels, paths) => {
       asked.counts++;
@@ -54,7 +61,7 @@ async function both(c: Case) {
   const text = (_: unknown, m: data.PivotMember) => String(m.key ?? '');
   const layout = new PivotLayout(result, fields, expansion, options, text, collator);
   const measures = fields.options(true, true).measures ?? [];
-  const { source, asked } = sourceOf(measures);
+  const { source, asked } = sourceOf(measures, options.showEmptyRows === false);
   const here = layout.measuresOn('row');
   const window = new PivotAxisWindow<Sale>(
     {
@@ -101,6 +108,18 @@ const city: PivotGridField<Sale> = { field: 'city', area: 'row' };
 const product: PivotGridField<Sale> = { field: 'product', area: 'row' };
 const amount: PivotGridField<Sale> = { field: 'amount', area: 'data', summaryType: 'sum' };
 const count: PivotGridField<Sale> = { name: 'n', field: 'amount', area: 'data', summaryType: 'count' };
+const score: PivotGridField<Sale> = { field: 'score', area: 'data', summaryType: 'avg' };
+// A value over ten rows or more: a region (18 rows) and its one city have one, a product (6 rows) none.
+const many: PivotGridField<Sale> = {
+  name: 'many',
+  area: 'data',
+  summaryType: 'custom',
+  calculateCustomSummary: (info) => {
+    if (info.summaryProcess === 'start') info.totalValue = 0;
+    else if (info.summaryProcess === 'calculate') info.totalValue = (info.totalValue as number) + 1;
+    else if ((info.totalValue as number) < 10) info.totalValue = null;
+  },
+};
 
 describe('PivotAxisWindow', () => {
   it('lays out the lines and headers PivotLayout lays out, read to the end', async () => {
@@ -120,6 +139,21 @@ describe('PivotAxisWindow', () => {
   it('with a level opened whole and a member closed one by one, three levels deep', async () => {
     await expectSame({ fields: [region, city, product, amount], whole: [0], open: [{ path: ['East'], open: false }, { path: ['South', 'Bursa'], open: true }] });
     await expectSame({ fields: [region, city, product, amount], whole: [0, 1], open: [{ path: ['West', 'Konya'], open: false }], layout: { rowHeaderLayout: 'tree' } });
+  });
+
+  it('leaves out the members whose data fields are all empty with showEmptyRows: false, as PivotLayout does', async () => {
+    const hide = { showEmptyRows: false };
+    const deep = [{ path: ['South'], open: true }, { path: ['South', 'Van'], open: true }];
+    await expectSame({ fields: [region, city, product, score], open: deep, layout: hide });
+    await expectSame({ fields: [region, city, product, score], whole: [0, 1], layout: hide });
+    await expectSame({ fields: [region, city, product, score], whole: [0], open: [{ path: ['East', 'Ankara'], open: true }], layout: { ...hide, rowHeaderLayout: 'tree' } });
+    // A member whose children are all left out stands as one that does not open, and stays so.
+    await expectSame({ fields: [region, city, product, many], open: deep, layout: hide });
+    await expectSame({ fields: [region, city, product, many], whole: [0, 1], layout: hide });
+    const { window } = await both({ fields: [region, city, product, many], open: deep, layout: hide });
+    const length = window.length;
+    await window.setOpen(['South', 'Van'], true);
+    expect(window.length).toBe(length);
   });
 
   it('ordered by a data field on the data layer and by the field own order here', async () => {

@@ -118,6 +118,8 @@ export class PivotAxisWindow<T = unknown> {
   private used = 0;
   /** The copies and exports keeping every part read now. */
   private holds = 0;
+  /** Members opened whose children are all left out (`nonEmpty`), by path: they stand as ones that do not open. */
+  private readonly bare = new Set<string>();
 
   constructor(
     private readonly options: PivotAxisWindowOptions<T>,
@@ -148,6 +150,7 @@ export class PivotAxisWindow<T = unknown> {
       await this.expand(open, depth);
       open = open.flatMap((node) => node.opened);
     }
+    this.shut(this.root);
     this.measure(this.root);
   }
 
@@ -309,7 +312,7 @@ export class PivotAxisWindow<T = unknown> {
     this.explicit.set(JSON.stringify(path), { path: [...path], open });
     const node = this.nodeAt(path);
     if (!node || node === this.root) return;
-    const can = open && path.length < this.options.levels.length;
+    const can = open && path.length < this.options.levels.length && !this.bare.has(JSON.stringify(path));
     if (node.open === can) return;
     node.open = can;
     const parent = node.parent!;
@@ -321,7 +324,21 @@ export class PivotAxisWindow<T = unknown> {
         open = open.flatMap((n) => n.opened);
       }
     }
+    this.shut(this.root);
     this.measure(this.root);
+  }
+
+  /** Closes for good the open members found to have no children: only `nonEmpty` leaves a member none. */
+  private shut(node: AxisNode) {
+    node.opened = node.opened.filter((child) => {
+      if (child.total !== 0) {
+        this.shut(child);
+        return true;
+      }
+      child.open = false;
+      this.bare.add(JSON.stringify(child.member.path));
+      return false;
+    });
   }
 
   /**
@@ -672,7 +689,7 @@ export class PivotAxisWindow<T = unknown> {
 
   /** Whether a member's own cell opens: `false` for a closed member with a level below; `null` otherwise. */
   private openOf(line: PivotWindowLine): boolean | null {
-    if (line.kind !== 'member') return null;
-    return line.member.path.length < this.options.levels.length ? false : null;
+    if (line.kind !== 'member' || line.member.path.length >= this.options.levels.length) return null;
+    return this.bare.has(JSON.stringify(line.member.path)) ? null : false;
   }
 }

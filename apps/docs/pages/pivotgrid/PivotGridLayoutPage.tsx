@@ -3,6 +3,7 @@ import { sources } from '../../shared/sources';
 import Cells from './examples/Cells';
 import ColumnWidths from './examples/ColumnWidths';
 import ContextMenu from './examples/ContextMenu';
+import EmptyMembers from './examples/EmptyMembers';
 import Expanding from './examples/Expanding';
 import Tabular from './examples/Tabular';
 import Totals from './examples/Totals';
@@ -13,7 +14,7 @@ export default function PivotGridLayoutPage() {
   return (
     <>
       <p class="lead">
-        <Rich text="How the result is laid out: the totals and where they stand, the row headers as a tree or in columns, where several data fields run, which members are open, the menu of the headers and cells, and what a data cell shows. Changing these settings lays the last result out again without loading it." />
+        <Rich text="How the result is laid out: the totals and where they stand, the empty rows and columns, the row headers as a tree or in columns, where several data fields run, which members are open, the menu of the headers and cells, and what a data cell shows. Changing these settings lays the last result out again without loading it." />
       </p>
 
       <Section anchor="totals" title="Totals">
@@ -22,6 +23,15 @@ export default function PivotGridLayoutPage() {
         </p>
         <Example files={code('Totals.tsx', 'sales.ts')} stack>
           <Totals />
+        </Example>
+      </Section>
+
+      <Section anchor="empty" title="Empty rows and columns">
+        <p>
+          <Rich text="`showEmptyRows: false` and `showEmptyColumns: false` leave out the rows and the columns whose data fields are all empty at the grand total of the other axis, each with its children and its total. A count or a sum always has a value, so this is for averages, minimums, maximums and custom summaries of fields that are often empty. A member whose children are all left out stands as one that does not open. A pivot [read in parts](/pivotgrid/remote#parts) asks the data layer for the members that are not empty (`nonEmpty`), so the others are not read at all." />
+        </p>
+        <Example files={code('EmptyMembers.tsx', 'sales.ts')} stack>
+          <EmptyMembers />
         </Example>
       </Section>
 

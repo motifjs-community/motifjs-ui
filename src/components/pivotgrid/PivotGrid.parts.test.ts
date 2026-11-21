@@ -5,10 +5,10 @@ import { PivotGrid } from './PivotGrid';
 import type { PivotGridField } from './pivot-grid-field';
 import type { PivotGridProps } from './pivot-grid-props';
 
-type Sale = { id: number; customer: string; city: string; month: number; amount: number };
+type Sale = { id: number; customer: string; city: string; month: number; amount: number; bonus: number | null };
 
-/** 1,000 customers in 4 cities, over 12 months. */
-const SALES: Sale[] = Array.from({ length: 6000 }, (_, i) => ({ id: i + 1, customer: `C${String(i % 1000).padStart(4, '0')}`, city: `City ${i % 4}`, month: 1 + (i % 12), amount: (i * 7) % 50 }));
+/** 1,000 customers in 4 cities, over 12 months; no bonus in City 0. */
+const SALES: Sale[] = Array.from({ length: 6000 }, (_, i) => ({ id: i + 1, customer: `C${String(i % 1000).padStart(4, '0')}`, city: `City ${i % 4}`, month: 1 + (i % 12), amount: (i * 7) % 50, bonus: i % 4 ? i % 9 : null }));
 
 const FIELDS: PivotGridField<Sale>[] = [
   { field: 'customer', title: 'Customer', area: 'row' },
@@ -34,7 +34,7 @@ class Server extends data.ArrayAdapter<Sale, number> {
     return Promise.reject(new Error('no whole pivots here'));
   }
   protected override async loadPivotMemberSlices(o: data.PivotMembersOptions<Sale>): Promise<unknown> {
-    const asked = `members ${o.slices.map((s) => `${s.skip ?? 0}+${s.take ?? 'all'}`).join(',')}${o.find?.length ? ' find' : ''}`;
+    const asked = `members ${o.slices.map((s) => `${s.skip ?? 0}+${s.take ?? 'all'}`).join(',')}${o.find?.length ? ' find' : ''}${o.nonEmpty ? ' nonEmpty' : ''}`;
     this.asked.push(asked);
     if (this.gate) await this.gate;
     if (o.signal?.aborted) this.dropped.push(asked);
@@ -105,6 +105,16 @@ describe('PivotGrid read in parts', () => {
     // A part of 100 customers, and the cells of those drawn: no member past them is asked for.
     expect(server.asked.filter((a) => a.startsWith('members')).every((a) => !a.includes('+all'))).toBe(true);
     expect(grid.body.element.querySelectorAll('[data-loading]').length).toBe(0);
+    await grid.dispose();
+  });
+
+  it('asks for the members that are not empty with showEmptyRows and showEmptyColumns off', async () => {
+    const fields: PivotGridField<Sale>[] = [...FIELDS.slice(0, 2), { field: 'bonus', title: 'Bonus', type: 'number', area: 'data', summaryType: 'max' }];
+    const { grid, server } = await make({ fields, showEmptyRows: false, showEmptyColumns: false });
+    expect(server.asked).toEqual(['members 0+100 nonEmpty', 'members 0+40 nonEmpty', 'cells 100x9']);
+    // The 250 customers of City 0 are left out, and the months only it sells in (January, May and September).
+    expect([grid.viewport.element.getAttribute('aria-rowcount'), grid.viewport.element.getAttribute('aria-colcount')]).toEqual(['752', '11']);
+    expect(rows(grid).slice(0, 4).map((r) => r.split(' | ')[0])).toEqual(['C0001', 'C0002', 'C0003', 'C0005']);
     await grid.dispose();
   });
 

@@ -11,7 +11,7 @@ import { PivotLayout, type PivotLayoutOptions } from './PivotLayout';
 import { PivotTexts } from './PivotTexts';
 import type { PivotLine } from './pivot-line';
 
-type Sale = { region: string; city: string; date: string; amount: number; note?: string | null };
+type Sale = { region: string; city: string; date: string; amount: number; note?: string | null; score?: number | null };
 
 const SALES: Sale[] = [
   { region: 'East', city: 'Bursa', date: '2024-02-20', amount: 5 },
@@ -285,6 +285,44 @@ describe('PivotLayout', () => {
     const fields = FIELDS.map((f) => (f.field === 'region' ? { ...f, expanded: true } : f));
     expect(linesOf(layout(fields), 'row')).toEqual(['Ankara', 'Bursa', 'East total', 'İzmir', 'West total', 'Grand total']);
     expect(linesOf(layout(fields, {}, (e) => e.setAll('row', false)), 'row')).toEqual(['East', 'West', 'Grand total']);
+  });
+
+  it('leaves out the members whose data fields are all empty at the other axis’s grand total with showEmpty…: false', () => {
+    // Ankara has a score in Q1 alone; Bursa and İzmir none.
+    const scored = SALES.map((s) => ({ ...s, score: s.city === 'Ankara' && s.date < '2024-04-01' ? 4 : null }));
+    const fields = FIELDS.map((f) => (f.field === 'amount' ? { field: 'score' as const, type: 'number' as const, area: 'data' as const, summaryType: 'avg' as const } : f));
+    const open = (e: PivotExpansion) => e.set('row', ['East'], true);
+    const all = layout(fields, {}, open, scored);
+    expect(linesOf(all, 'row')).toEqual(['Ankara', 'Bursa', 'East total', 'West', 'Grand total']);
+    expect(linesOf(all, 'column')).toEqual(['Q1', 'Q2', 'Grand total']);
+    const shown = layout(fields, { showEmptyRows: false, showEmptyColumns: false }, open, scored);
+    expect(linesOf(shown, 'row')).toEqual(['Ankara', 'East total', 'Grand total']);
+    expect(linesOf(shown, 'column')).toEqual(['Q1', 'Grand total']);
+    // What a chart walks leaves them out too.
+    expect(shown.out.ordered('row', shown.out.result.rows.children ?? []).map((m) => m.key)).toEqual(['East']);
+    // A member with one data field that has a value stays: a sum is never empty.
+    const summed = layout([...fields, { field: 'amount', area: 'data', summaryType: 'sum' }], { showEmptyRows: false }, open, scored);
+    expect(linesOf(summed, 'row')).toEqual(['Ankara', 'Bursa', 'East total', 'West', 'Grand total']);
+  });
+
+  it('shows a member whose children are all left out as one that does not open', () => {
+    // A custom summary with a value over three rows or more: East (3 rows) has one, its cities and West none.
+    const many: PivotGridField<Sale> = {
+      area: 'data',
+      summaryType: 'custom',
+      calculateCustomSummary: (info) => {
+        if (info.summaryProcess === 'start') info.totalValue = 0;
+        else if (info.summaryProcess === 'calculate') info.totalValue = (info.totalValue as number) + 1;
+        else if ((info.totalValue as number) < 3) info.totalValue = null;
+      },
+    };
+    const fields = [...FIELDS.filter((f) => f.area !== 'data'), many];
+    const r = layout(fields, { showEmptyRows: false }, (e) => e.set('row', ['East'], true));
+    expect(linesOf(r, 'row')).toEqual(['East', 'Grand total']);
+    expect(r.out.rowHeaders.map((c) => [c.kind, c.member.key ?? '', c.open])).toEqual([
+      ['member', 'East', null],
+      ['grand', '', null],
+    ]);
   });
 });
 

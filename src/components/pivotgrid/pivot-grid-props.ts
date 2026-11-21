@@ -73,6 +73,13 @@ export interface PivotGridProps<T = any> extends ControlProps {
   showColumnGrandTotals?: Bind<boolean>;
   /** Puts totals before their members' children instead of after them, on rows, columns or both. The default is `'none'`. */
   showTotalsPrior?: Bind<'none' | 'rows' | 'columns' | 'both'>;
+  /**
+   * `false` leaves out the rows (columns) whose data fields are all empty at the grand total of the other axis, with what
+   * is below them. A count or a sum is never empty, so it is about averages, minimums, maximums and custom summaries. The
+   * default is `true`.
+   */
+  showEmptyRows?: Bind<boolean>;
+  showEmptyColumns?: Bind<boolean>;
   /** The text of a cell no row falls in. The default is none. */
   emptyText?: Bind<string>;
   /** The height of a row in pixels. By default it follows the design language and the density. */

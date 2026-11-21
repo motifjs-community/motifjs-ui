@@ -1,4 +1,4 @@
-import type { data } from '@motifx-community/data';
+import { data } from '@motifx-community/data';
 import type { PivotSiblings } from './PivotDisplay';
 import type { PivotExpansion } from './PivotExpansion';
 import type { PivotAxisLevel, PivotFields } from './PivotFields';
@@ -17,6 +17,9 @@ export interface PivotLayoutOptions {
   showRowGrandTotals: boolean;
   showColumnGrandTotals: boolean;
   showTotalsPrior: 'none' | 'rows' | 'columns' | 'both';
+  /** `false` leaves out the members of an axis whose data fields' values over their own rows are all empty. */
+  showEmptyRows?: boolean;
+  showEmptyColumns?: boolean;
 }
 
 const rank = (v: unknown) => (typeof v === 'number' ? v : v instanceof Date ? v.getTime() : null);
@@ -77,9 +80,9 @@ export class PivotLayout<T> {
     return this.fields.data.length > 1 && this.options.dataFieldArea === axis;
   }
 
-  /** Members of one parent in the order the axis shows them. */
+  /** Members of one parent in the order the axis shows them, those it leaves out left out. */
   ordered(axis: Axis, members: readonly data.PivotMember[]): readonly data.PivotMember[] {
-    return this.sorted(axis, members);
+    return this.sorted(axis, this.shown(axis, members));
   }
 
   /** The summaries where two members cross, by their paths; `null` where no row falls or a member is not laid out. */
@@ -127,13 +130,16 @@ export class PivotLayout<T> {
       else out.push({ member, kind, measure: -1, position });
       position++;
     };
+    // `list` holds only the members shown: one left out takes its children and its total with it.
     const walk = (list: readonly data.PivotMember[]) => {
       const sorted = this.sorted(axis, list);
       sorted.forEach((member, index) => this.places.set(axis + JSON.stringify(member.path), { list: sorted, index }));
       for (const member of sorted) {
         this.members.set(axis + JSON.stringify(member.path), member);
         const depth = member.path.length;
-        const open = !!member.children && depth < levels.length && this.expansion.isOpen(axis, member, levels);
+        const children = member.children && depth < levels.length ? this.shown(axis, member.children) : [];
+        // A member whose children are all left out (a custom summary's own) stands as one that does not open.
+        const open = children.length > 0 && this.expansion.isOpen(axis, member, levels);
         if (!open) {
           push(member, 'member');
           continue;
@@ -142,14 +148,25 @@ export class PivotLayout<T> {
         // In the tree layout the open member heads its children; with totals before them, its line is the total.
         if (tree) push(member, own && prior ? 'total' : 'header');
         else if (own && prior) push(member, 'total');
-        walk(member.children!);
+        walk(children);
         if (own && !prior) push(member, 'total');
       }
     };
     if (grand && prior) push(root, 'grand');
-    if (levels.length) walk(root.children ?? []);
+    if (levels.length) walk(this.shown(axis, root.children ?? []));
     if (grand && !prior) push(root, 'grand');
     return out;
+  }
+
+  /**
+   * The members an axis shows of a list: with `showEmpty…: false`, those whose data fields' values over their own rows
+   * (at the other axis's grand total) are not all empty.
+   */
+  private shown(axis: Axis, list: readonly data.PivotMember[]): readonly data.PivotMember[] {
+    if ((axis === 'row' ? this.options.showEmptyRows : this.options.showEmptyColumns) !== false) return list;
+    const result = this.result;
+    const other = axis === 'row' ? result.columns : result.rows;
+    return list.filter((m) => !data.allEmpty((axis === 'row' ? result.values(m, other) : result.values(other, m)) ?? []));
   }
 
   private sorted(axis: Axis, list: readonly data.PivotMember[]): readonly data.PivotMember[] {
@@ -243,9 +260,10 @@ export class PivotLayout<T> {
     });
   }
 
-  /** Whether a member's own cell opens: `false` for a closed member that has a level below; `null` otherwise. */
+  /** Whether a member's own cell opens: `false` for a closed member that has a level below and children to show; `null` otherwise. */
   private openOf(axis: Axis, line: PivotLine): boolean | null {
-    if (line.kind !== 'member') return null;
-    return line.member.path.length < this.levelsOf(axis).length ? false : null;
+    if (line.kind !== 'member' || line.member.path.length >= this.levelsOf(axis).length) return null;
+    const children = line.member.children;
+    return children && !this.shown(axis, children).length ? null : false;
   }
 }

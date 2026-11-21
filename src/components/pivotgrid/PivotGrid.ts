@@ -82,6 +82,8 @@ const OWN = [
   'showRowGrandTotals',
   'showColumnGrandTotals',
   'showTotalsPrior',
+  'showEmptyRows',
+  'showEmptyColumns',
   'emptyText',
   'rowHeight',
   'locale',
@@ -93,7 +95,7 @@ const OWN = [
 ] as const;
 /** What a new load is needed for; the other props only lay the result out again. */
 const LOADS = ['data', 'dataSource', 'fields'] as const;
-const LAYS = ['rowHeaderLayout', 'dataFieldArea', 'showRowTotals', 'showColumnTotals', 'showRowGrandTotals', 'showColumnGrandTotals', 'showTotalsPrior', 'emptyText', 'locale', 'texts', 'columnResizing'] as const;
+const LAYS = ['rowHeaderLayout', 'dataFieldArea', 'showRowTotals', 'showColumnTotals', 'showRowGrandTotals', 'showColumnGrandTotals', 'showTotalsPrior', 'showEmptyRows', 'showEmptyColumns', 'emptyText', 'locale', 'texts', 'columnResizing'] as const;
 /** How the user resizes columns where `columnResizing` says nothing. */
 const RESIZING = { minWidth: 48, step: 10, fineStep: 1 };
 const ROW_HEIGHT = 'var(--_row-height)';
@@ -789,6 +791,18 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
   set showTotalsPrior(value: Bind<'none' | 'rows' | 'columns' | 'both'>) {
     this.assignProperty('showTotalsPrior', value);
   }
+  get showEmptyRows(): boolean {
+    return this.getProperty<boolean | undefined>('showEmptyRows') !== false;
+  }
+  set showEmptyRows(value: Bind<boolean>) {
+    this.assignProperty('showEmptyRows', value);
+  }
+  get showEmptyColumns(): boolean {
+    return this.getProperty<boolean | undefined>('showEmptyColumns') !== false;
+  }
+  set showEmptyColumns(value: Bind<boolean>) {
+    this.assignProperty('showEmptyColumns', value);
+  }
   get emptyText(): string {
     return this.getProperty<string | undefined>('emptyText') ?? '';
   }
@@ -1270,6 +1284,8 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
       showRowGrandTotals: this.showRowGrandTotals,
       showColumnGrandTotals: this.showColumnGrandTotals,
       showTotalsPrior: this.showTotalsPrior,
+      showEmptyRows: this.showEmptyRows,
+      showEmptyColumns: this.showEmptyColumns,
     };
   }
 

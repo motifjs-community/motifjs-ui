@@ -249,6 +249,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   `allowResizing`, lays the pivot out again without loading it.
 - `PivotGrid` `wrapColumnHeaders`: the text of the column headers and of the corner's titles wraps onto more lines, and
   the rows of column headers grow to hold it (`data-wrap-headers` on the pivot); row headers and cells keep one line.
+- `PivotGrid` `showEmptyRows` and `showEmptyColumns`: `false` leaves out the rows and columns whose data fields are all
+  empty at the other axis's grand total, with their children and totals; a member whose children are all left out
+  stands as one that does not open. Read in parts, the members are asked with `nonEmpty` of `motifjs-data`, so those
+  left out are not read. Docs: "Empty rows and columns" on the "Totals and layout" page, and its own browser check
+  (`e2e/checks/130-pivotgrid-empty.mjs`).
 - A `TableSheet` may keep columns of row headers in view (`headerColumns`) and give a cell number and date formats of
   its own and a bold total (`numberFormat`, `dateFormat`, `strong`); the Excel and PDF writers follow them.
 

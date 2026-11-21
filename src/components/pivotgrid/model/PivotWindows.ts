@@ -157,7 +157,7 @@ export class PivotWindows<T> {
     let members: data.PivotMember[] = [];
     let parents: (readonly unknown[])[] = [[]];
     for (let depth = 0; depth <= level && depth < levels.length && parents.length && !this.disposed; depth++) {
-      const r = await this.source.loadPivotMembers({ filter: fields.filter(), keep: fields.keep(), measures: fields.options(true, true).measures ?? [], levels: levels.slice(0, depth + 1), slices: parents.map((parent) => ({ parent })), sortBySummary: this.orders[axis][depth] ?? undefined });
+      const r = await this.source.loadPivotMembers({ filter: fields.filter(), keep: fields.keep(), measures: fields.options(true, true).measures ?? [], levels: levels.slice(0, depth + 1), slices: parents.map((parent) => ({ parent })), sortBySummary: this.orders[axis][depth] ?? undefined, ...this.nonEmpty(axis) });
       const order = window.orderOf(depth);
       members = r.slices.flatMap((slice) => (order ? [...slice.members].sort(order) : slice.members)).map((m) => ({ key: m.key, path: m.path, count: m.count }));
       parents = members.map((m) => m.path);
@@ -316,6 +316,11 @@ export class PivotWindows<T> {
     return [...seen.values()];
   }
 
+  /** What the data layer is asked for the members of an axis that leaves out the empty ones (`showEmpty…: false`). */
+  private nonEmpty(axis: Axis): { nonEmpty?: true } {
+    return (axis === 'row' ? this.layout.showEmptyRows : this.layout.showEmptyColumns) === false ? { nonEmpty: true } : {};
+  }
+
   private axis(axis: Axis): PivotAxisWindow<T> {
     const fields = this.fields;
     const levels = axis === 'row' ? fields.rows : fields.columns;
@@ -336,8 +341,9 @@ export class PivotWindows<T> {
         explicit: this.expansion.explicit(axis),
       },
       {
-        members: (levelsAsked, slices, more, signal) => this.source.loadPivotMembers({ filter: fields.filter(), keep: fields.keep(), measures: fields.options(true, true).measures ?? [], levels: levelsAsked, slices, ...more, signal }),
-        counts: (levelsAsked, paths, signal) => this.source.loadPivotCounts({ filter: fields.filter(), keep: fields.keep(), levels: levelsAsked, paths, signal }),
+        members: (levelsAsked, slices, more, signal) => this.source.loadPivotMembers({ filter: fields.filter(), keep: fields.keep(), measures: fields.options(true, true).measures ?? [], levels: levelsAsked, slices, ...more, ...this.nonEmpty(axis), signal }),
+        counts: (levelsAsked, paths, signal) =>
+          this.source.loadPivotCounts({ filter: fields.filter(), keep: fields.keep(), levels: levelsAsked, paths, ...(this.nonEmpty(axis).nonEmpty ? { measures: fields.options(true, true).measures ?? [], nonEmpty: true } : {}), signal }),
       },
       // A member's own values at the other axis's total come with it.
       (path, values) => (axis === 'row' ? this.cells.seed(path, [], values) : this.cells.seed([], path, values)),
