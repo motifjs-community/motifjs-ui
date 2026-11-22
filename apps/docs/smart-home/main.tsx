@@ -1,8 +1,12 @@
 import { Application } from '@motifx/core';
+import { uiLocale } from '@motifx-community/ui';
 import '@motifx-community/ui/styles.css';
 import './smart-home.css';
 import { HomeModel } from './HomeModel';
 import { routes } from './routes';
+
+// The panel is written in the page's language: its controls speak it too, not the browser's.
+void uiLocale.use(document.documentElement.lang);
 
 // One home for the whole app: every screen reads and changes the same model.
 const builder = Application.CreateBuilder();

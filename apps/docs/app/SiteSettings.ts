@@ -41,7 +41,8 @@ export class SiteSettings {
   });
 
   constructor() {
-    if (this.state.language !== 'en') this.language = this.state.language;
+    // English too: the kit's controls start in the browser's language, and follow the site's only once told.
+    this.language = this.state.language;
   }
 
   get designLanguage(): DesignLanguageName | 'default' {
