@@ -63,9 +63,30 @@ export class PivotCellWindow {
       return (!this.cells.has(id) || running.some((s) => !this.runs.get(s.key)?.has(id))) && !this.asked.has(`${id}\u0003${totals}`);
     };
     const allColumns = namedPaths(columnPaths);
-    const rows = namedPaths(rowPaths).filter((r) => allColumns.some((c) => missing(r, c)));
-    if (!rows.length) return false;
-    const columns = allColumns.filter((c) => rows.some((r) => missing(r, c)));
+    // The rows that miss the same columns are read together: what most rows miss (the members in view) is not read with
+    // what one row misses (where the grand totals cross), which a backend may find far dearer as one rectangle.
+    const parts = new Map<string, { rows: Named[]; columns: Named[] }>();
+    for (const r of namedPaths(rowPaths)) {
+      const columns = allColumns.filter((c) => missing(r, c));
+      if (!columns.length) continue;
+      const key = columns.map((c) => c.text).join('\u0004');
+      const part = parts.get(key);
+      if (part) part.rows.push(r);
+      else parts.set(key, { rows: [r], columns });
+    }
+    if (!parts.size) return false;
+    // Rows that miss many different sets are read as one rectangle: a few reads, not one a row.
+    if (parts.size > MAX_PARTS) {
+      const rows = [...parts.values()].flatMap((p) => p.rows);
+      const columns = allColumns.filter((c) => rows.some((r) => missing(r, c)));
+      return this.read(rows, columns, running, totals);
+    }
+    const reads = await Promise.all([...parts.values()].map((p) => this.read(p.rows, p.columns, running, totals)));
+    return reads.some(Boolean);
+  }
+
+  /** Reads one rectangle of crossings; whether it read them (`false` when they were let go of). */
+  private async read(rows: readonly Named[], columns: readonly Named[], running: readonly PivotCellRunning[], totals: string): Promise<boolean> {
     const ids = rows.flatMap((r) => columns.map((c) => `${r.text}\u0002${c.text}\u0003${totals}`));
     for (const id of ids) this.asked.add(id);
     const signal = this.controller.signal;
@@ -139,6 +160,9 @@ function trim(map: Map<string, unknown>, limit: number) {
     map.delete(key);
   }
 }
+
+/** The most rectangles one `want` reads its crossings in. */
+const MAX_PARTS = 3;
 
 /** A member's path and its text, written once for every crossing it is in. */
 interface Named {

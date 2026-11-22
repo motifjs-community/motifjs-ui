@@ -244,6 +244,24 @@ describe('PivotCellWindow', () => {
     expect(cells.values(['West'], ['Tea'])).toBeUndefined();
   });
 
+  it('reads the rows that miss other columns apart: the members in view not with the grand totals crossing', async () => {
+    const asked: string[] = [];
+    const cells = new PivotCellWindow(async (rowPaths, columnPaths) => {
+      asked.push(`${JSON.stringify(rowPaths)}×${JSON.stringify(columnPaths)}`);
+      return { values: () => [1] } as unknown as data.PivotCellsResult;
+    });
+    // The members' own values at the other axis's total came with them.
+    for (const year of [2024, 2025]) cells.seed([year], [], [1]);
+    for (const customer of ['a', 'b']) cells.seed([], [customer], [1]);
+    expect(await cells.want([[2024], [2025], []], [['a'], ['b'], []])).toBe(true);
+    expect(asked).toEqual(['[[2024],[2025]]×[["a"],["b"]]', '[[]]×[[]]']);
+    // Rows that each miss other columns, more than a few sets: one rectangle.
+    asked.length = 0;
+    for (let k = 0; k < 4; k++) cells.seed([k], [`c${k}`], [1]);
+    expect(await cells.want([[0], [1], [2], [3]], [['c0'], ['c1'], ['c2'], ['c3']])).toBe(true);
+    expect(asked).toEqual(['[[0],[1],[2],[3]]×[["c0"],["c1"],["c2"],["c3"]]']);
+  });
+
   it('lets go of the first crossings read past its limit, many at once and quickly', async () => {
     const limit = 1000;
     const cells = new PivotCellWindow(async (rowPaths, columnPaths) => ({ values: (r: readonly unknown[], c: readonly unknown[]) => [`${r[0]}×${c[0]}`] }) as unknown as data.PivotCellsResult, limit);

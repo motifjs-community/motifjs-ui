@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Fixed
+
+- A `PivotGrid` read in parts asks for the crossings it misses in a few rectangles, the rows that miss the same columns
+  together: the crossings of the members in view are not read with the one where the grand totals cross, which a
+  backend may answer only by reading every row. At the end of the remote data page's 100,000 customers across the cells
+  come in about 1 ms and the grand total in 65 ms, where both took 0.5 s before, and a move that follows does not wait
+  behind them. Its browser check waits for the view to take a scroll before it looks, and counts headers on their way.
+
 ## [0.1.0-beta.14] - 2026-11-22
 
 Needs `@motifx/core` 1.2.0-rc.31 and `@motifx-community/data` 0.1.0-beta.2.

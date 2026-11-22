@@ -24,8 +24,11 @@ export default async function ({ page, base, check, axeSource }) {
     const m = /Asked for (\d+) parts of members and (\d+) of values, (\d+) whole/.exec((await page.locator('.pg-parts-asked').textContent()) ?? '');
     return m ? { members: Number(m[1]), cells: Number(m[2]), whole: Number(m[3]) } : null;
   };
-  const waiting = () => page.evaluate(() => document.querySelectorAll('.pg-parts .mx-pivot-grid__row[data-kind="loading"], .pg-parts .mx-pivot-grid__cell[data-loading]').length);
+  const waiting = () =>
+    page.evaluate(() => document.querySelectorAll('.pg-parts .mx-pivot-grid__row[data-kind="loading"], .pg-parts .mx-pivot-grid__header[data-kind="loading"], .pg-parts .mx-pivot-grid__cell[data-loading]').length);
+  // Two frames first: the view takes a scroll on the next one, and until then shows the lines it had, all filled.
   const filled = async () => {
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
     for (let i = 0; i < 100; i++) {
       if ((await grid.locator('.mx-pivot-grid__cell').count()) > 0 && (await waiting()) === 0) return true;
       await page.waitForTimeout(100);
