@@ -94,17 +94,24 @@ export class PropertiesPanel extends Component<HTMLDivElement> {
         if (editor && id) editor.editNode(id, patch);
     }
 
+    /** Whether a run goes through the active workflow, which is then not edited. */
+    private running(): boolean {
+        return !!this.workspace.active?.state.running;
+    }
+
     private stepFields() {
         const kind = () => this.step()?.kind;
+        const running = () => this.running();
         const timed = () => kind() === 'task' || kind() === 'wait';
         return (
             <Stack gap="md">
                 <h3 class="fs-properties__title">{() => (kind() ? KIND_NAMES[kind()!]() : '')}</h3>
-                <TextBox label={t('Name')} updateOn="change" stretch value={() => this.step()?.text ?? ''} onValueChanged={(e) => e.byUser && this.editStep({ text: e.value ?? '' })} />
+                <TextBox label={t('Name')} updateOn="change" stretch readOnly={running} value={() => this.step()?.text ?? ''} onValueChanged={(e) => e.byUser && this.editStep({ text: e.value ?? '' })} />
                 <TextBox
                     label={t('Assignee')}
                     updateOn="change"
                     stretch
+                    readOnly={running}
                     x-display={() => kind() === 'task'}
                     value={() => this.step()?.data.assignee ?? ''}
                     onValueChanged={(e) => e.byUser && this.editStep({ data: { assignee: (e.value ?? '').trim() } })}
@@ -114,6 +121,7 @@ export class PropertiesPanel extends Component<HTMLDivElement> {
                     updateOn="change"
                     min={0}
                     stretch
+                    readOnly={running}
                     x-display={timed}
                     helpText={() => durationText(this.step()?.data.minutes)}
                     value={() => this.step()?.data.minutes ?? null}
@@ -140,6 +148,7 @@ export class PropertiesPanel extends Component<HTMLDivElement> {
                     label={t('Label')}
                     updateOn="change"
                     stretch
+                    readOnly={() => this.running()}
                     helpText={t('The answer a decision gives for this way, such as Yes or No.')}
                     value={() => edge()?.label ?? ''}
                     onValueChanged={(e) => {

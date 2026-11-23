@@ -22,9 +22,6 @@ const VIEW_KEY = 'flowstudio.view';
 /** The diagram's commands the ribbon names: each runs on the diagram of the active document. */
 const FORWARDED = ['undo', 'redo', 'cut', 'copy', 'paste', 'duplicate', 'delete', 'selectAll', 'zoomIn', 'zoomOut', 'zoomToFit', 'layout', 'alignLeft', 'alignCenter', 'alignRight', 'alignTop', 'alignMiddle', 'alignBottom'];
 
-/** Those of them that only look: the rest change the document, and are off while a run goes through it. */
-const LOOKING = ['copy', 'selectAll', 'zoomIn', 'zoomOut', 'zoomToFit'];
-
 function read<T>(key: string): T | null {
     try {
         const text = localStorage.getItem(key);
@@ -337,7 +334,6 @@ export class Workspace {
     /** Whether a command of the diagram is on for the active document. */
     can(key: string): boolean {
         const diagram = this.active?.diagram;
-        if (!LOOKING.includes(key) && !this.editable) return false;
         const command = diagram ? commands.get(key, diagram) : null;
         if (!command) return false;
         const enabled = command.enabled;

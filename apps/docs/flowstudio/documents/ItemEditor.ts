@@ -107,10 +107,8 @@ export class ItemEditor extends Component<HTMLDivElement> {
             snapToGrid: () => view.snap,
             gridSize: GRID,
             miniMap: () => view.map,
-            // A run shows the steps as they are: nothing is moved, joined or deleted until it ends.
-            draggable: () => !this.state.running,
-            connectable: () => !this.state.running,
-            deletable: () => !this.state.running,
+            // A run shows the steps as they are: the user changes nothing until it ends.
+            readOnly: () => this.state.running,
             onHistoryChanged: (e) => this.historyChanged(e),
             // Steps copied while a run showed them come without its marks.
             onPasting: (e) => unmark(e.nodes, e.edges),
