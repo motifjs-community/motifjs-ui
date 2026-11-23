@@ -84,6 +84,7 @@ const OWN = [
   'draggable',
   'selectable',
   'deletable',
+  'readOnly',
   'snapToGrid',
   'guides',
   'history',
@@ -311,7 +312,7 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
       move: (viewport) => this.moveView(viewport, true),
       origin: () => this.origin(),
       shape: () => this.edgePath,
-      connectable: () => this.connectable && this.isEnabled,
+      connectable: () => this.connectable && this.changeable,
       allows: (connection) => this.canConnect?.(connection) ?? true,
       connecting: (e) => this.connectingEmitter.fire(e),
       connected: (e) => {
@@ -343,7 +344,7 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
       move: (viewport) => this.moveView(viewport, true),
       origin: () => this.origin(),
       views: () => this.views.values(),
-      canDrag: (view) => this.draggable && this.isEnabled && view.node.draggable !== false,
+      canDrag: (view) => this.canMove(view),
       canSelect: (view) => this.selectable && this.isEnabled && view.node.selectable !== false,
       selectable: () => this.selectable && this.isEnabled,
       isSelected: (view) => this.chosen.nodes.has(view.node.id),
@@ -400,11 +401,22 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
     this.observeProperty('edges', () => this.edgesChanged());
     this.observeProperty('edgePath', () => this.links.nodesChanged());
     this.observeProperty('connectable', () => {
-      mark(this, 'data-connectable', this.connectable);
+      mark(this, 'data-connectable', this.connectable && !this.readOnly);
       this.askDraw();
     });
     this.observeProperty('draggable', () => {
       for (const view of this.views.values()) view.markMovable(this.canMove(view));
+    });
+    this.observeProperty('readOnly', () => {
+      mark(this, 'data-connectable', this.connectable && !this.readOnly);
+      for (const view of this.views.values()) view.markMovable(this.canMove(view));
+      // A connection or a move of an end begun with the keys stops: it would change the diagram.
+      if (this.readOnly) {
+        this.stopKeyConnect();
+        this.stopKeyMove();
+        this.setKeyBend(null);
+      }
+      this.askDraw();
     });
     this.observeProperty('selectable', () => {
       if (!this.selectable) this.choose([], [], false);
@@ -550,6 +562,17 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
   }
   set deletable(value: Bind<boolean>) {
     this.assignProperty('deletable', value);
+  }
+  get readOnly(): boolean {
+    return this.getProperty<boolean | undefined>('readOnly') ?? false;
+  }
+  set readOnly(value: Bind<boolean>) {
+    this.assignProperty('readOnly', value);
+  }
+
+  /** Whether the user may change the diagram: it is on and not read-only. */
+  private get changeable(): boolean {
+    return this.isEnabled && !this.readOnly;
   }
   get snapToGrid(): boolean {
     return this.getProperty<boolean | undefined>('snapToGrid') ?? false;
@@ -1091,7 +1114,7 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
   }
 
   private canMove(view: DiagramNodeView<N>): boolean {
-    return this.draggable && this.isEnabled && view.node.draggable !== false;
+    return this.draggable && this.changeable && view.node.draggable !== false;
   }
 
   /** Asks `onNodesMoving` before nodes move; `false` when it cancels. */
@@ -1304,6 +1327,7 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
   private clipboardEvent(e: ClipboardEvent, kind: 'copy' | 'cut' | 'paste'): void {
     if (!this.isEnabled || !this.focused) return;
     if (kind === 'paste') {
+      if (this.readOnly) return;
       const data = readCopies(e.clipboardData?.getData('text/plain') ?? '');
       if (!data) return;
       e.preventDefault();
@@ -1314,7 +1338,7 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
     if (text === null) return;
     e.clipboardData?.setData('text/plain', text);
     e.preventDefault();
-    if (kind === 'cut' && this.deletable) this.deleteChosen(true);
+    if (kind === 'cut' && this.deletable && !this.readOnly) this.deleteChosen(true);
   }
 
   /**
@@ -1517,7 +1541,7 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
    * moves there; the end at the node under the keys stays.
    */
   private startKeyMove(line: DiagramEdgeView<E>): boolean {
-    if (!this.connectable || line.edge.reconnectable === false) {
+    if (!this.connectable || !this.changeable || line.edge.reconnectable === false) {
       this.announce(uiLocale.strings.diagramEndsFixed);
       return true;
     }
@@ -1599,7 +1623,7 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
 
   /** Whether the user may move the points of a line, as the handles on it allow. */
   private reshapable(line: DiagramEdgeView<E>): boolean {
-    return this.isEnabled && this.connectable && line.edge.reconnectable !== false;
+    return this.changeable && this.connectable && line.edge.reconnectable !== false;
   }
 
   /** Where the places of a line the keys go through stand (see `DiagramBends.places`); none on a line that may not be reshaped. */
@@ -1694,6 +1718,7 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
   /** The commands of the diagram, held to `scope`: their keys work while focus is inside it, and its menus and toolbars run them. */
   private commandList(scope: ComponentBase): Command[] {
     const s = this.commandState;
+    const changes = () => !this.readOnly;
     const make = (key: string, words: keyof UiStrings, run: () => unknown, enabled?: () => boolean, shortcut?: string | string[]): Command => ({
       key,
       text: () => uiLocale.strings[words],
@@ -1704,25 +1729,25 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
       shortcut,
     });
     return [
-      make('undo', 'diagramUndo', () => this.undo(), () => s.canUndo, 'Mod+Z'),
-      make('redo', 'diagramRedo', () => this.redo(), () => s.canRedo, ['Mod+Shift+Z', 'Mod+Y']),
-      make('cut', 'diagramCut', () => this.cut(), () => s.nodesSelected > 0 && this.deletable),
+      make('undo', 'diagramUndo', () => this.undo(), () => s.canUndo && changes(), 'Mod+Z'),
+      make('redo', 'diagramRedo', () => this.redo(), () => s.canRedo && changes(), ['Mod+Shift+Z', 'Mod+Y']),
+      make('cut', 'diagramCut', () => this.cut(), () => s.nodesSelected > 0 && this.deletable && changes()),
       make('copy', 'diagramCopy', () => this.copy(), () => s.nodesSelected > 0),
-      make('paste', 'diagramPaste', () => this.paste(), () => clipboardState.filled),
-      make('duplicate', 'diagramDuplicate', () => this.duplicate(), () => s.nodesSelected > 0, 'Mod+D'),
+      make('paste', 'diagramPaste', () => this.paste(), () => clipboardState.filled && changes()),
+      make('duplicate', 'diagramDuplicate', () => this.duplicate(), () => s.nodesSelected > 0 && changes(), 'Mod+D'),
       // On a point of a line the keys are on, it takes the point away and the line stays.
-      make('delete', 'diagramDelete', () => this.dropBend() || this.deleteChosen(true), () => (s.selected && this.deletable) || !!this.bendUnderKeys(), ['Delete', 'Backspace']),
+      make('delete', 'diagramDelete', () => this.dropBend() || this.deleteChosen(true), () => changes() && ((s.selected && this.deletable) || !!this.bendUnderKeys()), ['Delete', 'Backspace']),
       make('selectAll', 'diagramSelectAll', () => this.chooseAll(), () => this.selectable, 'Mod+A'),
       make('zoomIn', 'diagramZoomIn', () => this.zoomIn({ animate: true }), () => this.zoomable),
       make('zoomOut', 'diagramZoomOut', () => this.zoomOut({ animate: true }), () => this.zoomable),
       make('zoomToFit', 'diagramFit', () => this.fit({ animate: true })),
-      make('layout', 'diagramLayout', () => this.layout({ animate: true, ...this.layoutOptions }), () => this.draggable),
-      make('alignLeft', 'diagramAlignLeft', () => this.align('left'), () => s.nodesSelected > 1),
-      make('alignCenter', 'diagramAlignCenter', () => this.align('center'), () => s.nodesSelected > 1),
-      make('alignRight', 'diagramAlignRight', () => this.align('right'), () => s.nodesSelected > 1),
-      make('alignTop', 'diagramAlignTop', () => this.align('top'), () => s.nodesSelected > 1),
-      make('alignMiddle', 'diagramAlignMiddle', () => this.align('middle'), () => s.nodesSelected > 1),
-      make('alignBottom', 'diagramAlignBottom', () => this.align('bottom'), () => s.nodesSelected > 1),
+      make('layout', 'diagramLayout', () => this.layout({ animate: true, ...this.layoutOptions }), () => this.draggable && changes()),
+      make('alignLeft', 'diagramAlignLeft', () => this.align('left'), () => s.nodesSelected > 1 && changes()),
+      make('alignCenter', 'diagramAlignCenter', () => this.align('center'), () => s.nodesSelected > 1 && changes()),
+      make('alignRight', 'diagramAlignRight', () => this.align('right'), () => s.nodesSelected > 1 && changes()),
+      make('alignTop', 'diagramAlignTop', () => this.align('top'), () => s.nodesSelected > 1 && changes()),
+      make('alignMiddle', 'diagramAlignMiddle', () => this.align('middle'), () => s.nodesSelected > 1 && changes()),
+      make('alignBottom', 'diagramAlignBottom', () => this.align('bottom'), () => s.nodesSelected > 1 && changes()),
     ];
   }
 
@@ -1751,7 +1776,7 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
     const line = this.lineUnderKeys();
     if (line) return this.startKeyMove(line);
     const from = this.views.get(this.active);
-    if (!from || !this.connectable || from.node.connectable === false) return false;
+    if (!from || !this.connectable || !this.changeable || from.node.connectable === false) return false;
     this.connectingFrom = from.node.id;
     mark(this, 'data-connecting', true);
     this.announce(uiLocale.text('diagramConnectFrom', { name: from.name }));
@@ -1853,7 +1878,7 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
           pressed: (v, port, e, drags) => {
             if (this.panning.isSpaceHeld) return;
             if (port) {
-              if (this.connectable && this.isEnabled && v.node.connectable !== false) this.links.startConnect(v, port, e);
+              if (this.connectable && this.changeable && v.node.connectable !== false) this.links.startConnect(v, port, e);
             } else this.dragging.nodePressed(v, e, drags);
           },
           resizePressed: (v, side, e) => {
@@ -2152,7 +2177,7 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
 
   private collapse(id: string, collapsed: boolean, byUser: boolean): boolean {
     const view = this.views.get(id);
-    if (!view?.isCollapsible || !!view.node.collapsed === collapsed) return false;
+    if (!view?.isCollapsible || !!view.node.collapsed === collapsed || (byUser && !this.changeable)) return false;
     const toggle = (on: boolean) => {
       view.node.collapsed = on;
       view.draw();

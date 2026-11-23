@@ -722,6 +722,51 @@ describe('Diagram, history, clipboard and alignment', () => {
     expect(nodes.map((n) => n.id)).toEqual(['a-copy', 'a-copy-2']);
   });
 
+  it('changes nothing the user does while read-only, selects and copies, and takes what the app changes', async () => {
+    const orders: DiagramTableNode = { id: 't', x: 0, y: 300, kind: 'table', text: 'orders', columns: [{ name: 'id', type: 'int', primaryKey: true }] };
+    const nodes: DiagramNode[] = [{ id: 'a', x: 0, y: 0 }, { id: 'b', x: 400, y: 0 }, orders];
+    const edges: DiagramEdge[] = [{ id: 'ab', source: 'a', target: 'b' }];
+    const diagram = make({ nodes, edges, gridSize: 10 });
+    sized(diagram);
+    await settle(diagram);
+    diagram.select({ nodes: ['a', 'b'] });
+    diagram.focus();
+    key(diagram, 'ArrowRight', { ctrlKey: true });
+    expect(nodes.map((n) => n.x)).toEqual([10, 410, 0]);
+    diagram.readOnly = true;
+    expect(nodeOf(diagram, 'b').hasAttribute('data-movable')).toBe(false);
+    expect(diagram.element.hasAttribute('data-connectable')).toBe(false);
+    // Moved with the pointer or the keys, undone, duplicated, deleted, laid out or aligned: it stays as it is. The
+    // release of a press that moved off the node is no click of the surface: the selection stays.
+    drag(nodeOf(diagram, 'b'), { x: 450, y: 20 }, { x: 550, y: 20 });
+    diagram.element.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(diagram.selectedNodes.map((n) => n.id)).toEqual(['a', 'b']);
+    diagram.focus();
+    key(diagram, 'a', { ctrlKey: true });
+    expect(diagram.selectedNodes.map((n) => n.id)).toEqual(['a', 'b', 't']);
+    key(diagram, 'ArrowRight', { ctrlKey: true });
+    key(diagram, 'z', { ctrlKey: true });
+    key(diagram, 'd', { ctrlKey: true });
+    key(diagram, 'Delete');
+    for (const command of ['undo', 'cut', 'duplicate', 'delete', 'layout', 'alignLeft']) expect(commands.run(command, diagram), command).toBe(false);
+    expect(nodes.map((n) => [n.id, n.x])).toEqual([['a', 10], ['b', 410], ['t', 0]]);
+    expect(edges).toHaveLength(1);
+    expect(commands.run('copy', diagram)).toBe(true);
+    expect(commands.run('paste', diagram)).toBe(false);
+    // A table shows whether it is open and keeps it so; the app still folds it.
+    const button = nodeOf(diagram, 't').querySelector<HTMLButtonElement>('.mx-diagram__toggle')!;
+    button.click();
+    expect(orders.collapsed).toBeFalsy();
+    expect(diagram.setCollapsed('t', true)).toBe(true);
+    // Open again, the user's step before comes back to undo.
+    diagram.readOnly = false;
+    expect(diagram.element.hasAttribute('data-connectable')).toBe(true);
+    expect(commands.run('undo', diagram)).toBe(true);
+    expect(orders.collapsed).toBe(false);
+    expect(commands.run('undo', diagram)).toBe(true);
+    expect(nodes.map((n) => n.x)).toEqual([0, 400, 0]);
+  });
+
   it('aligns the selected nodes by an edge or a middle of all of them, as a move of the history', async () => {
     const nodes: DiagramNode[] = [{ id: 'a', x: 0, y: 0 }, { id: 'b', x: 200, y: 50 }, { id: 'c', x: 100, y: 300 }];
     const diagram = make({ nodes });

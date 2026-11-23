@@ -40,7 +40,8 @@ interface TableRow {
  */
 export function builtInKinds<N extends DiagramNode>(toggle: (node: N) => void): Record<string, DiagramNodeKind<N>> {
   const toggleOf = (context: DiagramNodeContext<N>): Button => {
-    const button = new Button({ variant: 'ghost', size: 'sm', icon: () => glyph('chevron-down'), onclick: () => toggle(context.node) });
+    // A read-only diagram shows whether the node is open and keeps it so.
+    const button = new Button({ variant: 'ghost', size: 'sm', icon: () => glyph('chevron-down'), disabled: () => context.diagram.readOnly, onclick: () => toggle(context.node) });
     button.class.add('mx-diagram__toggle');
     return button;
   };

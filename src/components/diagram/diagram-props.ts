@@ -57,6 +57,12 @@ export interface DiagramProps<N extends DiagramNode = DiagramNode, E extends Dia
   selectable?: Bind<boolean>;
   /** Whether the user deletes the selection with Delete or Backspace. Default: `true`. */
   deletable?: Bind<boolean>;
+  /**
+   * Shows the diagram as it is: the user selects, pans, zooms and copies, and changes nothing. No node or connection is
+   * added, moved, resized, collapsed, reshaped, pasted or deleted, and undo and redo are off. What the app changes in
+   * code still changes it. Default: `false`.
+   */
+  readOnly?: Bind<boolean>;
   /** Snaps dragged nodes to the grid of `gridSize`. Default: `false`. */
   snapToGrid?: Bind<boolean>;
   /** Lines a dragged node up with the others: it snaps to their edges and middles, and guides show it. Default: `true`. */

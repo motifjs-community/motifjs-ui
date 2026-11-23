@@ -10,6 +10,7 @@ const PROPS = [
     ['draggable', '`Bind<boolean>`', '`true`', 'Whether the user can drag nodes.'],
     ['selectable', '`Bind<boolean>`', '`true`', 'Whether the user can select nodes and connections.'],
     ['deletable', '`Bind<boolean>`', '`true`', 'Whether the user can delete the selection with Delete or Backspace.'],
+    ['readOnly', '`Bind<boolean>`', '`false`', 'Shows the diagram as it is: the user selects, pans, zooms and copies, and changes nothing. No node or connection is added, moved, resized, collapsed, reshaped, pasted or deleted, and undo and redo are off. What the app changes in code (`record`, `undo`, `setCollapsed`, the arrays) still changes it.'],
     ['snapToGrid', '`Bind<boolean>`', '`false`', 'Snaps dragged nodes to the grid of `gridSize`.'],
     ['guides', '`Bind<boolean>`', '`true`', 'Lines a dragged node up with the edges and middles of the other nodes, and shows guides while it does.'],
     ['history', '`Bind<boolean>`', '`true`', 'Keeps the user’s steps to undo and redo. `false` clears the history.'],

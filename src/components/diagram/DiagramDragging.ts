@@ -149,6 +149,8 @@ export class DiagramDragging<N extends DiagramNode = DiagramNode> {
     if (!s.moved) {
       if (Math.hypot(s.client.x - s.from.x, s.client.y - s.from.y) < DRAG_FROM) return;
       if ((this.drag && !this.startDrag()) || (this.resize && !this.host.resizing(this.resize.view.node))) {
+        // A press that moved is no click, though nothing moves: its release keeps the selection the press made.
+        swallowClickOnRelease(this.surface);
         this.end(false);
         return;
       }
