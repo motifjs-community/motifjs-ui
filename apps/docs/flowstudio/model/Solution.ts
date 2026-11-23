@@ -1,6 +1,7 @@
 import { reactive } from '@motifx/core';
 import type { DiagramData } from '@motifx-community/ui';
 import { sampleItems } from '../data/sample-solution';
+import { t } from '../locale';
 import type { ItemKind } from './item-kind';
 import type { SolutionItem } from './solution-item';
 
@@ -45,7 +46,7 @@ export class Solution {
         const item: SolutionItem = {
             id: this.newId(kind),
             kind,
-            name: this.freeName(kind === 'workflow' ? 'New workflow' : 'New table diagram'),
+            name: this.freeName(kind === 'workflow' ? t('New workflow') : t('New table diagram')),
             description: '',
             placed: true,
             data: { nodes: [], edges: [] }
@@ -59,10 +60,31 @@ export class Solution {
     duplicate(id: string): SolutionItem | null {
         const from = this.find(id);
         if (!from) return null;
-        const copy: SolutionItem = { ...JSON.parse(JSON.stringify(from)), id: this.newId(from.kind), name: this.freeName(`${from.name} copy`) };
+        const copy: SolutionItem = { ...JSON.parse(JSON.stringify(from)), id: this.newId(from.kind), name: this.freeName(t('{name} copy', { name: from.name })) };
         this.items.splice(this.items.indexOf(from) + 1, 0, copy);
         this.store();
         return this.find(copy.id)!;
+    }
+
+    /** Adds items read from a file, after the others: each keeps its id and its name where no other item has them. */
+    add(items: readonly SolutionItem[]): SolutionItem[] {
+        const ids = items.map((item) => {
+            const copy = JSON.parse(JSON.stringify(item)) as SolutionItem;
+            if (this.find(copy.id)) copy.id = this.newId(copy.kind);
+            copy.name = this.freeName(copy.name);
+            this.items.push(copy);
+            return copy.id;
+        });
+        this.store();
+        return ids.map((id) => this.find(id)!);
+    }
+
+    /** Goes back to the demos: the items are the demos as they were made, the others are gone, and the drafts too. */
+    reset(): void {
+        this.items.splice(0, this.items.length, ...sampleItems());
+        for (const id of Object.keys(this.drafts)) delete this.drafts[id];
+        this.store();
+        write(DRAFTS_KEY, this.drafts);
     }
 
     /** Why `name` cannot name the item `id`, or `null` when it can. */

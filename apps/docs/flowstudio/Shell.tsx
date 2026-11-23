@@ -1,5 +1,5 @@
 import { Component, FromService, reactive, type ComponentBase } from '@motifx/core';
-import { AppMenu, MxForm, RibbonMenu, ShortcutEditor, TabDocument, TabDocumentManager, messageBox, type DiagramEdgePath, type MenuItem, type RibbonCommand, type RibbonCommandClickEventArgs, type RibbonTab, type TabDockSide } from '@motifx-community/ui';
+import { AppMenu, Button, MxForm, RibbonMenu, ShortcutEditor, Stack, TabDocument, TabDocumentManager, messageBox, type DiagramEdgePath, type MenuItem, type RibbonCommand, type RibbonCommandClickEventArgs, type RibbonTab, type TabDockSide } from '@motifx-community/ui';
 import {
     ActualSizeIcon,
     AlignIcon,
@@ -40,9 +40,9 @@ import {
     SolutionsIcon,
     ZoomInIcon,
     ZoomOutIcon,
-    RunIcon,
     StepIcon,
-    StopIcon
+    SqlIcon,
+    ImageIcon
 } from './icons';
 import { countText, t } from './locale';
 import type { FlowStepKind } from './model/flow-node';
@@ -72,7 +72,7 @@ export class Shell extends Component<HTMLDivElement> {
     private readonly look = FromService(Look)!;
     private readonly runner = FromService(Runner)!;
     private readonly state = reactive({ tab: 'home', menu: false });
-    private readonly docs = new TabDocumentManager({ label: t('Documents'), dockGuides: true, dockAreaSize: { left: 300, right: 280, bottom: 190 } });
+    private readonly docs = new TabDocumentManager({ label: t('Documents'), dockGuides: true, dockAreaSize: { left: 330, right: 280, bottom: 190 } });
     private readonly panels: Record<PanelKey, TabDocument> = {
         solutions: new TabDocument({ id: 'solutions', type: 'panel', title: t('Solutions'), icon: SolutionsIcon, closable: false, content: () => new SolutionsPanel() }),
         toolbox: new TabDocument({ id: 'toolbox', type: 'panel', title: t('Toolbox'), icon: ToolboxIcon, closable: false, content: () => new ToolboxPanel() }),
@@ -375,7 +375,7 @@ export class Shell extends Component<HTMLDivElement> {
                     items: [
                         lines('rounded-orthogonal', t('Rounded'), RoundedLinesIcon),
                         lines('orthogonal', t('Square'), SquareLinesIcon),
-                        lines('rounded-step', t('Steps'), StepLinesIcon),
+                        lines('rounded-step', t('Stepped'), StepLinesIcon),
                         lines('curve', t('Curved'), CurveLinesIcon),
                         lines('straight', t('Straight'), StraightLinesIcon)
                     ],
@@ -442,9 +442,9 @@ export class Shell extends Component<HTMLDivElement> {
             text: t('Run'),
             commands: [
                 this.validateCommand(),
-                { key: 'run', command: 'flow-run', text: t('Run'), icon: RunIcon, size: 'large' as const, hint: t('Runs the workflow from its start; where it can go more than one way, it asks which') },
+                { key: 'run', command: 'flow-run', text: t('Run'), icon: glyphIcon('play'), size: 'large' as const, hint: t('Runs the workflow from its start; where it can go more than one way, it asks which') },
                 { key: 'step', command: 'flow-step', text: t('Step'), icon: StepIcon, hint: t('Runs the workflow one step at a time') },
-                { key: 'stop', command: 'flow-stop', text: t('Stop'), icon: StopIcon, hint: t('Ends the run') }
+                { key: 'stop', command: 'flow-stop', text: t('Stop'), icon: glyphIcon('stop'), hint: t('Ends the run') }
             ]
         };
     }
@@ -469,6 +469,22 @@ export class Shell extends Component<HTMLDivElement> {
                 },
                 this.linesGroup(),
                 this.arrangeGroup(),
+                {
+                    key: 'sql',
+                    text: t('SQL'),
+                    commands: [
+                        {
+                            key: 'generate-sql',
+                            text: t('Generate SQL'),
+                            icon: SqlIcon,
+                            size: 'large' as const,
+                            hint: t('Makes the SQL of the tables, and its AST, which a server writes in the SQL of its own database'),
+                            click: () => {
+                                if (!w.generateSql()) this.showPanel('errors');
+                            }
+                        }
+                    ]
+                },
                 this.checkGroup()
             ]
         };
@@ -479,11 +495,42 @@ export class Shell extends Component<HTMLDivElement> {
         return [
             { key: 'new-workflow', text: t('New &workflow'), icon: NewWorkflowIcon, click: () => w.create('workflow') },
             { key: 'new-tables', text: t('New &table diagram'), icon: NewTableIcon, click: () => w.create('tables') },
+            { key: 'open', text: t('&Open…'), glyph: 'file', hint: t('Adds the items of a FlowStudio file to the solution'), click: () => void w.openFile() },
             { key: 'save', text: t('&Save'), glyph: 'save', click: () => w.save() },
             { key: 'save-all', text: t('Save &all'), icon: SaveAllIcon, click: () => w.saveAll() },
+            { key: 'export', text: t('&Export'), glyph: 'download', page: () => this.exportPage() },
+            { key: 'reset', text: t('&Reset demos'), glyph: 'undo', click: () => void w.resetDemos() },
             { key: 'shortcuts', text: t('&Keyboard shortcuts'), glyph: 'info', bottom: true, click: () => this.showShortcuts() },
             { key: 'about', text: t('A&bout'), glyph: 'info', bottom: true, click: () => this.about() }
         ];
+    }
+
+    /** The Export page of the File menu: the active item as a file or a picture, or the whole solution. */
+    private exportPage() {
+        const w = this.workspace;
+        const done = (run: () => unknown) => () => {
+            this.state.menu = false;
+            void run();
+        };
+        const name = () => w.active?.item.name ?? '';
+        return (
+            <Stack class="fs-export" gap="md">
+                <h2>{t('Export')}</h2>
+                <p class="fs-quiet" x-display={() => !w.active}>
+                    {t('Open an item to export it as a file or a picture.')}
+                </p>
+                <Stack gap="sm" x-display={() => !!w.active}>
+                    <h3>{() => name()}</h3>
+                    <Button text={t('As a FlowStudio file (JSON)')} icon={glyphIcon('download')} onclick={done(() => w.exportItem())} />
+                    <Button text={t('As an SVG picture')} icon={ImageIcon} onclick={done(() => w.exportImage('svg'))} />
+                    <Button text={t('As a PNG picture')} icon={ImageIcon} onclick={done(() => w.exportImage('png'))} />
+                </Stack>
+                <Stack gap="sm">
+                    <h3>{t('The whole solution')}</h3>
+                    <Button text={t('As a FlowStudio file (JSON)')} icon={glyphIcon('download')} onclick={done(() => w.exportSolution())} />
+                </Stack>
+            </Stack>
+        );
     }
 
     private showShortcuts(): void {

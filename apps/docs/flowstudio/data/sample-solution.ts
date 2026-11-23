@@ -1,19 +1,21 @@
 import type { DiagramEdge } from '@motifx-community/ui';
+import { t } from '../locale';
 import type { FlowNode, FlowStepData, FlowStepKind } from '../model/flow-node';
 import type { SolutionItem } from '../model/solution-item';
 import type { TableColumn, TableNode } from '../model/table-node';
 
 /** A step; the layout places it the first time its workflow shows. */
 function step(id: string, kind: FlowStepKind, text: string, data: FlowStepData = {}): FlowNode {
-    return { id, x: 0, y: 0, kind, text, data };
+    return { id, x: 0, y: 0, kind, text: t(text), data: data.assignee ? { ...data, assignee: t(data.assignee) } : data };
 }
 
 function link(source: string, target: string, label?: string): DiagramEdge {
-    return label ? { id: `${source}-${target}`, source, target, label } : { id: `${source}-${target}`, source, target };
+    return label ? { id: `${source}-${target}`, source, target, label: t(label) } : { id: `${source}-${target}`, source, target };
 }
 
+/** A table, with a box before each column for the query. */
 function table(id: string, columns: TableColumn[]): TableNode {
-    return { id, x: 0, y: 0, kind: 'table', text: id, columns };
+    return { id, x: 0, y: 0, kind: 'table', text: id, checkable: true, columns };
 }
 
 /** A relation from a foreign key to the key it names: many rows on its side, one on the other. */
@@ -27,8 +29,8 @@ function orderApproval(): SolutionItem {
     return {
         id: 'order-approval',
         kind: 'workflow',
-        name: 'Order approval',
-        description: 'An order over 1,000 waits for a manager before the customer hears back.',
+        name: t('Order approval'),
+        description: t('An order over 1,000 waits for a manager before the customer hears back.'),
         placed: false,
         data: {
             nodes: [
@@ -61,8 +63,8 @@ function customerOnboarding(): SolutionItem {
     return {
         id: 'customer-onboarding',
         kind: 'workflow',
-        name: 'Customer onboarding',
-        description: 'From a signed contract to a first call, with a reminder until the customer signs in.',
+        name: t('Customer onboarding'),
+        description: t('From a signed contract to a first call, with a reminder until the customer signs in.'),
         placed: false,
         data: {
             nodes: [
@@ -93,8 +95,8 @@ function incidentResponse(): SolutionItem {
     return {
         id: 'incident-response',
         kind: 'workflow',
-        name: 'Incident response',
-        description: 'A critical incident is mitigated until it is resolved; a minor one becomes a ticket.',
+        name: t('Incident response'),
+        description: t('A critical incident is mitigated until it is resolved; a minor one becomes a ticket.'),
         placed: false,
         data: {
             nodes: [
@@ -131,17 +133,17 @@ function shopDatabase(): SolutionItem {
     return {
         id: 'shop-database',
         kind: 'tables',
-        name: 'Shop database',
-        description: 'Customers, their orders and the products in them.',
+        name: t('Shop database'),
+        description: t('Customers, their orders and the products in them.'),
         placed: false,
         data: {
             nodes: [
-                table('customers', [key(), { name: 'name', type: 'varchar(100)' }, { name: 'email', type: 'varchar(200)', unique: true }, { name: 'created_at', type: 'timestamp' }]),
-                table('orders', [key(), { name: 'customer_id', type: 'int', foreignKey: true }, { name: 'ordered_at', type: 'timestamp' }, { name: 'status', type: 'varchar(20)' }]),
+                table('customers', [key(), { name: 'name', type: 'varchar(100)', checked: true, query: { alias: 'customer', sort: 'asc', sortOrder: 2 } }, { name: 'email', type: 'varchar(200)', unique: true }, { name: 'created_at', type: 'timestamp' }]),
+                table('orders', [key(), { name: 'customer_id', type: 'int', foreignKey: true }, { name: 'ordered_at', type: 'timestamp' }, { name: 'status', type: 'varchar(20)', query: { filter: { compare: '=', value: 'shipped' } } }]),
                 table('order_items', [
                     { name: 'order_id', type: 'int', primaryKey: true, foreignKey: true },
                     { name: 'product_id', type: 'int', primaryKey: true, foreignKey: true },
-                    { name: 'quantity', type: 'int' },
+                    { name: 'quantity', type: 'int', checked: true, query: { alias: 'items', summary: 'sum', sort: 'desc', sortOrder: 1 } },
                     { name: 'unit_price', type: 'decimal(10, 2)' }
                 ]),
                 table('products', [key(), { name: 'category_id', type: 'int', foreignKey: true }, { name: 'name', type: 'varchar(200)' }, { name: 'price', type: 'decimal(10, 2)' }]),
@@ -161,18 +163,18 @@ function library(): SolutionItem {
     return {
         id: 'library',
         kind: 'tables',
-        name: 'Library',
-        description: 'Books and their authors, members and what they borrowed.',
+        name: t('Library'),
+        description: t('Books and their authors, members and what they borrowed.'),
         placed: false,
         data: {
             nodes: [
-                table('authors', [key(), { name: 'name', type: 'varchar(200)' }]),
+                table('authors', [key(), { name: 'name', type: 'varchar(200)', checked: true, query: { alias: 'author' } }]),
                 table('books', [
                     key(),
                     { name: 'author_id', type: 'int', foreignKey: true },
-                    { name: 'title', type: 'varchar(300)' },
+                    { name: 'title', type: 'varchar(300)', checked: true, query: { sort: 'asc' } },
                     { name: 'isbn', type: 'varchar(13)', unique: true },
-                    { name: 'published_on', type: 'date', nullable: true }
+                    { name: 'published_on', type: 'date', nullable: true, query: { filter: { compare: 'isNotNull' } } }
                 ]),
                 table('members', [key(), { name: 'name', type: 'varchar(200)' }, { name: 'email', type: 'varchar(200)', unique: true }, { name: 'joined_on', type: 'date' }]),
                 table('loans', [

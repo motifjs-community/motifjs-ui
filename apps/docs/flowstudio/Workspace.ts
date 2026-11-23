@@ -1,8 +1,10 @@
 import { reactive, type ComponentBase } from '@motifx/core';
 import { TabDocument, commands, confirm, messageBox, type Command, type DiagramEdgePath, type TabDocumentManager, type TabLayout, type TabLayoutDocument } from '@motifx-community/ui';
 import { ItemEditor } from './documents/ItemEditor';
+import { SqlDocument } from './documents/SqlDocument';
+import { pickFile, saveFile } from './files';
 import { addColumn, addRelation, attachTables, insertTable, relationProblem, tablesOf } from './documents/tables';
-import { WorkflowIcon, glyphIcon } from './icons';
+import { SqlIcon, WorkflowIcon, glyphIcon } from './icons';
 import { countText, t } from './locale';
 import type { FlowStepKind } from './model/flow-node';
 import type { ItemKind } from './model/item-kind';
@@ -10,13 +12,19 @@ import { Output } from './model/Output';
 import type { Problem } from './model/problem';
 import { Problems } from './model/Problems';
 import { Solution } from './model/Solution';
+import { readSolutionFile, writeSolutionFile } from './model/solution-file';
+import type { SolutionItem } from './model/solution-item';
 import type { ViewSettings } from './model/view-settings';
 import { askName } from './parts/ask-name';
 import { askRelation } from './parts/ask-relation';
 import { checkTables } from './rules/table-rules';
 import { checkWorkflow } from './rules/workflow-rules';
+import { sqlScript } from './sql/sql-script';
+import type { SqlScript } from './sql/sql-ast';
 
 const LAYOUT_KEY = 'flowstudio.layout';
+/** What the id of an item's `.sql` document starts with. */
+const SQL_PREFIX = 'sql:';
 const VIEW_KEY = 'flowstudio.view';
 
 /** The diagram's commands the ribbon names: each runs on the diagram of the active document. */
@@ -53,6 +61,8 @@ export class Workspace {
     private checkTimer: ReturnType<typeof setTimeout> | null = null;
     /** The editors of the open documents, by item. */
     private readonly editors = new Map<string, ItemEditor>();
+    /** The SQL documents open, by the item they were made from. */
+    private readonly sqlDocs = new Map<string, SqlDocument>();
     // `state.opened` counts the editors coming and going, so what reads them follows.
     private docs: TabDocumentManager | null = null;
     private host: ComponentBase | null = null;
@@ -97,6 +107,7 @@ export class Workspace {
             if (e.document.type === 'item' && e.lastCopy && editor?.state.dirty) e.promise = this.askToSave(editor);
         });
         docs.onClosed((e) => {
+            if (e.document.type === 'sql' && !docs.findDocument(e.document.id)) this.sqlDocs.delete(e.document.id.slice(SQL_PREFIX.length));
             if (e.document.type !== 'item' || docs.findDocument(e.document.id)) return;
             this.editors.delete(e.document.id);
             this.state.opened++;
@@ -198,6 +209,7 @@ export class Workspace {
         // Deleted, its document closes without asking to save.
         this.editors.get(id)?.markSaved();
         await this.close(id);
+        await this.close(SQL_PREFIX + id);
         this.solution.remove(id);
         this.output.write(t('Solution'), t('Deleted {name}.', { name: item.name }));
         this.checkSoon();
@@ -284,6 +296,91 @@ export class Workspace {
         return counts;
     }
 
+    /**
+     * Makes the SQL of the active diagram of tables and shows it in its `.sql` document, the one open when there is one;
+     * returns `false` when the diagram has errors, of which no SQL is made.
+     */
+    generateSql(): boolean {
+        const editor = this.active;
+        if (editor?.item.kind !== 'tables' || !this.docs) return true;
+        const item = editor.item;
+        this.check();
+        const { errors } = this.problems.of(item.id);
+        if (errors) {
+            this.output.write(t('SQL'), t('{name} has {errors}: no SQL is made of it.', { name: item.name, errors: countText(errors, 'error') }));
+            return false;
+        }
+        const script = sqlScript(item.name, { nodes: editor.nodes, edges: editor.edges });
+        const tables = countText(script.statements.filter((s) => s.kind === 'createTable').length, 'table');
+        const file = `${item.name}.sql`;
+        this.docs.open(this.sqlDocument(item.id, script), { focus: true });
+        this.output.write(t('SQL'), script.statements.some((s) => s.kind === 'select') ? t('Made {file}: {tables} and a query.', { file, tables }) : t('Made {file}: {tables}.', { file, tables }));
+        return true;
+    }
+
+    /** Saves the active item as a FlowStudio file, as its document shows it, saved or not. */
+    exportItem(): void {
+        const item = this.active?.item;
+        if (!item) return;
+        const name = `${item.name}.flowstudio.json`;
+        saveFile(name, writeSolutionFile([this.itemNow(item)]), 'application/json');
+        this.output.write(t('File'), t('Exported {name}.', { name }));
+    }
+
+    /** Saves every item of the solution in one FlowStudio file, the open ones as their documents show them. */
+    exportSolution(): void {
+        const name = `${t('FlowStudio solution')}.flowstudio.json`;
+        saveFile(name, writeSolutionFile(this.solution.items.map((item) => this.itemNow(item))), 'application/json');
+        this.output.write(t('File'), t('Exported {name}: {items}.', { name, items: countText(this.solution.items.length, 'item') }));
+    }
+
+    /** Saves the active document's diagram as a picture: an SVG, or a PNG. */
+    async exportImage(type: 'svg' | 'png'): Promise<void> {
+        const editor = this.active;
+        if (!editor) return;
+        const name = `${editor.item.name}.${type}`;
+        if (type === 'svg') saveFile(name, editor.diagram.toSVG(), 'image/svg+xml');
+        else {
+            const png = await editor.diagram.toBlob();
+            if (!png) {
+                this.output.write(t('File'), t('{name} could not be made.', { name }));
+                return;
+            }
+            saveFile(name, png);
+        }
+        this.output.write(t('File'), t('Exported {name}.', { name }));
+    }
+
+    /** Asks for a FlowStudio file and adds its items to the solution, opening the first one; says why when it cannot. */
+    async openFile(): Promise<void> {
+        const file = await pickFile('.json,application/json');
+        if (!file) return;
+        const read = readSolutionFile(file.text);
+        if ('problem' in read) {
+            const text = t('{name} cannot be opened. {problem}', { name: file.name, problem: t(read.problem) });
+            this.output.write(t('File'), text);
+            await messageBox({ title: t('Open'), text, tone: 'danger' });
+            return;
+        }
+        const added = this.solution.add(read.items);
+        this.output.write(t('File'), t('Opened {name}: {items}.', { name: file.name, items: countText(added.length, 'item') }));
+        this.checkSoon();
+        this.open(added[0].id);
+    }
+
+    /** Asks, then goes back to the demos: the documents close without asking to save, and every change is gone. */
+    async resetDemos(): Promise<void> {
+        const sure = await confirm(t('Go back to the demos? Every item and every change of the solution is lost.'), { title: t('Reset demos'), tone: 'danger' });
+        if (!sure || !this.docs) return;
+        for (const editor of this.editors.values()) editor.markSaved();
+        for (const doc of this.docs.documents.filter((d) => d.type === 'item' || d.type === 'sql')) await this.docs.close(doc);
+        this.solution.reset();
+        this.output.write(t('Solution'), t('The demos are back.'));
+        this.check();
+        const first = this.solution.ofKind('workflow')[0];
+        if (first) this.open(first.id);
+    }
+
     /** Opens the document of a problem, selects what it is about, brings it into view, and puts the keys there. */
     goTo(problem: Problem): void {
         this.open(problem.item);
@@ -362,9 +459,36 @@ export class Workspace {
         });
     }
 
+    /** An item as it shows: an open document's nodes and connections as they are now, saved or not. */
+    private itemNow(item: SolutionItem): SolutionItem {
+        const editor = this.editors.get(item.id);
+        return editor ? { ...item, data: editor.data(), placed: true } : item;
+    }
+
+    /** The `.sql` document of an item, showing `script`: the one open, shown again, or a new one. */
+    private sqlDocument(id: string, script: SqlScript): TabDocument {
+        const open = this.docs?.findDocument(SQL_PREFIX + id);
+        const shown = this.sqlDocs.get(id);
+        if (open && shown) {
+            shown.state.script = script;
+            return open;
+        }
+        const content = new SqlDocument(script, (text) => this.output.write(t('SQL'), text));
+        this.sqlDocs.set(id, content);
+        const item = this.solution.find(id);
+        return new TabDocument({ id: SQL_PREFIX + id, type: 'sql', title: () => `${item?.name ?? script.name}.sql`, icon: SqlIcon, content });
+    }
+
     private restore(saved: TabLayoutDocument, panels: Record<string, TabDocument>): TabDocument | null {
         if (saved.type === 'panel') return panels[saved.id] ?? null;
         if (saved.type === 'item') return this.documentOf(saved.id);
+        // The SQL of the last visit is made again, of what the diagram is now, while it has no errors.
+        if (saved.type === 'sql') {
+            const item = this.solution.find(saved.id.slice(SQL_PREFIX.length));
+            const data = item ? (this.solution.draftOf(item.id) ?? item.data) : null;
+            if (!item || !data || item.kind !== 'tables' || checkTables(item, data).some((p) => p.severity === 'error')) return null;
+            return this.sqlDocument(item.id, sqlScript(item.name, data));
+        }
         return null;
     }
 
@@ -397,6 +521,7 @@ export class Workspace {
         const studio = (command: Omit<Command, 'scope' | 'category'>) => commands.add({ category: () => 'FlowStudio', scope: host, ...command });
         studio({ key: 'flow-new-workflow', text: () => t('New workflow'), shortcut: 'Ctrl+Alt+N', run: () => this.create('workflow') });
         studio({ key: 'flow-new-tables', text: () => t('New table diagram'), run: () => this.create('tables') });
+        studio({ key: 'flow-open', text: () => t('Open'), shortcut: 'Mod+O', run: () => void this.openFile() });
         studio({ key: 'flow-save', text: () => t('Save'), shortcut: 'Mod+S', enabled: () => !!this.active?.state.dirty, run: () => this.save() });
         studio({ key: 'flow-save-all', text: () => t('Save all'), shortcut: 'Mod+Shift+S', enabled: () => this.anyDirty, run: () => this.saveAll() });
         studio({ key: 'flow-actual-size', text: () => t('Actual size'), enabled: () => !!this.active, run: () => this.active?.diagram.zoomTo(1, { animate: true }) });

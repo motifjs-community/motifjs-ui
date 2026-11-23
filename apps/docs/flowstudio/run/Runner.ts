@@ -138,7 +138,7 @@ export class Runner {
         this.workspace.check();
         const { errors } = this.problems.of(editor.item.id);
         if (errors) {
-            this.output.write(t('Run'), t('{name} cannot run: {errors}.', { name, errors: countText(errors, 'error') }));
+            this.output.write(t('Execution'), t('{name} cannot run: {errors}.', { name, errors: countText(errors, 'error') }));
             return false;
         }
         const run = new WorkflowRun({ nodes: editor.nodes, edges: editor.edges });
@@ -148,7 +148,7 @@ export class Runner {
         this.state.item = editor.item.id;
         this.state.mode = mode;
         editor.state.running = true;
-        this.output.write(t('Run'), t('Running {name}.', { name }));
+        this.output.write(t('Execution'), t('Running {name}.', { name }));
         this.watch(editor);
         this.arrive(null);
         return true;
@@ -160,7 +160,7 @@ export class Runner {
         const editor = this.editor!;
         const at = run.at!;
         editor.showRun({ at: at.id, passed: run.passed, followed: run.followed, flowing });
-        this.output.write(t('Run'), lineOf(at));
+        this.output.write(t('Execution'), lineOf(at));
         this.bringIntoView(at.id);
         if (this.state.mode === 'running') this.timer = setTimeout(() => this.next(), pauseOf(at));
     }
@@ -204,7 +204,7 @@ export class Runner {
                 return;
             }
             this.state.mode = goOn;
-            this.output.write(t('Run'), t('Chose {way}.', { way: ways[k].text }));
+            this.output.write(t('Execution'), t('Chose {way}.', { way: ways[k].text }));
             this.take(ways[k]);
         });
     }
@@ -251,7 +251,7 @@ export class Runner {
             editor.showRun(null);
             editor.state.running = false;
         }
-        this.output.write(t('Run'), text);
+        this.output.write(t('Execution'), text);
     }
 
     private clearTimer(): void {

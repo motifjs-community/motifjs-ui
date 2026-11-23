@@ -1,13 +1,15 @@
 import { Component, FromService, reactive } from '@motifx/core';
 import { Button, CheckBox, ComboBox, DropDown, ListBox, NumberBox, Stack, TextArea, TextBox } from '@motifx-community/ui';
 import { durationText } from '../documents/flow-kinds';
-import { COLUMN_TYPES, addColumn, editColumn, editRelation, moveColumn, removeColumn, renameTable, tableOf, type ManySide, type OneSide } from '../documents/tables';
+import { COLUMN_TYPES, addColumn, editColumn, editColumnQuery, editRelation, moveColumn, removeColumn, renameTable, tableOf, type ManySide, type OneSide } from '../documents/tables';
 import { glyphIcon } from '../icons';
 import { t } from '../locale';
 import type { FlowNode, FlowStepData, FlowStepKind } from '../model/flow-node';
-import type { TableColumn, TableNode } from '../model/table-node';
+import type { ColumnQuery, TableColumn, TableNode, TableRelation } from '../model/table-node';
 import { manySides } from '../parts/ask-relation';
 import { Solution } from '../model/Solution';
+import { takesValue } from '../sql/select-query';
+import type { SqlCompare, SqlJoinType } from '../sql/sql-ast';
 import { Workspace } from '../Workspace';
 
 type Mode = 'none' | 'document' | 'step' | 'connection' | 'table' | 'relation' | 'many';
@@ -184,6 +186,105 @@ export class PropertiesPanel extends Component<HTMLDivElement> {
         if (!this.state.columnProblem && patch.name) this.state.column = patch.name.trim();
     }
 
+    private editQuery(patch: Partial<ColumnQuery>): void {
+        const editor = this.workspace.active;
+        const table = this.table();
+        const column = this.column();
+        if (editor && table && column) editColumnQuery(editor, table.id, column.name, patch);
+    }
+
+    /** What the column selected does in the query: in the result or not, its name there, its summary, the order, the filter. */
+    private queryFields() {
+        const w = this.workspace;
+        const column = () => this.column();
+        const query = () => column()?.query;
+        const none = { value: 'none', text: t('None') };
+        const summaries = [none, { value: 'group', text: t('Group by') }, { value: 'count', text: t('Count') }, { value: 'sum', text: t('Sum') }, { value: 'avg', text: t('Average') }, { value: 'min', text: t('Smallest') }, { value: 'max', text: t('Largest') }];
+        const sorts = [none, { value: 'asc', text: t('Ascending') }, { value: 'desc', text: t('Descending') }];
+        const compares = [
+            none,
+            { value: '=', text: t('Equal to') },
+            { value: '<>', text: t('Not equal to') },
+            { value: '<', text: t('Less than') },
+            { value: '<=', text: t('At most') },
+            { value: '>', text: t('More than') },
+            { value: '>=', text: t('At least') },
+            { value: 'like', text: t('Like (% for any text)') },
+            { value: 'isNull', text: t('Is empty') },
+            { value: 'isNotNull', text: t('Is not empty') }
+        ];
+        const filter = () => query()?.filter;
+        return (
+            <Stack gap="sm">
+                <h4 class="fs-properties__subtitle">{t('In the query')}</h4>
+                <CheckBox
+                    label={t('Its values are in the result')}
+                    value={() => !!column()?.checked}
+                    onValueChanged={(e) => {
+                        const table = this.table();
+                        if (e.byUser && table && column()) w.active?.diagram.setColumnChecked(table.id, column()!.name, !!e.value);
+                    }}
+                />
+                <TextBox
+                    label={t('Name in the result')}
+                    updateOn="change"
+                    stretch
+                    value={() => query()?.alias ?? ''}
+                    onValueChanged={(e) => e.byUser && this.editQuery({ alias: (e.value ?? '').trim() || undefined })}
+                />
+                <DropDown
+                    label={t('Summary')}
+                    items={summaries}
+                    textField="text"
+                    valueField="value"
+                    stretch
+                    value={() => query()?.summary ?? 'none'}
+                    onValueChanged={(e) => e.byUser && this.editQuery({ summary: e.value === 'none' ? undefined : (e.value as ColumnQuery['summary']) })}
+                />
+                <Stack orientation="horizontal" gap="sm">
+                    <DropDown
+                        label={t('Sort')}
+                        items={sorts}
+                        textField="text"
+                        valueField="value"
+                        stretch
+                        value={() => query()?.sort ?? 'none'}
+                        onValueChanged={(e) => e.byUser && this.editQuery({ sort: e.value === 'none' ? undefined : (e.value as 'asc' | 'desc') })}
+                    />
+                    <NumberBox
+                        label={t('Order')}
+                        updateOn="change"
+                        min={1}
+                        stretch
+                        hint={t('Among the columns sorted by, its place: 1 sorts first')}
+                        x-display={() => !!query()?.sort}
+                        value={() => query()?.sortOrder ?? null}
+                        onValueChanged={(e) => e.byUser && this.editQuery({ sortOrder: e.value ?? undefined })}
+                    />
+                </Stack>
+                <Stack orientation="horizontal" gap="sm">
+                    <DropDown
+                        label={t('Filter')}
+                        items={compares}
+                        textField="text"
+                        valueField="value"
+                        stretch
+                        value={() => filter()?.compare ?? 'none'}
+                        onValueChanged={(e) => e.byUser && this.editQuery({ filter: e.value === 'none' ? undefined : { compare: e.value as SqlCompare, value: filter()?.value } })}
+                    />
+                    <TextBox
+                        label={t('Value')}
+                        updateOn="change"
+                        stretch
+                        x-display={() => !!filter() && takesValue(filter()!.compare)}
+                        value={() => filter()?.value ?? ''}
+                        onValueChanged={(e) => e.byUser && filter() && this.editQuery({ filter: { compare: filter()!.compare, value: e.value ?? '' } })}
+                    />
+                </Stack>
+            </Stack>
+        );
+    }
+
     private tableFields() {
         const w = this.workspace;
         const table = () => this.table();
@@ -237,6 +338,7 @@ export class PropertiesPanel extends Component<HTMLDivElement> {
                     <p class="fs-quiet" x-display={() => !!column()?.foreignKey}>
                         {t('A foreign key: a relation starts from it.')}
                     </p>
+                    {this.queryFields()}
                 </Stack>
             </Stack>
         );
@@ -256,7 +358,14 @@ export class PropertiesPanel extends Component<HTMLDivElement> {
             { value: 'one', text: t('Exactly one') },
             { value: 'zero-or-one', text: t('Zero or one') }
         ];
-        const edit = (sides: { many?: ManySide; one?: OneSide }) => {
+        const joins = [
+            { value: 'auto', text: t('As the foreign key says') },
+            { value: 'inner', text: t('Inner') },
+            { value: 'left', text: t('Left') },
+            { value: 'right', text: t('Right') },
+            { value: 'full', text: t('Full') }
+        ];
+        const edit = (sides: { many?: ManySide; one?: OneSide; join?: SqlJoinType | null }) => {
             const id = w.active?.state.edges[0];
             if (id) editRelation(w.active!, id, sides);
         };
@@ -281,6 +390,16 @@ export class PropertiesPanel extends Component<HTMLDivElement> {
                     stretch
                     value={() => (edge()?.targetMarker as OneSide | undefined) ?? 'one'}
                     onValueChanged={(e) => e.byUser && edit({ one: e.value as OneSide })}
+                />
+                <DropDown
+                    label={t('Join in the query')}
+                    items={joins}
+                    textField="text"
+                    valueField="value"
+                    stretch
+                    helpText={t('Inner keeps the rows both tables have; Left every row of the tables joined before; Right every row of the table joined; Full every row of both. By the foreign key: Left where it may be empty, else Inner.')}
+                    value={() => (edge() as TableRelation | undefined)?.join ?? 'auto'}
+                    onValueChanged={(e) => e.byUser && edit({ join: e.value === 'auto' ? null : (e.value as SqlJoinType) })}
                 />
             </Stack>
         );

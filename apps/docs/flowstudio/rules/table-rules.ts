@@ -2,6 +2,8 @@ import type { DiagramData, DiagramEdge } from '@motifx-community/ui';
 import { t } from '../locale';
 import type { Problem } from '../model/problem';
 import type { TableColumn, TableNode } from '../model/table-node';
+import { sqlType } from '../sql/schema-script';
+import { filterLiteral, joinPlan, selectOf, takesValue } from '../sql/select-query';
 import { freeProblemId, type CheckedItem } from './checked-item';
 
 /** A name SQL takes as it is: letters, digits and `_`, not first a digit. */
@@ -19,6 +21,11 @@ const typeKey = (type: string | undefined) => (type ?? '').toLowerCase().replace
  * - `T005` a relation between columns of two types; `T006` a relation to a column that is no key (warning).
  * - `T007` a table without columns (warning); `T008` a column without a type (warning).
  * - `T009` a relation that names a column not there.
+ *
+ * And of its query: `T010` a table of the query no relation joins to the others; `T011` a filter whose value the column's
+ * type does not take; `T012` two columns of the result with one name; `T013` a sum or an average of a column that is not a
+ * number; `T014` a filter without a value (warning), which is left out. A name given in the result is a name SQL takes
+ * (`T004`).
  */
 export function checkTables(item: CheckedItem, data: DiagramData): Problem[] {
     const tables = data.nodes.filter((node): node is TableNode => node.kind === 'table');
@@ -71,6 +78,40 @@ export function checkTables(item: CheckedItem, data: DiagramData): Problem[] {
         }
         if (from.type && to.type && typeKey(from.type) !== typeKey(to.type)) add('error', 'T005', t('The relation {name} joins a column of type {from} to one of type {to}.', { name: relationName(edge), from: from.type, to: to.type }), { edge });
         if (!to.primaryKey && !to.unique) add('warning', 'T006', t('The relation {name} names a column that is no key of its table.', { name: relationName(edge) }), { edge });
+    }
+
+    // The query of the columns chosen.
+    const plan = joinPlan(data);
+    for (const table of plan.apart) add('error', 'T010', t('The table {name} is in the query, but no relation joins it to {first}.', { name: nameOf(table), first: nameOf(plan.from ?? undefined) }), { table });
+    for (const table of tables) {
+        for (const column of table.columns) {
+            const query = column.query;
+            if (!query) continue;
+            const at = { table, column: column.name };
+            const full = `${nameOf(table)}.${column.name}`;
+            const filter = query.filter;
+            if (filter && takesValue(filter.compare)) {
+                if (!filter.value) add('warning', 'T014', t('The filter of {column} has no value to compare with: it is left out.', { column: full }), at);
+                else if (!filterLiteral(column, filter.value)) add('error', 'T011', t('The filter of {column} compares with {value}, which a column of type {type} does not take.', { column: full, value: filter.value, type: column.type ?? '' }), at);
+            }
+            const type = sqlType(column.type)?.name;
+            if ((query.summary === 'sum' || query.summary === 'avg') && type !== 'int' && type !== 'bigint' && type !== 'decimal') {
+                add('error', 'T013', t('{column} is not a number: its rows cannot be summed or averaged.', { column: full }), at);
+            }
+            const alias = query.alias?.trim();
+            if (alias && !SQL_NAME.test(alias)) add('error', 'T004', t('{name} cannot name a column of the result in SQL: use letters, digits and _, not first a digit.', { name: alias }), at);
+        }
+    }
+    const select = selectOf(data);
+    const named = new Set<string>();
+    for (const column of select?.columns ?? []) {
+        const ref = column.value.kind === 'column' ? column.value : column.value.column;
+        const name = column.alias ?? ref.column;
+        if (named.has(name.toLowerCase())) {
+            const table = tables.find((one) => nameOf(one) === ref.table);
+            add('error', 'T012', t('Two columns of the result of the query are named {name}.', { name }), { table, column: ref.column });
+        }
+        named.add(name.toLowerCase());
     }
     return found;
 }

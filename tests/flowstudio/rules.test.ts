@@ -86,4 +86,21 @@ describe('FlowStudio, the rules of a diagram of tables', () => {
         expect(found.map((p) => `${p.code}:${p.edge}`)).toEqual(['T005:orders.customer_id', 'T006:orders.email', 'T009:orders.gone']);
         expect(found[0]).toMatchObject({ text: 'The relation orders.customer_id → customers.id joins a column of type bigint to one of type int.', place: 'orders.customer_id → customers.id' });
     });
+
+    it('find what keeps the query from being made: a table apart, a filter its type does not take, a name twice, a sum of text', () => {
+        const data = {
+            nodes: [
+                table('a', [
+                    { name: 'id', type: 'int', primaryKey: true, checked: true, query: { filter: { compare: '>', value: 'x' } } },
+                    { name: 'label', type: 'text', checked: true, query: { summary: 'sum', alias: 'id' } }
+                ]),
+                table('b', [{ name: 'id', type: 'int', primaryKey: true, checked: true }, { name: 'note', type: 'text', query: { alias: '2nd', filter: { compare: '=' } } }])
+            ],
+            edges: []
+        };
+        expect(codes(data, checkTables)).toEqual(['T010:b', 'T011:a', 'T013:a', 'T014:b', 'T004:b', 'T012:a']);
+        const found = checkTables(item, data);
+        expect(found.find((p) => p.code === 'T010')).toMatchObject({ severity: 'error', text: 'The table b is in the query, but no relation joins it to a.' });
+        expect(found.find((p) => p.code === 'T014')).toMatchObject({ severity: 'warning', place: 'b.note' });
+    });
 });

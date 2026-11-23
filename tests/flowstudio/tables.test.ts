@@ -44,7 +44,7 @@ describe('FlowStudio, the tables of a diagram', () => {
         expect(editColumn(editor, 'orders', 'status', { name: 'BUYER_ID' })).toBe('Another column of the table has this name.');
         expect(editColumn(editor, 'orders', 'status', { name: ' ' })).toBe('Give it a name.');
         expect(editColumn(editor, 'orders', 'status', { primaryKey: true, nullable: false })).toBeNull();
-        expect(tableOf(editor, 'orders')!.columns.find((c) => c.name === 'status')).toEqual({ name: 'status', type: 'varchar(20)', primaryKey: true });
+        expect(tableOf(editor, 'orders')!.columns.find((c) => c.name === 'status')).toEqual({ name: 'status', type: 'varchar(20)', primaryKey: true, query: { filter: { compare: '=', value: 'shipped' } } });
     });
 
     it('takes a column away with its relations, and moves one up and down', () => {

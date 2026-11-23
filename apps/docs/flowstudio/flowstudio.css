@@ -433,3 +433,37 @@ body {
 .fs-ask-way {
   margin: 0;
 }
+
+/* A .sql document: its bar, and the text to read, which scrolls. */
+.fs-sql {
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+  min-block-size: 0;
+}
+
+.fs-sql__bar {
+  padding: var(--mx-space-2) var(--mx-space-3);
+  border-block-end: var(--mx-border-width-1) solid var(--mx-color-stroke-divider);
+}
+
+.fs-sql__end {
+  flex: 1;
+}
+
+.fs-sql__none {
+  padding: var(--mx-space-3);
+}
+
+.fs-sql__code {
+  flex: 1;
+  min-block-size: 0;
+  margin: 0;
+  padding: var(--mx-space-3);
+  overflow: auto;
+  font-family: var(--mx-font-family-mono);
+  font-size: var(--mx-font-size-caption);
+  line-height: 1.5;
+  white-space: pre;
+  tab-size: 4;
+}

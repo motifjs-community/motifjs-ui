@@ -1,5 +1,6 @@
 import type { DiagramEdge, DiagramNode, DiagramPoint } from '@motifx-community/ui';
-import type { TableColumn, TableNode } from '../model/table-node';
+import type { ColumnQuery, TableColumn, TableNode, TableRelation } from '../model/table-node';
+import type { SqlJoinType } from '../sql/sql-ast';
 import type { ItemEditor } from './ItemEditor';
 import { freePlace } from './placement';
 
@@ -60,6 +61,10 @@ export function syncForeignKeys(nodes: readonly DiagramNode[], edges: readonly D
 export function attachTables(editor: ItemEditor): void {
     editor.dropped = (at) => insertTable(editor, at);
     editor.settle = () => syncForeignKeys(editor.nodes, editor.edges);
+    // Every table shows the boxes of the query, one made before them too.
+    const without = tablesOf(editor).filter((table) => !table.checkable);
+    for (const table of without) table.checkable = true;
+    if (without.length) editor.diagram.refresh();
 }
 
 /** Adds a table with a key: centered on `at`, else beside the only table selected, else in the middle of the view; it is selected. */
@@ -67,7 +72,7 @@ export function insertTable(editor: ItemEditor, at?: DiagramPoint): void {
     const d = editor.diagram;
     const names = tablesOf(editor).map((table) => table.text ?? '');
     const name = freeName('new_table', names);
-    const table: TableNode = { id: freeId(editor.nodes, name), x: 0, y: 0, kind: 'table', text: name, columns: [{ name: 'id', type: 'int', primaryKey: true }] };
+    const table: TableNode = { id: freeId(editor.nodes, name), x: 0, y: 0, kind: 'table', text: name, checkable: true, columns: [{ name: 'id', type: 'int', primaryKey: true }] };
     const beside = !at && editor.state.nodes.length === 1 ? d.nodeRect(editor.state.nodes[0]) : null;
     if (at) {
         table.x = snap(at.x - 90);
@@ -176,11 +181,26 @@ export function addRelation(editor: ItemEditor, spec: RelationSpec): string | nu
 }
 
 /** Changes how many rows each side of a relation takes. */
-export function editRelation(editor: ItemEditor, id: string, sides: { many?: ManySide; one?: OneSide }): void {
+export function editRelation(editor: ItemEditor, id: string, sides: { many?: ManySide; one?: OneSide; join?: SqlJoinType | null }): void {
     editor.changeAll(() => {
-        const edge = editor.edge(id);
+        const edge = editor.edge(id) as TableRelation | undefined;
         if (!edge) return;
         if (sides.many) edge.sourceMarker = sides.many;
         if (sides.one) edge.targetMarker = sides.one;
+        // `null`: the query joins as the foreign key says.
+        if (sides.join) edge.join = sides.join;
+        else if (sides.join === null) delete edge.join;
+    });
+}
+
+/** Changes what a column does in the query, as one step: `patch` gives the new parts, `undefined` takes a part away. */
+export function editColumnQuery(editor: ItemEditor, id: string, name: string, patch: Partial<ColumnQuery>): void {
+    editor.changeAll(() => {
+        const column = tableOf(editor, id)?.columns.find((c) => c.name === name);
+        if (!column) return;
+        const query: ColumnQuery = { ...column.query, ...patch };
+        for (const key of Object.keys(query) as (keyof ColumnQuery)[]) if (query[key] === undefined) delete query[key];
+        if (Object.keys(query).length) column.query = query;
+        else delete column.query;
     });
 }
