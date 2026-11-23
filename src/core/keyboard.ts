@@ -353,6 +353,16 @@ function isTextChord(e: KeyboardEvent): boolean {
   return CARET_KEYS.has(e.key) || TEXT_LETTERS.some((letter) => e.key.toLowerCase() === letter || physicalKeyMatches(letter, e));
 }
 
+/**
+ * Whether a shortcut of the page answers `e` where it is pressed: a key a command was given, which a part that gives
+ * the same key a meaning of its own (a menu's F10) leaves to it. A command that is off keeps its key too.
+ */
+export function claimsShortcut(e: KeyboardEvent): boolean {
+  const hits: Hit[] = [];
+  for (const reg of registrations) for (const chords of reg.sequences) hits.push({ reg, chords });
+  return findShortcuts(hits, 0, e, windowsOf(e, windowOfEvent(e))).length > 0;
+}
+
 function runShortcuts(e: KeyboardEvent, windows: KeyWindows): boolean {
   const hits: Hit[] = [];
   for (const reg of registrations) for (const chords of reg.sequences) hits.push({ reg, chords });

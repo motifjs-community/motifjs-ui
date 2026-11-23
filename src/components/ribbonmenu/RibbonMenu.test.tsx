@@ -1,6 +1,7 @@
 import { Component, reactive } from '@motifx/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { mountHost, tick } from '../../../tests/helpers';
+import { commands } from '../../core/command-registry';
 import { whenMeasured } from '../../core/measure';
 import { uiLocale } from '../../core/ui-locale';
 import { TextBox } from '../textbox/TextBox';
@@ -381,6 +382,18 @@ describe('RibbonMenu', () => {
         document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
         await whenMeasured(menu);
         expect(menu.element.querySelector('.mx-ribbon-menu__hints')).toBeNull();
+        // An F10 a command of the page takes is the command's; without the command it shows the hints.
+        let stepped = 0;
+        const stop = commands.add({ key: 'test-step', scope: menu, shortcut: 'F10', run: () => void stepped++ });
+        tab(menu, 'home').focus();
+        document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'F10', bubbles: true, cancelable: true }));
+        expect(stepped).toBe(1);
+        expect(menu.element.querySelector('.mx-ribbon-menu__hints')).toBeNull();
+        stop();
+        document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'F10', bubbles: true, cancelable: true }));
+        expect(menu.element.querySelector('.mx-ribbon-menu__hints')).not.toBeNull();
+        document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        await whenMeasured(menu);
         menu.keyHints = false;
         await settle();
         document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'F10', bubbles: true }));

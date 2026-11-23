@@ -9,6 +9,7 @@ import { follow } from "../../core/follow";
 import { givenField, givenList, givenValue } from "../../core/given-field";
 import { glyph, moreMark } from "../../core/glyphs";
 import type { IconSource } from "../../core/icon-source";
+import { claimsShortcut } from "../../core/keyboard";
 import { liveControls } from "../../core/live-controls";
 import { boxOf, isRendered, isRtl, lengthOf, measure, mediaOf, onLayout, probeLengths, readAgain, sameWindow, scrollBy, whenMeasured } from "../../core/measure";
 import { onDocument } from "../../core/window-events";
@@ -1604,7 +1605,8 @@ export class RibbonMenu extends Control<HTMLDivElement, RibbonMenuProps> {
             return;
         }
         if (this.altDown) this.altChord = true;
-        if (e.key === 'F10' && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && this.claimsKeys(e)) {
+        // An F10 the page gives a command (a step of a run, say) is the command's.
+        if (e.key === 'F10' && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && !claimsShortcut(e) && this.claimsKeys(e)) {
             e.preventDefault();
             this.showKeyHints();
         }
