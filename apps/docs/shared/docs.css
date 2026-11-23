@@ -1359,3 +1359,12 @@ ul.docs-list {
   font-size: var(--mx-font-size-caption);
   color: var(--mx-color-fg-secondary);
 }
+
+/* Diagram, Custom nodes: the look a kind of node of the app's own adds with its class. */
+.mx-diagram__node.org-person {
+  border-inline-start: 4px solid var(--mx-color-accent-solid);
+}
+
+.mx-diagram__node.org-person[data-selected] {
+  background: var(--mx-color-accent-subtle);
+}

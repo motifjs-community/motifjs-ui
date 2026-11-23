@@ -301,7 +301,8 @@ export const GROUPS = [
     pages: [
       { id: 'diagram', label: 'Overview', title: 'Diagram', path: '/diagram', related: ['diagram-connections', 'diagram-editing', 'diagram-api'] },
       { id: 'diagram-connections', label: 'Connections', title: 'Diagram: Connections', path: '/diagram/connections', related: ['diagram', 'diagram-editing', 'diagram-api'] },
-      { id: 'diagram-nodes', label: 'Nodes and styles', title: 'Diagram: Nodes and styles', path: '/diagram/nodes', related: ['diagram', 'diagram-connections', 'diagram-api'] },
+      { id: 'diagram-nodes', label: 'Nodes and styles', title: 'Diagram: Nodes and styles', path: '/diagram/nodes', related: ['diagram-custom-nodes', 'diagram-connections', 'diagram-api'] },
+      { id: 'diagram-custom-nodes', label: 'Custom nodes', title: 'Diagram: Custom nodes', path: '/diagram/custom-nodes', related: ['diagram-nodes', 'diagram-connections', 'diagram-api'] },
       { id: 'diagram-tables', label: 'Tables and classes', title: 'Diagram: Tables and classes', path: '/diagram/tables', related: ['diagram-nodes', 'diagram-connections', 'diagram-api'] },
       { id: 'diagram-layout', label: 'Layout, map and export', title: 'Diagram: Layout, map and export', path: '/diagram/layout', related: ['diagram', 'diagram-commands', 'diagram-api'] },
       { id: 'diagram-editing', label: 'Moving and selecting', title: 'Diagram: Moving and selecting', path: '/diagram/editing', related: ['diagram-commands', 'diagram-keyboard', 'diagram-api'] },

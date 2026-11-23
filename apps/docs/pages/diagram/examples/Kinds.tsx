@@ -1,7 +1,7 @@
 import { reactive } from '@motifx/core';
 import { Badge, Button, Diagram, Stack, Switch, TextBox, type DiagramEdge, type DiagramNode, type DiagramNodeKind } from '@motifx-community/ui';
 
-/** A step of the app's own: its fields are reactive, so the controls inside the node and the rest of the page share them. */
+/** A step of the app's own: plain data on the node, which the content binds to through a reactive object. */
 interface Step extends DiagramNode {
     data: { name: string; enabled: boolean; runs: number };
 }
@@ -9,7 +9,7 @@ interface Step extends DiagramNode {
 /** Kinds of node of the app's own: kit controls inside the nodes, ports of the kind, and a title bar that drags the node. */
 export default function Kinds() {
     const s = reactive({ said: 'Rename a step, turn it off, or run it. Drag a step by its title.' });
-    const step = (id: string, x: number, y: number, name: string, kind = 'step'): Step => ({ id, x, y, kind, width: 240, data: reactive({ name, enabled: true, runs: 0 }) });
+    const step = (id: string, x: number, y: number, name: string, kind = 'step'): Step => ({ id, x, y, kind, width: 240, text: name, data: { name, enabled: true, runs: 0 } });
     const nodes: Step[] = [step('fetch', 0, 0, 'Fetch orders'), step('check', 320, 0, 'Check stock'), step('route', 640, 40, 'In stock?', 'branch')];
     const edges: DiagramEdge[] = [
         { id: 'a', source: 'fetch', sourcePort: 'out', target: 'check', targetPort: 'in' },
@@ -22,9 +22,11 @@ export default function Kinds() {
                 { id: 'in', side: 'left', direction: 'target' },
                 { id: 'out', side: 'right', direction: 'source' },
             ],
-            // Made once per node, with JSX: the controls are the kit's own, bound to the step's fields.
+            // Made once per node, with JSX: the controls are the kit's own, bound to the step's fields; what they write goes to `data`.
             content: (context) => {
-                const d = context.node.data;
+                const d = reactive(context.node.data);
+                // The name a screen reader hears follows the one the user types.
+                context.label(() => d.name);
                 return (
                     <Stack gap="sm">
                         <Stack orientation="horizontal" justify="space-between" align="center" ref={(head: Stack) => context.dragHandle(head)}>
@@ -56,7 +58,7 @@ export default function Kinds() {
             ],
             content: (context) => (
                 <Stack gap="sm">
-                    <strong>{() => context.node.data.name}</strong>
+                    <strong>{context.node.text}</strong>
                     <Stack orientation="horizontal" justify="end" gap="lg">
                         <small>Yes</small>
                     </Stack>
@@ -76,10 +78,6 @@ export default function Kinds() {
                 edges={edges}
                 kinds={kinds}
                 autoFit
-                // A copy gets reactive fields of its own, so its controls work like those of the step it copies.
-                onPasting={(e) => {
-                    for (const node of e.nodes as Step[]) node.data = reactive({ ...node.data, runs: 0 });
-                }}
             />
             <output>{() => s.said}</output>
         </Stack>

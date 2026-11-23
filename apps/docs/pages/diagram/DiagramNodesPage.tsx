@@ -15,7 +15,7 @@ export default function DiagramNodesPage() {
 
             <Section anchor="kinds" title="Node kinds and controls">
                 <p>
-                    <Rich text="A node names its kind in `kind`, and `kinds` gives each kind its content: any control of the kit, made with JSX or in code, once per node. `update` writes what changed when the node is drawn again, after `refresh()`, an undo or a resize; content bound to reactive fields of the app needs none. A kind also gives the ports, classes, size limits and resizing of its nodes." />
+                    <Rich text="A node names its kind in `kind`, and `kinds` gives each kind its content: any control of the kit, made with JSX or in code, once per node. `update` writes what changed when the node is drawn again, after `refresh()`, an undo or a resize; content bound to reactive fields of the app needs none. A kind also gives the ports, classes, size limits and resizing of its nodes. [Custom nodes](/diagram/custom-nodes) builds kinds step by step." />
                 </p>
                 <p>
                     <Rich text="A press on a control inside a node belongs to the control, so the node does not move while the user types, clicks or flips a switch. `context.dragHandle(part)` makes one part, such as a title bar, the only place that drags the node; elsewhere a press only selects it." />
