@@ -46,6 +46,7 @@ export type { DiagramResizeSide } from './diagram-resize-side';
 export type { DiagramNodeResizingEventArgs } from './diagram-node-resizing-event-args';
 export type { DiagramNodeResizedEventArgs } from './diagram-node-resized-event-args';
 export type { DiagramNodeToggledEventArgs } from './diagram-node-toggled-event-args';
+export type { DiagramColumnCheckedEventArgs } from './diagram-column-checked-event-args';
 export type { DiagramTableNode } from './diagram-table-node';
 export type { DiagramTableColumn } from './diagram-table-column';
 export type { DiagramClassNode } from './diagram-class-node';

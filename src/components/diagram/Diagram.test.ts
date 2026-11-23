@@ -1182,6 +1182,35 @@ describe('Diagram, tables and classes', () => {
     expect(node.querySelector('.mx-diagram__toggle')?.getAttribute('aria-expanded')).toBe('false');
   });
 
+  it('shows a box before each column of a checkable table, which the user ticks as a step of the history', () => {
+    const orders: DiagramTableNode = { id: 'orders', x: 0, y: 0, kind: 'table', text: 'orders', checkable: true, columns: [{ name: 'id', type: 'int', checked: true }, { name: 'total', type: 'decimal' }] };
+    const told: unknown[] = [];
+    const diagram = make({ nodes: [orders], onColumnChecked: (e) => told.push({ column: e.column.name, checked: e.checked, byUser: e.byUser }) });
+    const node = nodeOf(diagram, 'orders');
+    const boxes = () => [...node.querySelectorAll<HTMLInputElement>('.mx-diagram__table-check .mx-toggle-field__input')];
+    expect(node.querySelector('.mx-diagram__table-rows')?.hasAttribute('data-checkable')).toBe(true);
+    expect(boxes().map((box) => box.checked)).toEqual([true, false]);
+    expect(node.querySelector('.mx-diagram__table-row[data-column="total"] .mx-diagram__table-check')?.textContent).toContain('Choose total');
+    boxes()[1].click();
+    expect(orders.columns[1].checked).toBe(true);
+    expect(told).toEqual([{ column: 'total', checked: true, byUser: true }]);
+    diagram.undo();
+    expect(orders.columns[1].checked).toBeUndefined();
+    expect(boxes()[1].checked).toBe(false);
+    // Read-only, a box keeps its column as it is; the app still ticks it.
+    diagram.readOnly = true;
+    boxes()[0].click();
+    expect(orders.columns[0].checked).toBe(true);
+    expect(diagram.setColumnChecked('orders', 'id', false)).toBe(true);
+    expect(boxes()[0].checked).toBe(false);
+    expect(told.at(-1)).toEqual({ column: 'id', checked: false, byUser: false });
+    expect(diagram.setColumnChecked('orders', 'gone', true)).toBe(false);
+    orders.checkable = false;
+    diagram.refresh();
+    expect(boxes()).toHaveLength(0);
+    expect(node.querySelector('.mx-diagram__table-rows')?.hasAttribute('data-checkable')).toBe(false);
+  });
+
   it('draws a class: its stereotype over its name, its fields and methods with who sees them', () => {
     const shape: DiagramClassNode = {
       id: 'shape',

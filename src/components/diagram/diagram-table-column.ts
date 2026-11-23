@@ -8,4 +8,6 @@ export interface DiagramTableColumn {
   primaryKey?: boolean;
   foreignKey?: boolean;
   unique?: boolean;
+  /** Whether its box is ticked, in a table that shows one (`checkable`). */
+  checked?: boolean;
 }

@@ -989,6 +989,7 @@
   "diagramAlignBottom": "Align bottom",
   "diagramCollapse": "Collapse",
   "diagramExpand": "Expand",
+  "diagramColumnCheck": "Choose {name}",
   "diagramResized": "{name}: {width} by {height}.",
   "diagramReshaped": "Changed the line from {source} to {target}.",
   "diagramLayout": "Lay out",

@@ -5,6 +5,7 @@ import { orderControls } from '../../core/order-controls';
 import { kept, mark, put, text } from '../../core/part-writes';
 import { uiLocale } from '../../core/ui-locale';
 import { Button } from '../button/Button';
+import { CheckBox } from '../checkbox/CheckBox';
 import type { DiagramClassMember } from './diagram-class-member';
 import type { DiagramClassNode } from './diagram-class-node';
 import type { DiagramNode } from './diagram-node';
@@ -28,6 +29,8 @@ const CLASS_PORTS: readonly DiagramPort[] = [
 /** The parts of a row of a table. */
 interface TableRow {
   row: Component<HTMLDivElement>;
+  /** The box of a table that shows one. */
+  check: CheckBox | null;
   key: Component<HTMLSpanElement>;
   name: Component<HTMLSpanElement>;
   type: Component<HTMLSpanElement>;
@@ -36,9 +39,10 @@ interface TableRow {
 /**
  * The kinds every diagram knows: a group and a lane, which hold other nodes under a title (a lane's title runs down its
  * side); a note, text with no ports; a table, its columns in rows with a port beside each; and a class, its members in
- * compartments. Groups, lanes, tables and classes collapse with the button in their header: `toggle` does it.
+ * compartments. Groups, lanes, tables and classes collapse with the button in their header: `toggle` does it. The box
+ * of a column of a table the user ticks or clears: `check` does it.
  */
-export function builtInKinds<N extends DiagramNode>(toggle: (node: N) => void): Record<string, DiagramNodeKind<N>> {
+export function builtInKinds<N extends DiagramNode>(toggle: (node: N) => void, check: (node: N, column: string, checked: boolean) => void): Record<string, DiagramNodeKind<N>> {
   const toggleOf = (context: DiagramNodeContext<N>): Button => {
     // A read-only diagram shows whether the node is open and keeps it so.
     const button = new Button({ variant: 'ghost', size: 'sm', icon: () => glyph('chevron-down'), disabled: () => context.diagram.readOnly, onclick: () => toggle(context.node) });
@@ -98,6 +102,8 @@ export function builtInKinds<N extends DiagramNode>(toggle: (node: N) => void): 
       if (!t) return;
       text(t.title, context.node.text ?? '');
       writeToggle(t.button, !!context.node.collapsed);
+      const checkable = !!(context.node as unknown as Partial<DiagramTableNode>).checkable;
+      mark(t.rows, 'data-checkable', checkable);
       const order: Component<HTMLDivElement>[] = [];
       const seen = new Set<string>();
       for (const column of columnsOf(context.node)) {
@@ -106,7 +112,7 @@ export function builtInKinds<N extends DiagramNode>(toggle: (node: N) => void): 
         let row = t.byName.get(column.name);
         if (!row) {
           const line = part<HTMLDivElement>(t.rows, 'div', 'mx-diagram__table-row');
-          row = { row: line, key: part<HTMLSpanElement>(line, 'span', 'mx-diagram__table-key'), name: part<HTMLSpanElement>(line, 'span', 'mx-diagram__table-name'), type: part<HTMLSpanElement>(line, 'span', 'mx-diagram__table-type') };
+          row = { row: line, check: null, key: part<HTMLSpanElement>(line, 'span', 'mx-diagram__table-key'), name: part<HTMLSpanElement>(line, 'span', 'mx-diagram__table-name'), type: part<HTMLSpanElement>(line, 'span', 'mx-diagram__table-type') };
           t.byName.set(column.name, row);
           context.anchor(column.name, line);
         }
@@ -116,6 +122,20 @@ export function builtInKinds<N extends DiagramNode>(toggle: (node: N) => void): 
         text(row.key, keys.map((k) => (k === 'primary' ? 'PK' : k === 'foreign' ? 'FK' : 'UK')).join(' '));
         text(row.name, column.name);
         text(row.type, column.type ?? '');
+        if (checkable && !row.check) {
+          const name = column.name;
+          // A read-only diagram shows the boxes as they are and keeps them so.
+          row.check = new CheckBox({ labelMode: 'hidden', readOnly: () => context.diagram.readOnly, onValueChanged: (e) => e.byUser && check(context.node, name, !!e.value) });
+          row.check.class.add('mx-diagram__table-check');
+          row.row.controls.insert(0, row.check);
+        } else if (!checkable && row.check) {
+          removePart(row.check);
+          row.check = null;
+        }
+        if (row.check) {
+          if (row.check.value !== !!column.checked) row.check.value = !!column.checked;
+          row.check.label = uiLocale.text('diagramColumnCheck', { name: column.name });
+        }
         order.push(row.row);
       }
       for (const [name, row] of t.byName) {

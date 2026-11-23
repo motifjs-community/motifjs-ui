@@ -18,6 +18,8 @@ import type { DiagramAlignment } from './diagram-alignment';
 import type { DiagramBackground } from './diagram-background';
 import type { DiagramChange } from './diagram-change';
 import type { DiagramNodeToggledEventArgs } from './diagram-node-toggled-event-args';
+import type { DiagramColumnCheckedEventArgs } from './diagram-column-checked-event-args';
+import type { DiagramTableNode } from './diagram-table-node';
 import type { DiagramHistoryChangedEventArgs } from './diagram-history-changed-event-args';
 import { builtInKinds } from './diagram-kinds';
 import type { DiagramNodeKind } from './diagram-node-kind';
@@ -243,12 +245,16 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
   private readonly nodeResizingEmitter = new Emitter<DiagramNodeResizingEventArgs<N>>();
   private readonly nodeResizedEmitter = new Emitter<DiagramNodeResizedEventArgs<N>>();
   private readonly nodeToggledEmitter = new Emitter<DiagramNodeToggledEventArgs<N>>();
+  private readonly columnCheckedEmitter = new Emitter<DiagramColumnCheckedEventArgs<N>>();
   private readonly edgeReshapingEmitter = new Emitter<DiagramEdgeReshapingEventArgs<E>>();
   private readonly edgeReshapedEmitter = new Emitter<DiagramEdgeReshapedEventArgs<E>>();
   /** The points of the lines whose two nodes are moving, as they were when the move began, and where the source node stood. */
   private carried: { edge: E; points: DiagramPoint[]; x: number; y: number }[] = [];
   /** The kinds every diagram knows, under the app's own. */
-  private readonly builtIn: Record<string, DiagramNodeKind<N>> = builtInKinds<N>((node) => this.collapse(node.id, !node.collapsed, true));
+  private readonly builtIn: Record<string, DiagramNodeKind<N>> = builtInKinds<N>(
+    (node) => this.collapse(node.id, !node.collapsed, true),
+    (node, column, checked) => this.checkColumn(node.id, column, checked, true),
+  );
   /** The node of a text: what a node without a kind, or of a kind nobody knows, is. */
   private readonly plainKind: DiagramNodeKind<N> = {};
   private readonly pastingEmitter = new Emitter<DiagramPastingEventArgs<N, E>>();
@@ -386,6 +392,7 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
     if (own.onNodeResizing) this.onNodeResizing(own.onNodeResizing);
     if (own.onNodeResized) this.onNodeResized(own.onNodeResized);
     if (own.onNodeToggled) this.onNodeToggled(own.onNodeToggled);
+    if (own.onColumnChecked) this.onColumnChecked(own.onColumnChecked);
     if (own.onEdgeReshaping) this.onEdgeReshaping(own.onEdgeReshaping);
     if (own.onEdgeReshaped) this.onEdgeReshaped(own.onEdgeReshaped);
     if (own.onPasting) this.onPasting(own.onPasting);
@@ -504,6 +511,7 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
         this.nodeResizingEmitter,
         this.nodeResizedEmitter,
         this.nodeToggledEmitter,
+        this.columnCheckedEmitter,
         this.edgeReshapingEmitter,
         this.edgeReshapedEmitter,
         this.contentChangedEmitter,
@@ -1046,6 +1054,10 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
   /** Occurs after a node collapsed to its header or opened: a group, or a node of a kind that collapses. */
   get onNodeToggled(): MotifEvent<DiagramNodeToggledEventArgs<N>> {
     return this.nodeToggledEmitter.event;
+  }
+  /** Occurs after the box of a column of a table was ticked or cleared (see `DiagramTableNode.checkable`). */
+  get onColumnChecked(): MotifEvent<DiagramColumnCheckedEventArgs<N>> {
+    return this.columnCheckedEmitter.event;
   }
   /** Occurs when the user starts to move, add or remove a point of a connection's line; `cancel` keeps the line. */
   get onEdgeReshaping(): MotifEvent<DiagramEdgeReshapingEventArgs<E>> {
@@ -2188,6 +2200,34 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
     toggle(collapsed);
     this.addStep({ undo: () => toggle(!collapsed), redo: () => toggle(collapsed), change: { kind: 'collapse', nodes: [view.node], edges: [] } });
     this.nodeToggledEmitter.fire({ node: view.node, collapsed, byUser });
+    return true;
+  }
+
+  /**
+   * Ticks or clears the box of a column of a table that shows one (`checkable`), as the user does: a step of the
+   * history, which `onColumnChecked` tells. Returns whether it changed.
+   */
+  setColumnChecked(id: string, column: string, checked: boolean): boolean {
+    return this.checkColumn(id, column, checked, false);
+  }
+
+  private checkColumn(id: string, name: string, checked: boolean, byUser: boolean): boolean {
+    const view = this.views.get(id);
+    const column = view ? ((view.node as unknown as Partial<DiagramTableNode>).columns ?? []).find((c) => c.name === name) : undefined;
+    if (!view || !column || !!column.checked === checked) return false;
+    // Refused, the box shows the column as it is again.
+    if (byUser && !this.changeable) {
+      view.draw();
+      return false;
+    }
+    const tick = (on: boolean) => {
+      if (on) column.checked = true;
+      else delete column.checked;
+      view.draw();
+    };
+    tick(checked);
+    this.addStep({ undo: () => tick(!checked), redo: () => tick(checked), change: { kind: 'edit', nodes: [view.node], edges: [] } });
+    this.columnCheckedEmitter.fire({ node: view.node, column, checked, byUser });
     return true;
   }
 

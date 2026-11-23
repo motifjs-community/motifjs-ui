@@ -372,6 +372,20 @@
     grid-template-columns: auto 1fr auto;
   }
 
+  /* A table that shows a box before each column: the boxes line up in a column of their own. */
+  .mx-diagram__table-rows[data-checkable] {
+    grid-template-columns: auto auto 1fr auto;
+  }
+
+  /* The box stands in the middle of its row, no taller than the row's text. */
+  .mx-diagram__table-rows[data-checkable] > .mx-diagram__table-row {
+    align-items: center;
+  }
+
+  .mx-diagram__table-row > .mx-diagram__table-check.mx-field > .mx-field__box {
+    min-block-size: 0;
+  }
+
   .mx-diagram__table-row {
     display: grid;
     grid-column: 1 / -1;

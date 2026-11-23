@@ -9,6 +9,7 @@ import type { DiagramDeletingEventArgs } from './diagram-deleting-event-args';
 import type { DiagramEdgeReshapedEventArgs } from './diagram-edge-reshaped-event-args';
 import type { DiagramEdgeReshapingEventArgs } from './diagram-edge-reshaping-event-args';
 import type { DiagramNodeToggledEventArgs } from './diagram-node-toggled-event-args';
+import type { DiagramColumnCheckedEventArgs } from './diagram-column-checked-event-args';
 import type { DiagramHistoryChangedEventArgs } from './diagram-history-changed-event-args';
 import type { DiagramLayoutOptions } from './diagram-layout-options';
 import type { DiagramMiniMapOptions } from './diagram-mini-map-options';
@@ -142,6 +143,8 @@ export interface DiagramProps<N extends DiagramNode = DiagramNode, E extends Dia
   onNodeResized?: (e: DiagramNodeResizedEventArgs<N>) => void;
   /** Occurs after a node collapsed to its header or opened: a group, or a node of a kind that collapses. */
   onNodeToggled?: (e: DiagramNodeToggledEventArgs<N>) => void;
+  /** Occurs after the box of a column of a table was ticked or cleared (see `DiagramTableNode.checkable`). */
+  onColumnChecked?: (e: DiagramColumnCheckedEventArgs<N>) => void;
   /** Occurs when the user starts to move, add or remove a point of a connection's line; `cancel` keeps the line. */
   onEdgeReshaping?: (e: DiagramEdgeReshapingEventArgs<E>) => void;
   /** Occurs after the user moved, added or removed points of a connection's line. */

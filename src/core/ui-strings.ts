@@ -1043,6 +1043,8 @@ export interface UiStrings {
   /** The button of a group that collapses and opens it. */
   diagramCollapse: string;
   diagramExpand: string;
+  /** The box before a column of a table that shows one ({name}: the column). */
+  diagramColumnCheck: string;
   diagramResized: string;
   diagramReshaped: string;
   /** The command that places the nodes, and what a screen reader hears after it. */
