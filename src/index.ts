@@ -60,6 +60,7 @@ export * from './components/tabdocs';
 export * from './components/accordion';
 export * from './components/datagrid';
 export * from './components/pivotgrid';
+export * from './components/diagram';
 export * from './components/scheduler';
 export * from './components/filterbuilder';
 export * from './components/listbox';

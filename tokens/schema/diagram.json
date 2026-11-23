@@ -1,0 +1,288 @@
+{
+  "diagram": {
+    "$description": "Diagram: nodes and the connections between them on a surface that pans and zooms.",
+    "$selector": ".mx-diagram",
+    "height": {
+      "$type": "dimension",
+      "$description": "The height of the diagram where the app gives none."
+    },
+    "grid-dot-size": {
+      "$type": "dimension",
+      "$description": "The size of a dot of the grid on the screen."
+    },
+    "grid-line-width": {
+      "$type": "dimension",
+      "$description": "The width of the lines of the grid, and of a cross's arms, on the screen."
+    },
+    "grid-cross-size": {
+      "$type": "dimension",
+      "$description": "The length of a cross's arms on the screen."
+    },
+    "node-max-width": {
+      "$type": "dimension",
+      "$description": "The widest a node without a width of its own grows with its text."
+    },
+    "edge-width": {
+      "$type": "dimension",
+      "$description": "The width of a connection's line, in the diagram's units."
+    },
+    "edge-hit-width": {
+      "$type": "dimension",
+      "$description": "The width of the line the pointer finds a connection by, on the screen."
+    },
+    "marker-size": {
+      "$type": "dimension",
+      "$description": "The size of the marks at the ends of a connection, in the diagram's units."
+    },
+    "edge-corner": {
+      "$type": "dimension",
+      "$description": "The corners of a rounded step, in the diagram's units."
+    },
+    "edge-step-gap": {
+      "$type": "dimension",
+      "$description": "How far a step leaves its node before it turns, in the diagram's units."
+    },
+    "edge-dash-length": {
+      "$type": "dimension",
+      "$description": "The dashes of a dashed connection."
+    },
+    "edge-dash-gap": {
+      "$type": "dimension",
+      "$description": "The gaps between the dashes of a dashed connection."
+    },
+    "guide-width": {
+      "$type": "dimension",
+      "$description": "The width of the guides a dragged node lines up with, on the screen."
+    },
+    "connect-reach": {
+      "$type": "dimension",
+      "$description": "How near a port the pointer comes for a connection to snap to it, and to take an end of a line, on the screen."
+    },
+    "resize-reach": {
+      "$type": "dimension",
+      "$description": "How near a side of a selected node the pointer comes to resize it from that side, in the diagram's units."
+    },
+    "$units": {
+      "surface": {
+        "$description": "The surface: `focus` when the keyboard is on it, `grab` while Space is held, `panning` while the view is dragged, `connecting` while a connection is drawn, `reshaping` while a point of a line is dragged, `disabled`.",
+        "selector": ".mx-diagram",
+        "states": {
+          "focus": ".mx-diagram:focus-visible",
+          "grab": ".mx-diagram[data-space]",
+          "panning": ".mx-diagram[data-panning]",
+          "connecting": ".mx-diagram[data-connecting]",
+          "reshaping": ".mx-diagram[data-reshaping]",
+          "disabled": ".mx-diagram[data-disabled]"
+        }
+      },
+      "grid": {
+        "$description": "The marks of the grid: `color` paints them.",
+        "selector": ".mx-diagram__grid-mark"
+      },
+      "node": {
+        "$description": "The box of a node: `movable` when the user may drag it, `hover`, `selected`, `dragging`, `active` when the keys are on it.",
+        "selector": ".mx-diagram__node",
+        "states": {
+          "movable": ".mx-diagram__node[data-movable]",
+          "hover": ".mx-diagram__node:hover",
+          "selected": ".mx-diagram__node[data-selected]",
+          "dragging": ".mx-diagram__node[data-dragging]",
+          "active": ".mx-diagram:focus-visible .mx-diagram__node[data-active]"
+        }
+      },
+      "node-text": {
+        "$description": "The text of a node.",
+        "selector": ".mx-diagram__node-text"
+      },
+      "resizer": {
+        "$description": "A corner handle of a selected node the user may resize (the sides take the pointer all along, unseen): `hover`.",
+        "selector": ".mx-diagram__resizer:is([data-side='nw'], [data-side='ne'], [data-side='se'], [data-side='sw'])",
+        "states": {
+          "hover": ".mx-diagram__resizer:is([data-side='nw'], [data-side='ne'], [data-side='se'], [data-side='sw']):hover"
+        }
+      },
+      "group": {
+        "$description": "The box of a node that holds other nodes (`group`, `lane`): `movable` when the user may drag it by its header, `dragging`, `hover`, `drop-target` while a dragged node would be dropped into it.",
+        "selector": ".mx-diagram__node.mx-diagram__group",
+        "states": {
+          "movable": ".mx-diagram__node.mx-diagram__group[data-movable]",
+          "dragging": ".mx-diagram__node.mx-diagram__group[data-dragging]",
+          "hover": ".mx-diagram__node.mx-diagram__group:hover",
+          "drop-target": ".mx-diagram__node.mx-diagram__group[data-drop-target]"
+        }
+      },
+      "group-header": {
+        "$description": "The header of a group, which drags it and holds its button and title: `movable` when the user may drag the group, `dragging`, `collapsed`.",
+        "selector": ".mx-diagram__group-header",
+        "states": {
+          "movable": ".mx-diagram__node[data-movable] .mx-diagram__group-header",
+          "dragging": ".mx-diagram__node[data-dragging] .mx-diagram__group-header",
+          "collapsed": ".mx-diagram__node[data-collapsed] .mx-diagram__group-header"
+        }
+      },
+      "lane-header": {
+        "$description": "The header of a lane, down its side: `collapsed`.",
+        "selector": ".mx-diagram__lane .mx-diagram__group-header",
+        "states": {
+          "collapsed": ".mx-diagram__lane[data-collapsed] .mx-diagram__group-header"
+        }
+      },
+      "group-title": {
+        "$description": "The title of a group or a lane.",
+        "selector": ".mx-diagram__group-title"
+      },
+      "toggle": {
+        "$description": "The button that collapses a group, a lane, a table or a class to its header and opens it: `collapsed`, and `collapsed-rtl` in a right-to-left language.",
+        "selector": ".mx-diagram__toggle",
+        "states": {
+          "collapsed": ".mx-diagram__node[data-collapsed] .mx-diagram__toggle",
+          "collapsed-rtl": ".mx-diagram__node[data-collapsed] .mx-diagram__toggle:dir(rtl)"
+        }
+      },
+      "note": {
+        "$description": "The box of a note: text on the diagram with no ports.",
+        "selector": ".mx-diagram__node.mx-diagram__note"
+      },
+      "table": {
+        "$description": "The box of a table.",
+        "selector": ".mx-diagram__node.mx-diagram__table"
+      },
+      "table-header": {
+        "$description": "The header of a table, with its button and its name: `collapsed`.",
+        "selector": ".mx-diagram__table-header",
+        "states": {
+          "collapsed": ".mx-diagram__node[data-collapsed] .mx-diagram__table-header"
+        }
+      },
+      "table-title": {
+        "$description": "The name of a table.",
+        "selector": ".mx-diagram__table-title"
+      },
+      "table-row": {
+        "$description": "A column of a table, in a row.",
+        "selector": ".mx-diagram__table-row"
+      },
+      "table-key": {
+        "$description": "The key mark of a column: `primary`, `foreign`, `unique`.",
+        "selector": ".mx-diagram__table-key",
+        "states": {
+          "primary": ".mx-diagram__table-row[data-key~='primary'] .mx-diagram__table-key",
+          "foreign": ".mx-diagram__table-row[data-key~='foreign']:not([data-key~='primary']) .mx-diagram__table-key",
+          "unique": ".mx-diagram__table-row[data-key~='unique'] .mx-diagram__table-key"
+        }
+      },
+      "table-type": {
+        "$description": "The type of a column.",
+        "selector": ".mx-diagram__table-type"
+      },
+      "class": {
+        "$description": "The box of a class.",
+        "selector": ".mx-diagram__node.mx-diagram__class"
+      },
+      "class-header": {
+        "$description": "The header of a class, with its stereotype, its name and its button: `collapsed`.",
+        "selector": ".mx-diagram__class-header",
+        "states": {
+          "collapsed": ".mx-diagram__node[data-collapsed] .mx-diagram__class-header"
+        }
+      },
+      "class-stereotype": {
+        "$description": "The stereotype of a class, over its name.",
+        "selector": ".mx-diagram__class-stereotype"
+      },
+      "class-name": {
+        "$description": "The name of a class.",
+        "selector": ".mx-diagram__class-name"
+      },
+      "class-compartment": {
+        "$description": "A compartment of a class: `attributes` over `methods`.",
+        "selector": ".mx-diagram__class-compartment",
+        "states": {
+          "attributes": ".mx-diagram__class-compartment[data-compartment='attributes']"
+        }
+      },
+      "class-member": {
+        "$description": "A field or a method of a class.",
+        "selector": ".mx-diagram__class-member"
+      },
+      "port": {
+        "$description": "A port: `input` where connections end, `output` where they start (one that does both is neither); `shown` over its node or its selected node, `available` where a connection being drawn may end, `hover`, `target` where it would end, `refused` where the rules refuse it.",
+        "selector": ".mx-diagram__port",
+        "states": {
+          "input": ".mx-diagram__port[data-direction='target']",
+          "output": ".mx-diagram__port[data-direction='source']",
+          "shown": ".mx-diagram__node:hover > .mx-diagram__port, .mx-diagram__node[data-selected] > .mx-diagram__port",
+          "available": ".mx-diagram__port[data-available]",
+          "hover": ".mx-diagram__port:hover",
+          "target": ".mx-diagram__port[data-target]",
+          "refused": ".mx-diagram__port[data-refused]"
+        }
+      },
+      "edge": {
+        "$description": "A connection: `color` paints its line and its marks; `hover`, `selected`, and `moving` while an end of it is moved.",
+        "selector": ".mx-diagram__edge",
+        "states": {
+          "hover": ".mx-diagram__edge:hover",
+          "selected": ".mx-diagram__edge[data-selected]",
+          "moving": ".mx-diagram__edge[data-moving]"
+        }
+      },
+      "edge-label": {
+        "$description": "The label in the middle of a connection: `selected` with its connection.",
+        "selector": ".mx-diagram__edge-label",
+        "states": {
+          "selected": ".mx-diagram__edge-label[data-selected]"
+        }
+      },
+      "edge-end-label": {
+        "$description": "A text at an end of a connection, such as how many rows the end takes: `selected` with its connection.",
+        "selector": ".mx-diagram__edge-end-label",
+        "states": {
+          "selected": ".mx-diagram__edge-end-label[data-selected]"
+        }
+      },
+      "connection": {
+        "$description": "The line of a connection being drawn: `color` paints it.",
+        "selector": ".mx-diagram__connection"
+      },
+      "handle": {
+        "$description": "The handle over an end of a selected connection, which takes the end to move it: `hover`.",
+        "selector": ".mx-diagram__handle",
+        "states": {
+          "hover": ".mx-diagram__handle:hover"
+        }
+      },
+      "bend": {
+        "$description": "A handle on the line of a selected connection: on a point of its own (`hover`); `add` in the middle of a run, where a drag adds a point; `horizontal` and `vertical` on a run of a right-angled line, which a drag moves sideways; `active` when the keys are on it.",
+        "selector": ".mx-diagram__bend",
+        "states": {
+          "hover": ".mx-diagram__bend:hover",
+          "add": ".mx-diagram__bend[data-kind='add']",
+          "horizontal": ".mx-diagram__bend[data-axis='horizontal']",
+          "vertical": ".mx-diagram__bend[data-axis='vertical']",
+          "active": ".mx-diagram:focus-visible .mx-diagram__bend[data-active]"
+        }
+      },
+      "marquee": {
+        "$description": "The rectangle dragged with Shift to select the nodes inside it.",
+        "selector": ".mx-diagram__marquee"
+      },
+      "guide": {
+        "$description": "The guides a dragged node lines up with: `color` paints them.",
+        "selector": ".mx-diagram__guide"
+      },
+      "overview-node": {
+        "$description": "A node in the sketch of a far view, drawn while too many are in view: `color` fills it; `selected`; `group`, which `color` outlines.",
+        "selector": ".mx-diagram__overview-node",
+        "states": {
+          "selected": ".mx-diagram__overview-node[data-selected]",
+          "group": ".mx-diagram__overview-node[data-group]"
+        }
+      },
+      "overview-line": {
+        "$description": "A line in the sketch of a far view: `color` paints it.",
+        "selector": ".mx-diagram__overview-line"
+      }
+    }
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "diagram-map": {
+    "width": {
+      "$value": {
+        "value": 200,
+        "unit": "px"
+      }
+    },
+    "height": {
+      "$value": {
+        "value": 140,
+        "unit": "px"
+      }
+    },
+    "view-width": {
+      "$value": {
+        "value": 1.5,
+        "unit": "px"
+      }
+    },
+    "offset": {
+      "$value": "{space.3}"
+    },
+    "surface": {
+      "bg": {
+        "$value": "{color.bg.card}"
+      },
+      "radius": {
+        "$value": "{radius.md}"
+      },
+      "border-width": {
+        "$value": "{border.width.1}"
+      },
+      "border-color": {
+        "$value": "{color.stroke.card}"
+      },
+      "shadow": {
+        "$value": "{elevation.card}"
+      },
+      "cursor": {
+        "$value": "pointer"
+      },
+      "focus": {
+        "glow": {
+          "$value": "{focus.ring.halo}"
+        },
+        "outline-width": {
+          "$value": "{focus.ring.width}"
+        },
+        "outline-color": {
+          "$value": "{focus.ring.color}"
+        },
+        "outline-offset": {
+          "$value": "{focus.ring.offset}"
+        }
+      },
+      "dragging": {
+        "cursor": {
+          "$value": "grabbing"
+        }
+      },
+      "disabled": {
+        "cursor": {
+          "$value": "default"
+        },
+        "opacity": {
+          "$value": 0.6
+        }
+      }
+    },
+    "node": {
+      "color": {
+        "$value": "{color.stroke.control.strong}"
+      },
+      "selected": {
+        "color": {
+          "$value": "{color.accent.solid}"
+        }
+      },
+      "group": {
+        "color": {
+          "$value": "{color.stroke.control.default}"
+        }
+      }
+    },
+    "mask": {
+      "color": {
+        "$value": "{color.fg.primary}"
+      },
+      "opacity": {
+        "$value": 0.08
+      }
+    },
+    "view": {
+      "color": {
+        "$value": "{color.accent.solid}"
+      }
+    }
+  }
+}

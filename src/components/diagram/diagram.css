@@ -1,0 +1,497 @@
+@layer mx.components {
+  /* Everything inside lies over the surface, so it has no width of its own: it takes the width it is in. */
+  .mx-diagram {
+    position: relative;
+    overflow: hidden;
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: var(--_diagram-height);
+    contain: layout paint;
+    touch-action: none;
+    user-select: none;
+  }
+
+  /* Neither panned nor zoomed: a finger scrolls the page over it. */
+  .mx-diagram[data-fixed] {
+    touch-action: auto;
+  }
+
+  .mx-diagram__grid {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    pointer-events: none;
+  }
+
+  .mx-diagram__grid-mark {
+    fill: none;
+    stroke: currentcolor;
+    stroke-linecap: round;
+    stroke-width: var(--_diagram-grid-line-width);
+  }
+
+  .mx-diagram[data-background='dots'] .mx-diagram__grid-mark {
+    stroke-width: var(--_diagram-grid-dot-size);
+  }
+
+  /* A drawing: its coordinates do not turn right to left, only what the nodes hold does. */
+  .mx-diagram__view,
+  .mx-diagram__labels,
+  .mx-diagram__edge-label,
+  .mx-diagram__edge-end-label,
+  .mx-diagram__nodes,
+  .mx-diagram__node,
+  .mx-diagram__handles,
+  .mx-diagram__handle,
+  .mx-diagram__bend,
+  .mx-diagram__marquee {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+
+  .mx-diagram__view {
+    transform-origin: 0 0;
+  }
+
+  /* An SVG of no size draws nothing: one pixel, its lines running out of it. The layer it is in has no width, so the
+     base styles' widest SVG (all of its container) would take that pixel away. */
+  .mx-diagram__edges,
+  .mx-diagram__guides,
+  .mx-diagram__overview {
+    position: absolute;
+    top: 0;
+    left: 0;
+    inline-size: 1px;
+    block-size: 1px;
+    max-inline-size: none;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  /* The sketch of a far view stands in place of the nodes and lines while too many are in view to draw in full. */
+  .mx-diagram__overview {
+    display: none;
+  }
+
+  .mx-diagram[data-far] .mx-diagram__overview {
+    display: block;
+  }
+
+  .mx-diagram[data-far] :is(.mx-diagram__edges, .mx-diagram__labels, .mx-diagram__nodes, .mx-diagram__handles) {
+    display: none;
+  }
+
+  .mx-diagram__overview-node {
+    fill: currentcolor;
+  }
+
+  .mx-diagram__overview-node[data-group],
+  .mx-diagram__overview-line {
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* The layer it stands in has no width: the node takes its text's width, up to the language's widest. */
+  .mx-diagram__node {
+    box-sizing: border-box;
+    inline-size: max-content;
+    max-inline-size: var(--_diagram-node-max-width);
+  }
+
+  .mx-diagram__node-text {
+    overflow-wrap: anywhere;
+  }
+
+  .mx-diagram__edge-line,
+  .mx-diagram__connection {
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: var(--_diagram-edge-width);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* The pointer finds a line by a wider one it does not see, as wide on the screen at any zoom. */
+  .mx-diagram__edge-hit {
+    fill: none;
+    stroke: transparent;
+    stroke-width: var(--_diagram-edge-hit-width);
+    vector-effect: non-scaling-stroke;
+    pointer-events: stroke;
+  }
+
+  .mx-diagram__edge-marker {
+    fill: currentcolor;
+    stroke: currentcolor;
+    stroke-width: var(--_diagram-edge-width);
+    stroke-linejoin: round;
+    pointer-events: visiblePainted;
+  }
+
+  .mx-diagram__edge-marker:is([data-shape='arrow-open'], [data-shape='one'], [data-shape='many'], [data-shape='one-or-many']) {
+    fill: none;
+    stroke-linecap: round;
+  }
+
+  /* An open shape shows the surface inside, and a ring of a crow's foot hides the line it stands on. */
+  .mx-diagram__edge-marker:is([data-shape='triangle-open'], [data-shape='diamond-open'], [data-shape='zero-or-one'], [data-shape='zero-or-many']) {
+    fill: var(--_diagram-surface-bg, transparent);
+    stroke-linecap: round;
+  }
+
+  .mx-diagram__edge[data-dashed] .mx-diagram__edge-line {
+    stroke-dasharray: var(--_diagram-edge-dash-length) var(--_diagram-edge-dash-gap);
+  }
+
+  .mx-diagram__edge[data-animated] .mx-diagram__edge-line {
+    animation: mx-diagram-flow calc(var(--mx-motion-duration-slow) * 4) linear infinite;
+  }
+
+  @keyframes mx-diagram-flow {
+    to {
+      stroke-dashoffset: calc((var(--_diagram-edge-dash-length) + var(--_diagram-edge-dash-gap)) * -1);
+    }
+  }
+
+  .mx-diagram__edge-label,
+  .mx-diagram__edge-end-label {
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  /* A port stands on its node's side, its middle on the edge, `--_at` of the way along it. */
+  .mx-diagram__port {
+    position: absolute;
+    box-sizing: border-box;
+    transform: translate(-50%, -50%);
+  }
+
+  .mx-diagram__port[data-side='top'] {
+    top: 0;
+    left: var(--_at);
+  }
+
+  .mx-diagram__port[data-side='bottom'] {
+    top: 100%;
+    left: var(--_at);
+  }
+
+  .mx-diagram__port[data-side='left'] {
+    top: var(--_at);
+    left: 0;
+  }
+
+  .mx-diagram__port[data-side='right'] {
+    top: var(--_at);
+    left: 100%;
+  }
+
+  .mx-diagram:not([data-connectable]) .mx-diagram__port,
+  .mx-diagram__node[data-no-connect] > .mx-diagram__port {
+    display: none;
+  }
+
+  /* Over a node's side strips: its corner handles, and its ports above them, as a press on a port draws a connection. */
+  .mx-diagram__node {
+    --_corner-over: 1;
+    --_port-over: 2;
+  }
+
+  .mx-diagram__port {
+    z-index: var(--_port-over);
+  }
+
+  /* A resize handle stands on the side or the corner it is named for, its middle on the edge; the handles of the sides
+     are strips the pointer finds all along the side. They are there while the node is selected and may be resized. */
+  .mx-diagram__resizer {
+    position: absolute;
+    display: none;
+    box-sizing: border-box;
+  }
+
+  .mx-diagram__node[data-selected][data-resizable][data-movable] > .mx-diagram__resizer {
+    display: block;
+  }
+
+  .mx-diagram__resizer:is([data-side='n'], [data-side='s']) {
+    left: 0;
+    inline-size: 100%;
+    block-size: var(--_diagram-resize-reach);
+    translate: 0 -50%;
+    cursor: ns-resize;
+  }
+
+  .mx-diagram__resizer:is([data-side='e'], [data-side='w']) {
+    top: 0;
+    inline-size: var(--_diagram-resize-reach);
+    block-size: 100%;
+    translate: -50% 0;
+    cursor: ew-resize;
+  }
+
+  .mx-diagram__resizer[data-side='n'] {
+    top: 0;
+  }
+
+  .mx-diagram__resizer[data-side='s'] {
+    top: 100%;
+  }
+
+  .mx-diagram__resizer[data-side='w'] {
+    left: 0;
+  }
+
+  .mx-diagram__resizer[data-side='e'] {
+    left: 100%;
+  }
+
+  .mx-diagram__resizer:is([data-side='nw'], [data-side='ne'], [data-side='se'], [data-side='sw']) {
+    z-index: var(--_corner-over);
+    translate: -50% -50%;
+  }
+
+  .mx-diagram__resizer:is([data-side='nw'], [data-side='se']) {
+    cursor: nwse-resize;
+  }
+
+  .mx-diagram__resizer:is([data-side='ne'], [data-side='sw']) {
+    cursor: nesw-resize;
+  }
+
+  .mx-diagram__resizer:is([data-side='nw'], [data-side='ne']) {
+    top: 0;
+  }
+
+  .mx-diagram__resizer:is([data-side='sw'], [data-side='se']) {
+    top: 100%;
+  }
+
+  .mx-diagram__resizer:is([data-side='nw'], [data-side='sw']) {
+    left: 0;
+  }
+
+  .mx-diagram__resizer:is([data-side='ne'], [data-side='se']) {
+    left: 100%;
+  }
+
+  /* While a node is resized, the pointer keeps the cursor of the handle it took. */
+  .mx-diagram:is([data-resizing='n'], [data-resizing='s']) {
+    cursor: ns-resize;
+  }
+
+  .mx-diagram:is([data-resizing='e'], [data-resizing='w']) {
+    cursor: ew-resize;
+  }
+
+  .mx-diagram:is([data-resizing='nw'], [data-resizing='se']) {
+    cursor: nwse-resize;
+  }
+
+  .mx-diagram:is([data-resizing='ne'], [data-resizing='sw']) {
+    cursor: nesw-resize;
+  }
+
+  /* What a kind made fills its node. A group's header stands over its body, which takes the rest of its height; a
+     lane's header runs down its side. */
+  .mx-diagram__node-content {
+    box-sizing: border-box;
+  }
+
+  .mx-diagram__group > .mx-diagram__node-content {
+    display: flex;
+    flex-direction: column;
+    block-size: 100%;
+  }
+
+  .mx-diagram__lane > .mx-diagram__node-content {
+    flex-direction: row;
+  }
+
+  .mx-diagram__group-header {
+    display: flex;
+    flex: none;
+    align-items: center;
+    min-inline-size: 0;
+  }
+
+  .mx-diagram__lane .mx-diagram__group-header {
+    flex-direction: column;
+  }
+
+  .mx-diagram__group-title {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Down the side, read from the bottom up. */
+  .mx-diagram__lane .mx-diagram__group-title {
+    writing-mode: vertical-rl;
+    rotate: 180deg;
+  }
+
+  .mx-diagram__group-body {
+    flex: 1 1 auto;
+  }
+
+  .mx-diagram__node[data-collapsed] .mx-diagram__group-body {
+    display: none;
+  }
+
+  .mx-diagram__note .mx-diagram__node-text {
+    white-space: pre-wrap;
+  }
+
+  /* A table and a class take the width of their longest row. */
+  .mx-diagram__table,
+  .mx-diagram__class {
+    max-inline-size: none;
+  }
+
+  .mx-diagram__table-header {
+    display: flex;
+    align-items: center;
+  }
+
+  .mx-diagram__table-title {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* The key marks, names and types of the columns line up, each in a column of its own. */
+  .mx-diagram__table-rows {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+  }
+
+  .mx-diagram__table-row {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: baseline;
+    white-space: nowrap;
+  }
+
+  .mx-diagram__table-type {
+    text-align: end;
+  }
+
+  .mx-diagram__node[data-collapsed] :is(.mx-diagram__table-rows, .mx-diagram__class-compartment) {
+    display: none;
+  }
+
+  /* A class: its stereotype and its name in the middle of its header, its button at the end. */
+  .mx-diagram__class-header {
+    position: relative;
+    text-align: center;
+  }
+
+  .mx-diagram__class-header > .mx-diagram__toggle {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: 0;
+    translate: 0 -50%;
+  }
+
+  .mx-diagram__class-member {
+    white-space: nowrap;
+  }
+
+  /* The notation of a class diagram: an abstract name slants, a static member is underlined. */
+  .mx-diagram__class-name[data-abstract],
+  .mx-diagram__class-member[data-abstract] {
+    font-style: italic;
+  }
+
+  .mx-diagram__class-member[data-static] {
+    text-decoration-line: underline;
+  }
+
+  /* A handle is a size on the screen at any zoom: the scale the code writes takes the zoom back, around its middle. */
+  .mx-diagram__handle,
+  .mx-diagram__bend {
+    box-sizing: border-box;
+    transform-origin: 0 0;
+  }
+
+  .mx-diagram__marquee {
+    box-sizing: border-box;
+    pointer-events: none;
+  }
+
+  /* A guide is as wide on the screen at any zoom. */
+  .mx-diagram__guide {
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: var(--_diagram-guide-width);
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* The map: as large as the design language says unless the app gives a size. A drawing: it does not turn right to
+     left. */
+  .mx-diagram-map {
+    position: relative;
+    overflow: hidden;
+    box-sizing: border-box;
+    inline-size: var(--_diagram-map-width);
+    block-size: var(--_diagram-map-height);
+    touch-action: none;
+    user-select: none;
+  }
+
+  /* A diagram's own map (`miniMap`), over the surface in a corner of it. */
+  .mx-diagram > .mx-diagram-map {
+    position: absolute;
+    inset-block-end: var(--_diagram-map-offset);
+    inset-inline-end: var(--_diagram-map-offset);
+  }
+
+  .mx-diagram > .mx-diagram-map[data-position^='top'] {
+    inset-block: var(--_diagram-map-offset) auto;
+  }
+
+  .mx-diagram > .mx-diagram-map[data-position$='start'] {
+    inset-inline: var(--_diagram-map-offset) auto;
+  }
+
+  .mx-diagram-map__surface {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .mx-diagram-map__node {
+    fill: currentcolor;
+  }
+
+  /* A group is outlined, as thin on the screen at any size of the map. */
+  .mx-diagram-map__node[data-group] {
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .mx-diagram-map__mask {
+    fill: currentcolor;
+    fill-rule: evenodd;
+  }
+
+  .mx-diagram-map__view {
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: var(--_diagram-map-view-width);
+    vector-effect: non-scaling-stroke;
+  }
+}

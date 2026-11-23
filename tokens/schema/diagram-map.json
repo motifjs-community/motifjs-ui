@@ -1,0 +1,49 @@
+{
+  "diagram-map": {
+    "$description": "Diagram map: the whole of a diagram at a glance, the part in view outlined and the rest dimmed; a click or a drag moves the view.",
+    "$selector": ".mx-diagram-map",
+    "width": {
+      "$type": "dimension",
+      "$description": "The width of the map where the app gives none."
+    },
+    "height": {
+      "$type": "dimension",
+      "$description": "The height of the map where the app gives none."
+    },
+    "view-width": {
+      "$type": "dimension",
+      "$description": "The width of the outline of the part in view, on the screen."
+    },
+    "offset": {
+      "$type": "dimension",
+      "$description": "The room between a diagram's own map and the edges of the diagram, in the corner it stands in."
+    },
+    "$units": {
+      "surface": {
+        "$description": "The map: `focus` when the keyboard is on it, `dragging` while the view is dragged on it, `disabled`.",
+        "selector": ".mx-diagram-map",
+        "states": {
+          "focus": ".mx-diagram-map:focus-visible",
+          "dragging": ".mx-diagram-map[data-dragging]",
+          "disabled": ".mx-diagram-map[data-disabled]"
+        }
+      },
+      "node": {
+        "$description": "A node: `color` fills it; `selected` when it is selected; `group` for a group or a lane, which `color` outlines.",
+        "selector": ".mx-diagram-map__node",
+        "states": {
+          "selected": ".mx-diagram-map__node[data-selected]",
+          "group": ".mx-diagram-map__node[data-group]"
+        }
+      },
+      "mask": {
+        "$description": "What lies out of view: `color` covers it.",
+        "selector": ".mx-diagram-map__mask"
+      },
+      "view": {
+        "$description": "The outline of the part in view: `color` draws it.",
+        "selector": ".mx-diagram-map__view"
+      }
+    }
+  }
+}

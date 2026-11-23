@@ -13555,6 +13555,1721 @@
     "value": "rgb(0 0 0 / 0.1)"
   },
   {
+    "name": "diagram-map.width",
+    "cssVar": "--mx-diagram-map-width",
+    "type": "dimension",
+    "ref": null,
+    "value": "200px"
+  },
+  {
+    "name": "diagram-map.height",
+    "cssVar": "--mx-diagram-map-height",
+    "type": "dimension",
+    "ref": null,
+    "value": "140px"
+  },
+  {
+    "name": "diagram-map.view-width",
+    "cssVar": "--mx-diagram-map-view-width",
+    "type": "dimension",
+    "ref": null,
+    "value": "1.5px"
+  },
+  {
+    "name": "diagram-map.offset",
+    "cssVar": "--mx-diagram-map-offset",
+    "type": "dimension",
+    "ref": "space.3",
+    "value": "0.75rem"
+  },
+  {
+    "name": "diagram-map.surface.bg",
+    "cssVar": "--mx-diagram-map-surface-bg",
+    "type": "color",
+    "ref": "color.bg.card",
+    "value": "#f5f4f0"
+  },
+  {
+    "name": "diagram-map.surface.radius",
+    "cssVar": "--mx-diagram-map-surface-radius",
+    "type": "dimension",
+    "ref": "radius.md",
+    "value": "0.375rem"
+  },
+  {
+    "name": "diagram-map.surface.border-width",
+    "cssVar": "--mx-diagram-map-surface-border-width",
+    "type": "dimension",
+    "ref": "border.width.1",
+    "value": "1px"
+  },
+  {
+    "name": "diagram-map.surface.border-color",
+    "cssVar": "--mx-diagram-map-surface-border-color",
+    "type": "color",
+    "ref": "color.stroke.card",
+    "value": "rgb(0 0 0 / 0.08)"
+  },
+  {
+    "name": "diagram-map.surface.shadow",
+    "cssVar": "--mx-diagram-map-surface-shadow",
+    "type": "shadow",
+    "ref": "elevation.card",
+    "value": "0px 1px 2px 0px rgb(0 0 0 / 0.14), 0px 0px 2px 0px rgb(0 0 0 / 0.12)"
+  },
+  {
+    "name": "diagram-map.surface.cursor",
+    "cssVar": "--mx-diagram-map-surface-cursor",
+    "type": "keyword",
+    "ref": null,
+    "value": "pointer"
+  },
+  {
+    "name": "diagram-map.surface.focus.glow",
+    "cssVar": "--mx-diagram-map-surface-focus-glow",
+    "type": "shadow",
+    "ref": "focus.ring.halo",
+    "value": "0px 0px 0px 1px rgb(255 255 255 / 0.7)"
+  },
+  {
+    "name": "diagram-map.surface.focus.outline-width",
+    "cssVar": "--mx-diagram-map-surface-focus-outline-width",
+    "type": "dimension",
+    "ref": "focus.ring.width",
+    "value": "2px"
+  },
+  {
+    "name": "diagram-map.surface.focus.outline-color",
+    "cssVar": "--mx-diagram-map-surface-focus-outline-color",
+    "type": "color",
+    "ref": "focus.ring.color",
+    "value": "#1d1c1a"
+  },
+  {
+    "name": "diagram-map.surface.focus.outline-offset",
+    "cssVar": "--mx-diagram-map-surface-focus-outline-offset",
+    "type": "dimension",
+    "ref": "focus.ring.offset",
+    "value": "1px"
+  },
+  {
+    "name": "diagram-map.surface.dragging.cursor",
+    "cssVar": "--mx-diagram-map-surface-dragging-cursor",
+    "type": "keyword",
+    "ref": null,
+    "value": "grabbing"
+  },
+  {
+    "name": "diagram-map.surface.disabled.cursor",
+    "cssVar": "--mx-diagram-map-surface-disabled-cursor",
+    "type": "keyword",
+    "ref": null,
+    "value": "default"
+  },
+  {
+    "name": "diagram-map.surface.disabled.opacity",
+    "cssVar": "--mx-diagram-map-surface-disabled-opacity",
+    "type": "number",
+    "ref": null,
+    "value": 0.6
+  },
+  {
+    "name": "diagram-map.node.color",
+    "cssVar": "--mx-diagram-map-node-color",
+    "type": "color",
+    "ref": "color.stroke.control.strong",
+    "value": "rgb(0 0 0 / 0.4458)"
+  },
+  {
+    "name": "diagram-map.node.selected.color",
+    "cssVar": "--mx-diagram-map-node-selected-color",
+    "type": "color",
+    "ref": "color.accent.solid",
+    "value": "#c24523"
+  },
+  {
+    "name": "diagram-map.node.group.color",
+    "cssVar": "--mx-diagram-map-node-group-color",
+    "type": "color",
+    "ref": "color.stroke.control.default",
+    "value": "rgb(0 0 0 / 0.12)"
+  },
+  {
+    "name": "diagram-map.mask.color",
+    "cssVar": "--mx-diagram-map-mask-color",
+    "type": "color",
+    "ref": "color.fg.primary",
+    "value": "#1d1c1a"
+  },
+  {
+    "name": "diagram-map.mask.opacity",
+    "cssVar": "--mx-diagram-map-mask-opacity",
+    "type": "number",
+    "ref": null,
+    "value": 0.08
+  },
+  {
+    "name": "diagram-map.view.color",
+    "cssVar": "--mx-diagram-map-view-color",
+    "type": "color",
+    "ref": "color.accent.solid",
+    "value": "#c24523"
+  },
+  {
+    "name": "diagram.height",
+    "cssVar": "--mx-diagram-height",
+    "type": "dimension",
+    "ref": null,
+    "value": "480px"
+  },
+  {
+    "name": "diagram.grid-dot-size",
+    "cssVar": "--mx-diagram-grid-dot-size",
+    "type": "dimension",
+    "ref": null,
+    "value": "2px"
+  },
+  {
+    "name": "diagram.grid-line-width",
+    "cssVar": "--mx-diagram-grid-line-width",
+    "type": "dimension",
+    "ref": null,
+    "value": "1px"
+  },
+  {
+    "name": "diagram.grid-cross-size",
+    "cssVar": "--mx-diagram-grid-cross-size",
+    "type": "dimension",
+    "ref": null,
+    "value": "8px"
+  },
+  {
+    "name": "diagram.node-max-width",
+    "cssVar": "--mx-diagram-node-max-width",
+    "type": "dimension",
+    "ref": null,
+    "value": "240px"
+  },
+  {
+    "name": "diagram.edge-width",
+    "cssVar": "--mx-diagram-edge-width",
+    "type": "dimension",
+    "ref": null,
+    "value": "1.5px"
+  },
+  {
+    "name": "diagram.edge-hit-width",
+    "cssVar": "--mx-diagram-edge-hit-width",
+    "type": "dimension",
+    "ref": null,
+    "value": "12px"
+  },
+  {
+    "name": "diagram.marker-size",
+    "cssVar": "--mx-diagram-marker-size",
+    "type": "dimension",
+    "ref": null,
+    "value": "10px"
+  },
+  {
+    "name": "diagram.edge-corner",
+    "cssVar": "--mx-diagram-edge-corner",
+    "type": "dimension",
+    "ref": null,
+    "value": "8px"
+  },
+  {
+    "name": "diagram.edge-step-gap",
+    "cssVar": "--mx-diagram-edge-step-gap",
+    "type": "dimension",
+    "ref": null,
+    "value": "20px"
+  },
+  {
+    "name": "diagram.edge-dash-length",
+    "cssVar": "--mx-diagram-edge-dash-length",
+    "type": "dimension",
+    "ref": null,
+    "value": "6px"
+  },
+  {
+    "name": "diagram.edge-dash-gap",
+    "cssVar": "--mx-diagram-edge-dash-gap",
+    "type": "dimension",
+    "ref": null,
+    "value": "4px"
+  },
+  {
+    "name": "diagram.connect-reach",
+    "cssVar": "--mx-diagram-connect-reach",
+    "type": "dimension",
+    "ref": null,
+    "value": "20px"
+  },
+  {
+    "name": "diagram.resize-reach",
+    "cssVar": "--mx-diagram-resize-reach",
+    "type": "dimension",
+    "ref": null,
+    "value": "8px"
+  },
+  {
+    "name": "diagram.guide-width",
+    "cssVar": "--mx-diagram-guide-width",
+    "type": "dimension",
+    "ref": null,
+    "value": "1px"
+  },
+  {
+    "name": "diagram.surface.bg",
+    "cssVar": "--mx-diagram-surface-bg",
+    "type": "color",
+    "ref": "color.bg.canvas",
+    "value": "#e1e0da"
+  },
+  {
+    "name": "diagram.surface.radius",
+    "cssVar": "--mx-diagram-surface-radius",
+    "type": "dimension",
+    "ref": "radius.lg",
+    "value": "0.625rem"
+  },
+  {
+    "name": "diagram.surface.border-width",
+    "cssVar": "--mx-diagram-surface-border-width",
+    "type": "dimension",
+    "ref": "border.width.1",
+    "value": "1px"
+  },
+  {
+    "name": "diagram.surface.border-color",
+    "cssVar": "--mx-diagram-surface-border-color",
+    "type": "color",
+    "ref": "color.stroke.card",
+    "value": "rgb(0 0 0 / 0.08)"
+  },
+  {
+    "name": "diagram.surface.cursor",
+    "cssVar": "--mx-diagram-surface-cursor",
+    "type": "keyword",
+    "ref": null,
+    "value": "default"
+  },
+  {
+    "name": "diagram.surface.focus.glow",
+    "cssVar": "--mx-diagram-surface-focus-glow",
+    "type": "shadow",
+    "ref": "focus.ring.halo",
+    "value": "0px 0px 0px 1px rgb(255 255 255 / 0.7)"
+  },
+  {
+    "name": "diagram.surface.focus.outline-width",
+    "cssVar": "--mx-diagram-surface-focus-outline-width",
+    "type": "dimension",
+    "ref": "focus.ring.width",
+    "value": "2px"
+  },
+  {
+    "name": "diagram.surface.focus.outline-color",
+    "cssVar": "--mx-diagram-surface-focus-outline-color",
+    "type": "color",
+    "ref": "focus.ring.color",
+    "value": "#1d1c1a"
+  },
+  {
+    "name": "diagram.surface.focus.outline-offset",
+    "cssVar": "--mx-diagram-surface-focus-outline-offset",
+    "type": "dimension",
+    "ref": "focus.ring.offset",
+    "value": "1px"
+  },
+  {
+    "name": "diagram.surface.grab.cursor",
+    "cssVar": "--mx-diagram-surface-grab-cursor",
+    "type": "keyword",
+    "ref": null,
+    "value": "grab"
+  },
+  {
+    "name": "diagram.surface.panning.cursor",
+    "cssVar": "--mx-diagram-surface-panning-cursor",
+    "type": "keyword",
+    "ref": null,
+    "value": "grabbing"
+  },
+  {
+    "name": "diagram.surface.connecting.cursor",
+    "cssVar": "--mx-diagram-surface-connecting-cursor",
+    "type": "keyword",
+    "ref": null,
+    "value": "crosshair"
+  },
+  {
+    "name": "diagram.surface.reshaping.cursor",
+    "cssVar": "--mx-diagram-surface-reshaping-cursor",
+    "type": "keyword",
+    "ref": null,
+    "value": "grabbing"
+  },
+  {
+    "name": "diagram.surface.disabled.cursor",
+    "cssVar": "--mx-diagram-surface-disabled-cursor",
+    "type": "keyword",
+    "ref": null,
+    "value": "default"
+  },
+  {
+    "name": "diagram.grid.color",
+    "cssVar": "--mx-diagram-grid-color",
+    "type": "color",
+    "ref": "color.stroke.control.default",
+    "value": "rgb(0 0 0 / 0.12)"
+  },
+  {
+    "name": "diagram.node.bg",
+    "cssVar": "--mx-diagram-node-bg",
+    "type": "color",
+    "ref": "color.bg.card",
+    "value": "#f5f4f0"
+  },
+  {
+    "name": "diagram.node.color",
+    "cssVar": "--mx-diagram-node-color",
+    "type": "color",
+    "ref": "color.fg.primary",
+    "value": "#1d1c1a"
+  },
+  {
+    "name": "diagram.node.radius",
+    "cssVar": "--mx-diagram-node-radius",
+    "type": "dimension",
+    "ref": "radius.md",
+    "value": "0.375rem"
+  },
+  {
+    "name": "diagram.node.border-width",
+    "cssVar": "--mx-diagram-node-border-width",
+    "type": "dimension",
+    "ref": "border.width.1",
+    "value": "1px"
+  },
+  {
+    "name": "diagram.node.border-color",
+    "cssVar": "--mx-diagram-node-border-color",
+    "type": "color",
+    "ref": "color.stroke.card",
+    "value": "rgb(0 0 0 / 0.08)"
+  },
+  {
+    "name": "diagram.node.shadow",
+    "cssVar": "--mx-diagram-node-shadow",
+    "type": "shadow",
+    "ref": "elevation.card",
+    "value": "0px 1px 2px 0px rgb(0 0 0 / 0.14), 0px 0px 2px 0px rgb(0 0 0 / 0.12)"
+  },
+  {
+    "name": "diagram.node.padding-block",
+    "cssVar": "--mx-diagram-node-padding-block",
+    "type": "dimension",
+    "ref": "space.2",
+    "value": "0.5rem"
+  },
+  {
+    "name": "diagram.node.padding-inline",
+    "cssVar": "--mx-diagram-node-padding-inline",
+    "type": "dimension",
+    "ref": "space.3",
+    "value": "0.75rem"
+  },
+  {
+    "name": "diagram.node.min-width",
+    "cssVar": "--mx-diagram-node-min-width",
+    "type": "dimension",
+    "ref": null,
+    "value": "120px"
+  },
+  {
+    "name": "diagram.node.movable.cursor",
+    "cssVar": "--mx-diagram-node-movable-cursor",
+    "type": "keyword",
+    "ref": null,
+    "value": "grab"
+  },
+  {
+    "name": "diagram.node.hover.border-color",
+    "cssVar": "--mx-diagram-node-hover-border-color",
+    "type": "color",
+    "ref": "color.stroke.control.strong",
+    "value": "rgb(0 0 0 / 0.4458)"
+  },
+  {
+    "name": "diagram.node.selected.outline-width",
+    "cssVar": "--mx-diagram-node-selected-outline-width",
+    "type": "dimension",
+    "ref": null,
+    "value": "2px"
+  },
+  {
+    "name": "diagram.node.selected.outline-color",
+    "cssVar": "--mx-diagram-node-selected-outline-color",
+    "type": "color",
+    "ref": "color.accent.solid",
+    "value": "#c24523"
+  },
+  {
+    "name": "diagram.node.selected.outline-offset",
+    "cssVar": "--mx-diagram-node-selected-outline-offset",
+    "type": "dimension",
+    "ref": null,
+    "value": "2px"
+  },
+  {
+    "name": "diagram.node.dragging.cursor",
+    "cssVar": "--mx-diagram-node-dragging-cursor",
+    "type": "keyword",
+    "ref": null,
+    "value": "grabbing"
+  },
+  {
+    "name": "diagram.node.dragging.shadow",
+    "cssVar": "--mx-diagram-node-dragging-shadow",
+    "type": "shadow",
+    "ref": "elevation.popup",
+    "value": "0px 8px 16px 0px rgb(0 0 0 / 0.14), 0px 0px 2px 0px rgb(0 0 0 / 0.12)"
+  },
+  {
+    "name": "diagram.node.active.outline-width",
+    "cssVar": "--mx-diagram-node-active-outline-width",
+    "type": "dimension",
+    "ref": "focus.ring.width",
+    "value": "2px"
+  },
+  {
+    "name": "diagram.node.active.outline-color",
+    "cssVar": "--mx-diagram-node-active-outline-color",
+    "type": "color",
+    "ref": "focus.ring.color",
+    "value": "#1d1c1a"
+  },
+  {
+    "name": "diagram.node.active.outline-offset",
+    "cssVar": "--mx-diagram-node-active-outline-offset",
+    "type": "dimension",
+    "ref": "focus.ring.offset",
+    "value": "1px"
+  },
+  {
+    "name": "diagram.node.active.glow",
+    "cssVar": "--mx-diagram-node-active-glow",
+    "type": "shadow",
+    "ref": "focus.ring.halo",
+    "value": "0px 0px 0px 1px rgb(255 255 255 / 0.7)"
+  },
+  {
+    "name": "diagram.node-text.font-size",
+    "cssVar": "--mx-diagram-node-text-font-size",
+    "type": "dimension",
+    "ref": "font.size.body",
+    "value": "0.875rem"
+  },
+  {
+    "name": "diagram.node-text.line-height",
+    "cssVar": "--mx-diagram-node-text-line-height",
+    "type": "dimension",
+    "ref": "font.line.body",
+    "value": "1.25rem"
+  },
+  {
+    "name": "diagram.resizer.size",
+    "cssVar": "--mx-diagram-resizer-size",
+    "type": "dimension",
+    "ref": null,
+    "value": "8px"
+  },
+  {
+    "name": "diagram.resizer.bg",
+    "cssVar": "--mx-diagram-resizer-bg",
+    "type": "color",
+    "ref": "color.bg.card",
+    "value": "#f5f4f0"
+  },
+  {
+    "name": "diagram.resizer.border-width",
+    "cssVar": "--mx-diagram-resizer-border-width",
+    "type": "dimension",
+    "ref": null,
+    "value": "1.5px"
+  },
+  {
+    "name": "diagram.resizer.border-color",
+    "cssVar": "--mx-diagram-resizer-border-color",
+    "type": "color",
+    "ref": "color.accent.solid",
+    "value": "#c24523"
+  },
+  {
+    "name": "diagram.resizer.radius",
+    "cssVar": "--mx-diagram-resizer-radius",
+    "type": "dimension",
+    "ref": "radius.xs",
+    "value": "0.25rem"
+  },
+  {
+    "name": "diagram.resizer.hover.bg",
+    "cssVar": "--mx-diagram-resizer-hover-bg",
+    "type": "color",
+    "ref": "color.accent.solid",
+    "value": "#c24523"
+  },
+  {
+    "name": "diagram.group.bg",
+    "cssVar": "--mx-diagram-group-bg",
+    "type": "color",
+    "ref": "color.fill.subtle.secondary",
+    "value": "rgb(0 0 0 / 0.0373)"
+  },
+  {
+    "name": "diagram.group.border-width",
+    "cssVar": "--mx-diagram-group-border-width",
+    "type": "dimension",
+    "ref": "border.width.1",
+    "value": "1px"
+  },
+  {
+    "name": "diagram.group.border-color",
+    "cssVar": "--mx-diagram-group-border-color",
+    "type": "color",
+    "ref": "color.stroke.control.default",
+    "value": "rgb(0 0 0 / 0.12)"
+  },
+  {
+    "name": "diagram.group.shadow",
+    "cssVar": "--mx-diagram-group-shadow",
+    "type": "shadow",
+    "ref": null,
+    "value": "0 0 #0000"
+  },
+  {
+    "name": "diagram.group.padding",
+    "cssVar": "--mx-diagram-group-padding",
+    "type": "dimension",
+    "ref": null,
+    "value": "0px"
+  },
+  {
+    "name": "diagram.group.movable.cursor",
+    "cssVar": "--mx-diagram-group-movable-cursor",
+    "type": "keyword",
+    "ref": null,
+    "value": "default"
+  },
+  {
+    "name": "diagram.group.dragging.cursor",
+    "cssVar": "--mx-diagram-group-dragging-cursor",
+    "type": "keyword",
+    "ref": null,
+    "value": "grabbing"
+  },
+  {
+    "name": "diagram.group.hover.border-color",
+    "cssVar": "--mx-diagram-group-hover-border-color",
+    "type": "color",
+    "ref": "color.stroke.control.strong",
+    "value": "rgb(0 0 0 / 0.4458)"
+  },
+  {
+    "name": "diagram.group.drop-target.bg",
+    "cssVar": "--mx-diagram-group-drop-target-bg",
+    "type": "color",
+    "ref": "color.accent.subtle",
+    "value": "#fbe6de"
+  },
+  {
+    "name": "diagram.group.drop-target.border-color",
+    "cssVar": "--mx-diagram-group-drop-target-border-color",
+    "type": "color",
+    "ref": "color.accent.solid",
+    "value": "#c24523"
+  },
+  {
+    "name": "diagram.group-header.gap",
+    "cssVar": "--mx-diagram-group-header-gap",
+    "type": "dimension",
+    "ref": "space.1",
+    "value": "0.25rem"
+  },
+  {
+    "name": "diagram.group-header.padding-block",
+    "cssVar": "--mx-diagram-group-header-padding-block",
+    "type": "dimension",
+    "ref": "space.1",
+    "value": "0.25rem"
+  },
+  {
+    "name": "diagram.group-header.padding-start",
+    "cssVar": "--mx-diagram-group-header-padding-start",
+    "type": "dimension",
+    "ref": "space.1",
+    "value": "0.25rem"
+  },
+  {
+    "name": "diagram.group-header.padding-end",
+    "cssVar": "--mx-diagram-group-header-padding-end",
+    "type": "dimension",
+    "ref": "space.3",
+    "value": "0.75rem"
+  },
+  {
+    "name": "diagram.group-header.bg",
+    "cssVar": "--mx-diagram-group-header-bg",
+    "type": "color",
+    "ref": "color.fill.subtle.secondary",
+    "value": "rgb(0 0 0 / 0.0373)"
+  },
+  {
+    "name": "diagram.group-header.border-bottom-width",
+    "cssVar": "--mx-diagram-group-header-border-bottom-width",
+    "type": "dimension",
+    "ref": "border.width.1",
+    "value": "1px"
+  },
+  {
+    "name": "diagram.group-header.border-color",
+    "cssVar": "--mx-diagram-group-header-border-color",
+    "type": "color",
+    "ref": "color.stroke.divider",
+    "value": "rgb(0 0 0 / 0.1)"
+  },
+  {
+    "name": "diagram.group-header.radius-top",
+    "cssVar": "--mx-diagram-group-header-radius-top",
+    "type": "dimension",
+    "ref": "radius.md",
+    "value": "0.375rem"
+  },
+  {
+    "name": "diagram.group-header.movable.cursor",
+    "cssVar": "--mx-diagram-group-header-movable-cursor",
+    "type": "keyword",
+    "ref": null,
+    "value": "grab"
+  },
+  {
+    "name": "diagram.group-header.dragging.cursor",
+    "cssVar": "--mx-diagram-group-header-dragging-cursor",
+    "type": "keyword",
+    "ref": null,
+    "value": "grabbing"
+  },
+  {
+    "name": "diagram.group-header.collapsed.border-bottom-width",
+    "cssVar": "--mx-diagram-group-header-collapsed-border-bottom-width",
+    "type": "dimension",
+    "ref": null,
+    "value": "0px"
+  },
+  {
+    "name": "diagram.group-header.collapsed.radius",
+    "cssVar": "--mx-diagram-group-header-collapsed-radius",
+    "type": "dimension",
+    "ref": "radius.md",
+    "value": "0.375rem"
+  },
+  {
+    "name": "diagram.lane-header.padding-top",
+    "cssVar": "--mx-diagram-lane-header-padding-top",
+    "type": "dimension",
+    "ref": "space.1",
+    "value": "0.25rem"
+  },
+  {
+    "name": "diagram.lane-header.padding-bottom",
+    "cssVar": "--mx-diagram-lane-header-padding-bottom",
+    "type": "dimension",
+    "ref": "space.3",
+    "value": "0.75rem"
+  },
+  {
+    "name": "diagram.lane-header.padding-inline",
+    "cssVar": "--mx-diagram-lane-header-padding-inline",
+    "type": "dimension",
+    "ref": "space.1",
+    "value": "0.25rem"
+  },
+  {
+    "name": "diagram.lane-header.border-bottom-width",
+    "cssVar": "--mx-diagram-lane-header-border-bottom-width",
+    "type": "dimension",
+    "ref": null,
+    "value": "0px"
+  },
+  {
+    "name": "diagram.lane-header.border-end-width",
+    "cssVar": "--mx-diagram-lane-header-border-end-width",
+    "type": "dimension",
+    "ref": "border.width.1",
+    "value": "1px"
+  },
+  {
+    "name": "diagram.lane-header.border-color",
+    "cssVar": "--mx-diagram-lane-header-border-color",
+    "type": "color",
+    "ref": "color.stroke.divider",
+    "value": "rgb(0 0 0 / 0.1)"
+  },
+  {
+    "name": "diagram.lane-header.radius-top-start",
+    "cssVar": "--mx-diagram-lane-header-radius-top-start",
+    "type": "dimension",
+    "ref": "radius.md",
+    "value": "0.375rem"
+  },
+  {
+    "name": "diagram.lane-header.radius-top-end",
+    "cssVar": "--mx-diagram-lane-header-radius-top-end",
+    "type": "dimension",
+    "ref": null,
+    "value": "0px"
+  },
+  {
+    "name": "diagram.lane-header.radius-bottom-start",
+    "cssVar": "--mx-diagram-lane-header-radius-bottom-start",
+    "type": "dimension",
+    "ref": "radius.md",
+    "value": "0.375rem"
+  },
+  {
+    "name": "diagram.lane-header.radius-bottom-end",
+    "cssVar": "--mx-diagram-lane-header-radius-bottom-end",
+    "type": "dimension",
+    "ref": null,
+    "value": "0px"
+  },
+  {
+    "name": "diagram.lane-header.collapsed.border-end-width",
+    "cssVar": "--mx-diagram-lane-header-collapsed-border-end-width",
+    "type": "dimension",
+    "ref": null,
+    "value": "0px"
+  },
+  {
+    "name": "diagram.lane-header.collapsed.radius",
+    "cssVar": "--mx-diagram-lane-header-collapsed-radius",
+    "type": "dimension",
+    "ref": "radius.md",
+    "value": "0.375rem"
+  },
+  {
+    "name": "diagram.group-title.font-size",
+    "cssVar": "--mx-diagram-group-title-font-size",
+    "type": "dimension",
+    "ref": "font.size.body",
+    "value": "0.875rem"
+  },
+  {
+    "name": "diagram.group-title.line-height",
+    "cssVar": "--mx-diagram-group-title-line-height",
+    "type": "dimension",
+    "ref": "font.line.body",
+    "value": "1.25rem"
+  },
+  {
+    "name": "diagram.group-title.font-weight",
+    "cssVar": "--mx-diagram-group-title-font-weight",
+    "type": "fontWeight",
+    "ref": "font.weight.semibold",
+    "value": "600"
+  },
+  {
+    "name": "diagram.toggle.collapsed.rotate",
+    "cssVar": "--mx-diagram-toggle-collapsed-rotate",
+    "type": "angle",
+    "ref": null,
+    "value": "-90deg"
+  },
+  {
+    "name": "diagram.toggle.collapsed-rtl.rotate",
+    "cssVar": "--mx-diagram-toggle-collapsed-rtl-rotate",
+    "type": "angle",
+    "ref": null,
+    "value": "90deg"
+  },
+  {
+    "name": "diagram.note.bg",
+    "cssVar": "--mx-diagram-note-bg",
+    "type": "color",
+    "ref": "color.caution.subtle",
+    "value": "#fff4ce"
+  },
+  {
+    "name": "diagram.note.border-width",
+    "cssVar": "--mx-diagram-note-border-width",
+    "type": "dimension",
+    "ref": null,
+    "value": "0px"
+  },
+  {
+    "name": "diagram.note.radius",
+    "cssVar": "--mx-diagram-note-radius",
+    "type": "dimension",
+    "ref": "radius.sm",
+    "value": "0.25rem"
+  },
+  {
+    "name": "diagram.note.shadow",
+    "cssVar": "--mx-diagram-note-shadow",
+    "type": "shadow",
+    "ref": "elevation.card",
+    "value": "0px 1px 2px 0px rgb(0 0 0 / 0.14), 0px 0px 2px 0px rgb(0 0 0 / 0.12)"
+  },
+  {
+    "name": "diagram.table.padding",
+    "cssVar": "--mx-diagram-table-padding",
+    "type": "dimension",
+    "ref": null,
+    "value": "0px"
+  },
+  {
+    "name": "diagram.table-header.gap",
+    "cssVar": "--mx-diagram-table-header-gap",
+    "type": "dimension",
+    "ref": "space.1",
+    "value": "0.25rem"
+  },
+  {
+    "name": "diagram.table-header.padding-block",
+    "cssVar": "--mx-diagram-table-header-padding-block",
+    "type": "dimension",
+    "ref": "space.1",
+    "value": "0.25rem"
+  },
+  {
+    "name": "diagram.table-header.padding-start",
+    "cssVar": "--mx-diagram-table-header-padding-start",
+    "type": "dimension",
+    "ref": "space.1",
+    "value": "0.25rem"
+  },
+  {
+    "name": "diagram.table-header.padding-end",
+    "cssVar": "--mx-diagram-table-header-padding-end",
+    "type": "dimension",
+    "ref": "space.3",
+    "value": "0.75rem"
+  },
+  {
+    "name": "diagram.table-header.bg",
+    "cssVar": "--mx-diagram-table-header-bg",
+    "type": "color",
+    "ref": "color.accent.subtle",
+    "value": "#fbe6de"
+  },
+  {
+    "name": "diagram.table-header.color",
+    "cssVar": "--mx-diagram-table-header-color",
+    "type": "color",
+    "ref": "color.accent.on-subtle",
+    "value": "#983318"
+  },
+  {
+    "name": "diagram.table-header.border-bottom-width",
+    "cssVar": "--mx-diagram-table-header-border-bottom-width",
+    "type": "dimension",
+    "ref": "border.width.1",
+    "value": "1px"
+  },
+  {
+    "name": "diagram.table-header.border-color",
+    "cssVar": "--mx-diagram-table-header-border-color",
+    "type": "color",
+    "ref": "color.stroke.divider",
+    "value": "rgb(0 0 0 / 0.1)"
+  },
+  {
+    "name": "diagram.table-header.radius-top",
+    "cssVar": "--mx-diagram-table-header-radius-top",
+    "type": "dimension",
+    "ref": "radius.md",
+    "value": "0.375rem"
+  },
+  {
+    "name": "diagram.table-header.collapsed.border-bottom-width",
+    "cssVar": "--mx-diagram-table-header-collapsed-border-bottom-width",
+    "type": "dimension",
+    "ref": null,
+    "value": "0px"
+  },
+  {
+    "name": "diagram.table-header.collapsed.radius",
+    "cssVar": "--mx-diagram-table-header-collapsed-radius",
+    "type": "dimension",
+    "ref": "radius.md",
+    "value": "0.375rem"
+  },
+  {
+    "name": "diagram.table-title.font-size",
+    "cssVar": "--mx-diagram-table-title-font-size",
+    "type": "dimension",
+    "ref": "font.size.body",
+    "value": "0.875rem"
+  },
+  {
+    "name": "diagram.table-title.line-height",
+    "cssVar": "--mx-diagram-table-title-line-height",
+    "type": "dimension",
+    "ref": "font.line.body",
+    "value": "1.25rem"
+  },
+  {
+    "name": "diagram.table-title.font-weight",
+    "cssVar": "--mx-diagram-table-title-font-weight",
+    "type": "fontWeight",
+    "ref": "font.weight.semibold",
+    "value": "600"
+  },
+  {
+    "name": "diagram.table-row.padding-block",
+    "cssVar": "--mx-diagram-table-row-padding-block",
+    "type": "dimension",
+    "ref": null,
+    "value": "3px"
+  },
+  {
+    "name": "diagram.table-row.padding-inline",
+    "cssVar": "--mx-diagram-table-row-padding-inline",
+    "type": "dimension",
+    "ref": "space.3",
+    "value": "0.75rem"
+  },
+  {
+    "name": "diagram.table-row.gap",
+    "cssVar": "--mx-diagram-table-row-gap",
+    "type": "dimension",
+    "ref": "space.2",
+    "value": "0.5rem"
+  },
+  {
+    "name": "diagram.table-row.font-size",
+    "cssVar": "--mx-diagram-table-row-font-size",
+    "type": "dimension",
+    "ref": "font.size.caption",
+    "value": "0.75rem"
+  },
+  {
+    "name": "diagram.table-row.line-height",
+    "cssVar": "--mx-diagram-table-row-line-height",
+    "type": "dimension",
+    "ref": "font.line.caption",
+    "value": "1rem"
+  },
+  {
+    "name": "diagram.table-key.font-weight",
+    "cssVar": "--mx-diagram-table-key-font-weight",
+    "type": "fontWeight",
+    "ref": "font.weight.semibold",
+    "value": "600"
+  },
+  {
+    "name": "diagram.table-key.color",
+    "cssVar": "--mx-diagram-table-key-color",
+    "type": "color",
+    "ref": "color.fg.secondary",
+    "value": "#5e5c55"
+  },
+  {
+    "name": "diagram.table-key.primary.color",
+    "cssVar": "--mx-diagram-table-key-primary-color",
+    "type": "color",
+    "ref": "color.caution.fg",
+    "value": "#754702"
+  },
+  {
+    "name": "diagram.table-key.foreign.color",
+    "cssVar": "--mx-diagram-table-key-foreign-color",
+    "type": "color",
+    "ref": "color.accent.fg",
+    "value": "#983318"
+  },
+  {
+    "name": "diagram.table-key.unique.color",
+    "cssVar": "--mx-diagram-table-key-unique-color",
+    "type": "color",
+    "ref": "color.fg.secondary",
+    "value": "#5e5c55"
+  },
+  {
+    "name": "diagram.table-type.color",
+    "cssVar": "--mx-diagram-table-type-color",
+    "type": "color",
+    "ref": "color.fg.secondary",
+    "value": "#5e5c55"
+  },
+  {
+    "name": "diagram.class.padding",
+    "cssVar": "--mx-diagram-class-padding",
+    "type": "dimension",
+    "ref": null,
+    "value": "0px"
+  },
+  {
+    "name": "diagram.class-header.padding-block",
+    "cssVar": "--mx-diagram-class-header-padding-block",
+    "type": "dimension",
+    "ref": "space.2",
+    "value": "0.5rem"
+  },
+  {
+    "name": "diagram.class-header.padding-inline",
+    "cssVar": "--mx-diagram-class-header-padding-inline",
+    "type": "dimension",
+    "ref": "space.8",
+    "value": "2rem"
+  },
+  {
+    "name": "diagram.class-header.border-bottom-width",
+    "cssVar": "--mx-diagram-class-header-border-bottom-width",
+    "type": "dimension",
+    "ref": "border.width.1",
+    "value": "1px"
+  },
+  {
+    "name": "diagram.class-header.border-color",
+    "cssVar": "--mx-diagram-class-header-border-color",
+    "type": "color",
+    "ref": "color.stroke.divider",
+    "value": "rgb(0 0 0 / 0.1)"
+  },
+  {
+    "name": "diagram.class-header.collapsed.border-bottom-width",
+    "cssVar": "--mx-diagram-class-header-collapsed-border-bottom-width",
+    "type": "dimension",
+    "ref": null,
+    "value": "0px"
+  },
+  {
+    "name": "diagram.class-stereotype.font-size",
+    "cssVar": "--mx-diagram-class-stereotype-font-size",
+    "type": "dimension",
+    "ref": "font.size.caption",
+    "value": "0.75rem"
+  },
+  {
+    "name": "diagram.class-stereotype.line-height",
+    "cssVar": "--mx-diagram-class-stereotype-line-height",
+    "type": "dimension",
+    "ref": "font.line.caption",
+    "value": "1rem"
+  },
+  {
+    "name": "diagram.class-stereotype.color",
+    "cssVar": "--mx-diagram-class-stereotype-color",
+    "type": "color",
+    "ref": "color.fg.secondary",
+    "value": "#5e5c55"
+  },
+  {
+    "name": "diagram.class-name.font-size",
+    "cssVar": "--mx-diagram-class-name-font-size",
+    "type": "dimension",
+    "ref": "font.size.body",
+    "value": "0.875rem"
+  },
+  {
+    "name": "diagram.class-name.line-height",
+    "cssVar": "--mx-diagram-class-name-line-height",
+    "type": "dimension",
+    "ref": "font.line.body",
+    "value": "1.25rem"
+  },
+  {
+    "name": "diagram.class-name.font-weight",
+    "cssVar": "--mx-diagram-class-name-font-weight",
+    "type": "fontWeight",
+    "ref": "font.weight.semibold",
+    "value": "600"
+  },
+  {
+    "name": "diagram.class-compartment.padding-block",
+    "cssVar": "--mx-diagram-class-compartment-padding-block",
+    "type": "dimension",
+    "ref": "space.1",
+    "value": "0.25rem"
+  },
+  {
+    "name": "diagram.class-compartment.padding-inline",
+    "cssVar": "--mx-diagram-class-compartment-padding-inline",
+    "type": "dimension",
+    "ref": "space.3",
+    "value": "0.75rem"
+  },
+  {
+    "name": "diagram.class-compartment.min-height",
+    "cssVar": "--mx-diagram-class-compartment-min-height",
+    "type": "dimension",
+    "ref": null,
+    "value": "10px"
+  },
+  {
+    "name": "diagram.class-compartment.attributes.border-bottom-width",
+    "cssVar": "--mx-diagram-class-compartment-attributes-border-bottom-width",
+    "type": "dimension",
+    "ref": "border.width.1",
+    "value": "1px"
+  },
+  {
+    "name": "diagram.class-compartment.attributes.border-color",
+    "cssVar": "--mx-diagram-class-compartment-attributes-border-color",
+    "type": "color",
+    "ref": "color.stroke.divider",
+    "value": "rgb(0 0 0 / 0.1)"
+  },
+  {
+    "name": "diagram.class-member.font-size",
+    "cssVar": "--mx-diagram-class-member-font-size",
+    "type": "dimension",
+    "ref": "font.size.caption",
+    "value": "0.75rem"
+  },
+  {
+    "name": "diagram.class-member.line-height",
+    "cssVar": "--mx-diagram-class-member-line-height",
+    "type": "dimension",
+    "ref": "font.line.caption",
+    "value": "1rem"
+  },
+  {
+    "name": "diagram.port.size",
+    "cssVar": "--mx-diagram-port-size",
+    "type": "dimension",
+    "ref": null,
+    "value": "10px"
+  },
+  {
+    "name": "diagram.port.bg",
+    "cssVar": "--mx-diagram-port-bg",
+    "type": "color",
+    "ref": "color.bg.card",
+    "value": "#f5f4f0"
+  },
+  {
+    "name": "diagram.port.border-width",
+    "cssVar": "--mx-diagram-port-border-width",
+    "type": "dimension",
+    "ref": null,
+    "value": "2px"
+  },
+  {
+    "name": "diagram.port.border-color",
+    "cssVar": "--mx-diagram-port-border-color",
+    "type": "color",
+    "ref": "color.accent.solid",
+    "value": "#c24523"
+  },
+  {
+    "name": "diagram.port.radius",
+    "cssVar": "--mx-diagram-port-radius",
+    "type": "dimension",
+    "ref": "radius.full",
+    "value": "9999px"
+  },
+  {
+    "name": "diagram.port.opacity",
+    "cssVar": "--mx-diagram-port-opacity",
+    "type": "number",
+    "ref": null,
+    "value": 0
+  },
+  {
+    "name": "diagram.port.cursor",
+    "cssVar": "--mx-diagram-port-cursor",
+    "type": "keyword",
+    "ref": null,
+    "value": "crosshair"
+  },
+  {
+    "name": "diagram.port.input.bg",
+    "cssVar": "--mx-diagram-port-input-bg",
+    "type": "color",
+    "ref": "color.bg.card",
+    "value": "#f5f4f0"
+  },
+  {
+    "name": "diagram.port.output.bg",
+    "cssVar": "--mx-diagram-port-output-bg",
+    "type": "color",
+    "ref": "color.accent.solid",
+    "value": "#c24523"
+  },
+  {
+    "name": "diagram.port.shown.opacity",
+    "cssVar": "--mx-diagram-port-shown-opacity",
+    "type": "number",
+    "ref": null,
+    "value": 1
+  },
+  {
+    "name": "diagram.port.available.opacity",
+    "cssVar": "--mx-diagram-port-available-opacity",
+    "type": "number",
+    "ref": null,
+    "value": 1
+  },
+  {
+    "name": "diagram.port.hover.scale",
+    "cssVar": "--mx-diagram-port-hover-scale",
+    "type": "number",
+    "ref": null,
+    "value": 1.3
+  },
+  {
+    "name": "diagram.port.target.bg",
+    "cssVar": "--mx-diagram-port-target-bg",
+    "type": "color",
+    "ref": "color.accent.solid",
+    "value": "#c24523"
+  },
+  {
+    "name": "diagram.port.target.scale",
+    "cssVar": "--mx-diagram-port-target-scale",
+    "type": "number",
+    "ref": null,
+    "value": 1.4
+  },
+  {
+    "name": "diagram.port.refused.bg",
+    "cssVar": "--mx-diagram-port-refused-bg",
+    "type": "color",
+    "ref": "color.danger.subtle",
+    "value": "#fde7e9"
+  },
+  {
+    "name": "diagram.port.refused.border-color",
+    "cssVar": "--mx-diagram-port-refused-border-color",
+    "type": "color",
+    "ref": "color.danger.solid",
+    "value": "#b03659"
+  },
+  {
+    "name": "diagram.port.refused.opacity",
+    "cssVar": "--mx-diagram-port-refused-opacity",
+    "type": "number",
+    "ref": null,
+    "value": 1
+  },
+  {
+    "name": "diagram.edge.color",
+    "cssVar": "--mx-diagram-edge-color",
+    "type": "color",
+    "ref": "color.fg.secondary",
+    "value": "#5e5c55"
+  },
+  {
+    "name": "diagram.edge.cursor",
+    "cssVar": "--mx-diagram-edge-cursor",
+    "type": "keyword",
+    "ref": null,
+    "value": "pointer"
+  },
+  {
+    "name": "diagram.edge.hover.color",
+    "cssVar": "--mx-diagram-edge-hover-color",
+    "type": "color",
+    "ref": "color.fg.primary",
+    "value": "#1d1c1a"
+  },
+  {
+    "name": "diagram.edge.selected.color",
+    "cssVar": "--mx-diagram-edge-selected-color",
+    "type": "color",
+    "ref": "color.accent.solid",
+    "value": "#c24523"
+  },
+  {
+    "name": "diagram.edge.moving.opacity",
+    "cssVar": "--mx-diagram-edge-moving-opacity",
+    "type": "number",
+    "ref": null,
+    "value": 0.35
+  },
+  {
+    "name": "diagram.edge-label.bg",
+    "cssVar": "--mx-diagram-edge-label-bg",
+    "type": "color",
+    "ref": "color.bg.card",
+    "value": "#f5f4f0"
+  },
+  {
+    "name": "diagram.edge-label.color",
+    "cssVar": "--mx-diagram-edge-label-color",
+    "type": "color",
+    "ref": "color.fg.secondary",
+    "value": "#5e5c55"
+  },
+  {
+    "name": "diagram.edge-label.border-width",
+    "cssVar": "--mx-diagram-edge-label-border-width",
+    "type": "dimension",
+    "ref": null,
+    "value": "1px"
+  },
+  {
+    "name": "diagram.edge-label.border-color",
+    "cssVar": "--mx-diagram-edge-label-border-color",
+    "type": "color",
+    "ref": "color.stroke.card",
+    "value": "rgb(0 0 0 / 0.08)"
+  },
+  {
+    "name": "diagram.edge-label.radius",
+    "cssVar": "--mx-diagram-edge-label-radius",
+    "type": "dimension",
+    "ref": "radius.sm",
+    "value": "0.25rem"
+  },
+  {
+    "name": "diagram.edge-label.padding-block",
+    "cssVar": "--mx-diagram-edge-label-padding-block",
+    "type": "dimension",
+    "ref": null,
+    "value": "2px"
+  },
+  {
+    "name": "diagram.edge-label.padding-inline",
+    "cssVar": "--mx-diagram-edge-label-padding-inline",
+    "type": "dimension",
+    "ref": "space.2",
+    "value": "0.5rem"
+  },
+  {
+    "name": "diagram.edge-label.font-size",
+    "cssVar": "--mx-diagram-edge-label-font-size",
+    "type": "dimension",
+    "ref": "font.size.caption",
+    "value": "0.75rem"
+  },
+  {
+    "name": "diagram.edge-label.line-height",
+    "cssVar": "--mx-diagram-edge-label-line-height",
+    "type": "dimension",
+    "ref": "font.line.caption",
+    "value": "1rem"
+  },
+  {
+    "name": "diagram.edge-label.selected.border-color",
+    "cssVar": "--mx-diagram-edge-label-selected-border-color",
+    "type": "color",
+    "ref": "color.accent.solid",
+    "value": "#c24523"
+  },
+  {
+    "name": "diagram.edge-label.selected.color",
+    "cssVar": "--mx-diagram-edge-label-selected-color",
+    "type": "color",
+    "ref": "color.fg.primary",
+    "value": "#1d1c1a"
+  },
+  {
+    "name": "diagram.edge-end-label.color",
+    "cssVar": "--mx-diagram-edge-end-label-color",
+    "type": "color",
+    "ref": "color.fg.secondary",
+    "value": "#5e5c55"
+  },
+  {
+    "name": "diagram.edge-end-label.font-size",
+    "cssVar": "--mx-diagram-edge-end-label-font-size",
+    "type": "dimension",
+    "ref": "font.size.caption",
+    "value": "0.75rem"
+  },
+  {
+    "name": "diagram.edge-end-label.line-height",
+    "cssVar": "--mx-diagram-edge-end-label-line-height",
+    "type": "dimension",
+    "ref": "font.line.caption",
+    "value": "1rem"
+  },
+  {
+    "name": "diagram.edge-end-label.selected.color",
+    "cssVar": "--mx-diagram-edge-end-label-selected-color",
+    "type": "color",
+    "ref": "color.accent.fg",
+    "value": "#983318"
+  },
+  {
+    "name": "diagram.connection.color",
+    "cssVar": "--mx-diagram-connection-color",
+    "type": "color",
+    "ref": "color.accent.solid",
+    "value": "#c24523"
+  },
+  {
+    "name": "diagram.handle.size",
+    "cssVar": "--mx-diagram-handle-size",
+    "type": "dimension",
+    "ref": null,
+    "value": "12px"
+  },
+  {
+    "name": "diagram.handle.bg",
+    "cssVar": "--mx-diagram-handle-bg",
+    "type": "color",
+    "ref": "color.bg.card",
+    "value": "#f5f4f0"
+  },
+  {
+    "name": "diagram.handle.border-width",
+    "cssVar": "--mx-diagram-handle-border-width",
+    "type": "dimension",
+    "ref": null,
+    "value": "2px"
+  },
+  {
+    "name": "diagram.handle.border-color",
+    "cssVar": "--mx-diagram-handle-border-color",
+    "type": "color",
+    "ref": "color.accent.solid",
+    "value": "#c24523"
+  },
+  {
+    "name": "diagram.handle.radius",
+    "cssVar": "--mx-diagram-handle-radius",
+    "type": "dimension",
+    "ref": "radius.full",
+    "value": "9999px"
+  },
+  {
+    "name": "diagram.handle.cursor",
+    "cssVar": "--mx-diagram-handle-cursor",
+    "type": "keyword",
+    "ref": null,
+    "value": "move"
+  },
+  {
+    "name": "diagram.handle.hover.bg",
+    "cssVar": "--mx-diagram-handle-hover-bg",
+    "type": "color",
+    "ref": "color.accent.solid",
+    "value": "#c24523"
+  },
+  {
+    "name": "diagram.bend.size",
+    "cssVar": "--mx-diagram-bend-size",
+    "type": "dimension",
+    "ref": null,
+    "value": "10px"
+  },
+  {
+    "name": "diagram.bend.bg",
+    "cssVar": "--mx-diagram-bend-bg",
+    "type": "color",
+    "ref": "color.bg.card",
+    "value": "#f5f4f0"
+  },
+  {
+    "name": "diagram.bend.border-width",
+    "cssVar": "--mx-diagram-bend-border-width",
+    "type": "dimension",
+    "ref": null,
+    "value": "2px"
+  },
+  {
+    "name": "diagram.bend.border-color",
+    "cssVar": "--mx-diagram-bend-border-color",
+    "type": "color",
+    "ref": "color.accent.solid",
+    "value": "#c24523"
+  },
+  {
+    "name": "diagram.bend.radius",
+    "cssVar": "--mx-diagram-bend-radius",
+    "type": "dimension",
+    "ref": "radius.full",
+    "value": "9999px"
+  },
+  {
+    "name": "diagram.bend.cursor",
+    "cssVar": "--mx-diagram-bend-cursor",
+    "type": "keyword",
+    "ref": null,
+    "value": "move"
+  },
+  {
+    "name": "diagram.bend.hover.bg",
+    "cssVar": "--mx-diagram-bend-hover-bg",
+    "type": "color",
+    "ref": "color.accent.solid",
+    "value": "#c24523"
+  },
+  {
+    "name": "diagram.bend.add.size",
+    "cssVar": "--mx-diagram-bend-add-size",
+    "type": "dimension",
+    "ref": null,
+    "value": "8px"
+  },
+  {
+    "name": "diagram.bend.add.border-width",
+    "cssVar": "--mx-diagram-bend-add-border-width",
+    "type": "dimension",
+    "ref": null,
+    "value": "1.5px"
+  },
+  {
+    "name": "diagram.bend.add.bg",
+    "cssVar": "--mx-diagram-bend-add-bg",
+    "type": "color",
+    "ref": "color.accent.subtle",
+    "value": "#fbe6de"
+  },
+  {
+    "name": "diagram.bend.add.opacity",
+    "cssVar": "--mx-diagram-bend-add-opacity",
+    "type": "number",
+    "ref": null,
+    "value": 0.85
+  },
+  {
+    "name": "diagram.bend.horizontal.width",
+    "cssVar": "--mx-diagram-bend-horizontal-width",
+    "type": "dimension",
+    "ref": null,
+    "value": "18px"
+  },
+  {
+    "name": "diagram.bend.horizontal.height",
+    "cssVar": "--mx-diagram-bend-horizontal-height",
+    "type": "dimension",
+    "ref": null,
+    "value": "6px"
+  },
+  {
+    "name": "diagram.bend.horizontal.radius",
+    "cssVar": "--mx-diagram-bend-horizontal-radius",
+    "type": "dimension",
+    "ref": "radius.sm",
+    "value": "0.25rem"
+  },
+  {
+    "name": "diagram.bend.horizontal.cursor",
+    "cssVar": "--mx-diagram-bend-horizontal-cursor",
+    "type": "keyword",
+    "ref": null,
+    "value": "ns-resize"
+  },
+  {
+    "name": "diagram.bend.vertical.width",
+    "cssVar": "--mx-diagram-bend-vertical-width",
+    "type": "dimension",
+    "ref": null,
+    "value": "6px"
+  },
+  {
+    "name": "diagram.bend.vertical.height",
+    "cssVar": "--mx-diagram-bend-vertical-height",
+    "type": "dimension",
+    "ref": null,
+    "value": "18px"
+  },
+  {
+    "name": "diagram.bend.vertical.radius",
+    "cssVar": "--mx-diagram-bend-vertical-radius",
+    "type": "dimension",
+    "ref": "radius.sm",
+    "value": "0.25rem"
+  },
+  {
+    "name": "diagram.bend.vertical.cursor",
+    "cssVar": "--mx-diagram-bend-vertical-cursor",
+    "type": "keyword",
+    "ref": null,
+    "value": "ew-resize"
+  },
+  {
+    "name": "diagram.bend.active.outline-width",
+    "cssVar": "--mx-diagram-bend-active-outline-width",
+    "type": "dimension",
+    "ref": "focus.ring.width",
+    "value": "2px"
+  },
+  {
+    "name": "diagram.bend.active.outline-color",
+    "cssVar": "--mx-diagram-bend-active-outline-color",
+    "type": "color",
+    "ref": "focus.ring.color",
+    "value": "#1d1c1a"
+  },
+  {
+    "name": "diagram.bend.active.outline-offset",
+    "cssVar": "--mx-diagram-bend-active-outline-offset",
+    "type": "dimension",
+    "ref": "focus.ring.offset",
+    "value": "1px"
+  },
+  {
+    "name": "diagram.marquee.bg",
+    "cssVar": "--mx-diagram-marquee-bg",
+    "type": "color",
+    "ref": "color.accent.subtle",
+    "value": "#fbe6de"
+  },
+  {
+    "name": "diagram.marquee.border-width",
+    "cssVar": "--mx-diagram-marquee-border-width",
+    "type": "dimension",
+    "ref": null,
+    "value": "1px"
+  },
+  {
+    "name": "diagram.marquee.border-color",
+    "cssVar": "--mx-diagram-marquee-border-color",
+    "type": "color",
+    "ref": "color.accent.solid",
+    "value": "#c24523"
+  },
+  {
+    "name": "diagram.marquee.opacity",
+    "cssVar": "--mx-diagram-marquee-opacity",
+    "type": "number",
+    "ref": null,
+    "value": 0.6
+  },
+  {
+    "name": "diagram.guide.color",
+    "cssVar": "--mx-diagram-guide-color",
+    "type": "color",
+    "ref": "color.accent.solid",
+    "value": "#c24523"
+  },
+  {
+    "name": "diagram.overview-node.color",
+    "cssVar": "--mx-diagram-overview-node-color",
+    "type": "color",
+    "ref": "color.stroke.control.strong",
+    "value": "rgb(0 0 0 / 0.4458)"
+  },
+  {
+    "name": "diagram.overview-node.selected.color",
+    "cssVar": "--mx-diagram-overview-node-selected-color",
+    "type": "color",
+    "ref": "color.accent.solid",
+    "value": "#c24523"
+  },
+  {
+    "name": "diagram.overview-node.group.color",
+    "cssVar": "--mx-diagram-overview-node-group-color",
+    "type": "color",
+    "ref": "color.stroke.control.default",
+    "value": "rgb(0 0 0 / 0.12)"
+  },
+  {
+    "name": "diagram.overview-line.color",
+    "cssVar": "--mx-diagram-overview-line-color",
+    "type": "color",
+    "ref": "color.stroke.control.default",
+    "value": "rgb(0 0 0 / 0.12)"
+  },
+  {
     "name": "disabled.element.color",
     "cssVar": "--mx-disabled-element-color",
     "type": "color",

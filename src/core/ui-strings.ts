@@ -995,4 +995,61 @@ export interface UiStrings {
   pivotResizeColumn: string;
   pivotResizingHint: string;
   pivotWidthIs: string;
+  /** Diagram: its name, what a screen reader hears it is, and its keys. */
+  diagramName: string;
+  diagramRole: string;
+  diagramHelp: string;
+  /** What a screen reader hears a node is, and what it hears as the user works. */
+  diagramNode: string;
+  diagramNodeIs: string;
+  diagramConnectFrom: string;
+  diagramConnectTo: string;
+  diagramConnectRefused: string;
+  diagramConnected: string;
+  diagramEdgeIs: string;
+  diagramEdgeLabelIs: string;
+  diagramMoveEnd: string;
+  diagramEndsFixed: string;
+  diagramReconnected: string;
+  diagramPointIs: string;
+  diagramSegmentIs: string;
+  diagramNoPoints: string;
+  diagramPointAdded: string;
+  diagramPointRemoved: string;
+  diagramMoved: string;
+  diagramDeleted: string;
+  diagramPasted: string;
+  diagramUndone: string;
+  diagramRedone: string;
+  /** The diagram's commands, and the heading they are listed under. */
+  diagramCommands: string;
+  diagramUndo: string;
+  diagramRedo: string;
+  diagramCut: string;
+  diagramCopy: string;
+  diagramPaste: string;
+  diagramDuplicate: string;
+  diagramDelete: string;
+  diagramSelectAll: string;
+  diagramZoomIn: string;
+  diagramZoomOut: string;
+  diagramFit: string;
+  diagramAlignLeft: string;
+  diagramAlignCenter: string;
+  diagramAlignRight: string;
+  diagramAlignTop: string;
+  diagramAlignMiddle: string;
+  diagramAlignBottom: string;
+  /** The button of a group that collapses and opens it. */
+  diagramCollapse: string;
+  diagramExpand: string;
+  diagramResized: string;
+  diagramReshaped: string;
+  /** The command that places the nodes, and what a screen reader hears after it. */
+  diagramLayout: string;
+  diagramLaidOut: string;
+  /** A diagram's map: its name, what it is to a screen reader, and how it is used. */
+  diagramMapName: string;
+  diagramMapRole: string;
+  diagramMapHelp: string;
 }
