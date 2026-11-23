@@ -634,6 +634,33 @@ describe('Diagram, moving and selecting', () => {
 });
 
 describe('Diagram, history, clipboard and alignment', () => {
+  it('takes a change of the app as a step of the history, and draws the diagram again after its undo and redo', async () => {
+    const nodes: DiagramNode[] = [{ id: 'a', x: 0, y: 0, text: 'Before' }];
+    const told: unknown[] = [];
+    const diagram = make({ nodes, onHistoryChanged: (e) => told.push({ reason: e.reason, kind: e.change?.kind, nodes: e.change?.nodes.map((n) => n.id) }) });
+    sized(diagram);
+    await settle(diagram);
+    nodes[0].text = 'After';
+    diagram.refresh();
+    expect(diagram.record({ undo: () => (nodes[0].text = 'Before'), redo: () => (nodes[0].text = 'After'), nodes: [nodes[0]] })).toBe(true);
+    expect(told.at(-1)).toEqual({ reason: 'add', kind: 'edit', nodes: ['a'] });
+    diagram.undo();
+    expect(nodeOf(diagram, 'a').textContent).toContain('Before');
+    diagram.redo();
+    expect(nodeOf(diagram, 'a').textContent).toContain('After');
+    // A node the app adds goes with the step it records.
+    const added: DiagramNode = { id: 'b', x: 200, y: 0, text: 'Added' };
+    nodes.push(added);
+    diagram.refresh();
+    diagram.record({ undo: () => nodes.splice(nodes.indexOf(added), 1), redo: () => nodes.push(added), nodes: [added] });
+    diagram.undo();
+    expect(nodesOf(diagram)).toHaveLength(1);
+    diagram.redo();
+    expect(nodesOf(diagram)).toHaveLength(2);
+    diagram.history = false;
+    expect(diagram.record({ undo: () => {}, redo: () => {} })).toBe(false);
+  });
+
   it('undoes and redoes a drag, a connection and a deletion, and tells each change of the history', async () => {
     const nodes: DiagramNode[] = [{ id: 'a', x: 0, y: 0 }, { id: 'b', x: 400, y: 200 }, { id: 'c', x: 0, y: 300 }];
     const edges: DiagramEdge[] = [];

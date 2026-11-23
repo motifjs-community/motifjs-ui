@@ -38,6 +38,7 @@ import type { DiagramDrawnNode } from './diagram-drawn-node';
 import type { DiagramEdgeReshapedEventArgs } from './diagram-edge-reshaped-event-args';
 import type { DiagramEdgeReshapingEventArgs } from './diagram-edge-reshaping-event-args';
 import type { DiagramEdge } from './diagram-edge';
+import type { DiagramEdit } from './diagram-edit';
 import type { DiagramEdgeEnd } from './diagram-edge-end';
 import type { DiagramEdgePath } from './diagram-edge-path';
 import { diagramCanvas, diagramImage, type DiagramImageSource } from './diagram-export';
@@ -843,6 +844,27 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
     return this.deleteChosen(false);
   }
 
+  /**
+   * Adds a change the app made to the history, as a step the user undoes and redoes like the diagram's own: `undo` puts
+   * it back and `redo` makes it again, and the diagram is drawn again after each. `onHistoryChanged` tells it as an
+   * `'edit'` of the nodes and connections it names. Returns whether it was kept: not while `history` is off.
+   */
+  record(edit: DiagramEdit<N, E>): boolean {
+    if (!this.history) return false;
+    this.addStep({
+      undo: () => {
+        edit.undo();
+        this.refresh();
+      },
+      redo: () => {
+        edit.redo();
+        this.refresh();
+      },
+      change: { kind: 'edit', nodes: edit.nodes ?? [], edges: edit.edges ?? [] },
+    });
+    return true;
+  }
+
   /** Undoes the last step: nodes moved, a connection made or moved, items deleted or pasted. Returns whether there was one. */
   undo(): boolean {
     this.finishLayout?.();
@@ -1104,7 +1126,7 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
       else delete edge.points;
       this.edgesChanged();
     };
-    this.record({ undo: () => set(before), redo: () => set(after), change: { kind: 'reshape', nodes: [], edges: [edge] } });
+    this.addStep({ undo: () => set(before), redo: () => set(after), change: { kind: 'reshape', nodes: [], edges: [edge] } });
     const source = this.views.get(edge.source);
     const target = this.views.get(edge.target);
     if (source && target) this.announce(uiLocale.text('diagramReshaped', { source: source.name, target: target.name }));
@@ -1132,7 +1154,7 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
       if (regrouped.length) this.arrange();
     };
     if (regrouped.length) this.arrange();
-    this.record({ undo: () => go(true), redo: () => go(false), change: { kind: 'move', nodes: moves.map((m) => m.node), edges: routes.map((r) => r.edge) } });
+    this.addStep({ undo: () => go(true), redo: () => go(false), change: { kind: 'move', nodes: moves.map((m) => m.node), edges: routes.map((r) => r.edge) } });
     this.announce(uiLocale.text('diagramMoved', { count: moves.length }));
     this.nodesMovedEmitter.fire({ moves });
   }
@@ -1171,7 +1193,7 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
       byUser,
     );
     this.takeOut(nodes, edges);
-    this.record({
+    this.addStep({
       undo: () => this.putBack(nodePlaces, edgePlaces),
       redo: () => this.takeOut(nodes, edges),
       change: { kind: 'delete', nodes, edges },
@@ -1215,7 +1237,7 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
   // History.
 
   /** Adds a step the user took, while the history is kept. */
-  private record(step: DiagramHistoryStep<N, E>): void {
+  private addStep(step: DiagramHistoryStep<N, E>): void {
     if (!this.history) return;
     this.steps.add(step);
     this.afterHistory('add', step.change);
@@ -1228,7 +1250,7 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
   }
 
   private recordConnect(edge: E): void {
-    this.record({
+    this.addStep({
       undo: () => this.takeOut([], [edge]),
       redo: () => this.putBack([], [{ item: edge, at: this.edges.length }]),
       change: { kind: 'connect', nodes: [], edges: [edge] },
@@ -1247,7 +1269,7 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
       edge.targetPort = ends.targetPort;
       this.edgesChanged();
     };
-    this.record({ undo: () => join(previous), redo: () => join(next), change: { kind: 'reconnect', nodes: [], edges: [edge] } });
+    this.addStep({ undo: () => join(previous), redo: () => join(next), change: { kind: 'reconnect', nodes: [], edges: [edge] } });
     const source = this.views.get(edge.source);
     const target = this.views.get(edge.target);
     if (source && target) this.announce(uiLocale.text('diagramReconnected', { source: source.name, target: target.name }));
@@ -1339,7 +1361,7 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
       [],
       byUser,
     );
-    this.record({
+    this.addStep({
       undo: () => this.takeOut(data.nodes, edges),
       redo: () =>
         this.putBack(
@@ -2110,7 +2132,7 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
       this.views.get(node.id)?.draw();
       this.links.nodeChanged(node.id);
     };
-    this.record({
+    this.addStep({
       undo: () => set(from, given),
       redo: () => set(to, to),
       change: { kind: 'resize', nodes: [node], edges: [] },
@@ -2139,7 +2161,7 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
       this.choose(this.chosen.nodes, this.chosen.edges, false);
     };
     toggle(collapsed);
-    this.record({ undo: () => toggle(!collapsed), redo: () => toggle(collapsed), change: { kind: 'collapse', nodes: [view.node], edges: [] } });
+    this.addStep({ undo: () => toggle(!collapsed), redo: () => toggle(collapsed), change: { kind: 'collapse', nodes: [view.node], edges: [] } });
     this.nodeToggledEmitter.fire({ node: view.node, collapsed, byUser });
     return true;
   }
@@ -2468,7 +2490,7 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
       this.glideNodes(moves, () => setLines(after));
     } else go(false);
     if (told) {
-      this.record({ undo: () => go(true), redo: () => go(false), change: { kind: 'layout', nodes: moves.map((m) => m.node), edges: lines } });
+      this.addStep({ undo: () => go(true), redo: () => go(false), change: { kind: 'layout', nodes: moves.map((m) => m.node), edges: lines } });
       this.announce(uiLocale.text('diagramLaidOut', { count: views.length }));
       if (moves.length) this.nodesMovedEmitter.fire({ moves });
     }

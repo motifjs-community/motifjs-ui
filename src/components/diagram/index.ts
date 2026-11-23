@@ -37,6 +37,7 @@ export type { DiagramDeletedEventArgs } from './diagram-deleted-event-args';
 export type { DiagramPastingEventArgs } from './diagram-pasting-event-args';
 export type { DiagramPastedEventArgs } from './diagram-pasted-event-args';
 export type { DiagramChange } from './diagram-change';
+export type { DiagramEdit } from './diagram-edit';
 export type { DiagramHistoryChangedEventArgs } from './diagram-history-changed-event-args';
 export type { DiagramAlignment } from './diagram-alignment';
 export type { DiagramNodeKind } from './diagram-node-kind';
