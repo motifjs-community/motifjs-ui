@@ -3,14 +3,18 @@ import { TabDocument, commands, confirm, messageBox, type Command, type DiagramE
 import { ItemEditor } from './documents/ItemEditor';
 import { addColumn, addRelation, attachTables, insertTable, relationProblem, tablesOf } from './documents/tables';
 import { WorkflowIcon, glyphIcon } from './icons';
-import { t } from './locale';
+import { countText, t } from './locale';
 import type { FlowStepKind } from './model/flow-node';
 import type { ItemKind } from './model/item-kind';
 import { Output } from './model/Output';
+import type { Problem } from './model/problem';
+import { Problems } from './model/Problems';
 import { Solution } from './model/Solution';
 import type { ViewSettings } from './model/view-settings';
 import { askName } from './parts/ask-name';
 import { askRelation } from './parts/ask-relation';
+import { checkTables } from './rules/table-rules';
+import { checkWorkflow } from './rules/workflow-rules';
 
 const LAYOUT_KEY = 'flowstudio.layout';
 const VIEW_KEY = 'flowstudio.view';
@@ -41,19 +45,22 @@ function write(key: string, value: unknown): void {
  * documents and panels kept for the next visit. The ribbon's commands run here, on the active document.
  */
 export class Workspace {
-    static inject = [Solution, Output];
+    static inject = [Solution, Output, Problems];
     readonly state = reactive({ active: null as string | null, opened: 0, view: { map: false, grid: true, snap: false, ...read<Partial<ViewSettings>>(VIEW_KEY) } as ViewSettings });
     readonly solution: Solution;
     readonly output: Output;
+    readonly problems: Problems;
+    private checkTimer: ReturnType<typeof setTimeout> | null = null;
     /** The editors of the open documents, by item. */
     private readonly editors = new Map<string, ItemEditor>();
     // `state.opened` counts the editors coming and going, so what reads them follows.
     private docs: TabDocumentManager | null = null;
     private host: ComponentBase | null = null;
 
-    constructor(solution: Solution, output: Output) {
+    constructor(solution: Solution, output: Output, problems: Problems) {
         this.solution = solution;
         this.output = output;
+        this.problems = problems;
     }
 
     /** The editor of the active document. */
@@ -95,6 +102,7 @@ export class Workspace {
             this.state.opened++;
             this.solution.clearDraft(e.document.id);
             if (this.state.active === e.document.id) this.state.active = this.nextActive();
+            this.checkSoon();
         });
         const layout = read<TabLayout>(LAYOUT_KEY);
         if (!layout || !docs.loadLayout(layout, (saved) => this.restore(saved, panels))) {
@@ -107,6 +115,7 @@ export class Workspace {
         }
         this.state.active ??= this.nextActive();
         this.addCommands(host, ribbon);
+        this.check();
     }
 
     /** Keeps the layout and the view for the next visit. */
@@ -145,6 +154,7 @@ export class Workspace {
     create(kind: ItemKind): void {
         const item = this.solution.create(kind);
         this.output.write(t('Solution'), t('Created {name}.', { name: item.name }));
+        this.checkSoon();
         this.open(item.id);
     }
 
@@ -152,6 +162,7 @@ export class Workspace {
         const copy = this.solution.duplicate(id);
         if (!copy) return;
         this.output.write(t('Solution'), t('Created {name}.', { name: copy.name }));
+        this.checkSoon();
         this.open(copy.id);
     }
 
@@ -163,6 +174,7 @@ export class Workspace {
         const before = item.name;
         this.solution.rename(id, name);
         this.output.write(t('Solution'), t('Renamed {before} to {name}.', { before, name }));
+        this.checkSoon();
     }
 
     /** Renames an item to `name`, when no other item has it; returns why not, or `null`. */
@@ -174,6 +186,7 @@ export class Workspace {
         const before = item.name;
         this.solution.rename(id, name);
         this.output.write(t('Solution'), t('Renamed {before} to {name}.', { before, name: item.name }));
+        this.checkSoon();
         return null;
     }
 
@@ -187,6 +200,7 @@ export class Workspace {
         await this.close(id);
         this.solution.remove(id);
         this.output.write(t('Solution'), t('Deleted {name}.', { name: item.name }));
+        this.checkSoon();
     }
 
     /** Adds a step to the active workflow (see `ItemEditor.insertStep`). */
@@ -236,6 +250,68 @@ export class Workspace {
         this.backToDocument();
     }
 
+    /**
+     * Finds the problems of every item again: of an open document what it shows, of a closed one what was saved. Errors
+     * come first, then the items in the order of the solution.
+     */
+    check(): void {
+        if (this.checkTimer) clearTimeout(this.checkTimer);
+        this.checkTimer = null;
+        const found: Problem[] = [];
+        for (const item of this.solution.items) {
+            const editor = this.editors.get(item.id);
+            const data = editor ? { nodes: editor.nodes, edges: editor.edges } : item.data;
+            found.push(...(item.kind === 'workflow' ? checkWorkflow(item, data) : checkTables(item, data)));
+        }
+        const order = new Map(this.solution.items.map((item, k) => [item.id, k]));
+        found.sort((a, b) => (a.severity === b.severity ? 0 : a.severity === 'error' ? -1 : 1) || order.get(a.item)! - order.get(b.item)!);
+        this.problems.list.splice(0, this.problems.list.length, ...found);
+    }
+
+    /** Finds the problems again once the changes of the moment are done: a quarter of a second after the last one. */
+    checkSoon(): void {
+        if (this.checkTimer) clearTimeout(this.checkTimer);
+        this.checkTimer = setTimeout(() => this.check(), 250);
+    }
+
+    /** Finds the problems of the active document now and writes how many there are; returns them. */
+    validate(): { errors: number; warnings: number } {
+        this.check();
+        const item = this.active?.item;
+        const counts = item ? this.problems.of(item.id) : { errors: this.problems.errors, warnings: this.problems.warnings };
+        const name = item?.name ?? t('The solution');
+        this.output.write(t('Validation'), counts.errors || counts.warnings ? t('{name}: {found}.', { name, found: [counts.errors ? countText(counts.errors, 'error') : '', counts.warnings ? countText(counts.warnings, 'warning') : ''].filter(Boolean).join(', ') }) : t('{name}: no problems.', { name }));
+        return counts;
+    }
+
+    /** Opens the document of a problem, selects what it is about, brings it into view, and puts the keys there. */
+    goTo(problem: Problem): void {
+        this.open(problem.item);
+        const editor = this.editors.get(problem.item);
+        if (!editor) return;
+        const d = editor.diagram;
+        const show = (tries: number) => {
+            const edge = problem.edge ? editor.edge(problem.edge) : undefined;
+            const ends = edge ? [d.nodeRect(edge.source), d.nodeRect(edge.target)] : [];
+            const rect = problem.node ? d.nodeRect(problem.node) : null;
+            // A document opened just now lays its nodes out first.
+            if ((problem.node && !rect) || (edge && ends.some((r) => !r))) {
+                if (tries) setTimeout(() => show(tries - 1), 100);
+                return;
+            }
+            if (problem.node) {
+                d.select({ nodes: [problem.node] });
+                d.centerOn(problem.node, { animate: true });
+            } else if (edge && ends[0] && ends[1]) {
+                d.select({ edges: [edge.id] });
+                const [a, b] = ends as { x: number; y: number; width: number; height: number }[];
+                d.centerOn({ x: (a.x + a.width / 2 + b.x + b.width / 2) / 2, y: (a.y + a.height / 2 + b.y + b.height / 2) / 2 }, { animate: true });
+            }
+            d.focus();
+        };
+        show(10);
+    }
+
     /** Runs a command of the diagram on the active document. */
     run(key: string): boolean {
         const diagram = this.active?.diagram;
@@ -264,6 +340,7 @@ export class Workspace {
         const editor = new ItemEditor(item, this.solution.draftOf(id), this.state.view, (changed) => {
             if (changed.state.dirty) this.solution.setDraft(id, changed.data());
             else this.solution.clearDraft(id);
+            this.checkSoon();
         });
         if (item.kind === 'tables') attachTables(editor);
         this.editors.set(id, editor);

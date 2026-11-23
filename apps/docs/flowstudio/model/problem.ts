@@ -8,6 +8,8 @@ export interface Problem {
     text: string;
     item: string;
     itemName: string;
+    /** Where in the item, as a person names it: a step, a table, a column, a relation. */
+    place: string;
     /** The node or the connection it is about, which the Errors panel selects; none when it is about the whole item. */
     node?: string;
     edge?: string;

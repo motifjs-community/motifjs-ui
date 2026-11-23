@@ -1,8 +1,9 @@
 import { Component, FromService, type ComponentBase } from '@motifx/core';
-import { TreeView, attachContextMenu, type MenuItem, type TreeViewItemClickEventArgs } from '@motifx-community/ui';
+import { Badge, TreeView, attachContextMenu, type MenuItem, type TreeViewItemClickEventArgs } from '@motifx-community/ui';
 import { FolderIcon, NewTableIcon, NewWorkflowIcon, SolutionIcon, WorkflowIcon, glyphIcon } from '../icons';
-import { t } from '../locale';
+import { countText, t } from '../locale';
 import type { ItemKind } from '../model/item-kind';
+import { Problems } from '../model/Problems';
 import { Solution } from '../model/Solution';
 import type { SolutionItem } from '../model/solution-item';
 import { Workspace } from '../Workspace';
@@ -27,6 +28,7 @@ const isItem = (row: Row): row is SolutionItem => 'data' in row;
 export class SolutionsPanel extends Component<HTMLDivElement> {
     private readonly solution = FromService(Solution)!;
     private readonly workspace = FromService(Workspace)!;
+    private readonly problems = FromService(Problems)!;
     private readonly root: Folder = { id: 'solution', name: t('FlowStudio demos'), parent: null };
     private readonly folders: Folder[] = [
         { id: 'workflow', name: t('Workflows'), parent: 'solution', kind: 'workflow' },
@@ -74,8 +76,23 @@ export class SolutionsPanel extends Component<HTMLDivElement> {
                 <span class="fs-tree-row__icon">{icon()}</span>
                 <span>{() => row.name}</span>
                 <span class="fs-tree-row__dirty" x-display={() => isItem(row) && !!this.workspace.editorOf(row.id)?.state.dirty} />
+                <Badge
+                    size="sm"
+                    variant="subtle"
+                    x-display={() => this.count(row) > 0}
+                    count={() => this.count(row)}
+                    tone={() => (isItem(row) && this.problems.of(row.id).errors ? 'danger' : 'caution')}
+                    label={() => countText(this.count(row), 'problem')}
+                />
             </span>
         );
+    }
+
+    /** The problems of an item. */
+    private count(row: Row): number {
+        if (!isItem(row)) return 0;
+        const { errors, warnings } = this.problems.of(row.id);
+        return errors + warnings;
     }
 
     /** Enter, or the second click of a double click, opens an item. */

@@ -33,12 +33,17 @@ import {
     SaveAllIcon,
     SelectAllIcon,
     SnapIcon,
+    SunIcon,
+    MoonIcon,
+    DensityIcon,
+    PaletteIcon,
     SolutionsIcon,
     ZoomInIcon,
     ZoomOutIcon
 } from './icons';
-import { t } from './locale';
+import { countText, t } from './locale';
 import type { FlowStepKind } from './model/flow-node';
+import { DESIGN_LANGUAGES, Look } from './model/Look';
 import { Problems } from './model/Problems';
 import { ErrorsPanel } from './panels/ErrorsPanel';
 import { OutputPanel } from './panels/OutputPanel';
@@ -60,6 +65,7 @@ const SIDES: Record<PanelKey, TabDockSide> = { solutions: 'left', toolbox: 'left
 export class Shell extends Component<HTMLDivElement> {
     private readonly workspace = FromService(Workspace)!;
     private readonly problems = FromService(Problems)!;
+    private readonly look = FromService(Look)!;
     private readonly state = reactive({ tab: 'home', menu: false });
     private readonly docs = new TabDocumentManager({ label: t('Documents'), dockGuides: true, dockAreaSize: { left: 300, right: 280, bottom: 190 } });
     private readonly panels: Record<PanelKey, TabDocument> = {
@@ -143,7 +149,7 @@ export class Shell extends Component<HTMLDivElement> {
         const errors = this.problems.errors;
         const warnings = this.problems.warnings;
         if (!errors && !warnings) return t('No problems');
-        return t('{errors} errors, {warnings} warnings', { errors, warnings });
+        return [errors ? countText(errors, 'error') : '', warnings ? countText(warnings, 'warning') : ''].filter(Boolean).join(', ');
     }
 
     /** Shows a panel and puts focus in it: from where it was hidden, or from the edge it folded to. */
@@ -246,9 +252,54 @@ export class Shell extends Component<HTMLDivElement> {
                     key: 'show',
                     text: t('Show'),
                     commands: [show('map', t('Map'), MapIcon), show('grid', t('Grid'), GridIcon), show('snap', t('Snap to grid'), SnapIcon)]
-                }
+                },
+                ...this.lookGroups()
             ]
         };
+    }
+
+    /** The groups the View tab ends with: the theme, the density and the design language of the whole studio. */
+    private lookGroups() {
+        const look = this.look;
+        return [
+            {
+                key: 'look-theme',
+                text: t('Theme'),
+                icon: SunIcon,
+                priority: -1,
+                commands: [
+                    { key: 'theme-light', type: 'toggle' as const, text: t('Light'), icon: SunIcon, pressed: () => look.theme === 'light', click: () => (look.theme = 'light') },
+                    { key: 'theme-dark', type: 'toggle' as const, text: t('Dark'), icon: MoonIcon, pressed: () => look.theme === 'dark', click: () => (look.theme = 'dark') },
+                    { key: 'theme-system', type: 'toggle' as const, text: t('System'), glyph: 'eye-open', pressed: () => look.theme === 'system', click: () => (look.theme = 'system') }
+                ]
+            },
+            {
+                key: 'look-density',
+                text: t('Density'),
+                icon: DensityIcon,
+                priority: -1,
+                commands: [{ key: 'compact', type: 'toggle' as const, text: t('Compact'), icon: DensityIcon, size: 'large' as const, hint: t('Fits more on the screen'), pressed: () => look.compact, click: () => (look.compact = !look.compact) }]
+            },
+            {
+                key: 'look-language',
+                text: t('Design language'),
+                icon: PaletteIcon,
+                priority: -2,
+                commands: [
+                    {
+                        key: 'design-language',
+                        type: 'gallery' as const,
+                        text: t('Design language'),
+                        columns: 3,
+                        value: () => look.designLanguage,
+                        items: DESIGN_LANGUAGES.map((l) => ({ key: l.id, text: l.text, icon: () => <span class="fs-language-tile">{l.text.slice(0, 2)}</span> })),
+                        click: (e: RibbonCommandClickEventArgs) => {
+                            if (e.item) look.designLanguage = e.item.key as typeof look.designLanguage;
+                        }
+                    }
+                ]
+            }
+        ];
     }
 
     /** The tab of a workflow, in the context color while a workflow is the active document. */
@@ -280,7 +331,8 @@ export class Shell extends Component<HTMLDivElement> {
                     ]
                 },
                 this.linesGroup(),
-                this.arrangeGroup()
+                this.arrangeGroup(),
+                this.checkGroup()
             ]
         };
     }
@@ -339,6 +391,29 @@ export class Shell extends Component<HTMLDivElement> {
         };
     }
 
+    /** The Check group of a design tab: the problems of the document, found now and shown. */
+    private checkGroup() {
+        const w = this.workspace;
+        return {
+            key: 'check',
+            text: t('Check'),
+            commands: [
+                {
+                    key: 'validate',
+                    text: t('Validate'),
+                    icon: glyphIcon('check'),
+                    size: 'large' as const,
+                    hint: t('Finds the problems of the document and shows them'),
+                    click: () => {
+                        const found = w.validate();
+                        if (found.errors || found.warnings) this.showPanel('errors');
+                        else w.backToDocument();
+                    }
+                }
+            ]
+        };
+    }
+
     /** The tab of a diagram of tables, in the context color while one is the active document. */
     private tablesTab(): RibbonTab {
         const w = this.workspace;
@@ -358,7 +433,8 @@ export class Shell extends Component<HTMLDivElement> {
                     ]
                 },
                 this.linesGroup(),
-                this.arrangeGroup()
+                this.arrangeGroup(),
+                this.checkGroup()
             ]
         };
     }

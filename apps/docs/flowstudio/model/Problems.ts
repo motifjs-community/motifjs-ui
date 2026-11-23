@@ -12,4 +12,10 @@ export class Problems {
     get warnings(): number {
         return this.list.filter((p) => p.severity === 'warning').length;
     }
+
+    /** The errors and the warnings of one item. */
+    of(item: string): { errors: number; warnings: number } {
+        const mine = this.list.filter((p) => p.item === item);
+        return { errors: mine.filter((p) => p.severity === 'error').length, warnings: mine.filter((p) => p.severity === 'warning').length };
+    }
 }

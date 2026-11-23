@@ -54,3 +54,7 @@ export const AlignIcon = icon('M4.5 4.5v15M7.5 7.5h10v4h-10zM7.5 14.5h6v4h-6z');
 export const ToolboxIcon = icon('M4.5 9.5h15v10h-15zM9 9.5v-3h6v3M4.5 13.5h15M11 12.5v2h2v-2');
 export const ColumnIcon = icon('M4.5 5.5h15v13h-15zM4.5 9.5h15M4.5 13.5h15M17 15.5v6M14 18.5h6');
 export const RelationIcon = icon('M3.5 5.5h7v5h-7zM13.5 13.5h7v5h-7zM10.5 8h3v8h0M13.5 16h-3');
+export const SunIcon = icon('M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4');
+export const MoonIcon = icon('M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z');
+export const DensityIcon = icon('M4 5h16M4 9.5h16M4 14h16M4 18.5h16');
+export const PaletteIcon = icon('M12 3.5a8.5 8.5 0 0 0 0 17c1.1 0 1.7-.8 1.7-1.7 0-1.3-1-1.5-1-2.6 0-.9.7-1.7 1.7-1.7H17a3.5 3.5 0 0 0 3.5-3.5c0-4.2-3.8-7.5-8.5-7.5zM7.5 11h.01M10 7.5h.01M14.5 7.5h.01');

@@ -134,13 +134,43 @@ body {
 
 /* The Errors panel: the grid takes the panel's room as it is resized, and scrolls its own rows. */
 .fs-errors {
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
+}
+
+.fs-errors__bar {
+  display: flex;
+  flex: none;
+  gap: var(--mx-space-1);
+  padding: var(--mx-space-1) var(--mx-space-2);
+  border-block-end: var(--mx-border-width-1) solid var(--mx-color-stroke-divider);
 }
 
 .fs-errors > .mx-data-grid {
   box-sizing: border-box;
+  flex: 1 1 0;
   inline-size: 100%;
-  block-size: 100%;
+  min-block-size: 0;
+}
+
+/* An error or a warning, by its color. */
+.fs-severity {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mx-space-2);
+}
+
+.fs-severity__icon {
+  display: inline-flex;
+}
+
+.fs-severity[data-severity='error'] .fs-severity__icon {
+  color: var(--mx-color-danger-fg);
+}
+
+.fs-severity[data-severity='warning'] .fs-severity__icon {
+  color: var(--mx-color-caution-fg);
 }
 
 /* The Properties panel: a name and its value under it. */
@@ -371,3 +401,14 @@ body {
   font-weight: var(--mx-font-weight-semibold);
 }
 
+/* A design language in the View tab's gallery: its first letters. */
+.fs-language-tile {
+  display: grid;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border-radius: var(--mx-radius-sm);
+  background: var(--mx-color-accent-subtle);
+  color: var(--mx-color-accent-on-subtle);
+  font-weight: var(--mx-font-weight-semibold);
+}
