@@ -3,6 +3,7 @@ import { sources } from '../../shared/sources';
 import Layout from './examples/Layout';
 import LayoutTables from './examples/LayoutTables';
 import MapCorner from './examples/MapCorner';
+import Images from './examples/Images';
 import SaveLoad from './examples/SaveLoad';
 
 const code = sources(import.meta.glob('./examples/*', { query: '?raw', import: 'default', eager: true }));
@@ -76,18 +77,21 @@ export default function DiagramLayoutPage() {
                 <ApiTable head={['Prop', 'Type', 'Default', 'Description']} rows={MAP_PROPS} />
             </Section>
 
-            <Section anchor="saving" title="Saving and loading">
+            <Section anchor="saving" title="Saving and loading as JSON">
                 <p>
-                    <Rich text="`save()` gives copies of the nodes, the connections and the view as plain data, for `JSON.stringify`. `load(data)` shows such data again, or its JSON text: copies of its nodes and connections fill the same arrays, the view moves to the one saved (the nodes are fitted into view when none was), and the selection and the history are cleared. Data that cannot be read is reported and changes nothing." />
+                    <Rich text="`save()` gives copies of the nodes, the connections and the view as plain data, which `JSON.stringify` writes as a JSON text to keep in a file, in storage or on a server. `load(data)` shows such data again, or its JSON text: copies of its nodes and connections fill the same arrays, the view moves to the one saved (the nodes are fitted into view when none was), and the selection and the history are cleared. Data that cannot be read is reported and changes nothing." />
                 </p>
+                <Example stack files={code('SaveLoad.tsx')}>
+                    <SaveLoad />
+                </Example>
             </Section>
 
             <Section anchor="images" title="Images">
                 <p>
                     <Rich text="`toSVG()` gives the diagram as an SVG document that stands alone, and `toDataURL()` and `toBlob()` give it as a PNG. The image is made of shapes and texts: the lines and their marks, the boxes, borders and texts of the nodes and labels in the colors of the design language, glyphs and pictures; not the selection, the ports or the handles. Shadows and gradients are not drawn, and a PNG has only the fonts installed on the system: a font the page loads from the web is replaced by one of them, kept as wide as on the page." />
                 </p>
-                <Example stack files={code('SaveLoad.tsx')}>
-                    <SaveLoad />
+                <Example stack files={code('Images.tsx')}>
+                    <Images />
                 </Example>
                 <ApiTable head={['Option', 'Type', 'Default', 'Description']} rows={EXPORT_OPTIONS} />
             </Section>
