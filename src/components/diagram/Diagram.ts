@@ -1815,7 +1815,8 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
       let view = this.views.get(node.id);
       if (!view) {
         view = new DiagramNodeView<N>(node, {
-          diagram: this,
+          // A kind knows its nodes, not the type of the connections: it sees them as plain ones.
+          diagram: this as unknown as Diagram<N>,
           kindOf: (n) => this.kindOf(n),
           isSelected: (v) => this.chosen.nodes.has(v.node.id),
           estimate: (v) => this.estimate(v),

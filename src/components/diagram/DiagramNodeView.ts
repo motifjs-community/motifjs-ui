@@ -1,4 +1,4 @@
-import { ComponentBase, type Component } from '@motifx/core';
+import { ComponentBase, effect, untracked, type Component } from '@motifx/core';
 import { Control } from '../../core/control';
 import { clearParts, loose, part, removePart } from '../../core/draw-parts';
 import { canTakeFocus } from '../../core/focus';
@@ -58,6 +58,9 @@ export class DiagramNodeView<N extends DiagramNode = DiagramNode> {
   live = true;
   /** The part a press drags the node from, when the kind's content named one. */
   private handle: ComponentBase | null = null;
+  /** What names it, when the kind's content gave it (`context.label`), and what stops the name following its data. */
+  private naming: (() => string) | null = null;
+  private stopNaming: (() => void) | null = null;
   /** The app's and the kind's classes and the app's style properties written last, so those taken away come off. */
   private drawnClasses: string[] = [];
   private drawnStyle: string[] = [];
@@ -91,7 +94,16 @@ export class DiagramNodeView<N extends DiagramNode = DiagramNode> {
         else view.anchors.delete(id);
         view.readAnchors();
       },
+      label(read: () => string) {
+        view.stopNaming?.();
+        view.naming = read;
+        view.stopNaming = effect(() => {
+          const name = read();
+          untracked(() => put(view.part, 'aria-label', name || view.node.id));
+        });
+      },
     };
+    this.part.motif.setDisposable(() => this.stopNaming?.());
     this.part.motif.on('pointerdown', (_: unknown, e: PointerEvent) => this.pressed(e));
     this.draw();
   }
@@ -224,9 +236,9 @@ export class DiagramNodeView<N extends DiagramNode = DiagramNode> {
     mark(this.part, 'data-drop-target', on);
   }
 
-  /** What a screen reader calls it: its text, else its `id`. */
+  /** What a screen reader calls it: the name its kind's content gives, else its text, else its `id`. */
   get name(): string {
-    return this.node.text || this.node.id;
+    return (this.naming ? untracked(this.naming) : this.node.text) || this.node.id;
   }
 
   /** Writes what the node says now; what did not change is not written again. */
@@ -244,7 +256,7 @@ export class DiagramNodeView<N extends DiagramNode = DiagramNode> {
     this.drawSize();
     if (kind.content) kind.update?.(this.context);
     else if (this.label) text(this.label, node.text ?? '');
-    put(this.part, 'aria-label', this.name);
+    if (!this.naming) put(this.part, 'aria-label', this.name);
     put(this.part, 'aria-roledescription', uiLocale.strings.diagramNode);
     mark(this.part, 'data-no-connect', node.connectable === false);
     mark(this.part, 'data-group', !!kind.group);
@@ -356,6 +368,9 @@ export class DiagramNodeView<N extends DiagramNode = DiagramNode> {
     this.handle = null;
     this.anchors.clear();
     this.offsets = new Map();
+    this.stopNaming?.();
+    this.stopNaming = null;
+    this.naming = null;
     this.made = kind;
     if (!kind.content) {
       this.label = part<HTMLDivElement>(this.body, 'div', 'mx-diagram__node-text');

@@ -1,5 +1,6 @@
 import type { ComponentBase } from '@motifx/core';
 import type { DiagramNode } from './diagram-node';
+import type { Diagram } from './Diagram';
 
 /** What a node kind's `content` and `update` receive: the node, the place its content goes, and the diagram. */
 export interface DiagramNodeContext<N extends DiagramNode = DiagramNode> {
@@ -7,7 +8,7 @@ export interface DiagramNodeContext<N extends DiagramNode = DiagramNode> {
   /** The node's content area. Content made in code goes into its `controls`. */
   readonly host: ComponentBase;
   /** The diagram the node is on, to call its methods. */
-  readonly diagram: ComponentBase;
+  readonly diagram: Diagram<N>;
   /** Whether the node is selected now. */
   readonly selected: boolean;
   /** Makes `part` the only place a press drags the node from, as a title bar: elsewhere its content keeps the pointer. */
@@ -18,4 +19,9 @@ export interface DiagramNodeContext<N extends DiagramNode = DiagramNode> {
    * gives the port back to it for good.
    */
   anchor(id: string, part: ComponentBase | null): void;
+  /**
+   * Names the node with `read`, read again whenever the reactive data it reads changes: a screen reader hears that name,
+   * and the diagram says it, in place of the node's `text`. For a name the user changes inside the content.
+   */
+  label(read: () => string): void;
 }

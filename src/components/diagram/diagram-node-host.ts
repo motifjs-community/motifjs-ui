@@ -1,6 +1,7 @@
 import type { ComponentBase } from '@motifx/core';
 import type { Size } from '../../core/measure';
 import type { DiagramNode } from './diagram-node';
+import type { Diagram } from './Diagram';
 import type { DiagramNodeKind } from './diagram-node-kind';
 import type { DiagramNodeView } from './DiagramNodeView';
 import type { DiagramPort } from './diagram-port';
@@ -9,7 +10,7 @@ import type { DiagramResizeSide } from './diagram-resize-side';
 /** What a node's part asks of its diagram, and tells it. */
 export interface DiagramNodeHost<N extends DiagramNode = DiagramNode> {
   /** The diagram, which a kind's content receives. */
-  readonly diagram: ComponentBase;
+  readonly diagram: Diagram<N>;
   /** The kind of a node: one of the diagram's, a built-in one, or the node of a text. */
   kindOf(node: N): DiagramNodeKind<N>;
   isSelected(view: DiagramNodeView<N>): boolean;

@@ -1,4 +1,4 @@
-import { errorHandler, type ComponentBase } from '@motifx/core';
+import { errorHandler, reactive, type ComponentBase } from '@motifx/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mountHost } from '../../../tests/helpers';
 import { commands } from '../../core/command-registry';
@@ -767,6 +767,35 @@ describe('Diagram, kinds, resizing and groups', () => {
     // A press on a control inside the node is the control's: the node stays.
     drag(node.querySelector('button')!, { x: 20, y: 20 }, { x: 120, y: 120 });
     expect(nodes[0]).toMatchObject({ x: 0, y: 0 });
+  });
+
+  it('names a node with the name its content gives, as the data changes, and says it', async () => {
+    const data = reactive({ name: 'First' });
+    let given: DiagramNodeContext | null = null;
+    const kinds = {
+      named: {
+        content: (context: DiagramNodeContext) => {
+          given = context;
+          context.label(() => data.name);
+        },
+      },
+    };
+    const diagram = make({ nodes: [{ id: 'a', x: 0, y: 0, kind: 'named', text: 'Old' }], kinds });
+    sized(diagram);
+    await settle(diagram);
+    const node = nodeOf(diagram, 'a');
+    expect(node.getAttribute('aria-label')).toBe('First');
+    data.name = 'Second';
+    await settle(diagram);
+    expect(node.getAttribute('aria-label')).toBe('Second');
+    // A refresh does not give the node its text back.
+    diagram.refresh();
+    expect(node.getAttribute('aria-label')).toBe('Second');
+    diagram.focus();
+    key(diagram, 'Enter');
+    expect(diagram.element.querySelector('[aria-live]')!.textContent!.trim()).toBe('Second, 0 connections');
+    // The content sees the diagram itself, to call its methods.
+    expect(given!.diagram).toBe(diagram);
   });
 
   it('drags a node only from the part its kind names as the handle', async () => {
