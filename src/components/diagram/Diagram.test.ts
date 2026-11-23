@@ -1798,6 +1798,39 @@ describe('Diagram, keys and the screen reader', () => {
     expect(diagram.edges).toEqual([edge]);
   });
 
+  it('leaves the keys typed in a text field of a node to the field', async () => {
+    const nodes: DiagramNode[] = [{ id: 'a', x: 0, y: 0, kind: 'field' }, { id: 'b', x: 400, y: 0 }];
+    const kinds = {
+      field: {
+        content: (context: DiagramNodeContext) => {
+          part<HTMLInputElement>(context.host, 'input', 'name');
+        },
+      },
+    };
+    const diagram = make({ nodes, kinds, gridSize: 10 });
+    sized(diagram);
+    await settle(diagram);
+    const field = nodeOf(diagram, 'a').querySelector('input')!;
+    const typed = (name: string, more: KeyboardEventInit = {}) => field.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true, ...more }));
+    diagram.select({ nodes: ['b'] });
+    diagram.focus();
+    key(diagram, 'ArrowRight', { ctrlKey: true });
+    expect(nodes[1].x).toBe(410);
+    // Undo, select all, duplicate and delete are the field's: each key goes on to it.
+    field.focus();
+    expect(typed('z', { ctrlKey: true })).toBe(true);
+    expect(nodes[1].x).toBe(410);
+    expect(typed('a', { ctrlKey: true })).toBe(true);
+    expect(diagram.selectedNodes).toEqual([nodes[1]]);
+    expect(typed('d', { ctrlKey: true })).toBe(true);
+    expect(typed('Delete')).toBe(true);
+    expect(diagram.nodes).toHaveLength(2);
+    // Back on the diagram, the keys are its own again.
+    diagram.focus();
+    key(diagram, 'z', { ctrlKey: true });
+    expect(nodes[1].x).toBe(400);
+  });
+
   it('names its nodes as nodes to a screen reader', () => {
     const diagram = make({ nodes: [{ id: 'a', x: 0, y: 0, text: 'Start' }] });
     const node = nodeOf(diagram, 'a');

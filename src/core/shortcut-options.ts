@@ -15,8 +15,11 @@ export interface ShortcutOptions {
   within?: Bind<ComponentBase | readonly ComponentBase[]>;
   /**
    * Also enables the shortcut in text fields. By default, a chord without Ctrl, Alt
-   * or Meta (Delete, a letter, Escape…) does not fire in text fields. Function keys
-   * and chords with those modifiers always work.
+   * or Meta (Delete, a letter, Escape…) does not fire in text fields, nor does one
+   * the field answers itself: Ctrl (Cmd on an Apple platform) with Z, Y, A, C, X or
+   * V, or with an arrow, Home, End, Backspace or Delete (also Option with those on an
+   * Apple platform), with or without Shift. Function keys and other chords with
+   * modifiers always work.
    */
   inEditable?: boolean;
   /**

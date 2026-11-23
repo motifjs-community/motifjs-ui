@@ -119,6 +119,26 @@ describe('addShortcut', () => {
     expect(deletes).toBe(1);
   });
 
+  it('leaves a text field the keys it answers itself with Ctrl, unless asked', async () => {
+    const calls: string[] = [];
+    removers.push(addShortcut('Ctrl+Z', () => void calls.push('undo')));
+    removers.push(addShortcut('Ctrl+Shift+ArrowLeft', () => void calls.push('word')));
+    removers.push(addShortcut('Ctrl+S', () => void calls.push('save')));
+    removers.push(addShortcut('Ctrl+A', () => void calls.push('all'), { inEditable: true }));
+    page(<input name="field" />, <button type="button">b</button>);
+    document.querySelector<HTMLInputElement>('[name=field]')!.focus();
+    expect(press('z', { ctrlKey: true })).toBe(false);
+    press('я', { ctrlKey: true, code: 'KeyZ' }); // the same key on another layout
+    press('ArrowLeft', { ctrlKey: true, shiftKey: true });
+    // Keys the field does not answer work there, and so does one that asks to.
+    press('s', { ctrlKey: true });
+    press('a', { ctrlKey: true });
+    expect(calls).toEqual(['save', 'all']);
+    document.querySelector<HTMLButtonElement>('button')!.focus();
+    press('z', { ctrlKey: true });
+    expect(calls).toEqual(['save', 'all', 'undo']);
+  });
+
   it('is silent while a modal window is open, except inside it', async () => {
     const calls: string[] = [];
     removers.push(addShortcut('Ctrl+K', () => void calls.push('app')));

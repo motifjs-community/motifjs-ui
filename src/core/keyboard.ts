@@ -340,6 +340,19 @@ function hasAccessKeys(e: KeyboardEvent, view: Window | null): boolean {
 
 const MODIFIERS = new Set(['Control', 'Shift', 'Alt', 'Meta', 'AltGraph']);
 
+/** The letters a text field takes with Ctrl (Cmd on an Apple platform): undo, redo, select all and the clipboard. */
+const TEXT_LETTERS = ['z', 'y', 'a', 'c', 'x', 'v'];
+/** The keys a text field takes with Ctrl (Option on an Apple platform, or Cmd) to move or delete by words and lines. */
+const CARET_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'Backspace', 'Delete']);
+
+/** Whether a key, with or without Shift, is one a text field answers itself. */
+function isTextChord(e: KeyboardEvent): boolean {
+  const apple = isApplePlatform();
+  if (e.altKey) return apple && !e.ctrlKey && !e.metaKey && CARET_KEYS.has(e.key);
+  if (apple ? !e.metaKey || e.ctrlKey : !e.ctrlKey || e.metaKey) return false;
+  return CARET_KEYS.has(e.key) || TEXT_LETTERS.some((letter) => e.key.toLowerCase() === letter || physicalKeyMatches(letter, e));
+}
+
 function runShortcuts(e: KeyboardEvent, windows: KeyWindows): boolean {
   const hits: Hit[] = [];
   for (const reg of registrations) for (const chords of reg.sequences) hits.push({ reg, chords });
@@ -388,8 +401,9 @@ function findShortcuts(hits: Iterable<Hit>, step: number, e: KeyboardEvent, wind
     if (!registrations.has(reg)) continue;
     const chord = hit.chords[step];
     if (!chord || !matches(chord, e)) continue;
-    // A plain key ends a shortcut in a text field too; it does not start one there.
-    if (step === 0 && plain && !fKey && !reg.inEditable && (typing ??= focusInTextField(e))) continue;
+    // A plain key ends a shortcut in a text field too; it does not start one there, and neither does a key the field
+    // answers itself, such as Ctrl+Z or Ctrl+A.
+    if (step === 0 && ((plain && !fKey) || isTextChord(e)) && !reg.inEditable && (typing ??= focusInTextField(e))) continue;
     // A shortcut of one part (a tab, a splitter) runs only while focus is in that part.
     if (reg.within && !holdsAny(reg.within, e)) continue;
     const scope = reg.scope;

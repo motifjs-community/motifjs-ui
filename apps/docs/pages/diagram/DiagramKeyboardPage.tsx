@@ -36,6 +36,7 @@ const A11Y = [
     ['Nodes', 'Each node is a group with the role description “node” and the name of its text. The node the keys are on is the active descendant of the diagram, so a screen reader follows it, and the diagram says its name and its number of connections.'],
     ['Announcements', 'A live region says what the user did: a connection made or moved, a line changed, a point added or removed, nodes moved, deleted or pasted, a step undone or redone.'],
     ['Without a pointer', 'With the keys the user selects nodes and connections, moves nodes, connects them, moves the ends and the points of connections, deletes, and uses the clipboard and the history.'],
+    ['Controls in nodes', 'The keys typed in a text field inside a node belong to the field: undo, select all, the clipboard and deleting work on its text, and the commands of the diagram wait until focus leaves it.'],
     ['Large diagrams', 'In the sketch of a far view, Enter and the arrow keys take the view to a node at its actual size, so the node under the keys is always on the page.'],
     ['Map', 'A map is a focusable group with the role description “map”: the arrow keys pan the diagram and plus and minus zoom it, so the keys do on it all that the pointer does.'],
     ['Right to left', 'A diagram is a drawing, so its coordinates do not change direction. The text inside nodes follows the direction of the page.'],

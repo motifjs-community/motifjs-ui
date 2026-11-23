@@ -4,6 +4,7 @@ import type { Command } from '../../core/command';
 import { commands } from '../../core/command-registry';
 import { Control } from '../../core/control';
 import { part, removePart } from '../../core/draw-parts';
+import { focusInTextField, holdsFocus } from '../../core/focus';
 import { boxOf, canMeasure, everyFrame, lengthOf, measure, measureNow, onLayout, probeLengths, rectOf, styleOf, type Size } from '../../core/measure';
 import { onLanguage } from '../../core/on-language';
 import { onReState } from '../../core/on-re-state';
@@ -187,8 +188,11 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
   private keyBend: { edge: string; index: number } | null = null;
   /** How many times the same copies were pasted: each paste lands a step farther. */
   private pastes = { of: null as unknown, count: 0 };
-  /** What the diagram's commands read to be on or off; reactive, for the menus and toolbars that name them. */
-  private readonly commandState = reactive({ canUndo: false, canRedo: false, selected: false, nodesSelected: 0 });
+  /**
+   * What the diagram's commands read to be on or off; reactive, for the menus and toolbars that name them. `typing`
+   * while focus is in a text field of a node.
+   */
+  private readonly commandState = reactive({ canUndo: false, canRedo: false, selected: false, nodesSelected: 0, typing: false });
   /** What takes the diagram's commands away. */
   private readonly commandStops: (() => void)[] = [];
   /** The app's own rule for a connection the user draws or `connect` makes, on top of the diagram's. */
@@ -460,6 +464,9 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
       this.stopKeyConnect();
       this.stopKeyMove();
     });
+    // The keys typed in a text field of a node are the field's: the diagram's commands wait meanwhile.
+    this.nodeLayer.motif.on('focusin', (_: unknown, e: FocusEvent) => (this.commandState.typing = focusInTextField(e)));
+    this.nodeLayer.motif.on('focusout', () => (this.commandState.typing = false));
     this.motif.setDisposable(() => {
       for (const stop of this.commandStops.splice(0)) stop();
       this.finishLayout?.();
@@ -1647,6 +1654,14 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
     return true;
   }
 
+  /**
+   * Whether focus is in a text field of a node, whose keys are its own. Read through `typing`, so that the menus and
+   * toolbars follow it, and checked again, as a field taken off the page while it had focus tells nothing.
+   */
+  private typingInNode(): boolean {
+    return this.commandState.typing && holdsFocus(this.nodeLayer) && focusInTextField();
+  }
+
   /** Adds the diagram's commands, held to its command scope, in place of those added before. */
   private addCommands(): void {
     for (const stop of this.commandStops.splice(0)) stop();
@@ -1663,7 +1678,7 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
       category: () => uiLocale.strings.diagramCommands,
       scope,
       run: () => void run(),
-      enabled,
+      enabled: () => !this.typingInNode() && (!enabled || enabled()),
       shortcut,
     });
     return [
@@ -2031,7 +2046,7 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
     const found: DiagramNodeView<N>[] = [];
     const ids = new Set([id]);
     // Several rounds: a node may come before its group in `nodes`.
-    for (let grew = true; grew; ) {
+    for (let grew = true; grew;) {
       grew = false;
       for (const view of this.views.values()) {
         const parent = view.node.parent;
