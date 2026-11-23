@@ -39,7 +39,10 @@ import {
     PaletteIcon,
     SolutionsIcon,
     ZoomInIcon,
-    ZoomOutIcon
+    ZoomOutIcon,
+    RunIcon,
+    StepIcon,
+    StopIcon
 } from './icons';
 import { countText, t } from './locale';
 import type { FlowStepKind } from './model/flow-node';
@@ -50,6 +53,7 @@ import { OutputPanel } from './panels/OutputPanel';
 import { PropertiesPanel } from './panels/PropertiesPanel';
 import { SolutionsPanel } from './panels/SolutionsPanel';
 import { ToolboxPanel } from './panels/ToolboxPanel';
+import { Runner } from './run/Runner';
 import { Workspace } from './Workspace';
 
 type PanelKey = 'solutions' | 'toolbox' | 'properties' | 'errors' | 'output';
@@ -66,6 +70,7 @@ export class Shell extends Component<HTMLDivElement> {
     private readonly workspace = FromService(Workspace)!;
     private readonly problems = FromService(Problems)!;
     private readonly look = FromService(Look)!;
+    private readonly runner = FromService(Runner)!;
     private readonly state = reactive({ tab: 'home', menu: false });
     private readonly docs = new TabDocumentManager({ label: t('Documents'), dockGuides: true, dockAreaSize: { left: 300, right: 280, bottom: 190 } });
     private readonly panels: Record<PanelKey, TabDocument> = {
@@ -111,6 +116,7 @@ export class Shell extends Component<HTMLDivElement> {
             // Solutions stays in front of the Toolbox.
             if (key === 'toolbox' && !panels.solutions.isHidden) this.docs.activate(panels.solutions);
         });
+        this.runner.attach(this, (key) => (key === 'errors' ? this.showPanel(key) : this.revealPanel(key)));
     }
 
     override view() {
@@ -129,7 +135,7 @@ export class Shell extends Component<HTMLDivElement> {
                 />
                 <div class="fs-workspace">{this.docs}</div>
                 <footer class="fs-status" aria-label={t('Status')}>
-                    <span>{t('Ready')}</span>
+                    <span>{() => this.runText()}</span>
                     <span x-wait={() => !active()}>{() => active()?.item.name ?? ''}</span>
                     <span x-wait={() => !active()?.state.selected}>{() => t('{count} selected', { count: active()?.state.selected ?? 0 })}</span>
                     <span class="fs-status__end" x-wait={() => !active()}>
@@ -145,6 +151,13 @@ export class Shell extends Component<HTMLDivElement> {
         );
     }
 
+    /** Ready, or what the run does. */
+    private runText(): string {
+        const mode = this.runner.state.mode;
+        if (mode === 'stopped') return t('Ready');
+        return { running: t('Running'), paused: t('Paused'), asking: t('Waiting for a choice') }[mode];
+    }
+
     private problemsText(): string {
         const errors = this.problems.errors;
         const warnings = this.problems.warnings;
@@ -158,6 +171,13 @@ export class Shell extends Component<HTMLDivElement> {
         if (doc.isHidden) this.docs.show(doc, { focus: true });
         else if (doc.dockArea?.autoHidden) this.docs.showAutoHidden(doc);
         else this.docs.activate(doc, true);
+    }
+
+    /** Brings a panel to the front where it is and leaves focus where it is; one folded to its edge stays folded. */
+    private revealPanel(key: PanelKey): void {
+        const doc = this.panels[key];
+        if (doc.isHidden) this.docs.show(doc);
+        else if (!doc.dockArea?.autoHidden) this.docs.activate(doc);
     }
 
     private togglePanel(key: PanelKey): void {
@@ -311,6 +331,7 @@ export class Shell extends Component<HTMLDivElement> {
             icon,
             size,
             hint: t('Adds a step after the one selected, joined to it, or in the middle of the view'),
+            enabled: () => w.editable,
             click: () => w.insertStep(key)
         });
         return {
@@ -332,7 +353,7 @@ export class Shell extends Component<HTMLDivElement> {
                 },
                 this.linesGroup(),
                 this.arrangeGroup(),
-                this.checkGroup()
+                this.runGroup()
             ]
         };
     }
@@ -350,6 +371,7 @@ export class Shell extends Component<HTMLDivElement> {
                     type: 'gallery' as const,
                     text: t('Lines'),
                     columns: 5,
+                    enabled: () => w.editable,
                     items: [
                         lines('rounded-orthogonal', t('Rounded'), RoundedLinesIcon),
                         lines('orthogonal', t('Square'), SquareLinesIcon),
@@ -391,25 +413,38 @@ export class Shell extends Component<HTMLDivElement> {
         };
     }
 
-    /** The Check group of a design tab: the problems of the document, found now and shown. */
-    private checkGroup() {
+    /** Validate: the problems of the document, found now and shown. */
+    private validateCommand() {
         const w = this.workspace;
         return {
-            key: 'check',
-            text: t('Check'),
+            key: 'validate',
+            text: t('Validate'),
+            icon: glyphIcon('check'),
+            size: 'large' as const,
+            hint: t('Finds the problems of the document and shows them'),
+            click: () => {
+                const found = w.validate();
+                if (found.errors || found.warnings) this.showPanel('errors');
+                else w.backToDocument();
+            }
+        };
+    }
+
+    /** The Check group of the tables' tab. */
+    private checkGroup() {
+        return { key: 'check', text: t('Check'), commands: [this.validateCommand()] };
+    }
+
+    /** The Run group of the workflow's tab: Validate, then Run, Step and Stop. */
+    private runGroup() {
+        return {
+            key: 'run',
+            text: t('Run'),
             commands: [
-                {
-                    key: 'validate',
-                    text: t('Validate'),
-                    icon: glyphIcon('check'),
-                    size: 'large' as const,
-                    hint: t('Finds the problems of the document and shows them'),
-                    click: () => {
-                        const found = w.validate();
-                        if (found.errors || found.warnings) this.showPanel('errors');
-                        else w.backToDocument();
-                    }
-                }
+                this.validateCommand(),
+                { key: 'run', command: 'flow-run', text: t('Run'), icon: RunIcon, size: 'large' as const, hint: t('Runs the workflow from its start; where it can go more than one way, it asks which') },
+                { key: 'step', command: 'flow-step', text: t('Step'), icon: StepIcon, hint: t('Runs the workflow one step at a time') },
+                { key: 'stop', command: 'flow-stop', text: t('Stop'), icon: StopIcon, hint: t('Ends the run') }
             ]
         };
     }

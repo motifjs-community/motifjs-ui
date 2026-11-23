@@ -412,3 +412,24 @@ body {
   color: var(--mx-color-accent-on-subtle);
   font-weight: var(--mx-font-weight-semibold);
 }
+
+/* A run: the step it stands on, the steps and connections it passed, and the connection it just took. */
+.mx-diagram__node.fs-run-at {
+  box-shadow: 0 0 0 var(--mx-space-1) var(--mx-color-accent-solid);
+}
+
+.mx-diagram__node.fs-run-passed {
+  box-shadow: 0 0 0 2px var(--mx-color-success-solid);
+}
+
+.mx-diagram__edge.fs-run-flowing {
+  color: var(--mx-color-accent-solid);
+}
+
+.mx-diagram__edge.fs-run-passed {
+  color: var(--mx-color-success-solid);
+}
+
+.fs-ask-way {
+  margin: 0;
+}

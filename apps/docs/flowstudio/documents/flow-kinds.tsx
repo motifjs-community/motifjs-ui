@@ -26,7 +26,8 @@ export function durationText(minutes: number | undefined): string {
     return rest ? t('{hours} h {minutes} min', { hours, minutes: rest }) : t('{count} h', { count: hours });
 }
 
-function cardOf(node: FlowNode): Card {
+/** What a step shows: its name, and who does it for how long. */
+export function cardOf(node: FlowNode): Card {
     const time = durationText(node.data.minutes);
     if (node.kind === 'task') return { name: node.text ?? '', meta: [node.data.assignee || t('No one'), time].filter(Boolean).join(' · ') };
     if (node.kind === 'wait') return { name: node.text ?? '', meta: time ? t('Waits {time}', { time }) : '' };

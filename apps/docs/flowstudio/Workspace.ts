@@ -22,6 +22,9 @@ const VIEW_KEY = 'flowstudio.view';
 /** The diagram's commands the ribbon names: each runs on the diagram of the active document. */
 const FORWARDED = ['undo', 'redo', 'cut', 'copy', 'paste', 'duplicate', 'delete', 'selectAll', 'zoomIn', 'zoomOut', 'zoomToFit', 'layout', 'alignLeft', 'alignCenter', 'alignRight', 'alignTop', 'alignMiddle', 'alignBottom'];
 
+/** Those of them that only look: the rest change the document, and are off while a run goes through it. */
+const LOOKING = ['copy', 'selectAll', 'zoomIn', 'zoomOut', 'zoomToFit'];
+
 function read<T>(key: string): T | null {
     try {
         const text = localStorage.getItem(key);
@@ -206,7 +209,7 @@ export class Workspace {
     /** Adds a step to the active workflow (see `ItemEditor.insertStep`). */
     insertStep(kind: FlowStepKind): void {
         const editor = this.active;
-        if (editor?.item.kind !== 'workflow') return;
+        if (editor?.item.kind !== 'workflow' || !this.editable) return;
         editor.insertStep(kind);
         this.backToDocument();
     }
@@ -246,7 +249,7 @@ export class Workspace {
 
     /** Draws the connections of the active document, the selected ones or all, in `path`. */
     setLines(path: DiagramEdgePath): void {
-        this.active?.setLines(path);
+        if (this.editable) this.active?.setLines(path);
         this.backToDocument();
     }
 
@@ -325,9 +328,16 @@ export class Workspace {
         this.active?.diagram.focus();
     }
 
+    /** Whether the active document may be changed: there is one, and no run goes through it. */
+    get editable(): boolean {
+        const editor = this.active;
+        return !!editor && !editor.state.running;
+    }
+
     /** Whether a command of the diagram is on for the active document. */
     can(key: string): boolean {
         const diagram = this.active?.diagram;
+        if (!LOOKING.includes(key) && !this.editable) return false;
         const command = diagram ? commands.get(key, diagram) : null;
         if (!command) return false;
         const enabled = command.enabled;

@@ -5,6 +5,7 @@ import type { FlowNode, FlowStepData, FlowStepKind } from '../model/flow-node';
 import { SavedMark } from '../model/SavedMark';
 import type { SolutionItem } from '../model/solution-item';
 import type { ViewSettings } from '../model/view-settings';
+import type { RunMarks } from '../run/run-marks';
 import { flowKinds } from './flow-kinds';
 import { freePlace } from './placement';
 
@@ -40,6 +41,25 @@ function beginning(data: DiagramData): string[] | undefined {
 
 const snap = (value: number) => Math.round(value / GRID) * GRID;
 
+/** The classes a run gives steps and connections, which are no part of the document. */
+const RUN_MARK = /(^|\s)fs-run-\S+/g;
+
+/** Gives `item` the class of a run's `mark`, none when it is `null`, and keeps its other classes. */
+function markRun(item: { cssClass?: string }, mark: string | null): void {
+    const cssClass = [(item.cssClass ?? '').replace(RUN_MARK, '').trim(), mark].filter(Boolean).join(' ');
+    if (cssClass) item.cssClass = cssClass;
+    else delete item.cssClass;
+}
+
+/** Takes what a run showed off steps and connections: its classes, and the flow of a line (nothing else draws one). */
+function unmark(nodes: readonly DiagramNode[], edges: readonly DiagramEdge[]): void {
+    for (const node of nodes) markRun(node, null);
+    for (const edge of edges) {
+        markRun(edge, null);
+        delete edge.animated;
+    }
+}
+
 /**
  * A document of the studio: an item of the solution open in a diagram, and whether it shows what was saved, from the
  * steps of the diagram's history; the first layout of a demo is no step and changes nothing. Every change it makes
@@ -51,8 +71,11 @@ export class ItemEditor extends Component<HTMLDivElement> {
     /** The arrays the diagram shows, which it changes in place. */
     readonly nodes: DiagramNode[];
     readonly edges: DiagramEdge[];
-    /** `revision` counts the changes of the history, for what reads the nodes' fields; `nodes` and `edges` are the selected ids. */
-    readonly state = reactive({ dirty: false, selected: 0, zoom: 1, revision: 0, nodes: [] as string[], edges: [] as string[] });
+    /**
+     * `revision` counts the changes of the history, for what reads the nodes' fields; `nodes` and `edges` are the selected
+     * ids; `running` while a run goes through the workflow, which is then not edited.
+     */
+    readonly state = reactive({ dirty: false, selected: 0, zoom: 1, revision: 0, nodes: [] as string[], edges: [] as string[], running: false });
     private readonly mark: SavedMark;
     private readonly changed: (editor: ItemEditor) => void;
     /** What a table dropped from the Toolbox does, given by the tables' code (see `tables.ts`). */
@@ -84,7 +107,13 @@ export class ItemEditor extends Component<HTMLDivElement> {
             snapToGrid: () => view.snap,
             gridSize: GRID,
             miniMap: () => view.map,
+            // A run shows the steps as they are: nothing is moved, joined or deleted until it ends.
+            draggable: () => !this.state.running,
+            connectable: () => !this.state.running,
+            deletable: () => !this.state.running,
             onHistoryChanged: (e) => this.historyChanged(e),
+            // Steps copied while a run showed them come without its marks.
+            onPasting: (e) => unmark(e.nodes, e.edges),
             onSelectionChanged: (e) => {
                 this.state.selected = e.nodes.length + e.edges.length;
                 this.state.nodes = e.nodes.map((node) => node.id);
@@ -103,13 +132,14 @@ export class ItemEditor extends Component<HTMLDivElement> {
         this.controls.add(this.diagram);
         // A step or a table dragged from the Toolbox stands where it is dropped.
         this.motif.on('dragover', (_: unknown, e: DragEvent) => {
-            if (e.dataTransfer?.types.includes(item.kind === 'workflow' ? STEP_DRAG_TYPE : TABLE_DRAG_TYPE)) {
+            if (!this.state.running && e.dataTransfer?.types.includes(item.kind === 'workflow' ? STEP_DRAG_TYPE : TABLE_DRAG_TYPE)) {
                 e.preventDefault();
                 e.dataTransfer.dropEffect = 'copy';
             }
         });
         this.motif.on('drop', (_: unknown, e: DragEvent) => {
-            const at = this.diagram.toDiagram({ x: e.clientX, y: e.clientY });
+            if (this.state.running) return;
+            const at =this.diagram.toDiagram({ x: e.clientX, y: e.clientY });
             if (item.kind === 'tables' && e.dataTransfer?.types.includes(TABLE_DRAG_TYPE)) {
                 e.preventDefault();
                 this.dropped?.(at);
@@ -128,9 +158,29 @@ export class ItemEditor extends Component<HTMLDivElement> {
         this.class.add('fs-editor');
     }
 
-    /** What the document shows, as the item keeps it: the nodes, the connections and the view. */
+    /** What the document shows, as the item keeps it: the nodes, the connections and the view, without a run's marks. */
     data(): DiagramData {
-        return this.diagram.save();
+        const data = this.diagram.save();
+        unmark(data.nodes, data.edges ?? []);
+        return data;
+    }
+
+    /**
+     * Shows where a run is (`marks`): the step it stands on, the steps and connections it passed, the connection it just
+     * took flowing; `null` takes them all away.
+     */
+    showRun(marks: RunMarks | null): void {
+        if (!marks) unmark(this.nodes, this.edges);
+        else {
+            for (const node of this.nodes) markRun(node, node.id === marks.at ? 'fs-run-at' : marks.passed.has(node.id) ? 'fs-run-passed' : null);
+            for (const edge of this.edges) {
+                const flowing = edge.id === marks.flowing;
+                markRun(edge, flowing ? 'fs-run-flowing' : marks.followed.has(edge.id) ? 'fs-run-passed' : null);
+                if (flowing) edge.animated = true;
+                else delete edge.animated;
+            }
+        }
+        this.diagram.refresh();
     }
 
     /** What the document shows is now what is saved. */

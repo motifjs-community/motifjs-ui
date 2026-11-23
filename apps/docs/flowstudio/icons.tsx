@@ -58,3 +58,6 @@ export const SunIcon = icon('M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2.5v2M12 19.5
 export const MoonIcon = icon('M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z');
 export const DensityIcon = icon('M4 5h16M4 9.5h16M4 14h16M4 18.5h16');
 export const PaletteIcon = icon('M12 3.5a8.5 8.5 0 0 0 0 17c1.1 0 1.7-.8 1.7-1.7 0-1.3-1-1.5-1-2.6 0-.9.7-1.7 1.7-1.7H17a3.5 3.5 0 0 0 3.5-3.5c0-4.2-3.8-7.5-8.5-7.5zM7.5 11h.01M10 7.5h.01M14.5 7.5h.01');
+export const RunIcon = icon('M8 5.5v13l10-6.5z');
+export const StepIcon = icon('M5 13a7 7 0 0 1 12.5-4.3M18 4.5v4.5h-4.5M10.5 18.5h3');
+export const StopIcon = icon('M6.5 6.5h11v11h-11z');
