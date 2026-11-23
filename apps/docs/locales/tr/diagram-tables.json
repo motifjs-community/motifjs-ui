@@ -1,0 +1,22 @@
+{
+  "Table (entity relationship) and class diagrams with the built-in `table` and `class` kinds, the marks their connections end with, and texts at the ends of a connection.": "Hazır `table` ve `class` türleriyle tablo (varlık ilişki) ve sınıf diyagramları, bağlantılarının bittiği uç işaretleri ve bir bağlantının uçlarındaki metinler.",
+  "Table diagrams": "Tablo diyagramları",
+  "A node of the `table` kind shows its name and a row for each of its `columns`, with its type and its key: `primaryKey`, `foreignKey` or `unique`. Each column has a port named by the column beside its row, on the left and on the right; a connection takes the side that faces its other end, and names the column in `sourcePort` or `targetPort`. The user relates two columns by dragging from one to the other.": "`table` türündeki düğüm adını ve `columns` içindeki her sütun için türü ve anahtarıyla (`primaryKey`, `foreignKey` ya da `unique`) bir satır gösterir. Her sütunun, satırının yanında solda ve sağda, sütunun adını taşıyan bir bağlantı noktası vardır; bağlantı öbür ucuna bakan tarafı alır ve sütunu `sourcePort` ya da `targetPort` ile adlandırır. Kullanıcı iki sütunu birinden öbürüne sürükleyerek ilişkilendirir.",
+  "Rows are matched by the column’s name, so changing `columns` in place and calling `refresh()` keeps the rows and connections that stay. The button in the header collapses a table to its name.": "Satırlar sütunun adıyla eşlenir; `columns` yerinde değiştirilip `refresh()` çağrılınca kalan satırlar ve bağlantılar korunur. Başlıktaki düğme tabloyu adına kadar daraltır.",
+  "Class diagrams": "Sınıf diyagramları",
+  "A node of the `class` kind shows its `stereotype` between guillemets over its name, which slants when the class is `abstract`, and its `attributes` and `methods` in two compartments. Each member shows who sees it (`+` public, `-` private, `#` protected, `~` package), its name and its type; a `static` member is underlined and an `abstract` one slants. A class has a port in the middle of each side that connections start and end at, and the button in its header hides its compartments.": "`class` türündeki düğüm `stereotype` değerini adının üstünde açılı tırnaklar arasında, adını (sınıf `abstract` ise eğik), `attributes` ve `methods` değerlerini iki bölmede gösterir. Her üye kimin gördüğünü (`+` public, `-` private, `#` protected, `~` package), adını ve türünü gösterir; `static` üyenin altı çizilir, `abstract` üye eğik yazılır. Sınıfın her kenarının ortasında bağlantıların başlayıp bittiği bir bağlantı noktası vardır; başlığındaki düğme bölmelerini gizler.",
+  "`sourceLabel` and `targetLabel` write a text at each end of a connection, beside the line by the node, such as how many objects the end takes.": "`sourceLabel` ve `targetLabel`, bağlantının her ucuna, düğümün yanında çizginin kenarına bir metin yazar; örneğin o ucun kaç nesne aldığını.",
+  "Marks": "Uç işaretleri",
+  "`sourceMarker` and `targetMarker` take these marks besides those of a flow. The line stops at the back of a shape that is filled over it or open inside; a crow’s foot stands on a line that reaches the node.": "`sourceMarker` ve `targetMarker` akış işaretlerinin yanında bu işaretleri de alır. Çizgi, üstü dolu ya da içi boş bir şeklin arkasında durur; kaz ayağı düğüme kadar uzanan çizginin üstünde durur.",
+  "Mark": "İşaret",
+  "Meaning": "Anlamı",
+  "Two bars: exactly one row.": "İki çubuk: tam bir satır.",
+  "A crow’s foot: many rows.": "Kaz ayağı: çok satır.",
+  "A ring and a bar: no row or one.": "Halka ve çubuk: hiç satır ya da bir satır.",
+  "A bar and a crow’s foot: one row or more.": "Çubuk ve kaz ayağı: bir ya da daha çok satır.",
+  "A ring and a crow’s foot: any number of rows.": "Halka ve kaz ayağı: herhangi sayıda satır.",
+  "An open triangle at the class inherited from, or the interface realized.": "Kalıtım alınan sınıfta ya da gerçekleştirilen arayüzde boş üçgen.",
+  "A filled diamond at the whole of a composition: its parts go with it.": "Bileşimin bütününde dolu elmas: parçaları onunla birlikte gider.",
+  "An open diamond at the whole of an aggregation: its parts live on their own.": "Toplamanın bütününde boş elmas: parçaları kendi başına yaşar.",
+  "The marks of a flow, also for the way an association is read.": "Akış işaretleri; bir ilişkinin okunma yönü için de kullanılır."
+}

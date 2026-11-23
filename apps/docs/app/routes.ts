@@ -178,6 +178,15 @@ const LOAD: Record<PageId, () => Promise<unknown>> = {
   'pivotgrid-export': () => import('../pages/pivotgrid/PivotGridExportPage'),
   'pivotgrid-keyboard': () => import('../pages/pivotgrid/PivotGridKeyboardPage'),
   'pivotgrid-api': () => import('../pages/pivotgrid/PivotGridApiPage'),
+  diagram: () => import('../pages/diagram/DiagramPage'),
+  'diagram-connections': () => import('../pages/diagram/DiagramConnectionsPage'),
+  'diagram-nodes': () => import('../pages/diagram/DiagramNodesPage'),
+  'diagram-tables': () => import('../pages/diagram/DiagramTablesPage'),
+  'diagram-layout': () => import('../pages/diagram/DiagramLayoutPage'),
+  'diagram-editing': () => import('../pages/diagram/DiagramEditingPage'),
+  'diagram-commands': () => import('../pages/diagram/DiagramCommandsPage'),
+  'diagram-keyboard': () => import('../pages/diagram/DiagramKeyboardPage'),
+  'diagram-api': () => import('../pages/diagram/DiagramApiPage'),
 };
 
 /** A page and its texts in the reader's language. */

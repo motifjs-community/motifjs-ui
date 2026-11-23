@@ -1,0 +1,17 @@
+{
+  "Plus, Minus": "Artı, Eksi",
+  "Delete, Backspace": "Delete, Backspace",
+  "Deletes the selection.": "Seçimi siler.",
+  "Copies the selected nodes next to them.": "Seçili düğümleri yanlarına kopyalar.",
+  "Ctrl+Z; Ctrl+Shift+Z, Ctrl+Y": "Ctrl+Z; Ctrl+Shift+Z, Ctrl+Y",
+  "Every step the user takes is kept to undo and redo: a move, a connection made or moved, a deletion, a paste and an alignment. The diagram adds its commands to the app’s command registry, so toolbars and menus name them by key and take their text, state and action from them, and the user can change their keys. A dragged node lines up with the edges and middles of the other nodes, and guides show where. `onHistoryChanged` occurs after every change the user makes, undone and redone ones too: the event to save the diagram on.": "Kullanıcının attığı her adım geri almak ve yinelemek için tutulur: taşıma, kurulan ya da taşınan bağlantı, silme, yapıştırma ve hizalama. Diyagram komutlarını uygulamanın komut kaydına ekler; araç çubukları ve menüler onları anahtarıyla anar, metnini, durumunu ve işini onlardan alır; kullanıcı da tuşlarını değiştirebilir. Sürüklenen düğüm öbür düğümlerin kenarlarına ve ortalarına hizalanır, kılavuzlar nereye hizalandığını gösterir. `onHistoryChanged` kullanıcının yaptığı her değişiklikten, geri alınan ve yinelenenler dahil, sonra gerçekleşir: diyagramı kaydetmek için kullanılacak olay budur.",
+  "History, clipboard and commands": "Geçmiş, pano ve komutlar",
+  "Line the selected nodes up.": "Seçili düğümleri hizalar.",
+  "Selects everything.": "Her şeyi seçer.",
+  "The browser’s own keys": "Tarayıcının kendi tuşları",
+  "The clipboard. The keys work through the browser’s clipboard, so a copy can be pasted in another tab.": "Pano. Tuşlar tarayıcının panosu üzerinden çalışır; bu yüzden bir kopya başka bir sekmeye yapıştırılabilir.",
+  "Undo and redo.": "Geri alır ve yineler.",
+  "Zoom in, zoom out, fit the nodes into view.": "Yakınlaştırır, uzaklaştırır, düğümleri görünüme sığdırır.",
+  "Undo and redo, the clipboard and alignment, as commands that the app’s toolbars and menus name and the user runs with keys of their choice.": "Geri alma ve yineleme, pano ve hizalama; uygulamanın araç çubuklarının ve menülerinin andığı, kullanıcının kendi seçtiği tuşlarla çalıştırdığı komutlar olarak.",
+  "Places the nodes as `layoutOptions` says, gliding.": "Düğümleri `layoutOptions` ile verildiği gibi, kaydırarak yerleştirir."
+}

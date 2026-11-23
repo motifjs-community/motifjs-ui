@@ -647,5 +647,19 @@
   "static, read/write": "statik, okunur/yazılır",
   "the language pack": "dil paketi",
   "Showcase: mail": "Showcase: posta",
-  "Showcase: a mail application": "Showcase: bir posta uygulaması"
+  "Showcase: a mail application": "Showcase: bir posta uygulaması",
+  "Connections": "Bağlantılar",
+  "Nodes and styles": "Düğümler ve stiller",
+  "Moving and selecting": "Taşıma ve seçme",
+  "History and commands": "Geçmiş ve komutlar",
+  "Diagram: Connections": "Diagram: Bağlantılar",
+  "Diagram: Nodes and styles": "Diagram: Düğümler ve stiller",
+  "Diagram: Moving and selecting": "Diagram: Taşıma ve seçme",
+  "Diagram: History and commands": "Diagram: Geçmiş ve komutlar",
+  "Diagram: Keyboard and accessibility": "Diagram: Klavye ve erişilebilirlik",
+  "Diagram: API reference": "Diagram: API başvurusu",
+  "Tables and classes": "Tablolar ve sınıflar",
+  "Diagram: Tables and classes": "Diagram: Tablolar ve sınıflar",
+  "Layout, map and export": "Yerleşim, harita ve dışa aktarma",
+  "Diagram: Layout, map and export": "Diagram: Yerleşim, harita ve dışa aktarma"
 }

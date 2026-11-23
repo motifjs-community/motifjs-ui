@@ -295,6 +295,21 @@ export const GROUPS = [
       { id: 'pivotgrid-api', label: 'API reference', title: 'PivotGrid: API reference', path: '/pivotgrid/api', related: ['pivotgrid', 'datagrid-api', 'control'] },
     ],
   },
+  {
+    title: 'Diagram',
+    section: 'Components',
+    pages: [
+      { id: 'diagram', label: 'Overview', title: 'Diagram', path: '/diagram', related: ['diagram-connections', 'diagram-editing', 'diagram-api'] },
+      { id: 'diagram-connections', label: 'Connections', title: 'Diagram: Connections', path: '/diagram/connections', related: ['diagram', 'diagram-editing', 'diagram-api'] },
+      { id: 'diagram-nodes', label: 'Nodes and styles', title: 'Diagram: Nodes and styles', path: '/diagram/nodes', related: ['diagram', 'diagram-connections', 'diagram-api'] },
+      { id: 'diagram-tables', label: 'Tables and classes', title: 'Diagram: Tables and classes', path: '/diagram/tables', related: ['diagram-nodes', 'diagram-connections', 'diagram-api'] },
+      { id: 'diagram-layout', label: 'Layout, map and export', title: 'Diagram: Layout, map and export', path: '/diagram/layout', related: ['diagram', 'diagram-commands', 'diagram-api'] },
+      { id: 'diagram-editing', label: 'Moving and selecting', title: 'Diagram: Moving and selecting', path: '/diagram/editing', related: ['diagram-commands', 'diagram-keyboard', 'diagram-api'] },
+      { id: 'diagram-commands', label: 'History and commands', title: 'Diagram: History and commands', path: '/diagram/commands', related: ['diagram-editing', 'commands', 'toolbar'] },
+      { id: 'diagram-keyboard', label: 'Keyboard and accessibility', title: 'Diagram: Keyboard and accessibility', path: '/diagram/keyboard', related: ['diagram-editing', 'keyboard', 'diagram-api'] },
+      { id: 'diagram-api', label: 'API reference', title: 'Diagram: API reference', path: '/diagram/api', related: ['diagram', 'control', 'commands'] },
+    ],
+  },
 ] as const;
 
 export type PageId = (typeof GROUPS)[number]['pages'][number]['id'];
