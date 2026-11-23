@@ -181,3 +181,171 @@ body {
   inline-size: 100%;
   block-size: 100%;
 }
+
+/* The steps of a workflow: a pill for the start and the end, a card for a task, a tinted card for a decision and a
+   wait. The frame, the selection and the ports stay the diagram's. */
+.mx-diagram__node.fs-step {
+  min-inline-size: 9rem;
+}
+
+.fs-step__body {
+  display: flex;
+  align-items: center;
+  gap: var(--mx-space-2);
+}
+
+.fs-step__icon {
+  display: inline-flex;
+  flex: none;
+  inline-size: var(--mx-icon-size-md);
+  block-size: var(--mx-icon-size-md);
+}
+
+.fs-step__text {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.fs-step__name {
+  font-weight: var(--mx-font-weight-semibold);
+}
+
+.fs-step__meta {
+  font-size: var(--mx-font-size-caption);
+  color: var(--mx-color-fg-secondary);
+}
+
+.mx-diagram__node.fs-step--start,
+.mx-diagram__node.fs-step--end {
+  border-radius: var(--mx-radius-full);
+}
+
+.mx-diagram__node.fs-step--start {
+  background: var(--mx-color-success-subtle);
+  border-color: var(--mx-color-success-solid);
+}
+
+.fs-step--start .fs-step__icon {
+  color: var(--mx-color-success-fg);
+}
+
+.mx-diagram__node.fs-step--end {
+  border-color: var(--mx-color-fg-secondary);
+}
+
+.mx-diagram__node.fs-step--task {
+  border-inline-start-width: var(--mx-space-1);
+  border-inline-start-color: var(--mx-color-accent-solid);
+}
+
+.fs-step--task .fs-step__icon {
+  color: var(--mx-color-accent-fg);
+}
+
+.mx-diagram__node.fs-step--decision {
+  background: var(--mx-color-caution-subtle);
+  border-color: var(--mx-color-caution-solid);
+}
+
+.fs-step--decision .fs-step__icon {
+  color: var(--mx-color-caution-fg);
+}
+
+.mx-diagram__node.fs-step--wait {
+  background: var(--mx-color-info-subtle);
+  border-color: var(--mx-color-info-solid);
+}
+
+/* The Properties panel: what is selected, its fields under it. */
+.fs-properties__title {
+  margin: 0;
+  font-size: var(--mx-font-size-body-large);
+  font-weight: var(--mx-font-weight-semibold);
+}
+
+.fs-properties p {
+  margin: 0;
+}
+
+/* The Toolbox panel: a button per step, which a click adds and a drag places. */
+.fs-toolbox {
+  padding: var(--mx-space-2);
+}
+
+.fs-toolbox__empty {
+  margin: 0;
+  padding: var(--mx-space-1);
+}
+
+.fs-toolbox__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mx-space-1);
+}
+
+.fs-toolbox__title {
+  margin: var(--mx-space-1) var(--mx-space-1) var(--mx-space-2);
+  font-size: var(--mx-font-size-caption);
+  font-weight: var(--mx-font-weight-semibold);
+  color: var(--mx-color-fg-secondary);
+  text-transform: uppercase;
+}
+
+.fs-tool {
+  display: flex;
+  align-items: center;
+  gap: var(--mx-space-3);
+  padding: var(--mx-space-2);
+  font: inherit;
+  text-align: start;
+  color: inherit;
+  background: var(--mx-color-bg-card);
+  border: var(--mx-border-width-1) solid var(--mx-color-stroke-card);
+  border-radius: var(--mx-radius-md);
+  cursor: grab;
+}
+
+.fs-tool:hover {
+  border-color: var(--mx-color-stroke-control-strong);
+}
+
+.fs-tool:focus-visible {
+  outline: var(--mx-focus-ring-width) solid var(--mx-focus-ring-color);
+  outline-offset: var(--mx-focus-ring-offset);
+}
+
+.fs-tool__icon {
+  display: inline-flex;
+  flex: none;
+  inline-size: var(--mx-icon-size-lg);
+  block-size: var(--mx-icon-size-lg);
+}
+
+.fs-tool__icon--start {
+  color: var(--mx-color-success-fg);
+}
+
+.fs-tool__icon--task {
+  color: var(--mx-color-accent-fg);
+}
+
+.fs-tool__icon--decision {
+  color: var(--mx-color-caution-fg);
+}
+
+.fs-tool__text {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.fs-tool__name {
+  font-weight: var(--mx-font-weight-semibold);
+}
+
+.fs-tool__hint {
+  font-size: var(--mx-font-size-caption);
+  color: var(--mx-color-fg-secondary);
+}
+

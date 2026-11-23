@@ -1,8 +1,9 @@
 import { reactive, type ComponentBase } from '@motifx/core';
-import { TabDocument, commands, confirm, messageBox, type Command, type TabDocumentManager, type TabLayout, type TabLayoutDocument } from '@motifx-community/ui';
+import { TabDocument, commands, confirm, messageBox, type Command, type DiagramEdgePath, type TabDocumentManager, type TabLayout, type TabLayoutDocument } from '@motifx-community/ui';
 import { ItemEditor } from './documents/ItemEditor';
 import { WorkflowIcon, glyphIcon } from './icons';
 import { t } from './locale';
+import type { FlowStepKind } from './model/flow-node';
 import type { ItemKind } from './model/item-kind';
 import { Output } from './model/Output';
 import { Solution } from './model/Solution';
@@ -13,7 +14,7 @@ const LAYOUT_KEY = 'flowstudio.layout';
 const VIEW_KEY = 'flowstudio.view';
 
 /** The diagram's commands the ribbon names: each runs on the diagram of the active document. */
-const FORWARDED = ['undo', 'redo', 'cut', 'copy', 'paste', 'duplicate', 'delete', 'selectAll', 'zoomIn', 'zoomOut', 'zoomToFit', 'layout'];
+const FORWARDED = ['undo', 'redo', 'cut', 'copy', 'paste', 'duplicate', 'delete', 'selectAll', 'zoomIn', 'zoomOut', 'zoomToFit', 'layout', 'alignLeft', 'alignCenter', 'alignRight', 'alignTop', 'alignMiddle', 'alignBottom'];
 
 function read<T>(key: string): T | null {
     try {
@@ -72,11 +73,11 @@ export class Workspace {
     }
 
     /**
-     * Takes the document manager of the shell, with the panels it docks; restores the documents and the panels of the
-     * last visit, or docks the panels and opens the first workflow on the first one. `ribbon` holds the commands it
-     * names, `host` the studio's own.
+     * Takes the document manager of the shell, with its panels and what docks each in its place; restores the documents
+     * and the panels of the last visit, or docks the panels and opens the first workflow on the first one. `ribbon` holds
+     * the commands it names, `host` the studio's own.
      */
-    attach(docs: TabDocumentManager, host: ComponentBase, ribbon: ComponentBase, panels: Record<string, TabDocument>, dockPanels: () => void): void {
+    attach(docs: TabDocumentManager, host: ComponentBase, ribbon: ComponentBase, panels: Record<string, TabDocument>, dock: (key: string) => void): void {
         this.docs = docs;
         this.host = host;
         docs.onDocumentActivated((e) => {
@@ -95,9 +96,12 @@ export class Workspace {
         });
         const layout = read<TabLayout>(LAYOUT_KEY);
         if (!layout || !docs.loadLayout(layout, (saved) => this.restore(saved, panels))) {
-            dockPanels();
+            for (const key of Object.keys(panels)) dock(key);
             const first = this.solution.ofKind('workflow')[0];
             if (first) this.open(first.id);
+        } else {
+            // A panel the kept layout does not know, newer than it, takes its own place.
+            for (const [key, panel] of Object.entries(panels)) if (!docs.findDocument(key) && !docs.hiddenDocuments.includes(panel)) dock(key);
         }
         this.state.active ??= this.nextActive();
         this.addCommands(host, ribbon);
@@ -159,6 +163,18 @@ export class Workspace {
         this.output.write(t('Solution'), t('Renamed {before} to {name}.', { before, name }));
     }
 
+    /** Renames an item to `name`, when no other item has it; returns why not, or `null`. */
+    renameTo(id: string, name: string): string | null {
+        const item = this.solution.find(id);
+        if (!item) return null;
+        const problem = this.solution.nameProblem(id, name);
+        if (problem || name.trim() === item.name) return problem;
+        const before = item.name;
+        this.solution.rename(id, name);
+        this.output.write(t('Solution'), t('Renamed {before} to {name}.', { before, name: item.name }));
+        return null;
+    }
+
     async remove(id: string): Promise<void> {
         const item = this.solution.find(id);
         if (!item) return;
@@ -171,10 +187,31 @@ export class Workspace {
         this.output.write(t('Solution'), t('Deleted {name}.', { name: item.name }));
     }
 
+    /** Adds a step to the active workflow (see `ItemEditor.insertStep`). */
+    insertStep(kind: FlowStepKind): void {
+        const editor = this.active;
+        if (editor?.item.kind !== 'workflow') return;
+        editor.insertStep(kind);
+        this.backToDocument();
+    }
+
+    /** Draws the connections of the active document, the selected ones or all, in `path`. */
+    setLines(path: DiagramEdgePath): void {
+        this.active?.setLines(path);
+        this.backToDocument();
+    }
+
     /** Runs a command of the diagram on the active document. */
     run(key: string): boolean {
         const diagram = this.active?.diagram;
-        return !!diagram && commands.run(key, diagram);
+        if (!diagram || !commands.run(key, diagram)) return false;
+        this.backToDocument();
+        return true;
+    }
+
+    /** After a command of the ribbon or the Toolbox, the keys go back to the document, as Ctrl+Z after it expects. */
+    backToDocument(): void {
+        this.active?.diagram.focus();
     }
 
     /** Whether a command of the diagram is on for the active document. */

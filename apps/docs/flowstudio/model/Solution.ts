@@ -81,6 +81,13 @@ export class Solution {
         return true;
     }
 
+    describe(id: string, description: string): void {
+        const item = this.find(id);
+        if (!item || item.description === description.trim()) return;
+        item.description = description.trim();
+        this.store();
+    }
+
     remove(id: string): void {
         const at = this.items.findIndex((item) => item.id === id);
         if (at < 0) return;

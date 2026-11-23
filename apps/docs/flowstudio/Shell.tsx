@@ -1,7 +1,20 @@
 import { Component, FromService, reactive, type ComponentBase } from '@motifx/core';
-import { AppMenu, MxForm, RibbonMenu, ShortcutEditor, TabDocument, TabDocumentManager, messageBox, type RibbonCommand, type RibbonTab } from '@motifx-community/ui';
+import { AppMenu, MxForm, RibbonMenu, ShortcutEditor, TabDocument, TabDocumentManager, messageBox, type DiagramEdgePath, type MenuItem, type RibbonCommand, type RibbonTab, type TabDockSide } from '@motifx-community/ui';
 import {
     ActualSizeIcon,
+    AlignIcon,
+    CurveLinesIcon,
+    DecisionIcon,
+    EndIcon,
+    LayoutIcon,
+    RoundedLinesIcon,
+    SquareLinesIcon,
+    StartIcon,
+    StepLinesIcon,
+    StraightLinesIcon,
+    TaskIcon,
+    ToolboxIcon,
+    WaitIcon,
     CutIcon,
     DuplicateIcon,
     ErrorsIcon,
@@ -22,14 +35,19 @@ import {
     ZoomOutIcon
 } from './icons';
 import { t } from './locale';
+import type { FlowStepKind } from './model/flow-node';
 import { Problems } from './model/Problems';
 import { ErrorsPanel } from './panels/ErrorsPanel';
 import { OutputPanel } from './panels/OutputPanel';
 import { PropertiesPanel } from './panels/PropertiesPanel';
 import { SolutionsPanel } from './panels/SolutionsPanel';
+import { ToolboxPanel } from './panels/ToolboxPanel';
 import { Workspace } from './Workspace';
 
-type PanelKey = 'solutions' | 'properties' | 'errors' | 'output';
+type PanelKey = 'solutions' | 'toolbox' | 'properties' | 'errors' | 'output';
+
+/** Where each panel docks the first time: Solutions and the Toolbox side by side as tabs. */
+const SIDES: Record<PanelKey, TabDockSide> = { solutions: 'left', toolbox: 'left', properties: 'right', errors: 'bottom', output: 'bottom' };
 
 /**
  * The frame of the studio: the ribbon across the top (its commands work on the active document), the documents with
@@ -40,9 +58,10 @@ export class Shell extends Component<HTMLDivElement> {
     private readonly workspace = FromService(Workspace)!;
     private readonly problems = FromService(Problems)!;
     private readonly state = reactive({ tab: 'home', menu: false });
-    private readonly docs = new TabDocumentManager({ label: t('Documents'), dockGuides: true, dockAreaSize: { left: 260, right: 280, bottom: 190 } });
+    private readonly docs = new TabDocumentManager({ label: t('Documents'), dockGuides: true, dockAreaSize: { left: 300, right: 280, bottom: 190 } });
     private readonly panels: Record<PanelKey, TabDocument> = {
         solutions: new TabDocument({ id: 'solutions', type: 'panel', title: t('Solutions'), icon: SolutionsIcon, closable: false, content: () => new SolutionsPanel() }),
+        toolbox: new TabDocument({ id: 'toolbox', type: 'panel', title: t('Toolbox'), icon: ToolboxIcon, closable: false, content: () => new ToolboxPanel() }),
         properties: new TabDocument({ id: 'properties', type: 'panel', title: t('Properties'), icon: PropertiesIcon, closable: false, content: () => new PropertiesPanel() }),
         errors: new TabDocument({
             id: 'errors',
@@ -56,7 +75,7 @@ export class Shell extends Component<HTMLDivElement> {
         }),
         output: new TabDocument({ id: 'output', type: 'panel', title: t('Output'), icon: OutputIcon, closable: false, content: () => new OutputPanel() })
     };
-    private readonly tabs: RibbonTab[] = [this.homeTab(), this.viewTab()];
+    private readonly tabs: RibbonTab[] = [this.homeTab(), this.viewTab(), this.workflowTab()];
     private readonly quick: RibbonCommand[] = [
         { key: 'save', command: 'flow-save', text: t('Save'), glyph: 'save' },
         { key: 'undo', command: 'undo', text: t('Undo'), glyph: 'undo' },
@@ -77,11 +96,11 @@ export class Shell extends Component<HTMLDivElement> {
 
     override onBuilt(): void {
         const panels = this.panels;
-        this.workspace.attach(this.docs, this, this.ribbon!, { ...panels }, () => {
-            this.docs.dock(panels.solutions, 'left');
-            this.docs.dock(panels.properties, 'right');
-            this.docs.dock(panels.errors, 'bottom');
-            this.docs.dock(panels.output, 'bottom');
+        this.workspace.attach(this.docs, this, this.ribbon!, { ...panels }, (key) => {
+            const panel = panels[key as PanelKey];
+            this.docs.dock(panel, SIDES[key as PanelKey]);
+            // Solutions stays in front of the Toolbox.
+            if (key === 'toolbox' && !panels.solutions.isHidden) this.docs.activate(panels.solutions);
         });
     }
 
@@ -204,6 +223,7 @@ export class Shell extends Component<HTMLDivElement> {
                     text: t('Panels'),
                     commands: [
                         panel('solutions', t('Solutions'), SolutionsIcon),
+                        panel('toolbox', t('Toolbox'), ToolboxIcon),
                         panel('properties', t('Properties'), PropertiesIcon),
                         panel('errors', t('Errors'), ErrorsIcon),
                         panel('output', t('Output'), OutputIcon)
@@ -223,6 +243,82 @@ export class Shell extends Component<HTMLDivElement> {
                     key: 'show',
                     text: t('Show'),
                     commands: [show('map', t('Map'), MapIcon), show('grid', t('Grid'), GridIcon), show('snap', t('Snap to grid'), SnapIcon)]
+                }
+            ]
+        };
+    }
+
+    /** The tab of a workflow, in the context color while a workflow is the active document. */
+    private workflowTab(): RibbonTab {
+        const w = this.workspace;
+        const step = (key: FlowStepKind, text: string, icon: () => ComponentBase, size?: 'large'): RibbonCommand => ({
+            key: `insert-${key}`,
+            text,
+            icon,
+            size,
+            hint: t('Adds a step after the one selected, joined to it, or in the middle of the view'),
+            click: () => w.insertStep(key)
+        });
+        const lines = (key: DiagramEdgePath, text: string, icon: () => ComponentBase) => ({ key, text, icon, hint: t('Draws the selected connections, or all of them, this way') });
+        const align = (command: string, text: string): MenuItem => ({ key: command, text, enabled: () => w.can(command), click: () => void w.run(command) });
+        return {
+            key: 'workflow',
+            text: t('&Design'),
+            context: t('Workflow Tools'),
+            visible: () => w.active?.item.kind === 'workflow',
+            groups: [
+                {
+                    key: 'insert',
+                    text: t('Insert'),
+                    commands: [
+                        step('task', t('Task'), TaskIcon, 'large'),
+                        step('decision', t('Decision'), DecisionIcon, 'large'),
+                        step('start', t('Start'), StartIcon),
+                        step('wait', t('Wait'), WaitIcon),
+                        step('end', t('End'), EndIcon)
+                    ]
+                },
+                {
+                    key: 'lines',
+                    text: t('Lines'),
+                    commands: [
+                        {
+                            key: 'lines',
+                            type: 'gallery',
+                            text: t('Lines'),
+                            columns: 5,
+                            items: [
+                                lines('rounded-orthogonal', t('Rounded'), RoundedLinesIcon),
+                                lines('orthogonal', t('Square'), SquareLinesIcon),
+                                lines('rounded-step', t('Steps'), StepLinesIcon),
+                                lines('curve', t('Curved'), CurveLinesIcon),
+                                lines('straight', t('Straight'), StraightLinesIcon)
+                            ],
+                            click: (e) => e.item && w.setLines(String(e.item.key) as DiagramEdgePath)
+                        }
+                    ]
+                },
+                {
+                    key: 'arrange',
+                    text: t('Arrange'),
+                    commands: [
+                        { key: 'layout', command: 'layout', text: t('Auto layout'), icon: LayoutIcon, size: 'large' },
+                        {
+                            key: 'align',
+                            type: 'menu',
+                            text: t('Align'),
+                            icon: AlignIcon,
+                            size: 'large',
+                            menu: [
+                                align('alignLeft', t('Align left')),
+                                align('alignCenter', t('Align centers')),
+                                align('alignRight', t('Align right')),
+                                align('alignTop', t('Align top')),
+                                align('alignMiddle', t('Align middles')),
+                                align('alignBottom', t('Align bottom'))
+                            ]
+                        }
+                    ]
                 }
             ]
         };
