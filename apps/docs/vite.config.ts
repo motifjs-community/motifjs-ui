@@ -42,10 +42,10 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     emptyOutDir: true,
-    // Three apps: the docs, the smart home panel that the showcase shows in a tablet frame, and the mail app that opens
-    // on a page of its own.
+    // Four apps: the docs, the smart home panel that the showcase shows in a tablet frame, and the mail app and the
+    // studio that open on pages of their own.
     rolldownOptions: {
-      input: { docs: here('index.html'), smartHome: here('smart-home/index.html'), mail: here('mail/index.html') },
+      input: { docs: here('index.html'), smartHome: here('smart-home/index.html'), mail: here('mail/index.html'), flowStudio: here('flowstudio/index.html') },
     },
     // The browsers the kit supports (README: Browsers). An older target makes the minifier rewrite :dir(rtl) as a list
     // of :lang() values, which a page with dir="rtl" but another lang never matches.

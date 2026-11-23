@@ -1,0 +1,183 @@
+/* FlowStudio: the ribbon across the top, the documents and the docked panels under it, the status bar across the
+   bottom. Everything is read from the design system's tokens, so the studio follows the design language, the theme and
+   the density. */
+
+html,
+body {
+  margin: 0;
+  block-size: 100%;
+}
+
+body {
+  overflow: hidden;
+}
+
+#app {
+  block-size: 100%;
+}
+
+.fs {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  block-size: 100%;
+  background: var(--mx-color-bg-canvas);
+  color: var(--mx-color-fg-primary);
+}
+
+/* The documents and the panels take the room the ribbon and the status bar leave. */
+.fs-workspace {
+  min-block-size: 0;
+  min-inline-size: 0;
+}
+
+.fs-workspace > .mx-tabdocs {
+  block-size: 100%;
+}
+
+.fs-status {
+  display: flex;
+  align-items: center;
+  gap: var(--mx-space-4);
+  min-block-size: var(--mx-control-height-sm);
+  padding-inline: var(--mx-space-3);
+  font-size: var(--mx-font-size-caption);
+  color: var(--mx-color-fg-secondary);
+  background: var(--mx-color-bg-bar);
+  border-block-start: var(--mx-border-width-1) solid var(--mx-color-stroke-divider);
+}
+
+.fs-status__end {
+  margin-inline-start: auto;
+}
+
+/* The content of a panel or a document fills its tab and scrolls on its own. */
+.fs-pane {
+  box-sizing: border-box;
+  block-size: 100%;
+  overflow: auto;
+}
+
+.fs-pane--padded {
+  padding: var(--mx-space-3);
+}
+
+.fs-quiet {
+  color: var(--mx-color-fg-secondary);
+}
+
+/* A document: its diagram fills the tab. */
+.fs-editor {
+  block-size: 100%;
+}
+
+.fs-editor > .mx-diagram {
+  block-size: 100%;
+  border: 0;
+  border-radius: 0;
+}
+
+/* The Solutions panel: the tree fills it, each row an icon, the name and a dot while the document has changes. */
+.fs-solutions > .mx-tree-view {
+  block-size: 100%;
+}
+
+.fs-tree-row {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mx-space-2);
+  min-inline-size: 0;
+}
+
+.fs-tree-row__icon {
+  display: inline-flex;
+  inline-size: var(--mx-icon-size-md);
+  block-size: var(--mx-icon-size-md);
+  color: var(--mx-color-fg-secondary);
+}
+
+.fs-tree-row__icon > * {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.fs-tree-row__dirty {
+  inline-size: var(--mx-space-2);
+  block-size: var(--mx-space-2);
+  border-radius: var(--mx-radius-full);
+  background: var(--mx-color-accent-solid);
+}
+
+/* The Output panel: a line per message, in the font of code. */
+.fs-output {
+  padding-block: var(--mx-space-2);
+  font-size: var(--mx-font-size-caption);
+  line-height: var(--mx-font-line-caption);
+}
+
+.fs-output__empty {
+  margin: 0;
+  padding-inline: var(--mx-space-3);
+}
+
+.fs-output__line {
+  display: flex;
+  gap: var(--mx-space-3);
+  padding-inline: var(--mx-space-3);
+  font-family: var(--mx-font-family-mono);
+}
+
+.fs-output__time,
+.fs-output__source {
+  flex: none;
+  color: var(--mx-color-fg-secondary);
+}
+
+/* The Errors panel: the grid takes the panel's room as it is resized, and scrolls its own rows. */
+.fs-errors {
+  overflow: hidden;
+}
+
+.fs-errors > .mx-data-grid {
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+/* The Properties panel: a name and its value under it. */
+.fs-facts {
+  margin: 0;
+}
+
+.fs-facts dt {
+  margin-block-start: var(--mx-space-3);
+  font-size: var(--mx-font-size-caption);
+  color: var(--mx-color-fg-secondary);
+}
+
+.fs-facts dd {
+  margin: 0;
+}
+
+/* The status bar's count of problems opens the Errors panel. */
+.fs-status__problems {
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.fs-status__problems:hover {
+  color: var(--mx-color-fg-primary);
+  text-decoration: underline;
+}
+
+.fs-status__problems:focus-visible {
+  outline: var(--mx-focus-ring-width) solid var(--mx-focus-ring-color);
+}
+
+.fs-icon {
+  inline-size: 100%;
+  block-size: 100%;
+}

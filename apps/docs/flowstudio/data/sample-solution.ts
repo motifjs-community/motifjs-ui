@@ -1,0 +1,194 @@
+import type { DiagramEdge } from '@motifx-community/ui';
+import type { FlowNode, FlowStepData, FlowStepKind } from '../model/flow-node';
+import type { SolutionItem } from '../model/solution-item';
+import type { TableColumn, TableNode } from '../model/table-node';
+
+/** A step; the layout places it the first time its workflow shows. */
+function step(id: string, kind: FlowStepKind, text: string, data: FlowStepData = {}): FlowNode {
+    return { id, x: 0, y: 0, kind, text, data };
+}
+
+function link(source: string, target: string, label?: string): DiagramEdge {
+    return label ? { id: `${source}-${target}`, source, target, label } : { id: `${source}-${target}`, source, target };
+}
+
+function table(id: string, columns: TableColumn[]): TableNode {
+    return { id, x: 0, y: 0, kind: 'table', text: id, columns };
+}
+
+/** A relation from a foreign key to the key it names: many rows on its side, one on the other. */
+function relation(source: string, column: string, target: string, many: 'zero-or-many' | 'one-or-many' = 'zero-or-many'): DiagramEdge {
+    return { id: `${source}.${column}`, source, sourcePort: column, target, targetPort: 'id', sourceMarker: many, targetMarker: 'one' };
+}
+
+const key = (name = 'id'): TableColumn => ({ name, type: 'int', primaryKey: true });
+
+function orderApproval(): SolutionItem {
+    return {
+        id: 'order-approval',
+        kind: 'workflow',
+        name: 'Order approval',
+        description: 'An order over 1,000 waits for a manager before the customer hears back.',
+        placed: false,
+        data: {
+            nodes: [
+                step('received', 'start', 'Order received'),
+                step('check', 'task', 'Check the order', { assignee: 'Sales', minutes: 10 }),
+                step('amount', 'decision', 'Over 1,000?'),
+                step('approval', 'task', 'Manager approval', { assignee: 'Manager', minutes: 30 }),
+                step('approved', 'decision', 'Approved?'),
+                step('confirm', 'task', 'Confirm to the customer', { assignee: 'Sales', minutes: 5 }),
+                step('reject', 'task', 'Tell the customer', { assignee: 'Sales', minutes: 5 }),
+                step('confirmed', 'end', 'Order confirmed'),
+                step('declined', 'end', 'Order declined')
+            ],
+            edges: [
+                link('received', 'check'),
+                link('check', 'amount'),
+                link('amount', 'approval', 'Yes'),
+                link('amount', 'confirm', 'No'),
+                link('approval', 'approved'),
+                link('approved', 'confirm', 'Yes'),
+                link('approved', 'reject', 'No'),
+                link('confirm', 'confirmed'),
+                link('reject', 'declined')
+            ]
+        }
+    };
+}
+
+function customerOnboarding(): SolutionItem {
+    return {
+        id: 'customer-onboarding',
+        kind: 'workflow',
+        name: 'Customer onboarding',
+        description: 'From a signed contract to a first call, with a reminder until the customer signs in.',
+        placed: false,
+        data: {
+            nodes: [
+                step('signed', 'start', 'Contract signed'),
+                step('account', 'task', 'Create the account', { assignee: 'IT', minutes: 15 }),
+                step('welcome', 'task', 'Send the welcome email', { assignee: 'Support', minutes: 5 }),
+                step('first-sign-in', 'wait', 'Wait for the first sign-in', { minutes: 1440 }),
+                step('signed-in', 'decision', 'Signed in?'),
+                step('reminder', 'task', 'Send a reminder', { assignee: 'Support', minutes: 5 }),
+                step('call', 'task', 'Onboarding call', { assignee: 'Success team', minutes: 45 }),
+                step('onboarded', 'end', 'Customer onboarded')
+            ],
+            edges: [
+                link('signed', 'account'),
+                link('account', 'welcome'),
+                link('welcome', 'first-sign-in'),
+                link('first-sign-in', 'signed-in'),
+                link('signed-in', 'call', 'Yes'),
+                link('signed-in', 'reminder', 'No'),
+                link('reminder', 'first-sign-in'),
+                link('call', 'onboarded')
+            ]
+        }
+    };
+}
+
+function incidentResponse(): SolutionItem {
+    return {
+        id: 'incident-response',
+        kind: 'workflow',
+        name: 'Incident response',
+        description: 'A critical incident is mitigated until it is resolved; a minor one becomes a ticket.',
+        placed: false,
+        data: {
+            nodes: [
+                step('reported', 'start', 'Incident reported'),
+                step('triage', 'task', 'Triage', { assignee: 'On-call engineer', minutes: 10 }),
+                step('severity', 'decision', 'Severity'),
+                step('page', 'task', 'Page the team', { assignee: 'On-call engineer', minutes: 5 }),
+                step('mitigate', 'task', 'Mitigate', { assignee: 'Engineering', minutes: 60 }),
+                step('resolved', 'decision', 'Resolved?'),
+                step('escalate', 'task', 'Escalate', { assignee: 'Engineering manager', minutes: 15 }),
+                step('postmortem', 'task', 'Write the postmortem', { assignee: 'Engineering', minutes: 120 }),
+                step('closed', 'end', 'Incident closed'),
+                step('ticket', 'task', 'Open a ticket', { assignee: 'Support', minutes: 10 }),
+                step('queued', 'end', 'Ticket queued')
+            ],
+            edges: [
+                link('reported', 'triage'),
+                link('triage', 'severity'),
+                link('severity', 'page', 'Critical'),
+                link('severity', 'ticket', 'Minor'),
+                link('page', 'mitigate'),
+                link('mitigate', 'resolved'),
+                link('resolved', 'postmortem', 'Yes'),
+                link('resolved', 'escalate', 'No'),
+                link('escalate', 'mitigate'),
+                link('postmortem', 'closed'),
+                link('ticket', 'queued')
+            ]
+        }
+    };
+}
+
+function shopDatabase(): SolutionItem {
+    return {
+        id: 'shop-database',
+        kind: 'tables',
+        name: 'Shop database',
+        description: 'Customers, their orders and the products in them.',
+        placed: false,
+        data: {
+            nodes: [
+                table('customers', [key(), { name: 'name', type: 'varchar(100)' }, { name: 'email', type: 'varchar(200)', unique: true }, { name: 'created_at', type: 'timestamp' }]),
+                table('orders', [key(), { name: 'customer_id', type: 'int', foreignKey: true }, { name: 'ordered_at', type: 'timestamp' }, { name: 'status', type: 'varchar(20)' }]),
+                table('order_items', [
+                    { name: 'order_id', type: 'int', primaryKey: true, foreignKey: true },
+                    { name: 'product_id', type: 'int', primaryKey: true, foreignKey: true },
+                    { name: 'quantity', type: 'int' },
+                    { name: 'unit_price', type: 'decimal(10, 2)' }
+                ]),
+                table('products', [key(), { name: 'category_id', type: 'int', foreignKey: true }, { name: 'name', type: 'varchar(200)' }, { name: 'price', type: 'decimal(10, 2)' }]),
+                table('categories', [key(), { name: 'name', type: 'varchar(100)' }])
+            ],
+            edges: [
+                relation('orders', 'customer_id', 'customers'),
+                relation('order_items', 'order_id', 'orders', 'one-or-many'),
+                relation('order_items', 'product_id', 'products'),
+                relation('products', 'category_id', 'categories')
+            ]
+        }
+    };
+}
+
+function library(): SolutionItem {
+    return {
+        id: 'library',
+        kind: 'tables',
+        name: 'Library',
+        description: 'Books and their authors, members and what they borrowed.',
+        placed: false,
+        data: {
+            nodes: [
+                table('authors', [key(), { name: 'name', type: 'varchar(200)' }]),
+                table('books', [
+                    key(),
+                    { name: 'author_id', type: 'int', foreignKey: true },
+                    { name: 'title', type: 'varchar(300)' },
+                    { name: 'isbn', type: 'varchar(13)', unique: true },
+                    { name: 'published_on', type: 'date', nullable: true }
+                ]),
+                table('members', [key(), { name: 'name', type: 'varchar(200)' }, { name: 'email', type: 'varchar(200)', unique: true }, { name: 'joined_on', type: 'date' }]),
+                table('loans', [
+                    key(),
+                    { name: 'book_id', type: 'int', foreignKey: true },
+                    { name: 'member_id', type: 'int', foreignKey: true },
+                    { name: 'loaned_on', type: 'date' },
+                    { name: 'returned_on', type: 'date', nullable: true }
+                ])
+            ],
+            edges: [relation('books', 'author_id', 'authors'), relation('loans', 'book_id', 'books'), relation('loans', 'member_id', 'members')]
+        }
+    };
+}
+
+/** The demos of a new solution, made anew on each call: what Reset demos goes back to. */
+export function sampleItems(): SolutionItem[] {
+    return [orderApproval(), customerOnboarding(), incidentResponse(), shopDatabase(), library()];
+}

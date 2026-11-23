@@ -1,0 +1,4 @@
+{
+  "A studio for workflows and database tables, built with the kit as a standalone MotifJS application: a ribbon whose commands work on the active document, documents with panels docked around them, a solution tree and diagrams. What is opened, changed and saved stays in the browser. It is being built in stages, so new parts appear as they are finished.": "Kitle ayrı bir MotifJS uygulaması olarak kurulmuş, iş akışları ve veritabanı tabloları için bir stüdyo: komutları etkin belgede çalışan bir şerit menü, çevresine paneller yerleştirilmiş belgeler, bir çözüm ağacı ve diyagramlar. Açılan, değiştirilen ve kaydedilen her şey tarayıcıda kalır. Aşama aşama yapılıyor; yeni bölümler bittikçe gelir.",
+  "Open FlowStudio": "FlowStudio'yu aç"
+}

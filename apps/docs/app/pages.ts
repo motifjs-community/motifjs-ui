@@ -8,6 +8,7 @@ export const GROUPS = [
       { id: 'showcase', label: 'Showcase', title: 'Showcase: an order screen', path: '/showcase', related: ['formlayout', 'lookup', 'tabs'] },
       { id: 'showcase-home', label: 'Showcase: smart home', title: 'Showcase: a smart home', path: '/showcase/home', related: ['gauge', 'chart', 'switch'] },
       { id: 'showcase-mail', label: 'Showcase: mail', title: 'Showcase: a mail application', path: '/showcase/mail', related: ['ribbonmenu', 'scheduler', 'window'] },
+      { id: 'showcase-flowstudio', label: 'Showcase: FlowStudio', title: 'Showcase: FlowStudio', path: '/showcase/flowstudio', related: ['ribbonmenu', 'tabdocs', 'diagram'] },
       { id: 'tokens', label: 'Design tokens', title: 'Design tokens', path: '/tokens', related: ['button', 'textbox'] },
     ],
   },

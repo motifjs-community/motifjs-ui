@@ -1,0 +1,251 @@
+import { reactive, type ComponentBase } from '@motifx/core';
+import { TabDocument, commands, confirm, messageBox, type Command, type TabDocumentManager, type TabLayout, type TabLayoutDocument } from '@motifx-community/ui';
+import { ItemEditor } from './documents/ItemEditor';
+import { WorkflowIcon, glyphIcon } from './icons';
+import { t } from './locale';
+import type { ItemKind } from './model/item-kind';
+import { Output } from './model/Output';
+import { Solution } from './model/Solution';
+import type { ViewSettings } from './model/view-settings';
+import { askName } from './parts/ask-name';
+
+const LAYOUT_KEY = 'flowstudio.layout';
+const VIEW_KEY = 'flowstudio.view';
+
+/** The diagram's commands the ribbon names: each runs on the diagram of the active document. */
+const FORWARDED = ['undo', 'redo', 'cut', 'copy', 'paste', 'duplicate', 'delete', 'selectAll', 'zoomIn', 'zoomOut', 'zoomToFit', 'layout'];
+
+function read<T>(key: string): T | null {
+    try {
+        const text = localStorage.getItem(key);
+        return text ? (JSON.parse(text) as T) : null;
+    } catch {
+        return null;
+    }
+}
+
+function write(key: string, value: unknown): void {
+    try {
+        localStorage.setItem(key, JSON.stringify(value));
+    } catch {
+        // A full or a closed storage keeps the page as it is.
+    }
+}
+
+/**
+ * The documents of the studio: the items open in the document manager, the one active (the last document of an item
+ * that had focus, whatever panel has it now), saving, the changes not saved yet kept as drafts, and the layout of the
+ * documents and panels kept for the next visit. The ribbon's commands run here, on the active document.
+ */
+export class Workspace {
+    static inject = [Solution, Output];
+    readonly state = reactive({ active: null as string | null, opened: 0, view: { map: false, grid: true, snap: false, ...read<Partial<ViewSettings>>(VIEW_KEY) } as ViewSettings });
+    readonly solution: Solution;
+    readonly output: Output;
+    /** The editors of the open documents, by item. */
+    private readonly editors = new Map<string, ItemEditor>();
+    // `state.opened` counts the editors coming and going, so what reads them follows.
+    private docs: TabDocumentManager | null = null;
+    private host: ComponentBase | null = null;
+
+    constructor(solution: Solution, output: Output) {
+        this.solution = solution;
+        this.output = output;
+    }
+
+    /** The editor of the active document. */
+    get active(): ItemEditor | null {
+        void this.state.opened;
+        const id = this.state.active;
+        return id ? (this.editors.get(id) ?? null) : null;
+    }
+
+    /** Whether a document has changes not saved. */
+    get anyDirty(): boolean {
+        void this.state.opened;
+        return [...this.editors.values()].some((editor) => editor.state.dirty);
+    }
+
+    editorOf(id: string): ItemEditor | null {
+        void this.state.opened;
+        return this.editors.get(id) ?? null;
+    }
+
+    /**
+     * Takes the document manager of the shell, with the panels it docks; restores the documents and the panels of the
+     * last visit, or docks the panels and opens the first workflow on the first one. `ribbon` holds the commands it
+     * names, `host` the studio's own.
+     */
+    attach(docs: TabDocumentManager, host: ComponentBase, ribbon: ComponentBase, panels: Record<string, TabDocument>, dockPanels: () => void): void {
+        this.docs = docs;
+        this.host = host;
+        docs.onDocumentActivated((e) => {
+            if (e.document?.type === 'item') this.state.active = e.document.id;
+        });
+        docs.onClosing((e) => {
+            const editor = this.editors.get(e.document.id);
+            if (e.document.type === 'item' && e.lastCopy && editor?.state.dirty) e.promise = this.askToSave(editor);
+        });
+        docs.onClosed((e) => {
+            if (e.document.type !== 'item' || docs.findDocument(e.document.id)) return;
+            this.editors.delete(e.document.id);
+            this.state.opened++;
+            this.solution.clearDraft(e.document.id);
+            if (this.state.active === e.document.id) this.state.active = this.nextActive();
+        });
+        const layout = read<TabLayout>(LAYOUT_KEY);
+        if (!layout || !docs.loadLayout(layout, (saved) => this.restore(saved, panels))) {
+            dockPanels();
+            const first = this.solution.ofKind('workflow')[0];
+            if (first) this.open(first.id);
+        }
+        this.state.active ??= this.nextActive();
+        this.addCommands(host, ribbon);
+    }
+
+    /** Keeps the layout and the view for the next visit. */
+    keepLayout(): void {
+        if (this.docs) write(LAYOUT_KEY, this.docs.saveLayout());
+        write(VIEW_KEY, this.state.view);
+    }
+
+    /** Opens an item in a document, or brings its document to the front. */
+    open(id: string): void {
+        const docs = this.docs;
+        const doc = docs?.findDocument(id) ?? this.documentOf(id);
+        if (!docs || !doc) return;
+        const fresh = !docs.documents.includes(doc);
+        docs.open(doc, { focus: true });
+        if (fresh) this.output.write(t('Solution'), t('Opened {name}.', { name: this.solution.find(id)?.name ?? id }));
+    }
+
+    async close(id: string): Promise<void> {
+        const doc = this.docs?.findDocument(id);
+        if (doc) await this.docs!.close(doc);
+    }
+
+    save(id = this.state.active): void {
+        const editor = id ? this.editors.get(id) : null;
+        if (!editor) return;
+        this.solution.save(editor.item.id, editor.data());
+        editor.markSaved();
+        this.output.write(t('Solution'), t('Saved {name}.', { name: editor.item.name }));
+    }
+
+    saveAll(): void {
+        for (const editor of this.editors.values()) if (editor.state.dirty) this.save(editor.item.id);
+    }
+
+    create(kind: ItemKind): void {
+        const item = this.solution.create(kind);
+        this.output.write(t('Solution'), t('Created {name}.', { name: item.name }));
+        this.open(item.id);
+    }
+
+    duplicate(id: string): void {
+        const copy = this.solution.duplicate(id);
+        if (!copy) return;
+        this.output.write(t('Solution'), t('Created {name}.', { name: copy.name }));
+        this.open(copy.id);
+    }
+
+    async rename(id: string): Promise<void> {
+        const item = this.solution.find(id);
+        if (!item || !this.host) return;
+        const name = await askName(this.host, t('Rename'), item.name, (text) => this.solution.nameProblem(id, text));
+        if (!name || name === item.name) return;
+        const before = item.name;
+        this.solution.rename(id, name);
+        this.output.write(t('Solution'), t('Renamed {before} to {name}.', { before, name }));
+    }
+
+    async remove(id: string): Promise<void> {
+        const item = this.solution.find(id);
+        if (!item) return;
+        const sure = await confirm(t('Delete {name}? It cannot be brought back.', { name: item.name }), { title: t('Delete'), tone: 'danger' });
+        if (!sure) return;
+        // Deleted, its document closes without asking to save.
+        this.editors.get(id)?.markSaved();
+        await this.close(id);
+        this.solution.remove(id);
+        this.output.write(t('Solution'), t('Deleted {name}.', { name: item.name }));
+    }
+
+    /** Runs a command of the diagram on the active document. */
+    run(key: string): boolean {
+        const diagram = this.active?.diagram;
+        return !!diagram && commands.run(key, diagram);
+    }
+
+    /** Whether a command of the diagram is on for the active document. */
+    can(key: string): boolean {
+        const diagram = this.active?.diagram;
+        const command = diagram ? commands.get(key, diagram) : null;
+        if (!command) return false;
+        const enabled = command.enabled;
+        return typeof enabled === 'function' ? enabled() : enabled !== false;
+    }
+
+    private documentOf(id: string): TabDocument | null {
+        const item = this.solution.find(id);
+        if (!item) return null;
+        const editor = new ItemEditor(item, this.solution.draftOf(id), this.state.view, (changed) => {
+            if (changed.state.dirty) this.solution.setDraft(id, changed.data());
+            else this.solution.clearDraft(id);
+        });
+        this.editors.set(id, editor);
+        this.state.opened++;
+        return new TabDocument({
+            id,
+            type: 'item',
+            title: () => item.name,
+            tooltip: () => item.description || item.name,
+            icon: item.kind === 'workflow' ? WorkflowIcon : glyphIcon('table'),
+            dirty: () => editor.state.dirty,
+            content: editor
+        });
+    }
+
+    private restore(saved: TabLayoutDocument, panels: Record<string, TabDocument>): TabDocument | null {
+        if (saved.type === 'panel') return panels[saved.id] ?? null;
+        if (saved.type === 'item') return this.documentOf(saved.id);
+        return null;
+    }
+
+    /** The document of an item that comes to the front once the active one closes. */
+    private nextActive(): string | null {
+        const docs = this.docs;
+        if (!docs) return null;
+        const now = docs.activeDocument;
+        if (now?.type === 'item') return now.id;
+        return docs.documents.find((doc) => doc.type === 'item')?.id ?? null;
+    }
+
+    private async askToSave(editor: ItemEditor): Promise<boolean> {
+        const answer = await messageBox({
+            title: t('Unsaved changes'),
+            text: t('Save the changes to {name}?', { name: editor.item.name }),
+            buttons: [{ text: t('Save'), result: 'yes' }, { text: t("Don't save"), result: 'no' }, 'cancel'],
+            tone: 'caution'
+        });
+        if (answer === 'yes') this.save(editor.item.id);
+        return answer === 'yes' || answer === 'no';
+    }
+
+    /**
+     * The studio's commands, held to the shell, and the diagram's commands the ribbon names, held to the ribbon: they
+     * run on the active document's diagram, so the ribbon works on it wherever focus is, while the diagram's own keys
+     * stay in the diagram.
+     */
+    private addCommands(host: ComponentBase, ribbon: ComponentBase): void {
+        const studio = (command: Omit<Command, 'scope' | 'category'>) => commands.add({ category: () => 'FlowStudio', scope: host, ...command });
+        studio({ key: 'flow-new-workflow', text: () => t('New workflow'), shortcut: 'Ctrl+Alt+N', run: () => this.create('workflow') });
+        studio({ key: 'flow-new-tables', text: () => t('New table diagram'), run: () => this.create('tables') });
+        studio({ key: 'flow-save', text: () => t('Save'), shortcut: 'Mod+S', enabled: () => !!this.active?.state.dirty, run: () => this.save() });
+        studio({ key: 'flow-save-all', text: () => t('Save all'), shortcut: 'Mod+Shift+S', enabled: () => this.anyDirty, run: () => this.saveAll() });
+        studio({ key: 'flow-actual-size', text: () => t('Actual size'), enabled: () => !!this.active, run: () => this.active?.diagram.zoomTo(1, { animate: true }) });
+        for (const key of FORWARDED) {
+            commands.add({ key, scope: ribbon, enabled: () => this.can(key), run: () => void this.run(key) });
+        }
+    }
+}
