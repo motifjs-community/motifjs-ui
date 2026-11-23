@@ -1,9 +1,9 @@
 import type { DiagramEdge, DiagramTableColumn, DiagramTableNode } from '@motifx-community/ui';
-import type { SqlAggregateName, SqlCompare, SqlJoinType } from '../sql/sql-ast';
+import type { SqlAggregateName, SqlJoinType } from '../sql/sql-ast';
 
 /**
  * What a column does in the query of its diagram besides giving its values (`checked`): the name it has in the result,
- * the order of the rows, a summary of its rows, and the rows it takes.
+ * the order of the rows, and a summary of its rows. The rows the query takes are its filters' (see `TablesQuery`).
  */
 export interface ColumnQuery {
     alias?: string;
@@ -12,8 +12,6 @@ export interface ColumnQuery {
     sortOrder?: number;
     /** `group` sorts the rows into groups of one value; the others give one value of each group's rows. */
     summary?: 'group' | SqlAggregateName;
-    /** The rows it takes: those whose value compares so with `value`, written as a person writes it. */
-    filter?: { compare: SqlCompare; value?: string };
 }
 
 /** A column of a table: what the diagram shows, whether it may hold no value, and what it does in the query. */

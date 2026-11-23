@@ -2,8 +2,9 @@ import type { DiagramData, DiagramEdge } from '@motifx-community/ui';
 import { t } from '../locale';
 import type { Problem } from '../model/problem';
 import type { TableColumn, TableNode } from '../model/table-node';
+import { eachCondition, readField, type TablesData } from '../model/tables-query';
 import { sqlType } from '../sql/schema-script';
-import { filterLiteral, joinPlan, selectOf, takesValue } from '../sql/select-query';
+import { conditionProblem, fieldReaders, joinPlan, selectOf } from '../sql/select-query';
 import { freeProblemId, type CheckedItem } from './checked-item';
 
 /** A name SQL takes as it is: letters, digits and `_`, not first a digit. */
@@ -22,12 +23,12 @@ const typeKey = (type: string | undefined) => (type ?? '').toLowerCase().replace
  * - `T007` a table without columns (warning); `T008` a column without a type (warning).
  * - `T009` a relation that names a column not there.
  *
- * And of its query: `T010` a table of the query no relation joins to the others; `T011` a filter whose value the column's
- * type does not take; `T012` two columns of the result with one name; `T013` a sum or an average of a column that is not a
- * number; `T014` a filter without a value (warning), which is left out. A name given in the result is a name SQL takes
- * (`T004`).
+ * And of its query: `T010` a table of the query no relation joins to the others; `T011` a condition whose value the
+ * column's type does not take, or a parameter SQL cannot name; `T012` two columns of the result with one name; `T013` a
+ * sum or an average of a column that is not a number; `T014` a condition without a value (warning), which is left out;
+ * `T015` a condition of a column, or a summary, that is not there. A name given in the result is a name SQL takes (`T004`).
  */
-export function checkTables(item: CheckedItem, data: DiagramData): Problem[] {
+export function checkTables(item: CheckedItem, data: TablesData): Problem[] {
     const tables = data.nodes.filter((node): node is TableNode => node.kind === 'table');
     const edges = data.edges ?? [];
     const found: Problem[] = [];
@@ -89,11 +90,6 @@ export function checkTables(item: CheckedItem, data: DiagramData): Problem[] {
             if (!query) continue;
             const at = { table, column: column.name };
             const full = `${nameOf(table)}.${column.name}`;
-            const filter = query.filter;
-            if (filter && takesValue(filter.compare)) {
-                if (!filter.value) add('warning', 'T014', t('The filter of {column} has no value to compare with: it is left out.', { column: full }), at);
-                else if (!filterLiteral(column, filter.value)) add('error', 'T011', t('The filter of {column} compares with {value}, which a column of type {type} does not take.', { column: full, value: filter.value, type: column.type ?? '' }), at);
-            }
             const type = sqlType(column.type)?.name;
             if ((query.summary === 'sum' || query.summary === 'avg') && type !== 'int' && type !== 'bigint' && type !== 'decimal') {
                 add('error', 'T013', t('{column} is not a number: its rows cannot be summed or averaged.', { column: full }), at);
@@ -101,6 +97,24 @@ export function checkTables(item: CheckedItem, data: DiagramData): Problem[] {
             const alias = query.alias?.trim();
             if (alias && !SQL_NAME.test(alias)) add('error', 'T004', t('{name} cannot name a column of the result in SQL: use letters, digits and _, not first a digit.', { name: alias }), at);
         }
+    }
+    // The conditions of the filters: of the rows by columns, of the groups by summaries.
+    const readers = fieldReaders(data);
+    for (const [filter, resolve, part] of [
+        [data.query?.where, readers.column, 'WHERE'],
+        [data.query?.having, readers.summary, 'HAVING']
+    ] as const) {
+        eachCondition(filter, (condition) => {
+            const read = readField(condition.field);
+            const table = read ? byId.get(read.table) : undefined;
+            const column = read && table ? `${nameOf(table)}.${read.column}` : condition.field;
+            const name = read?.summary ? `${read.summary.toUpperCase()}(${column})` : column;
+            const at = table && read ? { table, column: read.column } : {};
+            const problem = conditionProblem(condition, resolve);
+            if (problem === 'field') add('error', 'T015', t('A condition of {part} names {name}, which is not there.', { part, name }), at);
+            else if (problem === 'empty') add('warning', 'T014', t('A condition of {part} on {name} has no value to compare with: it is left out.', { part, name }), at);
+            else if (problem === 'value') add('error', 'T011', t('A condition of {part} compares {name} with a value its type does not take, or with a parameter SQL cannot name.', { part, name }), at);
+        });
     }
     const select = selectOf(data);
     const named = new Set<string>();

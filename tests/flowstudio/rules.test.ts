@@ -3,6 +3,7 @@ import type { DiagramData, DiagramEdge } from '@motifx-community/ui';
 import { sampleItems } from '../../apps/docs/flowstudio/data/sample-solution';
 import type { FlowNode, FlowStepData, FlowStepKind } from '../../apps/docs/flowstudio/model/flow-node';
 import type { TableColumn, TableNode } from '../../apps/docs/flowstudio/model/table-node';
+import type { TablesData } from '../../apps/docs/flowstudio/model/tables-query';
 import { checkTables } from '../../apps/docs/flowstudio/rules/table-rules';
 import { checkWorkflow } from '../../apps/docs/flowstudio/rules/workflow-rules';
 
@@ -87,20 +88,35 @@ describe('FlowStudio, the rules of a diagram of tables', () => {
         expect(found[0]).toMatchObject({ text: 'The relation orders.customer_id → customers.id joins a column of type bigint to one of type int.', place: 'orders.customer_id → customers.id' });
     });
 
-    it('find what keeps the query from being made: a table apart, a filter its type does not take, a name twice, a sum of text', () => {
-        const data = {
+    it('find what keeps the query from being made: a table apart, a value or a parameter the filter cannot take, a column not there, a name twice, a sum of text', () => {
+        const data: TablesData = {
             nodes: [
                 table('a', [
-                    { name: 'id', type: 'int', primaryKey: true, checked: true, query: { filter: { compare: '>', value: 'x' } } },
+                    { name: 'id', type: 'int', primaryKey: true, checked: true },
                     { name: 'label', type: 'text', checked: true, query: { summary: 'sum', alias: 'id' } }
                 ]),
-                table('b', [{ name: 'id', type: 'int', primaryKey: true, checked: true }, { name: 'note', type: 'text', query: { alias: '2nd', filter: { compare: '=' } } }])
+                table('b', [{ name: 'id', type: 'int', primaryKey: true, checked: true }, { name: 'note', type: 'text', query: { alias: '2nd' } }])
             ],
-            edges: []
+            edges: [],
+            query: {
+                where: {
+                    and: [
+                        { field: 'a.id', op: '>', value: 'x' },
+                        { field: 'b.note', op: '=' },
+                        { field: 'a.gone', op: '=', value: 1 },
+                        { field: 'b.id', op: '=', value: { parameter: '2nd' } }
+                    ]
+                },
+                having: { field: 'sum(a.label)', op: '>', value: 1 }
+            }
         };
-        expect(codes(data, checkTables)).toEqual(['T010:b', 'T011:a', 'T013:a', 'T014:b', 'T004:b', 'T012:a']);
+        expect(codes(data, checkTables)).toEqual(['T010:b', 'T013:a', 'T004:b', 'T011:a', 'T014:b', 'T015:a', 'T011:b', 'T012:a']);
         const found = checkTables(item, data);
         expect(found.find((p) => p.code === 'T010')).toMatchObject({ severity: 'error', text: 'The table b is in the query, but no relation joins it to a.' });
-        expect(found.find((p) => p.code === 'T014')).toMatchObject({ severity: 'warning', place: 'b.note' });
+        expect(found.find((p) => p.code === 'T014')).toMatchObject({ severity: 'warning', place: 'b.note', text: 'A condition of WHERE on b.note has no value to compare with: it is left out.' });
+        expect(found.find((p) => p.code === 'T015')).toMatchObject({ text: 'A condition of WHERE names a.gone, which is not there.' });
+        // A summary the column no longer gives is not there either.
+        (data.nodes[0] as TableNode).columns[1].query = { alias: 'id' };
+        expect(codes(data, checkTables)).toContain('T015:a');
     });
 });

@@ -1,5 +1,5 @@
-import type { DiagramData } from '@motifx-community/ui';
 import type { ItemKind } from './item-kind';
+import type { TablesData } from './tables-query';
 
 /** An item of the solution, as it was last saved: a workflow or a diagram of tables. */
 export interface SolutionItem {
@@ -7,7 +7,8 @@ export interface SolutionItem {
     kind: ItemKind;
     name: string;
     description: string;
-    data: DiagramData;
+    /** Its nodes, connections and view; of a diagram of tables, the filters of its query too. */
+    data: TablesData;
     /** Whether its nodes stand where they were saved; an item never placed is laid out when it first shows. */
     placed: boolean;
 }

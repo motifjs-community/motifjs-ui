@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { DiagramEdge } from '@motifx-community/ui';
 import { sampleItems } from '../../apps/docs/flowstudio/data/sample-solution';
 import type { TableColumn, TableNode, TableRelation } from '../../apps/docs/flowstudio/model/table-node';
+import type { TablesData } from '../../apps/docs/flowstudio/model/tables-query';
 import { sqlType } from '../../apps/docs/flowstudio/sql/schema-script';
 import { sqlScript } from '../../apps/docs/flowstudio/sql/sql-script';
 import { writeSql } from '../../apps/docs/flowstudio/sql/write-sql';
@@ -157,7 +158,7 @@ CREATE TABLE loans (
 });
 
 describe('FlowStudio, the query of a diagram of tables', () => {
-    const query = (data: { nodes: TableNode[]; edges: DiagramEdge[] }) => writeSql(sqlScript('Shop', data), 'query');
+    const query = (data: TablesData) => writeSql(sqlScript('Shop', data), 'query');
 
     it('writes the query of the shop database: its joins, the rows it takes, its groups and their order', () => {
         const item = demo('shop-database');
@@ -215,18 +216,21 @@ FROM customers
 
     it('names the result where two columns would have one name, sums with HAVING, groups, and takes a filter as its type does', () => {
         const nodes = [
-            table('customers', [key(), { name: 'name', type: 'text', checked: true, query: { summary: 'group', filter: { compare: 'like', value: "O'B%" } } }]),
+            table('customers', [key(), { name: 'name', type: 'text', checked: true, query: { summary: 'group' } }]),
             table('products', [
                 key(),
                 { name: 'name', type: 'text', checked: true },
-                { name: 'price', type: 'decimal(10, 2)', checked: true, query: { summary: 'avg', filter: { compare: '>', value: '9.5' } } },
-                { name: 'stock', type: 'int', query: { filter: { compare: '>=', value: 'many' } } },
-                { name: 'active', type: 'boolean', query: { filter: { compare: '=', value: 'true' }, sort: 'desc' } }
+                { name: 'price', type: 'decimal(10, 2)', checked: true, query: { summary: 'avg' } },
+                { name: 'stock', type: 'int' },
+                { name: 'active', type: 'boolean', query: { sort: 'desc' } }
             ]),
             table('sales', [key(), { name: 'customer_id', type: 'int' }, { name: 'product_id', type: 'int' }])
         ];
         const edges: DiagramEdge[] = [relation('sales', 'customer_id', 'customers'), relation('sales', 'product_id', 'products')];
-        expect(query({ nodes, edges })).toBe(`-- Shop
+        // A value the type does not take leaves its condition out.
+        const where = { and: [{ field: 'customers.name', op: 'startswith' as const, value: "O'B" }, { field: 'products.active', op: '=' as const, value: true }, { field: 'products.stock', op: '>=' as const, value: 'many' }] };
+        const having = { field: 'avg(products.price)', op: '>' as const, value: 9.5 };
+        expect(query({ nodes, edges, query: { where, having } })).toBe(`-- Shop
 
 SELECT
     customers.name AS customers_name,
@@ -241,7 +245,60 @@ GROUP BY customers.name, products.name
 HAVING AVG(products.price) > 9.5
 ORDER BY products.active DESC;
 `);
-        const select = sqlScript('Shop', { nodes, edges }).statements.at(-1);
-        expect(select).toMatchObject({ kind: 'select', having: [{ value: { kind: 'aggregate', name: 'avg' }, compare: '>', literal: { kind: 'literal', value: 9.5 } }] });
+        const select = sqlScript('Shop', { nodes, edges, query: { where, having } }).statements.at(-1);
+        expect(select).toMatchObject({ kind: 'select', having: { kind: 'compare', value: { kind: 'aggregate', name: 'avg' }, compare: '>', operands: [{ kind: 'literal', value: 9.5 }] } });
+    });
+
+    it('writes groups of conditions in brackets, lists, open ends, patterns, days, moments and parameters', () => {
+        const nodes = [
+            table('orders', [
+                key(),
+                { name: 'status', type: 'text' },
+                { name: 'total', type: 'decimal(10, 2)' },
+                { name: 'placed', type: 'date' },
+                { name: 'at', type: 'timestamp' },
+                { name: 'code', type: 'text' }
+            ])
+        ];
+        nodes[0].columns[0].checked = true;
+        const where = {
+            or: [
+                { and: [{ field: 'orders.status', op: 'in' as const, value: ['new', 'paid'] }, { field: 'orders.total', op: 'between' as const, value: [10, null] }] },
+                { not: { field: 'orders.code', op: 'contains' as const, value: '50%_off' } },
+                { field: 'orders.placed', op: '=' as const, value: '2026-01-31' },
+                { field: 'orders.at', op: '<' as const, value: new Date(2026, 0, 31, 9, 5, 0) },
+                { field: 'orders.total', op: '<' as const, value: { parameter: 'limit' } },
+                { field: 'orders.code', op: 'startswith' as const, value: { parameter: 'prefix' } },
+                { field: 'orders.status', op: 'isblank' as const }
+            ]
+        };
+        expect(query({ nodes, edges: [], query: { where } })).toBe(`-- Shop
+
+SELECT
+    orders.id
+FROM orders
+WHERE (orders.status IN ('new', 'paid') AND orders.total >= 10)
+    OR NOT (orders.code LIKE '%50\\%\\_off%' ESCAPE '\\')
+    OR orders.placed = DATE '2026-01-31'
+    OR orders.at < TIMESTAMP '2026-01-31 09:05:00'
+    OR orders.total < :limit
+    OR orders.code LIKE :prefix || '%'
+    OR orders.status IS NULL;
+`);
+        const select = sqlScript('Shop', { nodes, edges: [], query: { where } }).statements.at(-1);
+        expect(select).toMatchObject({ where: { kind: 'or', items: [{ kind: 'and' }, { kind: 'not' }, {}, {}, { operands: [{ kind: 'parameter', name: 'limit' }] }, {}, {}] } });
+        // A condition without its value is left out, and a group of one is that one.
+        expect(query({ nodes, edges: [], query: { where: { and: [{ field: 'orders.status', op: '=' }, { field: 'orders.total', op: '>', value: 5 }] } } })).toContain('WHERE orders.total > 5;');
+    });
+
+    it('takes into the query the tables its filters name, through the tables on the way', () => {
+        const nodes = [
+            table('customers', [key(), { name: 'name', type: 'text', checked: true }]),
+            table('orders', [key(), { name: 'customer_id', type: 'int' }]),
+            table('lines', [key(), { name: 'order_id', type: 'int' }, { name: 'quantity', type: 'int' }])
+        ];
+        const edges: DiagramEdge[] = [relation('orders', 'customer_id', 'customers'), relation('lines', 'order_id', 'orders')];
+        const sql = query({ nodes, edges, query: { where: { field: 'lines.quantity', op: '>', value: 2 } } });
+        expect(sql).toContain('    INNER JOIN orders ON orders.customer_id = customers.id\n    INNER JOIN lines ON lines.order_id = orders.id\nWHERE lines.quantity > 2;');
     });
 });

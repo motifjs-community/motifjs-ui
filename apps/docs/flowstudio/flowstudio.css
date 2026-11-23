@@ -455,6 +455,7 @@ body {
   padding: var(--mx-space-3);
 }
 
+
 .fs-sql__code {
   flex: 1;
   min-block-size: 0;

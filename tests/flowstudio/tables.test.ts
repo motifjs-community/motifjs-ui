@@ -13,6 +13,7 @@ function shop() {
     const editor = {
         nodes,
         edges,
+        query: { where: data.query?.where ?? null, having: null },
         state: { nodes: [] as string[], edges: [] as string[] },
         edge: (id: string) => edges.find((edge) => edge.id === id),
         changeAll: (mutate: () => void) => {
@@ -44,7 +45,11 @@ describe('FlowStudio, the tables of a diagram', () => {
         expect(editColumn(editor, 'orders', 'status', { name: 'BUYER_ID' })).toBe('Another column of the table has this name.');
         expect(editColumn(editor, 'orders', 'status', { name: ' ' })).toBe('Give it a name.');
         expect(editColumn(editor, 'orders', 'status', { primaryKey: true, nullable: false })).toBeNull();
-        expect(tableOf(editor, 'orders')!.columns.find((c) => c.name === 'status')).toEqual({ name: 'status', type: 'varchar(20)', primaryKey: true, query: { filter: { compare: '=', value: 'shipped' } } });
+        expect(tableOf(editor, 'orders')!.columns.find((c) => c.name === 'status')).toEqual({ name: 'status', type: 'varchar(20)', primaryKey: true });
+        // The filter of the query that names a column names it again once it is renamed.
+        expect(editColumn(editor, 'orders', 'status', { name: 'state' })).toBeNull();
+        expect(editor.query.where).toEqual({ field: 'orders.state', op: '=', value: 'shipped' });
+        expect(editColumn(editor, 'orders', 'state', { name: 'status' })).toBeNull();
     });
 
     it('takes a column away with its relations, and moves one up and down', () => {

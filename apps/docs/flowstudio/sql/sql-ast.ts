@@ -58,16 +58,16 @@ export type SqlType =
 
 /**
  * `SELECT`: the columns of the result, the first table and the ones joined to it, the rows taken (`where`, and `having` of
- * the groups), the groups, and the order of the rows.
+ * the groups; `null` takes them all), the groups, and the order of the rows.
  */
 export interface SqlSelect {
     kind: 'select';
     columns: SqlResultColumn[];
     from: string;
     joins: SqlJoin[];
-    where: SqlCondition[];
+    where: SqlFilter | null;
     groupBy: SqlColumnRef[];
-    having: SqlCondition[];
+    having: SqlFilter | null;
     orderBy: SqlOrder[];
 }
 
@@ -100,18 +100,51 @@ export interface SqlJoin {
     on: { left: SqlColumnRef; right: SqlColumnRef }[];
 }
 
-export type SqlCompare = '=' | '<>' | '<' | '<=' | '>' | '>=' | 'like' | 'isNull' | 'isNotNull';
+/** A rule the rows meet: conditions all of which (`and`) or one of which (`or`) hold, one that does not hold, or one. */
+export type SqlFilter = { kind: 'and' | 'or'; items: SqlFilter[] } | { kind: 'not'; item: SqlFilter } | SqlCondition;
 
-/** A rule the rows meet, all of them together: a value compared with a literal (none for `isNull` and `isNotNull`). */
+/**
+ * How a value is compared, by what it means: `contains`, `startsWith` and `endsWith` take a text, `between` two operands
+ * (one of them `null`: an open end), `in` and `notIn` a list, `isNull` and `isNotNull` none.
+ */
+export type SqlCompare =
+    | '='
+    | '<>'
+    | '<'
+    | '<='
+    | '>'
+    | '>='
+    | 'contains'
+    | 'notContains'
+    | 'startsWith'
+    | 'endsWith'
+    | 'between'
+    | 'in'
+    | 'notIn'
+    | 'isNull'
+    | 'isNotNull';
+
+export type SqlOperand = SqlLiteral | SqlParameter;
+
+/** A value compared with what it is compared with. */
 export interface SqlCondition {
+    kind: 'compare';
     value: SqlColumnRef | SqlAggregate;
     compare: SqlCompare;
-    literal?: SqlLiteral;
+    operands: (SqlOperand | null)[];
 }
 
+/** A value written in the query: a date as `YYYY-MM-DD`, a moment as `YYYY-MM-DD HH:MM:SS`, by the type it says. */
 export interface SqlLiteral {
     kind: 'literal';
     value: string | number | boolean;
+    type?: 'date' | 'timestamp';
+}
+
+/** A value given when the query runs, by its name. */
+export interface SqlParameter {
+    kind: 'parameter';
+    name: string;
 }
 
 /** A way the rows are sorted: by a value, or by the name a column has in the result. */

@@ -8,8 +8,7 @@ import type { FlowNode, FlowStepData, FlowStepKind } from '../model/flow-node';
 import type { ColumnQuery, TableColumn, TableNode, TableRelation } from '../model/table-node';
 import { manySides } from '../parts/ask-relation';
 import { Solution } from '../model/Solution';
-import { takesValue } from '../sql/select-query';
-import type { SqlCompare, SqlJoinType } from '../sql/sql-ast';
+import type { SqlJoinType } from '../sql/sql-ast';
 import { Workspace } from '../Workspace';
 
 type Mode = 'none' | 'document' | 'step' | 'connection' | 'table' | 'relation' | 'many';
@@ -193,7 +192,7 @@ export class PropertiesPanel extends Component<HTMLDivElement> {
         if (editor && table && column) editColumnQuery(editor, table.id, column.name, patch);
     }
 
-    /** What the column selected does in the query: in the result or not, its name there, its summary, the order, the filter. */
+    /** What the column selected does in the query: in the result or not, its name there, its summary and the order. */
     private queryFields() {
         const w = this.workspace;
         const column = () => this.column();
@@ -201,19 +200,6 @@ export class PropertiesPanel extends Component<HTMLDivElement> {
         const none = { value: 'none', text: t('None') };
         const summaries = [none, { value: 'group', text: t('Group by') }, { value: 'count', text: t('Count') }, { value: 'sum', text: t('Sum') }, { value: 'avg', text: t('Average') }, { value: 'min', text: t('Smallest') }, { value: 'max', text: t('Largest') }];
         const sorts = [none, { value: 'asc', text: t('Ascending') }, { value: 'desc', text: t('Descending') }];
-        const compares = [
-            none,
-            { value: '=', text: t('Equal to') },
-            { value: '<>', text: t('Not equal to') },
-            { value: '<', text: t('Less than') },
-            { value: '<=', text: t('At most') },
-            { value: '>', text: t('More than') },
-            { value: '>=', text: t('At least') },
-            { value: 'like', text: t('Like (% for any text)') },
-            { value: 'isNull', text: t('Is empty') },
-            { value: 'isNotNull', text: t('Is not empty') }
-        ];
-        const filter = () => query()?.filter;
         return (
             <Stack gap="sm">
                 <h4 class="fs-properties__subtitle">{t('In the query')}</h4>
@@ -262,25 +248,7 @@ export class PropertiesPanel extends Component<HTMLDivElement> {
                         onValueChanged={(e) => e.byUser && this.editQuery({ sortOrder: e.value ?? undefined })}
                     />
                 </Stack>
-                <Stack orientation="horizontal" gap="sm">
-                    <DropDown
-                        label={t('Filter')}
-                        items={compares}
-                        textField="text"
-                        valueField="value"
-                        stretch
-                        value={() => filter()?.compare ?? 'none'}
-                        onValueChanged={(e) => e.byUser && this.editQuery({ filter: e.value === 'none' ? undefined : { compare: e.value as SqlCompare, value: filter()?.value } })}
-                    />
-                    <TextBox
-                        label={t('Value')}
-                        updateOn="change"
-                        stretch
-                        x-display={() => !!filter() && takesValue(filter()!.compare)}
-                        value={() => filter()?.value ?? ''}
-                        onValueChanged={(e) => e.byUser && filter() && this.editQuery({ filter: { compare: filter()!.compare, value: e.value ?? '' } })}
-                    />
-                </Stack>
+                <p class="fs-quiet">{t('The rows the query takes are chosen with Filter, on the Design tab.')}</p>
             </Stack>
         );
     }

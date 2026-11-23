@@ -15,6 +15,7 @@ import { Solution } from './model/Solution';
 import { readSolutionFile, writeSolutionFile } from './model/solution-file';
 import type { SolutionItem } from './model/solution-item';
 import type { ViewSettings } from './model/view-settings';
+import { askFilter } from './parts/ask-filter';
 import { askName } from './parts/ask-name';
 import { askRelation } from './parts/ask-relation';
 import { checkTables } from './rules/table-rules';
@@ -256,6 +257,16 @@ export class Workspace {
         this.backToDocument();
     }
 
+    /** Asks for the rows the query of the active diagram of tables takes, and keeps them as one step of its history. */
+    async editFilter(): Promise<void> {
+        const editor = this.active;
+        if (editor?.item.kind !== 'tables' || !this.host) return;
+        const now = { where: editor.query.where ?? null, having: editor.query.having ?? null };
+        const query = await askFilter(this.host, tablesOf(editor), now);
+        if (query && JSON.stringify(query) !== JSON.stringify(now)) editor.editQuery(query);
+        this.backToDocument();
+    }
+
     /** Draws the connections of the active document, the selected ones or all, in `path`. */
     setLines(path: DiagramEdgePath): void {
         if (this.editable) this.active?.setLines(path);
@@ -272,7 +283,7 @@ export class Workspace {
         const found: Problem[] = [];
         for (const item of this.solution.items) {
             const editor = this.editors.get(item.id);
-            const data = editor ? { nodes: editor.nodes, edges: editor.edges } : item.data;
+            const data = editor ? editor.shown() : item.data;
             found.push(...(item.kind === 'workflow' ? checkWorkflow(item, data) : checkTables(item, data)));
         }
         const order = new Map(this.solution.items.map((item, k) => [item.id, k]));
@@ -310,7 +321,7 @@ export class Workspace {
             this.output.write(t('SQL'), t('{name} has {errors}: no SQL is made of it.', { name: item.name, errors: countText(errors, 'error') }));
             return false;
         }
-        const script = sqlScript(item.name, { nodes: editor.nodes, edges: editor.edges });
+        const script = sqlScript(item.name, editor.shown());
         const tables = countText(script.statements.filter((s) => s.kind === 'createTable').length, 'table');
         const file = `${item.name}.sql`;
         this.docs.open(this.sqlDocument(item.id, script), { focus: true });

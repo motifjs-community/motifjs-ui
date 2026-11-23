@@ -139,7 +139,7 @@ function shopDatabase(): SolutionItem {
         data: {
             nodes: [
                 table('customers', [key(), { name: 'name', type: 'varchar(100)', checked: true, query: { alias: 'customer', sort: 'asc', sortOrder: 2 } }, { name: 'email', type: 'varchar(200)', unique: true }, { name: 'created_at', type: 'timestamp' }]),
-                table('orders', [key(), { name: 'customer_id', type: 'int', foreignKey: true }, { name: 'ordered_at', type: 'timestamp' }, { name: 'status', type: 'varchar(20)', query: { filter: { compare: '=', value: 'shipped' } } }]),
+                table('orders', [key(), { name: 'customer_id', type: 'int', foreignKey: true }, { name: 'ordered_at', type: 'timestamp' }, { name: 'status', type: 'varchar(20)' }]),
                 table('order_items', [
                     { name: 'order_id', type: 'int', primaryKey: true, foreignKey: true },
                     { name: 'product_id', type: 'int', primaryKey: true, foreignKey: true },
@@ -154,7 +154,8 @@ function shopDatabase(): SolutionItem {
                 relation('order_items', 'order_id', 'orders', 'one-or-many'),
                 relation('order_items', 'product_id', 'products'),
                 relation('products', 'category_id', 'categories')
-            ]
+            ],
+            query: { where: { field: 'orders.status', op: '=', value: 'shipped' } }
         }
     };
 }
@@ -174,7 +175,7 @@ function library(): SolutionItem {
                     { name: 'author_id', type: 'int', foreignKey: true },
                     { name: 'title', type: 'varchar(300)', checked: true, query: { sort: 'asc' } },
                     { name: 'isbn', type: 'varchar(13)', unique: true },
-                    { name: 'published_on', type: 'date', nullable: true, query: { filter: { compare: 'isNotNull' } } }
+                    { name: 'published_on', type: 'date', nullable: true }
                 ]),
                 table('members', [key(), { name: 'name', type: 'varchar(200)' }, { name: 'email', type: 'varchar(200)', unique: true }, { name: 'joined_on', type: 'date' }]),
                 table('loans', [
@@ -185,7 +186,8 @@ function library(): SolutionItem {
                     { name: 'returned_on', type: 'date', nullable: true }
                 ])
             ],
-            edges: [relation('books', 'author_id', 'authors'), relation('loans', 'book_id', 'books'), relation('loans', 'member_id', 'members')]
+            edges: [relation('books', 'author_id', 'authors'), relation('loans', 'book_id', 'books'), relation('loans', 'member_id', 'members')],
+            query: { where: { field: 'books.published_on', op: 'isnotblank' } }
         }
     };
 }

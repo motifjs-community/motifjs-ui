@@ -1,5 +1,6 @@
 import type { DiagramEdge, DiagramNode, DiagramPoint } from '@motifx-community/ui';
 import type { ColumnQuery, TableColumn, TableNode, TableRelation } from '../model/table-node';
+import { fieldKey, readField, renameFields, summaryKey } from '../model/tables-query';
 import type { SqlJoinType } from '../sql/sql-ast';
 import type { ItemEditor } from './ItemEditor';
 import { freePlace } from './placement';
@@ -129,6 +130,13 @@ export function editColumn(editor: ItemEditor, id: string, name: string, patch: 
             if (edge.source === id && edge.sourcePort === name) edge.sourcePort = renamed;
             if (edge.target === id && edge.targetPort === name) edge.targetPort = renamed;
         }
+        const rename = (field: string) => {
+            const read = readField(field);
+            if (read?.table !== id || read.column !== name) return undefined;
+            return read.summary ? summaryKey(read.summary, id, renamed) : fieldKey(id, renamed);
+        };
+        editor.query.where = renameFields(editor.query.where, rename);
+        editor.query.having = renameFields(editor.query.having, rename);
     });
     return null;
 }

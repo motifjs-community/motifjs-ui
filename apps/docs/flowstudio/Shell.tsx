@@ -474,6 +474,14 @@ export class Shell extends Component<HTMLDivElement> {
                     text: t('SQL'),
                     commands: [
                         {
+                            key: 'filter',
+                            text: t('Filter'),
+                            icon: glyphIcon('filter'),
+                            size: 'large' as const,
+                            hint: t('Chooses the rows the query takes'),
+                            click: () => void w.editFilter()
+                        },
+                        {
                             key: 'generate-sql',
                             text: t('Generate SQL'),
                             icon: SqlIcon,

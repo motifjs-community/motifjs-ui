@@ -4,6 +4,7 @@ import { t } from '../locale';
 import type { FlowNode, FlowStepData, FlowStepKind } from '../model/flow-node';
 import { SavedMark } from '../model/SavedMark';
 import type { SolutionItem } from '../model/solution-item';
+import type { TablesData, TablesQuery } from '../model/tables-query';
 import type { ViewSettings } from '../model/view-settings';
 import type { RunMarks } from '../run/run-marks';
 import { flowKinds } from './flow-kinds';
@@ -78,6 +79,8 @@ export class ItemEditor extends Component<HTMLDivElement> {
     readonly state = reactive({ dirty: false, selected: 0, zoom: 1, revision: 0, nodes: [] as string[], edges: [] as string[], running: false });
     private readonly mark: SavedMark;
     private readonly changed: (editor: ItemEditor) => void;
+    /** The filters of the query of a diagram of tables: none of a workflow. */
+    readonly query: TablesQuery;
     /** What a table dropped from the Toolbox does, given by the tables' code (see `tables.ts`). */
     dropped: ((at: DiagramPoint) => void) | null = null;
     /** What runs after every step of the history, before it is told: the tables keep their foreign keys in step. */
@@ -90,9 +93,10 @@ export class ItemEditor extends Component<HTMLDivElement> {
         this.changed = changed;
         this.mark = new SavedMark(!draft);
         this.state.dirty = this.mark.dirty;
-        const data = JSON.parse(JSON.stringify(draft ?? item.data)) as DiagramData;
+        const data = JSON.parse(JSON.stringify(draft ?? item.data)) as TablesData;
         this.nodes = data.nodes;
         this.edges = data.edges ?? [];
+        this.query = reactive({ where: data.query?.where ?? null, having: data.query?.having ?? null });
         this.diagram = new Diagram({
             label: () => item.name,
             nodes: this.nodes,
@@ -158,9 +162,25 @@ export class ItemEditor extends Component<HTMLDivElement> {
 
     /** What the document shows, as the item keeps it: the nodes, the connections and the view, without a run's marks. */
     data(): DiagramData {
-        const data = this.diagram.save();
+        const data: TablesData = this.diagram.save();
         unmark(data.nodes, data.edges ?? []);
+        if (this.query.where || this.query.having) data.query = JSON.parse(JSON.stringify(this.query)) as TablesQuery;
         return data;
+    }
+
+    /** What the document shows now, the arrays it changes and its filters, for what reads it as it is (the rules, SQL). */
+    shown(): TablesData {
+        return { nodes: this.nodes, edges: this.edges, query: this.query };
+    }
+
+    /** Changes the filters of the query, as one step: `patch` gives the new ones, the old ones come back on undo. */
+    editQuery(patch: Partial<TablesQuery>): void {
+        const before = { ...this.query };
+        const after = { ...before, ...patch };
+        this.change(
+            () => Object.assign(this.query, after),
+            () => Object.assign(this.query, before)
+        );
     }
 
     /**
@@ -208,18 +228,19 @@ export class ItemEditor extends Component<HTMLDivElement> {
      * renamed with the relations that name it.
      */
     changeAll(mutate: () => void): void {
-        const before = JSON.stringify({ nodes: this.nodes, edges: this.edges });
+        const before = JSON.stringify({ nodes: this.nodes, edges: this.edges, query: this.query });
         mutate();
-        const after = JSON.stringify({ nodes: this.nodes, edges: this.edges });
+        const after = JSON.stringify({ nodes: this.nodes, edges: this.edges, query: this.query });
         if (before === after) return;
         this.diagram.refresh();
         this.diagram.record({ undo: () => this.restore(before), redo: () => this.restore(after) });
     }
 
     private restore(snapshot: string): void {
-        const data = JSON.parse(snapshot) as { nodes: DiagramNode[]; edges: DiagramEdge[] };
+        const data = JSON.parse(snapshot) as { nodes: DiagramNode[]; edges: DiagramEdge[]; query: TablesQuery };
         this.nodes.splice(0, this.nodes.length, ...data.nodes);
         this.edges.splice(0, this.edges.length, ...data.edges);
+        Object.assign(this.query, data.query);
     }
 
     /** Changes fields of a node, as one step: `patch` gives the new ones, the old ones come back on undo. */
