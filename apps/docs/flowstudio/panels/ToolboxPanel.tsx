@@ -1,6 +1,6 @@
 import { Component, FromService, type ComponentBase } from '@motifx/core';
-import { STEP_DRAG_TYPE } from '../documents/ItemEditor';
-import { DecisionIcon, EndIcon, StartIcon, TaskIcon, WaitIcon } from '../icons';
+import { STEP_DRAG_TYPE, TABLE_DRAG_TYPE } from '../documents/ItemEditor';
+import { DecisionIcon, EndIcon, RelationIcon, StartIcon, TaskIcon, WaitIcon, glyphIcon } from '../icons';
 import { t } from '../locale';
 import type { FlowStepKind } from '../model/flow-node';
 import { Workspace } from '../Workspace';
@@ -13,8 +13,9 @@ interface Tool {
 }
 
 /**
- * The Toolbox panel: the steps a workflow is made of. A click or Enter adds one after the step selected, joined to it;
- * dragged onto the workflow, one stands where it is dropped.
+ * The Toolbox panel: what the active document is made of. A step of a workflow, a click or Enter adds after the step
+ * selected, joined to it; a table, beside the table selected; dragged onto the document, either stands where it is
+ * dropped. A relation asks for its two columns.
  */
 export class ToolboxPanel extends Component<HTMLDivElement> {
     private readonly workspace = FromService(Workspace)!;
@@ -37,10 +38,11 @@ export class ToolboxPanel extends Component<HTMLDivElement> {
 
     override view() {
         const workflow = () => this.workspace.active?.item.kind === 'workflow';
+        const tables = () => this.workspace.active?.item.kind === 'tables';
         return (
             <>
-                <p class="fs-quiet fs-toolbox__empty" x-display={() => !workflow()}>
-                    {t('Open a workflow to add its steps from here.')}
+                <p class="fs-quiet fs-toolbox__empty" x-display={() => !workflow() && !tables()}>
+                    {t('Open a workflow or a table diagram to add to it from here.')}
                 </p>
                 <div class="fs-toolbox__group" role="group" aria-label={t('Steps')} x-display={workflow}>
                     <h3 class="fs-toolbox__title">{t('Steps')}</h3>
@@ -63,6 +65,32 @@ export class ToolboxPanel extends Component<HTMLDivElement> {
                             </span>
                         </button>
                     ))}
+                </div>
+                <div class="fs-toolbox__group" role="group" aria-label={t('Tables')} x-display={tables}>
+                    <h3 class="fs-toolbox__title">{t('Tables')}</h3>
+                    <button
+                        type="button"
+                        class="fs-tool"
+                        draggable="true"
+                        ondragstart={(e: DragEvent) => {
+                            e.dataTransfer?.setData(TABLE_DRAG_TYPE, 'table');
+                            if (e.dataTransfer) e.dataTransfer.effectAllowed = 'copy';
+                        }}
+                        onclick={() => this.workspace.insertTable()}
+                    >
+                        <span class="fs-tool__icon fs-tool__icon--task">{glyphIcon('table')()}</span>
+                        <span class="fs-tool__text">
+                            <span class="fs-tool__name">{t('Table')}</span>
+                            <span class="fs-tool__hint">{t('Rows of data, with a key')}</span>
+                        </span>
+                    </button>
+                    <button type="button" class="fs-tool fs-tool--click" onclick={() => void this.workspace.addRelation()}>
+                        <span class="fs-tool__icon">{RelationIcon()}</span>
+                        <span class="fs-tool__text">
+                            <span class="fs-tool__name">{t('Relation')}</span>
+                            <span class="fs-tool__hint">{t('A column that names the key of a table')}</span>
+                        </span>
+                    </button>
                 </div>
             </>
         );

@@ -1,8 +1,11 @@
 import { Component, FromService, reactive, type ComponentBase } from '@motifx/core';
-import { AppMenu, MxForm, RibbonMenu, ShortcutEditor, TabDocument, TabDocumentManager, messageBox, type DiagramEdgePath, type MenuItem, type RibbonCommand, type RibbonTab, type TabDockSide } from '@motifx-community/ui';
+import { AppMenu, MxForm, RibbonMenu, ShortcutEditor, TabDocument, TabDocumentManager, messageBox, type DiagramEdgePath, type MenuItem, type RibbonCommand, type RibbonCommandClickEventArgs, type RibbonTab, type TabDockSide } from '@motifx-community/ui';
 import {
     ActualSizeIcon,
     AlignIcon,
+    ColumnIcon,
+    RelationIcon,
+    glyphIcon,
     CurveLinesIcon,
     DecisionIcon,
     EndIcon,
@@ -75,7 +78,7 @@ export class Shell extends Component<HTMLDivElement> {
         }),
         output: new TabDocument({ id: 'output', type: 'panel', title: t('Output'), icon: OutputIcon, closable: false, content: () => new OutputPanel() })
     };
-    private readonly tabs: RibbonTab[] = [this.homeTab(), this.viewTab(), this.workflowTab()];
+    private readonly tabs: RibbonTab[] = [this.homeTab(), this.viewTab(), this.workflowTab(), this.tablesTab()];
     private readonly quick: RibbonCommand[] = [
         { key: 'save', command: 'flow-save', text: t('Save'), glyph: 'save' },
         { key: 'undo', command: 'undo', text: t('Undo'), glyph: 'undo' },
@@ -259,8 +262,6 @@ export class Shell extends Component<HTMLDivElement> {
             hint: t('Adds a step after the one selected, joined to it, or in the middle of the view'),
             click: () => w.insertStep(key)
         });
-        const lines = (key: DiagramEdgePath, text: string, icon: () => ComponentBase) => ({ key, text, icon, hint: t('Draws the selected connections, or all of them, this way') });
-        const align = (command: string, text: string): MenuItem => ({ key: command, text, enabled: () => w.can(command), click: () => void w.run(command) });
         return {
             key: 'workflow',
             text: t('&Design'),
@@ -278,48 +279,86 @@ export class Shell extends Component<HTMLDivElement> {
                         step('end', t('End'), EndIcon)
                     ]
                 },
+                this.linesGroup(),
+                this.arrangeGroup()
+            ]
+        };
+    }
+
+    /** The Lines group of a design tab: how the connections are drawn. */
+    private linesGroup() {
+        const w = this.workspace;
+        const lines = (key: DiagramEdgePath, text: string, icon: () => ComponentBase) => ({ key, text, icon, hint: t('Draws the selected connections, or all of them, this way') });
+        return {
+            key: 'lines',
+            text: t('Lines'),
+            commands: [
                 {
                     key: 'lines',
+                    type: 'gallery' as const,
                     text: t('Lines'),
-                    commands: [
-                        {
-                            key: 'lines',
-                            type: 'gallery',
-                            text: t('Lines'),
-                            columns: 5,
-                            items: [
-                                lines('rounded-orthogonal', t('Rounded'), RoundedLinesIcon),
-                                lines('orthogonal', t('Square'), SquareLinesIcon),
-                                lines('rounded-step', t('Steps'), StepLinesIcon),
-                                lines('curve', t('Curved'), CurveLinesIcon),
-                                lines('straight', t('Straight'), StraightLinesIcon)
-                            ],
-                            click: (e) => e.item && w.setLines(String(e.item.key) as DiagramEdgePath)
-                        }
-                    ]
-                },
+                    columns: 5,
+                    items: [
+                        lines('rounded-orthogonal', t('Rounded'), RoundedLinesIcon),
+                        lines('orthogonal', t('Square'), SquareLinesIcon),
+                        lines('rounded-step', t('Steps'), StepLinesIcon),
+                        lines('curve', t('Curved'), CurveLinesIcon),
+                        lines('straight', t('Straight'), StraightLinesIcon)
+                    ],
+                    click: (e: RibbonCommandClickEventArgs) => e.item && w.setLines(String(e.item.key) as DiagramEdgePath)
+                }
+            ]
+        };
+    }
+
+    /** The Arrange group of a design tab: the layout and the alignments. */
+    private arrangeGroup() {
+        const w = this.workspace;
+        const align = (command: string, text: string): MenuItem => ({ key: command, text, enabled: () => w.can(command), click: () => void w.run(command) });
+        return {
+            key: 'arrange',
+            text: t('Arrange'),
+            commands: [
+                { key: 'layout', command: 'layout', text: t('Auto layout'), icon: LayoutIcon, size: 'large' as const },
                 {
-                    key: 'arrange',
-                    text: t('Arrange'),
-                    commands: [
-                        { key: 'layout', command: 'layout', text: t('Auto layout'), icon: LayoutIcon, size: 'large' },
-                        {
-                            key: 'align',
-                            type: 'menu',
-                            text: t('Align'),
-                            icon: AlignIcon,
-                            size: 'large',
-                            menu: [
-                                align('alignLeft', t('Align left')),
-                                align('alignCenter', t('Align centers')),
-                                align('alignRight', t('Align right')),
-                                align('alignTop', t('Align top')),
-                                align('alignMiddle', t('Align middles')),
-                                align('alignBottom', t('Align bottom'))
-                            ]
-                        }
+                    key: 'align',
+                    type: 'menu' as const,
+                    text: t('Align'),
+                    icon: AlignIcon,
+                    size: 'large' as const,
+                    menu: [
+                        align('alignLeft', t('Align left')),
+                        align('alignCenter', t('Align centers')),
+                        align('alignRight', t('Align right')),
+                        align('alignTop', t('Align top')),
+                        align('alignMiddle', t('Align middles')),
+                        align('alignBottom', t('Align bottom'))
                     ]
                 }
+            ]
+        };
+    }
+
+    /** The tab of a diagram of tables, in the context color while one is the active document. */
+    private tablesTab(): RibbonTab {
+        const w = this.workspace;
+        return {
+            key: 'tables',
+            text: t('&Design'),
+            context: t('Table Tools'),
+            visible: () => w.active?.item.kind === 'tables',
+            groups: [
+                {
+                    key: 'insert',
+                    text: t('Insert'),
+                    commands: [
+                        { key: 'insert-table', text: t('Table'), icon: glyphIcon('table'), size: 'large', hint: t('Adds a table beside the one selected, or in the middle of the view'), click: () => w.insertTable() },
+                        { key: 'insert-column', text: t('Column'), icon: ColumnIcon, hint: t('Adds a column to the table selected'), enabled: () => w.canAddColumn, click: () => w.addColumn() },
+                        { key: 'insert-relation', text: t('Relation'), icon: RelationIcon, hint: t('Relates a column of a table to the key of another'), click: () => void w.addRelation() }
+                    ]
+                },
+                this.linesGroup(),
+                this.arrangeGroup()
             ]
         };
     }

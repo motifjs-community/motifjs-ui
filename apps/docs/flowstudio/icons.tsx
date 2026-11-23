@@ -52,3 +52,5 @@ export const CurveLinesIcon = icon('M4.5 17.5c7 0 8-11 15-11');
 export const StraightLinesIcon = icon('M4.5 17.5l15-11');
 export const AlignIcon = icon('M4.5 4.5v15M7.5 7.5h10v4h-10zM7.5 14.5h6v4h-6z');
 export const ToolboxIcon = icon('M4.5 9.5h15v10h-15zM9 9.5v-3h6v3M4.5 13.5h15M11 12.5v2h2v-2');
+export const ColumnIcon = icon('M4.5 5.5h15v13h-15zM4.5 9.5h15M4.5 13.5h15M17 15.5v6M14 18.5h6');
+export const RelationIcon = icon('M3.5 5.5h7v5h-7zM13.5 13.5h7v5h-7zM10.5 8h3v8h0M13.5 16h-3');

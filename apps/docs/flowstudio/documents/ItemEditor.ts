@@ -6,6 +6,7 @@ import { SavedMark } from '../model/SavedMark';
 import type { SolutionItem } from '../model/solution-item';
 import type { ViewSettings } from '../model/view-settings';
 import { flowKinds } from './flow-kinds';
+import { freePlace } from './placement';
 
 /** The name and the data a new step of each kind starts with. */
 const NEW_STEPS: Record<FlowStepKind, () => { text: string; data: FlowStepData }> = {
@@ -16,8 +17,9 @@ const NEW_STEPS: Record<FlowStepKind, () => { text: string; data: FlowStepData }
     end: () => ({ text: t('End'), data: {} })
 };
 
-/** What a step dragged from the Toolbox carries: its kind. */
+/** What a step dragged from the Toolbox carries: its kind. A table dragged from it carries nothing more. */
 export const STEP_DRAG_TYPE = 'application/x-flowstudio-step';
+export const TABLE_DRAG_TYPE = 'application/x-flowstudio-table';
 
 /** The room left between a step and the one added after it, and the grid new steps stand on. */
 const GAP = 80;
@@ -53,6 +55,10 @@ export class ItemEditor extends Component<HTMLDivElement> {
     readonly state = reactive({ dirty: false, selected: 0, zoom: 1, revision: 0, nodes: [] as string[], edges: [] as string[] });
     private readonly mark: SavedMark;
     private readonly changed: (editor: ItemEditor) => void;
+    /** What a table dropped from the Toolbox does, given by the tables' code (see `tables.ts`). */
+    dropped: ((at: DiagramPoint) => void) | null = null;
+    /** What runs after every step of the history, before it is told: the tables keep their foreign keys in step. */
+    settle: (() => boolean) | null = null;
 
     /** `draft`: what was changed and not saved, shown in place of the item; `changed` hears every step of the history. */
     constructor(item: SolutionItem, draft: DiagramData | null, view: ViewSettings, changed: (editor: ItemEditor) => void) {
@@ -84,23 +90,36 @@ export class ItemEditor extends Component<HTMLDivElement> {
                 this.state.nodes = e.nodes.map((node) => node.id);
                 this.state.edges = e.edges.map((edge) => edge.id);
             },
-            onViewportChanged: (e) => (this.state.zoom = e.viewport.zoom)
+            onViewportChanged: (e) => (this.state.zoom = e.viewport.zoom),
+            // A relation drawn from a column to another: many rows on the side it starts from, one on the other.
+            onConnecting: (e) => {
+                if (item.kind !== 'tables') return;
+                e.edge.sourceMarker ??= 'zero-or-many';
+                e.edge.targetMarker ??= 'one';
+            }
         });
         // Never seen: a workflow opens on its first steps, at a size to read, a diagram of tables on all of it.
         if (!data.viewport) this.diagram.fit({ nodes: item.kind === 'workflow' ? beginning(data) : undefined, minZoom: 0.6 });
         this.controls.add(this.diagram);
-        // A step dragged from the Toolbox stands where it is dropped.
+        // A step or a table dragged from the Toolbox stands where it is dropped.
         this.motif.on('dragover', (_: unknown, e: DragEvent) => {
-            if (item.kind === 'workflow' && e.dataTransfer?.types.includes(STEP_DRAG_TYPE)) {
+            if (e.dataTransfer?.types.includes(item.kind === 'workflow' ? STEP_DRAG_TYPE : TABLE_DRAG_TYPE)) {
                 e.preventDefault();
                 e.dataTransfer.dropEffect = 'copy';
             }
         });
         this.motif.on('drop', (_: unknown, e: DragEvent) => {
+            const at = this.diagram.toDiagram({ x: e.clientX, y: e.clientY });
+            if (item.kind === 'tables' && e.dataTransfer?.types.includes(TABLE_DRAG_TYPE)) {
+                e.preventDefault();
+                this.dropped?.(at);
+                this.diagram.focus();
+                return;
+            }
             const kind = e.dataTransfer?.getData(STEP_DRAG_TYPE) as FlowStepKind | undefined;
             if (item.kind !== 'workflow' || !kind || !(kind in NEW_STEPS)) return;
             e.preventDefault();
-            this.insertStep(kind, this.diagram.toDiagram({ x: e.clientX, y: e.clientY }));
+            this.insertStep(kind, at);
             this.diagram.focus();
         });
     }
@@ -133,6 +152,26 @@ export class ItemEditor extends Component<HTMLDivElement> {
         apply();
         this.diagram.refresh();
         this.diagram.record({ undo: revert, redo: apply, nodes, edges });
+    }
+
+    /**
+     * Makes a change of the whole document as one step: what it shows before and after `mutate` is kept, and an undo or
+     * a redo puts one of them back. For changes that reach several nodes and connections at once, such as a column
+     * renamed with the relations that name it.
+     */
+    changeAll(mutate: () => void): void {
+        const before = JSON.stringify({ nodes: this.nodes, edges: this.edges });
+        mutate();
+        const after = JSON.stringify({ nodes: this.nodes, edges: this.edges });
+        if (before === after) return;
+        this.diagram.refresh();
+        this.diagram.record({ undo: () => this.restore(before), redo: () => this.restore(after) });
+    }
+
+    private restore(snapshot: string): void {
+        const data = JSON.parse(snapshot) as { nodes: DiagramNode[]; edges: DiagramEdge[] };
+        this.nodes.splice(0, this.nodes.length, ...data.nodes);
+        this.edges.splice(0, this.edges.length, ...data.edges);
     }
 
     /** Changes fields of a node, as one step: `patch` gives the new ones, the old ones come back on undo. */
@@ -174,15 +213,11 @@ export class ItemEditor extends Component<HTMLDivElement> {
         if (at) {
             node.x = snap(at.x - 70);
             node.y = snap(at.y - 24);
-        } else if (after) {
-            node.x = snap(after.x + after.width + GAP);
-            node.y = snap(after.y);
-            // Below the steps already there.
-            while (this.nodes.some((other) => other !== selected && Math.abs(other.x - node.x) < 140 && Math.abs(other.y - node.y) < 60)) node.y += 70;
         } else {
+            // Beside the step selected, else in the middle of the view; down from there while that covers a step.
             const area = d.visibleArea;
-            node.x = snap(area.x + area.width / 2 - 70);
-            node.y = snap(area.y + area.height / 2 - 24);
+            const wanted = after ? { x: after.x + after.width + GAP, y: after.y } : { x: area.x + area.width / 2 - 70, y: area.y + area.height / 2 - 24 };
+            Object.assign(node, freePlace(d, wanted, { width: 150, height: 48 }));
         }
         const joined = selected && selected.kind !== 'end' && kind !== 'start';
         const edge: DiagramEdge | null = joined ? { id: this.freeId('link'), source: selected.id, target: node.id } : null;
@@ -228,6 +263,7 @@ export class ItemEditor extends Component<HTMLDivElement> {
     }
 
     private historyChanged(e: DiagramHistoryChangedEventArgs): void {
+        if (this.settle?.()) this.diagram.refresh();
         this.mark.step(e.reason);
         this.state.dirty = this.mark.dirty;
         this.state.revision++;

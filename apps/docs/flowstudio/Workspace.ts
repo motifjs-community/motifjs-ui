@@ -1,6 +1,7 @@
 import { reactive, type ComponentBase } from '@motifx/core';
 import { TabDocument, commands, confirm, messageBox, type Command, type DiagramEdgePath, type TabDocumentManager, type TabLayout, type TabLayoutDocument } from '@motifx-community/ui';
 import { ItemEditor } from './documents/ItemEditor';
+import { addColumn, addRelation, attachTables, insertTable, relationProblem, tablesOf } from './documents/tables';
 import { WorkflowIcon, glyphIcon } from './icons';
 import { t } from './locale';
 import type { FlowStepKind } from './model/flow-node';
@@ -9,6 +10,7 @@ import { Output } from './model/Output';
 import { Solution } from './model/Solution';
 import type { ViewSettings } from './model/view-settings';
 import { askName } from './parts/ask-name';
+import { askRelation } from './parts/ask-relation';
 
 const LAYOUT_KEY = 'flowstudio.layout';
 const VIEW_KEY = 'flowstudio.view';
@@ -195,6 +197,39 @@ export class Workspace {
         this.backToDocument();
     }
 
+    /** Adds a table to the active diagram of tables (see `insertTable`). */
+    insertTable(): void {
+        const editor = this.active;
+        if (editor?.item.kind !== 'tables') return;
+        insertTable(editor);
+        this.backToDocument();
+    }
+
+    /** Whether a column can be added: one table is selected. */
+    get canAddColumn(): boolean {
+        const editor = this.active;
+        return editor?.item.kind === 'tables' && editor.state.nodes.length === 1 && editor.state.edges.length === 0;
+    }
+
+    /** Adds a column to the table selected. */
+    addColumn(): void {
+        const editor = this.active;
+        if (!editor || !this.canAddColumn) return;
+        addColumn(editor, editor.state.nodes[0]);
+        this.backToDocument();
+    }
+
+    /** Asks for a relation and adds it to the active diagram of tables, from the table selected when one is. */
+    async addRelation(): Promise<void> {
+        const editor = this.active;
+        if (editor?.item.kind !== 'tables' || !this.host) return;
+        const tables = tablesOf(editor);
+        if (!tables.length) return;
+        const spec = await askRelation(this.host, tables, editor.state.nodes[0] ?? null, (s) => relationProblem(editor, s));
+        if (spec) addRelation(editor, spec);
+        this.backToDocument();
+    }
+
     /** Draws the connections of the active document, the selected ones or all, in `path`. */
     setLines(path: DiagramEdgePath): void {
         this.active?.setLines(path);
@@ -230,6 +265,7 @@ export class Workspace {
             if (changed.state.dirty) this.solution.setDraft(id, changed.data());
             else this.solution.clearDraft(id);
         });
+        if (item.kind === 'tables') attachTables(editor);
         this.editors.set(id, editor);
         this.state.opened++;
         return new TabDocument({

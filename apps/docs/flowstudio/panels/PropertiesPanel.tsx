@@ -1,12 +1,16 @@
 import { Component, FromService, reactive } from '@motifx/core';
-import { NumberBox, Stack, TextArea, TextBox } from '@motifx-community/ui';
+import { Button, CheckBox, ComboBox, DropDown, ListBox, NumberBox, Stack, TextArea, TextBox } from '@motifx-community/ui';
 import { durationText } from '../documents/flow-kinds';
+import { COLUMN_TYPES, addColumn, editColumn, editRelation, moveColumn, removeColumn, renameTable, tableOf, type ManySide, type OneSide } from '../documents/tables';
+import { glyphIcon } from '../icons';
 import { t } from '../locale';
 import type { FlowNode, FlowStepData, FlowStepKind } from '../model/flow-node';
+import type { TableColumn, TableNode } from '../model/table-node';
+import { manySides } from '../parts/ask-relation';
 import { Solution } from '../model/Solution';
 import { Workspace } from '../Workspace';
 
-type Mode = 'none' | 'document' | 'step' | 'connection' | 'item' | 'many';
+type Mode = 'none' | 'document' | 'step' | 'connection' | 'table' | 'relation' | 'many';
 
 const KIND_NAMES: Record<FlowStepKind, () => string> = {
     start: () => t('Start'),
@@ -24,8 +28,11 @@ const KIND_NAMES: Record<FlowStepKind, () => string> = {
 export class PropertiesPanel extends Component<HTMLDivElement> {
     private readonly workspace = FromService(Workspace)!;
     private readonly solution = FromService(Solution)!;
-    /** Why the name typed cannot be the document's, until a name that can is typed. */
-    private readonly state = reactive({ nameProblem: null as string | null });
+    /**
+     * Why the name typed cannot be the document's, the table's or the column's, until one that can is typed; and the
+     * column chosen in the table's list.
+     */
+    private readonly state = reactive({ nameProblem: null as string | null, tableProblem: null as string | null, columnProblem: null as string | null, column: '' });
 
     constructor() {
         super('div');
@@ -50,8 +57,10 @@ export class PropertiesPanel extends Component<HTMLDivElement> {
                             return this.stepFields();
                         case 'connection':
                             return this.connectionFields();
-                        case 'item':
-                            return <p class="fs-quiet">{t('Select a single step or connection of a workflow to change it here.')}</p>;
+                        case 'table':
+                            return this.tableFields();
+                        case 'relation':
+                            return this.relationFields();
                         default:
                             return this.documentFields();
                     }
@@ -65,8 +74,8 @@ export class PropertiesPanel extends Component<HTMLDivElement> {
         if (!editor) return 'none';
         const { nodes, edges } = editor.state;
         if (nodes.length + edges.length > 1) return 'many';
-        if (nodes.length === 1) return editor.item.kind === 'workflow' ? 'step' : 'item';
-        if (edges.length === 1) return 'connection';
+        if (nodes.length === 1) return editor.item.kind === 'workflow' ? 'step' : 'table';
+        if (edges.length === 1) return editor.item.kind === 'workflow' ? 'connection' : 'relation';
         return 'document';
     }
 
@@ -137,6 +146,132 @@ export class PropertiesPanel extends Component<HTMLDivElement> {
                         const id = this.workspace.active?.state.edges[0];
                         if (e.byUser && id) this.workspace.active!.editEdge(id, e.value ?? '');
                     }}
+                />
+            </Stack>
+        );
+    }
+
+    /** The table selected, read again after every change of the history. */
+    private table(): TableNode | undefined {
+        const editor = this.workspace.active;
+        if (!editor) return undefined;
+        void editor.state.revision;
+        const id = editor.state.nodes[0];
+        return id ? tableOf(editor, id) : undefined;
+    }
+
+    /** The column chosen in the list, else the table's first. */
+    private column(): TableColumn | undefined {
+        const columns = this.table()?.columns ?? [];
+        return columns.find((c) => c.name === this.state.column) ?? columns[0];
+    }
+
+    private editColumn(patch: Partial<TableColumn>): void {
+        const editor = this.workspace.active;
+        const table = this.table();
+        const column = this.column();
+        if (!editor || !table || !column) return;
+        this.state.columnProblem = editColumn(editor, table.id, column.name, patch);
+        if (!this.state.columnProblem && patch.name) this.state.column = patch.name.trim();
+    }
+
+    private tableFields() {
+        const w = this.workspace;
+        const table = () => this.table();
+        const column = () => this.column();
+        const marks = (c: TableColumn) => [c.primaryKey ? 'PK' : '', c.foreignKey ? 'FK' : '', c.unique ? 'UK' : ''].filter(Boolean).join(' ');
+        const act = (run: (id: string) => void) => {
+            const id = table()?.id;
+            if (id && w.active) run(id);
+        };
+        const at = () => table()?.columns.indexOf(column()!) ?? -1;
+        return (
+            <Stack gap="md">
+                <h3 class="fs-properties__title">{t('Table')}</h3>
+                <TextBox
+                    label={t('Name')}
+                    updateOn="change"
+                    stretch
+                    value={() => table()?.text ?? ''}
+                    error={() => (this.state.tableProblem ? t(this.state.tableProblem) : null)}
+                    onValueChanged={(e) => e.byUser && act((id) => (this.state.tableProblem = renameTable(w.active!, id, e.value ?? '')))}
+                />
+                <ListBox<TableColumn, string>
+                    label={t('Columns')}
+                    items={() => table()?.columns ?? []}
+                    textField={(c: TableColumn) => `${c.name}  ${c.type ?? ''}  ${marks(c)}`.trim()}
+                    valueField="name"
+                    height={168}
+                    value={() => column()?.name ?? null}
+                    onValueChanged={(e) => e.byUser && (this.state.column = String(e.value ?? ''))}
+                />
+                <Stack orientation="horizontal" gap="xs" wrap>
+                    <Button text={t('Add')} size="sm" icon={glyphIcon('plus')} onclick={() => act((id) => (this.state.column = addColumn(w.active!, id) ?? this.state.column))} />
+                    <Button text={t('Remove')} size="sm" icon={glyphIcon('trash')} disabled={() => !column()} onclick={() => act((id) => removeColumn(w.active!, id, column()!.name))} />
+                    <Button text={t('Up')} size="sm" icon={glyphIcon('chevron-up')} disabled={() => at() <= 0} onclick={() => act((id) => moveColumn(w.active!, id, column()!.name, -1))} />
+                    <Button text={t('Down')} size="sm" icon={glyphIcon('chevron-down')} disabled={() => at() < 0 || at() >= (table()?.columns.length ?? 0) - 1} onclick={() => act((id) => moveColumn(w.active!, id, column()!.name, 1))} />
+                </Stack>
+                <Stack gap="sm" x-display={() => !!column()}>
+                    <h4 class="fs-properties__subtitle">{() => t('Column {name}', { name: column()?.name ?? '' })}</h4>
+                    <TextBox
+                        label={t('Name')}
+                        updateOn="change"
+                        stretch
+                        value={() => column()?.name ?? ''}
+                        error={() => (this.state.columnProblem ? t(this.state.columnProblem) : null)}
+                        onValueChanged={(e) => e.byUser && this.editColumn({ name: e.value ?? '' })}
+                    />
+                    <ComboBox label={t('Type')} items={COLUMN_TYPES} acceptCustomValue stretch value={() => column()?.type ?? ''} onValueChanged={(e) => e.byUser && this.editColumn({ type: String(e.value ?? '').trim() })} />
+                    <CheckBox label={t('Primary key')} value={() => !!column()?.primaryKey} onValueChanged={(e) => e.byUser && this.editColumn({ primaryKey: !!e.value })} />
+                    <CheckBox label={t('Unique')} value={() => !!column()?.unique} onValueChanged={(e) => e.byUser && this.editColumn({ unique: !!e.value })} />
+                    <CheckBox label={t('Can be empty')} value={() => !!column()?.nullable} onValueChanged={(e) => e.byUser && this.editColumn({ nullable: !!e.value })} />
+                    <p class="fs-quiet" x-display={() => !!column()?.foreignKey}>
+                        {t('A foreign key: a relation starts from it.')}
+                    </p>
+                </Stack>
+            </Stack>
+        );
+    }
+
+    private relationFields() {
+        const w = this.workspace;
+        const edge = () => {
+            const editor = w.active;
+            if (!editor) return undefined;
+            void editor.state.revision;
+            const id = editor.state.edges[0];
+            return id ? editor.edge(id) : undefined;
+        };
+        const name = (id: string | undefined) => (id ? (w.active?.node(id)?.text ?? id) : '');
+        const ones: { value: OneSide; text: string }[] = [
+            { value: 'one', text: t('Exactly one') },
+            { value: 'zero-or-one', text: t('Zero or one') }
+        ];
+        const edit = (sides: { many?: ManySide; one?: OneSide }) => {
+            const id = w.active?.state.edges[0];
+            if (id) editRelation(w.active!, id, sides);
+        };
+        return (
+            <Stack gap="md">
+                <h3 class="fs-properties__title">{t('Relation')}</h3>
+                <p class="fs-quiet">{() => t('From {source}.{column} to {target}.{key}', { source: name(edge()?.source), column: edge()?.sourcePort ?? '', target: name(edge()?.target), key: edge()?.targetPort ?? '' })}</p>
+                <DropDown
+                    label={() => t('Rows of {table}', { table: name(edge()?.source) })}
+                    items={manySides()}
+                    textField="text"
+                    valueField="value"
+                    stretch
+                    value={() => (edge()?.sourceMarker as ManySide | undefined) ?? 'zero-or-many'}
+                    onValueChanged={(e) => e.byUser && edit({ many: e.value as ManySide })}
+                />
+                <DropDown
+                    label={() => t('Rows of {table}', { table: name(edge()?.target) })}
+                    items={ones}
+                    textField="text"
+                    valueField="value"
+                    stretch
+                    value={() => (edge()?.targetMarker as OneSide | undefined) ?? 'one'}
+                    onValueChanged={(e) => e.byUser && edit({ one: e.value as OneSide })}
                 />
             </Stack>
         );

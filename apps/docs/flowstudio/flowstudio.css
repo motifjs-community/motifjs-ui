@@ -322,6 +322,11 @@ body {
   block-size: var(--mx-icon-size-lg);
 }
 
+.fs-tool__icon > * {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
 .fs-tool__icon--start {
   color: var(--mx-color-success-fg);
 }
@@ -347,5 +352,22 @@ body {
 .fs-tool__hint {
   font-size: var(--mx-font-size-caption);
   color: var(--mx-color-fg-secondary);
+}
+
+.fs-tool--click {
+  cursor: pointer;
+}
+
+/* Why a choice of a form cannot be taken, under it. */
+.fs-form-problem {
+  margin: 0;
+  font-size: var(--mx-font-size-caption);
+  color: var(--mx-color-danger-fg);
+}
+
+.fs-properties__subtitle {
+  margin: var(--mx-space-2) 0 0;
+  font-size: var(--mx-font-size-body);
+  font-weight: var(--mx-font-weight-semibold);
 }
 
