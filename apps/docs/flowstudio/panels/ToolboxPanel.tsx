@@ -43,7 +43,7 @@ export class ToolboxPanel extends Component<HTMLDivElement> {
         const kinds = (Object.keys(STEP_TYPES) as AutomationStepKind[]).filter((kind) => STEP_TYPES[kind].group === group);
         return (
             <div class="fs-toolbox__group" role="group" aria-label={title}>
-                <h3 class="fs-toolbox__title">{title}</h3>
+                <h2 class="fs-toolbox__title">{title}</h2>
                 {kinds.map((kind) => (
                     <button
                         key={kind}
@@ -82,7 +82,7 @@ export class ToolboxPanel extends Component<HTMLDivElement> {
                     {this.automationGroup('logic', t('Logic'))}
                 </div>
                 <div class="fs-toolbox__group" role="group" aria-label={t('Steps')} x-display={workflow}>
-                    <h3 class="fs-toolbox__title">{t('Steps')}</h3>
+                    <h2 class="fs-toolbox__title">{t('Steps')}</h2>
                     {this.tools.map((tool) => (
                         <button
                             key={tool.kind}
@@ -104,7 +104,7 @@ export class ToolboxPanel extends Component<HTMLDivElement> {
                     ))}
                 </div>
                 <div class="fs-toolbox__group" role="group" aria-label={t('Tables')} x-display={tables}>
-                    <h3 class="fs-toolbox__title">{t('Tables')}</h3>
+                    <h2 class="fs-toolbox__title">{t('Tables')}</h2>
                     <button
                         type="button"
                         class="fs-tool"

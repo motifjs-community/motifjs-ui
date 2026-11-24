@@ -99,6 +99,8 @@ export class Shell extends Component<HTMLDivElement> {
         { key: 'redo', command: 'redo', text: t('Redo'), icon: RedoIcon }
     ];
     private ribbon: RibbonMenu | null = null;
+    /** Whether the keys go to the document once the File menu is closed, which gives them back to its button. */
+    private toDocument = false;
 
     constructor() {
         super('div');
@@ -127,16 +129,19 @@ export class Shell extends Component<HTMLDivElement> {
         const active = () => w.active;
         return (
             <>
-                <RibbonMenu
-                    label={t('Commands')}
-                    ref={(ribbon: RibbonMenu) => (this.ribbon = ribbon)}
-                    items={this.tabs}
-                    x-model={() => this.state.tab}
-                    appButton={t('&File')}
-                    onAppButton={() => (this.state.menu = true)}
-                    quickCommands={this.quick}
-                />
-                <div class="fs-workspace">{this.docs}</div>
+                <header class="fs-header">
+                    <h1 class="fs-heading">FlowStudio</h1>
+                    <RibbonMenu
+                        label={t('Commands')}
+                        ref={(ribbon: RibbonMenu) => (this.ribbon = ribbon)}
+                        items={this.tabs}
+                        x-model={() => this.state.tab}
+                        appButton={t('&File')}
+                        onAppButton={() => (this.state.menu = true)}
+                        quickCommands={this.quick}
+                    />
+                </header>
+                <main class="fs-workspace">{this.docs}</main>
                 <footer class="fs-status" aria-label={t('Status')}>
                     <span>{() => this.runText()}</span>
                     <span x-wait={() => !active()}>{() => active()?.item.name ?? ''}</span>
@@ -149,7 +154,15 @@ export class Shell extends Component<HTMLDivElement> {
                     </button>
                     <span x-wait={() => !active()}>{() => (active()?.state.dirty ? t('Unsaved changes') : t('Saved'))}</span>
                 </footer>
-                <AppMenu label={t('File')} x-model={() => this.state.menu} items={this.menuItems()} />
+                <AppMenu
+                    label={t('File')}
+                    x-model={() => this.state.menu}
+                    items={this.menuItems()}
+                    onClosed={() => {
+                        if (this.toDocument) w.backToDocument();
+                        this.toDocument = false;
+                    }}
+                />
             </>
         );
     }
@@ -357,7 +370,7 @@ export class Shell extends Component<HTMLDivElement> {
                 },
                 this.linesGroup(),
                 this.arrangeGroup(),
-                this.runGroup()
+                this.runGroup(t('Runs the workflow from its start; where it can go more than one way, it asks which'), t('Runs the workflow one step at a time'))
             ]
         };
     }
@@ -439,15 +452,15 @@ export class Shell extends Component<HTMLDivElement> {
         return { key: 'check', text: t('Check'), commands: [this.validateCommand()] };
     }
 
-    /** The Run group of the workflow's tab: Validate, then Run, Step and Stop. */
-    private runGroup() {
+    /** The Run group of the tab of a document that runs: Validate, then Run and Step, each with what it does, and Stop. */
+    private runGroup(runHint: string, stepHint: string) {
         return {
             key: 'run',
             text: t('Run'),
             commands: [
                 this.validateCommand(),
-                { key: 'run', command: 'flow-run', text: t('Run'), icon: glyphIcon('play'), size: 'large' as const, hint: t('Runs the workflow from its start; where it can go more than one way, it asks which') },
-                { key: 'step', command: 'flow-step', text: t('Step'), icon: StepIcon, hint: t('Runs the workflow one step at a time') },
+                { key: 'run', command: 'flow-run', text: t('Run'), icon: glyphIcon('play'), size: 'large' as const, hint: runHint },
+                { key: 'step', command: 'flow-step', text: t('Step'), icon: StepIcon, hint: stepHint },
                 { key: 'stop', command: 'flow-stop', text: t('Stop'), icon: glyphIcon('stop'), hint: t('Ends the run') }
             ]
         };
@@ -505,6 +518,7 @@ export class Shell extends Component<HTMLDivElement> {
     /** The tab of an automation, in the context color while one is the active document. */
     private automationTab(): RibbonTab {
         const w = this.workspace;
+        const run = this.runGroup(t('Runs the automation here: the timer starts it at once, a query gives sample rows, and an email is only written to Output'), t('Runs the automation one step at a time'));
         const step = (kind: AutomationStepKind, size?: 'large'): RibbonCommand => ({
             key: `insert-${kind}`,
             text: STEP_TYPES[kind].name(),
@@ -525,20 +539,44 @@ export class Shell extends Component<HTMLDivElement> {
                 { key: 'logic', text: t('Logic'), commands: [step('decision'), step('set'), step('forEach'), step('end')] },
                 this.linesGroup(),
                 this.arrangeGroup(),
-                this.checkGroup()
+                { ...run, commands: [...run.commands, { key: 'clear-run', command: 'flow-clear-run', text: t('Clear'), glyph: 'dismiss', hint: t('Takes what the last run showed off the steps') }] },
+                {
+                    key: 'definition',
+                    text: t('Definition'),
+                    commands: [
+                        {
+                            key: 'export-definition',
+                            text: t('Export definition'),
+                            icon: glyphIcon('download'),
+                            size: 'large' as const,
+                            hint: t('Saves what the automation does as JSON, which a server runs; its look is left out'),
+                            click: () => this.exportDefinition()
+                        }
+                    ]
+                }
             ]
         };
     }
 
+    /** Saves the definition of the active automation; its errors come to the front when it has them. */
+    private exportDefinition(): void {
+        if (!this.workspace.exportDefinition()) this.showPanel('errors');
+    }
+
     private menuItems() {
         const w = this.workspace;
+        // What works on a document, or opens one, leaves the keys there.
+        const onDocument = (run: () => void) => () => {
+            this.toDocument = true;
+            run();
+        };
         return [
-            { key: 'new-workflow', text: t('New &workflow'), icon: NewWorkflowIcon, click: () => w.create('workflow') },
-            { key: 'new-tables', text: t('New &table diagram'), icon: NewTableIcon, click: () => w.create('tables') },
-            { key: 'new-automation', text: t('New a&utomation'), icon: NewAutomationIcon, click: () => w.create('automation') },
-            { key: 'open', text: t('&Open…'), glyph: 'file', hint: t('Adds the items of a FlowStudio file to the solution'), click: () => void w.openFile() },
-            { key: 'save', text: t('&Save'), glyph: 'save', click: () => w.save() },
-            { key: 'save-all', text: t('Save &all'), icon: SaveAllIcon, click: () => w.saveAll() },
+            { key: 'new-workflow', text: t('New &workflow'), icon: NewWorkflowIcon, click: onDocument(() => w.create('workflow')) },
+            { key: 'new-tables', text: t('New &table diagram'), icon: NewTableIcon, click: onDocument(() => w.create('tables')) },
+            { key: 'new-automation', text: t('New a&utomation'), icon: NewAutomationIcon, click: onDocument(() => w.create('automation')) },
+            { key: 'open', text: t('&Open…'), glyph: 'file', hint: t('Adds the items of a FlowStudio file, or the definition of an automation, to the solution'), click: () => void w.openFile() },
+            { key: 'save', text: t('&Save'), glyph: 'save', click: onDocument(() => w.save()) },
+            { key: 'save-all', text: t('Save &all'), icon: SaveAllIcon, click: onDocument(() => w.saveAll()) },
             { key: 'export', text: t('&Export'), glyph: 'download', page: () => this.exportPage() },
             { key: 'reset', text: t('&Reset demos'), glyph: 'undo', click: () => void w.resetDemos() },
             { key: 'shortcuts', text: t('&Keyboard shortcuts'), glyph: 'info', bottom: true, click: () => this.showShortcuts() },
@@ -563,6 +601,7 @@ export class Shell extends Component<HTMLDivElement> {
                 <Stack gap="sm" x-display={() => !!w.active}>
                     <h3>{() => name()}</h3>
                     <Button text={t('As a FlowStudio file (JSON)')} icon={glyphIcon('download')} onclick={done(() => w.exportItem())} />
+                    <Button text={t('As a definition (JSON)')} icon={glyphIcon('download')} x-display={() => w.active?.item.kind === 'automation'} onclick={done(() => this.exportDefinition())} />
                     <Button text={t('As an SVG picture')} icon={ImageIcon} onclick={done(() => w.exportImage('svg'))} />
                     <Button text={t('As a PNG picture')} icon={ImageIcon} onclick={done(() => w.exportImage('png'))} />
                 </Stack>

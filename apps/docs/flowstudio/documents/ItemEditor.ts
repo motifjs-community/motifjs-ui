@@ -1,7 +1,8 @@
 import { Component, reactive } from '@motifx/core';
-import { Diagram, type DiagramData, type DiagramEdge, type DiagramEdgePath, type DiagramHistoryChangedEventArgs, type DiagramNode, type DiagramNodeKind, type DiagramPoint } from '@motifx-community/ui';
+import { Diagram, type DiagramData, type DiagramEdge, type DiagramEdgePath, type DiagramHistoryChangedEventArgs, type DiagramNode, type DiagramNodeKind, type DiagramNodeStatus, type DiagramPoint } from '@motifx-community/ui';
 import { automationKinds } from '../automation/automation-kinds';
 import type { AutomationNode, AutomationStepKind } from '../automation/automation-node';
+import type { StepResult } from '../automation/simulation';
 import { STEP_TYPES } from '../automation/step-types';
 import { t } from '../locale';
 import type { FlowNode, FlowStepData, FlowStepKind } from '../model/flow-node';
@@ -37,9 +38,10 @@ const KINDS: Record<SolutionItem['kind'], Record<string, DiagramNodeKind>> = {
     automation: automationKinds as unknown as Record<string, DiagramNodeKind>
 };
 
-/** The room left between a step and the one added after it, and the grid new steps stand on. */
+/** The room left between a step and the one added after it, the grid new steps stand on, and the room a new step takes. */
 const GAP = 80;
 const GRID = 10;
+const NEW_SIZE = { width: 150, height: 48 };
 
 /** The steps of a workflow up to four connections from its start (an automation's timer); all of them when it has none. */
 function beginning(data: DiagramData): string[] | undefined {
@@ -66,11 +68,12 @@ function markRun(item: { cssClass?: string }, mark: string | null): void {
     else delete item.cssClass;
 }
 
-/** Gives a step the status a run shows on it, none for `null`: the diagram draws it. */
-function markStep(node: DiagramNode, status: 'running' | 'done' | null): void {
+/** Gives a step the status a run shows on it and the words with it, none for `null`: the diagram draws it. */
+function markStep(node: DiagramNode, status: DiagramNodeStatus | null, text?: string): void {
     if (status) node.status = status;
     else delete node.status;
-    delete node.statusText;
+    if (status && text) node.statusText = text;
+    else delete node.statusText;
 }
 
 /** Takes what a run showed off steps and connections: their status, the lines' classes, and the flow of a line (nothing else draws one). */
@@ -98,9 +101,12 @@ export class ItemEditor extends Component<HTMLDivElement> {
     readonly edges: DiagramEdge[];
     /**
      * `revision` counts the changes of the history, for what reads the nodes' fields; `nodes` and `edges` are the selected
-     * ids; `running` while a run goes through the workflow, which is then not edited.
+     * ids; `running` while a run goes through the document, which is then not edited; `marked` while a run's marks show,
+     * and `ran` counts what it showed, for what reads `results`.
      */
-    readonly state = reactive({ dirty: false, selected: 0, zoom: 1, revision: 0, nodes: [] as string[], edges: [] as string[], running: false });
+    readonly state = reactive({ dirty: false, selected: 0, zoom: 1, revision: 0, nodes: [] as string[], edges: [] as string[], running: false, marked: false, ran: 0 });
+    /** What each step did in the run whose marks show, by its id (an automation's); `state.ran` tells of it. */
+    results: ReadonlyMap<string, StepResult> | null = null;
     private readonly mark: SavedMark;
     private readonly changed: (editor: ItemEditor) => void;
     /** The filters of the query of a diagram of tables: none of a workflow. */
@@ -216,20 +222,26 @@ export class ItemEditor extends Component<HTMLDivElement> {
     }
 
     /**
-     * Shows where a run is (`marks`): the step it stands on, the steps and connections it passed, the connection it just
-     * took flowing; `null` takes them all away.
+     * Shows where a run is (`marks`): the status of the steps, the connections it passed, and the one it just took
+     * flowing; `results` is what its steps did so far. `null` takes them all away.
      */
-    showRun(marks: RunMarks | null): void {
+    showRun(marks: RunMarks | null, results: ReadonlyMap<string, StepResult> | null = null): void {
         if (!marks) unmark(this.nodes, this.edges);
         else {
-            for (const node of this.nodes) markStep(node, node.id === marks.at ? 'running' : marks.passed.has(node.id) ? 'done' : null);
+            for (const node of this.nodes) {
+                const mark = marks.step(node.id);
+                markStep(node, mark?.status ?? null, mark?.text);
+            }
             for (const edge of this.edges) {
-                const flowing = edge.id === marks.flowing;
-                markRun(edge, flowing ? 'fs-run-flowing' : marks.followed.has(edge.id) ? 'fs-run-passed' : null);
-                if (flowing) edge.animated = true;
+                const line = marks.line(edge);
+                markRun(edge, line ? `fs-run-${line}` : null);
+                if (line === 'flowing') edge.animated = true;
                 else delete edge.animated;
             }
         }
+        this.results = marks ? results : null;
+        this.state.marked = !!marks;
+        this.state.ran++;
         this.diagram.refresh();
     }
 
@@ -315,15 +327,15 @@ export class ItemEditor extends Component<HTMLDivElement> {
 
     /**
      * Adds a step of an automation, as `insertStep` does: joined from the first way out of the step selected that leads
-     * nowhere yet (else its first), to its own first way in, when both have one. Its id is a name its kind starts
-     * (`query2`), which the expressions after it read.
+     * nowhere yet to its own first way in, when both have one. Its id is a name its kind starts (`query2`), which the
+     * expressions after it read.
      */
     insertAutomationStep(kind: AutomationStepKind, at?: DiagramPoint): void {
         const type = STEP_TYPES[kind];
         const selected = !at && this.state.nodes.length === 1 ? (this.node(this.state.nodes[0]) as AutomationNode | undefined) : undefined;
         const node: AutomationNode = { id: this.freeId(kind, ''), x: 0, y: 0, kind, text: type.name(), settings: type.start() };
         const outs = selected ? (STEP_TYPES[selected.kind]?.ports ?? []).filter((port) => port.direction === 'source') : [];
-        const free = outs.find((port) => !this.edges.some((edge) => edge.source === selected!.id && edge.sourcePort === port.id)) ?? outs[0];
+        const free = outs.find((port) => !this.edges.some((edge) => edge.source === selected!.id && edge.sourcePort === port.id));
         const into = type.ports.find((port) => port.direction === 'target');
         const edge = selected && free && into ? { id: this.freeId(`${selected.id}.${free.id}`, '-'), source: selected.id, sourcePort: free.id, target: node.id, targetPort: into.id } : null;
         this.insertNode(node, at, selected, edge);
@@ -340,7 +352,7 @@ export class ItemEditor extends Component<HTMLDivElement> {
             // Beside the step selected, else in the middle of the view; down from there while that covers a step.
             const area = d.visibleArea;
             const wanted = after ? { x: after.x + after.width + GAP, y: after.y } : { x: area.x + area.width / 2 - 70, y: area.y + area.height / 2 - 24 };
-            Object.assign(node, freePlace(d, wanted, { width: 150, height: 48 }));
+            Object.assign(node, freePlace(d, wanted, NEW_SIZE));
         }
         this.change(
             () => {
@@ -355,6 +367,18 @@ export class ItemEditor extends Component<HTMLDivElement> {
             edge ? [edge] : []
         );
         d.select({ nodes: [node.id] });
+        this.reveal(node.id);
+    }
+
+    /** Brings a step into view, where some of it is out of it. */
+    reveal(id: string): void {
+        const node = this.node(id);
+        if (!node) return;
+        // One added just now is not drawn yet.
+        const r = this.diagram.nodeRect(id) ?? { x: node.x, y: node.y, ...NEW_SIZE };
+        const area = this.diagram.visibleArea;
+        if (r.x >= area.x && r.y >= area.y && r.x + r.width <= area.x + area.width && r.y + r.height <= area.y + area.height) return;
+        this.diagram.centerOn({ x: r.x + r.width / 2, y: r.y + r.height / 2 }, { animate: true });
     }
 
     /** Draws the selected connections, or all of them when none is, in `path`, as one step. */

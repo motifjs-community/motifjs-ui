@@ -191,6 +191,14 @@ ORDER BY books.title ASC;
         expect(query({ nodes: [table('a', [key()])], edges: [] })).toBeNull();
     });
 
+    it('makes no query of filters and an order alone, with no column chosen', () => {
+        const t = table('t', [{ ...key(), query: { sort: 'asc' } }, { name: 'open', type: 'boolean' }]);
+        const kinds = (data: TablesData) => sqlScript('t', data).statements.map((s) => s.kind);
+        expect(kinds({ nodes: [t], edges: [], query: { where: { field: 't.open', op: '=', value: true } } })).toEqual(['createTable']);
+        t.columns[0].checked = true;
+        expect(kinds({ nodes: [t], edges: [] })).toEqual(['createTable', 'select']);
+    });
+
     it('joins through the tables on the way, left where the foreign key may be empty, as the relation says when it says', () => {
         const nodes = [
             table('customers', [key(), { name: 'name', type: 'text', checked: true }]),

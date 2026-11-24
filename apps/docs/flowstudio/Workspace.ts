@@ -1,6 +1,7 @@
 import { reactive, type ComponentBase } from '@motifx/core';
 import { DropDown, FormLayout, TabDocument, commands, confirm, messageBox, type Command, type DiagramEdgePath, type TabDocumentManager, type TabLayout, type TabLayoutDocument } from '@motifx-community/ui';
 import type { AutomationContext, AutomationStepKind } from './automation/automation-node';
+import { automationDefinition, isDefinition, readDefinition, writeDefinition } from './automation/definition';
 import { ItemEditor } from './documents/ItemEditor';
 import { SqlDocument } from './documents/SqlDocument';
 import { pickFile, saveFile } from './files';
@@ -371,6 +372,31 @@ export class Workspace {
         this.output.write(t('File'), t('Exported {name}: {items}.', { name, items: countText(this.solution.items.length, 'item') }));
     }
 
+    /**
+     * Saves the definition of the active automation as a file: what it does, without its look (see
+     * `AutomationDefinition`). Returns `false` when it has errors, of which no definition is made.
+     */
+    exportDefinition(): boolean {
+        const editor = this.active;
+        if (editor?.item.kind !== 'automation') return true;
+        const item = editor.item;
+        this.check();
+        const { errors } = this.problems.of(item.id);
+        if (errors) {
+            this.output.write(t('File'), t('{name} has {errors}: no definition is made of it.', { name: item.name, errors: countText(errors, 'error') }));
+            return false;
+        }
+        const definition = automationDefinition(item, editor.shown(), this.automationContext());
+        if (!definition) {
+            this.output.write(t('File'), t('{name} has no steps to run.', { name: item.name }));
+            return true;
+        }
+        const name = `${item.name}.automation.json`;
+        saveFile(name, writeDefinition(definition), 'application/json');
+        this.output.write(t('File'), t('Exported {name}.', { name }));
+        return true;
+    }
+
     /** Saves the active document's diagram as a picture: an SVG, or a PNG. */
     async exportImage(type: 'svg' | 'png'): Promise<void> {
         const editor = this.active;
@@ -388,11 +414,14 @@ export class Workspace {
         this.output.write(t('File'), t('Exported {name}.', { name }));
     }
 
-    /** Asks for a FlowStudio file and adds its items to the solution, opening the first one; says why when it cannot. */
+    /**
+     * Asks for a FlowStudio file, or the definition of an automation, and adds its items to the solution, opening the
+     * first one; says why when it cannot.
+     */
     async openFile(): Promise<void> {
         const file = await pickFile('.json,application/json');
         if (!file) return;
-        const read = readSolutionFile(file.text);
+        const read = isDefinition(file.text) ? readDefinition(file.text) : readSolutionFile(file.text);
         if ('problem' in read) {
             const text = t('{name} cannot be opened. {problem}', { name: file.name, problem: t(read.problem) });
             this.output.write(t('File'), text);

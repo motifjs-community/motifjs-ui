@@ -88,6 +88,55 @@ describe('FlowStudio automations', () => {
         expect(codes(data)[0]).toBe('A001');
     });
 
+    it('finds a way out that goes to two steps, which the diagram does not let be drawn', () => {
+        const data = copy();
+        data.edges.push({ id: 'again', source: 'query1', sourcePort: 'out', target: 'set1', targetPort: 'in' });
+        expect(codes(data)).toEqual(['A012@query1']);
+        for (const type of Object.values(STEP_TYPES)) for (const port of type.ports) expect(port.maxConnections, `${type.kind}.${port.id}`).toBe(port.direction === 'source' ? 1 : undefined);
+    });
+
+    it('wants a diagram that makes a query, a zone and a language the system knows, and JSON for a sample answer', () => {
+        const data = copy();
+        const node = (id: string) => data.nodes.find((n) => n.id === id)!;
+        Object.assign(node('timer1').settings, { timeZone: 'Nowhere/City', culture: 'no culture' });
+        const late = JSON.parse(JSON.stringify(context.diagrams.find((d) => d.name === 'Late orders')!)) as { name: string; data: TablesData };
+        for (const table of late.data.nodes as { columns?: { checked?: boolean; query?: unknown }[] }[]) {
+            for (const column of table.columns ?? []) {
+                delete column.checked;
+                delete column.query;
+            }
+        }
+        const of = (diagram: typeof late) => checkAutomation(demo, data, { ...context, diagrams: [diagram] }).filter((p) => ['A007', 'A013', 'A014'].includes(p.code));
+        expect(of(late).map((p) => p.text)).toEqual([
+            'Every morning: Time zone is not one the system knows.',
+            'Every morning: Language of texts is not one the system knows.',
+            'Late orders, whose query Find late orders runs, gives no column: tick the columns of its query.'
+        ]);
+        // Two tables of one name: the diagram has errors of its own.
+        late.data.nodes.push({ ...late.data.nodes[0], id: 'again' });
+        expect(of(late).at(-1)!.text).toBe('Late orders, whose query Find late orders runs, has errors.');
+        data.nodes.push({ id: 'http1', x: 0, y: 0, kind: 'http', text: 'Ask', settings: { connection: 'crm-api', method: 'GET', path: '/', sampleBody: '{ no' } });
+        const answer = checkAutomation(demo, data, context).find((p) => p.code === 'A014')!;
+        expect([answer.severity, answer.node, answer.text]).toEqual(['warning', 'http1', 'The sample answer of Ask is not JSON: a run reads it as a text.']);
+    });
+
+    it('gives a step the item of a loop only where every way to it comes from the loop', () => {
+        const data = copy();
+        const byId = () => new AutomationScope(data.nodes, data.edges, context);
+        // Out of the loop's body and after it: the step is reached with an item and without one.
+        data.nodes.push({ id: 'decision2', x: 0, y: 0, kind: 'decision', text: 'Stop?', settings: { condition: 'index > 1' } });
+        data.edges = data.edges.filter((edge) => edge.id !== 'email1.out');
+        data.edges.push(
+            { id: 'email1.out', source: 'email1', sourcePort: 'out', target: 'decision2', targetPort: 'in' },
+            { id: 'decision2.yes', source: 'decision2', sourcePort: 'yes', target: 'set1', targetPort: 'in' },
+            { id: 'decision2.no', source: 'decision2', sourcePort: 'no', target: 'forEach1', targetPort: 'next' }
+        );
+        expect([...byId().bodyOf('forEach1')]).toEqual(['email1', 'decision2']);
+        expect(byId().namesOf('decision2').index).toEqual({ name: 'number' });
+        expect(byId().namesOf('set1').item).toBeUndefined();
+        expect(codes(data)).toEqual([]);
+    });
+
     it('gives every kind a schema its new step fits, but those that ask for a value first', () => {
         for (const type of Object.values(STEP_TYPES)) {
             const node: AutomationNode = { id: `${type.kind}1`, x: 0, y: 0, kind: type.kind, text: type.name(), settings: type.start() };

@@ -4,11 +4,11 @@ import { Solution } from '../../apps/docs/flowstudio/model/Solution';
 afterEach(() => localStorage.clear());
 
 describe('FlowStudio, the solution', () => {
-    it('starts with the demos: three workflows, three table diagrams and an automation, none placed yet', () => {
+    it('starts with the demos: three workflows, three table diagrams and three automations, none placed yet', () => {
         const solution = new Solution();
         expect(solution.ofKind('workflow').map((item) => item.name)).toEqual(['Order approval', 'Customer onboarding', 'Incident response']);
         expect(solution.ofKind('tables').map((item) => item.name)).toEqual(['Shop database', 'Library', 'Late orders']);
-        expect(solution.ofKind('automation').map((item) => item.name)).toEqual(['Late order reminders']);
+        expect(solution.ofKind('automation').map((item) => item.name)).toEqual(['Late order reminders', 'Weekly sales summary', 'Shipment check']);
         expect(solution.connections.map((c) => `${c.name}:${c.type}`)).toEqual(['shop-db:database', 'sales-mail:email', 'crm-api:http']);
         expect(solution.items.every((item) => !item.placed)).toBe(true);
     });

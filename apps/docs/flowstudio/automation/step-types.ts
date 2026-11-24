@@ -2,7 +2,7 @@ import type { ComponentBase } from '@motifx/core';
 import type { expression, jsonSchema } from '@motifx-community/data';
 import type { DiagramPort } from '@motifx-community/ui';
 import { DecisionIcon, EndIcon, HttpIcon, glyphIcon } from '../icons';
-import { t } from '../locale';
+import { CULTURE, t } from '../locale';
 import type { ConnectionType } from '../model/connection';
 import type { AutomationContext, AutomationNode, AutomationStepKind } from './automation-node';
 import { queryShape } from './query-shape';
@@ -31,10 +31,11 @@ export interface StepType {
     summary: (node: AutomationNode) => string;
 }
 
-/** Every connection of an automation carries the flow: a port takes only a port of the same type. */
+/** Every connection of an automation carries the flow: a port takes only a port of the same type, and one way out leads to one step. */
 const FLOW = 'flow';
 const IN: DiagramPort = { id: 'in', side: 'left', direction: 'target', type: FLOW };
-const OUT: DiagramPort = { id: 'out', side: 'right', direction: 'source', type: FLOW };
+const way = (id: string, label?: string): DiagramPort => ({ id, side: 'right', direction: 'source', type: FLOW, maxConnections: 1, ...(label ? { label } : {}) });
+const OUT = way('out');
 
 /** A setting written as an expression, or as a template of text with expressions in it. */
 function expressionField(title: string, options: { expect?: string; template?: boolean; multiline?: boolean; description?: string } = {}): Schema {
@@ -110,7 +111,7 @@ const timer: StepType = {
     hint: () => t('Starts the automation at a time, again and again'),
     icon: glyphIcon('clock'),
     ports: [OUT],
-    start: () => ({ every: 'day', time: '08:00', timeZone: 'Europe/Istanbul' }),
+    start: () => ({ every: 'day', time: '08:00', timeZone: 'Europe/Istanbul', culture: CULTURE }),
     // The fields of the way it runs: a field of another way would only be in the way.
     settings: (node) => {
         const every = text(node.settings.every) || 'day';
@@ -120,6 +121,7 @@ const timer: StepType = {
         if (every === 'week') fields.weekday = choiceField(t('On'), WEEKDAYS(), '1');
         if (every === 'once') fields.at = { type: 'string', title: t('On'), format: 'date-time' };
         fields.timeZone = { type: 'string', title: t('Time zone'), description: t('The time zone its times are read in, such as Europe/Istanbul.'), minLength: 1 };
+        fields.culture = { type: 'string', title: t('Language of texts'), description: t('The language of the names of months and days in what it writes, such as en-US.') };
         return object(fields, ['every', 'timeZone', ...(every === 'minutes' ? ['minutes'] : every === 'once' ? ['at'] : ['time'])]);
     },
     output: () => null,
@@ -168,6 +170,7 @@ const http: StepType = {
                 connection: connectionField(t('Service'), 'http'),
                 method: choiceField(t('Method'), METHODS, 'GET'),
                 path: expressionField(t('Path'), { template: true, description: t('After the address of the service, such as /customers/{{ item.id }}.') }),
+                headers: expressionField(t('Headers'), { expect: '{ * }', description: t("An object of names and values, such as { 'X-Source': 'studio' }; the keys of the service stay with the server.") }),
                 body: expressionField(t('Body'), { multiline: true, description: t('The value sent, as JSON; none for GET.') }),
                 sampleStatus: { type: 'integer', title: t('Sample status'), minimum: 100, maximum: 599, description: t('What a run in the studio answers, in place of the service.') },
                 sampleBody: { type: 'string', title: t('Sample answer'), 'x-editor': 'textarea', description: t('The JSON a run in the studio answers.') }
@@ -206,7 +209,7 @@ const decision: StepType = {
     name: () => t('Decision'),
     hint: () => t('Goes one way or the other, as a condition holds'),
     icon: DecisionIcon,
-    ports: [IN, { id: 'yes', side: 'right', direction: 'source', type: FLOW, label: t('Yes') }, { id: 'no', side: 'right', direction: 'source', type: FLOW, label: t('No') }],
+    ports: [IN, way('yes', t('Yes')), way('no', t('No'))],
     start: () => ({ condition: '' }),
     settings: () => object({ condition: expressionField(t('Condition'), { expect: 'boolean', description: t('Yes when it is true, No when it is false or null.') }) }, ['condition']),
     output: () => null,
@@ -241,9 +244,9 @@ const forEach: StepType = {
     icon: glyphIcon('repeat'),
     ports: [
         IN,
-        { id: 'each', side: 'right', direction: 'source', type: FLOW, label: t('Each item') },
+        way('each', t('Each item')),
         { id: 'next', side: 'right', direction: 'target', type: FLOW, label: t('Next item') },
-        { id: 'done', side: 'right', direction: 'source', type: FLOW, label: t('After all') }
+        way('done', t('After all'))
     ],
     start: () => ({ list: '' }),
     settings: () => object({ list: expressionField(t('List'), { expect: 'list<any>', description: t('The steps of the loop read the item as item, and its place as index.') }) }, ['list']),

@@ -1,7 +1,7 @@
 import { data } from '@motifx-community/data';
 import type { DiagramEdge } from '@motifx-community/ui';
 import type { AutomationNode, AutomationStepKind } from '../automation/automation-node';
-import { t } from '../locale';
+import { CULTURE, t } from '../locale';
 import type { FlowNode, FlowStepData, FlowStepKind } from '../model/flow-node';
 import type { SolutionItem } from '../model/solution-item';
 import type { TableColumn, TableNode } from '../model/table-node';
@@ -239,7 +239,7 @@ function lateOrderReminders(): SolutionItem {
         placed: false,
         data: {
             nodes: [
-                auto('timer1', 'timer', 'Every morning', { every: 'day', time: '08:00', timeZone: 'Europe/Istanbul' }),
+                auto('timer1', 'timer', 'Every morning', { every: 'day', time: '08:00', timeZone: 'Europe/Istanbul', culture: CULTURE }),
                 auto('query1', 'query', 'Find late orders', { connection: 'shop-db', diagram: t('Late orders'), parameters: { before: 'addDays(trigger.at, -7)' } }),
                 auto('decision1', 'decision', 'Any late orders?', { condition: 'steps.query1.count > 0' }),
                 auto('forEach1', 'forEach', 'Each late order', { list: 'steps.query1.rows' }),
@@ -267,6 +267,96 @@ function lateOrderReminders(): SolutionItem {
     };
 }
 
+/** Every Monday, what was shipped, in one email to the sales team: rows summed up and written as lines. */
+function weeklySales(): SolutionItem {
+    return {
+        id: 'weekly-sales',
+        kind: 'automation',
+        name: t('Weekly sales summary'),
+        description: t('Every Monday, the sales team gets the customers of the shipped orders and how many items each bought.'),
+        placed: false,
+        data: {
+            nodes: [
+                auto('timer1', 'timer', 'Every Monday', { every: 'week', weekday: '1', time: '09:00', timeZone: 'Europe/Istanbul', culture: CULTURE }),
+                auto('query1', 'query', 'Items by customer', { connection: 'shop-db', diagram: t('Shop database') }),
+                auto('decision1', 'decision', 'Anything shipped?', { condition: 'steps.query1.count > 0' }),
+                auto('set1', 'set', 'Items in all', { variable: 'total', value: 'sum(steps.query1.rows, r => r.items)' }),
+                auto('set2', 'set', 'A line for each customer', { variable: 'lines', value: "join(map(steps.query1.rows, r => r.customer + ': ' + text(r.items)), '\\n')" }),
+                auto('email1', 'email', 'Tell the sales team', {
+                    account: 'sales-mail',
+                    to: "'sales@example.com'",
+                    subject: t("{{ vars.total }} items shipped, {{ formatDate(trigger.at, 'dd MMMM') }}"),
+                    body: `${t('The customers of the shipped orders, and how many items each bought:')}\n{{ vars.lines }}`
+                }),
+                auto('end1', 'end', 'Summary sent'),
+                auto('end2', 'end', 'Nothing shipped')
+            ],
+            edges: [
+                way('timer1', 'out', 'query1'),
+                way('query1', 'out', 'decision1'),
+                way('decision1', 'yes', 'set1'),
+                way('decision1', 'no', 'end2'),
+                way('set1', 'out', 'set2'),
+                way('set2', 'out', 'email1'),
+                way('email1', 'out', 'end1')
+            ]
+        }
+    };
+}
+
+/** Every half hour, each late order asked about: a loop with a call and a decision in it, two ways back to its next item. */
+function shipmentCheck(): SolutionItem {
+    return {
+        id: 'shipment-check',
+        kind: 'automation',
+        name: t('Shipment check'),
+        description: t('Every half hour, the service is asked where each late order is; the sales team hears of those that are stuck.'),
+        placed: false,
+        data: {
+            nodes: [
+                auto('timer1', 'timer', 'Every half hour', { every: 'minutes', minutes: 30, timeZone: 'Europe/Istanbul', culture: CULTURE }),
+                auto('query1', 'query', 'Find late orders', { connection: 'shop-db', diagram: t('Late orders'), parameters: { before: 'addDays(trigger.at, -3)' } }),
+                auto('forEach1', 'forEach', 'Each late order', { list: 'steps.query1.rows' }),
+                auto('http1', 'http', 'Ask where it is', {
+                    connection: 'crm-api',
+                    method: 'GET',
+                    path: '/shipments/{{ item.order_id }}',
+                    sampleStatus: 200,
+                    sampleBody: '{\n  "state": "waiting",\n  "place": "Ankara"\n}'
+                }),
+                auto('decision1', 'decision', 'Is it stuck?', { condition: "steps.http1.body?.state = 'waiting' and item.ordered_at < addDays(trigger.at, -12)" }),
+                auto('email1', 'email', 'Tell the sales team', {
+                    account: 'sales-mail',
+                    to: "'sales@example.com'",
+                    subject: t('Order {{ item.order_id }} is stuck in {{ steps.http1.body.place }}'),
+                    body: t("{{ item.customer }} has waited for it since {{ formatDate(item.ordered_at, 'dd MMMM yyyy') }}.")
+                }),
+                auto('http2', 'http', 'Report the check', {
+                    connection: 'crm-api',
+                    method: 'POST',
+                    path: '/checks',
+                    headers: "{ 'X-Source': 'shipment check' }",
+                    body: '{ asked: steps.query1.count, at: trigger.at }',
+                    sampleStatus: 201,
+                    sampleBody: '{ "id": 7 }'
+                }),
+                auto('end1', 'end', 'All asked about')
+            ],
+            edges: [
+                way('timer1', 'out', 'query1'),
+                way('query1', 'out', 'forEach1'),
+                way('forEach1', 'each', 'http1'),
+                way('http1', 'out', 'decision1'),
+                way('decision1', 'yes', 'email1'),
+                way('decision1', 'no', 'forEach1', 'next'),
+                way('email1', 'out', 'forEach1', 'next'),
+                way('forEach1', 'done', 'http2'),
+                way('http2', 'out', 'end1')
+            ]
+        }
+    };
+}
+
 export function sampleItems(): SolutionItem[] {
-    return [orderApproval(), customerOnboarding(), incidentResponse(), shopDatabase(), library(), lateOrders(), lateOrderReminders()];
+    return [orderApproval(), customerOnboarding(), incidentResponse(), shopDatabase(), library(), lateOrders(), lateOrderReminders(), weeklySales(), shipmentCheck()];
 }

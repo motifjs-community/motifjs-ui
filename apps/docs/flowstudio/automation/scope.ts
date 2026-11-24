@@ -86,12 +86,16 @@ export class AutomationScope {
         return dominators ? this.nodes.filter((node) => node.id !== id && dominators.has(node.id)) : [];
     }
 
-    /** The steps of a loop's body: those its Each item way reaches before it comes back to the loop. */
+    /**
+     * The steps of a loop's body: those its Each item way reaches before it comes back to the loop. One that is also
+     * reached without an item, after the loop or round it, is not of its body.
+     */
     bodyOf(loop: string): Set<string> {
         let body = this.bodies.get(loop);
         if (!body) {
-            const starts = this.edges.filter((edge) => edge.source === loop && edge.sourcePort === 'each').map((edge) => edge.target);
-            body = this.walk(starts, loop);
+            const from = (port: string) => this.walk(this.edges.filter((edge) => edge.source === loop && edge.sourcePort === port).map((edge) => edge.target), loop);
+            const without = [from('done'), this.walk(this.nodes.filter((node) => node.kind === 'timer').map((node) => node.id), loop)];
+            body = new Set([...from('each')].filter((id) => !without.some((set) => set.has(id))));
             this.bodies.set(loop, body);
         }
         return body;

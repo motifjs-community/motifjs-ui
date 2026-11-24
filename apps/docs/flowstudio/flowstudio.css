@@ -24,6 +24,21 @@ body {
   color: var(--mx-color-fg-primary);
 }
 
+.fs-header {
+  min-inline-size: 0;
+}
+
+/* The name of the page, for a screen reader: the ribbon takes its place. */
+.fs-heading {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* The documents and the panels take the room the ribbon and the status bar leave. */
 .fs-workspace {
   min-block-size: 0;
@@ -114,6 +129,12 @@ body {
   line-height: var(--mx-font-line-caption);
 }
 
+.fs-output:focus-visible,
+.fs-run__value:focus-visible {
+  outline: var(--mx-focus-ring-width) solid var(--mx-focus-ring-color);
+  outline-offset: calc(-1 * var(--mx-focus-ring-width));
+}
+
 .fs-output__empty {
   margin: 0;
   padding-inline: var(--mx-space-3);
@@ -130,6 +151,12 @@ body {
 .fs-output__source {
   flex: none;
   color: var(--mx-color-fg-secondary);
+}
+
+/* A text of several lines, such as an email a run wrote. */
+.fs-output__text {
+  min-inline-size: 0;
+  white-space: pre-wrap;
 }
 
 /* The Errors panel: the grid takes the panel's room as it is resized, and scrolls its own rows. */
@@ -291,6 +318,7 @@ body {
 .fs-properties__title {
   margin: 0;
   font-size: var(--mx-font-size-body-large);
+  line-height: var(--mx-font-line-body-large);
   font-weight: var(--mx-font-weight-semibold);
 }
 
@@ -317,6 +345,7 @@ body {
 .fs-toolbox__title {
   margin: var(--mx-space-1) var(--mx-space-1) var(--mx-space-2);
   font-size: var(--mx-font-size-caption);
+  line-height: var(--mx-font-line-caption);
   font-weight: var(--mx-font-weight-semibold);
   color: var(--mx-color-fg-secondary);
   text-transform: uppercase;
@@ -398,6 +427,7 @@ body {
 .fs-properties__subtitle {
   margin: var(--mx-space-2) 0 0;
   font-size: var(--mx-font-size-body);
+  line-height: var(--mx-font-line-body);
   font-weight: var(--mx-font-weight-semibold);
 }
 
@@ -424,6 +454,31 @@ body {
 
 .fs-ask-way {
   margin: 0;
+}
+
+/* What a step of an automation did in the last run: the values it was given and gave, which scroll. */
+.fs-run {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mx-space-1);
+}
+
+.fs-run__label {
+  font-size: var(--mx-font-size-caption);
+  color: var(--mx-color-fg-secondary);
+}
+
+.fs-run__value {
+  max-block-size: 14rem;
+  margin: 0;
+  padding: var(--mx-space-2);
+  overflow: auto;
+  font-family: var(--mx-font-family-mono);
+  font-size: var(--mx-font-size-caption);
+  line-height: 1.5;
+  white-space: pre;
+  background: var(--mx-color-bg-layer);
+  border-radius: var(--mx-radius-sm);
 }
 
 /* A .sql document: its bar, and the text to read, which scrolls. */

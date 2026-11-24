@@ -2,8 +2,10 @@ import { Component, FromService, reactive, untracked } from '@motifx/core';
 import { Button, CheckBox, ComboBox, DropDown, FormLayout, ListBox, NumberBox, Stack, TextArea, TextBox, schemaItems } from '@motifx-community/ui';
 import type { AutomationNode } from '../automation/automation-node';
 import { AutomationScope } from '../automation/scope';
+import type { StepResult } from '../automation/simulation';
 import { STEP_TYPES } from '../automation/step-types';
 import { CONNECTION_TYPES, type ConnectionType, type SolutionConnection } from '../model/connection';
+import type { ItemEditor } from '../documents/ItemEditor';
 import { durationText } from '../documents/flow-kinds';
 import { COLUMN_TYPES, addColumn, editColumn, editColumnQuery, editRelation, moveColumn, removeColumn, renameTable, tableOf, type ManySide, type OneSide } from '../documents/tables';
 import { glyphIcon } from '../icons';
@@ -45,8 +47,8 @@ export class PropertiesPanel extends Component<HTMLDivElement> {
      * column chosen in the table's list.
      */
     private readonly state = reactive({ nameProblem: null as string | null, tableProblem: null as string | null, columnProblem: null as string | null, column: '', connection: 0, connectionProblem: null as string | null });
-    /** The settings of a step changed in the form and not made a step of the history yet: the step, and what they were. */
-    private pending: { id: string; before: Record<string, unknown> } | null = null;
+    /** The settings of a step changed in the form and not made a step of the history yet: its document, the step, and what they were. */
+    private pending: { editor: ItemEditor; id: string; before: Record<string, unknown> } | null = null;
 
     constructor() {
         super('div');
@@ -121,7 +123,7 @@ export class PropertiesPanel extends Component<HTMLDivElement> {
         const timed = () => kind() === 'task' || kind() === 'wait';
         return (
             <Stack gap="md">
-                <h3 class="fs-properties__title">{() => (kind() ? KIND_NAMES[kind()!]() : '')}</h3>
+                <h2 class="fs-properties__title">{() => (kind() ? KIND_NAMES[kind()!]() : '')}</h2>
                 <TextBox label={t('Name')} updateOn="change" stretch readOnly={running} value={() => this.step()?.text ?? ''} onValueChanged={(e) => e.byUser && this.editStep({ text: e.value ?? '' })} />
                 <TextBox
                     label={t('Assignee')}
@@ -158,7 +160,7 @@ export class PropertiesPanel extends Component<HTMLDivElement> {
         const name = (id: string | undefined) => (id ? (this.workspace.active?.node(id)?.text ?? id) : '');
         return (
             <Stack gap="md">
-                <h3 class="fs-properties__title">{t('Connection')}</h3>
+                <h2 class="fs-properties__title">{t('Connection')}</h2>
                 <p class="fs-quiet">{() => t('From {source} to {target}', { source: name(edge()?.source), target: name(edge()?.target) })}</p>
                 <TextBox
                     label={t('Label')}
@@ -193,7 +195,7 @@ export class PropertiesPanel extends Component<HTMLDivElement> {
         const gives = () => !!node() && !!type()?.output(node()!, this.workspace.automationContext());
         return (
             <Stack gap="md">
-                <h3 class="fs-properties__title">{() => type()?.name() ?? ''}</h3>
+                <h2 class="fs-properties__title">{() => type()?.name() ?? ''}</h2>
                 <TextBox
                     label={t('Name')}
                     updateOn="change"
@@ -209,6 +211,45 @@ export class PropertiesPanel extends Component<HTMLDivElement> {
                     {() => t('The steps after it read what it gives as steps.{id}.', { id: node()?.id ?? '' })}
                 </p>
                 <div class="fs-settings" ref={(host: Component<HTMLDivElement>) => this.drawSettings(host)} />
+                {this.lastRunFields()}
+            </Stack>
+        );
+    }
+
+    /** What the step selected did in the run whose marks show: what it was given, what it gave, and why it failed. */
+    private lastRunFields() {
+        const marked = () => !!this.workspace.active?.state.marked;
+        const result = (): StepResult | undefined => {
+            const editor = this.workspace.active;
+            if (!editor) return undefined;
+            void editor.state.ran;
+            return editor.results?.get(editor.state.nodes[0]);
+        };
+        const json = (value: unknown) => (value === undefined ? '' : JSON.stringify(value, null, 2));
+        const input = () => (Object.keys(result()?.input ?? {}).length ? json(result()!.input) : '');
+        const output = () => json(result()?.output);
+        const ran = () => {
+            const times = result()?.times ?? 0;
+            if (!times) return t('The run has not come to it.');
+            return times === 1 ? t('It ran once.') : t('It ran {count} times; this is the last of them.', { count: times });
+        };
+        const value = (label: string, text: () => string) => (
+            <div class="fs-run" x-display={() => !!text()}>
+                <span class="fs-run__label">{label}</span>
+                <pre class="fs-run__value" tabindex="0" aria-label={label} dir="ltr">
+                    {() => text()}
+                </pre>
+            </div>
+        );
+        return (
+            <Stack gap="sm" x-display={marked}>
+                <h3 class="fs-properties__subtitle">{t('Last run')}</h3>
+                <p class="fs-quiet">{() => ran()}</p>
+                <p class="fs-form-problem" x-display={() => !!result()?.error}>
+                    {() => result()?.error ?? ''}
+                </p>
+                {value(t('Input'), input)}
+                {value(t('Output'), output)}
             </Stack>
         );
     }
@@ -226,7 +267,8 @@ export class PropertiesPanel extends Component<HTMLDivElement> {
         const finish = () => {
             const pending = this.pending;
             this.pending = null;
-            if (pending) this.workspace.active?.recordSettings(pending.id, pending.before);
+            // A document closed meanwhile keeps no history.
+            if (pending && !pending.editor.isDisposed) pending.editor.recordSettings(pending.id, pending.before);
         };
         host.motif.setDisposable(finish);
         host.bindings.watch(() => {
@@ -259,10 +301,10 @@ export class PropertiesPanel extends Component<HTMLDivElement> {
                     readOnly: () => this.running(),
                     items: schemaItems(schema, { editorProps: { expression: { schema: names }, template: { schema: names } } }),
                     onFieldChanged: () => {
-                        const now = this.workspace.active?.node(id) as AutomationNode | undefined;
+                        const now = editor.node(id) as AutomationNode | undefined;
                         if (!now) return;
-                        this.pending ??= { id, before: JSON.parse(JSON.stringify(now.settings ?? {})) as Record<string, unknown> };
-                        this.workspace.active!.setSettings(id, data);
+                        this.pending ??= { editor, id, before: JSON.parse(JSON.stringify(now.settings ?? {})) as Record<string, unknown> };
+                        editor.setSettings(id, data);
                         this.workspace.checkSoon();
                     }
                 });
@@ -283,7 +325,7 @@ export class PropertiesPanel extends Component<HTMLDivElement> {
         };
         return (
             <Stack gap="sm">
-                <h4 class="fs-properties__subtitle">{t('Connections of the solution')}</h4>
+                <h3 class="fs-properties__subtitle">{t('Connections of the solution')}</h3>
                 <p class="fs-quiet">{t('The steps name them; the server that runs the automation knows their addresses and secrets.')}</p>
                 <ListBox<SolutionConnection, string>
                     label={t('Connections')}
@@ -384,7 +426,7 @@ export class PropertiesPanel extends Component<HTMLDivElement> {
         const sorts = [none, { value: 'asc', text: t('Ascending') }, { value: 'desc', text: t('Descending') }];
         return (
             <Stack gap="sm">
-                <h4 class="fs-properties__subtitle">{t('In the query')}</h4>
+                <h3 class="fs-properties__subtitle">{t('In the query')}</h3>
                 <CheckBox
                     label={t('Its values are in the result')}
                     value={() => !!column()?.checked}
@@ -447,7 +489,7 @@ export class PropertiesPanel extends Component<HTMLDivElement> {
         const at = () => table()?.columns.indexOf(column()!) ?? -1;
         return (
             <Stack gap="md">
-                <h3 class="fs-properties__title">{t('Table')}</h3>
+                <h2 class="fs-properties__title">{t('Table')}</h2>
                 <TextBox
                     label={t('Name')}
                     updateOn="change"
@@ -472,7 +514,7 @@ export class PropertiesPanel extends Component<HTMLDivElement> {
                     <Button text={t('Down')} size="sm" icon={glyphIcon('chevron-down')} disabled={() => at() < 0 || at() >= (table()?.columns.length ?? 0) - 1} onclick={() => act((id) => moveColumn(w.active!, id, column()!.name, 1))} />
                 </Stack>
                 <Stack gap="sm" x-display={() => !!column()}>
-                    <h4 class="fs-properties__subtitle">{() => t('Column {name}', { name: column()?.name ?? '' })}</h4>
+                    <h3 class="fs-properties__subtitle">{() => t('Column {name}', { name: column()?.name ?? '' })}</h3>
                     <TextBox
                         label={t('Name')}
                         updateOn="change"
@@ -521,7 +563,7 @@ export class PropertiesPanel extends Component<HTMLDivElement> {
         };
         return (
             <Stack gap="md">
-                <h3 class="fs-properties__title">{t('Relation')}</h3>
+                <h2 class="fs-properties__title">{t('Relation')}</h2>
                 <p class="fs-quiet">{() => t('From {source}.{column} to {target}.{key}', { source: name(edge()?.source), column: edge()?.sourcePort ?? '', target: name(edge()?.target), key: edge()?.targetPort ?? '' })}</p>
                 <DropDown
                     label={() => t('Rows of {table}', { table: name(edge()?.source) })}
@@ -559,7 +601,7 @@ export class PropertiesPanel extends Component<HTMLDivElement> {
         const item = () => this.workspace.active?.item;
         return (
             <Stack gap="md">
-                <h3 class="fs-properties__title">{() => (item()?.kind === 'workflow' ? t('Workflow') : item()?.kind === 'automation' ? t('Automation') : t('Table diagram'))}</h3>
+                <h2 class="fs-properties__title">{() => (item()?.kind === 'workflow' ? t('Workflow') : item()?.kind === 'automation' ? t('Automation') : t('Table diagram'))}</h2>
                 <TextBox
                     label={t('Name')}
                     updateOn="change"

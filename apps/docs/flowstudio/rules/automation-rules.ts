@@ -5,7 +5,9 @@ import { AutomationScope } from '../automation/scope';
 import { STEP_TYPES } from '../automation/step-types';
 import { t } from '../locale';
 import type { Problem } from '../model/problem';
+import { selectOf } from '../sql/select-query';
 import { freeProblemId, type CheckedItem } from './checked-item';
+import { checkTables } from './table-rules';
 
 type Schema = jsonSchema.JsonSchema;
 
@@ -43,6 +45,27 @@ function settingText(problem: jsonSchema.SchemaProblem, field: string): string {
     }
 }
 
+/** Whether the runtime takes a value: a time zone, a culture. */
+function taken(read: () => unknown): boolean {
+    try {
+        read();
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+/** The settings of a timer the runtime does not take: a time zone or a culture it does not know. */
+function unknownSettings(settings: Record<string, unknown>): string[] {
+    const { timeZone, culture } = settings;
+    const found: string[] = [];
+    if (typeof timeZone === 'string' && timeZone && !taken(() => new Intl.DateTimeFormat('en', { timeZone }))) found.push('timeZone');
+    if (typeof culture === 'string' && culture && !taken(() => Intl.getCanonicalLocales(culture))) found.push('culture');
+    return found;
+}
+
+const isJson = (text: string) => taken(() => JSON.parse(text));
+
 /** The ports of a step's kind that go one way: `source` the ways out, `target` the ways in. */
 const portsOf = (node: AutomationNode, direction: 'source' | 'target'): DiagramPort[] => (STEP_TYPES[node.kind]?.ports ?? []).filter((port) => port.direction === direction);
 
@@ -64,6 +87,9 @@ function endPort(node: AutomationNode, named: string | undefined, direction: 'so
  * - `A009` a loop that does not come back to itself, or a way back into it from outside.
  * - `A010` a connection name the solution does not have, or of another type.
  * - `A011` a step without a name (warning).
+ * - `A012` a way out that goes to more than one step.
+ * - `A013` a query step whose diagram makes no query.
+ * - `A014` a sample answer that is not JSON (warning).
  */
 export function checkAutomation(item: CheckedItem, data: DiagramData, context: AutomationContext): Problem[] {
     const nodes = (data.nodes as AutomationNode[]).filter((node) => node.kind in STEP_TYPES);
@@ -106,7 +132,8 @@ export function checkAutomation(item: CheckedItem, data: DiagramData, context: A
         // Each way out goes somewhere.
         const outs = portsOf(node, 'source');
         for (const port of outs) {
-            const leaves = edges.some((edge) => edge.source === node.id && (edge.sourcePort ?? outs[0].id) === port.id);
+            const leaves = edges.filter((edge) => edge.source === node.id && (edge.sourcePort ?? outs[0].id) === port.id).length;
+            if (leaves > 1) add('error', 'A012', t('A way out of {name} goes to {count} steps: one way leads to one step.', { name: nameOf(node), count: leaves }), { node, key: port.id });
             if (leaves) continue;
             const text = port.label ? t('The {way} way of {name} leads nowhere.', { way: port.label, name: nameOf(node) }) : t('Nothing comes after {name}: join it to a step or an end.', { name: nameOf(node) });
             add('error', 'A005', text, { node, key: port.id });
@@ -118,6 +145,20 @@ export function checkAutomation(item: CheckedItem, data: DiagramData, context: A
         const settings = node.settings ?? {};
         for (const problem of jsonSchema.validate(schema, settings).problems) {
             add('error', 'A007', t('{name}: {problem}', { name: nameOf(node), problem: settingText(problem, fieldTitle(schema, problem.path)) }), { node, key: problem.path.join('.') });
+        }
+        for (const key of node.kind === 'timer' ? unknownSettings(settings) : []) {
+            add('error', 'A007', t('{name}: {problem}', { name: nameOf(node), problem: t('{field} is not one the system knows.', { field: fieldTitle(schema, [key]) }) }), { node, key: `${key}:unknown` });
+        }
+        if (node.kind === 'query') {
+            const diagram = context.diagrams.find((d) => d.name === settings.diagram);
+            const errors = diagram ? checkTables({ id: diagram.name, name: diagram.name }, diagram.data).some((p) => p.severity === 'error') : false;
+            if (diagram && (errors || !selectOf(diagram.data))) {
+                const values = { name: nameOf(node), diagram: diagram.name };
+                add('error', 'A013', errors ? t('{diagram}, whose query {name} runs, has errors.', values) : t('{diagram}, whose query {name} runs, gives no column: tick the columns of its query.', values), { node });
+            }
+        }
+        if (node.kind === 'http' && typeof settings.sampleBody === 'string' && settings.sampleBody.trim() && !isJson(settings.sampleBody)) {
+            add('warning', 'A014', t('The sample answer of {name} is not JSON: a run reads it as a text.', { name: nameOf(node) }), { node });
         }
         // Its expressions, with the names the step sees; its connections, among the solution's.
         const names = scope.namesOf(node.id);

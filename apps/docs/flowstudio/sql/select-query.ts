@@ -276,6 +276,8 @@ export function selectOf(data: TablesData): SqlSelect | null {
 
     // Names in the result: the one given; else a summary's (`sum_quantity`); a name two columns would have takes its table's.
     const shown = all.filter(({ column }) => column.checked);
+    // A filter or an order with no column chosen is no query yet.
+    if (!shown.length) return null;
     const plain = ({ column }: (typeof all)[number]) => (summarized(column) ? `${column.query!.summary}_${column.name}` : column.name);
     const times = new Map<string, number>();
     for (const one of shown) if (!one.column.query?.alias?.trim()) times.set(plain(one), (times.get(plain(one)) ?? 0) + 1);
