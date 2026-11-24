@@ -429,6 +429,64 @@
     text-decoration-line: underline;
   }
 
+  /* A node's status: a mark on its top right corner, over its frame and its ports. */
+  .mx-diagram__status {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: var(--_port-over);
+    translate: 50% -50%;
+  }
+
+  /* A card: its header in a row, the line under its title cut short; the rows of its labeled ports in two columns, the
+     ways in by the left side and the ways out by the right, whatever way the page reads. */
+  .mx-diagram__card-header {
+    display: flex;
+    align-items: center;
+  }
+
+  .mx-diagram__card-icon {
+    display: inline-flex;
+    flex: none;
+  }
+
+  .mx-diagram__card-titles {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  .mx-diagram__card-title,
+  .mx-diagram__card-subtitle {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mx-diagram__card-ports {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .mx-diagram__card-ports:dir(rtl) {
+    flex-direction: row-reverse;
+  }
+
+  .mx-diagram__card-ins,
+  .mx-diagram__card-outs {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mx-diagram__card-outs {
+    align-items: flex-end;
+  }
+
+  .mx-diagram__card-port {
+    white-space: nowrap;
+  }
+
   /* A handle is a size on the screen at any zoom: the scale the code writes takes the zoom back, around its middle. */
   .mx-diagram__handle,
   .mx-diagram__bend {

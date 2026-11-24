@@ -193,6 +193,82 @@
           "unit": "px"
         }
       },
+      "running": {
+        "outline-width": {
+          "$value": {
+            "value": 2,
+            "unit": "px"
+          }
+        },
+        "outline-color": {
+          "$value": "{color.accent.solid}"
+        },
+        "outline-offset": {
+          "$value": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "done": {
+        "outline-width": {
+          "$value": {
+            "value": 2,
+            "unit": "px"
+          }
+        },
+        "outline-color": {
+          "$value": "{color.success.solid}"
+        },
+        "outline-offset": {
+          "$value": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "error": {
+        "outline-width": {
+          "$value": {
+            "value": 2,
+            "unit": "px"
+          }
+        },
+        "outline-color": {
+          "$value": "{color.danger.solid}"
+        },
+        "outline-offset": {
+          "$value": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "waiting": {
+        "outline-width": {
+          "$value": {
+            "value": 2,
+            "unit": "px"
+          }
+        },
+        "outline-color": {
+          "$value": "{color.fg.tertiary}"
+        },
+        "outline-offset": {
+          "$value": {
+            "value": 0,
+            "unit": "px"
+          }
+        },
+        "outline-style": {
+          "$value": "dashed"
+        }
+      },
+      "skipped": {
+        "opacity": {
+          "$value": 0.55
+        }
+      },
       "movable": {
         "cursor": {
           "$value": "grab"
@@ -249,6 +325,51 @@
       },
       "line-height": {
         "$value": "{font.line.body}"
+      }
+    },
+    "status": {
+      "size": {
+        "$value": "{icon.size.md}"
+      },
+      "running": {
+        "icon": {
+          "$value": "play"
+        },
+        "color": {
+          "$value": "{color.accent.fg}"
+        }
+      },
+      "done": {
+        "icon": {
+          "$value": "check"
+        },
+        "color": {
+          "$value": "{color.success.fg}"
+        }
+      },
+      "error": {
+        "icon": {
+          "$value": "danger"
+        },
+        "color": {
+          "$value": "{color.danger.fg}"
+        }
+      },
+      "waiting": {
+        "icon": {
+          "$value": "clock"
+        },
+        "color": {
+          "$value": "{color.fg.secondary}"
+        }
+      },
+      "skipped": {
+        "icon": {
+          "$value": "slash"
+        },
+        "color": {
+          "$value": "{color.fg.tertiary}"
+        }
       }
     },
     "resizer": {
@@ -649,6 +770,92 @@
       }
     },
     "class-member": {
+      "font-size": {
+        "$value": "{font.size.caption}"
+      },
+      "line-height": {
+        "$value": "{font.line.caption}"
+      }
+    },
+    "card": {
+      "padding": {
+        "$value": {
+          "value": 0,
+          "unit": "px"
+        }
+      }
+    },
+    "card-header": {
+      "gap": {
+        "$value": "{space.1}"
+      },
+      "padding-block": {
+        "$value": "{space.1}"
+      },
+      "bg": {
+        "$value": "{color.accent.subtle}"
+      },
+      "color": {
+        "$value": "{color.accent.on-subtle}"
+      },
+      "border-bottom-width": {
+        "$value": "{border.width.1}"
+      },
+      "border-color": {
+        "$value": "{color.stroke.divider}"
+      },
+      "radius-top": {
+        "$value": "{radius.md}"
+      },
+      "padding-inline": {
+        "$value": "{space.3}"
+      }
+    },
+    "card-title": {
+      "font-size": {
+        "$value": "{font.size.body}"
+      },
+      "line-height": {
+        "$value": "{font.line.body}"
+      },
+      "font-weight": {
+        "$value": "{font.weight.semibold}"
+      }
+    },
+    "card-subtitle": {
+      "color": {
+        "$value": "{color.fg.secondary}"
+      },
+      "font-size": {
+        "$value": "{font.size.caption}"
+      },
+      "line-height": {
+        "$value": "{font.line.caption}"
+      }
+    },
+    "card-body": {
+      "padding-block": {
+        "$value": "{space.2}"
+      },
+      "padding-inline": {
+        "$value": "{space.3}"
+      }
+    },
+    "card-ports": {
+      "padding-block": {
+        "$value": "{space.1}"
+      }
+    },
+    "card-port": {
+      "padding-block": {
+        "$value": {
+          "value": 3,
+          "unit": "px"
+        }
+      },
+      "padding-inline": {
+        "$value": "{space.3}"
+      },
       "font-size": {
         "$value": "{font.size.caption}"
       },

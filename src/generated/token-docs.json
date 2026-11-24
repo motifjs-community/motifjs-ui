@@ -13989,6 +13989,104 @@
     "value": "120px"
   },
   {
+    "name": "diagram.node.running.outline-width",
+    "cssVar": "--mx-diagram-node-running-outline-width",
+    "type": "dimension",
+    "ref": null,
+    "value": "2px"
+  },
+  {
+    "name": "diagram.node.running.outline-color",
+    "cssVar": "--mx-diagram-node-running-outline-color",
+    "type": "color",
+    "ref": "color.accent.solid",
+    "value": "#c24523"
+  },
+  {
+    "name": "diagram.node.running.outline-offset",
+    "cssVar": "--mx-diagram-node-running-outline-offset",
+    "type": "dimension",
+    "ref": null,
+    "value": "0px"
+  },
+  {
+    "name": "diagram.node.done.outline-width",
+    "cssVar": "--mx-diagram-node-done-outline-width",
+    "type": "dimension",
+    "ref": null,
+    "value": "2px"
+  },
+  {
+    "name": "diagram.node.done.outline-color",
+    "cssVar": "--mx-diagram-node-done-outline-color",
+    "type": "color",
+    "ref": "color.success.solid",
+    "value": "#006402"
+  },
+  {
+    "name": "diagram.node.done.outline-offset",
+    "cssVar": "--mx-diagram-node-done-outline-offset",
+    "type": "dimension",
+    "ref": null,
+    "value": "0px"
+  },
+  {
+    "name": "diagram.node.error.outline-width",
+    "cssVar": "--mx-diagram-node-error-outline-width",
+    "type": "dimension",
+    "ref": null,
+    "value": "2px"
+  },
+  {
+    "name": "diagram.node.error.outline-color",
+    "cssVar": "--mx-diagram-node-error-outline-color",
+    "type": "color",
+    "ref": "color.danger.solid",
+    "value": "#b03659"
+  },
+  {
+    "name": "diagram.node.error.outline-offset",
+    "cssVar": "--mx-diagram-node-error-outline-offset",
+    "type": "dimension",
+    "ref": null,
+    "value": "0px"
+  },
+  {
+    "name": "diagram.node.waiting.outline-width",
+    "cssVar": "--mx-diagram-node-waiting-outline-width",
+    "type": "dimension",
+    "ref": null,
+    "value": "2px"
+  },
+  {
+    "name": "diagram.node.waiting.outline-color",
+    "cssVar": "--mx-diagram-node-waiting-outline-color",
+    "type": "color",
+    "ref": "color.fg.tertiary",
+    "value": "#8c8a82"
+  },
+  {
+    "name": "diagram.node.waiting.outline-offset",
+    "cssVar": "--mx-diagram-node-waiting-outline-offset",
+    "type": "dimension",
+    "ref": null,
+    "value": "0px"
+  },
+  {
+    "name": "diagram.node.waiting.outline-style",
+    "cssVar": "--mx-diagram-node-waiting-outline-style",
+    "type": "keyword",
+    "ref": null,
+    "value": "dashed"
+  },
+  {
+    "name": "diagram.node.skipped.opacity",
+    "cssVar": "--mx-diagram-node-skipped-opacity",
+    "type": "number",
+    "ref": null,
+    "value": 0.55
+  },
+  {
     "name": "diagram.node.movable.cursor",
     "cssVar": "--mx-diagram-node-movable-cursor",
     "type": "keyword",
@@ -14078,6 +14176,83 @@
     "type": "dimension",
     "ref": "font.line.body",
     "value": "1.25rem"
+  },
+  {
+    "name": "diagram.status.size",
+    "cssVar": "--mx-diagram-status-size",
+    "type": "dimension",
+    "ref": "icon.size.md",
+    "value": "1rem"
+  },
+  {
+    "name": "diagram.status.running.icon",
+    "cssVar": "--mx-diagram-status-running-icon",
+    "type": "icon",
+    "ref": null,
+    "value": "var(--mx-icon-play)"
+  },
+  {
+    "name": "diagram.status.running.color",
+    "cssVar": "--mx-diagram-status-running-color",
+    "type": "color",
+    "ref": "color.accent.fg",
+    "value": "#983318"
+  },
+  {
+    "name": "diagram.status.done.icon",
+    "cssVar": "--mx-diagram-status-done-icon",
+    "type": "icon",
+    "ref": null,
+    "value": "var(--mx-icon-check)"
+  },
+  {
+    "name": "diagram.status.done.color",
+    "cssVar": "--mx-diagram-status-done-color",
+    "type": "color",
+    "ref": "color.success.fg",
+    "value": "#006402"
+  },
+  {
+    "name": "diagram.status.error.icon",
+    "cssVar": "--mx-diagram-status-error-icon",
+    "type": "icon",
+    "ref": null,
+    "value": "var(--mx-icon-danger)"
+  },
+  {
+    "name": "diagram.status.error.color",
+    "cssVar": "--mx-diagram-status-error-color",
+    "type": "color",
+    "ref": "color.danger.fg",
+    "value": "#b03659"
+  },
+  {
+    "name": "diagram.status.waiting.icon",
+    "cssVar": "--mx-diagram-status-waiting-icon",
+    "type": "icon",
+    "ref": null,
+    "value": "var(--mx-icon-clock)"
+  },
+  {
+    "name": "diagram.status.waiting.color",
+    "cssVar": "--mx-diagram-status-waiting-color",
+    "type": "color",
+    "ref": "color.fg.secondary",
+    "value": "#5e5c55"
+  },
+  {
+    "name": "diagram.status.skipped.icon",
+    "cssVar": "--mx-diagram-status-skipped-icon",
+    "type": "icon",
+    "ref": null,
+    "value": "var(--mx-icon-slash)"
+  },
+  {
+    "name": "diagram.status.skipped.color",
+    "cssVar": "--mx-diagram-status-skipped-color",
+    "type": "color",
+    "ref": "color.fg.tertiary",
+    "value": "#8c8a82"
   },
   {
     "name": "diagram.resizer.size",
@@ -14733,6 +14908,160 @@
   {
     "name": "diagram.class-member.line-height",
     "cssVar": "--mx-diagram-class-member-line-height",
+    "type": "dimension",
+    "ref": "font.line.caption",
+    "value": "1rem"
+  },
+  {
+    "name": "diagram.card.padding",
+    "cssVar": "--mx-diagram-card-padding",
+    "type": "dimension",
+    "ref": null,
+    "value": "0px"
+  },
+  {
+    "name": "diagram.card-header.gap",
+    "cssVar": "--mx-diagram-card-header-gap",
+    "type": "dimension",
+    "ref": "space.1",
+    "value": "0.25rem"
+  },
+  {
+    "name": "diagram.card-header.padding-block",
+    "cssVar": "--mx-diagram-card-header-padding-block",
+    "type": "dimension",
+    "ref": "space.1",
+    "value": "0.25rem"
+  },
+  {
+    "name": "diagram.card-header.bg",
+    "cssVar": "--mx-diagram-card-header-bg",
+    "type": "color",
+    "ref": "color.accent.subtle",
+    "value": "#fbe6de"
+  },
+  {
+    "name": "diagram.card-header.color",
+    "cssVar": "--mx-diagram-card-header-color",
+    "type": "color",
+    "ref": "color.accent.on-subtle",
+    "value": "#983318"
+  },
+  {
+    "name": "diagram.card-header.border-bottom-width",
+    "cssVar": "--mx-diagram-card-header-border-bottom-width",
+    "type": "dimension",
+    "ref": "border.width.1",
+    "value": "1px"
+  },
+  {
+    "name": "diagram.card-header.border-color",
+    "cssVar": "--mx-diagram-card-header-border-color",
+    "type": "color",
+    "ref": "color.stroke.divider",
+    "value": "rgb(0 0 0 / 0.1)"
+  },
+  {
+    "name": "diagram.card-header.radius-top",
+    "cssVar": "--mx-diagram-card-header-radius-top",
+    "type": "dimension",
+    "ref": "radius.md",
+    "value": "0.375rem"
+  },
+  {
+    "name": "diagram.card-header.padding-inline",
+    "cssVar": "--mx-diagram-card-header-padding-inline",
+    "type": "dimension",
+    "ref": "space.3",
+    "value": "0.75rem"
+  },
+  {
+    "name": "diagram.card-title.font-size",
+    "cssVar": "--mx-diagram-card-title-font-size",
+    "type": "dimension",
+    "ref": "font.size.body",
+    "value": "0.875rem"
+  },
+  {
+    "name": "diagram.card-title.line-height",
+    "cssVar": "--mx-diagram-card-title-line-height",
+    "type": "dimension",
+    "ref": "font.line.body",
+    "value": "1.25rem"
+  },
+  {
+    "name": "diagram.card-title.font-weight",
+    "cssVar": "--mx-diagram-card-title-font-weight",
+    "type": "fontWeight",
+    "ref": "font.weight.semibold",
+    "value": "600"
+  },
+  {
+    "name": "diagram.card-subtitle.color",
+    "cssVar": "--mx-diagram-card-subtitle-color",
+    "type": "color",
+    "ref": "color.fg.secondary",
+    "value": "#5e5c55"
+  },
+  {
+    "name": "diagram.card-subtitle.font-size",
+    "cssVar": "--mx-diagram-card-subtitle-font-size",
+    "type": "dimension",
+    "ref": "font.size.caption",
+    "value": "0.75rem"
+  },
+  {
+    "name": "diagram.card-subtitle.line-height",
+    "cssVar": "--mx-diagram-card-subtitle-line-height",
+    "type": "dimension",
+    "ref": "font.line.caption",
+    "value": "1rem"
+  },
+  {
+    "name": "diagram.card-body.padding-block",
+    "cssVar": "--mx-diagram-card-body-padding-block",
+    "type": "dimension",
+    "ref": "space.2",
+    "value": "0.5rem"
+  },
+  {
+    "name": "diagram.card-body.padding-inline",
+    "cssVar": "--mx-diagram-card-body-padding-inline",
+    "type": "dimension",
+    "ref": "space.3",
+    "value": "0.75rem"
+  },
+  {
+    "name": "diagram.card-ports.padding-block",
+    "cssVar": "--mx-diagram-card-ports-padding-block",
+    "type": "dimension",
+    "ref": "space.1",
+    "value": "0.25rem"
+  },
+  {
+    "name": "diagram.card-port.padding-block",
+    "cssVar": "--mx-diagram-card-port-padding-block",
+    "type": "dimension",
+    "ref": null,
+    "value": "3px"
+  },
+  {
+    "name": "diagram.card-port.padding-inline",
+    "cssVar": "--mx-diagram-card-port-padding-inline",
+    "type": "dimension",
+    "ref": "space.3",
+    "value": "0.75rem"
+  },
+  {
+    "name": "diagram.card-port.font-size",
+    "cssVar": "--mx-diagram-card-port-font-size",
+    "type": "dimension",
+    "ref": "font.size.caption",
+    "value": "0.75rem"
+  },
+  {
+    "name": "diagram.card-port.line-height",
+    "cssVar": "--mx-diagram-card-port-line-height",
     "type": "dimension",
     "ref": "font.line.caption",
     "value": "1rem"

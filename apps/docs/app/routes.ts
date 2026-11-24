@@ -187,6 +187,7 @@ const LOAD: Record<PageId, () => Promise<unknown>> = {
   'diagram-nodes': () => import('../pages/diagram/DiagramNodesPage'),
   'diagram-custom-nodes': () => import('../pages/diagram/DiagramCustomNodesPage'),
   'diagram-tables': () => import('../pages/diagram/DiagramTablesPage'),
+  'diagram-flow': () => import('../pages/diagram/DiagramFlowPage'),
   'diagram-layout': () => import('../pages/diagram/DiagramLayoutPage'),
   'diagram-editing': () => import('../pages/diagram/DiagramEditingPage'),
   'diagram-commands': () => import('../pages/diagram/DiagramCommandsPage'),

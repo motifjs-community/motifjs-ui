@@ -1,3 +1,4 @@
+import type { DiagramNodeStatus } from './diagram-node-status';
 import type { DiagramPort } from './diagram-port';
 
 /** A node of a diagram: the app's own object, kept and handed back as it is given. */
@@ -46,4 +47,11 @@ export interface DiagramNode {
   connectable?: boolean;
   /** `false` keeps the user from deleting it. Default: `true`. */
   deletable?: boolean;
+  /**
+   * What it is doing as a run goes through it: a mark in its corner and its frame, a screen reader hears it with its
+   * name. `Diagram.setNodeStatus` changes it and says it.
+   */
+  status?: DiagramNodeStatus;
+  /** A short text with the status, such as what failed or how many rows came: in the mark's tip and said with it. */
+  statusText?: string;
 }

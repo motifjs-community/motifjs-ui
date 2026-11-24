@@ -20,4 +20,9 @@ export interface DiagramPort {
   type?: string;
   /** The most connections the port takes. Default: any number. */
   maxConnections?: number;
+  /**
+   * A short text for it, such as `yes` and `no` on the ways out of a decision: the `card` kind writes it in a row the
+   * port stands beside; on any kind it is the port's tip.
+   */
+  label?: string;
 }

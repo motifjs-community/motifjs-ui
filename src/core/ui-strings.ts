@@ -1054,6 +1054,13 @@ export interface UiStrings {
   diagramMapName: string;
   diagramMapRole: string;
   diagramMapHelp: string;
+  /** A node's status: in its mark's tip, and said with its name (`{name}`, `{status}`: the status and its text). */
+  diagramStatusRunning: string;
+  diagramStatusDone: string;
+  diagramStatusError: string;
+  diagramStatusWaiting: string;
+  diagramStatusSkipped: string;
+  diagramStatusSaid: string;
   /** ExpressionEditor: the name of its list of words for the caret. */
   expressionEditorSuggestions: string;
   /** ExpressionEditor: the problems of an expression, by their code (`{name}`, `{expected}` … are filled in). */

@@ -1,4 +1,4 @@
-import { Emitter, errorHandler, reactive, type Bind, type Component, type ComponentBase, type Event as MotifEvent, type IBaseProp } from '@motifx/core';
+import { createSignal, Emitter, errorHandler, reactive, type Bind, type Component, type ComponentBase, type Event as MotifEvent, type IBaseProp } from '@motifx/core';
 import { writeClipboard } from '../../core/clipboard';
 import type { Command } from '../../core/command';
 import { commands } from '../../core/command-registry';
@@ -22,6 +22,8 @@ import type { DiagramColumnCheckedEventArgs } from './diagram-column-checked-eve
 import type { DiagramTableNode } from './diagram-table-node';
 import type { DiagramHistoryChangedEventArgs } from './diagram-history-changed-event-args';
 import { builtInKinds } from './diagram-kinds';
+import type { DiagramLinksOptions } from './diagram-links-options';
+import type { DiagramNodeStatus } from './diagram-node-status';
 import type { DiagramNodeKind } from './diagram-node-kind';
 import type { DiagramNodeResizedEventArgs } from './diagram-node-resized-event-args';
 import type { DiagramNodeResizingEventArgs } from './diagram-node-resizing-event-args';
@@ -73,7 +75,7 @@ import type { DiagramEdgeView } from './DiagramEdgeView';
 import { DiagramGrid } from './DiagramGrid';
 import { DiagramLinks } from './DiagramLinks';
 import { DiagramMap } from './DiagramMap';
-import { DiagramNodeView } from './DiagramNodeView';
+import { DiagramNodeView, statusWords } from './DiagramNodeView';
 import { DiagramOverview } from './DiagramOverview';
 import { DiagramPanning } from './DiagramPanning';
 
@@ -255,6 +257,8 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
     (node) => this.collapse(node.id, !node.collapsed, true),
     (node, column, checked) => this.checkColumn(node.id, column, checked, true),
   );
+  /** Counts the changes of the connections, so `edgesOf` and `nodesOf` read in a getter follow them. */
+  private readonly linksRead = createSignal(0);
   /** The node of a text: what a node without a kind, or of a kind nobody knows, is. */
   private readonly plainKind: DiagramNodeKind<N> = {};
   private readonly pastingEmitter = new Emitter<DiagramPastingEventArgs<N, E>>();
@@ -1265,6 +1269,7 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
   }
 
   private edgesChanged(): void {
+    this.linksChanged();
     this.links.edgesChanged();
     this.choose(this.chosen.nodes, this.chosen.edges, false);
   }
@@ -1285,6 +1290,7 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
   }
 
   private recordConnect(edge: E): void {
+    this.linksChanged();
     this.addStep({
       undo: () => this.takeOut([], [edge]),
       redo: () => this.putBack([], [{ item: edge, at: this.edges.length }]),
@@ -1296,6 +1302,7 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
   }
 
   private recordReconnect(edge: E, previous: DiagramConnection): void {
+    this.linksChanged();
     const next: DiagramConnection = { source: edge.source, sourcePort: edge.sourcePort, target: edge.target, targetPort: edge.targetPort };
     const join = (ends: DiagramConnection) => {
       edge.source = ends.source;
@@ -2229,6 +2236,64 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
     this.addStep({ undo: () => tick(!checked), redo: () => tick(checked), change: { kind: 'edit', nodes: [view.node], edges: [] } });
     this.columnCheckedEmitter.fire({ node: view.node, column, checked, byUser });
     return true;
+  }
+
+  /**
+   * Shows what a node is doing as a run goes through it (`null` takes the status away): the mark in its corner and its
+   * frame, and a screen reader hears it with the node's name. Not a step of the history: the node's `status` and
+   * `statusText` are written, and saved with it unless the app leaves them out. Returns whether it changed.
+   */
+  setNodeStatus(id: string, status: DiagramNodeStatus | null, text?: string): boolean {
+    const view = this.views.get(id);
+    if (!view) return false;
+    const node = view.node;
+    if ((node.status ?? null) === status && (node.statusText || undefined) === (status ? text || undefined : undefined)) return false;
+    if (status) node.status = status;
+    else delete node.status;
+    if (status && text) node.statusText = text;
+    else delete node.statusText;
+    view.draw();
+    if (status) this.announce(uiLocale.text('diagramStatusSaid', { name: view.name, status: statusWords(status, node.statusText) }));
+    return true;
+  }
+
+  /**
+   * The connections of a node: those that end at it (`direction: 'in'`), start at it (`'out'`) or either, at one of its
+   * ports or any. Read in a getter, it follows the connections as they are drawn, taken away and moved.
+   */
+  edgesOf(id: string, options: DiagramLinksOptions = {}): E[] {
+    void this.linksRead.value;
+    const way = options.direction ?? 'both';
+    const port = options.port;
+    return this.edges.filter(
+      (edge) =>
+        (way !== 'in' && edge.source === id && (port === undefined || edge.sourcePort === port)) ||
+        (way !== 'out' && edge.target === id && (port === undefined || edge.targetPort === port)),
+    );
+  }
+
+  /**
+   * The nodes at the other ends of a node's connections, each once, in the order of the connections: those it comes from
+   * (`direction: 'in'`), those it goes to (`'out'`), or either. Read in a getter, it follows them.
+   */
+  nodesOf(id: string, options: DiagramLinksOptions = {}): N[] {
+    const way = options.direction ?? 'both';
+    const found: N[] = [];
+    const seen = new Set<string>();
+    void this.nodes;
+    for (const edge of this.edgesOf(id, options)) {
+      const other = way === 'out' || (way === 'both' && edge.source === id) ? edge.target : edge.source;
+      if (seen.has(other)) continue;
+      seen.add(other);
+      const node = this.views.get(other)?.node;
+      if (node) found.push(node);
+    }
+    return found;
+  }
+
+  /** The connections changed: what reads them follows. */
+  private linksChanged(): void {
+    this.linksRead.value = this.linksRead.peek() + 1;
   }
 
   /** The array of nodes the diagram holds: the one given, or one it keeps when none was. */

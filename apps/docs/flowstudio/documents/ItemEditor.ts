@@ -52,9 +52,19 @@ function markRun(item: { cssClass?: string }, mark: string | null): void {
     else delete item.cssClass;
 }
 
-/** Takes what a run showed off steps and connections: its classes, and the flow of a line (nothing else draws one). */
+/** Gives a step the status a run shows on it, none for `null`: the diagram draws it. */
+function markStep(node: DiagramNode, status: 'running' | 'done' | null): void {
+    if (status) node.status = status;
+    else delete node.status;
+    delete node.statusText;
+}
+
+/** Takes what a run showed off steps and connections: their status, the lines' classes, and the flow of a line (nothing else draws one). */
 function unmark(nodes: readonly DiagramNode[], edges: readonly DiagramEdge[]): void {
-    for (const node of nodes) markRun(node, null);
+    for (const node of nodes) {
+        markStep(node, null);
+        markRun(node, null);
+    }
     for (const edge of edges) {
         markRun(edge, null);
         delete edge.animated;
@@ -190,7 +200,7 @@ export class ItemEditor extends Component<HTMLDivElement> {
     showRun(marks: RunMarks | null): void {
         if (!marks) unmark(this.nodes, this.edges);
         else {
-            for (const node of this.nodes) markRun(node, node.id === marks.at ? 'fs-run-at' : marks.passed.has(node.id) ? 'fs-run-passed' : null);
+            for (const node of this.nodes) markStep(node, node.id === marks.at ? 'running' : marks.passed.has(node.id) ? 'done' : null);
             for (const edge of this.edges) {
                 const flowing = edge.id === marks.flowing;
                 markRun(edge, flowing ? 'fs-run-flowing' : marks.followed.has(edge.id) ? 'fs-run-passed' : null);

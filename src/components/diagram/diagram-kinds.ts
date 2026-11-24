@@ -6,6 +6,7 @@ import { kept, mark, put, text } from '../../core/part-writes';
 import { uiLocale } from '../../core/ui-locale';
 import { Button } from '../button/Button';
 import { CheckBox } from '../checkbox/CheckBox';
+import { cardKind } from './diagram-card-kind';
 import type { DiagramClassMember } from './diagram-class-member';
 import type { DiagramClassNode } from './diagram-class-node';
 import type { DiagramNode } from './diagram-node';
@@ -198,5 +199,6 @@ export function builtInKinds<N extends DiagramNode>(toggle: (node: N) => void, c
     note: { resizable: true, ports: [], minWidth: 80, minHeight: 40, cssClass: 'mx-diagram__note' },
     table,
     class: classKind,
+    card: cardKind<N>(),
   };
 }

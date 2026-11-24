@@ -80,9 +80,14 @@
         "selector": ".mx-diagram__grid-mark"
       },
       "node": {
-        "$description": "The box of a node: `movable` when the user may drag it, `hover`, `selected`, `dragging`, `active` when the keys are on it.",
+        "$description": "The box of a node: its status first (`running`, `done`, `error`, `waiting`, `skipped`), then `movable` when the user may drag it, `hover`, `selected`, `dragging`, `active` when the keys are on it; a later state draws over an earlier one.",
         "selector": ".mx-diagram__node",
         "states": {
+          "running": ".mx-diagram__node[data-status='running']",
+          "done": ".mx-diagram__node[data-status='done']",
+          "error": ".mx-diagram__node[data-status='error']",
+          "waiting": ".mx-diagram__node[data-status='waiting']",
+          "skipped": ".mx-diagram__node[data-status='skipped']",
           "movable": ".mx-diagram__node[data-movable]",
           "hover": ".mx-diagram__node:hover",
           "selected": ".mx-diagram__node[data-selected]",
@@ -93,6 +98,17 @@
       "node-text": {
         "$description": "The text of a node.",
         "selector": ".mx-diagram__node-text"
+      },
+      "status": {
+        "$description": "The mark of a node's status in its corner: a glyph (`icon`) in its color for each status.",
+        "selector": ".mx-diagram__status",
+        "states": {
+          "running": ".mx-diagram__node[data-status='running'] > .mx-diagram__status",
+          "done": ".mx-diagram__node[data-status='done'] > .mx-diagram__status",
+          "error": ".mx-diagram__node[data-status='error'] > .mx-diagram__status",
+          "waiting": ".mx-diagram__node[data-status='waiting'] > .mx-diagram__status",
+          "skipped": ".mx-diagram__node[data-status='skipped'] > .mx-diagram__status"
+        }
       },
       "resizer": {
         "$description": "A corner handle of a selected node the user may resize (the sides take the pointer all along, unseen): `hover`.",
@@ -204,6 +220,42 @@
       "class-member": {
         "$description": "A field or a method of a class.",
         "selector": ".mx-diagram__class-member"
+      },
+      "card": {
+        "$description": "The box of a node of the `card` kind.",
+        "selector": ".mx-diagram__node.mx-diagram__card"
+      },
+      "card-header": {
+        "$description": "A card's header: its icon, its title and the line under it.",
+        "selector": ".mx-diagram__card-header"
+      },
+      "card-icon": {
+        "$description": "The icon in a card's header.",
+        "selector": ".mx-diagram__card-icon"
+      },
+      "card-title": {
+        "$description": "A card's title: the node's text.",
+        "selector": ".mx-diagram__card-title"
+      },
+      "card-subtitle": {
+        "$description": "The line under a card's title.",
+        "selector": ".mx-diagram__card-subtitle"
+      },
+      "card-body": {
+        "$description": "The body of a card, the kind's own content.",
+        "selector": ".mx-diagram__card-body"
+      },
+      "card-ports": {
+        "$description": "The rows of a card's labeled ports: the ways in on the left, the ways out on the right.",
+        "selector": ".mx-diagram__card-ports"
+      },
+      "card-port": {
+        "$description": "A labeled port, in a row it stands beside: `input` on the left, `output` on the right.",
+        "selector": ".mx-diagram__card-port",
+        "states": {
+          "input": ".mx-diagram__card-port[data-side='left']",
+          "output": ".mx-diagram__card-port[data-side='right']"
+        }
       },
       "port": {
         "$description": "A port: `input` where connections end, `output` where they start (one that does both is neither); `shown` over its node or its selected node, `available` where a connection being drawn may end, `hover`, `target` where it would end, `refused` where the rules refuse it.",

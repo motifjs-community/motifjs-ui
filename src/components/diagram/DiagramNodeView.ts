@@ -10,6 +10,7 @@ import type { DiagramNode } from './diagram-node';
 import type { DiagramNodeContext } from './diagram-node-context';
 import type { DiagramNodeHost } from './diagram-node-host';
 import type { DiagramNodeKind } from './diagram-node-kind';
+import type { DiagramNodeStatus } from './diagram-node-status';
 import { portPoint, sidesOf } from './diagram-paths';
 import type { DiagramPoint } from './diagram-point';
 import type { DiagramPort } from './diagram-port';
@@ -27,6 +28,20 @@ const SIDE_PORTS: readonly DiagramPort[] = [
 ];
 
 const RESIZE_SIDES: readonly DiagramResizeSide[] = ['n', 'ne', 'e', 'se', 's', 'sw', 'w', 'nw'];
+
+const STATUS_WORDS: Record<DiagramNodeStatus, 'diagramStatusRunning' | 'diagramStatusDone' | 'diagramStatusError' | 'diagramStatusWaiting' | 'diagramStatusSkipped'> = {
+  running: 'diagramStatusRunning',
+  done: 'diagramStatusDone',
+  error: 'diagramStatusError',
+  waiting: 'diagramStatusWaiting',
+  skipped: 'diagramStatusSkipped',
+};
+
+/** What a node's status says, in the kit's language: its word, and the node's `statusText` after it. */
+export function statusWords(status: DiagramNodeStatus, detail: string | undefined): string {
+  const word = uiLocale.strings[STATUS_WORDS[status]] ?? status;
+  return detail ? `${word}: ${detail}` : word;
+}
 
 /**
  * A node on the surface: the app's object drawn at its place with the content of its kind, its ports and, when it may
@@ -49,6 +64,8 @@ export class DiagramNodeView<N extends DiagramNode = DiagramNode> {
   /** The ports, as read when it was drawn. */
   private portList: readonly DiagramPort[] = SIDE_PORTS;
   private label: Component<HTMLDivElement> | null = null;
+  /** The mark of its status in its corner, while it has one. */
+  private statusMark: Component<HTMLSpanElement> | null = null;
   private kind: DiagramNodeKind<N> | null = null;
   /** The kind whose content it holds now. */
   private made: DiagramNodeKind<N> | null = null;
@@ -263,6 +280,7 @@ export class DiagramNodeView<N extends DiagramNode = DiagramNode> {
     mark(this.part, 'data-collapsed', this.isCollapsible && !!node.collapsed);
     mark(this.part, 'data-resizable', this.isResizable);
     this.drawLook(kind);
+    this.drawStatus();
     this.drawPorts();
     this.drawResizers();
     // What the content wrote may have moved the parts its ports stand beside.
@@ -427,6 +445,25 @@ export class DiagramNodeView<N extends DiagramNode = DiagramNode> {
     this.drawnStyle = Object.keys(style);
   }
 
+  /** Its status: a mark in its corner with the status in its tip, and the same said with its name to a screen reader. */
+  private drawStatus(): void {
+    const status = this.node.status;
+    put(this.part, 'data-status', status ?? null);
+    if (!status) {
+      removePart(this.statusMark);
+      this.statusMark = null;
+      put(this.part, 'aria-description', null);
+      return;
+    }
+    if (!this.statusMark) {
+      this.statusMark = part<HTMLSpanElement>(this.part, 'span', 'mx-glyph mx-diagram__status');
+      put(this.statusMark, 'aria-hidden', 'true');
+    }
+    const said = statusWords(status, this.node.statusText);
+    put(this.statusMark, 'title', said);
+    put(this.part, 'aria-description', said);
+  }
+
   /** A part for each port on each of its sides, matched by `id` and side, at its place there. */
   private drawPorts(): void {
     const seen = new Set<string>();
@@ -444,6 +481,7 @@ export class DiagramNodeView<N extends DiagramNode = DiagramNode> {
         put(entry.part, 'data-port', port.id);
         put(entry.part, 'data-side', side);
         put(entry.part, 'data-direction', port.direction && port.direction !== 'both' ? port.direction : null);
+        put(entry.part, 'title', port.label || null);
         css(entry.part, '--_at', `${this.offsetOf(port, side) * 100}%`);
       }
     }
