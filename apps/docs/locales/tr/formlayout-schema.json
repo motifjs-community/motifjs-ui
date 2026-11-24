@@ -35,7 +35,7 @@
   "A field each; an object is a group that edits the object in it.": "Her biri için bir field; bir nesne, içindeki nesneyi düzenleyen bir gruptur.",
   "Each field that is there, against its schema.": "Var olan her field, kendi şemasına göre.",
   "A list of texts, numbers or values of an `enum` is a tag box.": "Metinlerden, sayılardan ya da bir `enum`'un değerlerinden bir liste etiket kutusudur.",
-  "Each item, against the schema.": "Her öge, şemaya göre.",
+  "Each item, against the schema.": "Her öğe, şemaya göre.",
   "An editor of `FormLayout.editors` by name, and its props.": "`FormLayout.editors` içinden adıyla bir editör ve onun props'u.",
   "Not read: keys that start with `x-` are the application's.": "Okunmaz: `x-` ile başlayan anahtarlar uygulamanındır.",
   "DropDown (`dropdown`)": "DropDown (`dropdown`)",

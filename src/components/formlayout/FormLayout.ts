@@ -621,7 +621,11 @@ export class FormLayout<T extends object = Record<string, unknown>> extends Cont
       // The item's own handler runs too, between the field written and the change told.
       onValueChanged: (e: ValueChangedEventArgs<unknown>) => {
         const target = e.byUser ? scope.ensure() : null;
-        if (target) target[field] = e.value;
+        if (target) {
+          target[field] = e.value;
+          // Read again, plain data too: a value put back later differs from the one read last.
+          version.value = version.peek() + 1;
+        }
         (cell.item.peek().editorProps?.onValueChanged as ((e: ValueChangedEventArgs<unknown>) => void) | undefined)?.(e);
         if (target) this.props?.onFieldChanged?.({ field: key, value: e.value, data: this.peekProperty<T>('data') as T });
       },

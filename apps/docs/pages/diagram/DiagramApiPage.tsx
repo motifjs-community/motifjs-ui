@@ -39,7 +39,7 @@ const MEMBERS = [
     ['nodeRect(id)', '`DiagramRect | null`', 'The position and size of a node in diagram units.'],
     ['connect(connection)', '`DiagramEdge | null`', 'Connects two nodes if the rules allow it, and adds the connection to `edges` after `onConnecting`. Returns the new edge, or `null`.'],
     ['selectedNodes, selectedEdges', '`DiagramNode[]`, `DiagramEdge[]`', 'The selected nodes and connections, in the order of `nodes` and `edges`.'],
-    ['select(selection, add?)', '`void`', 'Selects nodes and connections by `id`, replacing the selection or, with `add`, adding to it.'],
+    ['select(selection, add?)', '`void`', 'Selects nodes and connections by `id`, replacing the selection or, with `add`, adding to it. The keys go on from a node selected alone.'],
     ['selectAll(), clearSelection()', '`void`', 'Selects every node and connection that can be selected, or none.'],
     ['deleteSelection()', '`boolean`', 'Deletes the selected nodes with their connections and the selected connections, except those that cannot be deleted, after `onDeleting`. A group goes with the nodes inside it. Returns whether anything was deleted.'],
     ['setCollapsed(id, collapsed)', '`boolean`', 'Collapses a node to its header or opens it, as the button in its header does: a group, a lane, a table or a class. Returns whether it changed.'],

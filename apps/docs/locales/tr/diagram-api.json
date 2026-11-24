@@ -55,7 +55,7 @@
   "Occurs whenever the selected nodes or connections change.": "Seçili düğümler ya da bağlantılar her değiştiğinde gerçekleşir.",
   "Option": "Seçenek",
   "Selects every node and connection that can be selected, or none.": "Seçilebilen bütün düğümleri ve bağlantıları seçer ya da hiçbirini seçmez.",
-  "Selects nodes and connections by `id`, replacing the selection or, with `add`, adding to it.": "Düğümleri ve bağlantıları `id` ile seçer; seçimin yerine geçer ya da `add` ile seçime ekler.",
+  "Selects nodes and connections by `id`, replacing the selection or, with `add`, adding to it. The keys go on from a node selected alone.": "Düğümleri ve bağlantıları `id` ile seçer; seçimin yerine geçer ya da `add` ile seçime ekler. Tuşlar, tek başına seçilen bir düğümden devam eder.",
   "Snaps dragged nodes to the grid of `gridSize`.": "Sürüklenen düğümleri `gridSize` ızgarasına yapıştırır.",
   "The handles over the ends of a selected connection, with `data-end`, and the selection rectangle.": "Seçili bağlantının uçlarındaki tutamaçlar (`data-end` ile) ve seçim dikdörtgeni.",
   "The layer that moves with the view, and the connection, label, node and handle layers inside it.": "Görünümle birlikte hareket eden katman ve içindeki bağlantı, etiket, düğüm ve tutamaç katmanları.",

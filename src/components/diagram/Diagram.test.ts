@@ -1667,6 +1667,22 @@ describe('Diagram, keys and the screen reader', () => {
     expect(diagram.element.getAttribute('aria-activedescendant')).toBe(nodeOf(diagram, 'a').id);
   }
 
+  it('goes on from a node the app selects alone, as from one the user picks', async () => {
+    const diagram = await laidOut();
+    diagram.focus();
+    diagram.select({ nodes: ['a'] });
+    expect(diagram.element.getAttribute('aria-activedescendant')).toBe(nodeOf(diagram, 'a').id);
+    const view = { ...diagram.viewport };
+    key(diagram, 'ArrowDown');
+    expect(diagram.selectedNodes.map((n) => n.id)).toEqual(['c']);
+    expect(diagram.viewport).toEqual(view);
+    // More than one selected, or none: the keys stay where they are.
+    diagram.select({ nodes: ['a', 'b'] });
+    expect(diagram.element.getAttribute('aria-activedescendant')).toBe(nodeOf(diagram, 'c').id);
+    diagram.clearSelection();
+    expect(diagram.element.getAttribute('aria-activedescendant')).toBe(nodeOf(diagram, 'c').id);
+  });
+
   it('goes through the connections of a node with ] and [, clockwise from the top, and says each', async () => {
     const edges: DiagramEdge[] = [
       { id: 'ca', source: 'c', target: 'a', label: 'returns' },

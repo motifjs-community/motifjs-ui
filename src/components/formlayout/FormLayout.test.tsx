@@ -70,6 +70,27 @@ describe('FormLayout', () => {
       expect(form.element.querySelectorAll('.mx-form-layout__item').length).toBe(4);
     });
 
+    it('shows a field put back to what it was before the user changed it, once it is read again', async () => {
+      const order = make({ customer: 'Ada', amount: 12 });
+      let form!: FormLayout<typeof order>;
+      page(<FormLayout ref={(f: FormLayout<typeof order>) => (form = f)} data={order} items={[{ field: 'customer' }, { field: 'amount' }]} />);
+      await settle();
+      const customer = form.editorOf('customer') as TextBox;
+      type(customer.inputPart.element, 'Grace');
+      await settle();
+      expect([order.customer, customer.value]).toEqual(['Grace', 'Grace']);
+      order.customer = 'Ada';
+      form.refreshField('customer');
+      await settle();
+      expect(customer.value).toBe('Ada');
+      type(customer.inputPart.element, 'Lin');
+      await settle();
+      order.customer = 'Ada';
+      form.refresh();
+      await settle();
+      expect([order.customer, customer.value]).toEqual(['Ada', 'Ada']);
+    });
+
     it('checks every field when sent and reports the outcome', async () => {
       const user = make({ name: '', email: 'ada@' });
       const onSubmit = vi.fn();

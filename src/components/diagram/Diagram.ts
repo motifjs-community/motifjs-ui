@@ -851,7 +851,10 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
     return this.links.connect(connection, false);
   }
 
-  /** Selects nodes and connections by `id`, in place of the selection, or added to it with `add`. */
+  /**
+   * Selects nodes and connections by `id`, in place of the selection, or added to it with `add`. A node selected alone is
+   * where the keys go on from.
+   */
   select(selection: DiagramSelection, add = false): void {
     const nodes = selection.nodes ?? [];
     const edges = selection.edges ?? [];
@@ -1106,9 +1109,9 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
       const known = new Map(this.edges.map((e) => [e.id, e]));
       for (const id of edges) if (known.has(id) && known.get(id)!.selectable !== false) edgeIds.add(id);
     }
-    // The keys stay on a node that is still there; a node the user picks alone is where they go on from.
+    // The keys stay on a node that is still there; a node picked alone, by the user or the app, is where they go on from.
     if (this.active && (!this.views.has(this.active) || this.views.get(this.active)!.hidden)) this.setActive(null, false);
-    if (byUser && nodeIds.size === 1 && !edgeIds.size) this.setActive([...nodeIds][0], false);
+    if (nodeIds.size === 1 && !edgeIds.size) this.setActive([...nodeIds][0], false);
     if (same(nodeIds, this.chosen.nodes) && same(edgeIds, this.chosen.edges)) return;
     this.setKeyBend(null);
     for (const [id, view] of this.views) view.markSelected(nodeIds.has(id));
