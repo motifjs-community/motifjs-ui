@@ -2118,6 +2118,39 @@
     --_drop-target-target-refused-bg: var(--mx-drop-target-target-refused-bg);
   }
 
+  .mx-expression-editor, .mx-expression-editor__popup, .mx-expression-editor__help {
+    --_expression-editor-font-family: var(--mx-expression-editor-font-family);
+    --_expression-editor-list-width: var(--mx-expression-editor-list-width);
+    --_expression-editor-list-height: var(--mx-expression-editor-list-height);
+    --_expression-editor-max-width: var(--mx-expression-editor-max-width);
+    --_expression-editor-piece-number-color: var(--mx-expression-editor-piece-number-color);
+    --_expression-editor-piece-text-color: var(--mx-expression-editor-piece-text-color);
+    --_expression-editor-piece-date-color: var(--mx-expression-editor-piece-date-color);
+    --_expression-editor-piece-keyword-color: var(--mx-expression-editor-piece-keyword-color);
+    --_expression-editor-piece-constant-color: var(--mx-expression-editor-piece-constant-color);
+    --_expression-editor-piece-operator-color: var(--mx-expression-editor-piece-operator-color);
+    --_expression-editor-piece-punct-color: var(--mx-expression-editor-piece-punct-color);
+    --_expression-editor-piece-mark-color: var(--mx-expression-editor-piece-mark-color);
+    --_expression-editor-piece-error-color: var(--mx-expression-editor-piece-error-color);
+    --_expression-editor-problem-border-bottom-width: var(--mx-expression-editor-problem-border-bottom-width);
+    --_expression-editor-problem-border-bottom-color: var(--mx-expression-editor-problem-border-bottom-color);
+    --_expression-editor-problem-warning-border-bottom-color: var(--mx-expression-editor-problem-warning-border-bottom-color);
+    --_expression-editor-option-type-padding-start: var(--mx-expression-editor-option-type-padding-start);
+    --_expression-editor-option-type-color: var(--mx-expression-editor-option-type-color);
+    --_expression-editor-detail-color: var(--mx-expression-editor-detail-color);
+    --_expression-editor-detail-padding-inline: var(--mx-expression-editor-detail-padding-inline);
+    --_expression-editor-detail-padding-block: var(--mx-expression-editor-detail-padding-block);
+    --_expression-editor-detail-border-top-width: var(--mx-expression-editor-detail-border-top-width);
+    --_expression-editor-detail-border-top-color: var(--mx-expression-editor-detail-border-top-color);
+    --_expression-editor-help-padding-inline: var(--mx-expression-editor-help-padding-inline);
+    --_expression-editor-help-padding-block: var(--mx-expression-editor-help-padding-block);
+    --_expression-editor-param-current-font-weight: var(--mx-expression-editor-param-current-font-weight);
+    --_expression-editor-param-current-color: var(--mx-expression-editor-param-current-color);
+    --_expression-editor-description-color: var(--mx-expression-editor-description-color);
+    --_expression-editor-help-problem-color: var(--mx-expression-editor-help-problem-color);
+    --_expression-editor-help-problem-warning-color: var(--mx-expression-editor-help-problem-warning-color);
+  }
+
   .mx-field {
     --_field-width: var(--mx-field-width);
     --_field-variant: var(--mx-field-variant);

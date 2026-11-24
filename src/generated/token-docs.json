@@ -16117,6 +16117,216 @@
     "value": "#fde7e9"
   },
   {
+    "name": "expression-editor.font-family",
+    "cssVar": "--mx-expression-editor-font-family",
+    "type": "fontFamily",
+    "ref": "font.family.mono",
+    "value": "'JetBrains Mono', 'Cascadia Mono', Consolas, ui-monospace, Menlo, monospace"
+  },
+  {
+    "name": "expression-editor.list-width",
+    "cssVar": "--mx-expression-editor-list-width",
+    "type": "dimension",
+    "ref": null,
+    "value": "18rem"
+  },
+  {
+    "name": "expression-editor.list-height",
+    "cssVar": "--mx-expression-editor-list-height",
+    "type": "dimension",
+    "ref": null,
+    "value": "15rem"
+  },
+  {
+    "name": "expression-editor.max-width",
+    "cssVar": "--mx-expression-editor-max-width",
+    "type": "dimension",
+    "ref": null,
+    "value": "28rem"
+  },
+  {
+    "name": "expression-editor.piece-number.color",
+    "cssVar": "--mx-expression-editor-piece-number-color",
+    "type": "color",
+    "ref": "color.caution.fg",
+    "value": "#754702"
+  },
+  {
+    "name": "expression-editor.piece-text.color",
+    "cssVar": "--mx-expression-editor-piece-text-color",
+    "type": "color",
+    "ref": "color.success.fg",
+    "value": "#006402"
+  },
+  {
+    "name": "expression-editor.piece-date.color",
+    "cssVar": "--mx-expression-editor-piece-date-color",
+    "type": "color",
+    "ref": "color.caution.fg",
+    "value": "#754702"
+  },
+  {
+    "name": "expression-editor.piece-keyword.color",
+    "cssVar": "--mx-expression-editor-piece-keyword-color",
+    "type": "color",
+    "ref": "color.accent.fg",
+    "value": "#983318"
+  },
+  {
+    "name": "expression-editor.piece-constant.color",
+    "cssVar": "--mx-expression-editor-piece-constant-color",
+    "type": "color",
+    "ref": "color.accent.fg",
+    "value": "#983318"
+  },
+  {
+    "name": "expression-editor.piece-operator.color",
+    "cssVar": "--mx-expression-editor-piece-operator-color",
+    "type": "color",
+    "ref": "color.fg.secondary",
+    "value": "#5e5c55"
+  },
+  {
+    "name": "expression-editor.piece-punct.color",
+    "cssVar": "--mx-expression-editor-piece-punct-color",
+    "type": "color",
+    "ref": "color.fg.secondary",
+    "value": "#5e5c55"
+  },
+  {
+    "name": "expression-editor.piece-mark.color",
+    "cssVar": "--mx-expression-editor-piece-mark-color",
+    "type": "color",
+    "ref": "color.accent.fg",
+    "value": "#983318"
+  },
+  {
+    "name": "expression-editor.piece-error.color",
+    "cssVar": "--mx-expression-editor-piece-error-color",
+    "type": "color",
+    "ref": "color.danger.fg",
+    "value": "#b03659"
+  },
+  {
+    "name": "expression-editor.problem.border-bottom-width",
+    "cssVar": "--mx-expression-editor-problem-border-bottom-width",
+    "type": "dimension",
+    "ref": "border.width.2",
+    "value": "2px"
+  },
+  {
+    "name": "expression-editor.problem.border-bottom-color",
+    "cssVar": "--mx-expression-editor-problem-border-bottom-color",
+    "type": "color",
+    "ref": "color.danger.fg",
+    "value": "#b03659"
+  },
+  {
+    "name": "expression-editor.problem.warning.border-bottom-color",
+    "cssVar": "--mx-expression-editor-problem-warning-border-bottom-color",
+    "type": "color",
+    "ref": "color.caution.fg",
+    "value": "#754702"
+  },
+  {
+    "name": "expression-editor.option-type.padding-start",
+    "cssVar": "--mx-expression-editor-option-type-padding-start",
+    "type": "dimension",
+    "ref": "space.4",
+    "value": "1rem"
+  },
+  {
+    "name": "expression-editor.option-type.color",
+    "cssVar": "--mx-expression-editor-option-type-color",
+    "type": "color",
+    "ref": "color.fg.secondary",
+    "value": "#5e5c55"
+  },
+  {
+    "name": "expression-editor.detail.color",
+    "cssVar": "--mx-expression-editor-detail-color",
+    "type": "color",
+    "ref": "color.fg.secondary",
+    "value": "#5e5c55"
+  },
+  {
+    "name": "expression-editor.detail.padding-inline",
+    "cssVar": "--mx-expression-editor-detail-padding-inline",
+    "type": "dimension",
+    "ref": "space.3",
+    "value": "0.75rem"
+  },
+  {
+    "name": "expression-editor.detail.padding-block",
+    "cssVar": "--mx-expression-editor-detail-padding-block",
+    "type": "dimension",
+    "ref": "space.2",
+    "value": "0.5rem"
+  },
+  {
+    "name": "expression-editor.detail.border-top-width",
+    "cssVar": "--mx-expression-editor-detail-border-top-width",
+    "type": "dimension",
+    "ref": "border.width.1",
+    "value": "1px"
+  },
+  {
+    "name": "expression-editor.detail.border-top-color",
+    "cssVar": "--mx-expression-editor-detail-border-top-color",
+    "type": "color",
+    "ref": "color.stroke.divider",
+    "value": "rgb(0 0 0 / 0.1)"
+  },
+  {
+    "name": "expression-editor.help.padding-inline",
+    "cssVar": "--mx-expression-editor-help-padding-inline",
+    "type": "dimension",
+    "ref": "space.3",
+    "value": "0.75rem"
+  },
+  {
+    "name": "expression-editor.help.padding-block",
+    "cssVar": "--mx-expression-editor-help-padding-block",
+    "type": "dimension",
+    "ref": "space.2",
+    "value": "0.5rem"
+  },
+  {
+    "name": "expression-editor.param.current.font-weight",
+    "cssVar": "--mx-expression-editor-param-current-font-weight",
+    "type": "fontWeight",
+    "ref": "font.weight.semibold",
+    "value": "600"
+  },
+  {
+    "name": "expression-editor.param.current.color",
+    "cssVar": "--mx-expression-editor-param-current-color",
+    "type": "color",
+    "ref": "color.accent.fg",
+    "value": "#983318"
+  },
+  {
+    "name": "expression-editor.description.color",
+    "cssVar": "--mx-expression-editor-description-color",
+    "type": "color",
+    "ref": "color.fg.secondary",
+    "value": "#5e5c55"
+  },
+  {
+    "name": "expression-editor.help-problem.color",
+    "cssVar": "--mx-expression-editor-help-problem-color",
+    "type": "color",
+    "ref": "color.danger.fg",
+    "value": "#b03659"
+  },
+  {
+    "name": "expression-editor.help-problem.warning.color",
+    "cssVar": "--mx-expression-editor-help-problem-warning-color",
+    "type": "color",
+    "ref": "color.caution.fg",
+    "value": "#754702"
+  },
+  {
     "name": "field.width",
     "cssVar": "--mx-field-width",
     "type": "dimension",

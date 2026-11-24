@@ -1,0 +1,113 @@
+{
+  "expression-editor": {
+    "$description": "ExpressionEditor: a field for an expression or a template. Its text colored by what each piece is, problems underlined, the words for the caret in a list, and the call at the caret (or the problem there) in a box above it.",
+    "$selector": ".mx-expression-editor, .mx-expression-editor__popup, .mx-expression-editor__help",
+    "font-family": {
+      "$type": "fontFamily",
+      "$description": "The font of the text and of its colored copy."
+    },
+    "list-width": {
+      "$type": "dimension",
+      "$description": "The least width of the list of words."
+    },
+    "list-height": {
+      "$type": "dimension",
+      "$description": "The most the list of words is high before it scrolls."
+    },
+    "max-width": {
+      "$type": "dimension",
+      "$description": "The most the list of words and the box above the caret are wide."
+    },
+    "$units": {
+      "piece-number": {
+        "$description": "A number. Colors and lines only: the colored text lies under the text typed and must keep its widths.",
+        "selector": ".mx-expression-editor__piece[data-kind='number']"
+      },
+      "piece-text": {
+        "$description": "A text between quotes. Colors and lines only: the colored text lies under the text typed and must keep its widths.",
+        "selector": ".mx-expression-editor__piece[data-kind='text']"
+      },
+      "piece-date": {
+        "$description": "A day or a moment between # marks. Colors and lines only: the colored text lies under the text typed and must keep its widths.",
+        "selector": ".mx-expression-editor__piece[data-kind='date']"
+      },
+      "piece-name": {
+        "$description": "A name the expression is given, or a parameter of a short function. Colors and lines only: the colored text lies under the text typed and must keep its widths.",
+        "selector": ".mx-expression-editor__piece[data-kind='name']"
+      },
+      "piece-function": {
+        "$description": "The name of a function that is called. Colors and lines only: the colored text lies under the text typed and must keep its widths.",
+        "selector": ".mx-expression-editor__piece[data-kind='function']"
+      },
+      "piece-field": {
+        "$description": "The name of a field, after a dot. Colors and lines only: the colored text lies under the text typed and must keep its widths.",
+        "selector": ".mx-expression-editor__piece[data-kind='field']"
+      },
+      "piece-keyword": {
+        "$description": "A word of the language: and, or, not, in. Colors and lines only: the colored text lies under the text typed and must keep its widths.",
+        "selector": ".mx-expression-editor__piece[data-kind='keyword']"
+      },
+      "piece-constant": {
+        "$description": "true, false or null. Colors and lines only: the colored text lies under the text typed and must keep its widths.",
+        "selector": ".mx-expression-editor__piece[data-kind='constant']"
+      },
+      "piece-operator": {
+        "$description": "An operator: + - * / = < ?? ? : => and the like. Colors and lines only: the colored text lies under the text typed and must keep its widths.",
+        "selector": ".mx-expression-editor__piece[data-kind='operator']"
+      },
+      "piece-punct": {
+        "$description": "A bracket, a comma or a dot. Colors and lines only: the colored text lies under the text typed and must keep its widths.",
+        "selector": ".mx-expression-editor__piece[data-kind='punct']"
+      },
+      "piece-template": {
+        "$description": "A template's plain text. Colors and lines only: the colored text lies under the text typed and must keep its widths.",
+        "selector": ".mx-expression-editor__piece[data-kind='template']"
+      },
+      "piece-mark": {
+        "$description": "The {{ and }} around a template's expressions. Colors and lines only: the colored text lies under the text typed and must keep its widths.",
+        "selector": ".mx-expression-editor__piece[data-kind='mark']"
+      },
+      "piece-error": {
+        "$description": "A piece that does not read. Colors and lines only: the colored text lies under the text typed and must keep its widths.",
+        "selector": ".mx-expression-editor__piece[data-kind='error']"
+      },
+      "problem": {
+        "$description": "A piece with a problem: the line under it is a side of its frame; `warning` for a warning.",
+        "selector": ".mx-expression-editor__piece[data-problem]",
+        "states": {
+          "warning": ".mx-expression-editor__piece[data-problem='warning']"
+        }
+      },
+      "option-type": {
+        "$description": "In the list of words: a name's or a field's type, a function's parameters.",
+        "selector": ".mx-expression-editor__option-type"
+      },
+      "detail": {
+        "$description": "Under the list of words: the chosen function, its parameters and what it does.",
+        "selector": ".mx-expression-editor__detail"
+      },
+      "help": {
+        "$description": "The box above the caret: the call the caret is in, and the problem there.",
+        "selector": ".mx-expression-editor__help-text"
+      },
+      "param": {
+        "$description": "A parameter of the call in the box above the caret: `current` the one the caret is in.",
+        "selector": ".mx-expression-editor__param",
+        "states": {
+          "current": ".mx-expression-editor__param[data-current]"
+        }
+      },
+      "description": {
+        "$description": "What a function does, under its parameters.",
+        "selector": ".mx-expression-editor__description"
+      },
+      "help-problem": {
+        "$description": "The problem at the caret, in the box above it: `warning` for a warning.",
+        "selector": ".mx-expression-editor__help-problem",
+        "states": {
+          "warning": ".mx-expression-editor__help-problem[data-severity='warning']"
+        }
+      }
+    }
+  }
+}

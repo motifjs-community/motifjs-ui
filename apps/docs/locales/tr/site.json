@@ -180,6 +180,8 @@
   "Every prop accepts a value or a function, and `x-model` provides two-way binding for the value. When you create the component with `new`, set the same properties programmatically.": "Her prop bir değer veya function alır, değer için `x-model` iki yönlü bağlama sağlar. Bileşeni `new` ile oluşturduğunuzda aynı property'leri programmatic olarak ayarlayın.",
   "Every prop accepts a value or a function. When you create the component with `new`, set the same properties programmatically.": "Her prop bir değer veya function alır. Bileşeni `new` ile oluşturduğunuzda aynı property'leri programmatic olarak ayarlayın.",
   "Export": "Dışa aktarma",
+  "Expression language": "İfade dili",
+  "ExpressionEditor": "ExpressionEditor",
   "Feedback": "Geri bildirim",
   "Field": "Field",
   "Field panel and chooser": "Alan paneli ve seçici",

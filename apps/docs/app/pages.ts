@@ -40,6 +40,7 @@ export const GROUPS = [
       { id: 'editors', label: 'Overview', title: 'Editors', path: '/editors', related: ['textbox', 'datebox', 'validationsummary'] },
       { id: 'textbox', label: 'TextBox', title: 'TextBox', path: '/textbox', related: ['textarea', 'numberbox', 'control'] },
       { id: 'textarea', label: 'TextArea', title: 'TextArea', path: '/textarea', related: ['textbox', 'numberbox'] },
+      { id: 'expressioneditor', label: 'ExpressionEditor', title: 'ExpressionEditor', path: '/expressioneditor', related: ['expressions', 'textarea', 'filterbuilder'] },
       { id: 'numberbox', label: 'NumberBox', title: 'NumberBox', path: '/numberbox', related: ['textbox', 'slider'] },
       { id: 'datebox', label: 'DateBox', title: 'DateBox', path: '/datebox', related: ['calendar', 'textbox'] },
       { id: 'daterangebox', label: 'DateRangeBox', title: 'DateRangeBox', path: '/daterangebox', related: ['datebox', 'calendar'] },
@@ -181,6 +182,7 @@ export const GROUPS = [
       { id: 'listbox', label: 'ListBox', title: 'ListBox', path: '/listbox', related: ['tagbox', 'combobox'] },
       { id: 'tagbox', label: 'TagBox', title: 'TagBox', path: '/tagbox', related: ['listbox', 'combobox'] },
       { id: 'filterbuilder', label: 'FilterBuilder', title: 'FilterBuilder', path: '/filterbuilder', related: ['datagrid-filtering', 'tagbox', 'treeview'] },
+      { id: 'expressions', label: 'Expression language', title: 'Expression language', path: '/expressions', related: ['expressioneditor', 'filterbuilder', 'data'] },
     ],
   },
   {

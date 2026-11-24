@@ -5298,6 +5298,98 @@
     outline-offset: var(--_drop-target-target-refused-outline-offset, 0px);
   }
 
+  .mx-expression-editor__piece[data-kind='number'] {
+    color: var(--_expression-editor-piece-number-color, inherit);
+  }
+
+  .mx-expression-editor__piece[data-kind='text'] {
+    color: var(--_expression-editor-piece-text-color, inherit);
+  }
+
+  .mx-expression-editor__piece[data-kind='date'] {
+    color: var(--_expression-editor-piece-date-color, inherit);
+  }
+
+  .mx-expression-editor__piece[data-kind='keyword'] {
+    color: var(--_expression-editor-piece-keyword-color, inherit);
+  }
+
+  .mx-expression-editor__piece[data-kind='constant'] {
+    color: var(--_expression-editor-piece-constant-color, inherit);
+  }
+
+  .mx-expression-editor__piece[data-kind='operator'] {
+    color: var(--_expression-editor-piece-operator-color, inherit);
+  }
+
+  .mx-expression-editor__piece[data-kind='punct'] {
+    color: var(--_expression-editor-piece-punct-color, inherit);
+  }
+
+  .mx-expression-editor__piece[data-kind='mark'] {
+    color: var(--_expression-editor-piece-mark-color, inherit);
+  }
+
+  .mx-expression-editor__piece[data-kind='error'] {
+    color: var(--_expression-editor-piece-error-color, inherit);
+  }
+
+  .mx-expression-editor__piece[data-problem] {
+    border-style: solid;
+    border-block-start-width: 0px;
+    border-inline-end-width: 0px;
+    border-block-end-width: var(--_expression-editor-problem-border-bottom-width, 0px);
+    border-inline-start-width: 0px;
+    border-block-end-color: var(--_expression-editor-problem-border-bottom-color, currentcolor);
+  }
+
+  .mx-expression-editor__piece[data-problem='warning'] {
+    border-block-end-color: var(--_expression-editor-problem-warning-border-bottom-color, var(--_expression-editor-problem-border-bottom-color, currentcolor));
+  }
+
+  .mx-expression-editor__option-type {
+    padding-inline-start: var(--_expression-editor-option-type-padding-start, 0px);
+    color: var(--_expression-editor-option-type-color, inherit);
+  }
+
+  .mx-expression-editor__detail {
+    padding-block-start: var(--_expression-editor-detail-padding-block, 0px);
+    padding-inline-end: var(--_expression-editor-detail-padding-inline, 0px);
+    padding-block-end: var(--_expression-editor-detail-padding-block, 0px);
+    padding-inline-start: var(--_expression-editor-detail-padding-inline, 0px);
+    border-style: solid;
+    border-block-start-width: var(--_expression-editor-detail-border-top-width, 0px);
+    border-inline-end-width: 0px;
+    border-block-end-width: 0px;
+    border-inline-start-width: 0px;
+    border-block-start-color: var(--_expression-editor-detail-border-top-color, currentcolor);
+    color: var(--_expression-editor-detail-color, inherit);
+  }
+
+  .mx-expression-editor__help-text {
+    padding-block-start: var(--_expression-editor-help-padding-block, 0px);
+    padding-inline-end: var(--_expression-editor-help-padding-inline, 0px);
+    padding-block-end: var(--_expression-editor-help-padding-block, 0px);
+    padding-inline-start: var(--_expression-editor-help-padding-inline, 0px);
+  }
+
+  .mx-expression-editor__param[data-current] {
+    color: var(--_expression-editor-param-current-color, inherit);
+    font-weight: var(--_expression-editor-param-current-font-weight, inherit);
+  }
+
+  .mx-expression-editor__description {
+    color: var(--_expression-editor-description-color, inherit);
+  }
+
+  .mx-expression-editor__help-problem {
+    color: var(--_expression-editor-help-problem-color, inherit);
+  }
+
+  .mx-expression-editor__help-problem[data-severity='warning'] {
+    color: var(--_expression-editor-help-problem-warning-color, var(--_expression-editor-help-problem-color, inherit));
+  }
+
   :where(.mx-field) > .mx-field__box {
     min-block-size: var(--_box-height);
     padding-inline-end: var(--_padding-end);

@@ -1,0 +1,98 @@
+/* ExpressionEditor: the text typed lies over a colored copy of it, the same font in the same place, so
+   only its caret and its selection show; the copy's pieces carry the colors and the problems' lines.
+   The copy is placed and scrolled with the text from TS (the measuring layer). Only the layout is
+   here: the pieces, the lines and the parts of the popups are units of the editor's schema
+   (`$units`), painted by units.css. */
+@layer mx.components {
+  .mx-expression-editor[data-multiline] > .mx-field__box {
+    align-items: flex-start;
+  }
+
+  /* Drawn after the copy, over it; its own glyphs are not painted. */
+  /* No ligatures in either: a piece drawn apart must be as wide as in the text. */
+  .mx-expression-editor__input {
+    position: relative;
+    overflow: hidden;
+    font-family: var(--_expression-editor-font-family);
+    font-variant-ligatures: none;
+    white-space: pre;
+    resize: none;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .mx-expression-editor[data-multiline] .mx-expression-editor__input {
+    overflow-y: auto;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+  }
+
+  .mx-expression-editor__input::placeholder,
+  .mx-expression-editor__input::selection {
+    -webkit-text-fill-color: currentcolor;
+  }
+
+  .mx-expression-editor__layer {
+    position: absolute;
+    box-sizing: border-box;
+    overflow: hidden;
+    font-family: var(--_expression-editor-font-family);
+    font-variant-ligatures: none;
+    white-space: pre;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .mx-expression-editor[data-multiline] .mx-expression-editor__layer {
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+  }
+
+  .mx-expression-editor__popup {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: var(--_expression-editor-list-width);
+    max-inline-size: var(--_expression-editor-max-width);
+    overflow: hidden;
+  }
+
+  .mx-expression-editor__popup > .mx-list {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    max-block-size: var(--_expression-editor-list-height);
+  }
+
+  .mx-expression-editor__popup .mx-list__text {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: baseline;
+    min-inline-size: 0;
+  }
+
+  .mx-expression-editor__option-label,
+  .mx-expression-editor__option-type,
+  .mx-expression-editor__signature {
+    font-family: var(--_expression-editor-font-family);
+  }
+
+  .mx-expression-editor__option-label {
+    flex: none;
+  }
+
+  .mx-expression-editor__option-type {
+    flex: 0 1 auto;
+    min-inline-size: 0;
+    margin-inline-start: auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mx-expression-editor__help {
+    max-inline-size: var(--_expression-editor-max-width);
+  }
+
+  .mx-expression-editor__help,
+  .mx-expression-editor__help-text {
+    pointer-events: none;
+  }
+}

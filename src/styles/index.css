@@ -95,6 +95,7 @@
 @import '../components/shortcuteditor/shortcuteditor.css';
 @import '../components/tagbox/tagbox.css';
 @import '../components/filterbuilder/filterbuilder.css';
+@import '../components/expressioneditor/expressioneditor.css';
 @import '../components/datagrid/datagrid.css';
 @import '../components/pivotgrid/pivotgrid.css';
 @import '../components/diagram/diagram.css';

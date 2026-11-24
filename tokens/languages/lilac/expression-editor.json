@@ -1,0 +1,141 @@
+{
+  "expression-editor": {
+    "font-family": {
+      "$value": "{font.family.mono}"
+    },
+    "list-width": {
+      "$value": {
+        "value": 18,
+        "unit": "rem"
+      }
+    },
+    "list-height": {
+      "$value": {
+        "value": 15,
+        "unit": "rem"
+      }
+    },
+    "max-width": {
+      "$value": {
+        "value": 28,
+        "unit": "rem"
+      }
+    },
+    "piece-number": {
+      "color": {
+        "$value": "{color.caution.fg}"
+      }
+    },
+    "piece-text": {
+      "color": {
+        "$value": "{color.success.fg}"
+      }
+    },
+    "piece-date": {
+      "color": {
+        "$value": "{color.caution.fg}"
+      }
+    },
+    "piece-keyword": {
+      "color": {
+        "$value": "{color.accent.fg}"
+      }
+    },
+    "piece-constant": {
+      "color": {
+        "$value": "{color.accent.fg}"
+      }
+    },
+    "piece-operator": {
+      "color": {
+        "$value": "{color.fg.secondary}"
+      }
+    },
+    "piece-punct": {
+      "color": {
+        "$value": "{color.fg.secondary}"
+      }
+    },
+    "piece-mark": {
+      "color": {
+        "$value": "{color.accent.fg}"
+      }
+    },
+    "piece-error": {
+      "color": {
+        "$value": "{color.danger.fg}"
+      }
+    },
+    "problem": {
+      "border-bottom-width": {
+        "$value": "{border.width.2}"
+      },
+      "border-bottom-color": {
+        "$value": "{color.danger.fg}"
+      },
+      "warning": {
+        "border-bottom-color": {
+          "$value": "{color.caution.fg}"
+        }
+      }
+    },
+    "option-type": {
+      "padding-start": {
+        "$value": "{space.4}"
+      },
+      "color": {
+        "$value": "{color.fg.secondary}"
+      }
+    },
+    "detail": {
+      "color": {
+        "$value": "{color.fg.secondary}"
+      },
+      "padding-inline": {
+        "$value": "{space.3}"
+      },
+      "padding-block": {
+        "$value": "{space.2}"
+      },
+      "border-top-width": {
+        "$value": "{border.width.1}"
+      },
+      "border-top-color": {
+        "$value": "{color.stroke.divider}"
+      }
+    },
+    "help": {
+      "padding-inline": {
+        "$value": "{space.3}"
+      },
+      "padding-block": {
+        "$value": "{space.2}"
+      }
+    },
+    "param": {
+      "current": {
+        "font-weight": {
+          "$value": "{font.weight.semibold}"
+        },
+        "color": {
+          "$value": "{color.accent.fg}"
+        }
+      }
+    },
+    "description": {
+      "color": {
+        "$value": "{color.fg.secondary}"
+      }
+    },
+    "help-problem": {
+      "color": {
+        "$value": "{color.danger.fg}"
+      },
+      "warning": {
+        "color": {
+          "$value": "{color.caution.fg}"
+        }
+      }
+    }
+  }
+}
