@@ -1,7 +1,7 @@
 {
   "Arranges the fields of a data object on a grid. Each field gets an editor, chosen by name or by the type of its value, with two-way binding to the object. Groups, column spans and buttons organize the layout, and submitting the form validates every field first.": "Bir veri nesnesinin field'larını bir ızgaraya yerleştirir. Her field, adına veya değerinin türüne göre seçilen ve nesneye iki yönlü bağlı bir editör alır. Gruplar, sütun yayılımları ve düğmeler yerleşimi düzenler, formu göndermek önce tüm field'ları doğrular.",
   "Form bound to an object": "Nesneye bağlı form",
-  "Editors by name: `text`, `password`, `email`, `textarea`, `number`, `date`, `datetime`, `time`, `checkbox`, `switch`, `dropdown`, `combobox`, `lookup`, `radio` and `slider`. If you omit the name, the value determines the editor: a number uses NumberBox, a boolean uses CheckBox, a Date uses DateBox, and anything else uses TextBox. `editorProps` are passed to the editor. Register custom editors once:": "Ada göre editörler: `text`, `password`, `email`, `textarea`, `number`, `date`, `datetime`, `time`, `checkbox`, `switch`, `dropdown`, `combobox`, `lookup`, `radio` ve `slider`. Adı atlarsanız editörü değer belirler: sayı NumberBox, boolean CheckBox, Date DateBox, diğer her şey TextBox kullanır. `editorProps` editöre geçirilir. Özel editörleri bir kez kaydedin:",
+  "Editors by name: `text`, `password`, `email`, `textarea`, `number`, `date`, `datetime`, `time`, `checkbox`, `switch`, `dropdown`, `tagbox`, `combobox`, `lookup`, `radio`, `slider`, `expression` and `template` (an ExpressionEditor for an expression or a template). If you omit the name, the value determines the editor: a number uses NumberBox, a boolean uses CheckBox, a Date uses DateBox, and anything else uses TextBox. `editorProps` are passed to the editor. Register custom editors once:": "Ada göre editörler: `text`, `password`, `email`, `textarea`, `number`, `date`, `datetime`, `time`, `checkbox`, `switch`, `dropdown`, `tagbox`, `combobox`, `lookup`, `radio`, `slider`, `expression` ve `template` (bir ifade ya da şablon için ExpressionEditor). Adı atlarsanız editörü değer belirler: sayı NumberBox, boolean CheckBox, Date DateBox, diğer her şey TextBox kullanır. `editorProps` editöre geçirilir. Özel editörleri bir kez kaydedin:",
   "The object the editors display and change.": "Editörlerin görüntülediği ve değiştirdiği nesne.",
   "The form items. A function is tracked.": "Form öğeleri. Function izlenir.",
   "The number of grid columns.": "Izgara sütun sayısı.",
@@ -13,13 +13,16 @@
   "The property, its label, its editor and the editor's props.": "Property, label'ı, editörü ve editörün prop'ları.",
   "Passed to the editor, each as a value or a function. `visible` hides the item.": "Editöre her biri değer veya function olarak geçirilir. `visible` öğeyi gizler.",
   "The number of columns it spans. Use `'all'` for the whole row.": "Yayıldığı sütun sayısı. Tüm satır için `'all'` kullanın.",
-  "A labeled group with its own columns.": "Kendi sütunları olan label'lı bir grup.",
+  "A labeled group with its own columns. With a `field`, its items edit the object in that field.": "Kendi sütunları olan label'lı bir grup. Bir `field` ile öğeleri o field'daki nesneyi düzenler.",
   "Button props. `submit: true` submits the form.": "Düğme prop'ları. `submit: true` formu gönderir.",
   "Any component created for this item.": "Bu öğe için oluşturulan herhangi bir bileşen.",
   "Validates every field, clears the results, and submits the form.": "Tüm field'ları doğrular, sonuçları temizler ve formu gönderir.",
-  "The editor of a field.": "Bir field'ın düzenleyicisi.",
+  "The editor of a field; of a field in a group's object by its path (`address.city`).": "Bir field'ın düzenleyicisi; bir grubun nesnesindeki field'ın düzenleyicisi yoluyla (`address.city`).",
   "Your data object and items can be plain or reactive, and the form reads them as they are. After changing them in place, call `refresh()`. Every editor re-reads its value, items re-read their text and states, and added or removed items redraw the form.": "Veri nesneniz ve öğeleriniz düz veya reaktif olabilir, form onları olduğu gibi okur. Yerinde değiştirdikten sonra `refresh()` çağırın. Her editör değerini yeniden okur, öğeler metin ve durumlarını yeniden okur, eklenen veya kaldırılan öğeler formu yeniden çizer.",
   "Re-reads one field of the data object after it has been changed in place.": "Yerinde değiştirildikten sonra veri nesnesinin tek bir field'ını yeniden okur.",
   "The validation group of the fields.": "Field'ların validation grubu.",
-  "The editors registered by name.": "Ada göre kayıtlı editörler."
+  "The editors registered by name.": "Ada göre kayıtlı editörler.",
+  "A group with a `field` edits the object in that field of the data: its items are the object's fields. The object is made when one of them is changed, `onFieldChanged` gives the field by its path, and `editorOf('address.city')` finds its editor.": "`field` verilmiş bir grup, verinin o field'ındaki nesneyi düzenler: öğeleri nesnenin field'larıdır. Nesne, bunlardan biri değiştiğinde oluşturulur; `onFieldChanged` field'ı yoluyla verir, `editorOf('address.city')` editörünü bulur.",
+  "`schemaItems` makes the items from a schema of the data object, and the same schema checks the value: see [FormLayout: From a schema](/formlayout/schema).": "`schemaItems` öğeleri veri nesnesinin şemasından yapar ve aynı şema değeri denetler: bkz. [FormLayout: Şemadan](/formlayout/schema).",
+  "Objects in groups": "Gruplardaki nesneler"
 }

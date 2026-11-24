@@ -15,6 +15,7 @@ import { CheckBox } from '../checkbox/CheckBox';
 import { ComboBox } from '../combobox/ComboBox';
 import { DateBox } from '../datebox/DateBox';
 import { DropDown } from '../dropdown/DropDown';
+import { ExpressionEditor } from '../expressioneditor/ExpressionEditor';
 import { Lookup } from '../lookup/Lookup';
 import { NumberBox } from '../numberbox/NumberBox';
 import { RadioGroup } from '../radiogroup/RadioGroup';
@@ -65,6 +66,19 @@ interface Cell {
   editor?: ComponentBase;
 }
 
+/**
+ * Where a grid's items read and write their fields: the form's data, or the object in a field of it that a group with
+ * a `field` edits.
+ */
+interface Scope {
+  /** The object, read again when the form's data is given anew. */
+  data: () => Record<string, unknown> | null;
+  /** The object to write into, made in its field when it is not there yet. */
+  ensure: () => Record<string, unknown> | null;
+  /** What goes before the names of its fields: `''` for the form's own, `address.` for a group's. */
+  path: string;
+}
+
 /** Props an editor takes from its item, given again by `refresh`. */
 const ITEM_PROPS = ['label', 'required', 'rules', 'helpText', 'enabled'] as const;
 
@@ -101,6 +115,8 @@ export class FormLayout<T extends object = Record<string, unknown>> extends Cont
     ['lookup', (p) => new Lookup(p)],
     ['radio', (p) => new RadioGroup(p)],
     ['slider', (p) => new Slider(p)],
+    ['expression', (p) => new ExpressionEditor(p)],
+    ['template', (p) => new ExpressionEditor({ ...p, template: true })],
   ]);
 
   constructor(props?: IBaseProp<FormLayoutProps<T>>) {
@@ -126,7 +142,7 @@ export class FormLayout<T extends object = Record<string, unknown>> extends Cont
       grid.class.add('mx-form-layout__grid');
       parts.grid = grid;
       this.controls.add(grid);
-      this.cells(grid, () => this.getProperty<readonly FormItem[] | undefined>('items'));
+      this.cells(grid, () => this.getProperty<readonly FormItem[] | undefined>('items'), this.scope);
     });
     this.motif.setDisposable(() => this.clear());
   }
@@ -178,7 +194,7 @@ export class FormLayout<T extends object = Record<string, unknown>> extends Cont
     return this.formParts.group.isValid;
   }
 
-  /** The editor of a field. */
+  /** The editor of a field; of a field in a group's object by its path (`address.city`). */
   editorOf(field: string): ComponentBase | undefined {
     return this.formParts.editors.get(field);
   }
@@ -218,7 +234,7 @@ export class FormLayout<T extends object = Record<string, unknown>> extends Cont
     parts.version.value = parts.version.peek() + 1;
   }
 
-  /** Re-reads one field of your data object after it has been changed in place. */
+  /** Re-reads one field of your data object after it has been changed in place; a field in a group's object by its path. */
   refreshField(field: string): void {
     const version = this.formParts.fieldVersions.get(field);
     if (version) version.value = version.peek() + 1;
@@ -282,6 +298,33 @@ export class FormLayout<T extends object = Record<string, unknown>> extends Cont
     });
   }
 
+  /** The form's own fields: those of its data object. */
+  private get scope(): Scope {
+    return {
+      data: () => this.getProperty<Record<string, unknown> | null | undefined>('data') ?? null,
+      ensure: () => this.peekProperty<Record<string, unknown> | null>('data') ?? null,
+      path: '',
+    };
+  }
+
+  /** The fields of the object in `field` of a scope's object, for a group with a `field`. */
+  private within(scope: Scope, field: string): Scope {
+    const objectIn = (owner: Record<string, unknown> | null) => {
+      const value = givenValue(owner, field);
+      return value !== null && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
+    };
+    return {
+      data: () => objectIn(scope.data()),
+      ensure: () => {
+        const owner = scope.ensure();
+        if (!owner) return null;
+        if (!objectIn(owner)) owner[field] = {};
+        return objectIn(owner);
+      },
+      path: `${scope.path}${field}.`,
+    };
+  }
+
   private clear(): void {
     const parts = this.formParts;
     parts.hidden.clear();
@@ -304,14 +347,14 @@ export class FormLayout<T extends object = Record<string, unknown>> extends Cont
    * item that stays (the same field, or the same kind in the same place) keeps its cell, and the cell shows the new
    * item; an item made another way (another editor or template function, a group given a caption) is made again.
    */
-  private cells(host: Component<HTMLDivElement>, read: () => readonly FormItem[] | undefined): void {
+  private cells(host: Component<HTMLDivElement>, read: () => readonly FormItem[] | undefined, scope: Scope): void {
     const parts = this.formParts;
     let cells = new Map<string, Cell>();
     host.bindings.list(
       () => {
         void parts.version.value;
         // An editor picked by the type of its value is picked again when the data changes.
-        const data = this.getProperty<T | null | undefined>('data');
+        const data = scope.data();
         const now = new Map<string, Cell>();
         const seen = new Map<string, number>();
         const list = givenList(read()).map((item) => {
@@ -322,14 +365,14 @@ export class FormLayout<T extends object = Record<string, unknown>> extends Cont
           const was = cells.get(key);
           const kind = this.kindOf(item, data, was);
           const cell = was && was.kind === kind && this.sameMake(was.item.peek(), item) ? was : { kind, item: createSignal(item) };
-          if (cell === was && was.item.peek() !== item) untracked(() => this.restate(cell, item));
+          if (cell === was && was.item.peek() !== item) untracked(() => this.restate(cell, item, scope));
           now.set(key, cell);
           return cell;
         });
         cells = now;
         return list;
       },
-      (cell: Cell) => untracked(() => this.place(cell)),
+      (cell: Cell) => untracked(() => this.place(cell, scope)),
     );
   }
 
@@ -365,13 +408,14 @@ export class FormLayout<T extends object = Record<string, unknown>> extends Cont
   }
 
   /** A new item for a cell that stays: what reads the item follows it, and its editor takes the item's props. */
-  private restate(cell: Cell, item: FormItem): void {
+  private restate(cell: Cell, item: FormItem, scope: Scope): void {
     const was = cell.item.peek();
     cell.item.value = item;
     const editor = cell.editor as unknown as Record<string, unknown> | undefined;
     const parts = this.formParts;
-    if (!editor || parts.editors.get(item.field!) !== cell.editor) return;
-    parts.fieldItems.set(item.field!, item);
+    const key = `${scope.path}${item.field}`;
+    if (!editor || parts.editors.get(key) !== cell.editor) return;
+    parts.fieldItems.set(key, item);
     for (const key of ITEM_PROPS) {
       const value = givenValue(item, key);
       if (Object.is(value, givenValue(was, key)) || !(key in editor)) continue;
@@ -383,7 +427,7 @@ export class FormLayout<T extends object = Record<string, unknown>> extends Cont
     for (const key of Object.keys(props)) if (!key.startsWith('on') && !Object.is(props[key], old[key]) && key in editor) editor[key] = props[key];
   }
 
-  private place(cell: Cell): Component<HTMLDivElement> {
+  private place(cell: Cell, scope: Scope): Component<HTMLDivElement> {
     const parts = this.formParts;
     const cellPart = new Component<HTMLDivElement>('div');
     cellPart.class.add('mx-form-layout__item');
@@ -443,14 +487,16 @@ export class FormLayout<T extends object = Record<string, unknown>> extends Cont
       inner.class.add('mx-form-layout__grid');
       groupPart.controls.add(inner);
       this.gridColumns(inner,() => cell.item.value.columns);
-      this.cells(inner, () => cell.item.value.items);
+      // A group with a field edits the object in it.
+      const field = cell.item.peek().field;
+      this.cells(inner, () => cell.item.value.items, field ? this.within(scope, field) : scope);
       return cellPart;
     }
     if (cell.kind === 'tabs') {
-      this.placeTabs(cell, cellPart, gone);
+      this.placeTabs(cell, cellPart, gone, scope);
       return cellPart;
     }
-    const component = cell.kind === 'template' ? this.template(cell) : cell.kind === 'button' ? this.button(cell) : cell.kind === 'none' ? null : this.editor(cell, gone);
+    const component = cell.kind === 'template' ? this.template(cell, scope) : cell.kind === 'button' ? this.button(cell) : cell.kind === 'none' ? null : this.editor(cell, gone, scope);
     if (component) cellPart.controls.add(component);
     if (cell.kind === 'button') put(cellPart, 'data-kind', 'button');
     return cellPart;
@@ -464,13 +510,15 @@ export class FormLayout<T extends object = Record<string, unknown>> extends Cont
     });
   }
 
-  /** A template's component, made once: its `context.data` is the form's data now, followed where it is read. */
-  private template(cell: Cell): ComponentBase {
-    const form = this;
+  /**
+   * A template's component, made once: its `context.data` is the form's data now (in a group with a field, the object
+   * the group edits), followed where it is read.
+   */
+  private template(cell: Cell, scope: Scope): ComponentBase {
     const item = cell.item.peek();
     const context = {
       get data() {
-        return (form.getProperty<T | null | undefined>('data') ?? null) as Record<string, unknown> | null;
+        return scope.data();
       },
       field: item.field ?? '',
       validationGroup: this.formParts.group,
@@ -479,7 +527,7 @@ export class FormLayout<T extends object = Record<string, unknown>> extends Cont
   }
 
   /** Tabs of items: every panel is built at once, so every field is checked whichever tab shows. */
-  private placeTabs(cell: Cell, host: ComponentBase, gone: (() => void)[]): void {
+  private placeTabs(cell: Cell, host: ComponentBase, gone: (() => void)[], scope: Scope): void {
     const parts = this.formParts;
     const tabs = new Tabs({ lazy: false, label: () => givenField<string>(cell.item.value, 'label') });
     tabs.class.add('mx-form-layout__tabs');
@@ -514,7 +562,7 @@ export class FormLayout<T extends object = Record<string, unknown>> extends Cont
                   const panel = new Component<HTMLDivElement>('div');
                   panel.class.add('mx-form-layout__grid');
                   this.gridColumns(panel,() => page.value.columns);
-                  this.cells(panel, () => page.value.items);
+                  this.cells(panel, () => page.value.items, scope);
                   return panel;
                 },
               });
@@ -540,16 +588,18 @@ export class FormLayout<T extends object = Record<string, unknown>> extends Cont
     return new Button({ ...props, type: submit ? 'submit' : (given.type ?? 'button') });
   }
 
-  private editor(cell: Cell, gone: (() => void)[]): ComponentBase {
+  private editor(cell: Cell, gone: (() => void)[], scope: Scope): ComponentBase {
     const parts = this.formParts;
     const item = cell.item.peek();
     const field = item.field!;
+    // A field of a group's object goes by its path.
+    const key = `${scope.path}${field}`;
     const version = createSignal(0);
-    parts.fieldVersions.set(field, version);
-    parts.fieldItems.set(field, item);
+    parts.fieldVersions.set(key, version);
+    parts.fieldItems.set(key, item);
     // The data object given is followed; its field is read as it is, again on `refresh` and `refreshField`.
     const value = () => {
-      const data = this.getProperty<T | null | undefined>('data');
+      const data = scope.data();
       void parts.version.value;
       void version.value;
       return givenValue(data, field);
@@ -570,23 +620,22 @@ export class FormLayout<T extends object = Record<string, unknown>> extends Cont
       ...item.editorProps,
       // The item's own handler runs too, between the field written and the change told.
       onValueChanged: (e: ValueChangedEventArgs<unknown>) => {
-        const data = this.peekProperty<T | null>('data') as Record<string, unknown> | null;
-        const told = e.byUser && !!data;
-        if (told) data![field] = e.value;
+        const target = e.byUser ? scope.ensure() : null;
+        if (target) target[field] = e.value;
         (cell.item.peek().editorProps?.onValueChanged as ((e: ValueChangedEventArgs<unknown>) => void) | undefined)?.(e);
-        if (told) this.props?.onFieldChanged?.({ field, value: e.value, data: data as T });
+        if (target) this.props?.onFieldChanged?.({ field: key, value: e.value, data: this.peekProperty<T>('data') as T });
       },
     };
     for (const key of ['required', 'rules', 'helpText', 'enabled'] as const) if (item[key] !== undefined) props[key] = item[key];
     const editor = factory(props);
-    parts.editors.set(field, editor);
+    parts.editors.set(key, editor);
     cell.editor = editor;
     gone.push(() => {
       // An editor made again for the field is not this one's to forget.
-      if (parts.editors.get(field) !== editor) return;
-      parts.editors.delete(field);
-      parts.fieldItems.delete(field);
-      parts.fieldVersions.delete(field);
+      if (parts.editors.get(key) !== editor) return;
+      parts.editors.delete(key);
+      parts.fieldItems.delete(key);
+      parts.fieldVersions.delete(key);
     });
     return editor;
   }

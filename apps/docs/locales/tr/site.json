@@ -181,6 +181,8 @@
   "Every prop accepts a value or a function. When you create the component with `new`, set the same properties programmatically.": "Her prop bir değer veya function alır. Bileşeni `new` ile oluşturduğunuzda aynı property'leri programmatic olarak ayarlayın.",
   "Export": "Dışa aktarma",
   "Expression language": "İfade dili",
+  "From a schema": "Şemadan",
+  "FormLayout: From a schema": "FormLayout: Şemadan",
   "ExpressionEditor": "ExpressionEditor",
   "Feedback": "Geri bildirim",
   "Field": "Field",

@@ -11,7 +11,10 @@ import type { FormTemplateContext } from './form-template-context';
  * caption, tabs of items, a button, or any custom component.
  */
 export interface FormItem {
-  /** The property of the data object that the editor displays and changes. */
+  /**
+   * The property of the data object that the editor displays and changes. On a group, the property that holds the
+   * object its items edit (`address`, its items `city` and `zip`), made when one of them is changed.
+   */
   field?: string;
   label?: Bind<string>;
   /**

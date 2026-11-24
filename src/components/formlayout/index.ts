@@ -1,4 +1,5 @@
 export { FormLayout } from './FormLayout';
+export { schemaItems, type SchemaItemsOptions } from './schema-items';
 export type { FormLayoutProps } from './form-layout-props';
 export type { FormItem } from './form-item';
 export type { FormEditorType } from './form-editor-type';

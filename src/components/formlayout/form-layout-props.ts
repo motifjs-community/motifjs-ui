@@ -20,7 +20,7 @@ export interface FormLayoutProps<T extends object> extends ControlProps {
   onValidSubmit?: (e: { data: T | null; event: Event }) => void;
   /**
    * Occurs after the user changes a field and its value is written to the data object. This is where to
-   * show what depends on it (`refresh()`).
+   * show what depends on it (`refresh()`). A field in a group's object comes by its path (`address.city`).
    */
   onFieldChanged?: (e: { field: string; value: unknown; data: T }) => void;
   /** Occurs when the form is submitted and a field is invalid. */

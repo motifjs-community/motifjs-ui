@@ -130,7 +130,8 @@ export const GROUPS = [
       { id: 'draggable', label: 'Draggable', title: 'Draggable and DropTarget', path: '/draggable', related: ['resizable', 'sortable', 'tileview'] },
       { id: 'scrollview', label: 'ScrollView', title: 'ScrollView', path: '/scrollview', related: ['layout', 'datagrid', 'progress'] },
       { id: 'sortable', label: 'Sortable', title: 'Sortable', path: '/sortable', related: ['layout', 'treeview', 'chip'] },
-      { id: 'formlayout', label: 'FormLayout', title: 'FormLayout', path: '/formlayout', related: ['textbox', 'dropdown'] },
+      { id: 'formlayout', label: 'FormLayout', title: 'FormLayout', path: '/formlayout', related: ['formlayout-schema', 'textbox', 'dropdown'] },
+      { id: 'formlayout-schema', label: 'From a schema', title: 'FormLayout: From a schema', path: '/formlayout/schema', related: ['formlayout', 'expressioneditor', 'expressions'] },
     ],
   },
   {

@@ -131,6 +131,7 @@ const LOAD: Record<PageId, () => Promise<unknown>> = {
   scrollview: () => import('../pages/scrollview/ScrollViewPage'),
   sortable: () => import('../pages/sortable/SortablePage'),
   formlayout: () => import('../pages/formlayout/FormLayoutPage'),
+  'formlayout-schema': () => import('../pages/formlayout/FormLayoutSchemaPage'),
   treeview: () => import('../pages/treeview/TreeViewPage'),
   listbox: () => import('../pages/listbox/ListBoxPage'),
   tagbox: () => import('../pages/tagbox/TagBoxPage'),

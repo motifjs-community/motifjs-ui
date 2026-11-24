@@ -15,4 +15,7 @@ export type FormEditorType =
   | 'lookup'
   | 'radio'
   | 'slider'
+  | 'tagbox'
+  | 'expression'
+  | 'template'
   | (string & {});
