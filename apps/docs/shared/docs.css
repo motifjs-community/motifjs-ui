@@ -505,6 +505,18 @@
   inline-size: 100%;
 }
 
+/* The designer of the flow guide: a flow is one row of steps. */
+.docs-designer .mx-diagram {
+  block-size: 18rem;
+}
+
+/* What it shows under it: what a run gave, or the definition. */
+.docs-designer-shown {
+  max-block-size: 20rem;
+  margin: 0;
+  overflow: auto;
+}
+
 .docs-example__code pre {
   margin-block: 0;
 }
