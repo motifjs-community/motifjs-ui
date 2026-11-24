@@ -2141,6 +2141,7 @@ export const componentTokens = {
   'diagram.card-header.border-color': { cssVar: '--mx-diagram-card-header-border-color', type: 'color', layer: 'component' },
   'diagram.card-header.radius-top': { cssVar: '--mx-diagram-card-header-radius-top', type: 'dimension', layer: 'component' },
   'diagram.card-header.padding-inline': { cssVar: '--mx-diagram-card-header-padding-inline', type: 'dimension', layer: 'component' },
+  'diagram.card-icon.size': { cssVar: '--mx-diagram-card-icon-size', type: 'dimension', layer: 'component' },
   'diagram.card-title.font-size': { cssVar: '--mx-diagram-card-title-font-size', type: 'dimension', layer: 'component' },
   'diagram.card-title.line-height': { cssVar: '--mx-diagram-card-title-line-height', type: 'dimension', layer: 'component' },
   'diagram.card-title.font-weight': { cssVar: '--mx-diagram-card-title-font-weight', type: 'fontWeight', layer: 'component' },

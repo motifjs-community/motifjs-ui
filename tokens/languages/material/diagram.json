@@ -811,6 +811,11 @@
         "$value": "{space.3}"
       }
     },
+    "card-icon": {
+      "size": {
+        "$value": "{icon.size.md}"
+      }
+    },
     "card-title": {
       "font-size": {
         "$value": "{font.size.body}"

@@ -166,6 +166,9 @@ import { expression } from '@motifx-community/data';
         <p>
           <Rich text="The problems' texts, what each function of the library does and the name of the list come from `uiLocale.strings` (`expressionProblem…`, `expressionFunction…`, `expressionEditorSuggestions`). The language's own words, its types and function names, stay as they are written." />
         </p>
+        <p>
+          <Rich text="Outside the editor, `expressionProblemText(problem)` gives the text of a problem in the kit's language, for a list of problems an app shows itself, such as the problems of the expressions of a whole flow." />
+        </p>
       </Section>
 
       <Section anchor="styling" title="Styling">

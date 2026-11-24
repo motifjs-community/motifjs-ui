@@ -14976,6 +14976,13 @@
     "value": "0.75rem"
   },
   {
+    "name": "diagram.card-icon.size",
+    "cssVar": "--mx-diagram-card-icon-size",
+    "type": "dimension",
+    "ref": "icon.size.md",
+    "value": "1rem"
+  },
+  {
     "name": "diagram.card-title.font-size",
     "cssVar": "--mx-diagram-card-title-font-size",
     "type": "dimension",

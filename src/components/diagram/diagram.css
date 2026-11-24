@@ -450,6 +450,12 @@
     flex: none;
   }
 
+  /* Any icon fills the place its language gives it: a glyph, a picture, a drawing. */
+  .mx-diagram__card-icon > * {
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
   .mx-diagram__card-titles {
     display: flex;
     flex: 1 1 auto;

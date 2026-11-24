@@ -2714,6 +2714,7 @@
     --mx-diagram-card-header-border-color: var(--mx-color-stroke-divider);
     --mx-diagram-card-header-radius-top: var(--mx-radius-md);
     --mx-diagram-card-header-padding-inline: var(--mx-space-3);
+    --mx-diagram-card-icon-size: var(--mx-icon-size-md);
     --mx-diagram-card-title-font-size: var(--mx-font-size-body);
     --mx-diagram-card-title-line-height: var(--mx-font-line-body);
     --mx-diagram-card-title-font-weight: var(--mx-font-weight-semibold);

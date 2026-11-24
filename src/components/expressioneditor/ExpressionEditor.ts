@@ -114,6 +114,17 @@ function localWords(value: string): string {
   return said.join(` ${uiLocale.text('expressionWordOr')} `);
 }
 
+/**
+ * The text of a problem of an expression in the kit's language, with what it names: for a list of problems an app shows
+ * itself, as `ExpressionEditor.problemText` does.
+ */
+export function expressionProblemText(problem: expression.Problem): string {
+  const params: Record<string, string | number> = {};
+  for (const [name, value] of Object.entries(problem.params)) params[name] = typeof value === 'string' ? localWords(value) : value;
+  const key = `expressionProblem${capital(problem.code)}` as keyof UiStrings;
+  return key in uiLocale.strings ? uiLocale.text(key, params) : problem.message;
+}
+
 /** A function's parameters as they are written: `?` after one that may be left out, `...` before one that takes the rest. */
 const paramText = (param: expression.FunctionParam) => `${param.rest ? '...' : ''}${param.name}${param.optional ? '?' : ''}`;
 
@@ -267,10 +278,7 @@ export class ExpressionEditor extends Field<string, ExpressionEditorProps> {
 
   /** The text of a problem in the kit's language, with what it names. */
   problemText(problem: expression.Problem): string {
-    const params: Record<string, string | number> = {};
-    for (const [name, value] of Object.entries(problem.params)) params[name] = typeof value === 'string' ? localWords(value) : value;
-    const key = `expressionProblem${capital(problem.code)}` as keyof UiStrings;
-    return key in uiLocale.strings ? uiLocale.text(key, params) : problem.message;
+    return expressionProblemText(problem);
   }
 
   /** What a function does, in the kit's language for those of the library; an application's function says it itself. */

@@ -4913,6 +4913,11 @@
     color: var(--_diagram-card-header-color, inherit);
   }
 
+  .mx-diagram__card-icon {
+    inline-size: var(--_diagram-card-icon-size, auto);
+    block-size: var(--_diagram-card-icon-size, auto);
+  }
+
   .mx-diagram__card-title {
     font-size: var(--_diagram-card-title-font-size, inherit);
     font-weight: var(--_diagram-card-title-font-weight, inherit);

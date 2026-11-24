@@ -1974,6 +1974,7 @@
     --_diagram-card-header-border-color: var(--mx-diagram-card-header-border-color);
     --_diagram-card-header-radius-top: var(--mx-diagram-card-header-radius-top);
     --_diagram-card-header-padding-inline: var(--mx-diagram-card-header-padding-inline);
+    --_diagram-card-icon-size: var(--mx-diagram-card-icon-size);
     --_diagram-card-title-font-size: var(--mx-diagram-card-title-font-size);
     --_diagram-card-title-line-height: var(--mx-diagram-card-title-line-height);
     --_diagram-card-title-font-weight: var(--mx-diagram-card-title-font-weight);
