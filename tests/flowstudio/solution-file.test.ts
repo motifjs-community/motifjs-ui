@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { sampleItems } from '../../apps/docs/flowstudio/data/sample-solution';
+import { sampleConnections } from '../../apps/docs/flowstudio/model/connection';
 import { Solution } from '../../apps/docs/flowstudio/model/Solution';
 import { readSolutionFile, writeSolutionFile } from '../../apps/docs/flowstudio/model/solution-file';
 
@@ -8,9 +9,14 @@ afterEach(() => localStorage.clear());
 describe('FlowStudio, a file of the solution', () => {
     it('gives back what it was written with: every demo the same', () => {
         const items = sampleItems();
-        expect(readSolutionFile(writeSolutionFile(items))).toEqual({ items });
+        expect(readSolutionFile(writeSolutionFile(items))).toEqual({ items, connections: [] });
         const one = { ...items[0], placed: true, data: { ...items[0].data, viewport: { x: 10, y: 20, zoom: 0.8 } } };
-        expect(readSolutionFile(writeSolutionFile([one]))).toEqual({ items: [one] });
+        expect(readSolutionFile(writeSolutionFile([one]))).toEqual({ items: [one], connections: [] });
+        // The connections the automations name go with them; one that does not read is left out.
+        const connections = sampleConnections();
+        expect(readSolutionFile(writeSolutionFile(items, connections))).toEqual({ items, connections });
+        const text = JSON.stringify({ format: 'flowstudio', version: 1, items: [one], connections: [connections[0], { name: 'x', type: 'ftp' }] });
+        expect(readSolutionFile(text)).toEqual({ items: [one], connections: [connections[0]] });
     });
 
     it('says why a file gives no items', () => {
@@ -33,11 +39,11 @@ describe('FlowStudio, a file of the solution', () => {
         expect(added[0].id).not.toBe('order-approval');
         expect(added[1].id).toBe('fresh');
         expect(added[0].data).toEqual(orders.data);
-        expect(solution.items).toHaveLength(7);
+        expect(solution.items).toHaveLength(sampleItems().length + 2);
         solution.setDraft('library', { nodes: [] });
         solution.reset();
         expect(solution.items.map((item) => item.id)).toEqual(sampleItems().map((item) => item.id));
         expect(solution.draftOf('library')).toBeNull();
-        expect(new Solution().items).toHaveLength(5);
+        expect(new Solution().items).toHaveLength(sampleItems().length);
     });
 });

@@ -2,11 +2,20 @@ import { reactive } from '@motifx/core';
 import type { DiagramData } from '@motifx-community/ui';
 import { sampleItems } from '../data/sample-solution';
 import { t } from '../locale';
+import { sampleConnections, type SolutionConnection } from './connection';
 import type { ItemKind } from './item-kind';
 import type { SolutionItem } from './solution-item';
 
 const ITEMS_KEY = 'flowstudio.solution';
 const DRAFTS_KEY = 'flowstudio.drafts';
+const CONNECTIONS_KEY = 'flowstudio.connections';
+
+/** The name a new item of each kind takes. */
+const NEW_NAMES: Record<ItemKind, () => string> = {
+    workflow: () => t('New workflow'),
+    tables: () => t('New table diagram'),
+    automation: () => t('New automation')
+};
 
 function read<T>(key: string): T | null {
     try {
@@ -31,6 +40,8 @@ function write(key: string, value: unknown): void {
  */
 export class Solution {
     readonly items: SolutionItem[] = reactive(read<SolutionItem[]>(ITEMS_KEY) ?? sampleItems());
+    /** The connections the automations name: names alone, which the server that runs them knows. */
+    readonly connections: SolutionConnection[] = reactive(read<SolutionConnection[]>(CONNECTIONS_KEY) ?? sampleConnections());
     private readonly drafts: Record<string, DiagramData> = read<Record<string, DiagramData>>(DRAFTS_KEY) ?? {};
 
     find(id: string): SolutionItem | undefined {
@@ -46,7 +57,7 @@ export class Solution {
         const item: SolutionItem = {
             id: this.newId(kind),
             kind,
-            name: this.freeName(kind === 'workflow' ? t('New workflow') : t('New table diagram')),
+            name: this.freeName(NEW_NAMES[kind]()),
             description: '',
             placed: true,
             data: { nodes: [], edges: [] }
@@ -79,12 +90,56 @@ export class Solution {
         return ids.map((id) => this.find(id)!);
     }
 
-    /** Goes back to the demos: the items are the demos as they were made, the others are gone, and the drafts too. */
+    /** Goes back to the demos: the items and the connections are the demos', the others are gone, and the drafts too. */
     reset(): void {
         this.items.splice(0, this.items.length, ...sampleItems());
+        this.connections.splice(0, this.connections.length, ...sampleConnections());
+        write(CONNECTIONS_KEY, this.connections);
         for (const id of Object.keys(this.drafts)) delete this.drafts[id];
         this.store();
         write(DRAFTS_KEY, this.drafts);
+    }
+
+    /** Adds connections read from a file: those whose names the solution does not have yet. */
+    addConnections(connections: readonly SolutionConnection[]): void {
+        for (const connection of connections) if (!this.connections.some((c) => c.name === connection.name)) this.connections.push({ ...connection });
+        write(CONNECTIONS_KEY, this.connections);
+    }
+
+    /** Why `name` cannot name the connection at `index` (`-1` for a new one), or `null` when it can. */
+    connectionProblem(index: number, name: string): string | null {
+        const wanted = name.trim();
+        if (!/^[A-Za-z][A-Za-z0-9_-]*$/.test(wanted)) return 'Use letters, digits, - and _, from a letter.';
+        return this.connections.some((c, k) => k !== index && c.name === wanted) ? 'Another connection has this name.' : null;
+    }
+
+    /** Adds a connection, named after its type, a number added when the name is taken; returns where it stands. */
+    createConnection(): number {
+        let name = 'connection';
+        for (let n = 2; this.connections.some((c) => c.name === name); n++) name = `connection-${n}`;
+        this.connections.push({ name, type: 'database', description: '' });
+        write(CONNECTIONS_KEY, this.connections);
+        return this.connections.length - 1;
+    }
+
+    /** Changes a connection; a name that cannot be its own is not taken. */
+    editConnection(index: number, patch: Partial<SolutionConnection>): string | null {
+        const connection = this.connections[index];
+        if (!connection) return null;
+        if (patch.name !== undefined) {
+            const problem = this.connectionProblem(index, patch.name);
+            if (problem) return problem;
+            patch = { ...patch, name: patch.name.trim() };
+        }
+        Object.assign(connection, patch);
+        write(CONNECTIONS_KEY, this.connections);
+        return null;
+    }
+
+    removeConnection(index: number): void {
+        if (index < 0 || index >= this.connections.length) return;
+        this.connections.splice(index, 1);
+        write(CONNECTIONS_KEY, this.connections);
     }
 
     /** Why `name` cannot name the item `id`, or `null` when it can. */

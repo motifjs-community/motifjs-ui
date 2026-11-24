@@ -4,10 +4,12 @@ import { Solution } from '../../apps/docs/flowstudio/model/Solution';
 afterEach(() => localStorage.clear());
 
 describe('FlowStudio, the solution', () => {
-    it('starts with the demos: three workflows and two table diagrams, none placed yet', () => {
+    it('starts with the demos: three workflows, three table diagrams and an automation, none placed yet', () => {
         const solution = new Solution();
         expect(solution.ofKind('workflow').map((item) => item.name)).toEqual(['Order approval', 'Customer onboarding', 'Incident response']);
-        expect(solution.ofKind('tables').map((item) => item.name)).toEqual(['Shop database', 'Library']);
+        expect(solution.ofKind('tables').map((item) => item.name)).toEqual(['Shop database', 'Library', 'Late orders']);
+        expect(solution.ofKind('automation').map((item) => item.name)).toEqual(['Late order reminders']);
+        expect(solution.connections.map((c) => `${c.name}:${c.type}`)).toEqual(['shop-db:database', 'sales-mail:email', 'crm-api:http']);
         expect(solution.items.every((item) => !item.placed)).toBe(true);
     });
 
@@ -22,7 +24,8 @@ describe('FlowStudio, the solution', () => {
     it('copies an item after it, with a name and data of its own', () => {
         const solution = new Solution();
         const copy = solution.duplicate('library')!;
-        expect(solution.items.map((item) => item.name).slice(-2)).toEqual(['Library', 'Library copy']);
+        const at = solution.items.findIndex((item) => item.id === 'library');
+        expect(solution.items.map((item) => item.name).slice(at, at + 2)).toEqual(['Library', 'Library copy']);
         expect(copy.id).not.toBe('library');
         copy.data.nodes.pop();
         expect(solution.find('library')!.data.nodes).toHaveLength(4);
@@ -55,6 +58,21 @@ describe('FlowStudio, the solution', () => {
         solution.remove('library');
         expect(solution.find('library')).toBeUndefined();
         expect(new Solution().draftOf('library')).toBeNull();
-        expect(new Solution().items).toHaveLength(4);
+        expect(new Solution().items.map((item) => item.id)).not.toContain('library');
+    });
+
+    it('keeps the connections the automations name, each under a name of its own', () => {
+        const solution = new Solution();
+        expect(solution.connectionProblem(-1, 'shop-db')).toBe('Another connection has this name.');
+        expect(solution.connectionProblem(-1, '2nd db')).toBe('Use letters, digits, - and _, from a letter.');
+        const at = solution.createConnection();
+        expect(solution.connections[at]).toEqual({ name: 'connection', type: 'database', description: '' });
+        expect(solution.editConnection(at, { name: 'crm-api' })).toBe('Another connection has this name.');
+        expect(solution.editConnection(at, { name: ' archive-db ', description: 'Old orders' })).toBeNull();
+        expect(new Solution().connections[at]).toMatchObject({ name: 'archive-db', description: 'Old orders' });
+        solution.removeConnection(at);
+        expect(new Solution().connections).toHaveLength(3);
+        solution.addConnections([{ name: 'shop-db', type: 'http', description: '' }, { name: 'files', type: 'http', description: '' }]);
+        expect(solution.connections.map((c) => c.name)).toEqual(['shop-db', 'sales-mail', 'crm-api', 'files']);
     });
 });

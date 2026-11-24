@@ -1,5 +1,9 @@
-import { Component, FromService, reactive } from '@motifx/core';
-import { Button, CheckBox, ComboBox, DropDown, ListBox, NumberBox, Stack, TextArea, TextBox } from '@motifx-community/ui';
+import { Component, FromService, reactive, untracked } from '@motifx/core';
+import { Button, CheckBox, ComboBox, DropDown, FormLayout, ListBox, NumberBox, Stack, TextArea, TextBox, schemaItems } from '@motifx-community/ui';
+import type { AutomationNode } from '../automation/automation-node';
+import { AutomationScope } from '../automation/scope';
+import { STEP_TYPES } from '../automation/step-types';
+import { CONNECTION_TYPES, type ConnectionType, type SolutionConnection } from '../model/connection';
 import { durationText } from '../documents/flow-kinds';
 import { COLUMN_TYPES, addColumn, editColumn, editColumnQuery, editRelation, moveColumn, removeColumn, renameTable, tableOf, type ManySide, type OneSide } from '../documents/tables';
 import { glyphIcon } from '../icons';
@@ -11,7 +15,14 @@ import { Solution } from '../model/Solution';
 import type { SqlJoinType } from '../sql/sql-ast';
 import { Workspace } from '../Workspace';
 
-type Mode = 'none' | 'document' | 'step' | 'connection' | 'table' | 'relation' | 'many';
+type Mode = 'none' | 'document' | 'step' | 'connection' | 'table' | 'relation' | 'many' | 'automationStep';
+
+/** What each type of connection reaches, as a person says it. */
+const CONNECTION_NAMES: Record<ConnectionType, () => string> = {
+    database: () => t('Database'),
+    email: () => t('Email account'),
+    http: () => t('Service')
+};
 
 const KIND_NAMES: Record<FlowStepKind, () => string> = {
     start: () => t('Start'),
@@ -33,7 +44,9 @@ export class PropertiesPanel extends Component<HTMLDivElement> {
      * Why the name typed cannot be the document's, the table's or the column's, until one that can is typed; and the
      * column chosen in the table's list.
      */
-    private readonly state = reactive({ nameProblem: null as string | null, tableProblem: null as string | null, columnProblem: null as string | null, column: '' });
+    private readonly state = reactive({ nameProblem: null as string | null, tableProblem: null as string | null, columnProblem: null as string | null, column: '', connection: 0, connectionProblem: null as string | null });
+    /** The settings of a step changed in the form and not made a step of the history yet: the step, and what they were. */
+    private pending: { id: string; before: Record<string, unknown> } | null = null;
 
     constructor() {
         super('div');
@@ -51,11 +64,13 @@ export class PropertiesPanel extends Component<HTMLDivElement> {
                 {() => {
                     switch (this.mode()) {
                         case 'none':
-                            return <p class="fs-quiet">{t('Open a workflow or a table diagram to see its properties.')}</p>;
+                            return <p class="fs-quiet">{t('Open a workflow, a table diagram or an automation to see its properties.')}</p>;
                         case 'many':
                             return <p class="fs-quiet">{() => t('{count} items selected.', { count: this.workspace.active?.state.selected ?? 0 })}</p>;
                         case 'step':
                             return this.stepFields();
+                        case 'automationStep':
+                            return this.automationStepFields();
                         case 'connection':
                             return this.connectionFields();
                         case 'table':
@@ -75,8 +90,8 @@ export class PropertiesPanel extends Component<HTMLDivElement> {
         if (!editor) return 'none';
         const { nodes, edges } = editor.state;
         if (nodes.length + edges.length > 1) return 'many';
-        if (nodes.length === 1) return editor.item.kind === 'workflow' ? 'step' : 'table';
-        if (edges.length === 1) return editor.item.kind === 'workflow' ? 'connection' : 'relation';
+        if (nodes.length === 1) return editor.item.kind === 'workflow' ? 'step' : editor.item.kind === 'automation' ? 'automationStep' : 'table';
+        if (edges.length === 1) return editor.item.kind === 'tables' ? 'relation' : 'connection';
         return 'document';
     }
 
@@ -150,6 +165,7 @@ export class PropertiesPanel extends Component<HTMLDivElement> {
                     updateOn="change"
                     stretch
                     readOnly={() => this.running()}
+                    x-display={() => this.workspace.active?.item.kind === 'workflow'}
                     helpText={t('The answer a decision gives for this way, such as Yes or No.')}
                     value={() => edge()?.label ?? ''}
                     onValueChanged={(e) => {
@@ -157,6 +173,172 @@ export class PropertiesPanel extends Component<HTMLDivElement> {
                         if (e.byUser && id) this.workspace.active!.editEdge(id, e.value ?? '');
                     }}
                 />
+            </Stack>
+        );
+    }
+
+    /** The step of the automation selected, read again after every change of the history. */
+    private automationStep(): AutomationNode | undefined {
+        const editor = this.workspace.active;
+        if (editor?.item.kind !== 'automation') return undefined;
+        void editor.state.revision;
+        const id = editor.state.nodes[0];
+        const node = id ? (editor.node(id) as AutomationNode | undefined) : undefined;
+        return node && node.kind in STEP_TYPES ? node : undefined;
+    }
+
+    private automationStepFields() {
+        const node = () => this.automationStep();
+        const type = () => (node() ? STEP_TYPES[node()!.kind] : undefined);
+        const gives = () => !!node() && !!type()?.output(node()!, this.workspace.automationContext());
+        return (
+            <Stack gap="md">
+                <h3 class="fs-properties__title">{() => type()?.name() ?? ''}</h3>
+                <TextBox
+                    label={t('Name')}
+                    updateOn="change"
+                    stretch
+                    readOnly={() => this.running()}
+                    value={() => node()?.text ?? ''}
+                    onValueChanged={(e) => {
+                        const id = node()?.id;
+                        if (e.byUser && id) this.workspace.active?.renameNode(id, (e.value ?? '').trim());
+                    }}
+                />
+                <p class="fs-quiet" x-display={gives}>
+                    {() => t('The steps after it read what it gives as steps.{id}.', { id: node()?.id ?? '' })}
+                </p>
+                <div class="fs-settings" ref={(host: Component<HTMLDivElement>) => this.drawSettings(host)} />
+            </Stack>
+        );
+    }
+
+    /**
+     * The settings of the step selected, as a form made from the schema of its kind, its expressions read with the names
+     * the step sees. It is made again when another step is chosen, or what its schema or its names are changes; else an
+     * undo writes the fields again. What is typed shows on the step at once, and the field left makes it one step of the
+     * history.
+     */
+    private drawSettings(host: Component<HTMLDivElement>): void {
+        let shown = '';
+        let form: FormLayout<Record<string, unknown>> | null = null;
+        const data = reactive({} as Record<string, unknown>);
+        const finish = () => {
+            const pending = this.pending;
+            this.pending = null;
+            if (pending) this.workspace.active?.recordSettings(pending.id, pending.before);
+        };
+        host.motif.setDisposable(finish);
+        host.bindings.watch(() => {
+            const node = this.automationStep();
+            const editor = this.workspace.active;
+            if (!node || !editor) return;
+            const context = this.workspace.automationContext();
+            const schema = STEP_TYPES[node.kind].settings(node, context);
+            const names = new AutomationScope(editor.nodes as AutomationNode[], editor.edges, context).namesOf(node.id);
+            const key = JSON.stringify([node.id, schema, names]);
+            untracked(() => {
+                const fresh = JSON.parse(JSON.stringify(node.settings ?? {})) as Record<string, unknown>;
+                if (key === shown && form) {
+                    // The same form: an undo or a redo writes its fields again.
+                    if (!this.pending) {
+                        for (const name of Object.keys(data)) delete data[name];
+                        Object.assign(data, fresh);
+                        form.refresh();
+                    }
+                    return;
+                }
+                finish();
+                shown = key;
+                for (const name of Object.keys(data)) delete data[name];
+                Object.assign(data, fresh);
+                host.controls.clear();
+                const id = node.id;
+                form = new FormLayout<Record<string, unknown>>({
+                    data,
+                    readOnly: () => this.running(),
+                    items: schemaItems(schema, { editorProps: { expression: { schema: names }, template: { schema: names } } }),
+                    onFieldChanged: () => {
+                        const now = this.workspace.active?.node(id) as AutomationNode | undefined;
+                        if (!now) return;
+                        this.pending ??= { id, before: JSON.parse(JSON.stringify(now.settings ?? {})) as Record<string, unknown> };
+                        this.workspace.active!.setSettings(id, data);
+                        this.workspace.checkSoon();
+                    }
+                });
+                form.motif.on('focusout', () => finish());
+                host.controls.add(form);
+            });
+        });
+    }
+
+    /** The connections of the solution, which the steps of its automations name: their names, types and descriptions. */
+    private connectionsFields() {
+        const solution = this.solution;
+        const at = () => Math.min(this.state.connection, solution.connections.length - 1);
+        const chosen = (): SolutionConnection | undefined => solution.connections[at()];
+        const edit = (patch: Partial<SolutionConnection>) => {
+            this.state.connectionProblem = solution.editConnection(at(), patch);
+            this.workspace.checkSoon();
+        };
+        return (
+            <Stack gap="sm">
+                <h4 class="fs-properties__subtitle">{t('Connections of the solution')}</h4>
+                <p class="fs-quiet">{t('The steps name them; the server that runs the automation knows their addresses and secrets.')}</p>
+                <ListBox<SolutionConnection, string>
+                    label={t('Connections')}
+                    items={() => solution.connections}
+                    textField={(c: SolutionConnection) => `${c.name}  ·  ${CONNECTION_NAMES[c.type]()}`}
+                    valueField="name"
+                    height={120}
+                    value={() => chosen()?.name ?? null}
+                    onValueChanged={(e) => {
+                        if (!e.byUser) return;
+                        this.state.connection = Math.max(0, solution.connections.findIndex((c) => c.name === e.value));
+                        this.state.connectionProblem = null;
+                    }}
+                />
+                <Stack orientation="horizontal" gap="xs" wrap>
+                    <Button
+                        text={t('Add')}
+                        size="sm"
+                        icon={glyphIcon('plus')}
+                        onclick={() => {
+                            this.state.connection = solution.createConnection();
+                            this.workspace.checkSoon();
+                        }}
+                    />
+                    <Button
+                        text={t('Remove')}
+                        size="sm"
+                        icon={glyphIcon('trash')}
+                        disabled={() => !chosen()}
+                        onclick={() => {
+                            solution.removeConnection(at());
+                            this.workspace.checkSoon();
+                        }}
+                    />
+                </Stack>
+                <Stack gap="sm" x-display={() => !!chosen()}>
+                    <TextBox
+                        label={t('Name')}
+                        updateOn="change"
+                        stretch
+                        value={() => chosen()?.name ?? ''}
+                        error={() => (this.state.connectionProblem ? t(this.state.connectionProblem) : null)}
+                        onValueChanged={(e) => e.byUser && edit({ name: e.value ?? '' })}
+                    />
+                    <DropDown
+                        label={t('Type')}
+                        items={CONNECTION_TYPES.map((type) => ({ value: type, text: CONNECTION_NAMES[type]() }))}
+                        textField="text"
+                        valueField="value"
+                        stretch
+                        value={() => chosen()?.type ?? 'database'}
+                        onValueChanged={(e) => e.byUser && edit({ type: e.value as ConnectionType })}
+                    />
+                    <TextBox label={t('Description')} updateOn="change" stretch value={() => chosen()?.description ?? ''} onValueChanged={(e) => e.byUser && edit({ description: (e.value ?? '').trim() })} />
+                </Stack>
             </Stack>
         );
     }
@@ -377,7 +559,7 @@ export class PropertiesPanel extends Component<HTMLDivElement> {
         const item = () => this.workspace.active?.item;
         return (
             <Stack gap="md">
-                <h3 class="fs-properties__title">{() => (item()?.kind === 'workflow' ? t('Workflow') : t('Table diagram'))}</h3>
+                <h3 class="fs-properties__title">{() => (item()?.kind === 'workflow' ? t('Workflow') : item()?.kind === 'automation' ? t('Automation') : t('Table diagram'))}</h3>
                 <TextBox
                     label={t('Name')}
                     updateOn="change"
@@ -400,6 +582,7 @@ export class PropertiesPanel extends Component<HTMLDivElement> {
                         if (e.byUser && id) this.solution.describe(id, e.value ?? '');
                     }}
                 />
+                <div x-display={() => item()?.kind === 'automation'}>{this.connectionsFields()}</div>
             </Stack>
         );
     }

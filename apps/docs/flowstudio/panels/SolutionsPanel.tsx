@@ -1,6 +1,6 @@
 import { Component, FromService, type ComponentBase } from '@motifx/core';
 import { Badge, TreeView, attachContextMenu, type MenuItem, type TreeViewItemClickEventArgs } from '@motifx-community/ui';
-import { FolderIcon, NewTableIcon, NewWorkflowIcon, SolutionIcon, WorkflowIcon, glyphIcon } from '../icons';
+import { AutomationIcon, FolderIcon, NewAutomationIcon, NewTableIcon, NewWorkflowIcon, SolutionIcon, WorkflowIcon, glyphIcon } from '../icons';
 import { countText, t } from '../locale';
 import type { ItemKind } from '../model/item-kind';
 import { Problems } from '../model/Problems';
@@ -21,7 +21,7 @@ type Row = Folder | SolutionItem;
 const isItem = (row: Row): row is SolutionItem => 'data' in row;
 
 /**
- * The Solutions panel: the solution, its Workflows and Tables folders and their items. Enter or a double click opens
+ * The Solutions panel: the solution, its Workflows, Tables and Automations folders and their items. Enter or a double click opens
  * an item; its context menu (a right click, the Menu key or Shift+F10) opens, renames, duplicates and deletes it, and a
  * folder's makes a new item in it.
  */
@@ -32,7 +32,8 @@ export class SolutionsPanel extends Component<HTMLDivElement> {
     private readonly root: Folder = { id: 'solution', name: t('FlowStudio demos'), parent: null };
     private readonly folders: Folder[] = [
         { id: 'workflow', name: t('Workflows'), parent: 'solution', kind: 'workflow' },
-        { id: 'tables', name: t('Tables'), parent: 'solution', kind: 'tables' }
+        { id: 'tables', name: t('Tables'), parent: 'solution', kind: 'tables' },
+        { id: 'automation', name: t('Automations'), parent: 'solution', kind: 'automation' }
     ];
     /** The part of each row drawn, for the row a right click is on. */
     private readonly rows = new Map<ComponentBase, Row>();
@@ -58,7 +59,7 @@ export class SolutionsPanel extends Component<HTMLDivElement> {
                 ref={(tree: TreeView<Row>) => (this.tree = tree)}
                 items={() => [this.root, ...this.folders, ...this.solution.items] as Row[]}
                 parentField={(row: Row) => (isItem(row) ? row.kind : row.parent)}
-                expandedKeys={['solution', 'workflow', 'tables']}
+                expandedKeys={['solution', 'workflow', 'tables', 'automation']}
                 value={() => this.workspace.state.active}
                 searchEnabled
                 itemTemplate={(row: Row, host: ComponentBase) => this.drawRow(row, host)}
@@ -70,7 +71,7 @@ export class SolutionsPanel extends Component<HTMLDivElement> {
     private drawRow(row: Row, host: ComponentBase): void {
         this.rows.set(host, row);
         host.motif.setDisposable(() => this.rows.delete(host));
-        const icon = isItem(row) ? (row.kind === 'workflow' ? WorkflowIcon : glyphIcon('table')) : row.parent ? FolderIcon : SolutionIcon;
+        const icon = isItem(row) ? (row.kind === 'workflow' ? WorkflowIcon : row.kind === 'automation' ? AutomationIcon : glyphIcon('table')) : row.parent ? FolderIcon : SolutionIcon;
         host.controls.add(
             <span class="fs-tree-row">
                 <span class="fs-tree-row__icon">{icon()}</span>
@@ -111,11 +112,11 @@ export class SolutionsPanel extends Component<HTMLDivElement> {
         if (!row) return null;
         const w = this.workspace;
         if (!isItem(row)) {
-            const workflows = row.kind !== 'tables';
-            const tables = row.kind !== 'workflow';
+            const all = !row.kind;
             return [
-                { key: 'new-workflow', text: t('New workflow'), icon: NewWorkflowIcon, visible: workflows, click: () => w.create('workflow') },
-                { key: 'new-tables', text: t('New table diagram'), icon: NewTableIcon, visible: tables, click: () => w.create('tables') }
+                { key: 'new-workflow', text: t('New workflow'), icon: NewWorkflowIcon, visible: all || row.kind === 'workflow', click: () => w.create('workflow') },
+                { key: 'new-tables', text: t('New table diagram'), icon: NewTableIcon, visible: all || row.kind === 'tables', click: () => w.create('tables') },
+                { key: 'new-automation', text: t('New automation'), icon: NewAutomationIcon, visible: all || row.kind === 'automation', click: () => w.create('automation') }
             ];
         }
         return [

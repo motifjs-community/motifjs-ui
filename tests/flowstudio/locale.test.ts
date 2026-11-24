@@ -48,6 +48,7 @@ function texts(): Set<string> {
             for (const m of text.matchAll(/step\('[^']*', '[^']*', '([^']*)'/g)) all.add(m[1]);
             for (const m of text.matchAll(/assignee: '([^']*)'/g)) all.add(m[1]);
             for (const m of text.matchAll(/link\('[^']*', '[^']*', '([^']*)'\)/g)) all.add(m[1]);
+            for (const m of text.matchAll(/auto\('[^']*', '[^']*', '([^']*)'/g)) all.add(m[1]);
         }
     }
     return all;

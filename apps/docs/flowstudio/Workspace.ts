@@ -1,12 +1,14 @@
 import { reactive, type ComponentBase } from '@motifx/core';
-import { TabDocument, commands, confirm, messageBox, type Command, type DiagramEdgePath, type TabDocumentManager, type TabLayout, type TabLayoutDocument } from '@motifx-community/ui';
+import { DropDown, FormLayout, TabDocument, commands, confirm, messageBox, type Command, type DiagramEdgePath, type TabDocumentManager, type TabLayout, type TabLayoutDocument } from '@motifx-community/ui';
+import type { AutomationContext, AutomationStepKind } from './automation/automation-node';
 import { ItemEditor } from './documents/ItemEditor';
 import { SqlDocument } from './documents/SqlDocument';
 import { pickFile, saveFile } from './files';
 import { addColumn, addRelation, attachTables, insertTable, relationProblem, tablesOf } from './documents/tables';
-import { SqlIcon, WorkflowIcon, glyphIcon } from './icons';
+import { AutomationIcon, SqlIcon, WorkflowIcon, glyphIcon } from './icons';
 import { countText, t } from './locale';
 import type { FlowStepKind } from './model/flow-node';
+import type { ConnectionType } from './model/connection';
 import type { ItemKind } from './model/item-kind';
 import { Output } from './model/Output';
 import type { Problem } from './model/problem';
@@ -18,10 +20,11 @@ import type { ViewSettings } from './model/view-settings';
 import { askFilter } from './parts/ask-filter';
 import { askName } from './parts/ask-name';
 import { askRelation } from './parts/ask-relation';
+import { checkItem } from './rules/check-item';
 import { checkTables } from './rules/table-rules';
-import { checkWorkflow } from './rules/workflow-rules';
 import { sqlScript } from './sql/sql-script';
 import type { SqlScript } from './sql/sql-ast';
+import type { TablesData } from './model/tables-query';
 
 const LAYOUT_KEY = 'flowstudio.layout';
 /** What the id of an item's `.sql` document starts with. */
@@ -72,6 +75,20 @@ export class Workspace {
         this.solution = solution;
         this.output = output;
         this.problems = problems;
+        // A setting that names a connection of the solution chooses among those of its type.
+        FormLayout.editors.set('connection', (props) => {
+            const { connectionType, ...rest } = props as { connectionType?: ConnectionType };
+            return new DropDown({ ...rest, items: () => solution.connections.filter((c) => !connectionType || c.type === connectionType), textField: 'name', valueField: 'name' });
+        });
+    }
+
+    /** What the automations read of the solution: its connections, and its table diagrams as they show now. */
+    automationContext(): AutomationContext {
+        void this.state.opened;
+        return {
+            connections: this.solution.connections,
+            diagrams: this.solution.ofKind('tables').map((item) => ({ name: item.name, data: (this.editors.get(item.id)?.shown() ?? this.solution.draftOf(item.id) ?? item.data) as TablesData }))
+        };
     }
 
     /** The editor of the active document. */
@@ -224,6 +241,14 @@ export class Workspace {
         this.backToDocument();
     }
 
+    /** Adds a step to the active automation (see `ItemEditor.insertAutomationStep`). */
+    insertAutomationStep(kind: AutomationStepKind): void {
+        const editor = this.active;
+        if (editor?.item.kind !== 'automation' || !this.editable) return;
+        editor.insertAutomationStep(kind);
+        this.backToDocument();
+    }
+
     /** Adds a table to the active diagram of tables (see `insertTable`). */
     insertTable(): void {
         const editor = this.active;
@@ -281,10 +306,11 @@ export class Workspace {
         if (this.checkTimer) clearTimeout(this.checkTimer);
         this.checkTimer = null;
         const found: Problem[] = [];
+        const context = this.automationContext();
         for (const item of this.solution.items) {
             const editor = this.editors.get(item.id);
             const data = editor ? editor.shown() : item.data;
-            found.push(...(item.kind === 'workflow' ? checkWorkflow(item, data) : checkTables(item, data)));
+            found.push(...checkItem(item, data, context));
         }
         const order = new Map(this.solution.items.map((item, k) => [item.id, k]));
         found.sort((a, b) => (a.severity === b.severity ? 0 : a.severity === 'error' ? -1 : 1) || order.get(a.item)! - order.get(b.item)!);
@@ -334,14 +360,14 @@ export class Workspace {
         const item = this.active?.item;
         if (!item) return;
         const name = `${item.name}.flowstudio.json`;
-        saveFile(name, writeSolutionFile([this.itemNow(item)]), 'application/json');
+        saveFile(name, writeSolutionFile([this.itemNow(item)], item.kind === 'automation' ? this.solution.connections : []), 'application/json');
         this.output.write(t('File'), t('Exported {name}.', { name }));
     }
 
     /** Saves every item of the solution in one FlowStudio file, the open ones as their documents show them. */
     exportSolution(): void {
         const name = `${t('FlowStudio solution')}.flowstudio.json`;
-        saveFile(name, writeSolutionFile(this.solution.items.map((item) => this.itemNow(item))), 'application/json');
+        saveFile(name, writeSolutionFile(this.solution.items.map((item) => this.itemNow(item)), this.solution.connections), 'application/json');
         this.output.write(t('File'), t('Exported {name}: {items}.', { name, items: countText(this.solution.items.length, 'item') }));
     }
 
@@ -374,6 +400,7 @@ export class Workspace {
             return;
         }
         const added = this.solution.add(read.items);
+        this.solution.addConnections(read.connections);
         this.output.write(t('File'), t('Opened {name}: {items}.', { name: file.name, items: countText(added.length, 'item') }));
         this.checkSoon();
         this.open(added[0].id);
@@ -464,7 +491,7 @@ export class Workspace {
             type: 'item',
             title: () => item.name,
             tooltip: () => item.description || item.name,
-            icon: item.kind === 'workflow' ? WorkflowIcon : glyphIcon('table'),
+            icon: item.kind === 'workflow' ? WorkflowIcon : item.kind === 'automation' ? AutomationIcon : glyphIcon('table'),
             dirty: () => editor.state.dirty,
             content: editor
         });
@@ -532,6 +559,7 @@ export class Workspace {
         const studio = (command: Omit<Command, 'scope' | 'category'>) => commands.add({ category: () => 'FlowStudio', scope: host, ...command });
         studio({ key: 'flow-new-workflow', text: () => t('New workflow'), shortcut: 'Ctrl+Alt+N', run: () => this.create('workflow') });
         studio({ key: 'flow-new-tables', text: () => t('New table diagram'), run: () => this.create('tables') });
+        studio({ key: 'flow-new-automation', text: () => t('New automation'), run: () => this.create('automation') });
         studio({ key: 'flow-open', text: () => t('Open'), shortcut: 'Mod+O', run: () => void this.openFile() });
         studio({ key: 'flow-save', text: () => t('Save'), shortcut: 'Mod+S', enabled: () => !!this.active?.state.dirty, run: () => this.save() });
         studio({ key: 'flow-save-all', text: () => t('Save all'), shortcut: 'Mod+Shift+S', enabled: () => this.anyDirty, run: () => this.saveAll() });

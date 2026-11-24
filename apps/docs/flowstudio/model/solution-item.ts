@@ -1,7 +1,7 @@
 import type { ItemKind } from './item-kind';
 import type { TablesData } from './tables-query';
 
-/** An item of the solution, as it was last saved: a workflow or a diagram of tables. */
+/** An item of the solution, as it was last saved: a workflow, a diagram of tables or an automation. */
 export interface SolutionItem {
     id: string;
     kind: ItemKind;

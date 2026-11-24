@@ -1,5 +1,7 @@
 import { Component, FromService, type ComponentBase } from '@motifx/core';
-import { STEP_DRAG_TYPE, TABLE_DRAG_TYPE } from '../documents/ItemEditor';
+import type { AutomationStepKind } from '../automation/automation-node';
+import { STEP_TYPES, type StepGroup } from '../automation/step-types';
+import { AUTOMATION_DRAG_TYPE, STEP_DRAG_TYPE, TABLE_DRAG_TYPE } from '../documents/ItemEditor';
 import { DecisionIcon, EndIcon, RelationIcon, StartIcon, TaskIcon, WaitIcon, glyphIcon } from '../icons';
 import { t } from '../locale';
 import type { FlowStepKind } from '../model/flow-node';
@@ -36,14 +38,49 @@ export class ToolboxPanel extends Component<HTMLDivElement> {
         this.class.add('fs-toolbox');
     }
 
+    /** A group of the steps of an automation: its title and a tool for each of its kinds. */
+    private automationGroup(group: StepGroup, title: string) {
+        const kinds = (Object.keys(STEP_TYPES) as AutomationStepKind[]).filter((kind) => STEP_TYPES[kind].group === group);
+        return (
+            <div class="fs-toolbox__group" role="group" aria-label={title}>
+                <h3 class="fs-toolbox__title">{title}</h3>
+                {kinds.map((kind) => (
+                    <button
+                        key={kind}
+                        type="button"
+                        class="fs-tool"
+                        draggable="true"
+                        ondragstart={(e: DragEvent) => {
+                            e.dataTransfer?.setData(AUTOMATION_DRAG_TYPE, kind);
+                            if (e.dataTransfer) e.dataTransfer.effectAllowed = 'copy';
+                        }}
+                        onclick={() => this.workspace.insertAutomationStep(kind)}
+                    >
+                        <span class={`fs-tool__icon fs-tool__icon--${kind}`}>{STEP_TYPES[kind].icon()}</span>
+                        <span class="fs-tool__text">
+                            <span class="fs-tool__name">{STEP_TYPES[kind].name()}</span>
+                            <span class="fs-tool__hint">{STEP_TYPES[kind].hint()}</span>
+                        </span>
+                    </button>
+                ))}
+            </div>
+        );
+    }
+
     override view() {
         const workflow = () => this.workspace.active?.item.kind === 'workflow';
         const tables = () => this.workspace.active?.item.kind === 'tables';
+        const automation = () => this.workspace.active?.item.kind === 'automation';
         return (
             <>
-                <p class="fs-quiet fs-toolbox__empty" x-display={() => !workflow() && !tables()}>
-                    {t('Open a workflow or a table diagram to add to it from here.')}
+                <p class="fs-quiet fs-toolbox__empty" x-display={() => !workflow() && !tables() && !automation()}>
+                    {t('Open a workflow, a table diagram or an automation to add to it from here.')}
                 </p>
+                <div class="fs-toolbox__steps" x-display={automation}>
+                    {this.automationGroup('trigger', t('Start'))}
+                    {this.automationGroup('action', t('Actions'))}
+                    {this.automationGroup('logic', t('Logic'))}
+                </div>
                 <div class="fs-toolbox__group" role="group" aria-label={t('Steps')} x-display={workflow}>
                     <h3 class="fs-toolbox__title">{t('Steps')}</h3>
                     {this.tools.map((tool) => (

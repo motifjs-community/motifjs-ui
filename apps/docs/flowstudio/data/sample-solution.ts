@@ -1,4 +1,6 @@
+import { data } from '@motifx-community/data';
 import type { DiagramEdge } from '@motifx-community/ui';
+import type { AutomationNode, AutomationStepKind } from '../automation/automation-node';
 import { t } from '../locale';
 import type { FlowNode, FlowStepData, FlowStepKind } from '../model/flow-node';
 import type { SolutionItem } from '../model/solution-item';
@@ -193,6 +195,78 @@ function library(): SolutionItem {
 }
 
 /** The demos of a new solution, made anew on each call: what Reset demos goes back to. */
+/** The orders still waiting to be shipped, before a day the query is given, with their customers. */
+function lateOrders(): SolutionItem {
+    return {
+        id: 'late-orders',
+        kind: 'tables',
+        name: t('Late orders'),
+        description: t('The orders still open before a day, with who to tell.'),
+        placed: false,
+        data: {
+            nodes: [
+                table('customers', [key(), { name: 'name', type: 'varchar(100)', checked: true, query: { alias: 'customer' } }, { name: 'email', type: 'varchar(200)', checked: true }]),
+                table('orders', [
+                    { ...key(), checked: true, query: { alias: 'order_id', sort: 'asc' } },
+                    { name: 'customer_id', type: 'int', foreignKey: true },
+                    { name: 'ordered_at', type: 'timestamp', checked: true },
+                    { name: 'status', type: 'varchar(20)' }
+                ])
+            ],
+            edges: [relation('orders', 'customer_id', 'customers')],
+            query: { where: data.and(data.where('orders.status', '=', 'open'), data.where('orders.ordered_at', '<', { parameter: 'before' })) }
+        }
+    };
+}
+
+/** A step of an automation, with the settings of its kind. */
+function auto(id: string, kind: AutomationStepKind, text: string, settings: Record<string, unknown> = {}): AutomationNode {
+    return { id, x: 0, y: 0, kind, text: t(text), settings };
+}
+
+/** A connection of an automation, from a port of a step to one of the next. */
+function way(source: string, sourcePort: string, target: string, targetPort = 'in'): DiagramEdge {
+    return { id: `${source}.${sourcePort}`, source, sourcePort, target, targetPort };
+}
+
+/** Every morning, the customers of the orders still open after a week hear that theirs is late. */
+function lateOrderReminders(): SolutionItem {
+    return {
+        id: 'late-order-reminders',
+        kind: 'automation',
+        name: t('Late order reminders'),
+        description: t('Every morning, each customer whose order is still open after a week gets an email.'),
+        placed: false,
+        data: {
+            nodes: [
+                auto('timer1', 'timer', 'Every morning', { every: 'day', time: '08:00', timeZone: 'Europe/Istanbul' }),
+                auto('query1', 'query', 'Find late orders', { connection: 'shop-db', diagram: t('Late orders'), parameters: { before: 'addDays(trigger.at, -7)' } }),
+                auto('decision1', 'decision', 'Any late orders?', { condition: 'steps.query1.count > 0' }),
+                auto('forEach1', 'forEach', 'Each late order', { list: 'steps.query1.rows' }),
+                auto('email1', 'email', 'Tell the customer', {
+                    account: 'sales-mail',
+                    to: 'item.email',
+                    subject: t('Your order {{ item.order_id }} is late'),
+                    body: `${t('Dear {{ item.customer }},')}\n${t("Your order of {{ formatDate(item.ordered_at, 'dd MMMM yyyy') }} is late. We are on it and will write again when it is on its way.")}`
+                }),
+                auto('set1', 'set', 'Count the reminders', { variable: 'sent', value: 'count(steps.query1.rows)' }),
+                auto('end1', 'end', 'Reminders sent'),
+                auto('end2', 'end', 'Nothing to send')
+            ],
+            edges: [
+                way('timer1', 'out', 'query1'),
+                way('query1', 'out', 'decision1'),
+                way('decision1', 'yes', 'forEach1'),
+                way('decision1', 'no', 'end2'),
+                way('forEach1', 'each', 'email1'),
+                way('email1', 'out', 'forEach1', 'next'),
+                way('forEach1', 'done', 'set1'),
+                way('set1', 'out', 'end1')
+            ]
+        }
+    };
+}
+
 export function sampleItems(): SolutionItem[] {
-    return [orderApproval(), customerOnboarding(), incidentResponse(), shopDatabase(), library()];
+    return [orderApproval(), customerOnboarding(), incidentResponse(), shopDatabase(), library(), lateOrders(), lateOrderReminders()];
 }

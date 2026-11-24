@@ -42,8 +42,11 @@ import {
     ZoomOutIcon,
     StepIcon,
     SqlIcon,
-    ImageIcon
+    ImageIcon,
+    NewAutomationIcon
 } from './icons';
+import type { AutomationStepKind } from './automation/automation-node';
+import { STEP_TYPES } from './automation/step-types';
 import { countText, t } from './locale';
 import type { FlowStepKind } from './model/flow-node';
 import { DESIGN_LANGUAGES, Look } from './model/Look';
@@ -89,7 +92,7 @@ export class Shell extends Component<HTMLDivElement> {
         }),
         output: new TabDocument({ id: 'output', type: 'panel', title: t('Output'), icon: OutputIcon, closable: false, content: () => new OutputPanel() })
     };
-    private readonly tabs: RibbonTab[] = [this.homeTab(), this.viewTab(), this.workflowTab(), this.tablesTab()];
+    private readonly tabs: RibbonTab[] = [this.homeTab(), this.viewTab(), this.workflowTab(), this.tablesTab(), this.automationTab()];
     private readonly quick: RibbonCommand[] = [
         { key: 'save', command: 'flow-save', text: t('Save'), glyph: 'save' },
         { key: 'undo', command: 'undo', text: t('Undo'), glyph: 'undo' },
@@ -217,6 +220,7 @@ export class Shell extends Component<HTMLDivElement> {
                     commands: [
                         { key: 'new-workflow', command: 'flow-new-workflow', text: t('New workflow'), icon: NewWorkflowIcon, size: 'large' },
                         { key: 'new-tables', command: 'flow-new-tables', text: t('New table diagram'), icon: NewTableIcon, size: 'large' },
+                        { key: 'new-automation', command: 'flow-new-automation', text: t('New automation'), icon: NewAutomationIcon, size: 'large' },
                         { key: 'save', command: 'flow-save', text: t('Save'), glyph: 'save' },
                         { key: 'save-all', command: 'flow-save-all', text: t('Save all'), icon: SaveAllIcon }
                     ]
@@ -498,11 +502,40 @@ export class Shell extends Component<HTMLDivElement> {
         };
     }
 
+    /** The tab of an automation, in the context color while one is the active document. */
+    private automationTab(): RibbonTab {
+        const w = this.workspace;
+        const step = (kind: AutomationStepKind, size?: 'large'): RibbonCommand => ({
+            key: `insert-${kind}`,
+            text: STEP_TYPES[kind].name(),
+            icon: STEP_TYPES[kind].icon,
+            size,
+            hint: STEP_TYPES[kind].hint(),
+            enabled: () => w.editable,
+            click: () => w.insertAutomationStep(kind)
+        });
+        return {
+            key: 'automation',
+            text: t('&Design'),
+            context: t('Automation Tools'),
+            visible: () => w.active?.item.kind === 'automation',
+            groups: [
+                { key: 'trigger', text: t('Start'), commands: [step('timer', 'large')] },
+                { key: 'actions', text: t('Actions'), commands: [step('query', 'large'), step('http', 'large'), step('email', 'large')] },
+                { key: 'logic', text: t('Logic'), commands: [step('decision'), step('set'), step('forEach'), step('end')] },
+                this.linesGroup(),
+                this.arrangeGroup(),
+                this.checkGroup()
+            ]
+        };
+    }
+
     private menuItems() {
         const w = this.workspace;
         return [
             { key: 'new-workflow', text: t('New &workflow'), icon: NewWorkflowIcon, click: () => w.create('workflow') },
             { key: 'new-tables', text: t('New &table diagram'), icon: NewTableIcon, click: () => w.create('tables') },
+            { key: 'new-automation', text: t('New a&utomation'), icon: NewAutomationIcon, click: () => w.create('automation') },
             { key: 'open', text: t('&Open…'), glyph: 'file', hint: t('Adds the items of a FlowStudio file to the solution'), click: () => void w.openFile() },
             { key: 'save', text: t('&Save'), glyph: 'save', click: () => w.save() },
             { key: 'save-all', text: t('Save &all'), icon: SaveAllIcon, click: () => w.saveAll() },
@@ -558,7 +591,7 @@ export class Shell extends Component<HTMLDivElement> {
     private about(): void {
         void messageBox({
             title: t('About FlowStudio'),
-            text: t('A studio for workflows and database tables, built with @motifx-community/ui as one MotifJS application: the ribbon, the document manager with its docked panels, the tree, the grid and the diagram of the kit. Every workflow and table is made up.'),
+            text: t('A studio for workflows, database tables and automations, built with @motifx-community/ui as one MotifJS application: the ribbon, the document manager with its docked panels, the tree, the grid, the form and the diagram of the kit. Every workflow, table and automation is made up.'),
             tone: 'info'
         });
     }

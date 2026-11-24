@@ -4,6 +4,8 @@ import { sampleItems } from '../../apps/docs/flowstudio/data/sample-solution';
 import type { FlowNode, FlowStepData, FlowStepKind } from '../../apps/docs/flowstudio/model/flow-node';
 import type { TableColumn, TableNode } from '../../apps/docs/flowstudio/model/table-node';
 import type { TablesData } from '../../apps/docs/flowstudio/model/tables-query';
+import { sampleConnections } from '../../apps/docs/flowstudio/model/connection';
+import { checkItem } from '../../apps/docs/flowstudio/rules/check-item';
 import { checkTables } from '../../apps/docs/flowstudio/rules/table-rules';
 import { checkWorkflow } from '../../apps/docs/flowstudio/rules/workflow-rules';
 
@@ -22,10 +24,9 @@ function good(): { nodes: FlowNode[]; edges: DiagramEdge[] } {
 
 describe('FlowStudio, the rules of a workflow', () => {
     it('find nothing in the demos, in a good workflow, or in an empty one', () => {
-        for (const demo of sampleItems()) {
-            const check = demo.kind === 'workflow' ? checkWorkflow : checkTables;
-            expect(check(demo, demo.data)).toEqual([]);
-        }
+        const demos = sampleItems();
+        const context = { connections: sampleConnections(), diagrams: demos.filter((d) => d.kind === 'tables').map((d) => ({ name: d.name, data: d.data })) };
+        for (const demo of demos) expect(checkItem(demo, demo.data, context)).toEqual([]);
         expect(codes(good())).toEqual([]);
         expect(codes({ nodes: [] })).toEqual([]);
     });

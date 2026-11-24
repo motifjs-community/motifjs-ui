@@ -1,5 +1,8 @@
 import { Component, reactive } from '@motifx/core';
 import { Diagram, type DiagramData, type DiagramEdge, type DiagramEdgePath, type DiagramHistoryChangedEventArgs, type DiagramNode, type DiagramNodeKind, type DiagramPoint } from '@motifx-community/ui';
+import { automationKinds } from '../automation/automation-kinds';
+import type { AutomationNode, AutomationStepKind } from '../automation/automation-node';
+import { STEP_TYPES } from '../automation/step-types';
 import { t } from '../locale';
 import type { FlowNode, FlowStepData, FlowStepKind } from '../model/flow-node';
 import { SavedMark } from '../model/SavedMark';
@@ -22,14 +25,25 @@ const NEW_STEPS: Record<FlowStepKind, () => { text: string; data: FlowStepData }
 /** What a step dragged from the Toolbox carries: its kind. A table dragged from it carries nothing more. */
 export const STEP_DRAG_TYPE = 'application/x-flowstudio-step';
 export const TABLE_DRAG_TYPE = 'application/x-flowstudio-table';
+export const AUTOMATION_DRAG_TYPE = 'application/x-flowstudio-automation-step';
+
+/** What a document of each kind takes from the Toolbox. */
+const DRAG_TYPES: Record<SolutionItem['kind'], string> = { workflow: STEP_DRAG_TYPE, tables: TABLE_DRAG_TYPE, automation: AUTOMATION_DRAG_TYPE };
+
+/** The kinds of the nodes of a document of each kind; a diagram of tables uses the built-in `table` kind. */
+const KINDS: Record<SolutionItem['kind'], Record<string, DiagramNodeKind>> = {
+    workflow: flowKinds as unknown as Record<string, DiagramNodeKind>,
+    tables: {},
+    automation: automationKinds as unknown as Record<string, DiagramNodeKind>
+};
 
 /** The room left between a step and the one added after it, and the grid new steps stand on. */
 const GAP = 80;
 const GRID = 10;
 
-/** The steps of a workflow up to four connections from its start; all of them when it has no start. */
+/** The steps of a workflow up to four connections from its start (an automation's timer); all of them when it has none. */
 function beginning(data: DiagramData): string[] | undefined {
-    const starts = data.nodes.filter((node) => node.kind === 'start').map((node) => node.id);
+    const starts = data.nodes.filter((node) => node.kind === 'start' || node.kind === 'timer').map((node) => node.id);
     if (!starts.length) return undefined;
     const found = new Set(starts);
     let ring = starts;
@@ -111,12 +125,12 @@ export class ItemEditor extends Component<HTMLDivElement> {
             label: () => item.name,
             nodes: this.nodes,
             edges: this.edges,
-            // The steps of a workflow are drawn by their kinds; a diagram of tables uses the built-in `table` kind.
-            kinds: item.kind === 'workflow' ? (flowKinds as unknown as Record<string, DiagramNodeKind>) : {},
+            // The steps of a workflow and of an automation are drawn by their kinds.
+            kinds: KINDS[item.kind],
             ...(data.viewport ? { viewport: data.viewport } : {}),
             autoLayout: !item.placed && !draft,
             layoutOptions: { direction: 'right' },
-            edgePath: item.kind === 'workflow' ? 'rounded-orthogonal' : 'rounded-step',
+            edgePath: item.kind === 'tables' ? 'rounded-step' : 'rounded-orthogonal',
             background: () => (view.grid ? 'dots' : 'none'),
             snapToGrid: () => view.snap,
             gridSize: GRID,
@@ -139,12 +153,12 @@ export class ItemEditor extends Component<HTMLDivElement> {
                 e.edge.targetMarker ??= 'one';
             }
         });
-        // Never seen: a workflow opens on its first steps, at a size to read, a diagram of tables on all of it.
-        if (!data.viewport) this.diagram.fit({ nodes: item.kind === 'workflow' ? beginning(data) : undefined, minZoom: 0.6 });
+        // Never seen: a workflow or an automation opens on its first steps, at a size to read, a diagram of tables on all of it.
+        if (!data.viewport) this.diagram.fit({ nodes: item.kind === 'tables' ? undefined : beginning(data), minZoom: 0.6 });
         this.controls.add(this.diagram);
         // A step or a table dragged from the Toolbox stands where it is dropped.
         this.motif.on('dragover', (_: unknown, e: DragEvent) => {
-            if (!this.state.running && e.dataTransfer?.types.includes(item.kind === 'workflow' ? STEP_DRAG_TYPE : TABLE_DRAG_TYPE)) {
+            if (!this.state.running && e.dataTransfer?.types.includes(DRAG_TYPES[item.kind])) {
                 e.preventDefault();
                 e.dataTransfer.dropEffect = 'copy';
             }
@@ -155,6 +169,14 @@ export class ItemEditor extends Component<HTMLDivElement> {
             if (item.kind === 'tables' && e.dataTransfer?.types.includes(TABLE_DRAG_TYPE)) {
                 e.preventDefault();
                 this.dropped?.(at);
+                this.diagram.focus();
+                return;
+            }
+            if (item.kind === 'automation') {
+                const step = e.dataTransfer?.getData(AUTOMATION_DRAG_TYPE) as AutomationStepKind | undefined;
+                if (!step || !(step in STEP_TYPES)) return;
+                e.preventDefault();
+                this.insertAutomationStep(step, at);
                 this.diagram.focus();
                 return;
             }
@@ -284,10 +306,32 @@ export class ItemEditor extends Component<HTMLDivElement> {
      * (an end gives no connection, a start takes none), else in the middle of the view; the new step is selected.
      */
     insertStep(kind: FlowStepKind, at?: DiagramPoint): void {
-        const d = this.diagram;
         const selected = !at && this.state.nodes.length === 1 ? (this.node(this.state.nodes[0]) as FlowNode | undefined) : undefined;
         const fresh = NEW_STEPS[kind]();
         const node: FlowNode = { id: this.freeId('step'), x: 0, y: 0, kind, text: fresh.text, data: fresh.data };
+        const joined = selected && selected.kind !== 'end' && kind !== 'start';
+        this.insertNode(node, at, selected, joined ? { id: this.freeId('link'), source: selected.id, target: node.id } : null);
+    }
+
+    /**
+     * Adds a step of an automation, as `insertStep` does: joined from the first way out of the step selected that leads
+     * nowhere yet (else its first), to its own first way in, when both have one. Its id is a name its kind starts
+     * (`query2`), which the expressions after it read.
+     */
+    insertAutomationStep(kind: AutomationStepKind, at?: DiagramPoint): void {
+        const type = STEP_TYPES[kind];
+        const selected = !at && this.state.nodes.length === 1 ? (this.node(this.state.nodes[0]) as AutomationNode | undefined) : undefined;
+        const node: AutomationNode = { id: this.freeId(kind, ''), x: 0, y: 0, kind, text: type.name(), settings: type.start() };
+        const outs = selected ? (STEP_TYPES[selected.kind]?.ports ?? []).filter((port) => port.direction === 'source') : [];
+        const free = outs.find((port) => !this.edges.some((edge) => edge.source === selected!.id && edge.sourcePort === port.id)) ?? outs[0];
+        const into = type.ports.find((port) => port.direction === 'target');
+        const edge = selected && free && into ? { id: this.freeId(`${selected.id}.${free.id}`, '-'), source: selected.id, sourcePort: free.id, target: node.id, targetPort: into.id } : null;
+        this.insertNode(node, at, selected, edge);
+    }
+
+    /** Places a new node and its connection from the step selected, as one step; the new node is selected. */
+    private insertNode(node: DiagramNode, at: DiagramPoint | undefined, selected: DiagramNode | undefined, edge: DiagramEdge | null): void {
+        const d = this.diagram;
         const after = selected ? d.nodeRect(selected.id) : null;
         if (at) {
             node.x = snap(at.x - 70);
@@ -298,8 +342,6 @@ export class ItemEditor extends Component<HTMLDivElement> {
             const wanted = after ? { x: after.x + after.width + GAP, y: after.y } : { x: area.x + area.width / 2 - 70, y: area.y + area.height / 2 - 24 };
             Object.assign(node, freePlace(d, wanted, { width: 150, height: 48 }));
         }
-        const joined = selected && selected.kind !== 'end' && kind !== 'start';
-        const edge: DiagramEdge | null = joined ? { id: this.freeId('link'), source: selected.id, target: node.id } : null;
         this.change(
             () => {
                 this.nodes.push(node);
@@ -334,9 +376,45 @@ export class ItemEditor extends Component<HTMLDivElement> {
         );
     }
 
-    private freeId(prefix: string): string {
-        for (let n = this.nodes.length + this.edges.length + 1; ; n++) {
-            const id = `${prefix}-${n}`;
+    /**
+     * Writes a step's settings as they are typed, with no step of the history: its card shows them at once. The field
+     * left makes them one step (`recordSettings`).
+     */
+    setSettings(id: string, settings: Record<string, unknown>): void {
+        const node = this.node(id) as AutomationNode | undefined;
+        if (!node) return;
+        node.settings = JSON.parse(JSON.stringify(settings)) as Record<string, unknown>;
+        this.diagram.refresh();
+    }
+
+    /** Makes a change of a step's settings, already written, one step of the history: `before` comes back on undo. */
+    recordSettings(id: string, before: Record<string, unknown>): void {
+        const node = this.node(id) as AutomationNode | undefined;
+        if (!node || JSON.stringify(before) === JSON.stringify(node.settings)) return;
+        const after = JSON.parse(JSON.stringify(node.settings)) as Record<string, unknown>;
+        const put = (settings: Record<string, unknown>) => {
+            node.settings = JSON.parse(JSON.stringify(settings)) as Record<string, unknown>;
+            this.diagram.refresh();
+        };
+        this.diagram.record({ undo: () => put(before), redo: () => put(after), nodes: [node] });
+    }
+
+    /** Changes a step's name, as one step. */
+    renameNode(id: string, text: string): void {
+        const node = this.node(id);
+        if (!node || node.text === text) return;
+        const before = node.text;
+        this.change(
+            () => (node.text = text),
+            () => (node.text = before),
+            [node]
+        );
+    }
+
+    /** An id no node or connection has: the prefix and a number after `joiner` (an automation's step: `query2`). */
+    private freeId(prefix: string, joiner = '-'): string {
+        for (let n = joiner ? this.nodes.length + this.edges.length + 1 : 1; ; n++) {
+            const id = `${prefix}${joiner}${n}`;
             if (!this.node(id) && !this.edge(id)) return id;
         }
     }

@@ -61,3 +61,7 @@ export const PaletteIcon = icon('M12 3.5a8.5 8.5 0 0 0 0 17c1.1 0 1.7-.8 1.7-1.7
 export const StepIcon = icon('M5 13a7 7 0 0 1 12.5-4.3M18 4.5v4.5h-4.5M10.5 18.5h3');
 export const ImageIcon = icon('M4.5 5.5h15v13h-15zM4.5 15.5l4.5-4.5 4 4 2.5-2.5 4 4M15 9.5h.01');
 export const SqlIcon = icon('M7 3.5h7l4 4v13H7zM14 3.5v4h4M10.5 12l-2 2 2 2M14.5 12l2 2-2 2');
+export const AutomationIcon = icon('M13.5 3.5 6 13.5h5.5l-1 7 7.5-10h-5.5z');
+export const NewAutomationIcon = icon('M11.5 3.5 4.5 12.5h5l-1 6.5 4-5.5M18 12v8M14 16h8');
+export const HttpIcon = icon('M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17zM3.5 12h17M12 3.5c2.3 2.5 3.4 5.3 3.4 8.5s-1.1 6-3.4 8.5c-2.3-2.5-3.4-5.3-3.4-8.5s1.1-6 3.4-8.5z');
+export const ConnectionIcon = icon('M9 15l6-6M7.5 11.5 5 14a3.5 3.5 0 0 0 5 5l2.5-2.5M16.5 12.5 19 10a3.5 3.5 0 0 0-5-5l-2.5 2.5');
