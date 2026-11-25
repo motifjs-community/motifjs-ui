@@ -1,5 +1,6 @@
+import { errorHandler } from '@motifx/core';
 import { data } from '@motifx-community/data';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mount, settled } from '../../../tests/helpers';
 import { PivotGrid } from './PivotGrid';
 import type { PivotGridField } from './pivot-grid-field';
@@ -108,6 +109,49 @@ describe('PivotGrid read in parts', () => {
     await grid.dispose();
   });
 
+  it('places members open by default by the counts of their parts where the server counts them, never reading every one', async () => {
+    class Counting extends Server {
+      protected override backendCapabilities(): data.Capabilities {
+        return { ...super.backendCapabilities(), pivotBlocks: true };
+      }
+      protected override async loadPivotBlockCounts(o: data.PivotBlocksOptions<Sale>): Promise<unknown> {
+        this.asked.push(`blocks ${o.parents.length}`);
+        return data.pivotBlocks(SALES, o, this.evaluateContext);
+      }
+    }
+    // Every city open, every customer open (250 a city), their months below.
+    const fields: PivotGridField<Sale>[] = [
+      { field: 'city', title: 'City', area: 'row', expanded: true },
+      { field: 'customer', title: 'Customer', area: 'row', expanded: true },
+      { field: 'month', title: 'Month', type: 'number', area: 'row' },
+      { field: 'amount', title: 'Amount', type: 'number', area: 'data', summaryType: 'sum' },
+    ];
+    const server = new Counting();
+    const grid = mount(new PivotGrid<Sale>({ dataSource: new data.DataSource<Sale, number>({ adapter: server }), fields, rowHeight: 30, locale: 'en-US' } as PivotGridProps<Sale>));
+    const memory = mount(new PivotGrid<Sale>({ data: SALES, fields, rowHeight: 30, locale: 'en-US' } as PivotGridProps<Sale>));
+    for (const g of [grid, memory]) {
+      Object.defineProperty(g.viewport.element, 'clientWidth', { configurable: true, get: () => 900 });
+      Object.defineProperty(g.viewport.element, 'clientHeight', { configurable: true, get: () => 400 });
+      (g as unknown as { askMeasure(): void }).askMeasure();
+    }
+    await settle();
+    // The cities in one part with what stands below each, then the counts of the customers' parts of the city in view.
+    expect(server.asked.filter((a) => a.startsWith('blocks'))).toEqual(['blocks 1']);
+    expect(server.asked.filter((a) => a.includes('+all'))).toEqual([]);
+    expect(grid.viewport.element.getAttribute('aria-rowcount')).toBe(memory.viewport.element.getAttribute('aria-rowcount'));
+    await until(() => rows(grid).length > 0 && rows(grid).every((r) => !r.includes('…')) && grid.body.element.querySelectorAll('[data-loading]').length === 0);
+    expect(rows(grid).slice(0, 8)).toEqual(rows(memory).slice(0, 8));
+    // Far down, the parts there are read and laid out as in memory.
+    scrollTo(grid, 20000);
+    scrollTo(memory, 20000);
+    await until(() => grid.body.element.querySelectorAll('[data-loading], .mx-pivot-grid__row[data-kind="loading"]').length === 0);
+    await settle();
+    expect(rows(grid).slice(2, 8)).toEqual(rows(memory).slice(2, 8));
+    expect(server.asked.filter((a) => a.includes('+all'))).toEqual([]);
+    await grid.dispose();
+    await memory.dispose();
+  });
+
   it('asks for the members that are not empty with showEmptyRows and showEmptyColumns off', async () => {
     const fields: PivotGridField<Sale>[] = [...FIELDS.slice(0, 2), { field: 'bonus', title: 'Bonus', type: 'number', area: 'data', summaryType: 'max' }];
     const { grid, server } = await make({ fields, showEmptyRows: false, showEmptyColumns: false });
@@ -211,9 +255,15 @@ describe('PivotGrid read in parts', () => {
     expect(running.values).toEqual(months.map((m) => [v('C0000', m), v('C0001', m)].reduce<number | undefined>((sum, x) => (x === undefined ? sum : (sum ?? 0) + x), undefined)));
     // The running totals come from the data layer with the values, in one request.
     expect(running.asked.filter((a) => a.startsWith('cells'))).toEqual([expect.stringMatching(/^cells \d+x\d+ running$/)]);
-    // Customers ordered here by their texts come whole, and are added up here.
-    const here = await shown({ runningTotal: 'row' }, { sortBy: 'text' });
-    expect(here.values).toEqual(running.values);
+    // Customers to be ordered by their texts are read in parts all the same, in the server's order: development hears of it.
+    const development = vi.spyOn(errorHandler, 'isDevelopment').mockReturnValue(true);
+    const report = vi.spyOn(errorHandler, 'reportSuppressed').mockImplementation(() => {});
+    const byText = await shown({ runningTotal: 'row' }, { sortBy: 'text' });
+    expect(byText.values).toEqual(running.values);
+    expect(byText.asked.filter((a) => a.includes('+all'))).toEqual([]);
+    expect(report).toHaveBeenCalledWith('PivotGrid', expect.objectContaining({ message: expect.stringContaining("in the server's order") }));
+    development.mockRestore();
+    report.mockRestore();
   });
 
   it('copies the ranges once their cells are read, and tells when they are too many', async () => {

@@ -4,6 +4,7 @@ import { ordersSource, type Order } from './orders';
 
 const PLACES = [
   { value: 'down', text: 'Customers down' },
+  { value: 'open', text: 'Customers open' },
   { value: 'across', text: 'Customers across' },
 ];
 
@@ -22,19 +23,30 @@ export default function Parts() {
     s.last = Math.round(e.ms);
   });
   const amount: PivotGridField<Order> = { field: 'amount', title: 'Amount', type: 'number', area: 'data', summaryType: 'sum', format: { maximumFractionDigits: 0 } };
-  const fields = (): PivotGridField<Order>[] =>
-    s.place === 'down'
-      ? [
-          { field: 'region', title: 'Region', area: 'row', expanded: true },
-          { field: 'customer', title: 'Customer', area: 'row' },
-          { field: 'date', title: 'Date', type: 'date', area: 'column', groupInterval: ['year', 'quarter'] },
-          amount,
-        ]
-      : [
-          { field: 'date', title: 'Date', type: 'date', area: 'row', groupInterval: ['year', 'quarter'] },
-          { field: 'customer', title: 'Customer', area: 'column' },
-          amount,
-        ];
+  const fields = (): PivotGridField<Order>[] => {
+    if (s.place === 'down') {
+      return [
+        { field: 'region', title: 'Region', area: 'row', expanded: true },
+        { field: 'customer', title: 'Customer', area: 'row' },
+        { field: 'date', title: 'Date', type: 'date', area: 'column', groupInterval: ['year', 'quarter'] },
+        amount,
+      ];
+    }
+    // Every customer open with its years below: placed by how many stand below each part, read as the view reaches them.
+    if (s.place === 'open') {
+      return [
+        { field: 'region', title: 'Region', area: 'row', expanded: true },
+        { field: 'customer', title: 'Customer', area: 'row', expanded: true },
+        { field: 'date', title: 'Year', type: 'date', area: 'row', groupInterval: 'year' },
+        amount,
+      ];
+    }
+    return [
+      { field: 'date', title: 'Date', type: 'date', area: 'row', groupInterval: ['year', 'quarter'] },
+      { field: 'customer', title: 'Customer', area: 'column' },
+      amount,
+    ];
+  };
 
   return (
     <>

@@ -6,6 +6,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Changed
+
+- A `PivotGrid` read in parts places a level open by default with a level below it by counts, where the adapter provides
+  them (`capabilities.pivotBlocks` of `motifjs-data`: `loadPivotBlocks`, and `descendants` of the members), where it
+  read every member of the level first; an adapter without them has such a level read whole as before. With every one
+  of the remote data page's 100,000 customers open ("Customers open", 400,000 lines) the first view takes 19 KB in four
+  requests, where it took 11 MB. Docs: "What is read whole" on the "Remote data" page.
+- The parts a `PivotGrid` keeps are counted in members, not in parts, and a view never lets go of what it asks for:
+  members with few children open in number asked for the same parts over and over (a scroll of 20 steps: 124 requests,
+  now 3).
+- A `PivotGrid` read in parts reads a level ordered by `compare` or by texts (`sortBy: 'text'`) in parts too, in the
+  server's order by its values, where it read every member of each parent first to order them; development is told
+  so once per field. A pivot read whole keeps both orders.
+
 ### Fixed
 
 - A `PivotGrid` read in parts asks for the crossings it misses in a few rectangles, the rows that miss the same columns

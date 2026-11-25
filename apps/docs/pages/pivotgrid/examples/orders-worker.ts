@@ -55,23 +55,54 @@ function under(levels: readonly data.PivotLevel<Order>[], paths: readonly (reado
   return null;
 }
 
-/** Every member of a parent, ordered, by what was asked: the next part of the list is taken from them. */
+/** Every member of a parent, ordered, by what was asked: the parts of a long list are taken from it, and counted. */
 const ordered = new Map<string, data.PivotSliceResult>();
+const LONG = 1000;
+
+/** The children of these members, ordered: the lists not kept in one pass over their orders; the long ones are kept. */
+function lists(asked: Omit<data.PivotMembersOptions<Order>, 'slices'>, parents: readonly (readonly unknown[])[]): data.PivotSliceResult[] {
+  const { levels, filter, keep, measures, sortBySummary, nonEmpty = false, childCounts = false, descendants = 0 } = asked;
+  const same = JSON.stringify([levels, filter, keep, measures, sortBySummary, nonEmpty, childCounts, descendants]);
+  const ids = parents.map((parent) => same + JSON.stringify(parent));
+  const found = new Map<string, data.PivotSliceResult>();
+  const missing = new Map<string, readonly unknown[]>();
+  ids.forEach((id, i) => {
+    const kept = ordered.get(id);
+    if (kept) found.set(id, kept);
+    else missing.set(id, parents[i]);
+  });
+  if (missing.size) {
+    const slices = [...missing.values()].map((parent) => ({ parent }));
+    const read = data.pivotMembers(under(levels, slices.map((s) => s.parent)) ?? orders, { ...asked, slices }, ctx).slices;
+    [...missing.keys()].forEach((id, i) => {
+      found.set(id, read[i]);
+      if (read[i].total >= LONG) ordered.set(id, read[i]);
+      if (ordered.size > 64) ordered.delete(ordered.keys().next().value!);
+    });
+  }
+  return ids.map((id) => found.get(id)!);
+}
 
 function members(o: data.PivotMembersOptions<Order>): data.PivotMembersResult {
   if (o.find?.length) return data.pivotMembers(under(o.levels, o.slices.map((s) => s.parent)) ?? orders, o, ctx);
-  const { slices, ...asked } = o;
+  const all = lists(o, o.slices.map((slice) => slice.parent));
   return {
-    slices: slices.map((slice) => {
-      const id = JSON.stringify([asked, slice.parent]);
-      let all = ordered.get(id);
-      if (!all) {
-        all = data.pivotMembers(under(o.levels, [slice.parent]) ?? orders, { ...asked, slices: [{ parent: slice.parent }] }, ctx).slices[0];
-        ordered.set(id, all);
-        if (ordered.size > 64) ordered.delete(ordered.keys().next().value!);
-      }
-      const skip = slice.skip ?? 0;
-      return { parent: slice.parent, total: all.total, members: slice.take === undefined ? all.members.slice(skip) : all.members.slice(skip, skip + slice.take) };
+    slices: o.slices.map(({ parent, skip = 0, take }, i) => ({ parent, total: all[i].total, members: all[i].members.slice(skip, take === undefined ? undefined : skip + take) })),
+  };
+}
+
+/** How many members stand below each part of the children of members open by default. */
+function blocks(o: data.PivotBlocksOptions<Order>): data.PivotBlocksResult {
+  const all = lists({ ...o, descendants: o.depth }, o.parents);
+  return {
+    blocks: o.parents.map((parent, i) => {
+      const { total, members } = all[i];
+      const size = o.size ?? Math.max(1, total);
+      const counts = Array.from({ length: Math.ceil(total / size) }, (_, n) => {
+        const part = members.slice(n * size, (n + 1) * size);
+        return [part.length, ...Array.from({ length: o.depth }, (_, level) => part.reduce((sum, m) => sum + (m.descendants?.[level] ?? 0), 0))];
+      });
+      return { parent, total, counts };
     }),
   };
 }
@@ -85,6 +116,8 @@ function answer(body: Record<string, unknown>): unknown {
       const r = data.pivotCounts(under(o.levels, o.paths) ?? orders, o, ctx);
       return { counts: o.paths.map((path) => ({ path, count: r.childCount(path) })) };
     }
+    case 'blocks':
+      return blocks(body as unknown as data.PivotBlocksOptions<Order>);
     case 'cells': {
       const o = body as unknown as data.PivotCellsOptions<Order>;
       // The orders of one axis's members hold every crossing: those of the axis that has fewer are counted. A running

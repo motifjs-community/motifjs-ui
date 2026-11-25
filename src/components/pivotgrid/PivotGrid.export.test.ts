@@ -185,12 +185,24 @@ class Server extends data.ArrayAdapter<Sale, number> {
   }
 }
 
+/** The same, which also counts what stands below members open by default. */
+class Counting extends Server {
+  blockReads = 0;
+  protected override backendCapabilities(): data.Capabilities {
+    return { ...super.backendCapabilities(), pivotBlocks: true };
+  }
+  protected override async loadPivotBlockCounts(o: data.PivotBlocksOptions<Sale>): Promise<unknown> {
+    this.blockReads++;
+    return data.pivotBlocks(MANY, o, this.evaluateContext);
+  }
+}
+
 /** Many sales: 30 regions of 4 cities each. */
 const MANY: Sale[] = Array.from({ length: 240 }, (_, i) => ({ id: i + 1, region: `R${String(Math.floor(i / 8)).padStart(2, '0')}`, city: `C${i % 4}`, product: ['Figs', 'Tea', 'Nuts'][i % 3], amount: i + 1 }));
 
 describe('PivotGrid export of a pivot read in parts', () => {
-  it('reads it whole, a run of rows at a time, as the same pivot in memory lays it out', async () => {
-    const server = new Server(MANY);
+  it.each([Server, Counting])('reads it whole, a run of rows at a time, as the same pivot in memory lays it out (%o)', async (Backend) => {
+    const server = new Backend(MANY);
     const grid = await make({ data: undefined, dataSource: new data.DataSource<Sale, number>({ adapter: server }), partSize: { rows: 5, columns: 2 } });
     for (let i = 0; i < 6; i++) await settled();
     grid.expandAll('row');
@@ -211,8 +223,8 @@ describe('PivotGrid export of a pivot read in parts', () => {
     await memory.dispose();
   });
 
-  it('reads a run at a time, each run’s lines and values there when it is written, past what the parts kept hold', async () => {
-    const server = new Server(MANY);
+  it.each([Server, Counting])('reads a run at a time, each run’s lines and values there when it is written, past what the parts kept hold (%o)', async (Backend) => {
+    const server = new Backend(MANY);
     const grid = await make({ data: undefined, dataSource: new data.DataSource<Sale, number>({ adapter: server }), partSize: { rows: 1, columns: 2 } });
     for (let i = 0; i < 6; i++) await settled();
     grid.expandAll('row');
@@ -238,6 +250,8 @@ describe('PivotGrid export of a pivot read in parts', () => {
     );
     expect(runs).toEqual(['0-140', '140-151']);
     expect(missing).toBe(0);
+    // The regions open in parts of one: counted, not read whole.
+    if (server instanceof Counting) expect(server.blockReads).toBeGreaterThan(0);
     await grid.dispose();
   });
 

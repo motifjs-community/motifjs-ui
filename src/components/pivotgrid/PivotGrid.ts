@@ -1194,10 +1194,8 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
     this.loader.stop();
     this.progress.status = 'loading';
     put(this.viewport, 'aria-busy', 'true');
-    const formatter = this.formatter();
-    const texts = new PivotTexts(this.model, formatter, (key, values) => this.string(key, values));
     const size = this.partSize();
-    const windows = new PivotWindows<T>(source, this.model, this.expansion, this.layoutOptions(), texts, formatter.collator, { rowBlock: size.rows, columnBlock: size.columns, cacheBlocks: CACHE_BLOCKS, scrollStopMs: SCROLL_STOP_MS }, cells ?? undefined);
+    const windows = new PivotWindows<T>(source, this.model, this.expansion, this.layoutOptions(), { rowBlock: size.rows, columnBlock: size.columns, cacheBlocks: CACHE_BLOCKS, scrollStopMs: SCROLL_STOP_MS }, cells ?? undefined);
     this.windows = windows;
     this.windowsShape = this.shapeOf();
     windows.prepare().then(

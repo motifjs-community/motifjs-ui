@@ -1,3 +1,4 @@
+import { errorHandler } from '@motifx/core';
 import type { data } from '@motifx-community/data';
 import { PivotAxisWindow, type PivotWindowLevel } from './PivotAxisWindow';
 import { type PivotCellRunning, PivotCellWindow } from './PivotCellWindow';
@@ -6,10 +7,12 @@ import type { PivotExpansion } from './PivotExpansion';
 import type { PivotAxisLevel, PivotFields } from './PivotFields';
 import type { PivotLayoutOptions } from './PivotLayout';
 import { PivotWindowTable } from './PivotTable';
-import type { PivotTexts } from './PivotTexts';
 
 type Axis = 'row' | 'column';
 type Range = { first: number; end: number };
+
+/** The fields development heard of: their own order is not used when they are read in parts. */
+const unordered = new Set<string>();
 
 /** How a pivot read in parts reads: its parts' sizes, and how long a jump waits for the scroll to stop. */
 export interface PivotWindowsOptions {
@@ -50,8 +53,6 @@ export class PivotWindows<T> {
     private readonly fields: PivotFields<T>,
     private readonly expansion: PivotExpansion,
     private readonly layout: PivotLayoutOptions,
-    private readonly texts: PivotTexts<T>,
-    private readonly collator: Intl.Collator,
     private readonly options: PivotWindowsOptions,
     cells?: PivotCellWindow,
   ) {
@@ -339,11 +340,15 @@ export class PivotWindows<T> {
         block: axis === 'row' ? this.options.rowBlock : this.options.columnBlock,
         cacheBlocks: this.options.cacheBlocks,
         explicit: this.expansion.explicit(axis),
+        emptyParents: !!this.nonEmpty(axis).nonEmpty && fields.data.some((f) => f.summaryType === 'custom'),
+        counts: !!this.source.adapter.capabilities.pivotBlocks,
       },
       {
         members: (levelsAsked, slices, more, signal) => this.source.loadPivotMembers({ filter: fields.filter(), keep: fields.keep(), measures: fields.options(true, true).measures ?? [], levels: levelsAsked, slices, ...more, ...this.nonEmpty(axis), signal }),
         counts: (levelsAsked, paths, signal) =>
           this.source.loadPivotCounts({ filter: fields.filter(), keep: fields.keep(), levels: levelsAsked, paths, ...(this.nonEmpty(axis).nonEmpty ? { measures: fields.options(true, true).measures ?? [], nonEmpty: true } : {}), signal }),
+        blocks: (levelsAsked, parents, size, depth, more, signal) =>
+          this.source.loadPivotBlocks({ filter: fields.filter(), keep: fields.keep(), measures: fields.options(true, true).measures ?? [], levels: levelsAsked, parents, size, depth, ...more, ...this.nonEmpty(axis), signal }),
       },
       // A member's own values at the other axis's total come with it.
       (path, values) => (axis === 'row' ? this.cells.seed(path, [], values) : this.cells.seed([], path, values)),
@@ -351,13 +356,12 @@ export class PivotWindows<T> {
   }
 
   /**
-   * A level as its axis window reads it: ordered by a data field on the data layer, or here by the field's `compare` or
-   * by its members' texts; with totals where the field shows them; open as the expansion opens its members.
+   * A level as its axis window reads it: ordered on the data layer, by a data field or by its values; with totals where
+   * the field shows them; open as the expansion opens its members.
    */
   private level(axis: Axis, l: PivotAxisLevel<T>, at: number, totals: boolean): PivotWindowLevel<T> {
     const fields = this.fields;
     const field = l.field;
-    const desc = field.sortOrder === 'desc';
     const levels = axis === 'row' ? fields.rows : fields.columns;
     const by = fields.dataIndex(field.sortBySummaryField);
     const out: { -readonly [K in keyof PivotWindowLevel<T>]: PivotWindowLevel<T>[K] } = {
@@ -369,17 +373,14 @@ export class PivotWindows<T> {
       out.summary = { measure: by, levels: this.dataLevels(axis === 'row' ? 'column' : 'row'), path: [...(field.sortBySummaryPath ?? [])] };
       return out;
     }
-    const empty = (a: data.PivotMember, b: data.PivotMember) => (a.key === null || b.key === null ? (a.key === null ? (b.key === null ? 0 : 1) : -1) : null);
-    if (field.compare) {
-      const compare = field.compare;
-      out.order = (a, b) => empty(a, b) ?? (desc ? -compare(a.key, b.key) : compare(a.key, b.key));
-    } else if (field.sortBy === 'text') {
-      out.order = (a, b) => {
-        const e = empty(a, b);
-        if (e !== null) return e;
-        const n = this.collator.compare(this.texts.member(axis, a), this.texts.member(axis, b));
-        return desc ? -n : n;
-      };
+    // An order of the browser's own would need every member of each parent first: read in parts, the members come in the
+    // server's order (by their values) and development hears of it once.
+    if ((field.compare || field.sortBy === 'text') && errorHandler.isDevelopment()) {
+      const name = fields.title(field);
+      if (!unordered.has(name)) {
+        unordered.add(name);
+        errorHandler.reportSuppressed('PivotGrid', new Error(`PivotGrid: the field "${name}" is read in parts, so its members come in the server's order by their values, not by ${field.compare ? 'compare' : 'their texts'}.`));
+      }
     }
     return out;
   }

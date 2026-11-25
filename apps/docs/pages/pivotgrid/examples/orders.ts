@@ -4,7 +4,7 @@ export type Order = { id: number; region: string; customer: string; date: string
 
 /** A request the pivot sent: its kind (`whole` for a whole pivot) and how long the server took. */
 export interface Asked {
-  kind: 'whole' | 'members' | 'counts' | 'cells';
+  kind: 'whole' | 'members' | 'counts' | 'cells' | 'blocks';
   ms: number;
 }
 
@@ -55,6 +55,6 @@ export function ordersSource(asked: (e: Asked) => void): { source: data.DataSour
       queue.push(job);
       send();
     });
-  const adapter = new data.RestAdapter<Order, number>({ url: '/orders', key: 'id', fields: { date: 'date' }, pivot: { url: '/orders/pivot' }, fetch });
+  const adapter = new data.RestAdapter<Order, number>({ url: '/orders', key: 'id', fields: { date: 'date' }, pivot: { url: '/orders/pivot', blocks: true }, fetch });
   return { source: new data.DataSource<Order, number>({ adapter }), stop: () => worker.terminate() };
 }

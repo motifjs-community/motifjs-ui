@@ -12,10 +12,10 @@ type Sale = { region: string | null; city: string; product: string; amount: numb
 const REGIONS = ['East', 'West', 'North', 'South', null];
 const CITIES = ['Ankara', 'Bursa', 'İzmir', 'Konya', 'Van'];
 const PRODUCTS = ['Tea', 'Coffee', 'Figs'];
-// No score in the West, nor for figs.
+// Every city in every region, a different number of sales in each; no score in the West, nor for figs.
 const SALES: Sale[] = Array.from({ length: 90 }, (_, i) => ({
   region: REGIONS[i % 5],
-  city: CITIES[(i * 3) % 5],
+  city: CITIES[(i * 3 + Math.floor(i / 5)) % 5],
   product: PRODUCTS[(i * 7) % 3],
   amount: (i * 37) % 101,
   score: i % 5 === 1 || (i * 7) % 3 === 2 ? null : (i * 13) % 17,
@@ -25,16 +25,21 @@ const LAYOUT: PivotLayoutOptions = { rowHeaderLayout: 'tabular', dataFieldArea: 
 
 /** A source over the sales in memory, counting what it is asked. */
 function sourceOf(measures: readonly data.PivotMeasure<any>[], nonEmpty = false) {
-  const asked = { members: 0, counts: 0, find: 0 };
+  const asked = { members: 0, counts: 0, find: 0, blocks: 0, whole: 0 };
   const source: PivotAxisSource<Sale> = {
     members: async (levels, slices, more) => {
       asked.members++;
       if (more.find) asked.find++;
+      if (slices.some((s) => s.take === undefined)) asked.whole++;
       return data.pivotMembers(SALES, { levels, slices, measures, ...more, ...(nonEmpty ? { nonEmpty } : {}) }, ctx);
     },
     counts: async (levels, paths) => {
       asked.counts++;
       return data.pivotCounts(SALES, { levels, paths }, ctx);
+    },
+    blocks: async (levels, parents, size, depth, more) => {
+      asked.blocks++;
+      return data.pivotBlocks(SALES, { levels, parents, size, depth, measures, ...more, ...(nonEmpty ? { nonEmpty } : {}) }, ctx);
     },
   };
   return { source, asked };
@@ -47,6 +52,8 @@ interface Case {
   /** The levels opened whole, from the top. */
   whole?: number[];
   block?: number;
+  /** The source counts the parts of members open by default (the default); `false` as a backend that does not. */
+  counts?: boolean;
 }
 
 /** The whole layout `PivotLayout` gives, and the window over the same fields, read to its end. */
@@ -85,6 +92,8 @@ async function both(c: Case) {
       block: c.block ?? 2,
       cacheBlocks: 1000,
       explicit: c.open ?? [],
+      emptyParents: options.showEmptyRows === false && c.fields.some((f) => f.summaryType === 'custom'),
+      counts: c.counts ?? true,
     },
     source,
   );
@@ -109,7 +118,7 @@ const product: PivotGridField<Sale> = { field: 'product', area: 'row' };
 const amount: PivotGridField<Sale> = { field: 'amount', area: 'data', summaryType: 'sum' };
 const count: PivotGridField<Sale> = { name: 'n', field: 'amount', area: 'data', summaryType: 'count' };
 const score: PivotGridField<Sale> = { field: 'score', area: 'data', summaryType: 'avg' };
-// A value over ten rows or more: a region (18 rows) and its one city have one, a product (6 rows) none.
+// A value over ten rows or more: a region (18 rows) has one, its cities and products (fewer rows) none.
 const many: PivotGridField<Sale> = {
   name: 'many',
   area: 'data',
@@ -215,10 +224,115 @@ describe('PivotAxisWindow', () => {
   it('lets go of the parts used longest ago past its cache, and reads them again when wanted', async () => {
     const { window, asked } = await both({ fields: [region, city, amount], open: [{ path: ['South'], open: true }], block: 1 });
     (window as unknown as { options: { cacheBlocks: number } }).options.cacheBlocks = 2;
+    // What one call asks for stays, however much it is: the next one lets go of the rest.
     await window.want(0, window.length);
+    expect(window.lines(0, window.length).some((l) => l.kind === 'loading')).toBe(false);
+    await window.want(window.length - 2, window.length);
     const all = asked.members;
     await window.want(0, 1);
     expect(asked.members).toBeGreaterThan(all);
+  });
+});
+
+describe('PivotAxisWindow, members open by default', () => {
+  const lines = (w: PivotAxisWindow<Sale>) => w.lines(0, w.length).map(lineText);
+
+  it('places them by the counts of their parts, never reading every member, its length right from the start', async () => {
+    for (const c of [
+      { fields: [region, city, product, amount], whole: [0] },
+      { fields: [region, city, product, amount], whole: [0, 1] },
+      { fields: [region, city, amount], whole: [0], block: 1 },
+      { fields: [region, city, product, amount, count], whole: [0, 1], layout: { dataFieldArea: 'row' as const } },
+      { fields: [region, city, product, amount], whole: [0, 1], layout: { rowHeaderLayout: 'tree' as const } },
+      { fields: [region, city, product, amount], whole: [0, 1], layout: { rowHeaderLayout: 'tree' as const, showTotalsPrior: 'rows' as const } },
+      { fields: [region, city, product, amount], whole: [0, 1], layout: { showRowTotals: false, showRowGrandTotals: false } },
+    ] satisfies Case[]) {
+      const { layout, window, asked } = await both(c);
+      // Laid out before any member under the counts is read: every line where the whole layout has it.
+      expect(window.length).toBe(layout.rows.length);
+      await window.want(0, window.length);
+      expect(lines(window)).toEqual(layout.rows.map(lineText));
+      expect(window.headers(0, window.length).map(headText).sort()).toEqual(layout.rowHeaders.map(headText).sort());
+      expect(asked.whole).toBe(0);
+    }
+  });
+
+  it('with members closed and opened one by one, on every level, as the whole layout', async () => {
+    await expectSame({ fields: [region, city, product, amount], whole: [0, 1], open: [{ path: ['East'], open: false }, { path: ['South', 'Van'], open: false }], block: 2 });
+    await expectSame({ fields: [region, city, product, amount], whole: [0], open: [{ path: ['South', 'Van'], open: true }, { path: ['West'], open: false }], block: 2 });
+    await expectSame({ fields: [region, city, product, amount], whole: [1], open: [{ path: ['North'], open: true }], block: 2 });
+    await expectSame({ fields: [region, city, product, amount], whole: [0, 1], open: [{ path: ['North', 'Konya'], open: false }], layout: { rowHeaderLayout: 'tree', showTotalsPrior: 'rows' }, block: 1 });
+  });
+
+  it('ordered by a data field, and without empty members, as the whole layout', async () => {
+    await expectSame({ fields: [{ ...region, sortBySummaryField: 'amount', sortOrder: 'desc' }, { ...city, sortBySummaryField: 'amount' }, product, amount], whole: [0, 1], block: 2 });
+    await expectSame({ fields: [region, city, product, score], whole: [0, 1], layout: { showEmptyRows: false }, block: 2 });
+    await expectSame({ fields: [region, city, product, score], whole: [0], open: [{ path: ['North', 'Bursa'], open: true }], layout: { showEmptyRows: false }, block: 1 });
+  });
+
+  it('reads only the parts in view, lets go of them past its cache and places them by their counts again', async () => {
+    const c: Case = { fields: [region, city, product, amount], whole: [0, 1], block: 1 };
+    const { layout, window, asked } = await both(c);
+    // Few parts: the three lines in view need five (a region's, a city's, a part a product), scrolling lets go of more.
+    (window as unknown as { options: { cacheBlocks: number } }).options.cacheBlocks = 6;
+    const members = asked.members;
+    await window.want(0, 3);
+    expect(asked.members - members).toBeGreaterThan(0);
+    expect(window.lines(0, 3).map(lineText)).toEqual(layout.rows.slice(0, 3).map(lineText));
+    // The lines further down still wait, their places known.
+    expect(window.lines(window.length - 5, window.length).some((l) => l.kind === 'loading')).toBe(true);
+    // Scrolled down three lines at a time: each view right, the parts passed let go of, the length never changing.
+    for (let i = 0; i < window.length; i += 3) {
+      await window.want(i, i + 3);
+      expect(window.lines(i, i + 3).map(lineText)).toEqual(layout.rows.slice(i, i + 3).map(lineText));
+      expect(window.length).toBe(layout.rows.length);
+    }
+    expect(window.lines(0, 3).some((l) => l.kind === 'loading')).toBe(true);
+    // Back at the top, the parts let go of are read again.
+    const again = asked.members;
+    await window.want(0, 3);
+    expect(asked.members).toBeGreaterThan(again);
+    expect(window.lines(0, 3).map(lineText)).toEqual(layout.rows.slice(0, 3).map(lineText));
+    expect(asked.whole).toBe(0);
+  });
+
+  it('asks for each part once where many small ones are in view, more than its cache holds', async () => {
+    // 25 cities of three products each, in a cache of one part of ten members.
+    const { layout, window, asked } = await both({ fields: [region, city, product, amount], whole: [0, 1], block: 10 });
+    (window as unknown as { options: { cacheBlocks: number } }).options.cacheBlocks = 1;
+    await window.want(0, window.length);
+    expect(lines(window)).toEqual(layout.rows.map(lineText));
+    const members = asked.members;
+    for (let i = 0; i < 5; i++) expect(await window.want(0, window.length)).toBe(false);
+    expect(asked.members).toBe(members);
+  });
+
+  it('closes and opens a member open by default after it was laid out, as a new layout would', async () => {
+    const c: Case = { fields: [region, city, product, amount], whole: [0, 1], block: 2 };
+    const { window } = await both(c);
+    await window.want(0, window.length);
+    await window.setOpen(['North', 'Bursa'], false);
+    await window.setOpen(['South'], false);
+    await window.want(0, window.length);
+    const changed = await both({ ...c, open: [{ path: ['North', 'Bursa'], open: false }, { path: ['South'], open: false }] });
+    await changed.window.want(0, changed.window.length);
+    expect(lines(window)).toEqual(changed.layout.rows.map(lineText));
+    await window.setOpen(['South'], true);
+    await window.want(0, window.length);
+    const back = await both({ ...c, open: [{ path: ['North', 'Bursa'], open: false }] });
+    expect(lines(window)).toEqual(back.layout.rows.map(lineText));
+  });
+
+  it('finds the place of a line by its key, waiting or read', async () => {
+    const keyOf = (l: PivotWindowLine) => `${l.kind === 'total' || l.kind === 'grand' ? l.kind : 'member'}|${JSON.stringify(l.member.path)}|${l.measure}`;
+    for (const layout of [{}, { rowHeaderLayout: 'tree' as const }, { dataFieldArea: 'row' as const }]) {
+      const { window } = await both({ fields: [region, city, product, amount, count], whole: [0, 1], layout, block: 2 });
+      const waiting = window.lines(0, window.length).map((l, i) => [i, keyOf(l)] as const);
+      expect(waiting.filter(([i, key]) => window.indexOf(key) !== i)).toEqual([]);
+      await window.want(0, window.length);
+      const read = window.lines(0, window.length).map((l, i) => [i, keyOf(l)] as const);
+      expect(read.filter(([i, key]) => window.indexOf(key) !== i)).toEqual([]);
+    }
   });
 });
 

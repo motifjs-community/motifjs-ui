@@ -25,7 +25,7 @@ export default function PivotGridSortingPage() {
 
       <Section anchor="compare" title="An order of your own">
         <p>
-          <Rich text="`compare` orders a row or column field's members by their keys with a function of your own, as `Array.sort` takes one: sizes from small to large, the stages of a process, the months of a fiscal year. It comes in place of `sortBy`; `sortOrder: 'desc'` turns it around, `sortBySummaryField` comes before it, and members without a value stay last. It orders the members in the browser, a server's too, and the header filter lists them in its order." />
+          <Rich text="`compare` orders a row or column field's members by their keys with a function of your own, as `Array.sort` takes one: sizes from small to large, the stages of a process, the months of a fiscal year. It comes in place of `sortBy`; `sortOrder: 'desc'` turns it around, `sortBySummaryField` comes before it, and members without a value stay last. It orders the members in the browser, a server's too, but not where the pivot is [read in parts](/pivotgrid/remote#whole), and the header filter lists them in its order." />
         </p>
         <Example files={code('OwnOrder.tsx', 'sales.ts')} stack>
           <OwnOrder />
@@ -64,7 +64,7 @@ export default function PivotGridSortingPage() {
 
       <Section anchor="server" title="On a server">
         <p>
-          <Rich text="With rows in memory, the browser does it all. With an adapter that computes pivots (OData with `aggregation`, REST with `pivot`), the server orders the members by their values (each level's `dir`) and keeps the rows: the values of a field as a filter, the members of a field grouped by an interval as `keep`, and filter expressions with either. The order by text, by `compare` and by a data field's totals is the browser's, over the members the server sent. A header filter asks the server for the members of its field alone. A field read with `value` or a custom summary makes the pivot load the rows and group them in memory, and so does an interval the service cannot compute (OData has no day of the week)." />
+          <Rich text="With rows in memory, the browser does it all. With an adapter that computes pivots (OData with `aggregation`, REST with `pivot`), the server orders the members by their values (each level's `dir`) and keeps the rows: the values of a field as a filter, the members of a field grouped by an interval as `keep`, and filter expressions with either. The order by text, by `compare` and by a data field's totals is the browser's, over the members the server sent; read in parts, the server orders by data fields too, and an order by text or by `compare` is not used. A header filter asks the server for the members of its field alone. A field read with `value` or a custom summary makes the pivot load the rows and group them in memory, and so does an interval the service cannot compute (OData has no day of the week)." />
         </p>
       </Section>
     </>

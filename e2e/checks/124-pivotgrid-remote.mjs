@@ -1,8 +1,9 @@
 /**
  * Real-browser checks of the PivotGrid remote data page: a million orders on a server in a worker, read in parts as
  * the view scrolls. No whole pivot is read, the first view takes three requests (one more for a level open by
- * default), a scroll reads the parts it reaches without long tasks, a far move fills its lines, and 100,000 customers
- * across scroll on a scaled bar to the last of them; axe in both themes.
+ * default), a scroll reads the parts it reaches without long tasks, a far move fills its lines, every customer open is
+ * placed by counts without one long answer, and 100,000 customers across scroll on a scaled bar to the last of them;
+ * axe in both themes.
  */
 import { useTheme } from '../theme.mjs';
 
@@ -15,6 +16,15 @@ export default async function ({ page, base, check, axeSource }) {
     new PerformanceObserver((list) => {
       for (const e of list.getEntries()) window.__long.push(Math.round(e.duration));
     }).observe({ type: 'longtask', buffered: true });
+    // The longest answer of the server since it was last looked at.
+    window.__largest = 0;
+    const Native = window.Worker;
+    window.Worker = class extends Native {
+      constructor(...args) {
+        super(...args);
+        this.addEventListener('message', (e) => (window.__largest = Math.max(window.__largest, String(e.data?.body ?? '').length)));
+      }
+    };
   });
 
   const grid = page.locator('.pg-parts');
@@ -64,6 +74,26 @@ export default async function ({ page, base, check, axeSource }) {
   // A far move waits until the scroll stops, then fills its lines.
   await viewport.evaluate((v) => (v.scrollTop = v.scrollHeight / 2));
   check('pivotgrid remote: a far move fills its lines', await filled(), String(await waiting()));
+
+  // Every customer open with its years below, 400,000 lines: placed by the counts of their parts, read a part at a time.
+  const closed = await asked();
+  await page.evaluate(() => (window.__largest = 0));
+  await page.getByRole('button', { name: 'Customers open' }).click();
+  await page.waitForFunction(() => Number(document.querySelector('.pg-parts .mx-pivot-grid__viewport')?.getAttribute('aria-rowcount')) > 300000, null, { timeout: 30000 }).catch(() => {});
+  check('pivotgrid remote: every customer open fills', await filled(), String(await waiting()));
+  await page.waitForTimeout(300);
+  const opened = await asked();
+  check('pivotgrid remote: every customer open, 400,000 lines in four requests', (await viewport.getAttribute('aria-rowcount')) === '400018' && opened.members - closed.members === 4 && opened.cells === closed.cells && opened.whole === 0, `${await viewport.getAttribute('aria-rowcount')} · ${JSON.stringify(closed)} → ${JSON.stringify(opened)}`);
+  await scrollBy('scrollTop', 300, 20);
+  check('pivotgrid remote: open customers scrolled to fill', await filled(), String(await waiting()));
+  const wheeled = await asked();
+  check('pivotgrid remote: open customers, each part asked for once', wheeled.members - opened.members <= 5, `${wheeled.members - opened.members} more`);
+  await viewport.evaluate((v) => (v.scrollTop = v.scrollHeight / 2));
+  check('pivotgrid remote: the middle of the open customers fills', await filled(), String(await waiting()));
+  await viewport.evaluate((v) => (v.scrollTop = v.scrollHeight));
+  check('pivotgrid remote: the end of the open customers fills', await filled(), String(await waiting()));
+  const largest = await page.evaluate(() => window.__largest);
+  check('pivotgrid remote: no answer brings the customers whole', largest > 0 && largest < 100_000, `${(largest / 1024).toFixed(1)} KB`);
 
   // 100,000 customers across: the first view in three requests, the scroll scaled, its end the last customer.
   const down = await asked();
