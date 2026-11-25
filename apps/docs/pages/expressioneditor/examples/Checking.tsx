@@ -23,7 +23,9 @@ export default function Checking() {
   return (
     <>
       <ExpressionEditor ref={(c: ExpressionEditor) => (editor = c)} label="Condition" schema={orderSchema} expect="boolean" validateOn="input" x-model={() => s.text} stretch />
-      <pre class="ee-problems">{() => problems() || 'No problems'}</pre>
+      <pre class="ee-problems" tabindex="0" aria-label="The problems">
+        {() => problems() || 'No problems'}
+      </pre>
       <output class="ee-type">{() => `Type: ${type()}`}</output>
       <output class="ee-value">{() => `Value: ${value()}`}</output>
     </>
