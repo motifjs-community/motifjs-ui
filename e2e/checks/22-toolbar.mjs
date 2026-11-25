@@ -94,4 +94,30 @@ export default async function ({ page, base, check, axeSource, box }) {
   await page.keyboard.press('ArrowDown');
   const [first, second] = [await box(tools.getByRole('button', { name: 'Undo' })), await box(tools.getByRole('button', { name: 'Redo' }))];
   check('a vertical toolbar is a column moved with Down', (await focusedName()) === 'Redo' && second.top > first.top && Math.abs(second.left - first.left) < 1);
+
+  // Sized by its items and alone in a column, whose height is set: what it shows, and what is left after the “more” button.
+  const inColumn = (height) =>
+    tools.evaluate(async (el, h) => {
+      const holder = el.parentElement;
+      for (const other of holder.children) if (other !== el) other.style.display = 'none';
+      Object.assign(holder.style, { display: 'flex', flexDirection: 'column', boxSizing: 'content-box', blockSize: `${h}px` });
+      await new Promise((r) => setTimeout(r, 300));
+      const bar = el.getBoundingClientRect();
+      const more = el.querySelector(':scope > .mx-toolbar__more');
+      const { paddingBottom, borderBottomWidth } = getComputedStyle(el);
+      return {
+        height: Math.round(bar.height),
+        out: el.querySelectorAll(':scope > [data-overflowed]').length,
+        more: !!more?.checkVisibility(),
+        afterMore: more?.checkVisibility() ? Math.round(bar.bottom - parseFloat(paddingBottom) - parseFloat(borderBottomWidth) - more.getBoundingClientRect().bottom) : 0,
+      };
+    }, height);
+  const tall = await inColumn(500);
+  check('a vertical toolbar in a tall column has every item', tall.out === 0 && !tall.more && tall.height < 500, JSON.stringify(tall));
+  for (const less of [12, 28, 60]) {
+    const short = await inColumn(tall.height - less);
+    check(`…in one ${less}px too short, the rest goes into a “more” button at its end`, short.out > 0 && short.more && short.afterMore === 0, JSON.stringify(short));
+    const again = await inColumn(500);
+    check('…and tall again, every item comes back', again.out === 0 && !again.more && again.height === tall.height, JSON.stringify(again));
+  }
 }

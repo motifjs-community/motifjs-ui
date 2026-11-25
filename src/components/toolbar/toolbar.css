@@ -56,14 +56,18 @@
     pointer-events: none;
   }
 
+  /* The size of a column counts what its parts start from (their flex basis): there it starts as long as the parts in
+     the menu and shrinks to the room to spare. It stands before the "more" button, which so stays at the end. */
   .mx-toolbar[data-orientation='vertical'] > .mx-toolbar__reserve {
+    flex: 0 1 var(--_reserve, 0);
+    order: 1;
     inline-size: 0;
-    block-size: var(--_reserve, 0);
     margin-inline-start: 0;
     margin-block-start: calc(-1 * var(--_reserve-gap, 0px));
   }
 
   .mx-toolbar[data-orientation='vertical'] > .mx-toolbar__more {
+    order: 2;
     margin-inline-start: 0;
     margin-block-start: auto;
   }

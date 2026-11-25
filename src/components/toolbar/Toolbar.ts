@@ -823,9 +823,9 @@ export class Toolbar extends Control<HTMLDivElement, ToolbarProps> {
 
   /**
    * Keeps the room of the parts put in the "more" menu in the bar's own size, so it still asks what holds it for the
-   * room of every part: a hidden part as long as they are, which takes no room on the bar (it grows by a millionth of
-   * the room to spare). A bar sized by its parts then grows when what holds it does, and its size notice puts them
-   * back; without it, the bar would stay as small as the parts left on it.
+   * room of every part: a hidden part as long as they are, which takes no room from the others (in a row it grows by a
+   * millionth of the room to spare, in a column it shrinks to that room). A bar sized by its parts then grows when what
+   * holds it does, and its size notice puts them back; without it, the bar would stay as small as the parts left on it.
    */
   private keepRoom({ kids, gap, sizes }: Bar, out: readonly Kid[]): void {
     const parts = this.parts;
