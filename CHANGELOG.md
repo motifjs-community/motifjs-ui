@@ -6,6 +6,66 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- `Diagram`: nodes and the connections between them on a surface the user pans and zooms (`nodes`, `edges`, `viewport`,
+  `minZoom`, `maxZoom`, `bounds`, `background`, `gridSize`, `autoFit`; `zoomIn`, `zoomOut`, `zoomTo`, `fit`,
+  `centerOn`, `setViewport`, `onViewportChanged`). The diagram is only the surface: the app's toolbars and menus use
+  its methods and commands. With more nodes than `detailLimit` (400 by default), only the nodes and lines in and near
+  the view stay on the page, so ten thousand nodes pan, zoom and drag as smoothly as a small diagram.
+- `Diagram` nodes: `kinds` gives each `kind` of node its content, any control of the kit made with JSX or in code, and
+  its ports, classes and size (`DiagramNodeKind`; `DiagramNodeContext` with `dragHandle`, `anchor` and `label`;
+  `update` after `refresh()`). The built-in `group`, `lane` and `note` kinds; a node placed in a group by `parent`, and
+  a group collapsed by the user or by `setCollapsed` (`onNodeToggled`); resizing by the corners and sides
+  (`resizable`, `onNodeResizing`, `onNodeResized`); `cssClass` and `style` on nodes and connections.
+- `Diagram` connections, drawn by the user from port to port and moved by either end within the diagram's rules
+  (`connectable`, `canConnect`, `connect`, `onConnecting`, `onConnected`, `onReconnecting`, `onReconnected`). The line
+  (`edgePath`, or a connection's `path`) is `straight`, `curve`, `step`, or `orthogonal`, which turns at right angles
+  around the nodes in its way, the last two also rounded; a line keeps points of its own that the user adds, moves and
+  removes (`onEdgeReshaping`, `onEdgeReshaped`). `sourceMarker` and `targetMarker` (marks for flows, class diagrams and
+  table diagrams), `label`, `sourceLabel`, `targetLabel`, `dashed` and `animated`.
+- Editing a `Diagram`: nodes move with the others selected (`draggable`, `snapToGrid`, alignment `guides`,
+  `onNodesMoving`, `onNodesMoved`); selection by click, with Shift or Ctrl and by a rectangle (`selectable`, `select`,
+  `selectAll`, `clearSelection`, `onSelectionChanged`); deletion (`deletable`, `deleteSelection`, `onDeleting`,
+  `onDeleted`); `readOnly` shows the diagram as it is. Every step is kept to undo and redo (`history`, `undo`, `redo`,
+  `clearHistory`, `record` for a change of the app's own, `onHistoryChanged`), with the clipboard (`cut`, `copy`,
+  `paste`, `duplicate`, `onPasting`, `onPasted`) and alignment (`align`), also as commands in the app's command
+  registry (`commandScope`) that toolbars and menus name by key.
+- `Diagram.layout(options)` places the nodes in `layered` (`down`, `right`, `up`, `left`), `tree` or `grid` layouts
+  (`autoLayout`, `layoutOptions`). `miniMap` shows a map of the whole diagram, and `DiagramMap` is the same map as a
+  component for a place outside it. `save()` and `load(data)` keep a diagram as plain data or JSON (`DiagramData`), and
+  `toSVG()`, `toDataURL()` and `toBlob()` give it as an image (`DiagramExportOptions`).
+- `Diagram` table and class diagrams: the built-in `table` kind, a row and a port for each column with its type and
+  key, and boxes to choose columns (`checkable`, `setColumnChecked`, `onColumnChecked`); the `class` kind, its
+  stereotype, attributes and methods with their visibility.
+- `Diagram` flows: the built-in `card` kind and `cardKind(options)` for kinds of the app's own, ports with labels, a
+  node's `status` and `statusText` (`setNodeStatus`, announced to screen readers), and `edgesOf` and `nodesOf` for an
+  app that walks the flow.
+- `Diagram` with the keyboard and screen readers: every action has its keys, and a screen reader announces the
+  diagram, its nodes and each change the user makes.
+- The kit strings of the diagram (`diagramName` … `diagramStatusSaid`) and of its map (`diagramMapName`,
+  `diagramMapRole`, `diagramMapHelp`), and the tokens `diagram.*` and `diagram-map.*` in every design language.
+- `ExpressionEditor`: a field for an expression of the data layer (`expression` of `motifjs-data`), or for a template
+  with expressions in it (`template`, `multiline`, `rows`). The text is colored as it is typed, its problems against
+  `schema` and `expect` are underlined where they are, the words that may be written at the caret come in a list
+  (`suggest`, `showSuggestions`, `closeSuggestions`), and the call the caret is in shows its parameters. `problems`,
+  `tree` and `resultType` follow the text; `functions` adds the application's own; `insertText` writes at the caret.
+  `expressionProblemText(problem)` gives a problem's text in the kit's language outside the editor.
+- The kit strings `expressionEditorSuggestions`, `expressionProblem…`, `expressionWord…` and `expressionFunction…`, and
+  the tokens `expression-editor.*`.
+- `FormLayout`: `schemaItems(schema, options)` makes a form's items from a JSON schema of its data object (`jsonSchema`
+  of `motifjs-data`): a field for each property with the editor its type, values and format call for, its `title` as
+  the label and its `description` as the help text, each field validated with `jsonSchema.validate`. `x-editor` picks
+  an editor of `FormLayout.editors` by name, where an application registers its own, and `x-editorProps` gives it
+  props; the editors `expression` and `template` are the `ExpressionEditor`.
+- `FormLayout`: a group with a `field` edits the object in that field (`address`, its items `city` and `zip`), created
+  when one of them changes; `editorOf` and `refreshField` take such a field by its path (`address.city`).
+- Docs: `Diagram` has a group of its own (Overview, Connections, Nodes and styles, Custom nodes, Tables and classes,
+  Flow nodes, Build your own flow designer, Layout, map and export, Moving and selecting, History and commands,
+  Keyboard and accessibility, API reference); pages for `ExpressionEditor`, the expression language and "FormLayout:
+  From a schema"; and the FlowStudio showcase, where workflows, table diagrams with their queries, and automations are
+  designed and run in one studio.
+
 ### Changed
 
 - A `PivotGrid` read in parts places a level open by default with a level below it by counts, where the adapter provides
@@ -27,6 +87,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   backend may answer only by reading every row. At the end of the remote data page's 100,000 customers across the cells
   come in about 1 ms and the grand total in 65 ms, where both took 0.5 s before, and a move that follows does not wait
   behind them. Its browser check waits for the view to take a scroll before it looks, and counts headers on their way.
+- `FormLayout`: a field the app sets back in code to the value it had before the user changed it shows that value again
+  on `refresh()` and `refreshField()`; it kept what the user had typed.
+- Shortcuts do not start in a text field with a key the field handles itself: Ctrl (Cmd on Apple platforms) with Z, Y,
+  A, C, X or V, or with an arrow key, Home, End, Backspace or Delete, with or without Shift. Undo and the clipboard in a
+  text field inside a diagram node belong to the field.
+- `RibbonMenu`: an F10 that the page gives to a command runs the command instead of moving focus to the ribbon.
+- `Toolbar`: a vertical bar sized by its items takes back the items it moved into its menu when its container grows.
+- `FormEditorType` names `tagbox`, which `FormLayout` already provided.
 
 ## [0.1.0-beta.14] - 2026-11-22
 
