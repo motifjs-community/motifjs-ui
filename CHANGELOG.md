@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.1.0-beta.15] - 2026-11-26
+
+Needs `@motifx/core` 1.2.0-rc.31 and `@motifx-community/data` 0.1.0-beta.3.
+
 ### Added
 
 - `Diagram`: nodes and the connections between them on a surface the user pans and zooms (`nodes`, `edges`, `viewport`,
