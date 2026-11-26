@@ -57,7 +57,7 @@ export default function DataOverviewPage() {
                     <Rich text="They read the developer's data as it is, through fields such as `textField`, `valueField` and `childrenField`, and never change it." />
                 </p>
                 <p>
-                    <Rich text="Long lists come from a `dataSource` of the data layer; the filter of a FilterBuilder is the data layer's filter, ready for an adapter or for rows in memory." />
+                    <Rich text="Long lists come from a `dataSource` of the [data layer](/data-layer/data-source); the filter of a FilterBuilder is the data layer's filter, ready for an adapter or for rows in memory." />
                 </p>
             </Section>
             <Section anchor="accessibility" title="Accessibility">

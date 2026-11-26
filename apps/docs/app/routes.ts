@@ -194,6 +194,15 @@ const LOAD: Record<PageId, () => Promise<unknown>> = {
   'diagram-commands': () => import('../pages/diagram/DiagramCommandsPage'),
   'diagram-keyboard': () => import('../pages/diagram/DiagramKeyboardPage'),
   'diagram-api': () => import('../pages/diagram/DiagramApiPage'),
+  datalayer: () => import('../pages/datalayer/overview/DataLayerPage'),
+  'datalayer-queries': () => import('../pages/datalayer/queries/DataLayerQueriesPage'),
+  'datalayer-source': () => import('../pages/datalayer/source/DataLayerSourcePage'),
+  'datalayer-changes': () => import('../pages/datalayer/changes/DataLayerChangesPage'),
+  'datalayer-rest': () => import('../pages/datalayer/rest/DataLayerRestPage'),
+  'datalayer-odata': () => import('../pages/datalayer/odata/DataLayerODataPage'),
+  'datalayer-soap': () => import('../pages/datalayer/soap/DataLayerSoapPage'),
+  'datalayer-pivot': () => import('../pages/datalayer/pivot/DataLayerPivotPage'),
+  'datalayer-api': () => import('../pages/datalayer/api/DataLayerApiPage'),
 };
 
 /** A page and its texts in the reader's language. */

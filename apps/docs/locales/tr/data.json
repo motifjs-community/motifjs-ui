@@ -10,7 +10,7 @@
   "[ListBox](/listbox)": "[ListBox](/listbox)",
   "[FilterBuilder](/filterbuilder)": "[FilterBuilder](/filterbuilder)",
   "They read the developer's data as it is, through fields such as `textField`, `valueField` and `childrenField`, and never change it.": "Geliştiricinin verisini `textField`, `valueField` ve `childrenField` gibi alanlar üzerinden olduğu gibi okurlar ve hiçbir zaman değiştirmezler.",
-  "Long lists come from a `dataSource` of the data layer; the filter of a FilterBuilder is the data layer's filter, ready for an adapter or for rows in memory.": "Uzun listeler veri katmanının bir `dataSource` kaynağından gelir; FilterBuilder'ın filtresi veri katmanının filtresidir ve bir bağdaştırıcıya ya da bellekteki satırlara hazırdır.",
+  "Long lists come from a `dataSource` of the [data layer](/data-layer/data-source); the filter of a FilterBuilder is the data layer's filter, ready for an adapter or for rows in memory.": "Uzun listeler [veri katmanının](/data-layer/data-source) bir `dataSource` kaynağından gelir; FilterBuilder'ın filtresi veri katmanının filtresidir ve bir bağdaştırıcıya ya da bellekteki satırlara hazırdır.",
   "A tree, list boxes and a group of conditions, each with its name.": "Her biri adıyla bir ağaç, liste kutuları ve bir koşul grubu.",
   "The arrow keys move and expand, Space chooses, typing finds an item.": "Ok tuşları gezinir ve genişletir, Space seçer, yazmak bir öğeyi bulur.",
   "Long trees and lists draw only what is on show, and stay quick with thousands of items.": "Uzun ağaçlar ve listeler yalnızca görüneni çizer ve binlerce öğeyle de hızlı kalır."

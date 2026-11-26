@@ -2,6 +2,7 @@ import { Component, reactive, RouterView, untracked, useNavigation } from '@moti
 import { defaultDesignLanguage, designLanguages, type DesignLanguageName, type ThemeChoice } from '@motifx-community/design-system';
 import { Button, TextBox } from '@motifx-community/ui';
 import { version as VERSION } from "../../../package.json";
+import { version as DATA_VERSION } from '@motifx-community/data/package.json';
 import { GROUPS, PAGES, SECTIONS } from '../app/pages';
 import { PageOutline } from '../app/PageOutline';
 import { SiteSettings } from '../app/SiteSettings';
@@ -154,6 +155,11 @@ export class DocsLayout extends Component<HTMLDivElement> {
 
   private get page() {
     return PAGES.find((p) => p.id === this.nav.meta.page);
+  }
+
+  /** The data layer's pages document the data package, with its own version and changelog. */
+  private get onDataLayer(): boolean {
+    return this.page?.section === 'Data layer';
   }
 
   private neighbour(step: number) {
@@ -342,12 +348,17 @@ export class DocsLayout extends Component<HTMLDivElement> {
           <header class="docs-pagehead">
             <h1>{() => tx(this.page?.title ?? 'Page not found')}</h1>
             <span class="docs-pagehead__tag">{() => tx(this.page?.group ?? '')}</span>
-            <span class="docs-pagehead__version">@motifx-community/ui {VERSION}</span>
+            <span class="docs-pagehead__version">{() => (this.onDataLayer ? `@motifx-community/data ${DATA_VERSION}` : `@motifx-community/ui ${VERSION}`)}</span>
             <p class="docs-pagehead__status">
               <span class="docs-pagehead__badge">
                 <span>{() => tx('In active development')}</span>
               </span>
-              <Rich text="New versions are released often, and parts of the API may change before the stable release. [See what changed](https://github.com/motifjs-community/motifjs-ui/blob/main/CHANGELOG.md)" />
+              <span x-wait={() => this.onDataLayer}>
+                <Rich text="New versions are released often, and parts of the API may change before the stable release. [See what changed](https://github.com/motifjs-community/motifjs-ui/blob/main/CHANGELOG.md)" />
+              </span>
+              <span x-wait={() => !this.onDataLayer}>
+                <Rich text="New versions are released often, and parts of the API may change before the stable release. [See what changed](https://github.com/motifjs-community/motifjs-data/blob/main/CHANGELOG.md)" />
+              </span>
             </p>
           </header>
           <aside class="docs-notice" role="note" x-wait={() => settings.noticeClosed}>

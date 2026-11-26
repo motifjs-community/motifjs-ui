@@ -317,6 +317,21 @@ export const GROUPS = [
       { id: 'diagram-api', label: 'API reference', title: 'Diagram: API reference', path: '/diagram/api', related: ['diagram', 'control', 'commands'] },
     ],
   },
+  {
+    title: 'Data layer',
+    section: 'Data layer',
+    pages: [
+      { id: 'datalayer', label: 'Overview', title: 'Data layer', path: '/data-layer', related: ['datalayer-source', 'datalayer-queries', 'datalayer-api'] },
+      { id: 'datalayer-queries', label: 'Filtering, sorting and grouping', title: 'Data layer: Filtering, sorting and grouping', path: '/data-layer/queries', related: ['datalayer-source', 'filterbuilder', 'expressions'] },
+      { id: 'datalayer-source', label: 'DataSource', title: 'Data layer: DataSource', path: '/data-layer/data-source', related: ['datalayer-queries', 'datalayer-changes', 'datagrid-scrolling'] },
+      { id: 'datalayer-changes', label: 'Tracking and saving changes', title: 'Data layer: Tracking and saving changes', path: '/data-layer/changes', related: ['datalayer-source', 'datagrid-editing', 'datalayer-api'] },
+      { id: 'datalayer-rest', label: 'REST', title: 'Data layer: REST', path: '/data-layer/rest', related: ['datalayer-odata', 'datalayer-soap', 'datalayer-api'] },
+      { id: 'datalayer-odata', label: 'OData', title: 'Data layer: OData', path: '/data-layer/odata', related: ['datalayer-rest', 'datalayer-pivot', 'datalayer-api'] },
+      { id: 'datalayer-soap', label: 'SOAP and WCF', title: 'Data layer: SOAP and WCF', path: '/data-layer/soap', related: ['datalayer-rest', 'datalayer-odata', 'datalayer-api'] },
+      { id: 'datalayer-pivot', label: 'Pivots and loading in parts', title: 'Data layer: Pivots and loading in parts', path: '/data-layer/pivot', related: ['pivotgrid-remote', 'datalayer-rest', 'datalayer-odata'] },
+      { id: 'datalayer-api', label: 'Custom adapters and API', title: 'Data layer: Custom adapters and API reference', path: '/data-layer/api', related: ['datalayer', 'datalayer-source', 'datalayer-changes'] },
+    ],
+  },
 ] as const;
 
 export type PageId = (typeof GROUPS)[number]['pages'][number]['id'];
