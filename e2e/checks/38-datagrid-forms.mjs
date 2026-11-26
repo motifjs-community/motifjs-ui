@@ -31,6 +31,10 @@ export default async function ({ page, base, check, axeSource }) {
     shown.fields.join() === 'customer,date,status,amount,city,paid,note' && shown.groups.join() === 'Order,Delivery' && shown.rowIndex === '3' && shown.focused === 'customer' && shown.hidden,
     JSON.stringify(shown),
   );
+  // The rows below move once the form's height is measured.
+  await page
+    .waitForFunction(([f, b]) => Math.abs(document.querySelector(b).getBoundingClientRect().top - document.querySelector(f).getBoundingClientRect().bottom) < 2, [formRow, row(form, 2)], { timeout: 2000 })
+    .catch(() => {});
   const formBox = await page.locator(formRow).evaluate((el) => el.getBoundingClientRect().toJSON());
   const rowAbove = await page.locator(row(form, 0)).evaluate((el) => el.getBoundingClientRect().toJSON());
   const rowBelow = await page.locator(row(form, 2)).evaluate((el) => el.getBoundingClientRect().toJSON());

@@ -9,12 +9,17 @@ export default async function ({ page, base, check, axeSource, box }) {
   await findButton.click();
   const find = page.locator('dialog.win-find');
   await find.waitFor({ state: 'visible' });
+  // Its opening puts focus in the field a moment later.
+  const inField = () => page.waitForFunction(() => !!document.activeElement?.matches('dialog.win-find input'), null, { timeout: 2000 }).catch(() => {});
+  await inField();
   check('a modeless form is open but not modal', await find.evaluate((el) => el.open && !el.matches(':modal') && !el.hasAttribute('aria-modal')));
   check('…named by its title', (await page.getByRole('dialog', { name: 'Find' }).count()) === 1);
   check('focus goes to its first field', await find.getByLabel('Find what').evaluate((el) => document.activeElement === el));
   await page.keyboard.type('motif');
   await page.keyboard.press('Enter');
-  await page.waitForTimeout(100);
+  await page
+    .waitForFunction((b) => !document.querySelector('dialog.win-find').open && document.querySelector('.win-found').textContent.startsWith('Searched') && document.activeElement === b, await findButton.elementHandle(), { timeout: 2000 })
+    .catch(() => {});
   check('Enter in the field clicks the accept button and closes it', !(await find.evaluate((el) => el.open)) && (await page.locator('.win-found').textContent()) === 'Searched for “motif”.');
   check('focus goes back to the button that opened it', await findButton.evaluate((el) => document.activeElement === el));
   await findButton.click();
@@ -146,6 +151,9 @@ export default async function ({ page, base, check, axeSource, box }) {
   const events = page.locator('section[aria-labelledby="events"]');
   await events.getByRole('button', { name: 'Open' }).click();
   const ev = page.locator('dialog.win-events');
+  // The last event of a window that opens or closes comes a moment after the click.
+  const logged = (end) => page.waitForFunction((e) => document.querySelector('.win-log').textContent.endsWith(e), end, { timeout: 2000 }).catch(() => {});
+  await logged('shown');
   const opened = await page.locator('.win-log').textContent();
   check('onLoaded, onActivate and onShown arrive in order', opened === 'loaded · activate · shown', opened);
   await ev.getByRole('button', { name: 'No changes' }).click();
@@ -153,6 +161,7 @@ export default async function ({ page, base, check, axeSource, box }) {
   check('onClosing can keep it open', await ev.evaluate((el) => el.open));
   await ev.getByRole('button', { name: 'Has changes: close is kept' }).click();
   await ev.getByRole('button', { name: 'Close', exact: true }).click();
+  await logged('closed: cancel');
   const closedLog = await page.locator('.win-log').textContent();
   check('…then it closes: onClosing (user), onDeactivate, onClosed', !(await ev.evaluate((el) => el.open)) && closedLog.endsWith('closing (user) · deactivate · closed: cancel'), closedLog);
 
@@ -174,6 +183,7 @@ export default async function ({ page, base, check, axeSource, box }) {
   // Tab leaves a modeless form for the page.
   await page.locator('section[aria-labelledby="ways"]').getByRole('button', { name: 'Find…' }).click();
   const findAgain = page.locator('dialog.win-find');
+  await inField();
   await findAgain.locator('.mx-form__footer button').last().focus();
   await page.keyboard.press('Tab');
   check('Tab from the last control of a modeless form goes on to the page', await findAgain.evaluate((el) => !!document.activeElement && !el.contains(document.activeElement) && document.activeElement !== document.body));
