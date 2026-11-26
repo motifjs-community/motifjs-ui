@@ -632,6 +632,11 @@ export class Toolbar extends Control<HTMLDivElement, ToolbarProps> {
     this.queueRestyle();
   }
 
+  /** An item shown or hidden: the items are placed again, as when one is added or taken away. */
+  protected override childVisibleChanged(child: Control): void {
+    this.childChanged(child);
+  }
+
   private queueRestyle(): void {
     const parts = this.parts;
     if (parts.restyleQueued) return;

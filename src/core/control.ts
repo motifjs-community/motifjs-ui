@@ -526,13 +526,16 @@ export class Control<TElement extends HTMLElement = HTMLElement, TProps extends 
   }
 
   private applyVisible(visible: boolean): void {
-    if (visible) {
-      void this.motif.show();
-      return;
-    }
-    rescueFocus(this);
-    void this.motif.hide();
+    if (!visible) rescueFocus(this);
+    // The parent hears once the part is shown or hidden, so what it measures then is the new state.
+    void (visible ? this.motif.show() : this.motif.hide()).then(() => {
+      const parent = this.isDisposed ? null : this.parentControl;
+      if (parent) untracked(() => parent.childVisibleChanged(this));
+    });
   }
+
+  /** Called on the nearest parent control when a child control is shown or hidden (`visible`). */
+  protected childVisibleChanged(_child: Control): void {}
 }
 
 /** It and every component above it shown (core's `isVisible`). */

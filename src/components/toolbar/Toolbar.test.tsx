@@ -344,6 +344,44 @@ describe('Toolbar', () => {
     }
   });
 
+  it('places the items again when one is shown or hidden: hidden items leave the "more" menu, freed room is refilled', async () => {
+    const s = reactive({ a: true, b: true });
+    const items: ToolbarItem[] = [];
+    for (let i = 1; i <= 5; i++) items.push({ text: 'Command ' + i, visible: i > 3 ? () => s.a : i === 3 ? () => s.b : true });
+    const t = new Toolbar({ items });
+    page(t);
+    // Buttons 50 wide, the "more" button 20; no gap. Three buttons and the "more" button fit.
+    const proto = HTMLElement.prototype;
+    const original = proto.getBoundingClientRect;
+    proto.getBoundingClientRect = function (this: HTMLElement) {
+      const width = this.classList.contains('mx-toolbar__more') ? 20 : this.classList.contains('mx-button') ? 50 : 0;
+      return { x: 0, y: 0, left: 0, top: 0, right: width, bottom: 30, width, height: 30, toJSON: () => ({}) } as DOMRect;
+    };
+    Object.defineProperty(t.element, 'clientWidth', { configurable: true, get: () => 170 });
+    const out = () => t.overflowed.map((c) => (c as Button).text);
+    try {
+      t.updateOverflow();
+      await settle();
+      expect(out()).toEqual(['Command 4', 'Command 5']);
+      // Every item in the "more" menu hidden: nothing is left behind it, and the button goes.
+      s.a = false;
+      await settle();
+      expect(out()).toEqual([]);
+      expect(more(t)!.hasAttribute('data-idle')).toBe(true);
+      s.a = true;
+      await settle();
+      expect(out()).toEqual(['Command 4', 'Command 5']);
+      // An item in the bar hidden: the first item in the "more" menu takes its room.
+      s.b = false;
+      await settle();
+      expect(out()).toEqual(['Command 5']);
+      moreFace(t).click();
+      expect(moreItems(t).map(name)).toEqual(['Command 5']);
+    } finally {
+      proto.getBoundingClientRect = original;
+    }
+  });
+
   it('gives the "more" menu its own icon: a function is called again, a component given as is stays in its button', async () => {
     const kept = new Component<HTMLElement>('i');
     let t!: Toolbar;
