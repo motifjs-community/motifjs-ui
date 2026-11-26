@@ -87,6 +87,12 @@ const rows = (grid: PivotGrid<Sale>) =>
     .sort((a, b) => a.y - b.y)
     .map((r) => r.text);
 
+/** The rows and cells that wait for what they show. */
+const loading = (grid: PivotGrid<Sale>) => grid.body.element.querySelectorAll('[data-loading], .mx-pivot-grid__row[data-kind="loading"]').length;
+
+/** Whether the rows drawn are past the first thousand lines. */
+const farDown = (grid: PivotGrid<Sale>) => [...grid.body.element.querySelectorAll('.mx-pivot-grid__row')].some((r) => Number(r.getAttribute('aria-rowindex')) > 1000);
+
 afterEach(() => {
   document.body.innerHTML = '';
 });
@@ -139,12 +145,13 @@ describe('PivotGrid read in parts', () => {
     expect(server.asked.filter((a) => a.startsWith('blocks'))).toEqual(['blocks 1']);
     expect(server.asked.filter((a) => a.includes('+all'))).toEqual([]);
     expect(grid.viewport.element.getAttribute('aria-rowcount')).toBe(memory.viewport.element.getAttribute('aria-rowcount'));
-    await until(() => rows(grid).length > 0 && rows(grid).every((r) => !r.includes('…')) && grid.body.element.querySelectorAll('[data-loading]').length === 0);
+    await until(() => rows(grid).length > 0 && rows(grid).every((r) => !r.includes('…')) && loading(grid) === 0);
     expect(rows(grid).slice(0, 8)).toEqual(rows(memory).slice(0, 8));
     // Far down, the parts there are read and laid out as in memory.
     scrollTo(grid, 20000);
     scrollTo(memory, 20000);
-    await until(() => grid.body.element.querySelectorAll('[data-loading], .mx-pivot-grid__row[data-kind="loading"]').length === 0);
+    // The scroll is taken a moment later, and the parts there come later still: wait for rows far down, read.
+    await until(() => [grid, memory].every((g) => farDown(g) && loading(g) === 0));
     await settle();
     expect(rows(grid).slice(2, 8)).toEqual(rows(memory).slice(2, 8));
     expect(server.asked.filter((a) => a.includes('+all'))).toEqual([]);
