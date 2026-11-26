@@ -57,6 +57,8 @@ export default async function ({ page, base, check, axeSource, box }) {
     await placements.getByRole('button', { name: 'Open' }).click();
     const placed = page.getByRole('dialog', { name: 'Placement' });
     await placed.waitFor();
+    // The side is written when the popover is placed, a frame after it opens.
+    await page.waitForFunction(el => el.dataset.side, await placed.elementHandle(), { timeout: 2000 }).catch(() => {});
     const above = await placed.evaluate(el => ({ side: el.dataset.side, width: el.getBoundingClientRect().width }));
     check('placed on top with its own width', above.side === 'top' && Math.abs(above.width - 256) <= 1, JSON.stringify(above));
     await page.keyboard.press('Escape');
