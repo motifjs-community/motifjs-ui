@@ -4,7 +4,7 @@
   "Drawing connections": "Bağlantı çizme",
   "Rule": "Kural",
   "Direction": "Yön",
-  "Type": "Tür",
+  "Type": "Type",
   "A port with a `type` connects only to a port of the same type.": "`type` değeri olan nokta yalnızca aynı türden bir noktaya bağlanır.",
   "Limit": "Sınır",
   "A port with `maxConnections` takes no more connections than that.": "`maxConnections` değeri olan nokta bu sayıdan fazla bağlantı almaz.",

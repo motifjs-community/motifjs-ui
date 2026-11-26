@@ -1,5 +1,5 @@
 {
-  "Type": "Tür",
+  "Type": "Type",
   "The connections, matched by `id`. A connection the user draws is added to this array, and an end the user moves is written to its edge, so the data always matches the diagram.": "Bağlantılar, `id` ile eşleştirilir. Kullanıcının çizdiği bağlantı bu diziye eklenir, kullanıcının taşıdığı uç bağlantının nesnesine yazılır; böylece veri her zaman diyagramla aynıdır.",
   "Whether the user can draw connections from the ports and move their ends.": "Kullanıcının bağlantı noktalarından bağlantı çizip uçlarını taşıyıp taşıyamayacağı.",
   "The app’s own rule for a connection, applied after the diagram’s rules. Return `false` to refuse it.": "Uygulamanın bağlantı için kendi kuralı; diyagramın kurallarından sonra uygulanır. Bağlantıyı reddetmek için `false` döndürün.",
@@ -53,7 +53,7 @@
   "Occurs after nodes and connections were removed from `nodes` and `edges`.": "Düğümler ve bağlantılar `nodes` ve `edges` dizilerinden çıkarıldıktan sonra gerçekleşir.",
   "Occurs before nodes and connections are deleted. `edges` includes the connections of the nodes. Set `cancel` to keep them.": "Düğümler ve bağlantılar silinmeden önce gerçekleşir. `edges` düğümlerin bağlantılarını da içerir. Onları tutmak için `cancel` değerini verin.",
   "Occurs whenever the selected nodes or connections change.": "Seçili düğümler ya da bağlantılar her değiştiğinde gerçekleşir.",
-  "Option": "Seçenek",
+  "Option": "Option",
   "Selects every node and connection that can be selected, or none.": "Seçilebilen bütün düğümleri ve bağlantıları seçer ya da hiçbirini seçmez.",
   "Selects nodes and connections by `id`, replacing the selection or, with `add`, adding to it. The keys go on from a node selected alone.": "Düğümleri ve bağlantıları `id` ile seçer; seçimin yerine geçer ya da `add` ile seçime ekler. Tuşlar, tek başına seçilen bir düğümden devam eder.",
   "Snaps dragged nodes to the grid of `gridSize`.": "Sürüklenen düğümleri `gridSize` ızgarasına yapıştırır.",

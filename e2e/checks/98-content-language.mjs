@@ -22,7 +22,7 @@ export default async function ({ page, base, check, axeSource }) {
     };
     await pick('Türkçe');
     check('the page changes at once, no reload', (await lead.textContent()).startsWith("İlişkili action'lardan") && (await heading.textContent()) === 'Daire yerleşimi', await lead.textContent());
-    check('the frame too: the side menu, the outline, the title of the tab, the lang attribute', (await sideLabel.textContent()).trim() === 'Klavye ve odak' && (await page.locator('.docs-rail__title').first().textContent()) === 'Bu sayfada' && (await page.locator('html').getAttribute('lang')) === 'tr');
+    check('the frame too: the side menu, the outline, the title of the tab, the lang attribute', (await sideLabel.textContent()).trim() === 'Klavye ve focus' && (await page.locator('.docs-rail__title').first().textContent()) === 'Bu sayfada' && (await page.locator('html').getAttribute('lang')) === 'tr');
     check('the notice follows the language', (await notice.textContent()).startsWith('Bu konunun bazı bölümleri'));
     check('the code in a text stays as it is', await page.evaluate(() => [...document.querySelectorAll('.docs-article p code')].some(c => c.textContent === "layout='circle'")));
     check('the table heads and cells follow', await page.evaluate(() => [...document.querySelectorAll('.docs-article th')].some(t => t.textContent === 'Açıklama') && [...document.querySelectorAll('.docs-article td')].some(t => t.textContent === 'Hesaplanır')));
@@ -34,7 +34,7 @@ export default async function ({ page, base, check, axeSource }) {
     check('the next page opens in the language', (await lead.textContent()).startsWith("Event'leri kronolojik sırayla") && (await page.locator('h1').textContent()) === 'Timeline');
     await page.locator('.docs-sidebar a[href="/keyboard"]').click();
     await page.waitForTimeout(500);
-    check('a text without a translation stays English', /[a-z]/.test(await lead.textContent()) && (await page.locator('h1').textContent()) === 'Klavye ve odak');
+    check('a text without a translation stays English', /[a-z]/.test(await lead.textContent()) && (await page.locator('h1').textContent()) === 'Klavye ve focus');
 
     await page.goto(base + 'timeline', { waitUntil: 'load' });
     await page.waitForTimeout(500);

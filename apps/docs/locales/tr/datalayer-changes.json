@@ -68,7 +68,7 @@
   "A save the service rejects": "Servisin reddettiği bir kayıt",
   "The service above rejects a product name another product already has, with a message on the `name` field. Give a row the name of another and save it: the update goes out with only the changed field and `original`, the answer fails, and the field message from `DataError.fields` reaches `errorsOf(row)` and the editor. The log writes what `onSaving` sends and what `onSaved` reports. The service runs in the page.": "Yukarıdaki servis, başka bir üründe zaten bulunan ürün adını `name` alanına bir mesajla reddeder. Bir satıra başka bir satırın adını verip kaydedin: güncelleme yalnızca değişen alan ve `original` ile çıkar, yanıt başarısız olur ve `DataError.fields` içindeki alan mesajı `errorsOf(row)` sonucuna ve editöre ulaşır. Günlük, `onSaving` olayının gönderdiğini ve `onSaved` olayının bildirdiğini yazar. Servis sayfanın içinde çalışır.",
   "The options of `new data.ChangeTracker(options)`:": "`new data.ChangeTracker(options)` seçenekleri:",
-  "Option": "Seçenek",
+  "Option": "Option",
   "The `DataSource` the changes are kept over and saved through. Its adapter must name a key; without one the constructor throws `MJD303`.": "Değişikliklerin üzerinde tutulduğu ve üzerinden kaydedildiği `DataSource`. Adapter'ında bir anahtar tanımlı olmalıdır; yoksa kurucu `MJD303` hatası fırlatır.",
   "When rows are sent ([Save modes](#save-modes)).": "Satırların ne zaman gönderileceği ([Kaydetme modları](#save-modes)).",
   "The values a new row starts with.": "Yeni satırın başladığı değerler.",
@@ -117,5 +117,5 @@
   "Occurs when rows are about to be sent: change a change's `data`, keep a row back with `skip(row)`, or set `cancel` to keep every row back.": "Satırlar gönderilmek üzereyken gerçekleşir: bir değişikliğin `data` alanını değiştirin, `skip(row)` ile bir satırı geride tutun ya da `cancel` ile her satırı geride tutun.",
   "Occurs when the answer to a save came, with one outcome per change, in the order they were sent.": "Kaydın yanıtı geldiğinde, her değişiklik için gönderildikleri sırada bir sonuçla gerçekleşir.",
   "`RowStatus` and `RowEditState` are described under [The state of a row](#status), `SaveMode` under [Save modes](#save-modes), and the `Change` and `SaveOutcome` types of the adapter contract in the [API reference of the data layer](/data-layer/api).": "`RowStatus` ve `RowEditState` [Satırın durumu](#status) altında, `SaveMode` [Kaydetme modları](#save-modes) altında, adapter sözleşmesinin `Change` ve `SaveOutcome` türleri ise [veri katmanının API başvurusunda](/data-layer/api) anlatılır.",
-  "Member": "Üye"
+  "Member": "Member"
 }
