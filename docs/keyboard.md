@@ -1,6 +1,6 @@
 # Keyboard and focus
 
-> Foundations · @motifx-community/ui 0.1.0-beta.14
+> Foundations · @motifx-community/ui 0.1.0-beta.15
 
 Every control follows the same rules for Tab order, the active control of a container, focus handling, `&File` access keys and application-wide shortcuts.
 
@@ -123,7 +123,7 @@ addShortcut('F2', () => rename(), { scope: tree });
 | `Most specific first` | Shortcuts scoped to the controls that hold focus run first, starting with the innermost. Application-wide shortcuts run last. A handler that returns `false` passes the key on. |
 | `Modal windows` | While a modal window is open, only shortcuts scoped inside it run. Application-wide shortcuts are suppressed. |
 | `Windows` | Application-wide shortcuts without Ctrl, Alt or Meta (Delete, Escape, a letter) do not run while focus is in a window, because those keys belong to the window. Combinations with a modifier and function keys still run. |
-| `Text fields` | A combination without Ctrl, Alt or Meta does not fire in text fields, so that Delete deletes text, unless you set `inEditable: true`. Function keys and combinations with a modifier work everywhere. |
+| `Text fields` | A combination without Ctrl, Alt or Meta does not fire in text fields, so that Delete deletes text, and neither does one the field answers itself: Ctrl (Cmd on a Mac) with Z, Y, A, C, X or V, or with an arrow, Home, End, Backspace or Delete, and Option with those on a Mac, with or without Shift. Set `inEditable: true` to fire them there too. Function keys and other combinations with a modifier work everywhere. |
 | `Disabled scope` | A shortcut scoped to a disabled control does not run. |
 | `Handled` | The key receives `preventDefault()` and goes no further. Shortcuts run before access keys, so an explicit combination takes priority over an implicit key. |
 

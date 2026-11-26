@@ -1,6 +1,6 @@
 # PivotGrid: Remote data
 
-> PivotGrid · @motifx-community/ui 0.1.0-beta.14
+> PivotGrid · @motifx-community/ui 0.1.0-beta.15
 
 A pivot a server computes is read from it: the members open, or, where the server computes the parts of pivots too, only what the view reaches as it scrolls, so a large result never comes whole.
 
@@ -10,7 +10,7 @@ With a `dataSource` whose adapter computes pivots (`capabilities.pivot`: OData w
 
 ## Read in parts as it scrolls
 
-Where the adapter computes the parts of pivots too (`capabilities.pivotWindow`: OData with `aggregation`, REST with `pivot` unless `window: false`), the pivot reads them by itself as the view reaches them. The first view takes three requests: the first part of each axis, which tells how many members it has, then the values of those parts; a level open by default adds one, read first. Values are read a part at a time too: a scroll within the parts read asks for nothing, and the next part is read half a part before the view reaches it. A long move waits until the scroll stops, so the parts passed over are not read, and lets go of the requests still on their way. A member not read yet shows as an empty line that reads as loading. `partSize` sets the members of a part: 100 rows and 40 columns by default.
+Where the adapter computes the parts of pivots too (`capabilities.pivotWindow`: OData with `aggregation`, REST with `pivot` unless `window: false`), the pivot reads them by itself as the view reaches them. The first view takes three requests: the first part of each axis, which tells how many members it has, then the values of those parts; a level open by default adds one, read first, and one more where its members take more than a part. Values are read a part at a time too: a scroll within the parts read asks for nothing, and the next part is read half a part before the view reaches it. A long move waits until the scroll stops, so the parts passed over are not read, and lets go of the requests still on their way. A member not read yet shows as an empty line that reads as loading. `partSize` sets the members of a part: 100 rows and 40 columns by default.
 
 ```tsx
 import { data } from '@motifx-community/data';
@@ -70,23 +70,54 @@ function under(levels: readonly data.PivotLevel<Order>[], paths: readonly (reado
   return null;
 }
 
-/** Every member of a parent, ordered, by what was asked: the next part of the list is taken from them. */
+/** Every member of a parent, ordered, by what was asked: the parts of a long list are taken from it, and counted. */
 const ordered = new Map<string, data.PivotSliceResult>();
+const LONG = 1000;
+
+/** The children of these members, ordered: the lists not kept in one pass over their orders; the long ones are kept. */
+function lists(asked: Omit<data.PivotMembersOptions<Order>, 'slices'>, parents: readonly (readonly unknown[])[]): data.PivotSliceResult[] {
+  const { levels, filter, keep, measures, sortBySummary, nonEmpty = false, childCounts = false, descendants = 0 } = asked;
+  const same = JSON.stringify([levels, filter, keep, measures, sortBySummary, nonEmpty, childCounts, descendants]);
+  const ids = parents.map((parent) => same + JSON.stringify(parent));
+  const found = new Map<string, data.PivotSliceResult>();
+  const missing = new Map<string, readonly unknown[]>();
+  ids.forEach((id, i) => {
+    const kept = ordered.get(id);
+    if (kept) found.set(id, kept);
+    else missing.set(id, parents[i]);
+  });
+  if (missing.size) {
+    const slices = [...missing.values()].map((parent) => ({ parent }));
+    const read = data.pivotMembers(under(levels, slices.map((s) => s.parent)) ?? orders, { ...asked, slices }, ctx).slices;
+    [...missing.keys()].forEach((id, i) => {
+      found.set(id, read[i]);
+      if (read[i].total >= LONG) ordered.set(id, read[i]);
+      if (ordered.size > 64) ordered.delete(ordered.keys().next().value!);
+    });
+  }
+  return ids.map((id) => found.get(id)!);
+}
 
 function members(o: data.PivotMembersOptions<Order>): data.PivotMembersResult {
   if (o.find?.length) return data.pivotMembers(under(o.levels, o.slices.map((s) => s.parent)) ?? orders, o, ctx);
-  const { slices, ...asked } = o;
+  const all = lists(o, o.slices.map((slice) => slice.parent));
   return {
-    slices: slices.map((slice) => {
-      const id = JSON.stringify([asked, slice.parent]);
-      let all = ordered.get(id);
-      if (!all) {
-        all = data.pivotMembers(under(o.levels, [slice.parent]) ?? orders, { ...asked, slices: [{ parent: slice.parent }] }, ctx).slices[0];
-        ordered.set(id, all);
-        if (ordered.size > 64) ordered.delete(ordered.keys().next().value!);
-      }
-      const skip = slice.skip ?? 0;
-      return { parent: slice.parent, total: all.total, members: slice.take === undefined ? all.members.slice(skip) : all.members.slice(skip, skip + slice.take) };
+    slices: o.slices.map(({ parent, skip = 0, take }, i) => ({ parent, total: all[i].total, members: all[i].members.slice(skip, take === undefined ? undefined : skip + take) })),
+  };
+}
+
+/** How many members stand below each part of the children of members open by default. */
+function blocks(o: data.PivotBlocksOptions<Order>): data.PivotBlocksResult {
+  const all = lists({ ...o, descendants: o.depth }, o.parents);
+  return {
+    blocks: o.parents.map((parent, i) => {
+      const { total, members } = all[i];
+      const size = o.size ?? Math.max(1, total);
+      const counts = Array.from({ length: Math.ceil(total / size) }, (_, n) => {
+        const part = members.slice(n * size, (n + 1) * size);
+        return [part.length, ...Array.from({ length: o.depth }, (_, level) => part.reduce((sum, m) => sum + (m.descendants?.[level] ?? 0), 0))];
+      });
+      return { parent, total, counts };
     }),
   };
 }
@@ -100,6 +131,8 @@ function answer(body: Record<string, unknown>): unknown {
       const r = data.pivotCounts(under(o.levels, o.paths) ?? orders, o, ctx);
       return { counts: o.paths.map((path) => ({ path, count: r.childCount(path) })) };
     }
+    case 'blocks':
+      return blocks(body as unknown as data.PivotBlocksOptions<Order>);
     case 'cells': {
       const o = body as unknown as data.PivotCellsOptions<Order>;
       // The orders of one axis's members hold every crossing: those of the axis that has fewer are counted. A running
@@ -125,13 +158,13 @@ self.onmessage = (e: MessageEvent<{ id: number; body: string }>) => {
 };
 ```
 
-Above, a million orders stand on a server in a worker that answers the REST adapter as an endpoint would, one request at a time; like a database, it finds the orders of regions and customers by an index and keeps the members it ordered. The note under the pivot counts what it answered: with the regions open, the first view takes four requests; with the customers across, three.
+Above, a million orders stand on a server in a worker that answers the REST adapter as an endpoint would, one request at a time; like a database, it finds the orders of regions and customers by an index and keeps the members it ordered. The note under the pivot counts what it answered: with the regions open, the first view takes four requests; with every customer open as well, 400,000 lines, four; with the customers across, three.
 
 The button at the end of the field panel exports the pivot to CSV: it is read whole, a run of rows at a time, the next run read while one is written, and the panel over the table counts the rows ([Export](pivotgrid-export.md#parts)).
 
 ## What is read whole
 
-A level open by default (`expanded`, `expandAll`) has its members read whole with the number of their children: the members open must be known to place the others. So does a level ordered in the browser, by `compare` or by the text of parts of dates; a level ordered by a data field is ordered on the server. A member opened one by one under a member read in parts is found by its place among its parent's children. The values read stay through a new order or layout of the same fields; a new query or new fields read them again.
+A level open by default (`expanded`, `expandAll`) with a level below it is placed by counts where the adapter provides them (`capabilities.pivotBlocks`: OData with `aggregation`, REST and SOAP with `pivot: { blocks: true }`): the pivot asks how many members stand below each part of its members, which gives every line its place, and reads the members of a part as the view reaches it. Where the adapter does not provide them, such a level has its members read whole with the number of their children: the members open must be known to place the others. A level ordered by a data field is ordered on the server. An order of the browser's own, by `compare` or by texts (`sortBy: 'text'`), would need every member first: read in parts, the members come in the server's order by their values instead, and development is told so; a pivot read whole keeps those orders. A member opened one by one under a member read in parts is found by its place among its parent's children. The values read stay through a new order or layout of the same fields; a new query or new fields read them again.
 
 ## Selecting and copying
 
@@ -143,7 +176,7 @@ Columns are drawn as rows are: only those in view have cells. Where they are wid
 
 ## A server of your own
 
-A REST endpoint answers the parts as the data layer asks for them, a body with `kind` (`members`, `counts` or `cells`); the data layer's README gives each body and answer. Its memory engine computes them over rows a server holds (`pivotMembers`, `pivotCounts`, `pivotCellGroups`), as the worker above does.
+A REST endpoint answers the parts as the data layer asks for them, a body with `kind` (`members`, `counts` or `cells`, and `blocks` with `pivot: { blocks: true }`); the data layer's README gives each body and answer. Its memory engine computes them over rows a server holds (`pivotMembers`, `pivotCounts`, `pivotCellGroups`, `pivotBlocks`), as the worker above does.
 
 ## Feedback
 
@@ -160,6 +193,7 @@ import { ordersSource, type Order } from './orders';
 
 const PLACES = [
   { value: 'down', text: 'Customers down' },
+  { value: 'open', text: 'Customers open' },
   { value: 'across', text: 'Customers across' },
 ];
 
@@ -178,19 +212,30 @@ export default function Parts() {
     s.last = Math.round(e.ms);
   });
   const amount: PivotGridField<Order> = { field: 'amount', title: 'Amount', type: 'number', area: 'data', summaryType: 'sum', format: { maximumFractionDigits: 0 } };
-  const fields = (): PivotGridField<Order>[] =>
-    s.place === 'down'
-      ? [
-          { field: 'region', title: 'Region', area: 'row', expanded: true },
-          { field: 'customer', title: 'Customer', area: 'row' },
-          { field: 'date', title: 'Date', type: 'date', area: 'column', groupInterval: ['year', 'quarter'] },
-          amount,
-        ]
-      : [
-          { field: 'date', title: 'Date', type: 'date', area: 'row', groupInterval: ['year', 'quarter'] },
-          { field: 'customer', title: 'Customer', area: 'column' },
-          amount,
-        ];
+  const fields = (): PivotGridField<Order>[] => {
+    if (s.place === 'down') {
+      return [
+        { field: 'region', title: 'Region', area: 'row', expanded: true },
+        { field: 'customer', title: 'Customer', area: 'row' },
+        { field: 'date', title: 'Date', type: 'date', area: 'column', groupInterval: ['year', 'quarter'] },
+        amount,
+      ];
+    }
+    // Every customer open with its years below: placed by how many stand below each part, read as the view reaches them.
+    if (s.place === 'open') {
+      return [
+        { field: 'region', title: 'Region', area: 'row', expanded: true },
+        { field: 'customer', title: 'Customer', area: 'row', expanded: true },
+        { field: 'date', title: 'Year', type: 'date', area: 'row', groupInterval: 'year' },
+        amount,
+      ];
+    }
+    return [
+      { field: 'date', title: 'Date', type: 'date', area: 'row', groupInterval: ['year', 'quarter'] },
+      { field: 'customer', title: 'Customer', area: 'column' },
+      amount,
+    ];
+  };
 
   return (
     <>
@@ -225,7 +270,7 @@ export type Order = { id: number; region: string; customer: string; date: string
 
 /** A request the pivot sent: its kind (`whole` for a whole pivot) and how long the server took. */
 export interface Asked {
-  kind: 'whole' | 'members' | 'counts' | 'cells';
+  kind: 'whole' | 'members' | 'counts' | 'cells' | 'blocks';
   ms: number;
 }
 
@@ -276,7 +321,7 @@ export function ordersSource(asked: (e: Asked) => void): { source: data.DataSour
       queue.push(job);
       send();
     });
-  const adapter = new data.RestAdapter<Order, number>({ url: '/orders', key: 'id', fields: { date: 'date' }, pivot: { url: '/orders/pivot' }, fetch });
+  const adapter = new data.RestAdapter<Order, number>({ url: '/orders', key: 'id', fields: { date: 'date' }, pivot: { url: '/orders/pivot', blocks: true }, fetch });
   return { source: new data.DataSource<Order, number>({ adapter }), stop: () => worker.terminate() };
 }
 ```
@@ -341,23 +386,54 @@ function under(levels: readonly data.PivotLevel<Order>[], paths: readonly (reado
   return null;
 }
 
-/** Every member of a parent, ordered, by what was asked: the next part of the list is taken from them. */
+/** Every member of a parent, ordered, by what was asked: the parts of a long list are taken from it, and counted. */
 const ordered = new Map<string, data.PivotSliceResult>();
+const LONG = 1000;
+
+/** The children of these members, ordered: the lists not kept in one pass over their orders; the long ones are kept. */
+function lists(asked: Omit<data.PivotMembersOptions<Order>, 'slices'>, parents: readonly (readonly unknown[])[]): data.PivotSliceResult[] {
+  const { levels, filter, keep, measures, sortBySummary, nonEmpty = false, childCounts = false, descendants = 0 } = asked;
+  const same = JSON.stringify([levels, filter, keep, measures, sortBySummary, nonEmpty, childCounts, descendants]);
+  const ids = parents.map((parent) => same + JSON.stringify(parent));
+  const found = new Map<string, data.PivotSliceResult>();
+  const missing = new Map<string, readonly unknown[]>();
+  ids.forEach((id, i) => {
+    const kept = ordered.get(id);
+    if (kept) found.set(id, kept);
+    else missing.set(id, parents[i]);
+  });
+  if (missing.size) {
+    const slices = [...missing.values()].map((parent) => ({ parent }));
+    const read = data.pivotMembers(under(levels, slices.map((s) => s.parent)) ?? orders, { ...asked, slices }, ctx).slices;
+    [...missing.keys()].forEach((id, i) => {
+      found.set(id, read[i]);
+      if (read[i].total >= LONG) ordered.set(id, read[i]);
+      if (ordered.size > 64) ordered.delete(ordered.keys().next().value!);
+    });
+  }
+  return ids.map((id) => found.get(id)!);
+}
 
 function members(o: data.PivotMembersOptions<Order>): data.PivotMembersResult {
   if (o.find?.length) return data.pivotMembers(under(o.levels, o.slices.map((s) => s.parent)) ?? orders, o, ctx);
-  const { slices, ...asked } = o;
+  const all = lists(o, o.slices.map((slice) => slice.parent));
   return {
-    slices: slices.map((slice) => {
-      const id = JSON.stringify([asked, slice.parent]);
-      let all = ordered.get(id);
-      if (!all) {
-        all = data.pivotMembers(under(o.levels, [slice.parent]) ?? orders, { ...asked, slices: [{ parent: slice.parent }] }, ctx).slices[0];
-        ordered.set(id, all);
-        if (ordered.size > 64) ordered.delete(ordered.keys().next().value!);
-      }
-      const skip = slice.skip ?? 0;
-      return { parent: slice.parent, total: all.total, members: slice.take === undefined ? all.members.slice(skip) : all.members.slice(skip, skip + slice.take) };
+    slices: o.slices.map(({ parent, skip = 0, take }, i) => ({ parent, total: all[i].total, members: all[i].members.slice(skip, take === undefined ? undefined : skip + take) })),
+  };
+}
+
+/** How many members stand below each part of the children of members open by default. */
+function blocks(o: data.PivotBlocksOptions<Order>): data.PivotBlocksResult {
+  const all = lists({ ...o, descendants: o.depth }, o.parents);
+  return {
+    blocks: o.parents.map((parent, i) => {
+      const { total, members } = all[i];
+      const size = o.size ?? Math.max(1, total);
+      const counts = Array.from({ length: Math.ceil(total / size) }, (_, n) => {
+        const part = members.slice(n * size, (n + 1) * size);
+        return [part.length, ...Array.from({ length: o.depth }, (_, level) => part.reduce((sum, m) => sum + (m.descendants?.[level] ?? 0), 0))];
+      });
+      return { parent, total, counts };
     }),
   };
 }
@@ -371,6 +447,8 @@ function answer(body: Record<string, unknown>): unknown {
       const r = data.pivotCounts(under(o.levels, o.paths) ?? orders, o, ctx);
       return { counts: o.paths.map((path) => ({ path, count: r.childCount(path) })) };
     }
+    case 'blocks':
+      return blocks(body as unknown as data.PivotBlocksOptions<Order>);
     case 'cells': {
       const o = body as unknown as data.PivotCellsOptions<Order>;
       // The orders of one axis's members hold every crossing: those of the axis that has fewer are counted. A running

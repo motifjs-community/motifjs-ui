@@ -1,6 +1,6 @@
 # Design tokens
 
-> Get started · @motifx-community/ui 0.1.0-beta.14
+> Get started · @motifx-community/ui 0.1.0-beta.15
 
 The token system has five layers. The first four (primitives, design language scales, semantic tokens per theme, and density) come from `@motifx-community/design-system` and are listed here for reference. The fifth layer, component tokens, belongs to this kit: each component has its own tokens, written in `@layer mx.components`, and each one references a design system token. Every design language provides its own value for each component token.
 
@@ -1946,6 +1946,299 @@ Source: `tokens/schema/*.json` for names and types, and `tokens/languages/<langu
 | `date-range-box.presets.beside.padding-start` | `--mx-date-range-box-presets-beside-padding-start` | `space.1` | `0.25rem` |
 | `date-range-box.presets.beside.border-start-width` | `--mx-date-range-box-presets-beside-border-start-width` | `border.width.1` | `1px` |
 | `date-range-box.presets.beside.border-start-color` | `--mx-date-range-box-presets-beside-border-start-color` | `color.stroke.divider` | `rgb(0 0 0 / 0.1)` |
+| `diagram-map.width` | `--mx-diagram-map-width` | `` | `200px` |
+| `diagram-map.height` | `--mx-diagram-map-height` | `` | `140px` |
+| `diagram-map.view-width` | `--mx-diagram-map-view-width` | `` | `1.5px` |
+| `diagram-map.offset` | `--mx-diagram-map-offset` | `space.3` | `0.75rem` |
+| `diagram-map.surface.bg` | `--mx-diagram-map-surface-bg` | `color.bg.card` | `#f5f4f0` |
+| `diagram-map.surface.radius` | `--mx-diagram-map-surface-radius` | `radius.md` | `0.375rem` |
+| `diagram-map.surface.border-width` | `--mx-diagram-map-surface-border-width` | `border.width.1` | `1px` |
+| `diagram-map.surface.border-color` | `--mx-diagram-map-surface-border-color` | `color.stroke.card` | `rgb(0 0 0 / 0.08)` |
+| `diagram-map.surface.shadow` | `--mx-diagram-map-surface-shadow` | `elevation.card` | `0px 1px 2px 0px rgb(0 0 0 / 0.14), 0px 0px 2px 0px rgb(0 0 0 / 0.12)` |
+| `diagram-map.surface.cursor` | `--mx-diagram-map-surface-cursor` | `` | `pointer` |
+| `diagram-map.surface.focus.glow` | `--mx-diagram-map-surface-focus-glow` | `focus.ring.halo` | `0px 0px 0px 1px rgb(255 255 255 / 0.7)` |
+| `diagram-map.surface.focus.outline-width` | `--mx-diagram-map-surface-focus-outline-width` | `focus.ring.width` | `2px` |
+| `diagram-map.surface.focus.outline-color` | `--mx-diagram-map-surface-focus-outline-color` | `focus.ring.color` | `#1d1c1a` |
+| `diagram-map.surface.focus.outline-offset` | `--mx-diagram-map-surface-focus-outline-offset` | `focus.ring.offset` | `1px` |
+| `diagram-map.surface.dragging.cursor` | `--mx-diagram-map-surface-dragging-cursor` | `` | `grabbing` |
+| `diagram-map.surface.disabled.cursor` | `--mx-diagram-map-surface-disabled-cursor` | `` | `default` |
+| `diagram-map.surface.disabled.opacity` | `--mx-diagram-map-surface-disabled-opacity` | `` | `0.6` |
+| `diagram-map.node.color` | `--mx-diagram-map-node-color` | `color.stroke.control.strong` | `rgb(0 0 0 / 0.4458)` |
+| `diagram-map.node.selected.color` | `--mx-diagram-map-node-selected-color` | `color.accent.solid` | `#c24523` |
+| `diagram-map.node.group.color` | `--mx-diagram-map-node-group-color` | `color.stroke.control.default` | `rgb(0 0 0 / 0.12)` |
+| `diagram-map.mask.color` | `--mx-diagram-map-mask-color` | `color.fg.primary` | `#1d1c1a` |
+| `diagram-map.mask.opacity` | `--mx-diagram-map-mask-opacity` | `` | `0.08` |
+| `diagram-map.view.color` | `--mx-diagram-map-view-color` | `color.accent.solid` | `#c24523` |
+| `diagram.height` | `--mx-diagram-height` | `` | `480px` |
+| `diagram.grid-dot-size` | `--mx-diagram-grid-dot-size` | `` | `2px` |
+| `diagram.grid-line-width` | `--mx-diagram-grid-line-width` | `` | `1px` |
+| `diagram.grid-cross-size` | `--mx-diagram-grid-cross-size` | `` | `8px` |
+| `diagram.node-max-width` | `--mx-diagram-node-max-width` | `` | `240px` |
+| `diagram.edge-width` | `--mx-diagram-edge-width` | `` | `1.5px` |
+| `diagram.edge-hit-width` | `--mx-diagram-edge-hit-width` | `` | `12px` |
+| `diagram.marker-size` | `--mx-diagram-marker-size` | `` | `10px` |
+| `diagram.edge-corner` | `--mx-diagram-edge-corner` | `` | `8px` |
+| `diagram.edge-step-gap` | `--mx-diagram-edge-step-gap` | `` | `20px` |
+| `diagram.edge-dash-length` | `--mx-diagram-edge-dash-length` | `` | `6px` |
+| `diagram.edge-dash-gap` | `--mx-diagram-edge-dash-gap` | `` | `4px` |
+| `diagram.connect-reach` | `--mx-diagram-connect-reach` | `` | `20px` |
+| `diagram.resize-reach` | `--mx-diagram-resize-reach` | `` | `8px` |
+| `diagram.guide-width` | `--mx-diagram-guide-width` | `` | `1px` |
+| `diagram.surface.bg` | `--mx-diagram-surface-bg` | `color.bg.canvas` | `#e1e0da` |
+| `diagram.surface.radius` | `--mx-diagram-surface-radius` | `radius.lg` | `0.625rem` |
+| `diagram.surface.border-width` | `--mx-diagram-surface-border-width` | `border.width.1` | `1px` |
+| `diagram.surface.border-color` | `--mx-diagram-surface-border-color` | `color.stroke.card` | `rgb(0 0 0 / 0.08)` |
+| `diagram.surface.cursor` | `--mx-diagram-surface-cursor` | `` | `default` |
+| `diagram.surface.focus.glow` | `--mx-diagram-surface-focus-glow` | `focus.ring.halo` | `0px 0px 0px 1px rgb(255 255 255 / 0.7)` |
+| `diagram.surface.focus.outline-width` | `--mx-diagram-surface-focus-outline-width` | `focus.ring.width` | `2px` |
+| `diagram.surface.focus.outline-color` | `--mx-diagram-surface-focus-outline-color` | `focus.ring.color` | `#1d1c1a` |
+| `diagram.surface.focus.outline-offset` | `--mx-diagram-surface-focus-outline-offset` | `focus.ring.offset` | `1px` |
+| `diagram.surface.grab.cursor` | `--mx-diagram-surface-grab-cursor` | `` | `grab` |
+| `diagram.surface.panning.cursor` | `--mx-diagram-surface-panning-cursor` | `` | `grabbing` |
+| `diagram.surface.connecting.cursor` | `--mx-diagram-surface-connecting-cursor` | `` | `crosshair` |
+| `diagram.surface.reshaping.cursor` | `--mx-diagram-surface-reshaping-cursor` | `` | `grabbing` |
+| `diagram.surface.disabled.cursor` | `--mx-diagram-surface-disabled-cursor` | `` | `default` |
+| `diagram.grid.color` | `--mx-diagram-grid-color` | `color.stroke.control.default` | `rgb(0 0 0 / 0.12)` |
+| `diagram.node.bg` | `--mx-diagram-node-bg` | `color.bg.card` | `#f5f4f0` |
+| `diagram.node.color` | `--mx-diagram-node-color` | `color.fg.primary` | `#1d1c1a` |
+| `diagram.node.radius` | `--mx-diagram-node-radius` | `radius.md` | `0.375rem` |
+| `diagram.node.border-width` | `--mx-diagram-node-border-width` | `border.width.1` | `1px` |
+| `diagram.node.border-color` | `--mx-diagram-node-border-color` | `color.stroke.card` | `rgb(0 0 0 / 0.08)` |
+| `diagram.node.shadow` | `--mx-diagram-node-shadow` | `elevation.card` | `0px 1px 2px 0px rgb(0 0 0 / 0.14), 0px 0px 2px 0px rgb(0 0 0 / 0.12)` |
+| `diagram.node.padding-block` | `--mx-diagram-node-padding-block` | `space.2` | `0.5rem` |
+| `diagram.node.padding-inline` | `--mx-diagram-node-padding-inline` | `space.3` | `0.75rem` |
+| `diagram.node.min-width` | `--mx-diagram-node-min-width` | `` | `120px` |
+| `diagram.node.running.outline-width` | `--mx-diagram-node-running-outline-width` | `` | `2px` |
+| `diagram.node.running.outline-color` | `--mx-diagram-node-running-outline-color` | `color.accent.solid` | `#c24523` |
+| `diagram.node.running.outline-offset` | `--mx-diagram-node-running-outline-offset` | `` | `0px` |
+| `diagram.node.done.outline-width` | `--mx-diagram-node-done-outline-width` | `` | `2px` |
+| `diagram.node.done.outline-color` | `--mx-diagram-node-done-outline-color` | `color.success.solid` | `#006402` |
+| `diagram.node.done.outline-offset` | `--mx-diagram-node-done-outline-offset` | `` | `0px` |
+| `diagram.node.error.outline-width` | `--mx-diagram-node-error-outline-width` | `` | `2px` |
+| `diagram.node.error.outline-color` | `--mx-diagram-node-error-outline-color` | `color.danger.solid` | `#b03659` |
+| `diagram.node.error.outline-offset` | `--mx-diagram-node-error-outline-offset` | `` | `0px` |
+| `diagram.node.waiting.outline-width` | `--mx-diagram-node-waiting-outline-width` | `` | `2px` |
+| `diagram.node.waiting.outline-color` | `--mx-diagram-node-waiting-outline-color` | `color.fg.tertiary` | `#8c8a82` |
+| `diagram.node.waiting.outline-offset` | `--mx-diagram-node-waiting-outline-offset` | `` | `0px` |
+| `diagram.node.waiting.outline-style` | `--mx-diagram-node-waiting-outline-style` | `` | `dashed` |
+| `diagram.node.skipped.opacity` | `--mx-diagram-node-skipped-opacity` | `` | `0.55` |
+| `diagram.node.movable.cursor` | `--mx-diagram-node-movable-cursor` | `` | `grab` |
+| `diagram.node.hover.border-color` | `--mx-diagram-node-hover-border-color` | `color.stroke.control.strong` | `rgb(0 0 0 / 0.4458)` |
+| `diagram.node.selected.outline-width` | `--mx-diagram-node-selected-outline-width` | `` | `2px` |
+| `diagram.node.selected.outline-color` | `--mx-diagram-node-selected-outline-color` | `color.accent.solid` | `#c24523` |
+| `diagram.node.selected.outline-offset` | `--mx-diagram-node-selected-outline-offset` | `` | `2px` |
+| `diagram.node.dragging.cursor` | `--mx-diagram-node-dragging-cursor` | `` | `grabbing` |
+| `diagram.node.dragging.shadow` | `--mx-diagram-node-dragging-shadow` | `elevation.popup` | `0px 8px 16px 0px rgb(0 0 0 / 0.14), 0px 0px 2px 0px rgb(0 0 0 / 0.12)` |
+| `diagram.node.active.outline-width` | `--mx-diagram-node-active-outline-width` | `focus.ring.width` | `2px` |
+| `diagram.node.active.outline-color` | `--mx-diagram-node-active-outline-color` | `focus.ring.color` | `#1d1c1a` |
+| `diagram.node.active.outline-offset` | `--mx-diagram-node-active-outline-offset` | `focus.ring.offset` | `1px` |
+| `diagram.node.active.glow` | `--mx-diagram-node-active-glow` | `focus.ring.halo` | `0px 0px 0px 1px rgb(255 255 255 / 0.7)` |
+| `diagram.node-text.font-size` | `--mx-diagram-node-text-font-size` | `font.size.body` | `0.875rem` |
+| `diagram.node-text.line-height` | `--mx-diagram-node-text-line-height` | `font.line.body` | `1.25rem` |
+| `diagram.status.size` | `--mx-diagram-status-size` | `icon.size.md` | `1rem` |
+| `diagram.status.running.icon` | `--mx-diagram-status-running-icon` | `` | `var(--mx-icon-play)` |
+| `diagram.status.running.color` | `--mx-diagram-status-running-color` | `color.accent.fg` | `#983318` |
+| `diagram.status.done.icon` | `--mx-diagram-status-done-icon` | `` | `var(--mx-icon-check)` |
+| `diagram.status.done.color` | `--mx-diagram-status-done-color` | `color.success.fg` | `#006402` |
+| `diagram.status.error.icon` | `--mx-diagram-status-error-icon` | `` | `var(--mx-icon-danger)` |
+| `diagram.status.error.color` | `--mx-diagram-status-error-color` | `color.danger.fg` | `#b03659` |
+| `diagram.status.waiting.icon` | `--mx-diagram-status-waiting-icon` | `` | `var(--mx-icon-clock)` |
+| `diagram.status.waiting.color` | `--mx-diagram-status-waiting-color` | `color.fg.secondary` | `#5e5c55` |
+| `diagram.status.skipped.icon` | `--mx-diagram-status-skipped-icon` | `` | `var(--mx-icon-slash)` |
+| `diagram.status.skipped.color` | `--mx-diagram-status-skipped-color` | `color.fg.tertiary` | `#8c8a82` |
+| `diagram.resizer.size` | `--mx-diagram-resizer-size` | `` | `8px` |
+| `diagram.resizer.bg` | `--mx-diagram-resizer-bg` | `color.bg.card` | `#f5f4f0` |
+| `diagram.resizer.border-width` | `--mx-diagram-resizer-border-width` | `` | `1.5px` |
+| `diagram.resizer.border-color` | `--mx-diagram-resizer-border-color` | `color.accent.solid` | `#c24523` |
+| `diagram.resizer.radius` | `--mx-diagram-resizer-radius` | `radius.xs` | `0.25rem` |
+| `diagram.resizer.hover.bg` | `--mx-diagram-resizer-hover-bg` | `color.accent.solid` | `#c24523` |
+| `diagram.group.bg` | `--mx-diagram-group-bg` | `color.fill.subtle.secondary` | `rgb(0 0 0 / 0.0373)` |
+| `diagram.group.border-width` | `--mx-diagram-group-border-width` | `border.width.1` | `1px` |
+| `diagram.group.border-color` | `--mx-diagram-group-border-color` | `color.stroke.control.default` | `rgb(0 0 0 / 0.12)` |
+| `diagram.group.shadow` | `--mx-diagram-group-shadow` | `` | `0 0 #0000` |
+| `diagram.group.padding` | `--mx-diagram-group-padding` | `` | `0px` |
+| `diagram.group.movable.cursor` | `--mx-diagram-group-movable-cursor` | `` | `default` |
+| `diagram.group.dragging.cursor` | `--mx-diagram-group-dragging-cursor` | `` | `grabbing` |
+| `diagram.group.hover.border-color` | `--mx-diagram-group-hover-border-color` | `color.stroke.control.strong` | `rgb(0 0 0 / 0.4458)` |
+| `diagram.group.drop-target.bg` | `--mx-diagram-group-drop-target-bg` | `color.accent.subtle` | `#fbe6de` |
+| `diagram.group.drop-target.border-color` | `--mx-diagram-group-drop-target-border-color` | `color.accent.solid` | `#c24523` |
+| `diagram.group-header.gap` | `--mx-diagram-group-header-gap` | `space.1` | `0.25rem` |
+| `diagram.group-header.padding-block` | `--mx-diagram-group-header-padding-block` | `space.1` | `0.25rem` |
+| `diagram.group-header.padding-start` | `--mx-diagram-group-header-padding-start` | `space.1` | `0.25rem` |
+| `diagram.group-header.padding-end` | `--mx-diagram-group-header-padding-end` | `space.3` | `0.75rem` |
+| `diagram.group-header.bg` | `--mx-diagram-group-header-bg` | `color.fill.subtle.secondary` | `rgb(0 0 0 / 0.0373)` |
+| `diagram.group-header.border-bottom-width` | `--mx-diagram-group-header-border-bottom-width` | `border.width.1` | `1px` |
+| `diagram.group-header.border-color` | `--mx-diagram-group-header-border-color` | `color.stroke.divider` | `rgb(0 0 0 / 0.1)` |
+| `diagram.group-header.radius-top` | `--mx-diagram-group-header-radius-top` | `radius.md` | `0.375rem` |
+| `diagram.group-header.movable.cursor` | `--mx-diagram-group-header-movable-cursor` | `` | `grab` |
+| `diagram.group-header.dragging.cursor` | `--mx-diagram-group-header-dragging-cursor` | `` | `grabbing` |
+| `diagram.group-header.collapsed.border-bottom-width` | `--mx-diagram-group-header-collapsed-border-bottom-width` | `` | `0px` |
+| `diagram.group-header.collapsed.radius` | `--mx-diagram-group-header-collapsed-radius` | `radius.md` | `0.375rem` |
+| `diagram.lane-header.padding-top` | `--mx-diagram-lane-header-padding-top` | `space.1` | `0.25rem` |
+| `diagram.lane-header.padding-bottom` | `--mx-diagram-lane-header-padding-bottom` | `space.3` | `0.75rem` |
+| `diagram.lane-header.padding-inline` | `--mx-diagram-lane-header-padding-inline` | `space.1` | `0.25rem` |
+| `diagram.lane-header.border-bottom-width` | `--mx-diagram-lane-header-border-bottom-width` | `` | `0px` |
+| `diagram.lane-header.border-end-width` | `--mx-diagram-lane-header-border-end-width` | `border.width.1` | `1px` |
+| `diagram.lane-header.border-color` | `--mx-diagram-lane-header-border-color` | `color.stroke.divider` | `rgb(0 0 0 / 0.1)` |
+| `diagram.lane-header.radius-top-start` | `--mx-diagram-lane-header-radius-top-start` | `radius.md` | `0.375rem` |
+| `diagram.lane-header.radius-top-end` | `--mx-diagram-lane-header-radius-top-end` | `` | `0px` |
+| `diagram.lane-header.radius-bottom-start` | `--mx-diagram-lane-header-radius-bottom-start` | `radius.md` | `0.375rem` |
+| `diagram.lane-header.radius-bottom-end` | `--mx-diagram-lane-header-radius-bottom-end` | `` | `0px` |
+| `diagram.lane-header.collapsed.border-end-width` | `--mx-diagram-lane-header-collapsed-border-end-width` | `` | `0px` |
+| `diagram.lane-header.collapsed.radius` | `--mx-diagram-lane-header-collapsed-radius` | `radius.md` | `0.375rem` |
+| `diagram.group-title.font-size` | `--mx-diagram-group-title-font-size` | `font.size.body` | `0.875rem` |
+| `diagram.group-title.line-height` | `--mx-diagram-group-title-line-height` | `font.line.body` | `1.25rem` |
+| `diagram.group-title.font-weight` | `--mx-diagram-group-title-font-weight` | `font.weight.semibold` | `600` |
+| `diagram.toggle.collapsed.rotate` | `--mx-diagram-toggle-collapsed-rotate` | `` | `-90deg` |
+| `diagram.toggle.collapsed-rtl.rotate` | `--mx-diagram-toggle-collapsed-rtl-rotate` | `` | `90deg` |
+| `diagram.note.bg` | `--mx-diagram-note-bg` | `color.caution.subtle` | `#fff4ce` |
+| `diagram.note.border-width` | `--mx-diagram-note-border-width` | `` | `0px` |
+| `diagram.note.radius` | `--mx-diagram-note-radius` | `radius.sm` | `0.25rem` |
+| `diagram.note.shadow` | `--mx-diagram-note-shadow` | `elevation.card` | `0px 1px 2px 0px rgb(0 0 0 / 0.14), 0px 0px 2px 0px rgb(0 0 0 / 0.12)` |
+| `diagram.table.padding` | `--mx-diagram-table-padding` | `` | `0px` |
+| `diagram.table-header.gap` | `--mx-diagram-table-header-gap` | `space.1` | `0.25rem` |
+| `diagram.table-header.padding-block` | `--mx-diagram-table-header-padding-block` | `space.1` | `0.25rem` |
+| `diagram.table-header.padding-start` | `--mx-diagram-table-header-padding-start` | `space.1` | `0.25rem` |
+| `diagram.table-header.padding-end` | `--mx-diagram-table-header-padding-end` | `space.3` | `0.75rem` |
+| `diagram.table-header.bg` | `--mx-diagram-table-header-bg` | `color.accent.subtle` | `#fbe6de` |
+| `diagram.table-header.color` | `--mx-diagram-table-header-color` | `color.accent.on-subtle` | `#983318` |
+| `diagram.table-header.border-bottom-width` | `--mx-diagram-table-header-border-bottom-width` | `border.width.1` | `1px` |
+| `diagram.table-header.border-color` | `--mx-diagram-table-header-border-color` | `color.stroke.divider` | `rgb(0 0 0 / 0.1)` |
+| `diagram.table-header.radius-top` | `--mx-diagram-table-header-radius-top` | `radius.md` | `0.375rem` |
+| `diagram.table-header.collapsed.border-bottom-width` | `--mx-diagram-table-header-collapsed-border-bottom-width` | `` | `0px` |
+| `diagram.table-header.collapsed.radius` | `--mx-diagram-table-header-collapsed-radius` | `radius.md` | `0.375rem` |
+| `diagram.table-title.font-size` | `--mx-diagram-table-title-font-size` | `font.size.body` | `0.875rem` |
+| `diagram.table-title.line-height` | `--mx-diagram-table-title-line-height` | `font.line.body` | `1.25rem` |
+| `diagram.table-title.font-weight` | `--mx-diagram-table-title-font-weight` | `font.weight.semibold` | `600` |
+| `diagram.table-row.padding-block` | `--mx-diagram-table-row-padding-block` | `` | `3px` |
+| `diagram.table-row.padding-inline` | `--mx-diagram-table-row-padding-inline` | `space.3` | `0.75rem` |
+| `diagram.table-row.gap` | `--mx-diagram-table-row-gap` | `space.2` | `0.5rem` |
+| `diagram.table-row.font-size` | `--mx-diagram-table-row-font-size` | `font.size.caption` | `0.75rem` |
+| `diagram.table-row.line-height` | `--mx-diagram-table-row-line-height` | `font.line.caption` | `1rem` |
+| `diagram.table-key.font-weight` | `--mx-diagram-table-key-font-weight` | `font.weight.semibold` | `600` |
+| `diagram.table-key.color` | `--mx-diagram-table-key-color` | `color.fg.secondary` | `#5e5c55` |
+| `diagram.table-key.primary.color` | `--mx-diagram-table-key-primary-color` | `color.caution.fg` | `#754702` |
+| `diagram.table-key.foreign.color` | `--mx-diagram-table-key-foreign-color` | `color.accent.fg` | `#983318` |
+| `diagram.table-key.unique.color` | `--mx-diagram-table-key-unique-color` | `color.fg.secondary` | `#5e5c55` |
+| `diagram.table-type.color` | `--mx-diagram-table-type-color` | `color.fg.secondary` | `#5e5c55` |
+| `diagram.class.padding` | `--mx-diagram-class-padding` | `` | `0px` |
+| `diagram.class-header.padding-block` | `--mx-diagram-class-header-padding-block` | `space.2` | `0.5rem` |
+| `diagram.class-header.padding-inline` | `--mx-diagram-class-header-padding-inline` | `space.8` | `2rem` |
+| `diagram.class-header.border-bottom-width` | `--mx-diagram-class-header-border-bottom-width` | `border.width.1` | `1px` |
+| `diagram.class-header.border-color` | `--mx-diagram-class-header-border-color` | `color.stroke.divider` | `rgb(0 0 0 / 0.1)` |
+| `diagram.class-header.collapsed.border-bottom-width` | `--mx-diagram-class-header-collapsed-border-bottom-width` | `` | `0px` |
+| `diagram.class-stereotype.font-size` | `--mx-diagram-class-stereotype-font-size` | `font.size.caption` | `0.75rem` |
+| `diagram.class-stereotype.line-height` | `--mx-diagram-class-stereotype-line-height` | `font.line.caption` | `1rem` |
+| `diagram.class-stereotype.color` | `--mx-diagram-class-stereotype-color` | `color.fg.secondary` | `#5e5c55` |
+| `diagram.class-name.font-size` | `--mx-diagram-class-name-font-size` | `font.size.body` | `0.875rem` |
+| `diagram.class-name.line-height` | `--mx-diagram-class-name-line-height` | `font.line.body` | `1.25rem` |
+| `diagram.class-name.font-weight` | `--mx-diagram-class-name-font-weight` | `font.weight.semibold` | `600` |
+| `diagram.class-compartment.padding-block` | `--mx-diagram-class-compartment-padding-block` | `space.1` | `0.25rem` |
+| `diagram.class-compartment.padding-inline` | `--mx-diagram-class-compartment-padding-inline` | `space.3` | `0.75rem` |
+| `diagram.class-compartment.min-height` | `--mx-diagram-class-compartment-min-height` | `` | `10px` |
+| `diagram.class-compartment.attributes.border-bottom-width` | `--mx-diagram-class-compartment-attributes-border-bottom-width` | `border.width.1` | `1px` |
+| `diagram.class-compartment.attributes.border-color` | `--mx-diagram-class-compartment-attributes-border-color` | `color.stroke.divider` | `rgb(0 0 0 / 0.1)` |
+| `diagram.class-member.font-size` | `--mx-diagram-class-member-font-size` | `font.size.caption` | `0.75rem` |
+| `diagram.class-member.line-height` | `--mx-diagram-class-member-line-height` | `font.line.caption` | `1rem` |
+| `diagram.card.padding` | `--mx-diagram-card-padding` | `` | `0px` |
+| `diagram.card-header.gap` | `--mx-diagram-card-header-gap` | `space.1` | `0.25rem` |
+| `diagram.card-header.padding-block` | `--mx-diagram-card-header-padding-block` | `space.1` | `0.25rem` |
+| `diagram.card-header.bg` | `--mx-diagram-card-header-bg` | `color.accent.subtle` | `#fbe6de` |
+| `diagram.card-header.color` | `--mx-diagram-card-header-color` | `color.accent.on-subtle` | `#983318` |
+| `diagram.card-header.border-bottom-width` | `--mx-diagram-card-header-border-bottom-width` | `border.width.1` | `1px` |
+| `diagram.card-header.border-color` | `--mx-diagram-card-header-border-color` | `color.stroke.divider` | `rgb(0 0 0 / 0.1)` |
+| `diagram.card-header.radius-top` | `--mx-diagram-card-header-radius-top` | `radius.md` | `0.375rem` |
+| `diagram.card-header.padding-inline` | `--mx-diagram-card-header-padding-inline` | `space.3` | `0.75rem` |
+| `diagram.card-icon.size` | `--mx-diagram-card-icon-size` | `icon.size.md` | `1rem` |
+| `diagram.card-title.font-size` | `--mx-diagram-card-title-font-size` | `font.size.body` | `0.875rem` |
+| `diagram.card-title.line-height` | `--mx-diagram-card-title-line-height` | `font.line.body` | `1.25rem` |
+| `diagram.card-title.font-weight` | `--mx-diagram-card-title-font-weight` | `font.weight.semibold` | `600` |
+| `diagram.card-subtitle.color` | `--mx-diagram-card-subtitle-color` | `color.fg.secondary` | `#5e5c55` |
+| `diagram.card-subtitle.font-size` | `--mx-diagram-card-subtitle-font-size` | `font.size.caption` | `0.75rem` |
+| `diagram.card-subtitle.line-height` | `--mx-diagram-card-subtitle-line-height` | `font.line.caption` | `1rem` |
+| `diagram.card-body.padding-block` | `--mx-diagram-card-body-padding-block` | `space.2` | `0.5rem` |
+| `diagram.card-body.padding-inline` | `--mx-diagram-card-body-padding-inline` | `space.3` | `0.75rem` |
+| `diagram.card-ports.padding-block` | `--mx-diagram-card-ports-padding-block` | `space.1` | `0.25rem` |
+| `diagram.card-port.padding-block` | `--mx-diagram-card-port-padding-block` | `` | `3px` |
+| `diagram.card-port.padding-inline` | `--mx-diagram-card-port-padding-inline` | `space.3` | `0.75rem` |
+| `diagram.card-port.font-size` | `--mx-diagram-card-port-font-size` | `font.size.caption` | `0.75rem` |
+| `diagram.card-port.line-height` | `--mx-diagram-card-port-line-height` | `font.line.caption` | `1rem` |
+| `diagram.port.size` | `--mx-diagram-port-size` | `` | `10px` |
+| `diagram.port.bg` | `--mx-diagram-port-bg` | `color.bg.card` | `#f5f4f0` |
+| `diagram.port.border-width` | `--mx-diagram-port-border-width` | `` | `2px` |
+| `diagram.port.border-color` | `--mx-diagram-port-border-color` | `color.accent.solid` | `#c24523` |
+| `diagram.port.radius` | `--mx-diagram-port-radius` | `radius.full` | `9999px` |
+| `diagram.port.opacity` | `--mx-diagram-port-opacity` | `` | `0` |
+| `diagram.port.cursor` | `--mx-diagram-port-cursor` | `` | `crosshair` |
+| `diagram.port.input.bg` | `--mx-diagram-port-input-bg` | `color.bg.card` | `#f5f4f0` |
+| `diagram.port.output.bg` | `--mx-diagram-port-output-bg` | `color.accent.solid` | `#c24523` |
+| `diagram.port.shown.opacity` | `--mx-diagram-port-shown-opacity` | `` | `1` |
+| `diagram.port.available.opacity` | `--mx-diagram-port-available-opacity` | `` | `1` |
+| `diagram.port.hover.scale` | `--mx-diagram-port-hover-scale` | `` | `1.3` |
+| `diagram.port.target.bg` | `--mx-diagram-port-target-bg` | `color.accent.solid` | `#c24523` |
+| `diagram.port.target.scale` | `--mx-diagram-port-target-scale` | `` | `1.4` |
+| `diagram.port.refused.bg` | `--mx-diagram-port-refused-bg` | `color.danger.subtle` | `#fde7e9` |
+| `diagram.port.refused.border-color` | `--mx-diagram-port-refused-border-color` | `color.danger.solid` | `#b03659` |
+| `diagram.port.refused.opacity` | `--mx-diagram-port-refused-opacity` | `` | `1` |
+| `diagram.edge.color` | `--mx-diagram-edge-color` | `color.fg.secondary` | `#5e5c55` |
+| `diagram.edge.cursor` | `--mx-diagram-edge-cursor` | `` | `pointer` |
+| `diagram.edge.hover.color` | `--mx-diagram-edge-hover-color` | `color.fg.primary` | `#1d1c1a` |
+| `diagram.edge.selected.color` | `--mx-diagram-edge-selected-color` | `color.accent.solid` | `#c24523` |
+| `diagram.edge.moving.opacity` | `--mx-diagram-edge-moving-opacity` | `` | `0.35` |
+| `diagram.edge-label.bg` | `--mx-diagram-edge-label-bg` | `color.bg.card` | `#f5f4f0` |
+| `diagram.edge-label.color` | `--mx-diagram-edge-label-color` | `color.fg.secondary` | `#5e5c55` |
+| `diagram.edge-label.border-width` | `--mx-diagram-edge-label-border-width` | `` | `1px` |
+| `diagram.edge-label.border-color` | `--mx-diagram-edge-label-border-color` | `color.stroke.card` | `rgb(0 0 0 / 0.08)` |
+| `diagram.edge-label.radius` | `--mx-diagram-edge-label-radius` | `radius.sm` | `0.25rem` |
+| `diagram.edge-label.padding-block` | `--mx-diagram-edge-label-padding-block` | `` | `2px` |
+| `diagram.edge-label.padding-inline` | `--mx-diagram-edge-label-padding-inline` | `space.2` | `0.5rem` |
+| `diagram.edge-label.font-size` | `--mx-diagram-edge-label-font-size` | `font.size.caption` | `0.75rem` |
+| `diagram.edge-label.line-height` | `--mx-diagram-edge-label-line-height` | `font.line.caption` | `1rem` |
+| `diagram.edge-label.selected.border-color` | `--mx-diagram-edge-label-selected-border-color` | `color.accent.solid` | `#c24523` |
+| `diagram.edge-label.selected.color` | `--mx-diagram-edge-label-selected-color` | `color.fg.primary` | `#1d1c1a` |
+| `diagram.edge-end-label.color` | `--mx-diagram-edge-end-label-color` | `color.fg.secondary` | `#5e5c55` |
+| `diagram.edge-end-label.font-size` | `--mx-diagram-edge-end-label-font-size` | `font.size.caption` | `0.75rem` |
+| `diagram.edge-end-label.line-height` | `--mx-diagram-edge-end-label-line-height` | `font.line.caption` | `1rem` |
+| `diagram.edge-end-label.selected.color` | `--mx-diagram-edge-end-label-selected-color` | `color.accent.fg` | `#983318` |
+| `diagram.connection.color` | `--mx-diagram-connection-color` | `color.accent.solid` | `#c24523` |
+| `diagram.handle.size` | `--mx-diagram-handle-size` | `` | `12px` |
+| `diagram.handle.bg` | `--mx-diagram-handle-bg` | `color.bg.card` | `#f5f4f0` |
+| `diagram.handle.border-width` | `--mx-diagram-handle-border-width` | `` | `2px` |
+| `diagram.handle.border-color` | `--mx-diagram-handle-border-color` | `color.accent.solid` | `#c24523` |
+| `diagram.handle.radius` | `--mx-diagram-handle-radius` | `radius.full` | `9999px` |
+| `diagram.handle.cursor` | `--mx-diagram-handle-cursor` | `` | `move` |
+| `diagram.handle.hover.bg` | `--mx-diagram-handle-hover-bg` | `color.accent.solid` | `#c24523` |
+| `diagram.bend.size` | `--mx-diagram-bend-size` | `` | `10px` |
+| `diagram.bend.bg` | `--mx-diagram-bend-bg` | `color.bg.card` | `#f5f4f0` |
+| `diagram.bend.border-width` | `--mx-diagram-bend-border-width` | `` | `2px` |
+| `diagram.bend.border-color` | `--mx-diagram-bend-border-color` | `color.accent.solid` | `#c24523` |
+| `diagram.bend.radius` | `--mx-diagram-bend-radius` | `radius.full` | `9999px` |
+| `diagram.bend.cursor` | `--mx-diagram-bend-cursor` | `` | `move` |
+| `diagram.bend.hover.bg` | `--mx-diagram-bend-hover-bg` | `color.accent.solid` | `#c24523` |
+| `diagram.bend.add.size` | `--mx-diagram-bend-add-size` | `` | `8px` |
+| `diagram.bend.add.border-width` | `--mx-diagram-bend-add-border-width` | `` | `1.5px` |
+| `diagram.bend.add.bg` | `--mx-diagram-bend-add-bg` | `color.accent.subtle` | `#fbe6de` |
+| `diagram.bend.add.opacity` | `--mx-diagram-bend-add-opacity` | `` | `0.85` |
+| `diagram.bend.horizontal.width` | `--mx-diagram-bend-horizontal-width` | `` | `18px` |
+| `diagram.bend.horizontal.height` | `--mx-diagram-bend-horizontal-height` | `` | `6px` |
+| `diagram.bend.horizontal.radius` | `--mx-diagram-bend-horizontal-radius` | `radius.sm` | `0.25rem` |
+| `diagram.bend.horizontal.cursor` | `--mx-diagram-bend-horizontal-cursor` | `` | `ns-resize` |
+| `diagram.bend.vertical.width` | `--mx-diagram-bend-vertical-width` | `` | `6px` |
+| `diagram.bend.vertical.height` | `--mx-diagram-bend-vertical-height` | `` | `18px` |
+| `diagram.bend.vertical.radius` | `--mx-diagram-bend-vertical-radius` | `radius.sm` | `0.25rem` |
+| `diagram.bend.vertical.cursor` | `--mx-diagram-bend-vertical-cursor` | `` | `ew-resize` |
+| `diagram.bend.active.outline-width` | `--mx-diagram-bend-active-outline-width` | `focus.ring.width` | `2px` |
+| `diagram.bend.active.outline-color` | `--mx-diagram-bend-active-outline-color` | `focus.ring.color` | `#1d1c1a` |
+| `diagram.bend.active.outline-offset` | `--mx-diagram-bend-active-outline-offset` | `focus.ring.offset` | `1px` |
+| `diagram.marquee.bg` | `--mx-diagram-marquee-bg` | `color.accent.subtle` | `#fbe6de` |
+| `diagram.marquee.border-width` | `--mx-diagram-marquee-border-width` | `` | `1px` |
+| `diagram.marquee.border-color` | `--mx-diagram-marquee-border-color` | `color.accent.solid` | `#c24523` |
+| `diagram.marquee.opacity` | `--mx-diagram-marquee-opacity` | `` | `0.6` |
+| `diagram.guide.color` | `--mx-diagram-guide-color` | `color.accent.solid` | `#c24523` |
+| `diagram.overview-node.color` | `--mx-diagram-overview-node-color` | `color.stroke.control.strong` | `rgb(0 0 0 / 0.4458)` |
+| `diagram.overview-node.selected.color` | `--mx-diagram-overview-node-selected-color` | `color.accent.solid` | `#c24523` |
+| `diagram.overview-node.group.color` | `--mx-diagram-overview-node-group-color` | `color.stroke.control.default` | `rgb(0 0 0 / 0.12)` |
+| `diagram.overview-line.color` | `--mx-diagram-overview-line-color` | `color.stroke.control.default` | `rgb(0 0 0 / 0.12)` |
 | `disabled.element.color` | `--mx-disabled-element-color` | `color.fg.disabled` | `#a2a098` |
 | `draggable.box.draggable.cursor` | `--mx-draggable-box-draggable-cursor` | `` | `grab` |
 | `draggable.box.dragging.cursor` | `--mx-draggable-box-dragging-cursor` | `` | `grabbing` |
@@ -2067,6 +2360,36 @@ Source: `tokens/schema/*.json` for names and types, and `tokens/languages/<langu
 | `drop-target.target.refused.outline-color` | `--mx-drop-target-target-refused-outline-color` | `color.danger.solid` | `#b03659` |
 | `drop-target.target.refused.outline-offset` | `--mx-drop-target-target-refused-outline-offset` | `` | `-2px` |
 | `drop-target.target.refused.bg` | `--mx-drop-target-target-refused-bg` | `color.danger.subtle` | `#fde7e9` |
+| `expression-editor.font-family` | `--mx-expression-editor-font-family` | `font.family.mono` | `'JetBrains Mono', 'Cascadia Mono', Consolas, ui-monospace, Menlo, monospace` |
+| `expression-editor.list-width` | `--mx-expression-editor-list-width` | `` | `18rem` |
+| `expression-editor.list-height` | `--mx-expression-editor-list-height` | `` | `15rem` |
+| `expression-editor.max-width` | `--mx-expression-editor-max-width` | `` | `28rem` |
+| `expression-editor.piece-number.color` | `--mx-expression-editor-piece-number-color` | `color.caution.fg` | `#754702` |
+| `expression-editor.piece-text.color` | `--mx-expression-editor-piece-text-color` | `color.success.fg` | `#006402` |
+| `expression-editor.piece-date.color` | `--mx-expression-editor-piece-date-color` | `color.caution.fg` | `#754702` |
+| `expression-editor.piece-keyword.color` | `--mx-expression-editor-piece-keyword-color` | `color.accent.fg` | `#983318` |
+| `expression-editor.piece-constant.color` | `--mx-expression-editor-piece-constant-color` | `color.accent.fg` | `#983318` |
+| `expression-editor.piece-operator.color` | `--mx-expression-editor-piece-operator-color` | `color.fg.secondary` | `#5e5c55` |
+| `expression-editor.piece-punct.color` | `--mx-expression-editor-piece-punct-color` | `color.fg.secondary` | `#5e5c55` |
+| `expression-editor.piece-mark.color` | `--mx-expression-editor-piece-mark-color` | `color.accent.fg` | `#983318` |
+| `expression-editor.piece-error.color` | `--mx-expression-editor-piece-error-color` | `color.danger.fg` | `#b03659` |
+| `expression-editor.problem.border-bottom-width` | `--mx-expression-editor-problem-border-bottom-width` | `border.width.2` | `2px` |
+| `expression-editor.problem.border-bottom-color` | `--mx-expression-editor-problem-border-bottom-color` | `color.danger.fg` | `#b03659` |
+| `expression-editor.problem.warning.border-bottom-color` | `--mx-expression-editor-problem-warning-border-bottom-color` | `color.caution.fg` | `#754702` |
+| `expression-editor.option-type.padding-start` | `--mx-expression-editor-option-type-padding-start` | `space.4` | `1rem` |
+| `expression-editor.option-type.color` | `--mx-expression-editor-option-type-color` | `color.fg.secondary` | `#5e5c55` |
+| `expression-editor.detail.color` | `--mx-expression-editor-detail-color` | `color.fg.secondary` | `#5e5c55` |
+| `expression-editor.detail.padding-inline` | `--mx-expression-editor-detail-padding-inline` | `space.3` | `0.75rem` |
+| `expression-editor.detail.padding-block` | `--mx-expression-editor-detail-padding-block` | `space.2` | `0.5rem` |
+| `expression-editor.detail.border-top-width` | `--mx-expression-editor-detail-border-top-width` | `border.width.1` | `1px` |
+| `expression-editor.detail.border-top-color` | `--mx-expression-editor-detail-border-top-color` | `color.stroke.divider` | `rgb(0 0 0 / 0.1)` |
+| `expression-editor.help.padding-inline` | `--mx-expression-editor-help-padding-inline` | `space.3` | `0.75rem` |
+| `expression-editor.help.padding-block` | `--mx-expression-editor-help-padding-block` | `space.2` | `0.5rem` |
+| `expression-editor.param.current.font-weight` | `--mx-expression-editor-param-current-font-weight` | `font.weight.semibold` | `600` |
+| `expression-editor.param.current.color` | `--mx-expression-editor-param-current-color` | `color.accent.fg` | `#983318` |
+| `expression-editor.description.color` | `--mx-expression-editor-description-color` | `color.fg.secondary` | `#5e5c55` |
+| `expression-editor.help-problem.color` | `--mx-expression-editor-help-problem-color` | `color.danger.fg` | `#b03659` |
+| `expression-editor.help-problem.warning.color` | `--mx-expression-editor-help-problem-warning-color` | `color.caution.fg` | `#754702` |
 | `field.width` | `--mx-field-width` | `` | `16rem` |
 | `field.variant` | `--mx-field-variant` | `` | `outline` |
 | `field.label-mode` | `--mx-field-label-mode` | `` | `top` |

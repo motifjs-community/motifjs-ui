@@ -1,6 +1,6 @@
 # PivotGrid: Sorting and filtering
 
-> PivotGrid · @motifx-community/ui 0.1.0-beta.14
+> PivotGrid · @motifx-community/ui 0.1.0-beta.15
 
 Members stand in the order of their values, their texts, a function of the app's or a data field's totals, and a pivot sums up only the rows its fields keep: given from code, or chosen by the user in a field's header filter.
 
@@ -43,7 +43,7 @@ export function makeSales(count: number): Sale[] {
 
 ## An order of your own
 
-`compare` orders a row or column field's members by their keys with a function of your own, as `Array.sort` takes one: sizes from small to large, the stages of a process, the months of a fiscal year. It comes in place of `sortBy`; `sortOrder: 'desc'` turns it around, `sortBySummaryField` comes before it, and members without a value stay last. It orders the members in the browser, a server's too, and the header filter lists them in its order.
+`compare` orders a row or column field's members by their keys with a function of your own, as `Array.sort` takes one: sizes from small to large, the stages of a process, the months of a fiscal year. It comes in place of `sortBy`; `sortOrder: 'desc'` turns it around, `sortBySummaryField` comes before it, and members without a value stay last. It orders the members in the browser, a server's too, but not where the pivot is [read in parts](pivotgrid-remote.md#whole), and the header filter lists them in its order.
 
 ```tsx
 export type Sale = { id: number; region: string; city: string; product: string; date: string; amount: number; units: number };
@@ -162,7 +162,7 @@ export function makeSales(count: number): Sale[] {
 
 ## On a server
 
-With rows in memory, the browser does it all. With an adapter that computes pivots (OData with `aggregation`, REST with `pivot`), the server orders the members by their values (each level's `dir`) and keeps the rows: the values of a field as a filter, the members of a field grouped by an interval as `keep`, and filter expressions with either. The order by text, by `compare` and by a data field's totals is the browser's, over the members the server sent. A header filter asks the server for the members of its field alone. A field read with `value` or a custom summary makes the pivot load the rows and group them in memory, and so does an interval the service cannot compute (OData has no day of the week).
+With rows in memory, the browser does it all. With an adapter that computes pivots (OData with `aggregation`, REST with `pivot`), the server orders the members by their values (each level's `dir`) and keeps the rows: the values of a field as a filter, the members of a field grouped by an interval as `keep`, and filter expressions with either. The order by text, by `compare` and by a data field's totals is the browser's, over the members the server sent; read in parts, the server orders by data fields too, and an order by text or by `compare` is not used. A header filter asks the server for the members of its field alone. A field read with `value` or a custom summary makes the pivot load the rows and group them in memory, and so does an interval the service cannot compute (OData has no day of the week).
 
 ## Feedback
 
