@@ -1,6 +1,6 @@
 # PivotGrid: Fields and areas
 
-> PivotGrid · @motifx-community/ui 0.1.0-beta.15
+> PivotGrid · @motifx-community/ui 0.1.0-beta.16
 
 A field is a value of the rows placed in an area. Its place, its levels, the order and filter of its members, and how a data field sums up its rows are all set on the field; the summaries and what a data field shows of them are on [Summaries and display](pivotgrid-summaries.md).
 

@@ -1,6 +1,6 @@
 # PivotGrid: Remote data
 
-> PivotGrid · @motifx-community/ui 0.1.0-beta.15
+> PivotGrid · @motifx-community/ui 0.1.0-beta.16
 
 A pivot a server computes is read from it: the members open, or, where the server computes the parts of pivots too, only what the view reaches as it scrolls, so a large result never comes whole.
 
@@ -176,7 +176,7 @@ Columns are drawn as rows are: only those in view have cells. Where they are wid
 
 ## A server of your own
 
-A REST endpoint answers the parts as the data layer asks for them, a body with `kind` (`members`, `counts` or `cells`, and `blocks` with `pivot: { blocks: true }`); the data layer's README gives each body and answer. Its memory engine computes them over rows a server holds (`pivotMembers`, `pivotCounts`, `pivotCellGroups`, `pivotBlocks`), as the worker above does.
+A REST endpoint answers the parts as the data layer asks for them, a body with `kind` (`members`, `counts` or `cells`, and `blocks` with `pivot: { blocks: true }`); [Pivots and loading in parts](datalayer-pivot.md#rest) gives each body and answer. Its memory engine computes them over rows a server holds (`pivotMembers`, `pivotCounts`, `pivotCellGroups`, `pivotBlocks`), as the worker above does.
 
 ## Feedback
 

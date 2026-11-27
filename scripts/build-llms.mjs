@@ -25,6 +25,9 @@ try {
 }
 
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+// The data layer's pages document the data package, under its own name and version, as the site shows them.
+const dataPkg = JSON.parse(readFileSync(require.resolve('@motifx-community/data/package.json'), 'utf8'));
+const packageOf = (p) => (p.section === 'Data layer' ? `${dataPkg.name} ${dataPkg.version}` : `${pkg.name} ${pkg.version}`);
 
 /** The site's pages, in its order: group, id, title and address, read from apps/docs/app/pages.ts. */
 function pages() {
@@ -129,7 +132,7 @@ for (const p of list) {
     return target ? `](${fileOf(target.id)}${hash})` : all;
   });
   const lead = (body.split('\n\n').find((b) => !b.startsWith('#') && !b.startsWith('|') && !b.startsWith('```')) ?? '').replace(/\s+/g, ' ').trim();
-  const md = `# ${p.title}\n\n> ${p.group} · @motifx-community/ui ${pkg.version}\n\n${body}\n`;
+  const md = `# ${p.title}\n\n> ${p.group} · ${packageOf(p)}\n\n${body}\n`;
   writeFileSync(join(docsDir, fileOf(p.id)), md);
   written.push({ ...p, file: `docs/${fileOf(p.id)}`, lead, md });
   console.log('page', p.path);

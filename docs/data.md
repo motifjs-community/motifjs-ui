@@ -1,6 +1,6 @@
 # Data
 
-> Data · @motifx-community/ui 0.1.0-beta.15
+> Data · @motifx-community/ui 0.1.0-beta.16
 
 Data components show and pick from structured data: hierarchies, lists, sets of tags, and filters that the reader builds. Tables have their own group: see [DataGrid](datagrid.md).
 
@@ -112,7 +112,7 @@ Several components can do the same job; this table points to the one that reads 
 
 They read the developer's data as it is, through fields such as `textField`, `valueField` and `childrenField`, and never change it.
 
-Long lists come from a `dataSource` of the data layer; the filter of a FilterBuilder is the data layer's filter, ready for an adapter or for rows in memory.
+Long lists come from a `dataSource` of the [data layer](datalayer-source.md); the filter of a FilterBuilder is the data layer's filter, ready for an adapter or for rows in memory.
 
 ## Accessibility
 

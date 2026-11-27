@@ -6,6 +6,25 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.1.0-beta.16] - 2026-11-27
+
+Needs `@motifx/core` 1.2.0-rc.31 and `@motifx-community/data` 0.1.0-beta.3.
+
+### Added
+
+- The Markdown docs (`docs/`, `llms.txt`, `llms-full.txt`) hold the docs site's new Data layer section: nine pages on
+  `@motifx-community/data`, from its data sources and change tracking to REST, OData, SOAP and pivots, each headed
+  with that package's name and version.
+
+### Fixed
+
+- A `Toolbar` places its items again when one of them is shown or hidden (#6). An item hidden while in the "more" menu
+  stayed in the menu and in `overflowed`, and the "more" button stayed with nothing left behind it; an item hidden in
+  the bar left its room empty, and the first item of the menu did not come back. The toolbar heard of a hidden item
+  only through its size, which an item in the menu does not have on the bar. A control now tells its parent control
+  when it is shown or hidden (`childVisibleChanged`, as `childEnabledChanged` does for `enabled`), and the toolbar
+  places its items again, as when one is added or removed.
+
 ## [0.1.0-beta.15] - 2026-11-26
 
 Needs `@motifx/core` 1.2.0-rc.31 and `@motifx-community/data` 0.1.0-beta.3.
