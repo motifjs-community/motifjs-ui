@@ -534,7 +534,7 @@
   "The item as it is now.": "Item'ın şu anki hâli.",
   "The item at the path, as it is now.": "Path'teki item'ın şu anki hâli.",
   "The key of an app command (`commands`). What the item is not given, such as its text, icon, keys, state and action, comes from the command.": "Bir uygulama komutunun key'i (`commands`). Item'a verilmeyen her şey, yani metni, ikonu, tuşları, state'i ve action'ı, komuttan gelir.",
-  "The kit string “Actions”": "Kit string'i “Action'lar”",
+  "The kit string “Actions”": "Kit string'i “Eylemler”",
   "The kit string “Loading…”": "Kit string'i “Yükleniyor…”",
   "The kit string “Pages”": "Kit string'i “Sayfalar”",
   "The kit string “Steps”": "Kit string'i “Adımlar”",
