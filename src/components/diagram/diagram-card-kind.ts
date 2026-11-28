@@ -1,6 +1,7 @@
 import { ComponentBase, type Component } from '@motifx/core';
 import { clearParts, iconPart, part, removePart } from '../../core/draw-parts';
 import type { IconSource } from '../../core/icon-source';
+import { orderControls } from '../../core/order-controls';
 import { kept, put, text } from '../../core/part-writes';
 import type { DiagramCardNode } from './diagram-card-node';
 import type { DiagramNode } from './diagram-node';
@@ -43,13 +44,25 @@ interface CardParts<N extends DiagramNode> {
   ports: Component<HTMLDivElement>;
   ins: Component<HTMLDivElement>;
   outs: Component<HTMLDivElement>;
-  rows: Map<string, { row: Component<HTMLDivElement>; side: DiagramSide }>;
+  rows: Map<string, CardRow>;
+}
+
+/** The row of a labeled port: the side it stands on and its place among the rows of that side. */
+interface CardRow {
+  row: Component<HTMLDivElement>;
+  side: DiagramSide;
+  at: number;
 }
 
 /** The side a labeled port's row stands on: the left or the right one it names alone; `null` for one it has no row for. */
 function rowSide(port: DiagramPort): DiagramSide | null {
   const sides = typeof port.side === 'string' ? [port.side] : port.side;
   return port.label && sides.length === 1 && (sides[0] === 'left' || sides[0] === 'right') ? sides[0] : null;
+}
+
+/** The rows of a side, in the order of their places. */
+function rowsOf(rows: Map<string, CardRow>, side: DiagramSide): Component<HTMLDivElement>[] {
+  return [...rows.values()].filter((r) => r.side === side).sort((a, b) => a.at - b.at).map((r) => r.row);
 }
 
 /**
@@ -114,8 +127,13 @@ export function cardKind<N extends DiagramNode = DiagramCardNode>(options: Diagr
         parts.shown = icon;
       }
       kept(parts.icon, icon !== undefined);
-      // A row for each labeled port on the left or the right, matched by its id: a port that stays keeps its row.
+      // A row for each labeled port on the left or the right, matched by its id: a port that stays keeps its row, and the
+      // rows of a side stand in the order of the ports, a new one among them, not after them. The rows are put in order
+      // only when a place changed.
       const seen = new Set<string>();
+      let lefts = 0;
+      let rights = 0;
+      let moved = false;
       for (const port of portsOf(node)) {
         const side = rowSide(port);
         if (!side || seen.has(port.id)) continue;
@@ -128,9 +146,14 @@ export function cardKind<N extends DiagramNode = DiagramCardNode>(options: Diagr
         if (!entry) {
           const row = part<HTMLDivElement>(side === 'left' ? parts.ins : parts.outs, 'div', 'mx-diagram__card-port');
           put(row, 'data-side', side);
-          entry = { row, side };
+          entry = { row, side, at: -1 };
           parts.rows.set(port.id, entry);
           context.anchor(port.id, row);
+        }
+        const at = side === 'left' ? lefts++ : rights++;
+        if (entry.at !== at) {
+          entry.at = at;
+          moved = true;
         }
         text(entry.row, port.label ?? '');
       }
@@ -139,6 +162,10 @@ export function cardKind<N extends DiagramNode = DiagramCardNode>(options: Diagr
         parts.rows.delete(id);
         context.anchor(id, null);
         removePart(entry.row);
+      }
+      if (moved) {
+        orderControls(parts.ins, rowsOf(parts.rows, 'left'));
+        orderControls(parts.outs, rowsOf(parts.rows, 'right'));
       }
       kept(parts.ports, parts.rows.size > 0);
       if (parts.inner) options.update?.(parts.inner);

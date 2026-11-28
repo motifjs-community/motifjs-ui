@@ -166,4 +166,47 @@ describe('Diagram, a run through the nodes', () => {
     expect(plain.querySelector('.mx-diagram__card-body')).toBeNull();
     expect(plain.querySelector('.mx-diagram__card-ports')).toBeNull();
   });
+
+  it('keeps the rows of a card in the order of its ports when they change, each port keeping its row', async () => {
+    const node: DiagramNode = {
+      id: 'n',
+      x: 40,
+      y: 40,
+      kind: 'step',
+      text: 'Step',
+      ports: [
+        { id: 'in', side: 'left', direction: 'target' },
+        { id: 'a', side: 'right', direction: 'source', label: 'A' },
+        { id: 'c', side: 'right', direction: 'source', label: 'C' },
+      ],
+    };
+    const diagram = make({ nodes: [node], kinds: { step: cardKind({}) } });
+    await settle(diagram);
+    const el = nodeEl(diagram, 'n');
+    const rows = (side: string) => [...el.querySelectorAll(`.mx-diagram__card-${side} > .mx-diagram__card-port`)];
+    const texts = (side: string) => rows(side).map((r) => r.textContent);
+    expect(texts('outs')).toEqual(['A', 'C']);
+    const [a, c] = rows('outs');
+
+    // B goes between A and C, then away again.
+    const ports = node.ports!;
+    node.ports = [ports[0], ports[1], { id: 'b', side: 'right', direction: 'source', label: 'B' }, ports[2]];
+    diagram.refresh();
+    expect(texts('outs')).toEqual(['A', 'B', 'C']);
+    expect(rows('outs')[0]).toBe(a);
+    expect(rows('outs')[2]).toBe(c);
+    node.ports = ports;
+    diagram.refresh();
+    expect(texts('outs')).toEqual(['A', 'C']);
+
+    // C before A; then A on the left, after the way in.
+    node.ports = [ports[0], ports[2], ports[1]];
+    diagram.refresh();
+    expect(texts('outs')).toEqual(['C', 'A']);
+    expect(rows('outs')).toEqual([c, a]);
+    node.ports = [{ ...ports[0], label: 'In' }, { ...ports[1], side: 'left' }, ports[2]];
+    diagram.refresh();
+    expect(texts('ins')).toEqual(['In', 'A']);
+    expect(texts('outs')).toEqual(['C']);
+  });
 });
