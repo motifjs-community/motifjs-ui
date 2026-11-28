@@ -79,6 +79,13 @@
     background-image: linear-gradient(var(--_tint), var(--_tint));
   }
 
+  /* A row is as wide as its tracks, never as its content: a column that flexes takes the same width in every row,
+     whatever its cells hold (the editor of a filter cell, a long text, the title of a group), so the rows line up and
+     the view scrolls sideways only when the columns themselves are wider than it. */
+  .mx-data-grid__row > * {
+    contain: inline-size;
+  }
+
   .mx-data-grid__head {
     position: sticky;
     inset-block-start: 0;
