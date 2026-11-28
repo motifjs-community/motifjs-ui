@@ -1,6 +1,6 @@
 # Diagram: History and commands
 
-> Diagram · @motifx-community/ui 0.1.0-beta.16
+> Diagram · @motifx-community/ui 0.1.0-beta.17
 
 Undo and redo, the clipboard and alignment, as commands that the app’s toolbars and menus name and the user runs with keys of their choice.
 
@@ -70,6 +70,7 @@ export default class Commands extends Component<HTMLDivElement> {
 | `duplicate` | Ctrl+D | Copies the selected nodes next to them. |
 | `delete` | Delete, Backspace | Deletes the selection. |
 | `selectAll` | Ctrl+A | Selects everything. |
+| `rename` | F2 | Edits the text of the node under the keys, or of the only selected node, in place (`textEditable`). |
 | `alignLeft, alignCenter, alignRight, alignTop, alignMiddle, alignBottom` |  | Line the selected nodes up. |
 | `zoomIn, zoomOut, zoomToFit` | Plus, Minus | Zoom in, zoom out, fit the nodes into view. |
 | `layout` |  | Places the nodes as `layoutOptions` says, gliding. |

@@ -1,6 +1,6 @@
 # Diagram: Layout, map and export
 
-> Diagram · @motifx-community/ui 0.1.0-beta.16
+> Diagram · @motifx-community/ui 0.1.0-beta.17
 
 Placing the nodes automatically, a map of the whole diagram, saving and loading, and images of the diagram.
 

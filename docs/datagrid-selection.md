@@ -1,6 +1,6 @@
 # DataGrid: Selection and export
 
-> DataGrid · @motifx-community/ui 0.1.0-beta.16
+> DataGrid · @motifx-community/ui 0.1.0-beta.17
 
 ## Selection
 

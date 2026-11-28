@@ -1,6 +1,6 @@
 # Diagram: Keyboard and accessibility
 
-> Diagram · @motifx-community/ui 0.1.0-beta.16
+> Diagram · @motifx-community/ui 0.1.0-beta.17
 
 Everything can be done with the keys, and a screen reader hears the diagram, its nodes and what the user does.
 
@@ -14,6 +14,10 @@ Everything can be done with the keys, and a screen reader hears the diagram, its
 | `Arrow keys` | Move from node to node once a node is selected, to the nearest node within 45 degrees of the direction of the key, and pan the view otherwise. With Shift, the view pans four times further. |
 | `Ctrl + arrow keys` | Move the selected nodes by one step of the grid, or the point under the keys; a run of a right-angled connection moves sideways. With Shift, by one unit. |
 | `Alt + arrow keys` | Resize the node under the keys, if it can be resized, by one step of the grid. With Shift, by one unit. |
+| `Alt + Enter` | A double click on the node or the connection under the keys: the app hears `onNodeDblClick` or `onEdgeDblClick`, and with `textEditable` the node’s text is edited. |
+| `Menu key, Shift + F10` | The context menu of the node or the connection under the keys: the app opens its menu at the middle of it (`onNodeContextMenu`, `onEdgeContextMenu`). |
+| `F2` | Edits the text of the node under the keys, else the only one selected, in place (`textEditable`): an editor opens over the text. |
+| `Enter, Escape (in the text editor)` | Enter writes the text as a step of the history, as leaving the editor does; Escape keeps the old one. |
 | `Ctrl + Z, Ctrl + Shift + Z, Ctrl + Y` | Undo and redo. |
 | `Ctrl + C, Ctrl + X, Ctrl + V, Ctrl + D` | Copy, cut, paste and duplicate. |
 | `Ctrl + A` | Selects every node and connection. |

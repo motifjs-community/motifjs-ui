@@ -6,6 +6,38 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.1.0-beta.17] - 2026-11-28
+
+Needs `@motifx/core` 1.2.0-rc.31 and `@motifx-community/data` 0.1.0-beta.3.
+
+### Added
+
+- `Diagram` events for the nodes and connections the user points at, clicks or opens a menu on: `onNodeClick`,
+  `onNodeDblClick`, `onNodeContextMenu`, `onNodePointerEnter`, `onNodePointerLeave`, and the same five for connections
+  (`onEdgeClick`, `onEdgeDblClick`, `onEdgeContextMenu`, `onEdgePointerEnter`, `onEdgePointerLeave`). Each carries the
+  item, the pointer's place (`at`, where the app opens its own menu) and `cancel`. The keys reach them too: the Menu key
+  or Shift+F10 on the item under the keys opens its menu, and Alt+Enter is its double click.
+- A connection's `status` and `statusText`, as a node's: `setEdgeStatus` marks the connections a run goes along as
+  waiting, running (its line moving), done, skipped or failed, in the look's colors, with the text in the line's tip and
+  the status said to a screen reader with the connection's two nodes.
+- A node's text edited in place (`textEditable`): a double click on the text, F2 or the new `rename` command opens an
+  editor over it. Enter or leaving it writes the text as a step of the history (a `text` change), Escape keeps the old
+  one, and an empty text is refused. `editText(id)` opens it in code; `onTextEditing`, `onTextChanging` (change or
+  refuse the new text) and `onTextChanged`. A kind with content of its own names the part that shows the text with
+  `context.textPart`; `cardKind` and the built-in kinds do.
+
+### Fixed
+
+- A `DataGrid` row is as wide as its columns, never as its content (#7). A column with `flex` that got less room than
+  its filter-row editor asks for kept the editor's width in the filter row: that row grew wider than the others, its
+  cells no longer lined up with the headers, and the grid scrolled sideways. A long text in a cell and a group's title
+  widened their own rows in the same way. Each row is a grid sized to its content, so its flexing tracks grew with what
+  its cells held; the cells of a row no longer pass their content's width to it (`contain: inline-size`).
+- The rows of a `cardKind` node follow the order of its `ports` when they change (#8). A port added among the others got
+  its row, and its port beside it, at the bottom of the card, after the ports that came after it. Each row keeps its
+  place among the rows of its side, and they are put in order when a place changes; a card whose ports did not change
+  does no extra work.
+
 ## [0.1.0-beta.16] - 2026-11-27
 
 Needs `@motifx/core` 1.2.0-rc.31 and `@motifx-community/data` 0.1.0-beta.3.

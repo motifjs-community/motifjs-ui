@@ -1,12 +1,14 @@
 # Diagram: Flow nodes
 
-> Diagram · @motifx-community/ui 0.1.0-beta.16
+> Diagram · @motifx-community/ui 0.1.0-beta.17
 
 The pieces of a flow designer: the card, a kind of node to start one’s own from, ports with labels, the status a run shows on each node, and the connections of a node and the nodes at their other ends, for an app that walks the flow.
 
 ## A run through a flow
 
 The steps are cards. Run walks the flow: each step is `running`, then `done`, and the next steps are the nodes its connections go to (`nodesOf`); a decision goes out by the port of its answer, and the way it does not take is `skipped`.
+
+The connection the run takes shows a status of its own: `setEdgeStatus`, the twin of `setNodeStatus`, paints its line and its marks in the status’s color, unless the connection has a `color` of its own, moves the line while it is `running`, dashes it while `waiting` and fades it when `skipped`. `statusText` stands in the line’s tip, such as how many rows went along, and a screen reader hears the status with the connection’s two nodes.
 
 ```tsx
 import { reactive } from '@motifx/core';
@@ -15,7 +17,7 @@ import { Button, Diagram, Stack, cardKind, type DiagramCardNode, type DiagramEdg
 /** A glyph of the kit, drawn by the design language in use. */
 const glyph = (name: string) => <span class="mx-glyph" data-icon={name} aria-hidden="true" />;
 
-/** A run through a flow of cards: each step shows its status, and the next steps are the nodes its connections go to. */
+/** A run through a flow of cards: each step and the connection the run takes show their statuses, and the next steps are the nodes its connections go to. */
 export default function FlowRun() {
     const s = reactive({ said: 'Run the flow to see each step take its status.', running: false, answer: 'yes' as 'yes' | 'no' });
 
@@ -56,6 +58,7 @@ export default function FlowRun() {
     const run = async () => {
         s.running = true;
         for (const node of nodes) diagram.setNodeStatus(node.id, 'waiting');
+        for (const edge of edges) diagram.setEdgeStatus(edge.id, 'waiting');
         let at: DiagramCardNode | undefined = nodes[0];
         while (at) {
             diagram.setNodeStatus(at.id, 'running');
@@ -64,8 +67,20 @@ export default function FlowRun() {
             diagram.setNodeStatus(at.id, 'done', at.id === 'query' ? '3 rows' : undefined);
             // A decision goes out by the port of its answer, and the ways it does not take are skipped.
             const decision = at.kind === 'decision';
-            const next = diagram.nodesOf(at.id, { direction: 'out', port: decision ? s.answer : undefined });
-            if (decision) for (const other of diagram.nodesOf(at.id, { direction: 'out' })) if (!next.includes(other)) diagram.setNodeStatus(other.id, 'skipped');
+            const port = decision ? s.answer : undefined;
+            const next = diagram.nodesOf(at.id, { direction: 'out', port });
+            if (decision) {
+                for (const other of diagram.nodesOf(at.id, { direction: 'out' })) if (!next.includes(other)) diagram.setNodeStatus(other.id, 'skipped');
+                for (const edge of diagram.edgesOf(at.id, { direction: 'out' })) if (edge.sourcePort !== port) diagram.setEdgeStatus(edge.id, 'skipped');
+            }
+            // The connection the run takes moves while it carries the step's result, then it is done too.
+            const taken = next.length ? diagram.edgesOf(at.id, { direction: 'out', port }).find((edge) => edge.target === next[0].id) : undefined;
+            if (taken) {
+                const carried = at.id === 'query' ? '3 rows' : undefined;
+                diagram.setEdgeStatus(taken.id, 'running', carried);
+                await wait(400);
+                diagram.setEdgeStatus(taken.id, 'done', carried);
+            }
             at = next[0];
         }
         s.said = 'The run reached the end.';
@@ -83,6 +98,7 @@ export default function FlowRun() {
                     disabled={() => s.running}
                     onclick={() => {
                         for (const node of nodes) diagram.setNodeStatus(node.id, null);
+                        for (const edge of edges) diagram.setEdgeStatus(edge.id, null);
                         s.said = 'Run the flow to see each step take its status.';
                     }}
                 />
@@ -148,6 +164,7 @@ const next = diagram.nodesOf('check', { direction: 'out', port: 'yes' });
 | Member | Returns | Description |
 | --- | --- | --- |
 | `setNodeStatus(id, status, text?)` | `boolean` | Shows what a node is doing; `null` takes the status away. A screen reader hears it with the node’s name. Not a step of the history. Returns whether it changed. |
+| `setEdgeStatus(id, status, text?)` | `boolean` | Shows what a connection is doing; `null` takes the status away. A screen reader hears it with the connection’s two nodes. Not a step of the history. Returns whether it changed. |
 | `edgesOf(id, options?)` | `DiagramEdge[]` | The connections of a node: `direction` `'in'`, `'out'` or `'both'`, and `port`, a port of the node. Followed in a getter. |
 | `nodesOf(id, options?)` | `DiagramNode[]` | The nodes at the other ends of those connections, each once. Followed in a getter. |
 | `cardKind(options?)` | `DiagramNodeKind` | A kind of node made from the card: a header with an icon, a title and a line under it, a body of its own, and a row for each labeled port. |

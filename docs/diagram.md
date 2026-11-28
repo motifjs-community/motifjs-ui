@@ -1,6 +1,6 @@
 # Diagram
 
-> Diagram · @motifx-community/ui 0.1.0-beta.16
+> Diagram · @motifx-community/ui 0.1.0-beta.17
 
 Nodes and the connections between them on a surface that the user pans and zooms. The user draws connections between the ports of nodes and moves their ends. The diagram is only the surface: toolbars and menus belong to the app, which uses the diagram’s methods.
 
@@ -17,7 +17,8 @@ Each node has an `id` and a position in diagram units. A node without a size tak
 ```tsx
 import { Diagram, type DiagramEdge, type DiagramNode } from '@motifx-community/ui';
 
-const NODES: DiagramNode[] = [
+/** The nodes and connections each time the example is shown: the diagram changes the arrays it is given. */
+const nodes = (): DiagramNode[] => [
     { id: 'order', x: 0, y: 90, text: 'Order received' },
     { id: 'stock', x: 220, y: 0, text: 'Check the stock' },
     { id: 'payment', x: 220, y: 180, text: 'Take the payment' },
@@ -25,7 +26,7 @@ const NODES: DiagramNode[] = [
     { id: 'notify', x: 680, y: 70, width: 170, text: 'Send the tracking number to the customer' },
 ];
 
-const EDGES: DiagramEdge[] = [
+const edges = (): DiagramEdge[] => [
     { id: 'e1', source: 'order', target: 'stock' },
     { id: 'e2', source: 'order', target: 'payment' },
     { id: 'e3', source: 'stock', target: 'ship', label: 'In stock' },
@@ -35,7 +36,7 @@ const EDGES: DiagramEdge[] = [
 
 /** Nodes and the connections between them, fitted into view once they are laid out. */
 export default function Basic() {
-    return <Diagram class="diagram-basic" label="Order flow" autoFit nodes={NODES} edges={EDGES} />;
+    return <Diagram class="diagram-basic" label="Order flow" autoFit nodes={nodes()} edges={edges()} />;
 }
 ```
 
@@ -47,7 +48,8 @@ export default function Basic() {
 import { reactive } from '@motifx/core';
 import { Button, ButtonGroup, Diagram, Stack, type DiagramBackground, type DiagramNode, type DiagramViewport } from '@motifx-community/ui';
 
-const NODES: DiagramNode[] = Array.from({ length: 12 }, (_, i) => ({ id: `step-${i + 1}`, x: (i % 4) * 220, y: Math.floor(i / 4) * 140, text: `Step ${i + 1}` }));
+/** The nodes each time the example is shown: the diagram changes the array it is given. */
+const nodes = (): DiagramNode[] => Array.from({ length: 12 }, (_, i) => ({ id: `step-${i + 1}`, x: (i % 4) * 220, y: Math.floor(i / 4) * 140, text: `Step ${i + 1}` }));
 
 /** The view moved from code: zoom, fit and center on a node, each gliding there; the marks of the surface. */
 export default function View() {
@@ -67,7 +69,7 @@ export default function View() {
                 ref={(d: Diagram) => (diagram = d)}
                 label="Steps"
                 autoFit
-                nodes={NODES}
+                nodes={nodes()}
                 background={() => s.background as DiagramBackground}
                 onViewportChanged={(e) => (s.viewport = e.viewport)}
             />
@@ -84,7 +86,8 @@ export default function View() {
 ```tsx
 import { Diagram, type DiagramNode } from '@motifx-community/ui';
 
-const NODES: DiagramNode[] = [
+/** The nodes each time the example is shown: the diagram changes the array it is given. */
+const nodes = (): DiagramNode[] => [
     { id: 'north', x: 160, y: 0, text: 'North' },
     { id: 'west', x: 0, y: 120, text: 'West' },
     { id: 'east', x: 320, y: 120, text: 'East' },
@@ -93,7 +96,7 @@ const NODES: DiagramNode[] = [
 
 /** The view stays over the nodes' area, between half and twice the actual size. */
 export default function Limits() {
-    return <Diagram class="diagram-limits" label="Compass" autoFit nodes={NODES} minZoom={0.5} maxZoom={2} bounds={{ x: -80, y: -80, width: 600, height: 440 }} background="lines" />;
+    return <Diagram class="diagram-limits" label="Compass" autoFit nodes={nodes()} minZoom={0.5} maxZoom={2} bounds={{ x: -80, y: -80, width: 600, height: 440 }} background="lines" />;
 }
 ```
 
