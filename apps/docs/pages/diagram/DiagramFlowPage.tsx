@@ -21,6 +21,7 @@ const STATUSES = [
 
 const MEMBERS = [
     ['setNodeStatus(id, status, text?)', '`boolean`', 'Shows what a node is doing; `null` takes the status away. A screen reader hears it with the node’s name. Not a step of the history. Returns whether it changed.'],
+    ['setEdgeStatus(id, status, text?)', '`boolean`', 'Shows what a connection is doing; `null` takes the status away. A screen reader hears it with the connection’s two nodes. Not a step of the history. Returns whether it changed.'],
     ['edgesOf(id, options?)', '`DiagramEdge[]`', 'The connections of a node: `direction` `\'in\'`, `\'out\'` or `\'both\'`, and `port`, a port of the node. Followed in a getter.'],
     ['nodesOf(id, options?)', '`DiagramNode[]`', 'The nodes at the other ends of those connections, each once. Followed in a getter.'],
     ['cardKind(options?)', '`DiagramNodeKind`', 'A kind of node made from the card: a header with an icon, a title and a line under it, a body of its own, and a row for each labeled port.'],
@@ -36,6 +37,9 @@ export default function DiagramFlowPage() {
             <Section anchor="run" title="A run through a flow">
                 <p>
                     <Rich text="The steps are cards. Run walks the flow: each step is `running`, then `done`, and the next steps are the nodes its connections go to (`nodesOf`); a decision goes out by the port of its answer, and the way it does not take is `skipped`." />
+                </p>
+                <p>
+                    <Rich text="The connection the run takes shows a status of its own: `setEdgeStatus`, the twin of `setNodeStatus`, paints its line and its marks in the status’s color, unless the connection has a `color` of its own, moves the line while it is `running`, dashes it while `waiting` and fades it when `skipped`. `statusText` stands in the line’s tip, such as how many rows went along, and a screen reader hears the status with the connection’s two nodes." />
                 </p>
                 <Example stack files={code('FlowRun.tsx')}>
                     <FlowRun />

@@ -68,6 +68,7 @@ export function builtInKinds<N extends DiagramNode>(toggle: (node: N) => void, c
       const button = toggleOf(context);
       header.controls.add(button);
       const title = part<HTMLDivElement>(header, 'div', 'mx-diagram__group-title');
+      context.textPart(title);
       part<HTMLDivElement>(context.host, 'div', 'mx-diagram__group-body');
       // The title bar drags the group: a press on its body selects it and leaves the nodes inside to the pointer.
       context.dragHandle(header);
@@ -94,6 +95,7 @@ export function builtInKinds<N extends DiagramNode>(toggle: (node: N) => void, c
       const button = toggleOf(context);
       header.controls.add(button);
       const title = part<HTMLDivElement>(header, 'div', 'mx-diagram__table-title');
+      context.textPart(title);
       const rows = part<HTMLDivElement>(context.host, 'div', 'mx-diagram__table-rows');
       tables.set(context, { title, button, rows, byName: new Map() });
     },
@@ -171,6 +173,7 @@ export function builtInKinds<N extends DiagramNode>(toggle: (node: N) => void, c
       const header = part<HTMLDivElement>(context.host, 'div', 'mx-diagram__class-header');
       const stereotype = part<HTMLDivElement>(header, 'div', 'mx-diagram__class-stereotype');
       const name = part<HTMLDivElement>(header, 'div', 'mx-diagram__class-name');
+      context.textPart(name);
       const button = toggleOf(context);
       header.controls.add(button);
       const attributes = part<HTMLDivElement>(context.host, 'div', 'mx-diagram__class-compartment');

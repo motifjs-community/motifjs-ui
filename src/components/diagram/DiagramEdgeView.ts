@@ -6,6 +6,8 @@ import type { DiagramEdge } from './diagram-edge';
 import type { DiagramLineLook } from './diagram-line-look';
 import type { DiagramMarker } from './diagram-marker';
 import type { DiagramLine } from './diagram-line';
+import type { DiagramPointerAct } from './diagram-node-host';
+import { statusWords } from './DiagramNodeView';
 import { markerInset, markerPath, routeOf } from './diagram-paths';
 import type { DiagramPoint } from './diagram-point';
 import type { DiagramRect } from './diagram-rect';
@@ -20,6 +22,13 @@ interface EdgeParts {
   targetMark: Component<SVGPathElement>;
 }
 
+/** What a line tells its diagram: a press, a click, and the rest the pointer does on it. */
+export interface EdgeTold<E extends DiagramEdge> {
+  pressed: (view: DiagramEdgeView<E>, e: PointerEvent) => void;
+  clicked: (view: DiagramEdgeView<E>, e: MouseEvent) => void;
+  pointer: (what: Exclude<DiagramPointerAct, 'click'>, view: DiagramEdgeView<E>, e: MouseEvent) => void;
+}
+
 /** How far a line's labels and marks may reach out of the box around its corners, in the diagram's units. */
 const LABEL_ROOM = 80;
 
@@ -31,8 +40,10 @@ const LABEL_ROOM = 80;
 export class DiagramEdgeView<E extends DiagramEdge = DiagramEdge> {
   private readonly edges: ComponentBase;
   private readonly labels: ComponentBase;
-  private readonly told: { pressed: (view: DiagramEdgeView<E>, e: PointerEvent) => void; clicked: (view: DiagramEdgeView<E>, e: MouseEvent) => void };
+  private readonly told: EdgeTold<E>;
   private parts: EdgeParts | null = null;
+  /** The tip of its status, while it has one. */
+  private tip: Component<SVGTitleElement> | null = null;
   /** The line as last worked out, written to its parts while it is shown. */
   private drawn: { route: DiagramLine; sourceMarker: DiagramMarker; targetMarker: DiagramMarker; look: DiagramLineLook } | null = null;
   private selected = false;
@@ -54,12 +65,7 @@ export class DiagramEdgeView<E extends DiagramEdge = DiagramEdge> {
   /** Whether it is on the page: it lies in view, or the diagram shows every line. */
   live = true;
 
-  constructor(
-    edges: ComponentBase,
-    labels: ComponentBase,
-    edge: E,
-    told: { pressed: (view: DiagramEdgeView<E>, e: PointerEvent) => void; clicked: (view: DiagramEdgeView<E>, e: MouseEvent) => void },
-  ) {
+  constructor(edges: ComponentBase, labels: ComponentBase, edge: E, told: EdgeTold<E>) {
     this.edge = edge;
     this.edges = edges;
     this.labels = labels;
@@ -116,6 +122,7 @@ export class DiagramEdgeView<E extends DiagramEdge = DiagramEdge> {
     mark(p.group, 'data-dashed', edge.dashed || edge.animated);
     mark(p.group, 'data-animated', edge.animated);
     this.drawLook(p.group);
+    this.drawStatus(p.group);
     kept(p.group, true);
     put(p.line, 'd', route.d);
     put(p.hit, 'd', route.d);
@@ -137,6 +144,10 @@ export class DiagramEdgeView<E extends DiagramEdge = DiagramEdge> {
     };
     group.motif.on('pointerdown', (_: unknown, e: PointerEvent) => this.told.pressed(this, e));
     group.motif.on('click', (_: unknown, e: MouseEvent) => this.told.clicked(this, e));
+    group.motif.on('dblclick', (_: unknown, e: MouseEvent) => this.told.pointer('dblclick', this, e));
+    group.motif.on('contextmenu', (_: unknown, e: MouseEvent) => this.told.pointer('contextmenu', this, e));
+    group.motif.on('pointerenter', (_: unknown, e: PointerEvent) => this.told.pointer('enter', this, e));
+    group.motif.on('pointerleave', (_: unknown, e: PointerEvent) => this.told.pointer('leave', this, e));
     mark(group, 'data-selected', this.selected);
     mark(group, 'data-moving', this.moving);
     return parts;
@@ -188,6 +199,24 @@ export class DiagramEdgeView<E extends DiagramEdge = DiagramEdge> {
     for (const name of this.drawnStyle) if (!(name in style)) css(group, name, '');
     for (const [name, value] of Object.entries(style)) css(group, name, value);
     this.drawnStyle = Object.keys(style);
+  }
+
+  /** Writes its status again, as `setEdgeStatus` changed it: nothing else of the line changes. */
+  drawState(): void {
+    if (this.parts) this.drawStatus(this.parts.group);
+  }
+
+  /** Its status: the look's color of it on the line and its marks, and the status in the line's tip. */
+  private drawStatus(group: Component<SVGGElement>): void {
+    const status = this.edge.status;
+    put(group, 'data-status', status ?? null);
+    if (!status) {
+      removePart(this.tip);
+      this.tip = null;
+      return;
+    }
+    this.tip ??= svgComponent(group, 'title', 'mx-diagram__edge-tip');
+    text(this.tip, statusWords(status, this.edge.statusText));
   }
 
   remove(): void {

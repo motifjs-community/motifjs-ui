@@ -7,6 +7,7 @@ import type { DiagramEdgePath } from './diagram-edge-path';
 import type { DiagramEdgeReshapedEventArgs } from './diagram-edge-reshaped-event-args';
 import type { DiagramEdgeReshapingEventArgs } from './diagram-edge-reshaping-event-args';
 import type { DiagramNode } from './diagram-node';
+import type { DiagramPointerAct } from './diagram-node-host';
 import type { DiagramNodeView } from './DiagramNodeView';
 import type { DiagramPoint } from './diagram-point';
 import type { DiagramReconnectedEventArgs } from './diagram-reconnected-event-args';
@@ -17,6 +18,8 @@ import type { DiagramViewport } from './diagram-viewport';
 export interface DiagramLinksHost<N extends DiagramNode = DiagramNode, E extends DiagramEdge = DiagramEdge> extends DiagramAutoPanHost {
   /** A click on a connection, which selects it. */
   edgeClicked(edge: E, e: MouseEvent): void;
+  /** What else the pointer did on a connection: a double click, a right click, or it came over the line or left it. */
+  edgeTold(what: Exclude<DiagramPointerAct, 'click'>, edge: E, e: MouseEvent): void;
   /** The connections: the array the diagram was given, which a new connection is added to. */
   edges(): E[];
   view(id: string): DiagramNodeView<N> | undefined;

@@ -24,4 +24,9 @@ export interface DiagramNodeContext<N extends DiagramNode = DiagramNode> {
    * and the diagram says it, in place of the node's `text`. For a name the user changes inside the content.
    */
   label(read: () => string): void;
+  /**
+   * Makes `part` the place that shows the node's `text`: an edit of the text in place (`textEditable`) opens over it,
+   * and a double click on it starts one. Without it, a kind with content of its own has its text edited over the node.
+   */
+  textPart(part: ComponentBase): void;
 }

@@ -1061,6 +1061,11 @@ export interface UiStrings {
   diagramStatusWaiting: string;
   diagramStatusSkipped: string;
   diagramStatusSaid: string;
+  /** A connection without a label, as its status is said (`{source}`, `{target}`: its nodes' names). */
+  diagramEdgeName: string;
+  /** The command that edits a node's text in place, and the accessible name of its editor (`{name}`: the node's). */
+  diagramRename: string;
+  diagramTextEditor: string;
   /** ExpressionEditor: the name of its list of words for the caret. */
   expressionEditorSuggestions: string;
   /** ExpressionEditor: the problems of an expression, by their code (`{name}`, `{expected}` … are filled in). */

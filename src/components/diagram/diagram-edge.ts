@@ -1,5 +1,6 @@
 import type { DiagramEdgePath } from './diagram-edge-path';
 import type { DiagramMarker } from './diagram-marker';
+import type { DiagramNodeStatus } from './diagram-node-status';
 import type { DiagramPathEnds } from './diagram-path-ends';
 import type { DiagramPathResult } from './diagram-path-result';
 import type { DiagramPoint } from './diagram-point';
@@ -47,4 +48,11 @@ export interface DiagramEdge {
   selectable?: boolean;
   /** `false` keeps the user from deleting it. Default: `true`. */
   deletable?: boolean;
+  /**
+   * What the connection is doing as a run goes along it, as `Diagram.setEdgeStatus` writes it: the same statuses as a
+   * node's, drawn in the look's colors of them unless the connection has a `color` of its own.
+   */
+  status?: DiagramNodeStatus;
+  /** A short text with the status, such as how many rows went along: in the line's tip and said with it. */
+  statusText?: string;
 }

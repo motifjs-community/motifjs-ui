@@ -22,4 +22,9 @@ export interface DiagramNodeHost<N extends DiagramNode = DiagramNode> {
   pressed(view: DiagramNodeView<N>, port: DiagramPort | null, e: PointerEvent, drags: boolean): void;
   /** A press on a resize handle of the node. */
   resizePressed(view: DiagramNodeView<N>, side: DiagramResizeSide, e: PointerEvent): void;
+  /** What the pointer did on the node, off its ports and handles: a click, a double click, a right click, or it came over the node or left it. */
+  told(what: DiagramPointerAct, view: DiagramNodeView<N>, e: MouseEvent): void;
 }
+
+/** What the pointer did on a node or a connection. */
+export type DiagramPointerAct = 'click' | 'dblclick' | 'contextmenu' | 'enter' | 'leave';

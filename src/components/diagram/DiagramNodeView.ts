@@ -8,7 +8,7 @@ import { css, kept, mark, put, text, toggleClass } from '../../core/part-writes'
 import { uiLocale } from '../../core/ui-locale';
 import type { DiagramNode } from './diagram-node';
 import type { DiagramNodeContext } from './diagram-node-context';
-import type { DiagramNodeHost } from './diagram-node-host';
+import type { DiagramNodeHost, DiagramPointerAct } from './diagram-node-host';
 import type { DiagramNodeKind } from './diagram-node-kind';
 import type { DiagramNodeStatus } from './diagram-node-status';
 import { portPoint, sidesOf } from './diagram-paths';
@@ -75,6 +75,10 @@ export class DiagramNodeView<N extends DiagramNode = DiagramNode> {
   live = true;
   /** The part a press drags the node from, when the kind's content named one. */
   private handle: ComponentBase | null = null;
+  /** The part that shows its text, when the kind's content named one (`context.textPart`). */
+  private textHolder: ComponentBase | null = null;
+  /** The editor of its text, over the part that shows it, while the text is edited. */
+  private editor: ComponentBase | null = null;
   /** What names it, when the kind's content gave it (`context.label`), and what stops the name following its data. */
   private naming: (() => string) | null = null;
   private stopNaming: (() => void) | null = null;
@@ -119,6 +123,9 @@ export class DiagramNodeView<N extends DiagramNode = DiagramNode> {
           untracked(() => put(view.part, 'aria-label', name || view.node.id));
         });
       },
+      textPart(at: ComponentBase) {
+        view.textHolder = at;
+      },
     };
     this.part.motif.setDisposable(() => this.stopNaming?.());
     this.part.motif.on('pointerdown', (_: unknown, e: PointerEvent) => this.pressed(e));
@@ -129,6 +136,15 @@ export class DiagramNodeView<N extends DiagramNode = DiagramNode> {
   enter(): void {
     if (this.entered) return;
     this.entered = true;
+    // What the pointer does on it is told once it is shown: a node never seen costs no listeners.
+    const tell = (what: DiagramPointerAct) => (_: unknown, e: MouseEvent) => {
+      if (!this.fromHandle(e)) this.host.told(what, this, e);
+    };
+    this.part.motif.on('click', tell('click'));
+    this.part.motif.on('dblclick', tell('dblclick'));
+    this.part.motif.on('contextmenu', tell('contextmenu'));
+    this.part.motif.on('pointerenter', tell('enter'));
+    this.part.motif.on('pointerleave', tell('leave'));
     onLayout(this.part, 'size', (size) => {
       // Off the page (out of view, or under the sketch of a far view) it keeps the size it had.
       if (!size.width && !size.height) return;
@@ -383,6 +399,7 @@ export class DiagramNodeView<N extends DiagramNode = DiagramNode> {
   private build(kind: DiagramNodeKind<N>): void {
     clearParts(this.body);
     this.label = null;
+    this.textHolder = null;
     this.handle = null;
     this.anchors.clear();
     this.offsets = new Map();
@@ -404,6 +421,8 @@ export class DiagramNodeView<N extends DiagramNode = DiagramNode> {
    * the rest drags the node (off a drag handle, it only selects).
    */
   private pressed(e: PointerEvent): void {
+    // The editor of its text keeps the pointer to place the caret and select.
+    if (this.editor?.motif.isEventFrom(e)) return;
     for (const [side, p] of this.resizers) {
       if (!p.motif.isEventFrom(e)) continue;
       this.host.resizePressed(this, side, e);
@@ -416,6 +435,57 @@ export class DiagramNodeView<N extends DiagramNode = DiagramNode> {
     }
     if (this.fromControl(this.body, e)) return;
     this.host.pressed(this, null, e, !this.handle || this.handle.motif.isEventFrom(e));
+  }
+
+  /** Whether an event comes from a port, a resize handle or the editor of its text: none of them is the node's own. */
+  private fromHandle(e: Event): boolean {
+    if (this.editor?.motif.isEventFrom(e)) return true;
+    for (const p of this.resizers.values()) if (p.motif.isEventFrom(e)) return true;
+    for (const { part: p } of this.portParts.values()) if (p.motif.isEventFrom(e)) return true;
+    return false;
+  }
+
+  /** Whether an event came from the part that shows its text: anywhere on a node of a text, off its ports and handles. */
+  isTextEvent(e: Event): boolean {
+    if (!this.made?.content) return !this.fromHandle(e);
+    return !!this.textHolder?.motif.isEventFrom(e);
+  }
+
+  /** The part its text is edited over: the one that shows it, else its content. */
+  private get textPlace(): ComponentBase {
+    return this.textHolder ?? this.label ?? this.body;
+  }
+
+  /** Whether its text is being edited in place. */
+  get isEditing(): boolean {
+    return !!this.editor;
+  }
+
+  /**
+   * Puts the editor of its text over the part that shows the text, as wide as it and no narrower than the editor's
+   * own smallest; `null` takes it away. The editor is placed with the window's next measuring round, when the node is
+   * laid out, and moves and zooms with the node.
+   */
+  holdEditor(editor: ComponentBase | null): void {
+    if (this.editor === editor) return;
+    removePart(this.editor);
+    this.editor = editor;
+    mark(this.part, 'data-editing', !!editor);
+    if (!editor) return;
+    this.part.controls.add(editor);
+    const place = this.textPlace;
+    measure(
+      this.part,
+      () => ({ box: rectOf(this.part), at: rectOf(place) }),
+      ({ box, at }) => {
+        if (this.editor !== editor || box.width <= 0 || this.size.width <= 0) return;
+        // The node is drawn at the view's zoom: its own lengths are the page's divided by it.
+        const zoom = box.width / this.size.width;
+        css(editor, 'left', `${(at.left - box.left) / zoom}px`);
+        css(editor, 'top', `${(at.top - box.top + at.height / 2) / zoom}px`);
+        css(editor, 'width', `${at.width / zoom}px`);
+      },
+    );
   }
 
   /**
@@ -469,7 +539,7 @@ export class DiagramNodeView<N extends DiagramNode = DiagramNode> {
     const seen = new Set<string>();
     for (const port of this.portList) {
       for (const side of sidesOf(port)) {
-        const key = `${port.id}\n${side}`;
+                      const key = `${port.id}\n${side}`;
         seen.add(key);
         let entry = this.portParts.get(key);
         if (!entry) {

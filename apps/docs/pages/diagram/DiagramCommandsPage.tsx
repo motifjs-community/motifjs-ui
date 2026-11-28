@@ -10,6 +10,7 @@ const COMMANDS = [
     ['duplicate', 'Ctrl+D', 'Copies the selected nodes next to them.'],
     ['delete', 'Delete, Backspace', 'Deletes the selection.'],
     ['selectAll', 'Ctrl+A', 'Selects everything.'],
+    ['rename', 'F2', 'Edits the text of the node under the keys, or of the only selected node, in place (`textEditable`).'],
     ['alignLeft, alignCenter, alignRight, alignTop, alignMiddle, alignBottom', '', 'Line the selected nodes up.'],
     ['zoomIn, zoomOut, zoomToFit', 'Plus, Minus', 'Zoom in, zoom out, fit the nodes into view.'],
     ['layout', '', 'Places the nodes as `layoutOptions` says, gliding.'],

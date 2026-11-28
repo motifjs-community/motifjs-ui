@@ -1,14 +1,15 @@
 import { reactive } from '@motifx/core';
 import { Button, Diagram, Stack, Switch, type DiagramEdge, type DiagramNode } from '@motifx-community/ui';
 
-const NODES: DiagramNode[] = [
+/** The nodes and connections each time the example is shown: the diagram changes the arrays it is given. */
+const nodes = (): DiagramNode[] => [
     { id: 'start', x: 0, y: 100, text: 'Start' },
     { id: 'review', x: 220, y: 20, text: 'Review the request' },
     { id: 'approve', x: 220, y: 180, text: 'Approve' },
     { id: 'archive', x: 480, y: 100, text: 'Archive (fixed in place)', draggable: false },
 ];
 
-const EDGES: DiagramEdge[] = [
+const edges = (): DiagramEdge[] => [
     { id: 'e1', source: 'start', target: 'review' },
     { id: 'e2', source: 'review', target: 'approve' },
     { id: 'e3', source: 'approve', target: 'archive' },
@@ -33,8 +34,8 @@ export default function Editing() {
                 ref={(d: Diagram) => (diagram = d)}
                 label="Approval flow"
                 autoFit
-                nodes={NODES}
-                edges={EDGES}
+                nodes={nodes()}
+                edges={edges()}
                 edgePath="rounded-step"
                 snapToGrid={() => s.snap}
                 onSelectionChanged={(e) => (s.told = e.nodes.length || e.edges.length ? `Selected: ${[...e.nodes.map((n) => n.text), ...e.edges.map((edge) => edge.id)].join(', ')}.` : 'Nothing selected.')}

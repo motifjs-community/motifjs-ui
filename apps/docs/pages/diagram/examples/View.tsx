@@ -1,7 +1,8 @@
 import { reactive } from '@motifx/core';
 import { Button, ButtonGroup, Diagram, Stack, type DiagramBackground, type DiagramNode, type DiagramViewport } from '@motifx-community/ui';
 
-const NODES: DiagramNode[] = Array.from({ length: 12 }, (_, i) => ({ id: `step-${i + 1}`, x: (i % 4) * 220, y: Math.floor(i / 4) * 140, text: `Step ${i + 1}` }));
+/** The nodes each time the example is shown: the diagram changes the array it is given. */
+const nodes = (): DiagramNode[] => Array.from({ length: 12 }, (_, i) => ({ id: `step-${i + 1}`, x: (i % 4) * 220, y: Math.floor(i / 4) * 140, text: `Step ${i + 1}` }));
 
 /** The view moved from code: zoom, fit and center on a node, each gliding there; the marks of the surface. */
 export default function View() {
@@ -21,7 +22,7 @@ export default function View() {
                 ref={(d: Diagram) => (diagram = d)}
                 label="Steps"
                 autoFit
-                nodes={NODES}
+                nodes={nodes()}
                 background={() => s.background as DiagramBackground}
                 onViewportChanged={(e) => (s.viewport = e.viewport)}
             />

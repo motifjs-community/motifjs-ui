@@ -14,6 +14,7 @@ import type { UiStrings } from '../../core/ui-strings';
 import { uiLocale } from '../../core/ui-locale';
 import { onDocument } from '../../core/window-events';
 import { svgComponent } from '../../parts/chart/svg-parts';
+import { TextBox } from '../textbox/TextBox';
 import type { DiagramAlignment } from './diagram-alignment';
 import type { DiagramBackground } from './diagram-background';
 import type { DiagramChange } from './diagram-change';
@@ -39,6 +40,8 @@ import type { DiagramData } from './diagram-data';
 import type { DiagramDeletedEventArgs } from './diagram-deleted-event-args';
 import type { DiagramDeletingEventArgs } from './diagram-deleting-event-args';
 import type { DiagramDrawnNode } from './diagram-drawn-node';
+import type { DiagramEdgeClickEventArgs } from './diagram-edge-click-event-args';
+import type { DiagramEdgePointerEventArgs } from './diagram-edge-pointer-event-args';
 import type { DiagramEdgeReshapedEventArgs } from './diagram-edge-reshaped-event-args';
 import type { DiagramEdgeReshapingEventArgs } from './diagram-edge-reshaping-event-args';
 import type { DiagramEdge } from './diagram-edge';
@@ -54,7 +57,10 @@ import type { DiagramLayoutOptions } from './diagram-layout-options';
 import type { DiagramMiniMapOptions } from './diagram-mini-map-options';
 import type { DiagramLineLook } from './diagram-line-look';
 import type { DiagramNode } from './diagram-node';
+import type { DiagramNodeClickEventArgs } from './diagram-node-click-event-args';
+import type { DiagramNodeHost, DiagramPointerAct } from './diagram-node-host';
 import type { DiagramNodeMove } from './diagram-node-move';
+import type { DiagramNodePointerEventArgs } from './diagram-node-pointer-event-args';
 import { giveSize, type DiagramNodeSize } from './diagram-node-size';
 import type { DiagramNodesMovedEventArgs } from './diagram-nodes-moved-event-args';
 import type { DiagramNodesMovingEventArgs } from './diagram-nodes-moving-event-args';
@@ -67,6 +73,9 @@ import type { DiagramRect } from './diagram-rect';
 import type { DiagramSelection } from './diagram-selection';
 import type { DiagramSelectionChangedEventArgs } from './diagram-selection-changed-event-args';
 import type { DiagramSide } from './diagram-side';
+import type { DiagramTextChangedEventArgs } from './diagram-text-changed-event-args';
+import type { DiagramTextChangingEventArgs } from './diagram-text-changing-event-args';
+import type { DiagramTextEditingEventArgs } from './diagram-text-editing-event-args';
 import type { DiagramViewport } from './diagram-viewport';
 import type { DiagramViewportChangedEventArgs } from './diagram-viewport-changed-event-args';
 import type { DiagramViewportOptions } from './diagram-viewport-options';
@@ -92,6 +101,7 @@ const OWN = [
   'snapToGrid',
   'guides',
   'history',
+  'textEditable',
   'commandScope',
   'minZoom',
   'maxZoom',
@@ -264,6 +274,51 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
   private readonly pastingEmitter = new Emitter<DiagramPastingEventArgs<N, E>>();
   private readonly pastedEmitter = new Emitter<DiagramPastedEventArgs<N, E>>();
   private readonly historyChangedEmitter = new Emitter<DiagramHistoryChangedEventArgs<N, E>>();
+  private readonly nodeClickEmitter = new Emitter<DiagramNodeClickEventArgs<N>>();
+  private readonly nodeDblClickEmitter = new Emitter<DiagramNodeClickEventArgs<N>>();
+  private readonly nodeMenuEmitter = new Emitter<DiagramNodeClickEventArgs<N>>();
+  private readonly nodeMenu = heard(this.nodeMenuEmitter);
+  private readonly nodePointerEnterEmitter = new Emitter<DiagramNodePointerEventArgs<N>>();
+  private readonly nodePointerLeaveEmitter = new Emitter<DiagramNodePointerEventArgs<N>>();
+  private readonly edgeClickEmitter = new Emitter<DiagramEdgeClickEventArgs<E>>();
+  private readonly edgeDblClickEmitter = new Emitter<DiagramEdgeClickEventArgs<E>>();
+  private readonly edgeMenuEmitter = new Emitter<DiagramEdgeClickEventArgs<E>>();
+  private readonly edgeMenu = heard(this.edgeMenuEmitter);
+  private readonly edgePointerEnterEmitter = new Emitter<DiagramEdgePointerEventArgs<E>>();
+  private readonly edgePointerLeaveEmitter = new Emitter<DiagramEdgePointerEventArgs<E>>();
+  private readonly textEditingEmitter = new Emitter<DiagramTextEditingEventArgs<N>>();
+  private readonly textChangingEmitter = new Emitter<DiagramTextChangingEventArgs<N>>();
+  private readonly textChangedEmitter = new Emitter<DiagramTextChangedEventArgs<N>>();
+  /** What every node's part asks of the diagram and tells it: one object for all the nodes, however many. */
+  private readonly nodeHost: DiagramNodeHost<N> = {
+    // A kind knows its nodes, not the type of the connections: it sees them as plain ones.
+    diagram: this as unknown as Diagram<N>,
+    kindOf: (n) => this.kindOf(n),
+    isSelected: (v) => this.chosen.nodes.has(v.node.id),
+    estimate: (v) => this.estimate(v),
+    sized: (v) => {
+      this.noteSize(v);
+      this.links.nodeChanged(v.node.id);
+      // Whether a layout or a fit waits no more is seen once a frame, not once a node: thousands come together.
+      this.sizedSince = true;
+      this.askDraw();
+    },
+    // A press on a port draws a connection, on the node it drags or selects; with Space held the surface pans.
+    pressed: (v, port, e, drags) => {
+      if (this.panning.isSpaceHeld) return;
+      if (port) {
+        if (this.connectable && this.changeable && v.node.connectable !== false) this.links.startConnect(v, port, e);
+      } else this.dragging.nodePressed(v, e, drags);
+    },
+    resizePressed: (v, side, e) => {
+      if (!this.panning.isSpaceHeld) this.dragging.resizePressed(v, side, e);
+    },
+    told: (what, v, e) => this.nodeTold(what, v, e),
+  };
+  /** When the Menu key or Shift+F10 last opened the app's menu: the `contextmenu` event the browser sends after it stays its own. */
+  private menuKeyAt = -Infinity;
+  /** The node whose text is edited in place, and its editor, while it is. */
+  private editing: { view: DiagramNodeView<N>; editor: TextBox } | null = null;
   /** The size of the surface, from its size observer; 0 until it is laid out. */
   private room: Size = { width: 0, height: 0 };
   /** The view last told: a change is told from it. */
@@ -341,6 +396,7 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
         this.edgeReshapedEmitter.fire(e);
       },
       edgeClicked: (edge, e) => this.edgeClicked(edge, e),
+      edgeTold: (what, edge, e) => this.edgeTold(what, edge, e),
       askDraw: () => this.askDraw(),
       nodesMoved: () => {
         this.contentMoved = true;
@@ -403,6 +459,19 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
     if (own.onPasted) this.onPasted(own.onPasted);
     if (own.onHistoryChanged) this.onHistoryChanged(own.onHistoryChanged);
     if (own.onContentChanged) this.onContentChanged(own.onContentChanged);
+    if (own.onNodeClick) this.onNodeClick(own.onNodeClick);
+    if (own.onNodeDblClick) this.onNodeDblClick(own.onNodeDblClick);
+    if (own.onNodeContextMenu) this.onNodeContextMenu(own.onNodeContextMenu);
+    if (own.onNodePointerEnter) this.onNodePointerEnter(own.onNodePointerEnter);
+    if (own.onNodePointerLeave) this.onNodePointerLeave(own.onNodePointerLeave);
+    if (own.onEdgeClick) this.onEdgeClick(own.onEdgeClick);
+    if (own.onEdgeDblClick) this.onEdgeDblClick(own.onEdgeDblClick);
+    if (own.onEdgeContextMenu) this.onEdgeContextMenu(own.onEdgeContextMenu);
+    if (own.onEdgePointerEnter) this.onEdgePointerEnter(own.onEdgePointerEnter);
+    if (own.onEdgePointerLeave) this.onEdgePointerLeave(own.onEdgePointerLeave);
+    if (own.onTextEditing) this.onTextEditing(own.onTextEditing);
+    if (own.onTextChanging) this.onTextChanging(own.onTextChanging);
+    if (own.onTextChanged) this.onTextChanged(own.onTextChanged);
     // A diagram given no connections keeps an array of its own, which the user's connections go into.
     if (own.edges === undefined) this.changeProperty('edges', []);
     this.toldViewport = this.viewport;
@@ -421,11 +490,12 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
     this.observeProperty('readOnly', () => {
       mark(this, 'data-connectable', this.connectable && !this.readOnly);
       for (const view of this.views.values()) view.markMovable(this.canMove(view));
-      // A connection or a move of an end begun with the keys stops: it would change the diagram.
+      // A connection or a move of an end begun with the keys stops, and an edit of a text: they would change the diagram.
       if (this.readOnly) {
         this.stopKeyConnect();
         this.stopKeyMove();
         this.setKeyBend(null);
+        this.stopEditing(false);
       }
       this.askDraw();
     });
@@ -464,7 +534,14 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
     probeLengths(this, [CROSS, MARKER, CORNER, STEP_GAP, REACH]);
     onLayout(this, 'size', (size) => this.resized(size));
     onLayout(this, 'look', () => this.askDraw());
+    // The browser's own menu after a key the app's menu answered stays closed.
+    this.motif.on('contextmenu', (_: unknown, e: MouseEvent) => {
+      if (performance.now() - this.menuKeyAt >= 1000) return;
+      this.menuKeyAt = -Infinity;
+      e.preventDefault();
+    });
     this.motif.on('pointerdown', (_: unknown, e: PointerEvent) => {
+      this.menuKeyAt = -Infinity;
       if (this.fromMap(e)) return;
       // Shift and a drag of the empty surface selects; any other drag of it pans.
       const onItem = this.nodeLayer.motif.isEventFrom(e) || this.handleLayer.motif.isEventFrom(e) || this.links.took(e);
@@ -493,6 +570,7 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
     this.nodeLayer.motif.on('focusout', () => (this.commandState.typing = false));
     this.motif.setDisposable(() => {
       for (const stop of this.commandStops.splice(0)) stop();
+      this.stopEditing(false);
       this.finishLayout?.();
       this.stopMotion();
       this.panning.dispose();
@@ -519,6 +597,19 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
         this.edgeReshapingEmitter,
         this.edgeReshapedEmitter,
         this.contentChangedEmitter,
+        this.nodeClickEmitter,
+        this.nodeDblClickEmitter,
+        this.nodeMenuEmitter,
+        this.nodePointerEnterEmitter,
+        this.nodePointerLeaveEmitter,
+        this.edgeClickEmitter,
+        this.edgeDblClickEmitter,
+        this.edgeMenuEmitter,
+        this.edgePointerEnterEmitter,
+        this.edgePointerLeaveEmitter,
+        this.textEditingEmitter,
+        this.textChangingEmitter,
+        this.textChangedEmitter,
       ])
         emitter.dispose();
     });
@@ -603,6 +694,12 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
   }
   set history(value: Bind<boolean>) {
     this.assignProperty('history', value);
+  }
+  get textEditable(): boolean {
+    return this.getProperty<boolean | undefined>('textEditable') ?? false;
+  }
+  set textEditable(value: Bind<boolean>) {
+    this.assignProperty('textEditable', value);
   }
   get commandScope(): ComponentBase | null {
     return this.getProperty<ComponentBase | null | undefined>('commandScope') ?? null;
@@ -1093,6 +1190,45 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
   get onContentChanged(): MotifEvent<void> {
     return this.contentChangedEmitter.event;
   }
+  get onNodeClick(): MotifEvent<DiagramNodeClickEventArgs<N>> {
+    return this.nodeClickEmitter.event;
+  }
+  get onNodeDblClick(): MotifEvent<DiagramNodeClickEventArgs<N>> {
+    return this.nodeDblClickEmitter.event;
+  }
+  get onNodeContextMenu(): MotifEvent<DiagramNodeClickEventArgs<N>> {
+    return this.nodeMenu.event;
+  }
+  get onNodePointerEnter(): MotifEvent<DiagramNodePointerEventArgs<N>> {
+    return this.nodePointerEnterEmitter.event;
+  }
+  get onNodePointerLeave(): MotifEvent<DiagramNodePointerEventArgs<N>> {
+    return this.nodePointerLeaveEmitter.event;
+  }
+  get onEdgeClick(): MotifEvent<DiagramEdgeClickEventArgs<E>> {
+    return this.edgeClickEmitter.event;
+  }
+  get onEdgeDblClick(): MotifEvent<DiagramEdgeClickEventArgs<E>> {
+    return this.edgeDblClickEmitter.event;
+  }
+  get onEdgeContextMenu(): MotifEvent<DiagramEdgeClickEventArgs<E>> {
+    return this.edgeMenu.event;
+  }
+  get onEdgePointerEnter(): MotifEvent<DiagramEdgePointerEventArgs<E>> {
+    return this.edgePointerEnterEmitter.event;
+  }
+  get onEdgePointerLeave(): MotifEvent<DiagramEdgePointerEventArgs<E>> {
+    return this.edgePointerLeaveEmitter.event;
+  }
+  get onTextEditing(): MotifEvent<DiagramTextEditingEventArgs<N>> {
+    return this.textEditingEmitter.event;
+  }
+  get onTextChanging(): MotifEvent<DiagramTextChangingEventArgs<N>> {
+    return this.textChangingEmitter.event;
+  }
+  get onTextChanged(): MotifEvent<DiagramTextChangedEventArgs<N>> {
+    return this.textChangedEmitter.event;
+  }
 
   // Selection, moving and deleting.
 
@@ -1125,11 +1261,193 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
   }
 
   private edgeClicked(edge: E, e: MouseEvent): void {
-    if (!this.selectable || !this.isEnabled || edge.selectable === false) return;
+    if (!this.isEnabled) return;
+    const args = this.edgeArgs(edge, e, false);
+    this.edgeClickEmitter.fire(args);
+    if (args.cancel || !this.selectable || edge.selectable === false) return;
     const add = e.shiftKey || e.ctrlKey || e.metaKey;
     if (!add) this.choose([], [edge.id], true);
     else if (this.chosen.edges.has(edge.id)) this.choose(this.chosen.nodes, [...this.chosen.edges].filter((id) => id !== edge.id), true);
     else this.choose(this.chosen.nodes, [...this.chosen.edges, edge.id], true);
+  }
+
+  // What the pointer and the keys do on a node or a connection, told to the app.
+
+  /** What the pointer did on a node: told; a double click on its text edits it, a right click opens the app's menu. */
+  private nodeTold(what: DiagramPointerAct, view: DiagramNodeView<N>, e: MouseEvent): void {
+    if (!this.isEnabled) return;
+    if (what === 'click') this.nodeClickEmitter.fire(this.nodeArgs(view, e, false));
+    else if (what === 'dblclick') this.nodeOpened(view, e, false, view.isTextEvent(e));
+    else if (what === 'contextmenu') this.nodeMenuAsked(view, e, false);
+    else (what === 'enter' ? this.nodePointerEnterEmitter : this.nodePointerLeaveEmitter).fire({ node: view.node, event: e as PointerEvent });
+  }
+
+  /** What the pointer did on a connection, besides a click: told; a right click opens the app's menu. */
+  private edgeTold(what: Exclude<DiagramPointerAct, 'click'>, edge: E, e: MouseEvent): void {
+    if (!this.isEnabled) return;
+    if (what === 'dblclick') this.edgeDblClickEmitter.fire(this.edgeArgs(edge, e, false));
+    else if (what === 'contextmenu') this.edgeMenuAsked(edge, e, false);
+    else (what === 'enter' ? this.edgePointerEnterEmitter : this.edgePointerLeaveEmitter).fire({ edge, event: e as PointerEvent });
+  }
+
+  /** What a click on a node tells: where it was on the page, or for a key the middle of the node. */
+  private nodeArgs(view: DiagramNodeView<N>, e: MouseEvent | KeyboardEvent, byKeyboard: boolean): DiagramNodeClickEventArgs<N> {
+    const r = view.rect;
+    const at = !byKeyboard && 'clientX' in e ? { x: e.clientX, y: e.clientY } : this.toClient({ x: r.x + r.width / 2, y: r.y + r.height / 2 });
+    return { node: view.node, event: e, byKeyboard, at, cancel: false };
+  }
+
+  /** What a click on a connection tells: where it was on the page, or for a key the middle between its ends. */
+  private edgeArgs(edge: E, e: MouseEvent | KeyboardEvent, byKeyboard: boolean): DiagramEdgeClickEventArgs<E> {
+    let at: DiagramPoint;
+    const ends = this.links.lineOf(edge.id)?.ends;
+    if (!byKeyboard && 'clientX' in e) at = { x: e.clientX, y: e.clientY };
+    else if (ends) at = this.toClient({ x: (ends.source.x + ends.target.x) / 2, y: (ends.source.y + ends.target.y) / 2 });
+    else at = this.toClientOfSurface(this.middle());
+    return { edge, event: e, byKeyboard, at, cancel: false };
+  }
+
+  /** A double click on a node, or Alt+Enter on it: told, then its text is edited (`textEditable`), unless canceled. */
+  private nodeOpened(view: DiagramNodeView<N>, e: MouseEvent | KeyboardEvent, byKeyboard: boolean, onText: boolean): void {
+    const args = this.nodeArgs(view, e, byKeyboard);
+    this.nodeDblClickEmitter.fire(args);
+    if (!args.cancel && onText && this.textEditable) this.startEditing(view, byKeyboard);
+  }
+
+  /**
+   * A right click on a node, or the Menu key on it: told to the app, which opens its menu there; the browser's own
+   * stays closed, unless canceled. Nothing is told while nobody listens. Returns whether the app took it.
+   */
+  private nodeMenuAsked(view: DiagramNodeView<N>, e: MouseEvent | KeyboardEvent, byKeyboard: boolean): boolean {
+    if (!this.nodeMenu.heard()) return false;
+    const args = this.nodeArgs(view, e, byKeyboard);
+    this.nodeMenuEmitter.fire(args);
+    if (args.cancel) return false;
+    e.preventDefault();
+    return true;
+  }
+
+  /** A right click on a connection, or the Menu key on it, as `nodeMenuAsked`. */
+  private edgeMenuAsked(edge: E, e: MouseEvent | KeyboardEvent, byKeyboard: boolean): boolean {
+    if (!this.edgeMenu.heard()) return false;
+    const args = this.edgeArgs(edge, e, byKeyboard);
+    this.edgeMenuEmitter.fire(args);
+    if (args.cancel) return false;
+    e.preventDefault();
+    return true;
+  }
+
+  /** The Menu key or Shift+F10: the context menu of the connection or the node under the keys. Returns whether the app took it. */
+  private keyMenu(e: KeyboardEvent): boolean {
+    const line = this.lineUnderKeys();
+    if (line) return this.edgeMenuAsked(line.edge, e, true);
+    const view = this.active ? this.views.get(this.active) : undefined;
+    return !!view && this.nodeMenuAsked(view, e, true);
+  }
+
+  /** Alt+Enter: a double click on the connection or the node under the keys. Returns whether there was one. */
+  private keyOpen(e: KeyboardEvent): boolean {
+    const line = this.lineUnderKeys();
+    if (line) {
+      this.edgeDblClickEmitter.fire(this.edgeArgs(line.edge, e, true));
+      return true;
+    }
+    const view = this.active ? this.views.get(this.active) : undefined;
+    if (!view) return false;
+    this.nodeOpened(view, e, true, true);
+    return true;
+  }
+
+  /** What a screen reader calls a connection: its label, else its two nodes. */
+  private edgeName(edge: E): string {
+    if (edge.label) return edge.label;
+    const name = (id: string) => this.views.get(id)?.name ?? id;
+    return uiLocale.text('diagramEdgeName', { source: name(edge.source), target: name(edge.target) });
+  }
+
+  // A node's text edited in place.
+
+  /** The node F2 and the `rename` command edit the text of: the one under the keys, else the only one selected. */
+  private renameTarget(): DiagramNodeView<N> | undefined {
+    const id = this.active ?? (this.chosen.nodes.size === 1 && !this.chosen.edges.size ? [...this.chosen.nodes][0] : null);
+    return id ? this.views.get(id) : undefined;
+  }
+
+  /** Opens the editor of a node's text over it, after `onTextEditing`; an edit going on elsewhere is written first. */
+  private startEditing(view: DiagramNodeView<N>, byKeyboard: boolean): boolean {
+    if (this.readOnly || !this.isEnabled || !view.live || !view.entered || view.hidden) return false;
+    if (this.editing?.view === view) return true;
+    const args: DiagramTextEditingEventArgs<N> = { node: view.node, text: view.node.text ?? '', byKeyboard, cancel: false };
+    this.textEditingEmitter.fire(args);
+    if (args.cancel) return false;
+    this.stopEditing(true);
+    this.choose([view.node.id], [], true);
+    this.setActive(view.node.id, false);
+    this.reveal(view);
+    const editor = new TextBox({
+      value: args.text,
+      label: uiLocale.text('diagramTextEditor', { name: view.name }),
+      labelMode: 'hidden',
+      size: 'sm',
+      selectOnFocus: true,
+      updateOn: 'input',
+    });
+    editor.class.add('mx-diagram__text-editor');
+    editor.onEnter(() => this.stopEditing(true));
+    // Escape keeps the old text; the diagram does not hear the key.
+    editor.motif.on('keydown', (_: unknown, e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      this.stopEditing(false);
+      return { cancel: true };
+    });
+    // Leaving the editor writes the text, once focus has settled outside it.
+    editor.motif.on('focusout', () => {
+      queueMicrotask(() => {
+        if (this.editing?.editor === editor && !holdsFocus(editor)) this.stopEditing(true);
+      });
+    });
+    this.editing = { view, editor };
+    view.holdEditor(editor);
+    editor.focus();
+    return true;
+  }
+
+  /**
+   * Ends the edit of a node's text: `write` writes the editor's text, after `onTextChanging`, as a step of the history.
+   * The editor goes; when it had focus, focus comes back to the diagram, on the node.
+   */
+  private stopEditing(write: boolean): void {
+    const now = this.editing;
+    if (!now) return;
+    this.editing = null;
+    const { view, editor } = now;
+    const typed = editor.value ?? '';
+    const hadFocus = holdsFocus(editor);
+    view.holdEditor(null);
+    if (write) this.writeText(view, typed);
+    if (!hadFocus || this.isDisposed) return;
+    this.focus();
+    this.setActive(view.node.id, true);
+  }
+
+  /** Writes a node's new text, after `onTextChanging`, as a step of the history, and tells it. */
+  private writeText(view: DiagramNodeView<N>, typed: string): void {
+    const node = view.node;
+    const before = node.text;
+    const previous = before ?? '';
+    if (typed === previous) return;
+    const args: DiagramTextChangingEventArgs<N> = { node, text: typed, previous, cancel: false };
+    this.textChangingEmitter.fire(args);
+    if (args.cancel || args.text === previous) return;
+    const after = args.text;
+    const set = (value: string | undefined) => {
+      if (value === undefined) delete node.text;
+      else node.text = value;
+      this.views.get(node.id)?.draw();
+    };
+    set(after);
+    this.addStep({ undo: () => set(before), redo: () => set(after), change: { kind: 'text', nodes: [node], edges: [] } });
+    this.textChangedEmitter.fire({ node, text: after, previous });
   }
 
   private canMove(view: DiagramNodeView<N>): boolean {
@@ -1760,6 +2078,16 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
       // On a point of a line the keys are on, it takes the point away and the line stays.
       make('delete', 'diagramDelete', () => this.dropBend() || this.deleteChosen(true), () => changes() && ((s.selected && this.deletable) || !!this.bendUnderKeys()), ['Delete', 'Backspace']),
       make('selectAll', 'diagramSelectAll', () => this.chooseAll(), () => this.selectable, 'Mod+A'),
+      make(
+        'rename',
+        'diagramRename',
+        () => {
+          const view = this.renameTarget();
+          if (view) this.startEditing(view, true);
+        },
+        () => this.textEditable && changes() && (s.nodesSelected === 1 || !!this.active),
+        'F2',
+      ),
       make('zoomIn', 'diagramZoomIn', () => this.zoomIn({ animate: true }), () => this.zoomable),
       make('zoomOut', 'diagramZoomOut', () => this.zoomOut({ animate: true }), () => this.zoomable),
       make('zoomToFit', 'diagramFit', () => this.fit({ animate: true })),
@@ -1883,30 +2211,7 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
       seen.add(node.id);
       let view = this.views.get(node.id);
       if (!view) {
-        view = new DiagramNodeView<N>(node, {
-          // A kind knows its nodes, not the type of the connections: it sees them as plain ones.
-          diagram: this as unknown as Diagram<N>,
-          kindOf: (n) => this.kindOf(n),
-          isSelected: (v) => this.chosen.nodes.has(v.node.id),
-          estimate: (v) => this.estimate(v),
-          sized: (v) => {
-            this.noteSize(v);
-            this.links.nodeChanged(v.node.id);
-            // Whether a layout or a fit waits no more is seen once a frame, not once a node: thousands come together.
-            this.sizedSince = true;
-            this.askDraw();
-          },
-          // A press on a port draws a connection, on the node it drags or selects; with Space held the surface pans.
-          pressed: (v, port, e, drags) => {
-            if (this.panning.isSpaceHeld) return;
-            if (port) {
-              if (this.connectable && this.changeable && v.node.connectable !== false) this.links.startConnect(v, port, e);
-            } else this.dragging.nodePressed(v, e, drags);
-          },
-          resizePressed: (v, side, e) => {
-            if (!this.panning.isSpaceHeld) this.dragging.resizePressed(v, side, e);
-          },
-        });
+        view = new DiagramNodeView<N>(node, this.nodeHost);
         this.views.set(node.id, view);
         // A diagram of few nodes makes every one at once; a large one, those that come into view.
         if (this.lazy) view.live = false;
@@ -1920,6 +2225,7 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
     }
     for (const [id, view] of this.views) {
       if (seen.has(id)) continue;
+      if (this.editing?.view === view) this.stopEditing(false);
       this.views.delete(id);
       removePart(view.part);
     }
@@ -2258,6 +2564,38 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
     view.draw();
     if (status) this.announce(uiLocale.text('diagramStatusSaid', { name: view.name, status: statusWords(status, node.statusText) }));
     return true;
+  }
+
+  /**
+   * Shows what a connection is doing as a run goes along it (`null` takes the status away): the look's color of the
+   * status on its line and its marks, unless it has a `color` of its own, a line that moves while it runs, and the
+   * status in the line's tip; a screen reader hears it with the connection's two nodes. Not a step of the history: the
+   * connection's `status` and `statusText` are written, and saved with it unless the app leaves them out. Returns
+   * whether it changed.
+   */
+  setEdgeStatus(id: string, status: DiagramNodeStatus | null, text?: string): boolean {
+    const line = this.links.lineOf(id);
+    if (!line) return false;
+    const edge = line.edge;
+    if ((edge.status ?? null) === status && (edge.statusText || undefined) === (status ? text || undefined : undefined)) return false;
+    if (status) edge.status = status;
+    else delete edge.status;
+    if (status && text) edge.statusText = text;
+    else delete edge.statusText;
+    line.drawState();
+    if (status) this.announce(uiLocale.text('diagramStatusSaid', { name: this.edgeName(edge), status: statusWords(status, edge.statusText) }));
+    return true;
+  }
+
+  /**
+   * Edits a node's text in place, as a double click on it does with `textEditable`: an editor opens over the text, and
+   * Enter or leaving it writes the new text as a step of the history, Escape keeps the old one. The node is selected
+   * and brought into view. Returns whether the editor opened: not in a read-only diagram, not for a node off the page
+   * (out of view in a large diagram, or in a collapsed group), and not when `onTextEditing` cancels.
+   */
+  editText(id: string): boolean {
+    const view = this.views.get(id);
+    return !!view && this.startEditing(view, false);
   }
 
   /**
@@ -2711,6 +3049,16 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
 
   private keyDown(e: KeyboardEvent): void {
     if (!this.isEnabled || this.nodeLayer.motif.isEventFrom(e) || this.fromMap(e)) return;
+    // The Menu key or Shift+F10 asks for the context menu of the connection or the node under the keys.
+    if (e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey)) {
+      if (!this.connectingFrom && !this.keyMove && this.keyMenu(e)) this.menuKeyAt = performance.now();
+      return;
+    }
+    // Alt+Enter stands for a double click on the connection or the node under the keys.
+    if (e.key === 'Enter' && e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+      if (!this.connectingFrom && !this.keyMove && this.keyOpen(e)) e.preventDefault();
+      return;
+    }
     // `]` and `[` go through the connections of the node under the keys; AltGr types them on many keyboards.
     if ((e.key === ']' || e.key === '[') && !e.metaKey && (e.getModifierState('AltGraph') || (!e.ctrlKey && !e.altKey))) {
       if (!this.connectingFrom && !this.keyMove && this.walkLines(e.key === ']' ? 1 : -1)) e.preventDefault();
@@ -2800,6 +3148,31 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
     this.stopMotion();
     this.moveView(next, true);
   }
+}
+
+/**
+ * The event of an emitter that counts its listeners: the diagram keeps the browser's context menu closed only for an
+ * app that listens to the diagram's own.
+ */
+function heard<T>(emitter: Emitter<T>): { event: MotifEvent<T>; heard: () => boolean } {
+  let count = 0;
+  const event: MotifEvent<T> = (listener, thisArgs, disposables) => {
+    const own = emitter.event(listener, thisArgs);
+    count++;
+    let gone = false;
+    const subscription = {
+      dispose: () => {
+        if (gone) return;
+        gone = true;
+        count--;
+        own.dispose();
+      },
+    };
+    if (Array.isArray(disposables)) disposables.push(subscription);
+    else disposables?.add(subscription);
+    return subscription;
+  };
+  return { event, heard: () => count > 0 };
 }
 
 function clamp(value: number, low: number, high: number): number {

@@ -6,6 +6,8 @@ import type { DiagramConnectingEventArgs } from './diagram-connecting-event-args
 import type { DiagramConnection } from './diagram-connection';
 import type { DiagramDeletedEventArgs } from './diagram-deleted-event-args';
 import type { DiagramDeletingEventArgs } from './diagram-deleting-event-args';
+import type { DiagramEdgeClickEventArgs } from './diagram-edge-click-event-args';
+import type { DiagramEdgePointerEventArgs } from './diagram-edge-pointer-event-args';
 import type { DiagramEdgeReshapedEventArgs } from './diagram-edge-reshaped-event-args';
 import type { DiagramEdgeReshapingEventArgs } from './diagram-edge-reshaping-event-args';
 import type { DiagramNodeToggledEventArgs } from './diagram-node-toggled-event-args';
@@ -13,7 +15,9 @@ import type { DiagramColumnCheckedEventArgs } from './diagram-column-checked-eve
 import type { DiagramHistoryChangedEventArgs } from './diagram-history-changed-event-args';
 import type { DiagramLayoutOptions } from './diagram-layout-options';
 import type { DiagramMiniMapOptions } from './diagram-mini-map-options';
+import type { DiagramNodeClickEventArgs } from './diagram-node-click-event-args';
 import type { DiagramNodeKind } from './diagram-node-kind';
+import type { DiagramNodePointerEventArgs } from './diagram-node-pointer-event-args';
 import type { DiagramNodeResizedEventArgs } from './diagram-node-resized-event-args';
 import type { DiagramNodeResizingEventArgs } from './diagram-node-resizing-event-args';
 import type { DiagramPastedEventArgs } from './diagram-pasted-event-args';
@@ -27,6 +31,9 @@ import type { DiagramNode } from './diagram-node';
 import type { DiagramReconnectedEventArgs } from './diagram-reconnected-event-args';
 import type { DiagramReconnectingEventArgs } from './diagram-reconnecting-event-args';
 import type { DiagramRect } from './diagram-rect';
+import type { DiagramTextChangedEventArgs } from './diagram-text-changed-event-args';
+import type { DiagramTextChangingEventArgs } from './diagram-text-changing-event-args';
+import type { DiagramTextEditingEventArgs } from './diagram-text-editing-event-args';
 import type { DiagramViewport } from './diagram-viewport';
 import type { DiagramViewportChangedEventArgs } from './diagram-viewport-changed-event-args';
 
@@ -70,6 +77,12 @@ export interface DiagramProps<N extends DiagramNode = DiagramNode, E extends Dia
   guides?: Bind<boolean>;
   /** Keeps the user's steps to undo and redo. Default: `true`. */
   history?: Bind<boolean>;
+  /**
+   * Whether the user edits a node's `text` in place: a double click on the text, F2 or the `rename` command on the node
+   * under the keys opens an editor over it; Enter or leaving it writes the text as a step of the history, Escape keeps
+   * the old one. `editText()` opens it in code. Default: `false`.
+   */
+  textEditable?: Bind<boolean>;
   /**
    * The component the diagram's commands are held to: their keys work while focus is inside it, and the toolbars and
    * menus inside it that name them run this diagram's. Give the editor that holds the diagram and its toolbar. Default:
@@ -155,6 +168,38 @@ export interface DiagramProps<N extends DiagramNode = DiagramNode, E extends Dia
   onPasted?: (e: DiagramPastedEventArgs<N, E>) => void;
   /** Occurs whenever the history changes: a step added, undone or redone, or the history cleared. */
   onHistoryChanged?: (e: DiagramHistoryChangedEventArgs<N, E>) => void;
+  /** Occurs when the user clicks a node; a press selects it before. Not after a drag. */
+  onNodeClick?: (e: DiagramNodeClickEventArgs<N>) => void;
+  /** Occurs when the user double-clicks a node, or presses Alt+Enter on the node under the keys; `cancel` keeps its text from being edited. */
+  onNodeDblClick?: (e: DiagramNodeClickEventArgs<N>) => void;
+  /**
+   * Occurs when the user right-clicks a node, or presses the Menu key or Shift+F10 on the node under the keys: open a
+   * menu at `at`. The browser's own menu does not open, unless `cancel`.
+   */
+  onNodeContextMenu?: (e: DiagramNodeClickEventArgs<N>) => void;
+  /** Occurs when the pointer comes over a node. */
+  onNodePointerEnter?: (e: DiagramNodePointerEventArgs<N>) => void;
+  /** Occurs when the pointer leaves a node. */
+  onNodePointerLeave?: (e: DiagramNodePointerEventArgs<N>) => void;
+  /** Occurs when the user clicks a connection, before it is selected; `cancel` leaves the selection as it is. */
+  onEdgeClick?: (e: DiagramEdgeClickEventArgs<E>) => void;
+  /** Occurs when the user double-clicks a connection, or presses Alt+Enter on the connection under the keys. */
+  onEdgeDblClick?: (e: DiagramEdgeClickEventArgs<E>) => void;
+  /**
+   * Occurs when the user right-clicks a connection, or presses the Menu key or Shift+F10 on the connection under the
+   * keys: open a menu at `at`. The browser's own menu does not open, unless `cancel`.
+   */
+  onEdgeContextMenu?: (e: DiagramEdgeClickEventArgs<E>) => void;
+  /** Occurs when the pointer comes over a connection. */
+  onEdgePointerEnter?: (e: DiagramEdgePointerEventArgs<E>) => void;
+  /** Occurs when the pointer leaves a connection. */
+  onEdgePointerLeave?: (e: DiagramEdgePointerEventArgs<E>) => void;
+  /** Occurs before the editor of a node's text opens (`textEditable`); `cancel` keeps it closed. */
+  onTextEditing?: (e: DiagramTextEditingEventArgs<N>) => void;
+  /** Occurs when an edit of a node's text ends with a new text, before it is written: change it, or `cancel` keeps the old one. */
+  onTextChanging?: (e: DiagramTextChangingEventArgs<N>) => void;
+  /** Occurs after an edit wrote a node's new text, as a step of the history. */
+  onTextChanged?: (e: DiagramTextChangedEventArgs<N>) => void;
   /** Occurs at most once a frame after nodes moved, changed their size, came, went or were hidden or shown, or the surface changed its size. */
   onContentChanged?: () => void;
 }

@@ -18,7 +18,7 @@ import type { DiagramRect } from './diagram-rect';
 import type { DiagramSide } from './diagram-side';
 import { DiagramAutoPan } from './DiagramAutoPan';
 import { DiagramBends } from './DiagramBends';
-import { DiagramEdgeView } from './DiagramEdgeView';
+import { DiagramEdgeView, type EdgeTold } from './DiagramEdgeView';
 import type { DiagramNodeView } from './DiagramNodeView';
 
 /** How far a press moves before it draws a connection and is not a click, in pixels. */
@@ -47,6 +47,12 @@ export class DiagramLinks<N extends DiagramNode = DiagramNode, E extends Diagram
   /** The handles that move, add and take away the points of the selected lines; the keys do the same through it. */
   readonly bends: DiagramBends<E>;
   private readonly views = new Map<string, DiagramEdgeView<E>>();
+  /** What every line tells the diagram: one object for all the lines, however many. */
+  private readonly told: EdgeTold<E> = {
+    pressed: (v, e) => this.edgePressed(v, e),
+    clicked: (v, e) => this.host.edgeClicked(v.edge, e),
+    pointer: (what, v, e) => this.host.edgeTold(what, v.edge, e),
+  };
   /** The selected connections, by `id`, and the handles over their ends, which take an end to move it. */
   private readonly selected = new Set<string>();
   private readonly handles = new Map<string, { source: Component<HTMLDivElement>; target: Component<HTMLDivElement> }>();
@@ -141,10 +147,7 @@ export class DiagramLinks<N extends DiagramNode = DiagramNode, E extends Diagram
       seen.add(edge.id);
       let view = this.views.get(edge.id);
       if (!view) {
-        view = new DiagramEdgeView<E>(this.edgeLayer, this.labelLayer, edge, {
-          pressed: (v, e) => this.edgePressed(v, e),
-          clicked: (v, e) => this.host.edgeClicked(v.edge, e),
-        });
+        view = new DiagramEdgeView<E>(this.edgeLayer, this.labelLayer, edge, this.told);
         // In a large diagram, a new line comes onto the page once it is seen to lie in view.
         if (this.region) view.setLive(false);
         this.views.set(edge.id, view);

@@ -83,6 +83,7 @@ export function cardKind<N extends DiagramNode = DiagramCardNode>(options: Diagr
       const icon = part<HTMLSpanElement>(header, 'span', 'mx-diagram__card-icon');
       const titles = part<HTMLDivElement>(header, 'div', 'mx-diagram__card-titles');
       const title = part<HTMLDivElement>(titles, 'div', 'mx-diagram__card-title');
+      context.textPart(title);
       const subtitle = part<HTMLDivElement>(titles, 'div', 'mx-diagram__card-subtitle');
       let inner: DiagramNodeContext<N> | null = null;
       if (options.body) {

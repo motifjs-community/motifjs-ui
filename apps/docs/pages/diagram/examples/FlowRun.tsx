@@ -4,7 +4,7 @@ import { Button, Diagram, Stack, cardKind, type DiagramCardNode, type DiagramEdg
 /** A glyph of the kit, drawn by the design language in use. */
 const glyph = (name: string) => <span class="mx-glyph" data-icon={name} aria-hidden="true" />;
 
-/** A run through a flow of cards: each step shows its status, and the next steps are the nodes its connections go to. */
+/** A run through a flow of cards: each step and the connection the run takes show their statuses, and the next steps are the nodes its connections go to. */
 export default function FlowRun() {
     const s = reactive({ said: 'Run the flow to see each step take its status.', running: false, answer: 'yes' as 'yes' | 'no' });
 
@@ -45,6 +45,7 @@ export default function FlowRun() {
     const run = async () => {
         s.running = true;
         for (const node of nodes) diagram.setNodeStatus(node.id, 'waiting');
+        for (const edge of edges) diagram.setEdgeStatus(edge.id, 'waiting');
         let at: DiagramCardNode | undefined = nodes[0];
         while (at) {
             diagram.setNodeStatus(at.id, 'running');
@@ -53,8 +54,20 @@ export default function FlowRun() {
             diagram.setNodeStatus(at.id, 'done', at.id === 'query' ? '3 rows' : undefined);
             // A decision goes out by the port of its answer, and the ways it does not take are skipped.
             const decision = at.kind === 'decision';
-            const next = diagram.nodesOf(at.id, { direction: 'out', port: decision ? s.answer : undefined });
-            if (decision) for (const other of diagram.nodesOf(at.id, { direction: 'out' })) if (!next.includes(other)) diagram.setNodeStatus(other.id, 'skipped');
+            const port = decision ? s.answer : undefined;
+            const next = diagram.nodesOf(at.id, { direction: 'out', port });
+            if (decision) {
+                for (const other of diagram.nodesOf(at.id, { direction: 'out' })) if (!next.includes(other)) diagram.setNodeStatus(other.id, 'skipped');
+                for (const edge of diagram.edgesOf(at.id, { direction: 'out' })) if (edge.sourcePort !== port) diagram.setEdgeStatus(edge.id, 'skipped');
+            }
+            // The connection the run takes moves while it carries the step's result, then it is done too.
+            const taken = next.length ? diagram.edgesOf(at.id, { direction: 'out', port }).find((edge) => edge.target === next[0].id) : undefined;
+            if (taken) {
+                const carried = at.id === 'query' ? '3 rows' : undefined;
+                diagram.setEdgeStatus(taken.id, 'running', carried);
+                await wait(400);
+                diagram.setEdgeStatus(taken.id, 'done', carried);
+            }
             at = next[0];
         }
         s.said = 'The run reached the end.';
@@ -72,6 +85,7 @@ export default function FlowRun() {
                     disabled={() => s.running}
                     onclick={() => {
                         for (const node of nodes) diagram.setNodeStatus(node.id, null);
+                        for (const edge of edges) diagram.setEdgeStatus(edge.id, null);
                         s.said = 'Run the flow to see each step take its status.';
                     }}
                 />

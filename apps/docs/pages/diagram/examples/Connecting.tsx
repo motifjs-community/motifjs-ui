@@ -1,7 +1,8 @@
 import { reactive } from '@motifx/core';
 import { Diagram, Stack, type DiagramConnection, type DiagramEdge, type DiagramNode } from '@motifx-community/ui';
 
-const NODES: DiagramNode[] = [
+/** The nodes each time the example is shown: the diagram changes the array it is given. */
+const nodes = (): DiagramNode[] => [
     { id: 'orders', x: 0, y: 40, text: 'Orders', ports: [{ id: 'out', side: 'right', direction: 'source', type: 'data' }] },
     { id: 'clicks', x: 0, y: 200, text: 'Clicks', ports: [{ id: 'out', side: 'right', direction: 'source', type: 'event' }] },
     {
@@ -32,7 +33,7 @@ export default function Connecting() {
                 class="diagram-connecting"
                 label="Data flow"
                 autoFit
-                nodes={NODES}
+                nodes={nodes()}
                 edges={edges}
                 edgePath="rounded-step"
                 canConnect={(c: DiagramConnection) => c.source !== c.target}

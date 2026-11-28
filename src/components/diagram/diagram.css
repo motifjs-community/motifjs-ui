@@ -157,6 +157,53 @@
     }
   }
 
+  /* A connection's status takes the look's color of the status, as a node's mark does, unless the connection is
+     selected or has a color of its own; a running line moves, a waiting one is dashed and a skipped one fades. */
+  .mx-diagram__edge[data-status='running']:not([data-selected]) {
+    color: var(--_diagram-status-running-color, inherit);
+  }
+
+  .mx-diagram__edge[data-status='done']:not([data-selected]) {
+    color: var(--_diagram-status-done-color, inherit);
+  }
+
+  .mx-diagram__edge[data-status='error']:not([data-selected]) {
+    color: var(--_diagram-status-error-color, inherit);
+  }
+
+  .mx-diagram__edge[data-status='waiting']:not([data-selected]) {
+    color: var(--_diagram-status-waiting-color, inherit);
+  }
+
+  .mx-diagram__edge[data-status='skipped']:not([data-selected]) {
+    color: var(--_diagram-status-skipped-color, inherit);
+    opacity: var(--_diagram-node-skipped-opacity, 1);
+  }
+
+  .mx-diagram__edge:is([data-status='running'], [data-status='waiting']) .mx-diagram__edge-line {
+    stroke-dasharray: var(--_diagram-edge-dash-length) var(--_diagram-edge-dash-gap);
+  }
+
+  .mx-diagram__edge[data-status='running'] .mx-diagram__edge-line {
+    animation: mx-diagram-flow calc(var(--mx-motion-duration-slow) * 4) linear infinite;
+  }
+
+  /* The editor of a node's text, over the part that shows it: as wide as the text, no narrower than a few letters. The
+     node it edits stands over the others meanwhile. */
+  .mx-diagram__node[data-editing] {
+    --_editing-over: 1;
+
+    z-index: var(--_editing-over);
+  }
+
+  .mx-diagram__text-editor {
+    position: absolute;
+    z-index: var(--_corner-over);
+    min-inline-size: 8em;
+    translate: 0 -50%;
+    user-select: text;
+  }
+
   .mx-diagram__edge-label,
   .mx-diagram__edge-end-label {
     white-space: nowrap;
