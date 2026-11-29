@@ -1,6 +1,6 @@
 # Diagram: API reference
 
-> Diagram · @motifx-community/ui 0.1.0-beta.17
+> Diagram · @motifx-community/ui 0.1.0-beta.18
 
 The props, members, events, styling hooks and design tokens of `Diagram` and `DiagramMap`.
 

@@ -1,6 +1,6 @@
 # ExpressionEditor
 
-> Editors · @motifx-community/ui 0.1.0-beta.17
+> Editors · @motifx-community/ui 0.1.0-beta.18
 
 A field for an expression of the data layer, or for a template with expressions in it. The text is colored as it is typed, its problems are underlined where they are, the words that may be written at the caret come in a list, and the call the caret is in shows its parameters. It has the label, help text and validation common to all fields.
 

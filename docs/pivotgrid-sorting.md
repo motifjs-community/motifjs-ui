@@ -1,6 +1,6 @@
 # PivotGrid: Sorting and filtering
 
-> PivotGrid · @motifx-community/ui 0.1.0-beta.17
+> PivotGrid · @motifx-community/ui 0.1.0-beta.18
 
 Members stand in the order of their values, their texts, a function of the app's or a data field's totals, and a pivot sums up only the rows its fields keep: given from code, or chosen by the user in a field's header filter.
 

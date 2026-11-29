@@ -6,6 +6,29 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.1.0-beta.18] - 2026-11-29
+
+Needs `@motifx/core` 1.2.0-rc.31 and `@motifx-community/data` 0.1.0-beta.3.
+
+### Added
+
+- A `DataGrid` column's `wrap`: the text of its cells wraps onto more lines, a line break in the text starts a new one,
+  and a row grows to hold its tallest cell, never shorter than the rows' height. Only the rows on the screen are
+  measured, before they are shown, so many rows of notes scroll as rows of one height do. The first row in view stays
+  where it is while rows above it are measured, when a column's width changes and when wrapping is turned on or off; a
+  row brought into view by the keys stays whole once it is measured, and Page Up and Page Down count the rows that fit
+  by their heights. The header, filter, group and summary rows keep one height, and a grid with no such column works as
+  before. An Excel export sets the column's data cells to wrap their text, and a PDF export wraps them unless
+  `wordWrapEnabled` says otherwise. `wrap` can be a function, or changed with `columnOption`.
+
+### Fixed
+
+- `DataGrid.addRow()` called while the rows load (before the first of them arrive, before the grid is on the page, or
+  after the sort changes) waits for them (#9). It placed the new row as if the grid had no rows: the row was added
+  (`changes.added`) but never drawn, and no editor opened. It now opens the row once the rows arrive, as it does after
+  the load: on the last page in paged mode, with its editor open and the given values filled in. It resolves `false`
+  if the grid is disposed first.
+
 ## [0.1.0-beta.17] - 2026-11-28
 
 Needs `@motifx/core` 1.2.0-rc.31 and `@motifx-community/data` 0.1.0-beta.3.

@@ -1,6 +1,6 @@
 # Diagram: Custom nodes
 
-> Diagram · @motifx-community/ui 0.1.0-beta.17
+> Diagram · @motifx-community/ui 0.1.0-beta.18
 
 A node of the app’s own is a node kind: the node names it in `kind`, and the diagram’s `kinds` says what the nodes of that kind hold, which ports they have, how they look and how large they are. These recipes build kinds step by step, from a card that shows data to nodes with controls, ports of their own and content made without JSX.
 

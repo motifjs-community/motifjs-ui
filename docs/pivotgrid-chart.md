@@ -1,6 +1,6 @@
 # PivotGrid: Chart
 
-> PivotGrid · @motifx-community/ui 0.1.0-beta.17
+> PivotGrid · @motifx-community/ui 0.1.0-beta.18
 
 `chartData` gives the kit's `Chart` what a pivot shows: its rows and series follow the pivot as it loads, as a member opens or closes, and as it is arranged anew. The chart knows nothing of the pivot.
 

@@ -1,6 +1,6 @@
 # Expression language
 
-> Data · @motifx-community/ui 0.1.0-beta.17
+> Data · @motifx-community/ui 0.1.0-beta.18
 
 The data package carries a small expression language for the conditions, values and texts an application computes from data: the condition of a rule, the value a flow writes into a step, the body of a message. An expression changes nothing and reaches nothing by itself — it reads only the names it is given and their own fields, the moment and the time zone come from the evaluation, and limits stop runaway work — so the same expression with the same values always gives the same result, in the browser and on a server. It is checked against a schema as it is written, and it travels as text with a plain JSON tree.
 
