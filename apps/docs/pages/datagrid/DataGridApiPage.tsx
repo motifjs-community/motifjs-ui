@@ -123,7 +123,7 @@ const PROPERTIES = [
 ];
 
 const METHODS = [
-  ['addRow(values?)', '`Promise<boolean>`', 'Opens a new row, as the “New row” button does. Returns `false` when the row being edited cannot be left.'],
+  ['addRow(values?)', '`Promise<boolean>`', 'Opens a new row, as the “New row” button does. While the rows load, it waits for them. Returns `false` when the row being edited cannot be left.'],
   ['deleteRow(row?) / restoreRow(row)', '`Promise<boolean>` / `void`', 'Deletes a row (by default, the active row) according to the save mode, or undoes a batch deletion.'],
   ['deleteRows(rows)', '`Promise<boolean>`', 'Deletes several rows in one save (one request when the adapter saves in batches), prompting once with `confirmDelete`. Returns `false` when a row failed or the user declined.'],
   ['saveChanges() / discardChanges()', '`Promise<{ saved, failed }>` / `void`', 'Sends every unsaved change, or discards them all.'],

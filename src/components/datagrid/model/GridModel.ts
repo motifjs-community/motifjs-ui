@@ -132,6 +132,8 @@ export class GridModel<T> {
     exporting: false,
     acting: false,
   } as GridState) as GridState;
+  /** Set when the grid is disposed: a wait for the rows ends with it. */
+  private readonly life = reactive({ over: false });
   /** The new-row area, in display order. */
   readonly addedRows: AddedRow<T>[] = [];
   /** The rows, their source and their unsaved changes; recreated when the data props change. */
@@ -423,6 +425,12 @@ export class GridModel<T> {
       else if (!this.loadMore()) break;
     }
     return same() && data.total >= Math.min(rows, data.knownCount ?? rows);
+  }
+
+  /** Resolves once the rows the grid waits for have arrived, or failed to: `false` when the grid is disposed first. */
+  async rowsLoaded(): Promise<boolean> {
+    await settled(() => this.life.over || this.state.status !== 'loading');
+    return !this.life.over;
   }
 
   /** Infinite mode: what the indicator under the rows shows (`loadMoreIndicator`): a part loading, a part that failed, or nothing. Reactive. */
@@ -1682,6 +1690,7 @@ export class GridModel<T> {
   }
 
   dispose() {
+    this.life.over = true;
     clearTimeout(this.filterTimer);
     for (const s of this.dataSubscriptions.splice(0)) s.dispose();
     this.events.dispose();

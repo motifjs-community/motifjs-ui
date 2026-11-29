@@ -500,6 +500,55 @@ describe('new rows', () => {
     expect(text(grid, 4, 'name')).toBe('Name 5');
     await grid.dispose();
   });
+
+  it('waits for the first rows, asked before the grid is on the page or while they load', async () => {
+    for (const early of [true, false]) {
+      let answer!: () => void;
+      const held = new Promise<void>((done) => (answer = done));
+      class HeldServer extends ServerAdapter {
+        protected override async loadRows(options: data.LoadOptions): Promise<data.LoadResult<Row>> {
+          await held;
+          return super.loadRows(options);
+        }
+      }
+      const source = new data.DataSource<Row, number>({ adapter: new HeldServer(30), loadMode: 'page', pageSize: 10 });
+      const grid = new DataGrid<Row>({ rowKey: 'id', columns, rowHeight: 36, locale: 'en-US', dataSource: source, mode: 'paged', saveMode: 'batch', settings: { editable: true } });
+      let added: boolean | undefined;
+      const add = () => void grid.addRow({ name: 'New' }).then((ok) => (added = ok));
+      if (early) add();
+      mount(grid);
+      layout(grid);
+      if (!early) add();
+      await settle();
+      expect(added).toBeUndefined();
+      answer();
+      await vi.waitFor(() => expect(added).toBe(true));
+      await settle();
+      // The new-row area shows on the last page, after its rows.
+      expect(grid.page).toBe(2);
+      expect(rowEl(grid, 29)).not.toBeNull();
+      expect(where()).toEqual({ row: 30, field: 'name', editing: true });
+      expect((document.activeElement as HTMLInputElement).value).toBe('New');
+      expect(grid.changes.added).toHaveLength(1);
+      await grid.dispose();
+      source.dispose();
+    }
+  });
+
+  it('a row asked for while the rows load is not added when the grid goes away first', async () => {
+    class Hanging extends ServerAdapter {
+      protected override loadRows(): Promise<data.LoadResult<Row>> {
+        return new Promise(() => {});
+      }
+    }
+    const source = new data.DataSource<Row, number>({ adapter: new Hanging(30), loadMode: 'page', pageSize: 10 });
+    const grid = make({ dataSource: source, mode: 'paged', settings: { editable: true } });
+    const added = grid.addRow();
+    await settle();
+    await grid.dispose();
+    expect(await added).toBe(false);
+    source.dispose();
+  });
 });
 
 describe('save modes', () => {

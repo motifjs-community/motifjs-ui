@@ -198,7 +198,7 @@
   "The cell whose editor is open: `{ rowIndex, field, row }`, or `null`.": "Editörü açık olan cell: `{ rowIndex, field, row }` ya da `null`.",
   "Indicates that a row is being saved and the grid is waiting (`wait` mode), and that an export is running.": "Bir row kaydedilirken grid'in beklediğini (`wait` modu) ve bir export'un çalıştığını söyler.",
   "The active row by index or key. Assigning moves there (for a key, when its row is loaded).": "Index ya da key ile aktif row. Atamak oraya götürür (key verildiyse, row'u yüklendiğinde).",
-  "Opens a new row, as the “New row” button does. Returns `false` when the row being edited cannot be left.": "“Yeni satır” button'ı gibi yeni bir row açar. Düzenlenen row'dan çıkılamıyorsa `false` döner.",
+  "Opens a new row, as the “New row” button does. While the rows load, it waits for them. Returns `false` when the row being edited cannot be left.": "“Yeni satır” button'ı gibi yeni bir row açar. Row'lar yüklenirken onların gelmesini bekler. Düzenlenen row'dan çıkılamıyorsa `false` döner.",
   "Deletes a row (by default, the active row) according to the save mode, or undoes a batch deletion.": "Kaydetme moduna göre bir row'u (verilmezse aktif row'u) siler ya da batch modundaki bir silmeyi geri alır.",
   "Deletes several rows in one save (one request when the adapter saves in batches), prompting once with `confirmDelete`. Returns `false` when a row failed or the user declined.": "Birden çok row'u tek kaydetmede siler (adapter batch kaydediyorsa tek request) ve `confirmDelete` ile bir kez sorar. Bir row başarısız olduysa ya da kullanıcı vazgeçtiyse `false` döner.",
   "Sends every unsaved change, or discards them all.": "Kaydedilmemiş her değişikliği gönderir ya da hepsini atar.",

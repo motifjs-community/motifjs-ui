@@ -923,10 +923,13 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
    * Opens a new row, as the "New row" button does: at the bottom (the grid moves to the end, and a
    * virtual list loads only the last block) or at the top, with the first cell a new row can fill in
    * edit mode. The row being edited is left first, and no row is added if it cannot be left. `values`
-   * fill the new row as if typed.
+   * fill the new row as if typed. While the rows load (before the first of them arrive, or after the
+   * sort changes), it waits for them; `false` if the grid is disposed first.
    */
   addRow(values?: Partial<T>): Promise<boolean> {
     const { model } = this;
+    // Until the rows arrive a new row has no place among them: at the end it would stand before them.
+    if (model.state.status === 'loading') return model.rowsLoaded().then((ok) => (ok ? this.addRow(values) : false));
     if (model.state.busy) return Promise.resolve(false);
     if (this.formEdit && !this.cancelForm(false)) return Promise.resolve(false);
     const pending = this.pendingInvalid;
