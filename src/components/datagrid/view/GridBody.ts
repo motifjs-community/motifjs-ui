@@ -1,6 +1,7 @@
 import { Component, ComponentBase, untracked } from '@motifx/core';
 import { ADAPTIVE_FIELD } from '../model/ColumnModel';
 import { ExtraHeights } from '../../../parts/table/ExtraHeights';
+import { RowHeights } from '../../../parts/table/RowHeights';
 import type { GridModel } from '../model/GridModel';
 import type { GroupNode } from '../model/group-node';
 import { ScrollGeometry } from '../../../parts/table/ScrollGeometry';
@@ -34,7 +35,11 @@ const grids = new Set<ComponentBase>();
  * detail of the one row that has it open (the columns the width hides) is a detail row too, right
  * under its row and before its details. The viewport is read with the measuring layer: a layout asked for
  * runs at once with the viewport as last read (and as the body scrolled it), and again with the next round
- * if the viewport turns out to be elsewhere; the sizes of details and of the edit form are watched.
+ * if the viewport turns out to be elsewhere; the sizes of details and of the edit form are watched. While a
+ * column wraps its text, a data row is as tall as its cells: the rows drawn are measured in the round after
+ * they are laid out, before the screen is drawn, and again when one changes size; what they add over the
+ * rows' height is kept by position (`RowHeights`), and the first row in view stays where it stood when the
+ * rows above it come out taller or shorter.
  */
 export class GridBody<T> extends Component<HTMLDivElement> {
   /** Every row ever made; reused, never disposed before the grid. */
@@ -94,6 +99,22 @@ export class GridBody<T> extends Component<HTMLDivElement> {
   private dropLine: Component<HTMLDivElement> | null = null;
   /** The row a dragged row would be dropped onto. */
   private dropRow: ComponentBase | null = null;
+  /** Whether a column wraps its text: data rows are as tall as their cells, measured as they are drawn. */
+  private wrapping = false;
+  /** The columns and widths the rows were measured for. */
+  private wrapFor = '';
+  /** What the rows laid out add over the rows' height, and the rows and height that was found for. */
+  private heights: RowHeights | null = null;
+  private heightsFor = '';
+  /** The size watches of the pooled rows, while rows are measured. */
+  private readonly rowWatches = new Map<GridRow<T>, () => void>();
+  /**
+   * The row kept in place after the last layout, the first in view or the one `reveal` brought in: its position, its id,
+   * how far below the top of the view its top (or its bottom, `edge`) stood, and the scroll then.
+   */
+  private anchor: { local: number; rowId: string | undefined; edge: 'top' | 'bottom'; screen: number; scrollTop: number } | null = null;
+  /** The row `reveal` brought into view, at the edge it was brought to: kept there while rows are measured, until the view is scrolled. */
+  private pinned: { local: number; edge: 'top' | 'bottom' } | null = null;
 
   constructor(
     private readonly grid: GridModel<T>,
@@ -131,17 +152,187 @@ export class GridBody<T> extends Component<HTMLDivElement> {
     this.motif.setDisposable(() => resolved.dispose());
   }
 
-  /** Geometry of the rows the body lays out (all rows, or one page); the edit form's row is as tall as the form, open details and the adaptive detail add their height. */
+  /**
+   * Geometry of the rows the body lays out (all rows, or one page); the edit form's row is as tall as the form, open details
+   * and the adaptive detail add their height, and so do rows taller than the others while a column wraps.
+   */
   geometry(): ScrollGeometry {
     const grid = this.grid;
     const rowHeight = grid.state.rowHeight;
+    const heights = this.rowHeights();
     const at = this.formIndex();
     const local = at < 0 ? -1 : grid.mode !== 'paged' ? at : grid.localOf(at);
-    const tall = local >= 0 && this.form ? { at: local, extra: Math.max(0, this.form.height - rowHeight) } : null;
+    // The form stands for its row: as tall as the form, whatever the row measured.
+    const tall = local >= 0 && this.form ? { at: local, extra: Math.max(0, this.form.height - rowHeight) - (heights ? heights.addedAt(local) : 0) } : null;
     const a = this.adaptiveLocal();
     const adaptive = a >= 0 ? { at: a, height: this.adaptive?.id === grid.adaptive.state.rowId ? this.adaptive.height : 0 } : null;
     const tail = grid.moreState() ? rowHeight : 0;
-    return new ScrollGeometry(grid.reachable(), rowHeight, Math.max(rowHeight, grid.state.viewport), ScrollGeometry.MAX_HEIGHT, tall, this.openExtras(), adaptive, tail);
+    return new ScrollGeometry(grid.reachable(), rowHeight, Math.max(rowHeight, grid.state.viewport), ScrollGeometry.MAX_HEIGHT, tall, this.openExtras(), adaptive, tail, heights);
+  }
+
+  /**
+   * Whether a column wraps its text, and the columns and widths that is for (`key`): with one, rows are measured as they
+   * are drawn and when they change size; another key has the rows drawn measured again.
+   */
+  setWrap(on: boolean, key: string) {
+    if (on === this.wrapping && key === this.wrapFor) return;
+    const was = this.wrapping;
+    this.wrapFor = key;
+    // Rows of one height before and after: nothing to measure or lay out.
+    if (!on && !was) return;
+    this.wrapping = on;
+    if (on) {
+      for (const row of this.pool) this.watchRow(row);
+    } else {
+      for (const stop of this.rowWatches.values()) stop();
+      this.rowWatches.clear();
+      const anchor = this.anchor;
+      this.heights = null;
+      this.heightsFor = '';
+      this.anchor = null;
+      this.pinned = null;
+      // The rows are one height again: the first row in view stays where it stood.
+      if (was && anchor) this.scrollToAnchor(anchor);
+    }
+    this.layoutSoon(true);
+  }
+
+  /** Scrolls so that a row noted in the view (`anchor`) stands where it stood, in the rows as they are now. */
+  private scrollToAnchor(anchor: NonNullable<GridBody<T>['anchor']>) {
+    const vp = this.scroller();
+    const g = this.geometry();
+    if (!vp || anchor.local >= g.total) return;
+    const edge = anchor.edge === 'bottom' ? g.offsetOf(anchor.local) + g.rowHeightOf(anchor.local) : g.offsetOf(anchor.local);
+    const want = Math.max(0, Math.min(g.maxVirtualTop, edge - anchor.screen));
+    this.sizeSpacer(g);
+    if (this.grid.mode !== 'paged') {
+      this.setVirtualTop(vp, g, want, true);
+      return;
+    }
+    scrollTo(vp, { top: want });
+    this.lastView = { ...this.lastView, top: want };
+    if (this.seenScroll) this.seenScroll = { ...this.seenScroll, top: want };
+  }
+
+  /** What the rows laid out add over the rows' height while a column wraps; found again for other rows or another height. */
+  private rowHeights(): RowHeights | null {
+    if (!this.wrapping) return null;
+    return untracked(() => {
+      const grid = this.grid;
+      const st = grid.state;
+      const n = grid.reachable();
+      const same = `${st.version}|${st.connection}|${st.added}|${st.page}|${st.rowHeight}|${grid.mode}`;
+      const key = `${same}|${n}`;
+      if (this.heights && key === this.heightsFor) return this.heights;
+      const was = this.heights;
+      const kept = was !== null && this.heightsFor.startsWith(`${same}|`);
+      this.heightsFor = key;
+      this.heights = new RowHeights(n);
+      // More rows of the same list (the next part of an infinite grid): those measured keep their height.
+      if (kept) for (let l = 0, end = Math.min(n, was.size); l < end; l++) if (was.addedAt(l)) this.heights.set(l, was.addedAt(l));
+      return this.heights;
+    });
+  }
+
+  /** Watches a pooled row's size while rows are measured: a row that changes size (its content drawn again) is measured again. */
+  private watchRow(row: GridRow<T>) {
+    if (this.rowWatches.has(row)) return;
+    this.rowWatches.set(row, onLayout(row.part, 'size', (size) => this.rowResized(row, size), { owner: this }));
+  }
+
+  /** A row drawn came out another size than it was measured at: the rows after it move, with the next round. */
+  private rowResized(row: GridRow<T>, size: Size) {
+    const heights = this.wrapping ? this.rowHeights() : null;
+    const height = Math.round(size.height);
+    if (!heights || this.isDisposed || height <= 0 || row.index < 0 || row.row === undefined) return;
+    const l = this.grid.mode !== 'paged' ? row.index : this.grid.localOf(row.index);
+    if (heights.set(l, height - this.grid.state.rowHeight)) this.layoutSoon();
+  }
+
+  /** The heights of the data rows drawn, read after they were laid out. */
+  private readonly readHeights = (): [GridRow<T>, number][] => {
+    const out: [GridRow<T>, number][] = [];
+    for (const row of this.byIndex.values()) if (row.row !== undefined) out.push([row, boxOf(row.part).offsetHeight]);
+    return out;
+  };
+
+  /** Rows that came out another height: the rows are laid out again, the first row in view where it stood. */
+  private readonly writeHeights = (read: [GridRow<T>, number][]) => {
+    const heights = this.wrapping ? this.rowHeights() : null;
+    if (!heights || !this.isBuilt) return;
+    const grid = this.grid;
+    const base = grid.state.rowHeight;
+    let changed = false;
+    for (const [row, height] of read) {
+      if (height <= 0 || row.index < 0 || row.row === undefined) continue;
+      const l = grid.mode !== 'paged' ? row.index : grid.localOf(row.index);
+      if (heights.set(l, height - base)) changed = true;
+    }
+    // With the next round: the scroll read in this one may be from before a scroll this round writes.
+    if (changed) this.layoutSoon();
+  };
+
+  /**
+   * While rows are measured, the first row in view stays where it stood when what the rows above it add changed (they were
+   * measured, or found again), unless the view was scrolled since: returns the scroll the rows are laid out for.
+   */
+  private keepAnchor(g: ScrollGeometry, scrollTop: number): number {
+    const a = this.anchor;
+    const vp = this.scroller();
+    if (!a || !vp || scrollTop !== a.scrollTop) {
+      // Scrolled since: a row revealed is not held any more.
+      if (a) this.pinned = null;
+      return scrollTop;
+    }
+    const grid = this.grid;
+    const paged = grid.mode === 'paged';
+    let l = a.local;
+    // The rows changed and the row went elsewhere: found by its id.
+    if (a.rowId !== undefined && grid.rowIdAt(paged ? grid.viewAt(l) : l) !== a.rowId) {
+      const i = grid.indexOfKey(a.rowId);
+      const found = i < 0 ? -1 : paged ? grid.localOf(i) : i;
+      if (found >= 0) l = found;
+    }
+    if (l < 0 || l >= g.total) return scrollTop;
+    if (this.pinned) this.pinned = { ...this.pinned, local: l };
+    const edge = a.edge === 'bottom' ? g.offsetOf(l) + g.rowHeightOf(l) : g.offsetOf(l);
+    const want = Math.max(0, Math.min(g.maxVirtualTop, edge - a.screen));
+    const now = paged ? scrollTop : this.virtualTop;
+    if (Math.abs(want - now) < 1) return scrollTop;
+    let top = want;
+    if (!paged) {
+      this.virtualTop = want;
+      top = g.scrollFromVirtual(want);
+    }
+    scrollTo(vp, { top });
+    this.lastView = { ...this.lastView, top };
+    if (this.seenScroll) this.seenScroll = { ...this.seenScroll, top };
+    return top;
+  }
+
+  /** Notes the row to keep where it stands (`keepAnchor`): the one `reveal` brought in, else the first that starts in view. */
+  private noteAnchor(g: ScrollGeometry, scrollTop: number) {
+    const grid = this.grid;
+    const paged = grid.mode === 'paged';
+    const vt = paged ? scrollTop : this.virtualTop;
+    const p = this.pinned && this.pinned.local < g.total ? this.pinned : null;
+    let l = p ? p.local : g.total > 0 ? g.indexAt(vt) : -1;
+    if (!p && l >= 0 && l < g.total - 1 && g.offsetOf(l) < vt) l++;
+    if (l < 0) {
+      this.anchor = null;
+      return;
+    }
+    const edge = p?.edge ?? 'top';
+    const at = edge === 'bottom' ? g.offsetOf(l) + g.rowHeightOf(l) : g.offsetOf(l);
+    this.anchor = { local: l, rowId: grid.rowIdAt(paged ? grid.viewAt(l) : l), edge, screen: at - vt, scrollTop };
+  }
+
+  /** While rows are measured, a row `reveal` scrolled to stays at the edge it came to (`v`: the view's new top). */
+  private pin(g: ScrollGeometry, local: number, v: number) {
+    if (!this.wrapping) return;
+    this.pinned = Math.abs(v - g.offsetOf(local)) < 1 ? { local, edge: 'top' } : { local, edge: 'bottom' };
+    // Noted again by the layout of the scroll written now.
+    this.anchor = null;
   }
 
   /** The details drawn now, the adaptive detail among them, in grid order (a row's adaptive detail before its details). */
@@ -436,8 +627,10 @@ export class GridBody<T> extends Component<HTMLDivElement> {
     if (scrollTop === null || !wanted || !vp) return;
     const local = this.grid.localOf(wanted.index);
     if (local < 0) return;
-    const top = this.geometry().revealRow(scrollTop, local, wanted.align);
+    const g = this.geometry();
+    const top = g.revealRow(scrollTop, local, wanted.align);
     if (top === scrollTop) return;
+    this.pin(g, local, top);
     scrollTo(vp, { top });
     this.lastView = { ...this.lastView, top };
     if (this.seenScroll) this.seenScroll = { ...this.seenScroll, top };
@@ -490,7 +683,9 @@ export class GridBody<T> extends Component<HTMLDivElement> {
     }
     const g = this.geometry();
     this.sizeSpacer(g);
-    this.setVirtualTop(vp, g, g.revealRow(this.virtualTop, index, align), true);
+    const v = g.revealRow(this.virtualTop, index, align);
+    if (v !== this.virtualTop) this.pin(g, index, v);
+    this.setVirtualTop(vp, g, v, true);
   }
 
   /** Back to the first row (after a sort change); the rows follow with the next round. */
@@ -508,10 +703,26 @@ export class GridBody<T> extends Component<HTMLDivElement> {
     this.layoutSoon();
   }
 
-  /** Rows the viewport shows fully, for PageUp/PageDown. */
-  pageRows(): number {
+  /**
+   * Rows the viewport shows fully, for PageUp/PageDown: a screen of rows down (`down`) or up from grid row `from`, counted
+   * by their heights while some are taller than the others.
+   */
+  pageRows(from = -1, down = true): number {
     const g = this.geometry();
-    return Math.max(1, Math.floor(g.viewport / g.rowHeight) - 1);
+    const even = Math.max(1, Math.floor(g.viewport / g.rowHeight) - 1);
+    const grid = this.grid;
+    const start = !g.rows?.any || from < 0 ? -1 : grid.mode !== 'paged' ? from : grid.localOf(from);
+    if (start < 0) return even;
+    // From the row at one edge of the screen, the rows that fit after it whole.
+    const step = down ? 1 : -1;
+    let room = g.viewport - g.heightOf(start);
+    let n = 0;
+    for (let l = start + step; l >= 0 && l < g.total; l += step) {
+      room -= g.heightOf(l);
+      if (room < 0) break;
+      n++;
+    }
+    return Math.max(1, n);
   }
 
   /** The pooled row that shows grid row `index`, if it is drawn. */
@@ -752,7 +963,7 @@ export class GridBody<T> extends Component<HTMLDivElement> {
     const data = grid.data;
     const g = this.geometry();
     const loading = grid.state.status === 'loading';
-    const scrollTop = view.top;
+    let scrollTop = view.top;
     // Rows to show by their position among the reachable rows (virtual: the grid index itself).
     let start: number;
     let end: number;
@@ -764,6 +975,7 @@ export class GridBody<T> extends Component<HTMLDivElement> {
       if (this.expectedScrollTop < 0 || Math.abs(scrollTop - this.expectedScrollTop) > 1) this.virtualTop = g.virtualFromScroll(scrollTop);
       this.expectedScrollTop = -1;
       this.virtualTop = Math.max(0, Math.min(g.maxVirtualTop, this.virtualTop));
+      if (this.wrapping) scrollTop = this.keepAnchor(g, scrollTop);
       const vis = g.visibleRange(this.virtualTop);
       const extra = Math.max(0, Math.floor(grid.settings.get('extraRows')));
       start = Math.max(0, vis.first - extra);
@@ -781,6 +993,7 @@ export class GridBody<T> extends Component<HTMLDivElement> {
       // Infinite: near the end of the rows shown, the next part loads.
       if (grid.mode === 'infinite' && !loading && data.total - dataOf(vis.end) <= Math.max(0, grid.settings.get('loadMoreDistance')) + pre) grid.loadMore();
     } else {
+      if (this.wrapping) scrollTop = this.keepAnchor(g, scrollTop);
       start = 0;
       end = g.total;
       top = (local) => g.offsetOf(local);
@@ -880,6 +1093,11 @@ export class GridBody<T> extends Component<HTMLDivElement> {
         const index = String(Number.isInteger(i) ? this.ariaRowIndex(i) : this.ariaRowIndex(row) + under);
         put(part, 'aria-rowindex', index);
       }
+    }
+    // The rows drawn are measured with the next round, before the screen is drawn.
+    if (this.wrapping) {
+      this.noteAnchor(g, scrollTop);
+      measure(this, this.readHeights, this.writeHeights);
     }
   }
 
@@ -1101,6 +1319,7 @@ export class GridBody<T> extends Component<HTMLDivElement> {
     this.controls.add(row.part);
     row.arrange(this.visible);
     this.pool.push(row);
+    if (this.wrapping) this.watchRow(row);
     return row;
   }
 

@@ -4,6 +4,7 @@ import { code, withOrders } from './code';
 import InfiniteGroups from './examples/InfiniteGroups';
 import InfiniteScroll from './examples/InfiniteScroll';
 import VirtualColumns from './examples/VirtualColumns';
+import WrapText from './examples/WrapText';
 
 const MODES = [
   ["'virtual' (default)", 'A single long list. The scrollbar is as long as every row, blocks load at the visible position (with a source using `loadMode: \'blocks\'`), and rows in between are never requested.'],
@@ -62,6 +63,14 @@ const COLUMN_RULES = [
   ['Events', '`onCellPrepared` and `onRowPrepared` run as cells are created, so they run again after a sideways scroll.'],
 ];
 
+const WRAP_RULES = [
+  ['Scrolling', 'Rows not measured yet count at the rows\' height, so the scrollbar settles as rows are seen. The first row in view stays where it is while rows above it are measured, when a column\'s width changes, and when wrapping is turned on or off. A row brought into view by the keys, such as Ctrl+End, stays whole on the screen once it is measured.'],
+  ['Column width', 'Resizing a column, or a flexible column taking more room, wraps the text again, and the rows on the screen are measured again.'],
+  ['Keyboard', 'Page Up and Page Down move by the rows that fit on the screen, counted by their heights.'],
+  ['Editing', 'A cell edited to another text has its row measured again, and the rows after it follow.'],
+  ['Export', 'An Excel export sets the cells of a wrapping column to wrap their text. A PDF export wraps them too, unless `wordWrapEnabled` says otherwise.'],
+];
+
 const KEYS = [
   ['Ctrl+End', 'In infinite mode, moves to the last displayed row, and the next page loads.'],
   ['Down, Page Down on the last rows', 'In infinite mode, the view nears the end and the next page loads.'],
@@ -108,6 +117,16 @@ export default function DataGridScrollingPage() {
         </Example>
         <ApiTable head={['Option', 'Type', 'Default', 'Description']} rows={COLUMN_OPTIONS} />
         <ApiTable head={['Topic', 'Virtual column behavior']} rows={COLUMN_RULES} />
+      </Section>
+
+      <Section anchor="wrap" title="Wrapping text">
+        <p>
+          <Rich text="A column with `wrap: true` wraps the text of its cells onto more lines, and each row grows to hold its tallest cell, never shorter than the rows' height. A line break in the text starts a new line. Only the rows on the screen are measured, before they are shown, so 10,000 rows of notes scroll like rows of one height, and a grid with no such column keeps all its rows one height. `wrap` can be a function, as here, or change with `columnOption(field, 'wrap', value)`." />
+        </p>
+        <Example files={code('WrapText.tsx')} stack>
+          <WrapText />
+        </Example>
+        <ApiTable head={['Topic', 'Behavior with wrapped text']} rows={WRAP_RULES} />
       </Section>
 
       <Section anchor="scrolling-keyboard" title="Keyboard">

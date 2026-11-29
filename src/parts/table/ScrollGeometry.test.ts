@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ExtraHeights } from './ExtraHeights';
+import { RowHeights } from './RowHeights';
 import { ScrollGeometry } from './ScrollGeometry';
 
 const g = (total: number, rowHeight = 32, viewport = 640) => new ScrollGeometry(total, rowHeight, viewport);
@@ -109,5 +110,63 @@ describe('ScrollGeometry', () => {
     expect(details.slotOf(41)).toBe(-1);
     details.set(10, undefined);
     expect(details.before(21)).toBe(11 * 80);
+  });
+
+  it('places rows taller than the others (a column that wraps) and finds the row at an offset among them', () => {
+    const rows = new RowHeights(100);
+    const plain = new ScrollGeometry(100, 32, 320, ScrollGeometry.MAX_HEIGHT, null, null, null, 0, rows);
+    // Nothing measured taller yet: every row as tall as the others.
+    expect(plain.contentHeight).toBe(3200);
+    expect(plain.indexAt(100)).toBe(3);
+    rows.set(3, 20);
+    rows.set(10, 48);
+    const geo = new ScrollGeometry(100, 32, 320, ScrollGeometry.MAX_HEIGHT, null, null, null, 0, rows);
+    expect(geo.contentHeight).toBe(3200 + 68);
+    expect(geo.offsetOf(3)).toBe(96);
+    expect(geo.offsetOf(4)).toBe(128 + 20);
+    expect(geo.offsetOf(11)).toBe(11 * 32 + 68);
+    expect(geo.rowHeightOf(3)).toBe(52);
+    expect(geo.heightOf(10)).toBe(80);
+    // An offset inside a tall row is that row.
+    expect(geo.indexAt(96 + 45)).toBe(3);
+    expect(geo.indexAt(geo.offsetOf(4))).toBe(4);
+    expect(geo.indexAt(geo.offsetOf(10) + 79)).toBe(10);
+    expect(geo.visibleRange(geo.offsetOf(10))).toEqual({ first: 10, end: 19 });
+    // A tall row comes into view whole.
+    expect(geo.revealRow(0, 10)).toBe(geo.offsetOf(10) + 80 - 320);
+  });
+
+  it('makes the edit form as tall as itself in place of a tall row', () => {
+    const rows = new RowHeights(20);
+    rows.set(5, 40);
+    // The form is 200 tall: 168 over the height of every row, less what the row it stands for adds.
+    const geo = new ScrollGeometry(20, 32, 320, ScrollGeometry.MAX_HEIGHT, { at: 5, extra: 168 - rows.addedAt(5) }, null, null, 0, rows);
+    expect(geo.rowHeightOf(5)).toBe(200);
+    expect(geo.offsetOf(6)).toBe(5 * 32 + 200);
+    expect(geo.indexAt(5 * 32 + 150)).toBe(5);
+    expect(geo.indexAt(5 * 32 + 200)).toBe(6);
+  });
+});
+
+describe('RowHeights', () => {
+  it('sums what rows add before a position, and tells whether any is taller', () => {
+    const rows = new RowHeights(100_000);
+    expect(rows.any).toBe(false);
+    expect(rows.set(10, 16)).toBe(true);
+    expect(rows.set(10, 16)).toBe(false);
+    rows.set(99_999, 30);
+    expect(rows.any).toBe(true);
+    expect(rows.before(10)).toBe(0);
+    expect(rows.before(11)).toBe(16);
+    expect(rows.before(100_000)).toBe(46);
+    expect(rows.total).toBe(46);
+    expect(rows.addedAt(99_999)).toBe(30);
+    // Back as tall as the others; a negative measure counts as none; out of range is left alone.
+    rows.set(10, -4);
+    expect(rows.before(50_000)).toBe(0);
+    rows.set(99_999, 0);
+    expect(rows.any).toBe(false);
+    expect(rows.set(100_000, 5)).toBe(false);
+    expect(rows.before(1_000_000)).toBe(0);
   });
 });

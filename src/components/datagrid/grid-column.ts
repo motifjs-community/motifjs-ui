@@ -75,6 +75,12 @@ export interface GridColumn<T = any> {
   hidden?: boolean;
   /** The horizontal alignment. By default, `end` for numbers, `center` for booleans and `start` otherwise. */
   align?: 'start' | 'center' | 'end';
+  /**
+   * The text of the column's cells wraps onto more lines, and a row grows to hold its tallest cell, never shorter than
+   * the rows' height. A line break in the text starts a new line. A grid without such a column keeps all its rows one
+   * height. A function is tracked.
+   */
+  wrap?: Bind<boolean>;
   /** Reads the value in place of `row[field]`. */
   value?: (row: T) => unknown;
   /**

@@ -91,6 +91,14 @@ describe('exportDataGrid', () => {
     await grid.dispose();
   });
 
+  it('wraps the data cells of a column that wraps on screen, and any text of more lines', async () => {
+    const grid = await make({ columns: columns().map((c) => (c.field === 'city' ? { ...c, wrap: true } : c)) });
+    const ws = sheet();
+    await exportDataGrid({ component: grid, worksheet: ws });
+    expect([ws.getCell('B1').alignment.wrapText, ws.getCell('B2').alignment.wrapText, ws.getCell('C2').alignment.wrapText]).toEqual([undefined, true, undefined]);
+    await grid.dispose();
+  });
+
   it('merges a band header over its columns and a column header down the band rows', async () => {
     const banded = () => [{ title: 'Order', columns: [{ field: 'id', title: 'Id' }, { field: 'city', title: 'City' }] }, { field: 'amount', title: 'Amount' }];
     const grid = await make({ columns: banded() as DataGridProps<Row>['columns'] });

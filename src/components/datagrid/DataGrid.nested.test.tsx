@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { reactive } from '@motifx/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { mount, settled } from '../../../tests/helpers';
 import { classesOf, inner, selectorsOf, split, stateful, steps } from '../../../tests/selector-steps';
@@ -235,6 +236,53 @@ describe('a grid inside a grid', () => {
     expect(given(headerOf(grid, 'field_2'), 'display')).toBe('none');
     expect([given(headerOf(nested, 'field_2'), 'display'), given(cellsOf(nested, 'field_2')[0], 'display')]).toEqual(['', '']);
     expect(sheetRules(grid).filter((rule) => foundIn(nested, rule.selectorText).length).map((rule) => rule.selectorText)).toEqual([]);
+    await grid.dispose();
+  });
+
+  it('wraps the cells of a column that wraps and lets its data rows grow, not its other rows nor a grid inside', async () => {
+    const s = reactive({ wrap: true });
+    let inside: DataGrid<Row> | null = null;
+    const grid = sized(
+      mount(
+        new DataGrid<Row>(
+          rich('Wrap', {
+            columns: [
+              { field: 'id', title: 'Id', type: 'number', width: 60 },
+              { field: 'field_2', title: 'F2', width: 120, wrap: () => s.wrap },
+              { field: 'n', title: 'N', type: 'number', width: 80 },
+              { field: 'city', title: 'City', width: 100, groupIndex: 0 },
+            ],
+            masterDetail: {
+              enabled: true,
+              template: (ctx) => (inside = new DataGrid<Row>({ rowKey: 'id', rows: makeRows(3), rowHeight: 36, locale: 'en-US', label: `Inner ${ctx.key}`, columns: [{ field: 'field_2', title: 'F2', width: 140 }] })),
+            },
+          }),
+        ),
+      ),
+    );
+    await settle();
+    const dataRow = () => own(grid, '.mx-data-grid__body > .mx-data-grid__row').find((row) => row.classList.length === 1)!;
+    const cell = (field: string) => dataRow().querySelector<HTMLElement>(`:scope > [data-field="${field}"]`)!;
+    expect(given(dataRow(), 'block-size')).toBe('auto');
+    expect([given(cell('field_2'), 'white-space'), given(cell('field_2'), 'contain')]).toEqual(['pre-line', 'inline-size']);
+    // The other cells stretch to the row and do not make it taller.
+    expect([given(cell('n'), 'white-space'), given(cell('n'), 'contain'), given(cell('mx:select'), 'contain')]).toEqual(['', 'size', 'size']);
+    // The header, the filter row, group rows, group footers and the totals keep one height and one line.
+    for (const kind of ['mx-data-grid__row--header', 'mx-data-grid__row--filter', 'mx-data-grid__group-row', 'mx-data-grid__group-footer', 'mx-data-grid__total-row']) {
+      const row = own(grid, `.${kind}`)[0];
+      const f2 = row.querySelector(':scope > [data-field="field_2"]');
+      expect([kind, given(row, 'block-size'), f2 ? given(f2, 'white-space') : '']).toEqual([kind, '', '']);
+    }
+    // A grid inside with the same field is its own.
+    grid.expandRow(1);
+    await settle();
+    expect(inside).not.toBeNull();
+    expect(sheetRules(grid).filter((rule) => foundIn(inside!, rule.selectorText).length).map((rule) => rule.selectorText)).toEqual([]);
+
+    // `wrap` as a function is followed: off, the rows are one height again.
+    s.wrap = false;
+    await settle();
+    expect([given(dataRow(), 'block-size'), given(cell('field_2'), 'white-space'), given(cell('n'), 'contain')]).toEqual(['', '', '']);
     await grid.dispose();
   });
 

@@ -46,7 +46,10 @@ export interface PdfExportOptions<T = any> {
    * the grid's widths (`'none'`). This does not apply with `columnWidths`. The default is `'shrink'`.
    */
   fitColumns?: 'shrink' | 'fill' | 'none';
-  /** Wraps long text to more lines. When off, a line that does not fit ends in "…". The default is `false`. */
+  /**
+   * Wraps long text to more lines (`true`), or never (`false`). When off, a line that does not fit ends in "…". By default,
+   * the data cells of the columns that wrap on screen (a column's `wrap`) wrap, and the others do not.
+   */
   wordWrapEnabled?: boolean;
   /** The font size of the cells, in points. The default is `10`. */
   fontSize?: number;

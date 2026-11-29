@@ -232,6 +232,12 @@ export class ColumnModel<T> {
     return def.align ?? (def.type === 'number' ? 'end' : def.type === 'boolean' ? 'center' : 'start');
   }
 
+  /** Whether the text of the column's cells wraps onto more lines (`wrap`); the grid's own columns never do. */
+  wraps(field: string): boolean {
+    void this.state.revision;
+    return !this.isInternal(field) && !!readField(this.get(field), 'wrap');
+  }
+
   /** Where a band's caption sits: its own, else the `bandAlign` setting. */
   bandAlign(id: string): 'start' | 'center' | 'end' {
     return readField(this.bands.get(id)?.def, 'align') ?? this.settings.get('bandAlign');

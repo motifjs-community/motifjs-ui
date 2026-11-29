@@ -197,6 +197,16 @@ describe('exportDataGrid (pdf)', () => {
     expect(wrapped.texts.find((t) => t.text.startsWith('A long'))!.text.split('\n').length).toBeGreaterThan(2);
     expect(heights[1]).toBeGreaterThan(heights[2] * 2);
     await grid.dispose();
+
+    // A column that wraps on screen wraps here too, unless `wordWrapEnabled` says otherwise.
+    const wraps = await make({ columns: wide.map((c) => (c.field === 'note' ? { ...c, wrap: true } : c)), rows });
+    const own = recorded();
+    await exportDataGrid({ jsPDFDocument: own.doc, component: wraps, columnWidths: [50, 60, 70, 80] });
+    expect(own.texts.find((t) => t.text.startsWith('A long'))!.text.split('\n').length).toBeGreaterThan(2);
+    const off = recorded();
+    await exportDataGrid({ jsPDFDocument: off.doc, component: wraps, columnWidths: [50, 60, 70, 80], wordWrapEnabled: false });
+    expect(off.texts.find((t) => t.text.startsWith('A long'))!.text.endsWith('…')).toBe(true);
+    await wraps.dispose();
   });
 
   it('exports only the selected rows, lays out right to left, and starts at topLeft', async () => {

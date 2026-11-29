@@ -152,6 +152,7 @@ export class GridExport<T> {
         title: model.columns.title(fields[j]),
         width: options.widthOf(fields[j]),
         align: model.columns.align(fields[j]),
+        wrap: model.columns.wraps(fields[j]) || undefined,
         numberFormat: column.type === 'number' && !column.lookup ? formatter.numberOptions(column) : undefined,
         dateFormat: (column.type === 'date' || column.type === 'datetime') && !column.lookup ? formatter.dateOptions(column) : undefined,
       })),

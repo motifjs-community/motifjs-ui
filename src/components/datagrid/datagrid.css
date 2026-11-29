@@ -19,6 +19,10 @@
 @layer mx.components {
   .mx-data-grid {
     --_row-height: calc(var(--_datagrid-record-height) + var(--_datagrid-row-space));
+    /* A cell whose text wraps (a column's `wrap`): how tall its lines are, and the room above and below them, so its
+       first line stands where a cell of one line has its text. The grid's own sheet gives the cells these. */
+    --_wrap-line: 1.4em;
+    --_wrap-space: max(0px, calc((var(--_row-height) - var(--_datagrid-row-line-width) - var(--_wrap-line)) / 2));
     --_sticky-start: inset calc(var(--_datagrid-pinned-edge-width) * -1) 0 0 var(--_datagrid-pinned-edge-color);
     --_sticky-end: inset var(--_datagrid-pinned-edge-width) 0 0 var(--_datagrid-pinned-edge-color);
     /* Stacking inside the grid only. */

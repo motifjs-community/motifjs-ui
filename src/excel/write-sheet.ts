@@ -105,7 +105,8 @@ function writeCell(excelCell: Cell, cell: TableSheetCell, rowType: RowType, inde
   if (rowType !== 'data' || cell.strong) excelCell.font = { ...excelCell.font, bold: true };
   const align = header ? 'center' : groupText ? 'start' : col.align;
   const alignment: Partial<Alignment> = { ...excelCell.alignment, horizontal: align === 'center' ? 'center' : (align === 'end') !== rtl ? 'right' : 'left', vertical: 'top' };
-  if (typeof value === 'string' && value.includes('\n')) alignment.wrapText = true;
+  // A text of more lines, and the data cells of a column that wraps on screen: Excel sizes the row to them.
+  if (typeof value === 'string' && (value.includes('\n') || (rowType === 'data' && col.wrap))) alignment.wrapText = true;
   excelCell.alignment = alignment;
   if (rowType !== 'data') return;
   if (typeof value === 'number' && writer.number) {

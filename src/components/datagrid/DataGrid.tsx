@@ -196,7 +196,7 @@ const hasKeys = (o: object) => Object.keys(o).length > 0;
 
 /** Keys that move the active cell; with Shift they extend the cell range. */
 /** The fields of a column that change how it shows, besides its feature switches; followed when given as functions. */
-const COLUMN_LOOK = ['title', 'hidingPriority', 'resizeMode', 'columnRenderingMode', 'headerFilterInterval', 'autoExpandGroup', 'groupExpandMode', 'editOnKeyPress', 'startEditAction'] as const;
+const COLUMN_LOOK = ['title', 'hidingPriority', 'wrap', 'resizeMode', 'columnRenderingMode', 'headerFilterInterval', 'autoExpandGroup', 'groupExpandMode', 'editOnKeyPress', 'startEditAction'] as const;
 
 /** The grid's own parts around the rows, kept to draw them again (see `drawShell`). */
 interface Shell {
@@ -2992,15 +2992,18 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
       () => {
         const cols = model.columns;
         const visible = cols.visible();
-        return [JSON.stringify([visible, cols.template(visible), [...cols.stickyOffsets(visible)], visible.map((f) => cols.align(f)), cols.hasBands ? cols.shownBands(visible) : [], cols.anyVirtual(visible)])];
+        return [JSON.stringify([visible, cols.template(visible), [...cols.stickyOffsets(visible)], visible.map((f) => cols.align(f)), visible.map((f) => cols.wraps(f)), cols.hasBands ? cols.shownBands(visible) : [], cols.anyVirtual(visible)])];
       },
       () => {
         const cols = model.columns;
         const visible = cols.visible();
         const align = new Map<string, string>();
         for (const f of visible) align.set(f, cols.align(f));
+        const wrap = new Set(visible.filter((f) => cols.wraps(f)));
         if (this.shell) css(this.shell.vp, '--_columns', cols.template(visible));
-        this.styles.update(visible, cols.stickyOffsets(visible), align, cols.hasBands ? cols.shownBands(visible) : [], cols.anyVirtual(visible));
+        this.styles.update(visible, cols.stickyOffsets(visible), align, cols.hasBands ? cols.shownBands(visible) : [], cols.anyVirtual(visible), wrap);
+        // Rows as tall as their cells: the body measures them, the widths and the columns told so they are measured again.
+        this.body.setWrap(wrap.size > 0, `${visible.join('\n')}|${cols.template(visible)}|${[...wrap].join('\n')}`);
       },
     );
 
@@ -5404,7 +5407,7 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
           return;
         }
         if (down ? !hasRows : row < 0) break;
-        row = down ? (row < 0 ? first : model.stepRow(row, this.body.pageRows())) : model.stepRow(row, -this.body.pageRows());
+        row = down ? (row < 0 ? first : model.stepRow(row, this.body.pageRows(row, true))) : model.stepRow(row, -this.body.pageRows(row, false));
         break;
       }
       case 'Enter':
@@ -5733,10 +5736,10 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
         model.loadMore();
         break;
       case 'pageDown':
-        row = model.stepRow(row, this.body.pageRows());
+        row = model.stepRow(row, this.body.pageRows(row, true));
         break;
       case 'pageUp':
-        row = model.stepRow(row, -this.body.pageRows());
+        row = model.stepRow(row, -this.body.pageRows(row, false));
         break;
     }
     e.preventDefault();
@@ -5756,7 +5759,7 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
     const move = (Object.keys(keys) as (keyof GridRowExtendKeys)[]).find((name) => isChord(keys[name] ?? [], e));
     if (!move) return false;
     e.preventDefault();
-    const page = this.body.pageRows();
+    const page = move === 'pageDown' || move === 'pageUp' ? this.body.pageRows(row, move === 'pageDown') : 1;
     const to = model.stepRow(row, move === 'down' ? 1 : move === 'up' ? -1 : move === 'pageDown' ? page : -page);
     if (to < 0) return true;
     this.extendSelection(row, to);

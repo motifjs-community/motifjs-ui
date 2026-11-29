@@ -1,4 +1,5 @@
 import type { ExtraHeights } from './ExtraHeights';
+import type { RowHeights } from './RowHeights';
 
 const clamp = (v: number, lo: number, hi: number) => (v < lo ? lo : v > hi ? hi : v);
 
@@ -27,22 +28,24 @@ export class ScrollGeometry {
     readonly adaptive: { at: number; height: number } | null = null,
     /** Room after the last row (the loading indicator of infinite mode). */
     readonly tail = 0,
+    /** What rows taller than the others add, by position (a column that wraps its text). */
+    readonly rows: RowHeights | null = null,
   ) {}
 
   /** Height of all rows, and the room after them. */
   get contentHeight(): number {
-    return this.total * this.rowHeight + this.extraHeight + this.adaptiveBefore(this.total) + (this.details ? this.details.before(this.total) : 0) + this.tail;
+    return this.total * this.rowHeight + this.extraHeight + this.adaptiveBefore(this.total) + (this.details ? this.details.before(this.total) : 0) + (this.rows ? this.rows.before(this.total) : 0) + this.tail;
   }
 
   /** Top of row `index` in the full content. */
   offsetOf(index: number): number {
     const tall = this.tall;
-    return index * this.rowHeight + (tall && index > tall.at ? tall.extra : 0) + this.adaptiveBefore(index) + (this.details ? this.details.before(index) : 0);
+    return index * this.rowHeight + (tall && index > tall.at ? tall.extra : 0) + this.adaptiveBefore(index) + (this.details ? this.details.before(index) : 0) + (this.rows ? this.rows.before(index) : 0);
   }
 
   /** Height of row `index` itself (the edit form when it stands for the row), without its details. */
   rowHeightOf(index: number): number {
-    return this.rowHeight + (this.tall?.at === index ? this.tall.extra : 0);
+    return this.rowHeight + (this.tall?.at === index ? this.tall.extra : 0) + (this.rows ? this.rows.addedAt(index) : 0);
   }
 
   /** Height of the adaptive detail under row `index` (0 when it has none open). */
@@ -58,7 +61,7 @@ export class ScrollGeometry {
   /** The row at an offset in the full content (a row's details count as the row). */
   indexAt(offset: number): number {
     const tall = this.tall;
-    if (this.details?.size || this.adaptive) return this.search(offset);
+    if (this.details?.size || this.adaptive || this.rows?.any) return this.search(offset);
     if (!tall || offset < (tall.at + 1) * this.rowHeight) return Math.floor(offset / this.rowHeight);
     if (offset < (tall.at + 1) * this.rowHeight + tall.extra) return tall.at;
     return Math.floor((offset - tall.extra) / this.rowHeight);

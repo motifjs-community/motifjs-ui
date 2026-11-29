@@ -226,7 +226,8 @@ export class PdfTable<C extends TableSheetCell> {
       horizontalAlign: align === 'center' ? 'center' : side(align === 'end'),
       verticalAlign: 'middle',
       padding: { top: pad, right: pad, bottom: pad, left: pad },
-      wordWrapEnabled: this.options.wordWrapEnabled ?? false,
+      // By default the data cells of a column that wraps on screen wrap here too.
+      wordWrapEnabled: this.options.wordWrapEnabled ?? (rowType === 'data' && !!col?.wrap),
     };
   }
 
