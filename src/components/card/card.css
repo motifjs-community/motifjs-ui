@@ -126,6 +126,31 @@
     align-items: center;
   }
 
+  /* A Toolbar as the action gives way to the title instead of squeezing it: the title and the toolbar share the header
+     evenly until either has all it needs, and the title takes what is left. So a short title keeps its width, a long
+     one at least half, and the toolbar moves the items that do not fit into its "more" menu, which stays at the end
+     with the items it keeps (as in the AppBar). Any other action keeps its size. */
+  .mx-card__header:has(> .mx-card__action > .mx-toolbar) {
+    display: grid;
+    grid-template-columns: auto minmax(0, max-content);
+  }
+
+  .mx-card__header:has(> .mx-card__avatar):has(> .mx-card__action > .mx-toolbar) {
+    grid-template-columns: max-content auto minmax(0, max-content);
+  }
+
+  .mx-card__action:has(> .mx-toolbar) {
+    min-inline-size: 0;
+  }
+
+  .mx-card__action > .mx-toolbar {
+    justify-content: flex-end;
+  }
+
+  .mx-card__action > .mx-toolbar > .mx-toolbar__more {
+    margin-inline-start: 0;
+  }
+
   .mx-card__content {
     min-inline-size: 0;
   }

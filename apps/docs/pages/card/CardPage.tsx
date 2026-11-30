@@ -5,6 +5,7 @@ import Programmatic from './examples/Programmatic';
 import Links from './examples/Links';
 import Media from './examples/Media';
 import Sizes from './examples/Sizes';
+import ToolbarAction from './examples/ToolbarAction';
 import Variants from './examples/Variants';
 
 const code = sources(import.meta.glob('./examples/*.tsx', { query: '?raw', import: 'default', eager: true }));
@@ -13,7 +14,7 @@ const PROPS = [
   ['title', '`Bind<string>`', "`''`", 'The title, which also provides the accessible name of the card.'],
   ['subtitle', '`Bind<string>`', "`''`", 'Text below the title.'],
   ['avatar', '`Bind<AvatarProps | null>`', '`null`', 'An avatar before the titles (its props).'],
-  ['action', '`Bind<ComponentBase | null>`', '`null`', 'Content at the end of the header, such as a menu button or a badge.'],
+  ['action', '`Bind<ComponentBase | null>`', '`null`', 'Content at the end of the header, such as a menu button or a badge. A `Toolbar` shares the header with the title (see [A toolbar in the header](#toolbar)).'],
   ['media', '`Bind<IconSource | null>`', '`null`', 'An image that extends to the card edges: an image address or a component.'],
   ['mediaAlt', '`Bind<string>`', "`''`", 'Alternative text for the image when `media` is an image address. Without it, the image is decorative.'],
   ['content', '`Bind<ComponentBase | null>`', '`null`', 'The content, in addition to JSX children.'],
@@ -105,6 +106,15 @@ import { Card } from '@motifx-community/ui';
       <Section anchor="links" title="Links and selection">
         <Example files={code('Links.tsx')}>
           <Links />
+        </Example>
+      </Section>
+
+      <Section anchor="toolbar" title="A toolbar in the header">
+        <p>
+          <Rich text="A `Toolbar` as the `action` shares the header with the title: the two take the room evenly until either has all it needs, and the title takes what is left. So a short title keeps its width and a long one at least half, and the items that do not fit move into the toolbar's “more” menu. Any other action keeps its size." />
+        </p>
+        <Example files={code('ToolbarAction.tsx')}>
+          <ToolbarAction />
         </Example>
       </Section>
 
