@@ -1,6 +1,6 @@
 # Card
 
-> Display · @motifx-community/ui 0.1.0-beta.19
+> Display · @motifx-community/ui 0.1.0-beta.20
 
 A surface for a single subject, with an optional image, a header with an avatar and titles, content and a row of actions. Empty parts are not rendered.
 
@@ -169,6 +169,37 @@ export default function Links() {
 }
 ```
 
+## A toolbar in the header
+
+A `Toolbar` as the `action` shares the header with the title: the two take the room evenly until either has all it needs, and the title takes what is left. So a short title keeps its width and a long one at least half, and the items that do not fit move into the toolbar's “more” menu. Any other action keeps its size.
+
+```tsx
+import { reactive } from '@motifx/core';
+import { Card, Slider, Stack, Toolbar } from '@motifx-community/ui';
+
+/**
+ * A toolbar as the action: drag the width. The title and the toolbar share the header, a short title keeps its width,
+ * and the items that do not fit move into the toolbar's "more" menu.
+ */
+export default function ToolbarAction() {
+  const s = reactive({ width: 560 });
+
+  return (
+    <Stack gap="md">
+      <Slider label="Width" x-model={() => s.width} min={240} max={640} step={10} style="inline-size: 16rem" />
+      <Stack gap="sm" class="card-toolbar" style={() => `inline-size: ${s.width}px; max-inline-size: 100%`}>
+        <Card title="Report definitions" subtitle="12 reports, 3 of them scheduled" action={<Toolbar items={[{ text: 'Choose from gallery' }, { text: 'Add' }]} />}>
+          The title keeps at least half of the header, and the toolbar moves what does not fit into its menu.
+        </Card>
+        <Card title="People" action={<Toolbar items={[{ text: 'New' }, { text: 'Edit' }, { text: 'Delete' }, { text: 'Export' }]} />}>
+          A short title keeps its width, and the toolbar takes the rest.
+        </Card>
+      </Stack>
+    </Stack>
+  );
+}
+```
+
 ## Sizes
 
 ```tsx
@@ -229,7 +260,7 @@ export default function Sizes() {
 | `title` | `Bind<string>` | `''` | The title, which also provides the accessible name of the card. |
 | `subtitle` | `Bind<string>` | `''` | Text below the title. |
 | `avatar` | `Bind<AvatarProps \| null>` | `null` | An avatar before the titles (its props). |
-| `action` | `Bind<ComponentBase \| null>` | `null` | Content at the end of the header, such as a menu button or a badge. |
+| `action` | `Bind<ComponentBase \| null>` | `null` | Content at the end of the header, such as a menu button or a badge. A `Toolbar` shares the header with the title (see [A toolbar in the header](#toolbar)). |
 | `media` | `Bind<IconSource \| null>` | `null` | An image that extends to the card edges: an image address or a component. |
 | `mediaAlt` | `Bind<string>` | `''` | Alternative text for the image when `media` is an image address. Without it, the image is decorative. |
 | `content` | `Bind<ComponentBase \| null>` | `null` | The content, in addition to JSX children. |
