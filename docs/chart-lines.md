@@ -1,6 +1,6 @@
 # Chart: Lines and areas
 
-> Charts · @motifx-community/ui 0.1.0-beta.21
+> Charts · @motifx-community/ui 0.1.0-beta.22
 
 Lines and areas show how values change along an axis: over time, or from one category to the next.
 

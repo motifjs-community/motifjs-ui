@@ -1,6 +1,6 @@
 # Diagram: Nodes and styles
 
-> Diagram · @motifx-community/ui 0.1.0-beta.21
+> Diagram · @motifx-community/ui 0.1.0-beta.22
 
 What a node holds and how it looks: kinds of node of the app’s own with any control of the kit inside, groups, lanes and notes, resizing, and the app’s own classes and styles on top of the design tokens.
 

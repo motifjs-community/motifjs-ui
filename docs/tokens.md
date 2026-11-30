@@ -1,6 +1,6 @@
 # Design tokens
 
-> Get started · @motifx-community/ui 0.1.0-beta.21
+> Get started · @motifx-community/ui 0.1.0-beta.22
 
 The token system has five layers. The first four (primitives, design language scales, semantic tokens per theme, and density) come from `@motifx-community/design-system` and are listed here for reference. The fifth layer, component tokens, belongs to this kit: each component has its own tokens, written in `@layer mx.components`, and each one references a design system token. Every design language provides its own value for each component token.
 
@@ -2819,6 +2819,84 @@ Source: `tokens/schema/*.json` for names and types, and `tokens/languages/<langu
 | `gauge.tip.shadow` | `--mx-gauge-tip-shadow` | `elevation.tooltip` | `0px 4px 8px 0px rgb(0 0 0 / 0.14), 0px 0px 2px 0px rgb(0 0 0 / 0.12)` |
 | `gauge.tip.margin-bottom` | `--mx-gauge-tip-margin-bottom` | `space.1` | `0.25rem` |
 | `glyph.size` | `--mx-glyph-size` | `icon.size.sm` | `0.75rem` |
+| `html-editor.flow-gap` | `--mx-html-editor-flow-gap` | `space.3` | `0.75rem` |
+| `html-editor.item-gap` | `--mx-html-editor-item-gap` | `space.1` | `0.25rem` |
+| `html-editor.min-height` | `--mx-html-editor-min-height` | `` | `8rem` |
+| `html-editor.bar.border-style` | `--mx-html-editor-bar-border-style` | `` | `solid` |
+| `html-editor.bar.border-bottom-width` | `--mx-html-editor-bar-border-bottom-width` | `border.width.1` | `1px` |
+| `html-editor.bar.border-bottom-color` | `--mx-html-editor-bar-border-bottom-color` | `color.stroke.divider` | `rgb(0 0 0 / 0.1)` |
+| `html-editor.surface.padding-inline` | `--mx-html-editor-surface-padding-inline` | `space.3` | `0.75rem` |
+| `html-editor.surface.padding-block` | `--mx-html-editor-surface-padding-block` | `space.2` | `0.5rem` |
+| `html-editor.placeholder.color` | `--mx-html-editor-placeholder-color` | `color.fg.tertiary` | `#8c8a82` |
+| `html-editor.source.padding-inline` | `--mx-html-editor-source-padding-inline` | `space.3` | `0.75rem` |
+| `html-editor.source.padding-block` | `--mx-html-editor-source-padding-block` | `space.2` | `0.5rem` |
+| `html-editor.source.font-size` | `--mx-html-editor-source-font-size` | `font.size.caption` | `0.75rem` |
+| `html-editor.source.line-height` | `--mx-html-editor-source-line-height` | `font.line.body` | `1.25rem` |
+| `html-editor.form.padding` | `--mx-html-editor-form-padding` | `space.3` | `0.75rem` |
+| `html-editor.form.gap` | `--mx-html-editor-form-gap` | `space.2` | `0.5rem` |
+| `html-editor.actions.gap` | `--mx-html-editor-actions-gap` | `space.2` | `0.5rem` |
+| `html-editor.actions.padding-top` | `--mx-html-editor-actions-padding-top` | `space.1` | `0.25rem` |
+| `html-editor.h1.font-size` | `--mx-html-editor-h1-font-size` | `font.size.title` | `1.75rem` |
+| `html-editor.h1.line-height` | `--mx-html-editor-h1-line-height` | `font.line.title` | `2.25rem` |
+| `html-editor.h1.font-weight` | `--mx-html-editor-h1-font-weight` | `font.weight.semibold` | `600` |
+| `html-editor.h2.font-size` | `--mx-html-editor-h2-font-size` | `font.size.subtitle` | `1.25rem` |
+| `html-editor.h2.line-height` | `--mx-html-editor-h2-line-height` | `font.line.subtitle` | `1.75rem` |
+| `html-editor.h2.font-weight` | `--mx-html-editor-h2-font-weight` | `font.weight.semibold` | `600` |
+| `html-editor.h3.font-size` | `--mx-html-editor-h3-font-size` | `font.size.body-large` | `1.125rem` |
+| `html-editor.h3.line-height` | `--mx-html-editor-h3-line-height` | `font.line.body-large` | `1.5rem` |
+| `html-editor.h3.font-weight` | `--mx-html-editor-h3-font-weight` | `font.weight.semibold` | `600` |
+| `html-editor.h4.font-size` | `--mx-html-editor-h4-font-size` | `font.size.body` | `0.875rem` |
+| `html-editor.h4.line-height` | `--mx-html-editor-h4-line-height` | `font.line.body` | `1.25rem` |
+| `html-editor.h4.font-weight` | `--mx-html-editor-h4-font-weight` | `font.weight.semibold` | `600` |
+| `html-editor.h5.font-size` | `--mx-html-editor-h5-font-size` | `font.size.body` | `0.875rem` |
+| `html-editor.h5.line-height` | `--mx-html-editor-h5-line-height` | `font.line.body` | `1.25rem` |
+| `html-editor.h5.font-weight` | `--mx-html-editor-h5-font-weight` | `font.weight.semibold` | `600` |
+| `html-editor.h6.font-size` | `--mx-html-editor-h6-font-size` | `font.size.body` | `0.875rem` |
+| `html-editor.h6.line-height` | `--mx-html-editor-h6-line-height` | `font.line.body` | `1.25rem` |
+| `html-editor.h6.font-weight` | `--mx-html-editor-h6-font-weight` | `font.weight.semibold` | `600` |
+| `html-editor.h6.color` | `--mx-html-editor-h6-color` | `color.fg.secondary` | `#5e5c55` |
+| `html-editor.strong.font-weight` | `--mx-html-editor-strong-font-weight` | `font.weight.semibold` | `600` |
+| `html-editor.link.color` | `--mx-html-editor-link-color` | `color.accent.fg` | `#983318` |
+| `html-editor.link.text-decoration` | `--mx-html-editor-link-text-decoration` | `` | `underline` |
+| `html-editor.link.hover.text-decoration` | `--mx-html-editor-link-hover-text-decoration` | `` | `none` |
+| `html-editor.inline-code.bg` | `--mx-html-editor-inline-code-bg` | `color.fill.subtle.secondary` | `rgb(0 0 0 / 0.0373)` |
+| `html-editor.inline-code.padding-inline` | `--mx-html-editor-inline-code-padding-inline` | `space.1` | `0.25rem` |
+| `html-editor.inline-code.radius` | `--mx-html-editor-inline-code-radius` | `radius.sm` | `0.25rem` |
+| `html-editor.inline-code.font-size` | `--mx-html-editor-inline-code-font-size` | `` | `0.9em` |
+| `html-editor.quote.border-style` | `--mx-html-editor-quote-border-style` | `` | `solid` |
+| `html-editor.quote.border-start-width` | `--mx-html-editor-quote-border-start-width` | `border.width.2` | `2px` |
+| `html-editor.quote.border-start-color` | `--mx-html-editor-quote-border-start-color` | `color.stroke.divider` | `rgb(0 0 0 / 0.1)` |
+| `html-editor.quote.padding-start` | `--mx-html-editor-quote-padding-start` | `space.3` | `0.75rem` |
+| `html-editor.quote.color` | `--mx-html-editor-quote-color` | `color.fg.secondary` | `#5e5c55` |
+| `html-editor.list.padding-start` | `--mx-html-editor-list-padding-start` | `space.6` | `1.5rem` |
+| `html-editor.rule.border-style` | `--mx-html-editor-rule-border-style` | `` | `solid` |
+| `html-editor.rule.border-width` | `--mx-html-editor-rule-border-width` | `space.0` | `0px` |
+| `html-editor.rule.border-top-width` | `--mx-html-editor-rule-border-top-width` | `border.width.1` | `1px` |
+| `html-editor.rule.border-top-color` | `--mx-html-editor-rule-border-top-color` | `color.stroke.divider` | `rgb(0 0 0 / 0.1)` |
+| `html-editor.code-block.border-style` | `--mx-html-editor-code-block-border-style` | `` | `solid` |
+| `html-editor.code-block.border-width` | `--mx-html-editor-code-block-border-width` | `border.width.1` | `1px` |
+| `html-editor.code-block.border-color` | `--mx-html-editor-code-block-border-color` | `color.stroke.card` | `rgb(0 0 0 / 0.08)` |
+| `html-editor.code-block.bg` | `--mx-html-editor-code-block-bg` | `color.fill.subtle.secondary` | `rgb(0 0 0 / 0.0373)` |
+| `html-editor.code-block.radius` | `--mx-html-editor-code-block-radius` | `radius.md` | `0.375rem` |
+| `html-editor.code-text.padding-inline` | `--mx-html-editor-code-text-padding-inline` | `space.3` | `0.75rem` |
+| `html-editor.code-text.padding-block` | `--mx-html-editor-code-text-padding-block` | `space.2` | `0.5rem` |
+| `html-editor.code-text.font-size` | `--mx-html-editor-code-text-font-size` | `font.size.caption` | `0.75rem` |
+| `html-editor.code-text.line-height` | `--mx-html-editor-code-text-line-height` | `font.line.body` | `1.25rem` |
+| `html-editor.code-text.white-space` | `--mx-html-editor-code-text-white-space` | `` | `pre-wrap` |
+| `html-editor.table.border-style` | `--mx-html-editor-table-border-style` | `` | `solid` |
+| `html-editor.table.border-width` | `--mx-html-editor-table-border-width` | `border.width.1` | `1px` |
+| `html-editor.table.border-color` | `--mx-html-editor-table-border-color` | `color.stroke.divider` | `rgb(0 0 0 / 0.1)` |
+| `html-editor.cell.border-style` | `--mx-html-editor-cell-border-style` | `` | `solid` |
+| `html-editor.cell.border-width` | `--mx-html-editor-cell-border-width` | `border.width.1` | `1px` |
+| `html-editor.cell.border-color` | `--mx-html-editor-cell-border-color` | `color.stroke.divider` | `rgb(0 0 0 / 0.1)` |
+| `html-editor.cell.padding-inline` | `--mx-html-editor-cell-padding-inline` | `space.2` | `0.5rem` |
+| `html-editor.cell.padding-block` | `--mx-html-editor-cell-padding-block` | `space.1` | `0.25rem` |
+| `html-editor.cell.head.bg` | `--mx-html-editor-cell-head-bg` | `color.fill.subtle.secondary` | `rgb(0 0 0 / 0.0373)` |
+| `html-editor.cell.head.font-weight` | `--mx-html-editor-cell-head-font-weight` | `font.weight.semibold` | `600` |
+| `html-editor.image.radius` | `--mx-html-editor-image-radius` | `radius.md` | `0.375rem` |
+| `html-editor.image.selected.outline-style` | `--mx-html-editor-image-selected-outline-style` | `` | `solid` |
+| `html-editor.image.selected.outline-width` | `--mx-html-editor-image-selected-outline-width` | `focus.ring.width` | `2px` |
+| `html-editor.image.selected.outline-color` | `--mx-html-editor-image-selected-outline-color` | `focus.ring.color` | `#1d1c1a` |
 | `layout.space.xxs` | `--mx-layout-space-xxs` | `space.1` | `0.25rem` |
 | `layout.space.xs` | `--mx-layout-space-xs` | `space.2` | `0.5rem` |
 | `layout.space.sm` | `--mx-layout-space-sm` | `space.3` | `0.75rem` |

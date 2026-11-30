@@ -1,6 +1,6 @@
 # PivotGrid: Drill-down
 
-> PivotGrid · @motifx-community/ui 0.1.0-beta.21
+> PivotGrid · @motifx-community/ui 0.1.0-beta.22
 
 A cell sums up rows. `drillDown` gives them as a filter and as a data source: for a `DataGrid` in a window, a report, or rows to export.
 

@@ -1,6 +1,6 @@
 # Editors
 
-> Editors · @motifx-community/ui 0.1.0-beta.21
+> Editors · @motifx-community/ui 0.1.0-beta.22
 
 Editors take values: text, numbers, dates and times, ranges, colors, ratings, codes, files and signatures. They share one field model, so a label, help text, validation and binding work the same in all of them.
 
@@ -108,6 +108,7 @@ Each component has its own page with its examples and its full API.
 | --- | --- |
 | `[TextBox](textbox.md)` | A line of text, with a mask, a type such as e-mail, a counter or a clear button. |
 | `[TextArea](textarea.md)` | Longer text that grows with its content. |
+| `[HtmlEditor](htmleditor.md)` | Formatted text as HTML: headings, lists, quotes, code, links, images and tables, with a toolbar. |
 | `[NumberBox](numberbox.md)` | A number in the formats of the language, with limits and spin buttons. |
 | `[DateBox](datebox.md)` | A date, a time or both, typed or picked. |
 | `[DateRangeBox](daterangebox.md)` | A start and an end, with presets and limits on the length. |
@@ -129,6 +130,7 @@ Several components can do the same job; this table points to the one that reads 
 | --- | --- |
 | `Take a short text, or one with a fixed pattern` | [TextBox](textbox.md) |
 | `Take a longer text` | [TextArea](textarea.md) |
+| `Take formatted text, kept as HTML` | [HtmlEditor](htmleditor.md) |
 | `Take an exact number` | [NumberBox](numberbox.md) |
 | `Pick a number or a range by feel` | [Slider](slider.md) |
 | `Take one date or time` | [DateBox](datebox.md) |

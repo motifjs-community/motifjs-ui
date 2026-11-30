@@ -1,6 +1,6 @@
 # DataGrid: Filtering and search
 
-> DataGrid · @motifx-community/ui 0.1.0-beta.21
+> DataGrid · @motifx-community/ui 0.1.0-beta.22
 
 ## Filters
 
