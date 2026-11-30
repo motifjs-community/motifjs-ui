@@ -1,0 +1,224 @@
+import { reactive, type Component } from '@motifx/core';
+import { afterEach, describe, expect, it } from 'vitest';
+import { mountHost, settled } from '../../../tests/helpers';
+import { uiLocale } from '../../core/ui-locale';
+import { HtmlEditor } from './HtmlEditor';
+
+const hosts: Component[] = [];
+
+afterEach(async () => {
+  for (const host of hosts.splice(0)) if (!host.isDisposed) await host.dispose();
+  document.body.innerHTML = '';
+  await uiLocale.use('en');
+});
+
+async function place(editor: HtmlEditor): Promise<HTMLElement> {
+  hosts.push(mountHost(editor));
+  await settled();
+  return surfaceOf(editor);
+}
+
+const surfaceOf = (editor: HtmlEditor) => editor.element.querySelector<HTMLElement>('.mx-html-editor__surface')!;
+
+/** Focuses the text and puts the page's caret in a text of it (the first text node holding `text`), at `offset`. */
+function caretIn(surface: HTMLElement, text: string, offset: number, end = offset): void {
+  surface.focus();
+  const walker = document.createTreeWalker(surface, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if ((node as Text).data.includes(text)) {
+      const at = (node as Text).data.indexOf(text);
+      window.getSelection()!.setBaseAndExtent(node, at + offset, node, at + end);
+      document.dispatchEvent(new Event('selectionchange'));
+      return;
+    }
+  }
+  throw new Error(`No text "${text}"`);
+}
+
+/** jsdom has no clipboard: a stand-in of `clipboardData`. */
+function clipboard(data: Record<string, string> = {}) {
+  return {
+    files: [] as File[],
+    getData: (type: string) => data[type] ?? '',
+    setData: (type: string, value: string) => void (data[type] = value),
+  };
+}
+
+function clipboardEvent(type: string, clipboardData: ReturnType<typeof clipboard>): Event {
+  const e = new Event(type, { bubbles: true, cancelable: true });
+  Object.defineProperty(e, 'clipboardData', { value: clipboardData });
+  return e;
+}
+
+function input(surface: HTMLElement, inputType: string, data: string | null = null): boolean {
+  const e = new InputEvent('beforeinput', { inputType, data, bubbles: true, cancelable: true });
+  surface.dispatchEvent(e);
+  return e.defaultPrevented;
+}
+
+describe('HtmlEditor', () => {
+  it('shows its value as blocks and gives back the HTML it writes, without what it cannot show', async () => {
+    const editor = new HtmlEditor({ label: 'Text', value: '<h2 onclick="x()">Title</h2><script>alert(1)</script><p>One <b>two</b> <a href="javascript:x()">three</a></p>' });
+    const surface = await place(editor);
+    expect(surface.querySelector('h2')!.textContent).toBe('Title');
+    expect(surface.querySelector('script')).toBeNull();
+    expect(editor.value).toBe('<h2 onclick="x()">Title</h2><script>alert(1)</script><p>One <b>two</b> <a href="javascript:x()">three</a></p>');
+    expect(surface.getAttribute('role')).toBe('textbox');
+    expect(surface.getAttribute('aria-multiline')).toBe('true');
+    expect(surface.getAttribute('contenteditable')).toBe('true');
+    caretIn(surface, 'Title', 5);
+    input(surface, 'insertText', '!');
+    await settled();
+    expect(editor.value).toBe('<h2>Title!</h2>\n<p>One <strong>two</strong> three</p>');
+  });
+
+  it('types, splits and joins blocks, and writes the model', async () => {
+    const s = reactive({ html: '<p>Hello</p>' });
+    const editor = new HtmlEditor({ label: 'Text', value: () => s.html });
+    editor.onValueChanged((e) => (s.html = e.value));
+    const surface = await place(editor);
+    caretIn(surface, 'Hello', 5);
+    expect(input(surface, 'insertText', ' world')).toBe(true);
+    await settled();
+    expect(s.html).toBe('<p>Hello world</p>');
+    caretIn(surface, 'Hello world', 5);
+    input(surface, 'insertParagraph');
+    await settled();
+    expect(s.html).toBe('<p>Hello</p>\n<p>&nbsp;world</p>');
+    caretIn(surface, 'world', 0);
+    input(surface, 'deleteContentBackward');
+    input(surface, 'deleteContentBackward');
+    await settled();
+    expect(s.html).toBe('<p>Helloworld</p>');
+  });
+
+  it('runs commands on the selection, and undoes and redoes them', async () => {
+    const editor = new HtmlEditor({ value: '<p>alpha beta</p>' });
+    const surface = await place(editor);
+    caretIn(surface, 'alpha', 0, 5);
+    editor.execute('bold');
+    await settled();
+    expect(editor.value).toBe('<p><strong>alpha</strong> beta</p>');
+    editor.execute('bulletList');
+    await settled();
+    expect(editor.value).toBe('<ul><li><strong>alpha</strong> beta</li></ul>');
+    expect(editor.canExecute('undo')).toBe(true);
+    editor.execute('undo');
+    await settled();
+    expect(editor.value).toBe('<p><strong>alpha</strong> beta</p>');
+    editor.execute('redo');
+    await settled();
+    expect(editor.value).toBe('<ul><li><strong>alpha</strong> beta</li></ul>');
+    editor.execute('heading2');
+    await settled();
+    expect(editor.value).toBe('<ul><li><h2><strong>alpha</strong> beta</h2></li></ul>');
+  });
+
+  it('takes the keys of its commands', async () => {
+    const editor = new HtmlEditor({ value: '<p>alpha</p>' });
+    const surface = await place(editor);
+    caretIn(surface, 'alpha', 0, 5);
+    surface.dispatchEvent(new KeyboardEvent('keydown', { key: 'i', ctrlKey: true, bubbles: true, cancelable: true }));
+    await settled();
+    expect(editor.value).toBe('<p><em>alpha</em></p>');
+  });
+
+  it('changes nothing while read-only', async () => {
+    const editor = new HtmlEditor({ value: '<p>fixed</p>', readOnly: true });
+    const surface = await place(editor);
+    expect(surface.getAttribute('contenteditable')).toBe('false');
+    caretIn(surface, 'fixed', 5);
+    expect(input(surface, 'insertText', 'x')).toBe(true);
+    await settled();
+    expect(editor.value).toBe('<p>fixed</p>');
+  });
+
+  it('pastes HTML as it can show it, and copies the selection as its own HTML', async () => {
+    const editor = new HtmlEditor({ value: '<p>ab</p>' });
+    const surface = await place(editor);
+    caretIn(surface, 'ab', 1);
+    surface.dispatchEvent(clipboardEvent('paste', clipboard({ 'text/html': '<span style="font-weight:700">X</span><img src="x" onerror="alert(1)">' })));
+    await settled();
+    expect(editor.value).toBe('<p>a<strong>X</strong><img src="x" alt="">b</p>');
+    caretIn(surface, 'X', 0, 1);
+    const copied = clipboard();
+    surface.dispatchEvent(clipboardEvent('copy', copied));
+    expect(copied.getData('text/html')).toBe('<p><strong>X</strong></p>');
+    expect(copied.getData('text/plain')).toBe('X');
+  });
+
+  it('is empty as an empty paragraph, with its placeholder, and required', async () => {
+    const editor = new HtmlEditor({ value: '', placeholder: 'Write', required: true });
+    const surface = await place(editor);
+    expect(surface.hasAttribute('data-empty')).toBe(true);
+    expect(surface.getAttribute('data-placeholder')).toBe('Write');
+    expect(await editor.validate()).toBe(false);
+    editor.value = '<p>x</p>';
+    await settled();
+    expect(surface.hasAttribute('data-empty')).toBe(false);
+    expect(await editor.validate()).toBe(true);
+  });
+
+  it('has a toolbar in the kit language, and none when told', async () => {
+    const editor = new HtmlEditor({ value: '<p>x</p>' });
+    await place(editor);
+    const bar = editor.element.querySelector('.mx-html-editor__toolbar')!;
+    expect(bar.getAttribute('role')).toBe('toolbar');
+    expect(bar.getAttribute('aria-label')).toBe('Formatting');
+    await uiLocale.use('tr');
+    await settled();
+    expect(bar.getAttribute('aria-label')).toBe('Biçimlendirme');
+    editor.toolbar = false;
+    await settled();
+    expect(editor.element.querySelector('.mx-html-editor__toolbar')).toBeNull();
+  });
+
+  it('shows the HTML source to edit as text', async () => {
+    const editor = new HtmlEditor({ value: '<p>one</p><p>two</p>' });
+    await place(editor);
+    editor.sourceView = true;
+    await settled();
+    const source = editor.element.querySelector<HTMLTextAreaElement>('.mx-html-editor__source')!;
+    expect(source.value).toBe('<p>one</p>\n<p>two</p>');
+    source.value = '<p>three</p>';
+    source.dispatchEvent(new Event('input', { bubbles: true }));
+    await settled();
+    expect(editor.value).toBe('<p>three</p>');
+  });
+
+  it("keeps following the app's sourceView when the user switches it from the toolbar", async () => {
+    const s = reactive({ source: false });
+    const editor = new HtmlEditor({ value: '<p>x</p>', sourceView: () => s.source });
+    await place(editor);
+    editor.execute('source');
+    await settled();
+    expect(editor.sourceView).toBe(true);
+    s.source = true;
+    await settled();
+    s.source = false;
+    await settled();
+    expect(editor.sourceView).toBe(false);
+  });
+
+  it('moves between cells with Tab, and adds a row after the last cell', async () => {
+    const editor = new HtmlEditor({ value: '<table><tbody><tr><td>a</td><td>b</td></tr></tbody></table>' });
+    const surface = await place(editor);
+    caretIn(surface, 'b', 1);
+    surface.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }));
+    await settled();
+    expect(editor.value).toBe('<table><tbody><tr><td>a</td><td>b</td></tr><tr><td></td><td></td></tr></tbody></table>');
+  });
+
+  it('reads what an input method wrote when its composition ends', async () => {
+    const editor = new HtmlEditor({ value: '<p>ka</p>' });
+    const surface = await place(editor);
+    caretIn(surface, 'ka', 2);
+    surface.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }));
+    const node = surface.querySelector('p')!.firstChild as Text;
+    node.data = 'ka日本';
+    surface.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true, data: '日本' }));
+    await new Promise((r) => setTimeout(r, 5));
+    await settled();
+    expect(editor.value).toBe('<p>ka日本</p>');
+  });
+});

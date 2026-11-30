@@ -1,0 +1,113 @@
+/* HtmlEditor: a field whose box holds the toolbar over the text (or the HTML source). Only the layout is here: the
+   bar, the text area, the placeholder and every block of the text are units of its schema, painted by units.css
+   from the design language (the blocks as Markdown's). Blocks of a container (the text, a quote, an item, a cell)
+   follow one another `flow-gap` apart; the browser's own margins of these elements are taken off first. */
+@layer mx.components {
+  .mx-html-editor > .mx-field__box {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .mx-html-editor__bar {
+    display: flex;
+    min-inline-size: 0;
+  }
+
+  .mx-html-editor__toolbar {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
+
+  .mx-html-editor__surface {
+    position: relative;
+    display: flow-root;
+    min-inline-size: 0;
+    min-block-size: var(--_html-editor-min-height);
+    overflow: auto;
+    overflow-wrap: break-word;
+    white-space: pre-wrap;
+    outline-style: none;
+  }
+
+  .mx-html-editor__surface[data-empty][data-placeholder]::before {
+    content: attr(data-placeholder);
+    position: absolute;
+    pointer-events: none;
+  }
+
+  .mx-html-editor__source {
+    display: block;
+    min-inline-size: 0;
+    min-block-size: var(--_html-editor-min-height);
+    resize: vertical;
+    font: inherit;
+    border-style: none;
+    background: transparent;
+    color: inherit;
+    outline-style: none;
+  }
+
+  :where(
+      .mx-html-editor__paragraph,
+      .mx-html-editor__h1,
+      .mx-html-editor__h2,
+      .mx-html-editor__h3,
+      .mx-html-editor__h4,
+      .mx-html-editor__h5,
+      .mx-html-editor__h6,
+      .mx-html-editor__list,
+      .mx-html-editor__quote,
+      .mx-html-editor__code-block,
+      .mx-html-editor__rule,
+      .mx-html-editor__table
+    ) {
+    margin: 0;
+  }
+
+  .mx-html-editor__surface > * + *,
+  .mx-html-editor__quote > * + *,
+  .mx-html-editor__item > * + *,
+  .mx-html-editor__cell > * + * {
+    margin-block-start: var(--_html-editor-flow-gap);
+  }
+
+  .mx-html-editor__item + .mx-html-editor__item {
+    margin-block-start: var(--_html-editor-item-gap);
+  }
+
+  .mx-html-editor__code-block {
+    overflow: auto;
+  }
+
+  .mx-html-editor__code-text {
+    display: block;
+  }
+
+  .mx-html-editor__table {
+    border-collapse: collapse;
+  }
+
+  .mx-html-editor__cell {
+    vertical-align: top;
+  }
+
+  .mx-html-editor__image {
+    max-inline-size: 100%;
+    block-size: auto;
+    vertical-align: bottom;
+  }
+
+  .mx-html-editor__form {
+    display: grid;
+  }
+
+  .mx-html-editor__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .mx-html-editor__file {
+    display: none;
+  }
+}

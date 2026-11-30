@@ -1,0 +1,293 @@
+{
+  "html-editor": {
+    "flow-gap": {
+      "$value": "{markdown.flow-gap}"
+    },
+    "item-gap": {
+      "$value": "{markdown.item-gap}"
+    },
+    "min-height": {
+      "$value": {
+        "value": 8,
+        "unit": "rem"
+      }
+    },
+    "bar": {
+      "border-style": {
+        "$value": "solid"
+      },
+      "border-bottom-width": {
+        "$value": "{border.width.1}"
+      },
+      "border-bottom-color": {
+        "$value": "{color.stroke.divider}"
+      }
+    },
+    "surface": {
+      "padding-inline": {
+        "$value": "{space.3}"
+      },
+      "padding-block": {
+        "$value": "{space.2}"
+      }
+    },
+    "placeholder": {
+      "color": {
+        "$value": "{color.fg.tertiary}"
+      }
+    },
+    "source": {
+      "padding-inline": {
+        "$value": "{space.3}"
+      },
+      "padding-block": {
+        "$value": "{space.2}"
+      },
+      "font-size": {
+        "$value": "{font.size.caption}"
+      },
+      "line-height": {
+        "$value": "{font.line.body}"
+      }
+    },
+    "form": {
+      "padding": {
+        "$value": "{space.3}"
+      },
+      "gap": {
+        "$value": "{space.2}"
+      }
+    },
+    "actions": {
+      "gap": {
+        "$value": "{space.2}"
+      },
+      "padding-top": {
+        "$value": "{space.1}"
+      }
+    },
+    "h1": {
+      "font-size": {
+        "$value": "{markdown.h1.font-size}"
+      },
+      "line-height": {
+        "$value": "{markdown.h1.line-height}"
+      },
+      "font-weight": {
+        "$value": "{markdown.h1.font-weight}"
+      }
+    },
+    "h2": {
+      "font-size": {
+        "$value": "{markdown.h2.font-size}"
+      },
+      "line-height": {
+        "$value": "{markdown.h2.line-height}"
+      },
+      "font-weight": {
+        "$value": "{markdown.h2.font-weight}"
+      }
+    },
+    "h3": {
+      "font-size": {
+        "$value": "{markdown.h3.font-size}"
+      },
+      "line-height": {
+        "$value": "{markdown.h3.line-height}"
+      },
+      "font-weight": {
+        "$value": "{markdown.h3.font-weight}"
+      }
+    },
+    "h4": {
+      "font-size": {
+        "$value": "{markdown.h4.font-size}"
+      },
+      "line-height": {
+        "$value": "{markdown.h4.line-height}"
+      },
+      "font-weight": {
+        "$value": "{markdown.h4.font-weight}"
+      }
+    },
+    "h5": {
+      "font-size": {
+        "$value": "{markdown.h5.font-size}"
+      },
+      "line-height": {
+        "$value": "{markdown.h5.line-height}"
+      },
+      "font-weight": {
+        "$value": "{markdown.h5.font-weight}"
+      }
+    },
+    "h6": {
+      "font-size": {
+        "$value": "{markdown.h6.font-size}"
+      },
+      "line-height": {
+        "$value": "{markdown.h6.line-height}"
+      },
+      "font-weight": {
+        "$value": "{markdown.h6.font-weight}"
+      },
+      "color": {
+        "$value": "{markdown.h6.color}"
+      }
+    },
+    "strong": {
+      "font-weight": {
+        "$value": "{markdown.strong.font-weight}"
+      }
+    },
+    "link": {
+      "color": {
+        "$value": "{markdown.link.color}"
+      },
+      "text-decoration": {
+        "$value": "{markdown.link.text-decoration}"
+      },
+      "hover": {
+        "text-decoration": {
+          "$value": "{markdown.link.hover.text-decoration}"
+        }
+      }
+    },
+    "inline-code": {
+      "bg": {
+        "$value": "{markdown.inline-code.bg}"
+      },
+      "padding-inline": {
+        "$value": "{markdown.inline-code.padding-inline}"
+      },
+      "radius": {
+        "$value": "{markdown.inline-code.radius}"
+      },
+      "font-size": {
+        "$value": "{markdown.inline-code.font-size}"
+      }
+    },
+    "quote": {
+      "border-style": {
+        "$value": "{markdown.quote.border-style}"
+      },
+      "border-start-width": {
+        "$value": "{markdown.quote.border-start-width}"
+      },
+      "border-start-color": {
+        "$value": "{markdown.quote.border-start-color}"
+      },
+      "padding-start": {
+        "$value": "{markdown.quote.padding-start}"
+      },
+      "color": {
+        "$value": "{markdown.quote.color}"
+      }
+    },
+    "list": {
+      "padding-start": {
+        "$value": "{markdown.list.padding-start}"
+      }
+    },
+    "rule": {
+      "border-style": {
+        "$value": "{markdown.rule.border-style}"
+      },
+      "border-width": {
+        "$value": "{markdown.rule.border-width}"
+      },
+      "border-top-width": {
+        "$value": "{markdown.rule.border-top-width}"
+      },
+      "border-top-color": {
+        "$value": "{markdown.rule.border-top-color}"
+      }
+    },
+    "code-block": {
+      "border-style": {
+        "$value": "{markdown.code-block.border-style}"
+      },
+      "border-width": {
+        "$value": "{markdown.code-block.border-width}"
+      },
+      "border-color": {
+        "$value": "{markdown.code-block.border-color}"
+      },
+      "bg": {
+        "$value": "{markdown.code-block.bg}"
+      },
+      "radius": {
+        "$value": "{markdown.code-block.radius}"
+      }
+    },
+    "code-text": {
+      "padding-inline": {
+        "$value": "{markdown.code-text.padding-inline}"
+      },
+      "padding-block": {
+        "$value": "{markdown.code-text.padding-block}"
+      },
+      "font-size": {
+        "$value": "{markdown.code-text.font-size}"
+      },
+      "line-height": {
+        "$value": "{markdown.code-text.line-height}"
+      },
+      "white-space": {
+        "$value": "{markdown.code-text.white-space}"
+      }
+    },
+    "table": {
+      "border-style": {
+        "$value": "{markdown.table.border-style}"
+      },
+      "border-width": {
+        "$value": "{markdown.table.border-width}"
+      },
+      "border-color": {
+        "$value": "{markdown.table.border-color}"
+      }
+    },
+    "cell": {
+      "border-style": {
+        "$value": "{markdown.cell.border-style}"
+      },
+      "border-width": {
+        "$value": "{markdown.cell.border-width}"
+      },
+      "border-color": {
+        "$value": "{markdown.cell.border-color}"
+      },
+      "padding-inline": {
+        "$value": "{markdown.cell.padding-inline}"
+      },
+      "padding-block": {
+        "$value": "{markdown.cell.padding-block}"
+      },
+      "head": {
+        "bg": {
+          "$value": "{markdown.cell.head.bg}"
+        },
+        "font-weight": {
+          "$value": "{markdown.cell.head.font-weight}"
+        }
+      }
+    },
+    "image": {
+      "radius": {
+        "$value": "{markdown.image.radius}"
+      },
+      "selected": {
+        "outline-style": {
+          "$value": "solid"
+        },
+        "outline-width": {
+          "$value": "{focus.ring.width}"
+        },
+        "outline-color": {
+          "$value": "{focus.ring.color}"
+        }
+      }
+    }
+  }
+}

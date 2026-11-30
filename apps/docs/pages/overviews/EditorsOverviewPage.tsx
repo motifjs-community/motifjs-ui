@@ -7,6 +7,7 @@ const code = sources(import.meta.glob('./examples/*', { query: '?raw', import: '
 const MEMBERS = [
     ['[TextBox](/textbox)', 'A line of text, with a mask, a type such as e-mail, a counter or a clear button.'],
     ['[TextArea](/textarea)', 'Longer text that grows with its content.'],
+    ['[HtmlEditor](/htmleditor)', 'Formatted text as HTML: headings, lists, quotes, code, links, images and tables, with a toolbar.'],
     ['[NumberBox](/numberbox)', 'A number in the formats of the language, with limits and spin buttons.'],
     ['[DateBox](/datebox)', 'A date, a time or both, typed or picked.'],
     ['[DateRangeBox](/daterangebox)', 'A start and an end, with presets and limits on the length.'],
@@ -24,6 +25,7 @@ const MEMBERS = [
 const CHOOSE = [
     ['Take a short text, or one with a fixed pattern', '[TextBox](/textbox)'],
     ['Take a longer text', '[TextArea](/textarea)'],
+    ['Take formatted text, kept as HTML', '[HtmlEditor](/htmleditor)'],
     ['Take an exact number', '[NumberBox](/numberbox)'],
     ['Pick a number or a range by feel', '[Slider](/slider)'],
     ['Take one date or time', '[DateBox](/datebox)'],

@@ -84,6 +84,7 @@ const LOAD: Record<PageId, () => Promise<unknown>> = {
   'menus-api': () => import('../pages/menus/MenusApiPage'),
   textbox: () => import('../pages/textbox/TextBoxPage'),
   textarea: () => import('../pages/textarea/TextAreaPage'),
+  htmleditor: () => import('../pages/htmleditor/HtmlEditorPage'),
   expressioneditor: () => import('../pages/expressioneditor/ExpressionEditorPage'),
   numberbox: () => import('../pages/numberbox/NumberBoxPage'),
   datebox: () => import('../pages/datebox/DateBoxPage'),

@@ -1191,4 +1191,108 @@ export interface UiStrings {
   expressionFunctionEndOfMonth: string;
   expressionFunctionFormatDate: string;
   expressionFunctionFormat: string;
+  /** The name of the HtmlEditor toolbar. */
+  htmlEditorToolbar: string;
+  /** HtmlEditor: undo the last edit. */
+  htmlEditorUndo: string;
+  /** HtmlEditor: redo the edit undone. */
+  htmlEditorRedo: string;
+  /** HtmlEditor: the menu of block styles (paragraph, headings, code block). */
+  htmlEditorTextStyle: string;
+  /** HtmlEditor: a paragraph. */
+  htmlEditorParagraph: string;
+  /** HtmlEditor: a heading of a level (`{level}`). */
+  htmlEditorHeading: string;
+  /** HtmlEditor: a code block. */
+  htmlEditorCodeBlock: string;
+  /** HtmlEditor: bold text. */
+  htmlEditorBold: string;
+  /** HtmlEditor: italic text. */
+  htmlEditorItalic: string;
+  /** HtmlEditor: underlined text. */
+  htmlEditorUnderline: string;
+  /** HtmlEditor: struck-through text. */
+  htmlEditorStrike: string;
+  /** HtmlEditor: code in a line. */
+  htmlEditorCode: string;
+  /** HtmlEditor: subscript text. */
+  htmlEditorSubscript: string;
+  /** HtmlEditor: superscript text. */
+  htmlEditorSuperscript: string;
+  /** HtmlEditor: a bulleted list. */
+  htmlEditorBulletList: string;
+  /** HtmlEditor: a numbered list. */
+  htmlEditorNumberList: string;
+  /** HtmlEditor: a list item one level in. */
+  htmlEditorIndent: string;
+  /** HtmlEditor: a list item one level out. */
+  htmlEditorOutdent: string;
+  /** HtmlEditor: the menu of text alignments. */
+  htmlEditorAlign: string;
+  /** HtmlEditor: text aligned to the left. */
+  htmlEditorAlignLeft: string;
+  /** HtmlEditor: text centered. */
+  htmlEditorAlignCenter: string;
+  /** HtmlEditor: text aligned to the right. */
+  htmlEditorAlignRight: string;
+  /** HtmlEditor: text justified. */
+  htmlEditorAlignJustify: string;
+  /** HtmlEditor: put in or change a link. */
+  htmlEditorLink: string;
+  /** HtmlEditor: the address of a link. */
+  htmlEditorLinkAddress: string;
+  /** HtmlEditor: the text a new link shows. */
+  htmlEditorLinkText: string;
+  /** HtmlEditor: a link that opens in a new tab. */
+  htmlEditorLinkNewTab: string;
+  /** HtmlEditor: take a link off its text. */
+  htmlEditorLinkRemove: string;
+  /** HtmlEditor: an address that cannot be used for a link or an image. */
+  htmlEditorBadAddress: string;
+  /** HtmlEditor: put in or change an image. */
+  htmlEditorImage: string;
+  /** HtmlEditor: the address of an image. */
+  htmlEditorImageAddress: string;
+  /** HtmlEditor: the alternative text of an image. */
+  htmlEditorImageAlt: string;
+  /** HtmlEditor: the width of an image, in pixels. */
+  htmlEditorImageWidth: string;
+  /** HtmlEditor: pick an image file. */
+  htmlEditorImageFile: string;
+  /** HtmlEditor: the menu of table commands. */
+  htmlEditorTable: string;
+  /** HtmlEditor: put in a table. */
+  htmlEditorInsertTable: string;
+  /** HtmlEditor: the number of rows of a new table. */
+  htmlEditorTableRows: string;
+  /** HtmlEditor: the number of columns of a new table. */
+  htmlEditorTableColumns: string;
+  /** HtmlEditor: the first row of a table as its header. */
+  htmlEditorHeaderRow: string;
+  /** HtmlEditor: a row put in above the current one. */
+  htmlEditorRowAbove: string;
+  /** HtmlEditor: a row put in below the current one. */
+  htmlEditorRowBelow: string;
+  /** HtmlEditor: a column put in before the current one. */
+  htmlEditorColumnBefore: string;
+  /** HtmlEditor: a column put in after the current one. */
+  htmlEditorColumnAfter: string;
+  /** HtmlEditor: take out the current row. */
+  htmlEditorDeleteRow: string;
+  /** HtmlEditor: take out the current column. */
+  htmlEditorDeleteColumn: string;
+  /** HtmlEditor: take out the table. */
+  htmlEditorDeleteTable: string;
+  /** HtmlEditor: a quotation. */
+  htmlEditorQuote: string;
+  /** HtmlEditor: a horizontal line. */
+  htmlEditorRule: string;
+  /** HtmlEditor: take the formatting off the text. */
+  htmlEditorClearFormat: string;
+  /** HtmlEditor: show the HTML to edit as text. */
+  htmlEditorSource: string;
+  /** HtmlEditor: the button that puts in what a dialog describes. */
+  htmlEditorInsert: string;
+  /** HtmlEditor: the button that applies a change made in a dialog. */
+  htmlEditorApply: string;
 }

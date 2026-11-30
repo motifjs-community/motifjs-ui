@@ -1,0 +1,902 @@
+import type { Bind, ComponentBase, IBaseProp } from '@motifx/core';
+import { loose, partBefore } from '../../core/draw-parts';
+import { blockTextNow, dropForeignNodes, pointFromCoordinates, readHtml, selectDom, selectionIn, targetRangesOf } from '../../core/editing';
+import { focusOn, holdsFocus } from '../../core/focus';
+import { isChord } from '../../core/keyboard';
+import { onLanguage } from '../../core/on-language';
+import { uiLocale } from '../../core/ui-locale';
+import { css, kept, mark, put } from '../../core/part-writes';
+import { onDocument } from '../../core/window-events';
+import { Field } from '../../parts/field/Field';
+import { EditorDialogs, imageAddress } from './EditorDialogs';
+import { EditorToolbar } from './EditorToolbar';
+import { EditorView } from './EditorView';
+import type { HtmlEditorCommand } from './html-editor-command';
+import type { HtmlEditorProps } from './html-editor-props';
+import { canRun, cellAt, insertTable, runCommand } from './model/commands';
+import { blockAt, blockLength, blockText, comparePos, inlineLength, isCollapsed, ordered, paragraph, samePath, type Block, type BlockPath, type Doc, type InlineImage, type Pos, type Selection, type TextBlock } from './model/doc';
+import {
+  applyLink,
+  changeIndent,
+  createState,
+  deleteCharacter,
+  deleteRange,
+  deleteSelection,
+  insertBlocks,
+  insertBreak,
+  insertInlines,
+  insertText,
+  joinBackward,
+  joinForward,
+  linkRange,
+  selectedBlocks,
+  splitBlock,
+  type EditorState,
+} from './model/edit';
+import { EditHistory, type EditKind } from './model/history';
+import { readDoc } from './model/read-html';
+import { nextCell, insertRow } from './model/table';
+import { writeHtml } from './model/write-html';
+
+const OWN = ['toolbar', 'height', 'minHeight', 'placeholder', 'sourceView', 'spellcheck', 'dataImages'] as const;
+
+const PARTS = Symbol('mx.html-editor');
+
+/** What a browser writes itself while an input method composes: read when it ends. */
+const COMPOSING = new Set(['insertCompositionText', 'deleteCompositionText', 'insertFromComposition', 'deleteByComposition']);
+
+/** The keys of the commands, read with `isChord` (`Mod` is Command on Apple platforms, Control elsewhere). */
+const KEYS: [readonly string[], HtmlEditorCommand][] = [
+  [['Mod+B'], 'bold'],
+  [['Mod+I'], 'italic'],
+  [['Mod+U'], 'underline'],
+  [['Mod+Shift+X'], 'strike'],
+  [['Mod+,'], 'subscript'],
+  [['Mod+.'], 'superscript'],
+  [['Mod+K'], 'link'],
+  [['Mod+Z'], 'undo'],
+  [['Mod+Shift+Z', 'Mod+Y'], 'redo'],
+  [['Mod+Shift+7'], 'numberList'],
+  [['Mod+Shift+8'], 'bulletList'],
+  [['Mod+Alt+0'], 'paragraph'],
+  [['Mod+Alt+1'], 'heading1'],
+  [['Mod+Alt+2'], 'heading2'],
+  [['Mod+Alt+3'], 'heading3'],
+  [['Mod+Shift+L'], 'alignLeft'],
+  [['Mod+Shift+E'], 'alignCenter'],
+  [['Mod+Shift+R'], 'alignRight'],
+  [['Mod+Shift+J'], 'alignJustify'],
+  [['Mod+\\'], 'clearFormat'],
+  [['Mod+]'], 'indent'],
+  [['Mod+['], 'outdent'],
+];
+
+/** `beforeinput` formatting the browser asks for itself (its own keys, a context menu), as commands. */
+const FORMATS: Record<string, HtmlEditorCommand> = {
+  formatBold: 'bold',
+  formatItalic: 'italic',
+  formatUnderline: 'underline',
+  formatStrikeThrough: 'strike',
+  formatSubscript: 'subscript',
+  formatSuperscript: 'superscript',
+  formatJustifyLeft: 'alignLeft',
+  formatJustifyCenter: 'alignCenter',
+  formatJustifyRight: 'alignRight',
+  formatJustifyFull: 'alignJustify',
+  formatIndent: 'indent',
+  formatOutdent: 'outdent',
+  formatRemove: 'clearFormat',
+  insertOrderedList: 'numberList',
+  insertUnorderedList: 'bulletList',
+  insertHorizontalRule: 'rule',
+};
+
+interface Parts {
+  readonly view: EditorView;
+  readonly history: EditHistory;
+  readonly barHolder: ComponentBase;
+  readonly dialogs: EditorDialogs;
+  state: EditorState;
+  /** The value last written or read: given back, it is not read again. */
+  written: string | null;
+  bar: EditorToolbar | null;
+  source: ComponentBase | null;
+  /** Where an input method composes, while it does. */
+  composing: BlockPath | null;
+  /** A composition ended and its text is still to be read. */
+  settling: BlockPath | null;
+  /** The selection dragged out of this editor, while it is dragged. */
+  dragged: Selection | null;
+  /** A press is putting focus in: the press puts the caret, not the selection kept. */
+  pressing: boolean;
+  /** The image shown as selected. */
+  markedImage: ComponentBase | null;
+  commitQueued: boolean;
+  toolsQueued: boolean;
+  stopSelection: (() => void) | null;
+  upload: ((file: File) => Promise<string>) | null;
+}
+
+/** Whether a document has nothing in it: one empty plain paragraph. */
+function isEmptyDoc(doc: Doc): boolean {
+  return doc.blocks.length === 1 && isPlainEmpty(doc.blocks[0]);
+}
+
+function isPlainEmpty(block: Block): boolean {
+  return block.kind === 'text' && block.type === 'paragraph' && !block.content.length && !block.list && !block.quote && !block.align;
+}
+
+/** A document that ends in a text block, so the caret has a place after a last table or line. */
+function withTail(doc: Doc): Doc {
+  const last = doc.blocks[doc.blocks.length - 1];
+  return last && last.kind === 'text' ? doc : { ...doc, blocks: [...doc.blocks, paragraph()] };
+}
+
+/** The HTML of a document: `''` when it is empty; an empty paragraph kept only for the caret after a table or a line is left out. */
+function valueOf(doc: Doc): string {
+  if (isEmptyDoc(doc)) return '';
+  const blocks = doc.blocks;
+  const last = blocks[blocks.length - 1];
+  const before = blocks[blocks.length - 2];
+  const kept = blocks.length > 1 && isPlainEmpty(last) && before.kind !== 'text' ? blocks.slice(0, -1) : blocks;
+  return writeHtml({ blocks: kept });
+}
+
+/** The plain text of blocks, for the clipboard: lines between blocks, cells apart by tabs. */
+function plainText(blocks: readonly Block[]): string {
+  return blocks
+    .map((block) => {
+      if (block.kind === 'text') return blockText(block).replace(/￼/g, '');
+      if (block.kind === 'rule') return '';
+      return block.rows.map((row) => row.cells.map((cell) => cell.blocks.map((b) => blockText(b).replace(/￼/g, '')).join(' ')).join('\t')).join('\n');
+    })
+    .join('\n');
+}
+
+/** Plain text as blocks: a paragraph per line (in a code block, the text as it is). */
+function textBlocks(value: string): TextBlock[] {
+  return value
+    .replace(/\r\n?/g, '\n')
+    .split('\n')
+    .map((line) => paragraph(line ? [{ kind: 'text', text: line, marks: {} }] : []));
+}
+
+/**
+ * A field that edits formatted text and gives HTML as its value: paragraphs, headings, lists, quotes, code, links,
+ * images and tables, with a toolbar, the usual keys, undo and redo, and the HTML source to edit as text. What it reads
+ * (a value set, a paste, a drop, the source) keeps only what it can show: no script, style or event attribute gets
+ * through, and its value is always the HTML it writes itself.
+ *
+ * @example
+ * <HtmlEditor label="Description" x-model={() => this.state.description} height="20rem" />
+ *
+ * const editor = new HtmlEditor({ label: 'Mail', value: '<p>Hello</p>' });
+ * editor.execute('bold');
+ * editor.insertHtml('<p><a href="https://example.com">A link</a></p>');
+ */
+export class HtmlEditor extends Field<string, HtmlEditorProps> {
+  constructor(props?: IBaseProp<HtmlEditorProps>) {
+    super(props);
+    const own = (this.props ?? {}) as HtmlEditorProps;
+    this.class.add('mx-html-editor');
+    // A text editor takes the width of its place unless told otherwise.
+    if (own.stretch === undefined) this.stretch = true;
+    for (const name of OWN) this.observeProperty(name, () => this.renderOwn(name));
+    for (const name of OWN) if (own[name] !== undefined) this.bindProperty(name, own[name]);
+    if (own.uploadImage) this.editor.upload = own.uploadImage;
+    if (own.toolbar === undefined) this.renderOwn('toolbar');
+    onLanguage(this, () => this.editor.bar?.drawTexts());
+    this.listen();
+    this.motif.setDisposable(() => this.editor.stopSelection?.());
+  }
+
+  // Properties (see HtmlEditorProps).
+
+  get toolbar(): boolean {
+    return this.getProperty<boolean | undefined>('toolbar') !== false;
+  }
+  set toolbar(value: Bind<boolean>) {
+    this.assignProperty('toolbar', value, Boolean);
+  }
+  get height(): string {
+    return this.getProperty<string | undefined>('height') ?? '';
+  }
+  set height(value: Bind<string>) {
+    this.assignProperty('height', value);
+  }
+  get minHeight(): string {
+    return this.getProperty<string | undefined>('minHeight') ?? '';
+  }
+  set minHeight(value: Bind<string>) {
+    this.assignProperty('minHeight', value);
+  }
+  get placeholder(): string {
+    return this.getProperty<string | undefined>('placeholder') ?? '';
+  }
+  set placeholder(value: Bind<string>) {
+    this.assignProperty('placeholder', value);
+  }
+  get sourceView(): boolean {
+    return !!this.getProperty<boolean>('sourceView');
+  }
+  set sourceView(value: Bind<boolean>) {
+    this.assignProperty('sourceView', value, Boolean);
+  }
+  get spellcheck(): boolean {
+    return this.getProperty<boolean | undefined>('spellcheck') !== false;
+  }
+  set spellcheck(value: Bind<boolean>) {
+    this.assignProperty('spellcheck', value, Boolean);
+  }
+  get dataImages(): boolean {
+    return this.getProperty<boolean | undefined>('dataImages') !== false;
+  }
+  set dataImages(value: Bind<boolean>) {
+    this.assignProperty('dataImages', value, Boolean);
+  }
+  get uploadImage(): ((file: File) => Promise<string>) | null {
+    return this.editor.upload;
+  }
+  set uploadImage(value: ((file: File) => Promise<string>) | null) {
+    this.editor.upload = value;
+  }
+
+  /** The toolbar, to add items of the app's own or to change it. `null` while it is hidden. */
+  get toolbarPart(): ComponentBase | null {
+    return this.editor.bar?.bar ?? null;
+  }
+
+  /** Runs a command on the selection, as its toolbar item or its keys do. The link, image and table commands open their dialogs. */
+  execute(command: HtmlEditorCommand): void {
+    this.run(command, false);
+  }
+
+  /** Whether a command can run on the selection now. */
+  canExecute(command: HtmlEditorCommand): boolean {
+    const e = this.editor;
+    if (command === 'undo') return e.history.canUndo;
+    if (command === 'redo') return e.history.canRedo;
+    return canRun(e.state, command);
+  }
+
+  /** Puts HTML in at the caret, in place of the selection, as a paste does. */
+  insertHtml(html: string): void {
+    const blocks = readDoc(readHtml(html), { dataImages: this.dataImages }).blocks;
+    this.apply(insertBlocks(this.editor.state, blocks), 'other');
+  }
+
+  /** The selected content as HTML (`''` with nothing selected). */
+  get selectedHtml(): string {
+    const blocks = selectedBlocks(this.editor.state);
+    return blocks.length ? writeHtml({ blocks }) : '';
+  }
+
+  /** Selects everything. */
+  selectAll(): void {
+    const e = this.editor;
+    const doc = e.state.doc;
+    const last = doc.blocks.length - 1;
+    const end = blockAt(doc, [last]);
+    e.state = { ...e.state, selection: { anchor: this.firstPos(), head: { path: [last], offset: end ? blockLength(end) : 0 } }, storedMarks: null };
+    this.showSelection();
+    this.queueTools();
+  }
+
+  // Field.
+
+  protected createControl(): ComponentBase {
+    const surface = loose<HTMLDivElement>('div', 'mx-html-editor__surface');
+    surface.attr.add({ role: 'textbox', 'aria-multiline': 'true', contenteditable: 'true', spellcheck: 'true', translate: 'no' });
+    return surface;
+  }
+
+  protected emptyValue(): string {
+    return '';
+  }
+
+  protected override normalizeValue(value: string): string {
+    return value == null ? '' : String(value);
+  }
+
+  protected override isEmptyValue(value: string): boolean {
+    return !value;
+  }
+
+  protected renderValue(value: string): void {
+    const e = this.editor;
+    if (value === e.written) return;
+    e.written = value;
+    e.state = createState(withTail(readDoc(readHtml(value), { dataImages: this.peekProperty('dataImages') !== false })));
+    e.history.clear();
+    this.draw(false);
+    this.drawSource();
+    this.queueTools();
+  }
+
+  protected override renderReadOnly(on: boolean): void {
+    super.renderReadOnly(on);
+    put(this.controlPart, 'contenteditable', on ? 'false' : 'true');
+    this.queueTools();
+  }
+
+  // The editor's parts.
+
+  private get editor(): Parts {
+    const self = this as unknown as { [PARTS]?: Parts };
+    if (self[PARTS]) return self[PARTS];
+    const barHolder = partBefore(this.boxPart, this.controlPart, 'div', 'mx-html-editor__bar');
+    const parts: Parts = {
+      view: new EditorView(this.controlPart),
+      history: new EditHistory(),
+      barHolder,
+      dialogs: new EditorDialogs({
+        owner: this,
+        anchor: barHolder,
+        returnFocus: this.controlPart,
+        dataImages: () => this.peekProperty('dataImages') !== false,
+        upload: () => this.editor.upload,
+      }),
+      state: createState({ blocks: [paragraph()] }),
+      written: null,
+      bar: null,
+      source: null,
+      composing: null,
+      settling: null,
+      dragged: null,
+      pressing: false,
+      markedImage: null,
+      commitQueued: false,
+      toolsQueued: false,
+      stopSelection: null,
+      upload: null,
+    };
+    self[PARTS] = parts;
+    parts.view.render(parts.state.doc.blocks);
+    return parts;
+  }
+
+  private get editable(): boolean {
+    return this.isEnabled && !this.peekProperty('readOnly');
+  }
+
+  private renderOwn(name: (typeof OWN)[number]): void {
+    const e = this.editor;
+    switch (name) {
+      case 'toolbar': {
+        const on = this.peekProperty('toolbar') !== false;
+        if (on && !e.bar) {
+          e.bar = new EditorToolbar(e.barHolder, (command) => this.run(command, true));
+          this.queueTools();
+        }
+        kept(e.barHolder, on);
+        break;
+      }
+      case 'height':
+        css(this.controlPart, 'block-size', this.peekProperty<string>('height') ?? '');
+        if (e.source) css(e.source, 'block-size', this.peekProperty<string>('height') ?? '');
+        break;
+      case 'minHeight':
+        css(this.controlPart, 'min-block-size', this.peekProperty<string>('minHeight') ?? '');
+        break;
+      case 'placeholder':
+        put(this.controlPart, 'data-placeholder', this.peekProperty<string>('placeholder') || null);
+        break;
+      case 'spellcheck':
+        put(this.controlPart, 'spellcheck', this.peekProperty('spellcheck') === false ? 'false' : 'true');
+        break;
+      case 'sourceView':
+        this.drawSource();
+        this.queueTools();
+        break;
+      case 'dataImages':
+        break;
+    }
+  }
+
+  // Drawing.
+
+  private draw(selection = true): void {
+    const e = this.editor;
+    e.view.render(e.state.doc.blocks);
+    mark(this.controlPart, 'data-empty', isEmptyDoc(e.state.doc));
+    if (selection && holdsFocus(this.controlPart)) this.showSelection();
+    this.markImage();
+  }
+
+  private showSelection(): void {
+    const e = this.editor;
+    const { anchor, head } = e.state.selection;
+    selectDom(e.view.toDom(anchor), e.view.toDom(head));
+  }
+
+  /** An image selected alone shows as selected. */
+  private markImage(): void {
+    const e = this.editor;
+    const [from, to] = ordered(e.state.selection);
+    const image = samePath(from.path, to.path) && to.offset === from.offset + 1 ? e.view.imageAt(from) : null;
+    if (e.markedImage === image) return;
+    if (e.markedImage) put(e.markedImage, 'data-selected', null);
+    if (image) put(image, 'data-selected', '');
+    e.markedImage = image;
+  }
+
+  private drawSource(): void {
+    const e = this.editor;
+    const on = !!this.peekProperty('sourceView');
+    if (on && !e.source) {
+      const source = loose<HTMLTextAreaElement>('textarea', 'mx-html-editor__source');
+      source.attr.add({ spellcheck: 'false', 'aria-label': uiLocale.strings.htmlEditorSource });
+      css(source, 'block-size', this.peekProperty<string>('height') ?? '');
+      this.boxPart.controls.add(source);
+      source.motif.on('input', (_, ev) => this.sourceChanged(ev));
+      e.source = source;
+    }
+    if (e.source) {
+      if (on) e.source.attr.add({ value: valueOf(e.state.doc) });
+      kept(e.source, on);
+    }
+    kept(this.controlPart, !on);
+    mark(this, 'data-source', on);
+  }
+
+  /** The HTML source was edited: it is the document now. */
+  private sourceChanged(ev: Event): void {
+    const e = this.editor;
+    const html = (ev.target as HTMLTextAreaElement).value;
+    e.history.record(e.state, 'typing');
+    e.state = createState(withTail(readDoc(readHtml(html), { dataImages: this.peekProperty('dataImages') !== false })));
+    this.draw(false);
+    this.queueCommit(ev);
+  }
+
+  // Edits.
+
+  /** The state after an edit: drawn, the value written in a moment, the toolbar told. `false` when there is no edit. */
+  private apply(next: EditorState | null, kind: EditKind, event?: Event): boolean {
+    if (!next) return false;
+    const e = this.editor;
+    const changed = next.doc !== e.state.doc;
+    if (changed) e.history.record(e.state, kind);
+    e.state = next;
+    this.draw();
+    if (changed) this.queueCommit(event);
+    this.queueTools();
+    return true;
+  }
+
+  private queueCommit(event?: Event): void {
+    const e = this.editor;
+    if (e.commitQueued) return;
+    e.commitQueued = true;
+    queueMicrotask(() => {
+      e.commitQueued = false;
+      const html = valueOf(e.state.doc);
+      e.written = html;
+      this.commit(html, event);
+    });
+  }
+
+  private queueTools(): void {
+    const e = this.editor;
+    if (e.toolsQueued || !e.bar) return;
+    e.toolsQueued = true;
+    queueMicrotask(() => {
+      e.toolsQueued = false;
+      e.bar?.drawState({ state: e.state, canUndo: e.history.canUndo, canRedo: e.history.canRedo, source: !!this.peekProperty('sourceView'), editable: this.editable });
+    });
+  }
+
+  private firstPos(): Pos {
+    return createState(this.editor.state.doc).selection.head;
+  }
+
+  /** Runs a command; from the toolbar, focus goes back to the text afterwards. */
+  private run(command: HtmlEditorCommand, fromBar: boolean): void {
+    const e = this.editor;
+    if (command === 'source') {
+      // The user's change: a function the app gave keeps being followed.
+      this.changeProperty('sourceView', !this.peekProperty('sourceView'));
+      if (fromBar) {
+        if (this.peekProperty('sourceView') && e.source) focusOn(e.source);
+        else this.focusText();
+      }
+      return;
+    }
+    if (!this.editable) return;
+    if (command === 'undo' || command === 'redo') {
+      const back = command === 'undo' ? e.history.undo(e.state) : e.history.redo(e.state);
+      if (back) {
+        e.state = back;
+        this.draw();
+        this.queueCommit();
+        this.queueTools();
+      }
+    } else if (command === 'link') return this.askLink();
+    else if (command === 'image') return this.askImage();
+    else if (command === 'table') return this.askTable();
+    else this.apply(runCommand(e.state, command), 'other');
+    if (fromBar) this.focusText();
+  }
+
+  private focusText(): void {
+    focusOn(this.controlPart, { preventScroll: true });
+    this.showSelection();
+  }
+
+  private askLink(): void {
+    const e = this.editor;
+    const existing = linkRange(e.state);
+    const needsText = !existing && isCollapsed(e.state.selection);
+    e.dialogs.link(existing?.link ?? null, needsText, (link, label) => {
+      this.focusText();
+      this.apply(applyLink(e.state, link, label), 'other');
+    });
+  }
+
+  private askImage(): void {
+    const e = this.editor;
+    const [from, to] = ordered(e.state.selection);
+    const block = blockAt(e.state.doc, from.path);
+    let current: InlineImage | null = null;
+    if (block && samePath(from.path, to.path) && to.offset === from.offset + 1) {
+      let at = 0;
+      for (const inline of block.content) {
+        if (at === from.offset && inline.kind === 'image') current = inline;
+        at += inlineLength(inline);
+      }
+    }
+    e.dialogs.image(current, (image) => {
+      this.focusText();
+      const marks = current?.marks ?? {};
+      this.apply(insertInlines(e.state, [{ kind: 'image', src: image.src, alt: image.alt, ...(image.width ? { width: image.width } : {}), marks }]), 'other');
+    });
+  }
+
+  private askTable(): void {
+    const e = this.editor;
+    e.dialogs.table((rows, columns, headerRow) => {
+      this.focusText();
+      this.apply(insertTable(e.state, rows, columns, headerRow), 'other');
+    });
+  }
+
+  // The page's selection.
+
+  /** Reads the page's selection into the state. Returns whether it moved. */
+  private readSelection(): boolean {
+    const e = this.editor;
+    const dom = selectionIn(this.controlPart);
+    if (!dom) return false;
+    const anchor = e.view.fromDom(dom.anchor);
+    const head = e.view.fromDom(dom.focus);
+    if (!anchor || !head) return false;
+    const old = e.state.selection;
+    if (comparePos(old.anchor, anchor) === 0 && comparePos(old.head, head) === 0) return false;
+    e.state = { ...e.state, selection: { anchor, head }, storedMarks: null };
+    return true;
+  }
+
+  // Input.
+
+  private listen(): void {
+    const surface = this.controlPart;
+    surface.motif.on('beforeinput', (_, ev) => this.beforeInput(ev as InputEvent));
+    surface.motif.on('input', (_, ev) => this.afterInput(ev as InputEvent));
+    surface.motif.on('compositionstart', () => this.compositionStart());
+    surface.motif.on('compositionend', () => this.compositionEnd());
+    surface.motif.on('keydown', (_, ev) => this.keyDown(ev));
+    surface.motif.on('paste', (_, ev) => this.paste(ev as ClipboardEvent));
+    surface.motif.on('copy', (_, ev) => this.copy(ev as ClipboardEvent, false));
+    surface.motif.on('cut', (_, ev) => this.copy(ev as ClipboardEvent, true));
+    surface.motif.on('dragstart', () => {
+      this.readSelection();
+      this.editor.dragged = this.editor.state.selection;
+    });
+    surface.motif.on('dragend', () => (this.editor.dragged = null));
+    surface.motif.on('dragover', (_, ev) => {
+      if (this.editable) ev.preventDefault();
+    });
+    surface.motif.on('drop', (_, ev) => this.drop(ev as DragEvent));
+    surface.motif.on('mousedown', () => (this.editor.pressing = true));
+    surface.motif.on('focus', () => this.gotFocus());
+    surface.motif.on('blur', () => this.lostFocus());
+    // A press on the toolbar keeps focus in the text, so the selection stays shown.
+    this.editor.barHolder.motif.on('mousedown', (_, ev) => {
+      if (ev.button === 0) ev.preventDefault();
+    });
+  }
+
+  private gotFocus(): void {
+    const e = this.editor;
+    e.stopSelection?.();
+    e.stopSelection = onDocument(this.controlPart, 'selectionchange', () => this.selectionChanged());
+    // Focus from the keyboard or code shows the selection kept; a press puts the caret where it pressed.
+    if (!e.pressing) this.showSelection();
+    e.pressing = false;
+    this.queueTools();
+  }
+
+  private lostFocus(): void {
+    const e = this.editor;
+    e.stopSelection?.();
+    e.stopSelection = null;
+    e.history.breakGroup();
+    e.pressing = false;
+  }
+
+  private selectionChanged(): void {
+    const e = this.editor;
+    if (e.composing) return;
+    if (!this.readSelection()) return;
+    e.history.breakGroup();
+    this.markImage();
+    this.queueTools();
+  }
+
+  private beforeInput(ev: InputEvent): void {
+    const e = this.editor;
+    const type = ev.inputType;
+    if (COMPOSING.has(type)) return;
+    ev.preventDefault();
+    if (!this.editable) return;
+    this.readSelection();
+    const s = e.state;
+    if (type === 'insertText' || type === 'insertReplacementText' || type === 'insertFromYank') {
+      const value = ev.data ?? ev.dataTransfer?.getData('text/plain') ?? '';
+      const target = type === 'insertReplacementText' ? this.targetOf(ev) : null;
+      const at = target ? { ...s, selection: { anchor: target[0], head: target[1] } } : s;
+      this.apply(insertText(at, value), 'typing', ev);
+      return;
+    }
+    if (type === 'insertParagraph') {
+      this.apply(splitBlock(s), 'other', ev);
+      return;
+    }
+    if (type === 'insertLineBreak') {
+      this.apply(insertBreak(s), 'other', ev);
+      return;
+    }
+    if (type === 'historyUndo' || type === 'historyRedo') {
+      this.run(type === 'historyUndo' ? 'undo' : 'redo', false);
+      return;
+    }
+    if (type === 'insertLink' && ev.data) {
+      this.apply(applyLink(s, { href: ev.data }), 'other', ev);
+      return;
+    }
+    const format = FORMATS[type];
+    if (format) {
+      this.run(format, false);
+      return;
+    }
+    if (type.startsWith('delete')) this.delete(ev, type);
+  }
+
+  /** A delete: of the selection, a block's join at its edge, or what the browser says it would delete. */
+  private delete(ev: InputEvent, type: string): void {
+    const s = this.editor.state;
+    if (!isCollapsed(s.selection) || type === 'deleteByCut' || type === 'deleteByDrag') {
+      this.apply(deleteSelection(s), 'delete', ev);
+      return;
+    }
+    const pos = s.selection.head;
+    const block = blockAt(s.doc, pos.path)!;
+    const back = type.includes('Backward');
+    if (back && pos.offset === 0) {
+      this.apply(joinBackward(s), 'delete', ev);
+      return;
+    }
+    if (!back && pos.offset === blockLength(block)) {
+      this.apply(joinForward(s), 'delete', ev);
+      return;
+    }
+    const target = this.targetOf(ev);
+    if (target && comparePos(target[0], target[1]) < 0) this.apply(deleteRange(s, target[0], target[1]), 'delete', ev);
+    else this.apply(deleteCharacter(s, back), 'delete', ev);
+  }
+
+  /** The first place the browser says an input is about, in the document. */
+  private targetOf(ev: InputEvent): [Pos, Pos] | null {
+    const range = targetRangesOf(ev)[0];
+    if (!range) return null;
+    const view = this.editor.view;
+    const start = view.fromDom(range.start);
+    const end = view.fromDom(range.end);
+    return start && end ? (comparePos(start, end) <= 0 ? [start, end] : [end, start]) : null;
+  }
+
+  /** An `input` the editor did not make: an input method's last word, or a change the browser made on its own. */
+  private afterInput(ev: InputEvent): void {
+    const e = this.editor;
+    if (e.composing) return;
+    if (e.settling) {
+      this.settleComposition();
+      return;
+    }
+    if (COMPOSING.has(ev.inputType) || ev.defaultPrevented) return;
+    const dom = selectionIn(this.controlPart);
+    const at = dom ? e.view.fromDom(dom.focus) : null;
+    if (at) this.readBlock(at.path, ev);
+  }
+
+  private compositionStart(): void {
+    const e = this.editor;
+    this.readSelection();
+    if (!isCollapsed(e.state.selection)) this.apply(deleteSelection(e.state), 'typing');
+    e.composing = e.state.selection.head.path;
+  }
+
+  private compositionEnd(): void {
+    const e = this.editor;
+    e.settling = e.composing;
+    e.composing = null;
+    // Some browsers write the last text after this event: it is read on the `input` that follows, or in a moment.
+    setTimeout(() => this.settleComposition(), 0);
+  }
+
+  private settleComposition(): void {
+    const e = this.editor;
+    const path = e.settling;
+    e.settling = null;
+    if (path) this.readBlock(path);
+  }
+
+  /** Reads what the browser wrote into a block, makes it part of the document, and draws the block again from it. */
+  private readBlock(path: BlockPath, ev?: Event): void {
+    const e = this.editor;
+    const nodes = e.view.blockNodes(path);
+    const block = blockAt(e.state.doc, path);
+    if (!nodes || !block) return;
+    const now = blockTextNow(nodes.host, nodes.skip);
+    let before = '';
+    for (const inline of block.content) before += inline.kind === 'text' ? inline.text : '￼';
+    dropForeignNodes(nodes.host, nodes.known, nodes.keep);
+    if (now === before) {
+      this.draw();
+      return;
+    }
+    let start = 0;
+    while (start < now.length && start < before.length && now[start] === before[start]) start++;
+    let end = 0;
+    while (end < now.length - start && end < before.length - start && now[now.length - 1 - end] === before[before.length - 1 - end]) end++;
+    const inserted = now.slice(start, now.length - end).replace(/￼/g, '');
+    const selection: Selection = { anchor: { path, offset: start }, head: { path, offset: before.length - end } };
+    this.apply(insertText({ ...e.state, selection }, inserted), 'typing', ev);
+  }
+
+  private keyDown(ev: KeyboardEvent): void {
+    const e = this.editor;
+    if (ev.isComposing || ev.keyCode === 229) return;
+    if (isChord(['Alt+F10'], ev)) {
+      ev.preventDefault();
+      if (e.bar) focusOn(e.bar.bar);
+      return;
+    }
+    if (ev.key === 'Tab' && !ev.ctrlKey && !ev.altKey && !ev.metaKey && this.editable) {
+      this.readSelection();
+      if (this.tab(ev.shiftKey)) ev.preventDefault();
+      return;
+    }
+    for (const [chords, command] of KEYS) {
+      if (!isChord(chords, ev)) continue;
+      ev.preventDefault();
+      this.readSelection();
+      this.run(command, false);
+      return;
+    }
+  }
+
+  /** Tab in a table moves between cells (a row is added after the last), in a list it indents. Returns whether it acted. */
+  private tab(back: boolean): boolean {
+    const e = this.editor;
+    const cell = cellAt(e.state);
+    if (cell) {
+      const next = nextCell(cell.table, cell.at, back);
+      if (next) {
+        const path: BlockPath = [cell.index, next.row, next.cell, 0];
+        e.state = { ...e.state, selection: { anchor: { path, offset: 0 }, head: { path, offset: blockLength(blockAt(e.state.doc, path)!) } }, storedMarks: null };
+        this.showSelection();
+        this.queueTools();
+        return true;
+      }
+      if (back) return false;
+      const grown = insertRow(cell.table, cell.at, 'after');
+      const blocks = e.state.doc.blocks.slice();
+      blocks[cell.index] = grown.table;
+      const path: BlockPath = [cell.index, grown.focus.row, grown.focus.cell, 0];
+      return this.apply({ doc: { ...e.state.doc, blocks }, selection: { anchor: { path, offset: 0 }, head: { path, offset: 0 } }, storedMarks: null }, 'other');
+    }
+    const block = blockAt(e.state.doc, e.state.selection.head.path);
+    if (block?.list) return this.apply(changeIndent(e.state, back ? -1 : 1), 'other') || true;
+    return false;
+  }
+
+  // The clipboard and dragging.
+
+  private paste(ev: ClipboardEvent): void {
+    ev.preventDefault();
+    if (!this.editable) return;
+    this.readSelection();
+    const data = ev.clipboardData;
+    if (!data) return;
+    const html = data.getData('text/html');
+    const files = Array.from(data.files ?? []).filter((file) => file.type.startsWith('image/'));
+    if (!html && files.length) {
+      void this.insertFiles(files);
+      return;
+    }
+    const block = blockAt(this.editor.state.doc, this.editor.state.selection.head.path);
+    if (block?.type === 'code' || !html) {
+      const value = data.getData('text/plain');
+      if (!value) return;
+      this.apply(block?.type === 'code' ? insertText(this.editor.state, value.replace(/\r\n?/g, '\n')) : insertBlocks(this.editor.state, textBlocks(value)), 'other', ev);
+      return;
+    }
+    this.apply(insertBlocks(this.editor.state, readDoc(readHtml(html), { dataImages: this.dataImages }).blocks), 'other', ev);
+  }
+
+  private copy(ev: ClipboardEvent, cut: boolean): void {
+    this.readSelection();
+    const e = this.editor;
+    const blocks = selectedBlocks(e.state);
+    if (!blocks.length || !ev.clipboardData) return;
+    ev.preventDefault();
+    ev.clipboardData.setData('text/html', writeHtml({ blocks }));
+    ev.clipboardData.setData('text/plain', plainText(blocks));
+    if (cut && this.editable) this.apply(deleteSelection(e.state), 'other', ev);
+  }
+
+  private drop(ev: DragEvent): void {
+    const e = this.editor;
+    ev.preventDefault();
+    const dragged = e.dragged;
+    e.dragged = null;
+    if (!this.editable || !ev.dataTransfer) return;
+    const point = pointFromCoordinates(this.controlPart, ev.clientX, ev.clientY);
+    const at = point ? e.view.fromDom(point) : null;
+    if (!at) return;
+    const files = Array.from(ev.dataTransfer.files ?? []).filter((file) => file.type.startsWith('image/'));
+    if (files.length) {
+      e.state = { ...e.state, selection: { anchor: at, head: at }, storedMarks: null };
+      void this.insertFiles(files);
+      return;
+    }
+    const html = ev.dataTransfer.getData('text/html');
+    const text = ev.dataTransfer.getData('text/plain');
+    const blocks = html ? readDoc(readHtml(html), { dataImages: this.dataImages }).blocks : text ? textBlocks(text) : [];
+    if (!blocks.length) return;
+    let s = e.state;
+    if (dragged && !isCollapsed(dragged)) {
+      // A move within the editor: the dragged text goes from where it was, the drop place kept where it is.
+      const [from, to] = ordered(dragged);
+      if (comparePos(at, from) > 0 && comparePos(at, to) < 0) return;
+      if (comparePos(at, to) >= 0) {
+        s = insertBlocks({ ...s, selection: { anchor: at, head: at } }, blocks);
+        const after = s.selection;
+        s = { ...deleteRange(s, from, to), selection: after };
+        this.apply({ ...s, selection: this.clamped(s.doc, after) }, 'other', ev);
+        return;
+      }
+      s = deleteRange(s, from, to);
+      this.apply(insertBlocks({ ...s, selection: { anchor: at, head: at } }, blocks), 'other', ev);
+      return;
+    }
+    this.apply(insertBlocks({ ...s, selection: { anchor: at, head: at } }, blocks), 'other', ev);
+  }
+
+  private clamped(doc: Doc, selection: Selection): Selection {
+    const head = blockAt(doc, selection.head.path) ? selection.head : this.firstPos();
+    return { anchor: head, head };
+  }
+
+  /** Image files put in at the caret: uploaded by the app, else as `data:` addresses when they are allowed. */
+  private async insertFiles(files: File[]): Promise<void> {
+    const e = this.editor;
+    for (const file of files) {
+      const url = await e.dialogs.fileToAddress(file);
+      const src = url ? imageAddress(url, true) : null;
+      if (!src || this.isDisposed) continue;
+      this.apply(insertInlines(e.state, [{ kind: 'image', src, alt: '', marks: {} }]), 'other');
+    }
+  }
+}

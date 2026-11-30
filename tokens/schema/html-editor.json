@@ -1,0 +1,125 @@
+{
+  "html-editor": {
+    "$description": "HtmlEditor: a field that edits formatted text, its toolbar over the text. Its blocks look as Markdown's do: every language takes them from its markdown tokens.",
+    "$selector": ".mx-html-editor",
+    "flow-gap": {
+      "$type": "dimension",
+      "$description": "The space between blocks: paragraphs, headings, lists, quotes, code blocks, tables."
+    },
+    "item-gap": {
+      "$type": "dimension",
+      "$description": "The space between the items of a list."
+    },
+    "min-height": {
+      "$type": "dimension",
+      "$description": "The least height of the text area and of the HTML source."
+    },
+    "$units": {
+      "bar": {
+        "$description": "The toolbar's place over the text: the line under it is a side of its frame.",
+        "selector": ".mx-html-editor__bar"
+      },
+      "surface": {
+        "$description": "The text area: the space inside it.",
+        "selector": ".mx-html-editor__surface"
+      },
+      "placeholder": {
+        "$description": "The text shown while the editor is empty.",
+        "selector": ".mx-html-editor__surface[data-empty][data-placeholder]::before"
+      },
+      "source": {
+        "$description": "The HTML source, edited as text.",
+        "selector": ".mx-html-editor__source"
+      },
+      "form": {
+        "$description": "A dialog of the editor (a link, an image, a table): the space inside it and between its fields.",
+        "selector": ".mx-html-editor__form"
+      },
+      "actions": {
+        "$description": "The buttons of a dialog: the space between them and above them.",
+        "selector": ".mx-html-editor__actions"
+      },
+      "h1": {
+        "$description": "A level 1 heading.",
+        "selector": ".mx-html-editor__h1"
+      },
+      "h2": {
+        "$description": "A level 2 heading.",
+        "selector": ".mx-html-editor__h2"
+      },
+      "h3": {
+        "$description": "A level 3 heading.",
+        "selector": ".mx-html-editor__h3"
+      },
+      "h4": {
+        "$description": "A level 4 heading.",
+        "selector": ".mx-html-editor__h4"
+      },
+      "h5": {
+        "$description": "A level 5 heading.",
+        "selector": ".mx-html-editor__h5"
+      },
+      "h6": {
+        "$description": "A level 6 heading.",
+        "selector": ".mx-html-editor__h6"
+      },
+      "paragraph": {
+        "$description": "A paragraph.",
+        "selector": ".mx-html-editor__paragraph"
+      },
+      "strong": {
+        "$description": "Bold text.",
+        "selector": ".mx-html-editor__strong"
+      },
+      "link": {
+        "$description": "A link.",
+        "selector": ".mx-html-editor__link",
+        "states": {
+          "hover": ".mx-html-editor__link:hover"
+        }
+      },
+      "inline-code": {
+        "$description": "Code in a line.",
+        "selector": ".mx-html-editor__inline-code"
+      },
+      "quote": {
+        "$description": "A quotation: its bar is a side of its frame.",
+        "selector": ".mx-html-editor__quote"
+      },
+      "list": {
+        "$description": "A list: its indent is its padding at the start.",
+        "selector": ".mx-html-editor__list"
+      },
+      "rule": {
+        "$description": "A horizontal line: a side of its frame.",
+        "selector": ".mx-html-editor__rule"
+      },
+      "code-block": {
+        "$description": "A code block: its frame and fill.",
+        "selector": ".mx-html-editor__code-block"
+      },
+      "code-text": {
+        "$description": "The code of a code block.",
+        "selector": ".mx-html-editor__code-text"
+      },
+      "table": {
+        "$description": "A table: its outer frame.",
+        "selector": ".mx-html-editor__table"
+      },
+      "cell": {
+        "$description": "A table cell, and a header cell (`head`).",
+        "selector": ".mx-html-editor__cell",
+        "states": {
+          "head": "th.mx-html-editor__cell"
+        }
+      },
+      "image": {
+        "$description": "An image, and one selected alone (`selected`).",
+        "selector": ".mx-html-editor__image",
+        "states": {
+          "selected": ".mx-html-editor__image[data-selected]"
+        }
+      }
+    }
+  }
+}

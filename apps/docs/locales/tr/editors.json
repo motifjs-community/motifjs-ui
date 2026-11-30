@@ -31,5 +31,7 @@
   "Numbers, dates and times follow the language of the kit, and change at once when it changes.": "Sayılar, tarihler ve saatler kitin dilini izler; dil değişince hemen değişirler.",
   "The label names the field; help text and the error are read with it.": "Field'in adı label'dan gelir; yardım metni ve hata onunla birlikte okunur.",
   "An invalid field is marked invalid for assistive technology, and its message is announced.": "Geçersiz bir field yardımcı teknolojiler için invalid olarak işaretlenir; mesajı da duyurulur.",
-  "Every editor works without a pointer: pickers open with Alt+Down, sliders move with the arrow keys, Page Up and Page Down.": "Her editör pointer olmadan çalışır: picker'lar Alt+Down ile açılır; slider'lar ok tuşlarıyla, Page Up ve Page Down'la hareket eder."
+  "Every editor works without a pointer: pickers open with Alt+Down, sliders move with the arrow keys, Page Up and Page Down.": "Her editör pointer olmadan çalışır: picker'lar Alt+Down ile açılır; slider'lar ok tuşlarıyla, Page Up ve Page Down'la hareket eder.",
+  "[HtmlEditor](/htmleditor)": "[HtmlEditor](/htmleditor)",
+  "Formatted text as HTML: headings, lists, quotes, code, links, images and tables, with a toolbar.": "HTML olarak tutulan biçimli metin: başlıklar, listeler, alıntılar, kod, link'ler, görseller ve tablolar; bir toolbar ile."
 }

@@ -40,6 +40,7 @@ export const GROUPS = [
       { id: 'editors', label: 'Overview', title: 'Editors', path: '/editors', related: ['textbox', 'datebox', 'validationsummary'] },
       { id: 'textbox', label: 'TextBox', title: 'TextBox', path: '/textbox', related: ['textarea', 'numberbox', 'control'] },
       { id: 'textarea', label: 'TextArea', title: 'TextArea', path: '/textarea', related: ['textbox', 'numberbox'] },
+      { id: 'htmleditor', label: 'HtmlEditor', title: 'HtmlEditor', path: '/htmleditor', related: ['textarea', 'markdown'] },
       { id: 'expressioneditor', label: 'ExpressionEditor', title: 'ExpressionEditor', path: '/expressioneditor', related: ['expressions', 'textarea', 'filterbuilder'] },
       { id: 'numberbox', label: 'NumberBox', title: 'NumberBox', path: '/numberbox', related: ['textbox', 'slider'] },
       { id: 'datebox', label: 'DateBox', title: 'DateBox', path: '/datebox', related: ['calendar', 'textbox'] },

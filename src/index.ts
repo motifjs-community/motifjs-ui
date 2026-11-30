@@ -7,6 +7,7 @@ export { TextBox } from './components/textbox/TextBox';
 export type { TextBoxProps } from './components/textbox/text-box-props';
 export type { TextBoxType } from './components/textbox/text-box-type';
 export * from './components/textarea';
+export * from './components/htmleditor';
 export * from './components/numberbox';
 export * from './components/slider';
 export * from './components/checkbox';

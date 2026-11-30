@@ -6688,6 +6688,208 @@
     background-color: currentcolor;
   }
 
+  .mx-html-editor__bar {
+    border-style: var(--_html-editor-bar-border-style, solid);
+    border-block-start-width: 0px;
+    border-inline-end-width: 0px;
+    border-block-end-width: var(--_html-editor-bar-border-bottom-width, 0px);
+    border-inline-start-width: 0px;
+    border-block-end-color: var(--_html-editor-bar-border-bottom-color, currentcolor);
+  }
+
+  .mx-html-editor__surface {
+    padding-block-start: var(--_html-editor-surface-padding-block, 0px);
+    padding-inline-end: var(--_html-editor-surface-padding-inline, 0px);
+    padding-block-end: var(--_html-editor-surface-padding-block, 0px);
+    padding-inline-start: var(--_html-editor-surface-padding-inline, 0px);
+  }
+
+  .mx-html-editor__surface[data-empty][data-placeholder]::before {
+    color: var(--_html-editor-placeholder-color, inherit);
+  }
+
+  .mx-html-editor__source {
+    padding-block-start: var(--_html-editor-source-padding-block, 0px);
+    padding-inline-end: var(--_html-editor-source-padding-inline, 0px);
+    padding-block-end: var(--_html-editor-source-padding-block, 0px);
+    padding-inline-start: var(--_html-editor-source-padding-inline, 0px);
+    font-size: var(--_html-editor-source-font-size, inherit);
+    line-height: var(--_html-editor-source-line-height, inherit);
+  }
+
+  .mx-html-editor__form {
+    padding-block-start: var(--_html-editor-form-padding, 0px);
+    padding-inline-end: var(--_html-editor-form-padding, 0px);
+    padding-block-end: var(--_html-editor-form-padding, 0px);
+    padding-inline-start: var(--_html-editor-form-padding, 0px);
+    gap: var(--_html-editor-form-gap, normal);
+  }
+
+  .mx-html-editor__actions {
+    padding-block-start: var(--_html-editor-actions-padding-top, 0px);
+    gap: var(--_html-editor-actions-gap, normal);
+  }
+
+  .mx-html-editor__h1 {
+    font-size: var(--_html-editor-h1-font-size, inherit);
+    font-weight: var(--_html-editor-h1-font-weight, inherit);
+    line-height: var(--_html-editor-h1-line-height, inherit);
+  }
+
+  .mx-html-editor__h2 {
+    font-size: var(--_html-editor-h2-font-size, inherit);
+    font-weight: var(--_html-editor-h2-font-weight, inherit);
+    line-height: var(--_html-editor-h2-line-height, inherit);
+  }
+
+  .mx-html-editor__h3 {
+    font-size: var(--_html-editor-h3-font-size, inherit);
+    font-weight: var(--_html-editor-h3-font-weight, inherit);
+    line-height: var(--_html-editor-h3-line-height, inherit);
+  }
+
+  .mx-html-editor__h4 {
+    font-size: var(--_html-editor-h4-font-size, inherit);
+    font-weight: var(--_html-editor-h4-font-weight, inherit);
+    line-height: var(--_html-editor-h4-line-height, inherit);
+  }
+
+  .mx-html-editor__h5 {
+    font-size: var(--_html-editor-h5-font-size, inherit);
+    font-weight: var(--_html-editor-h5-font-weight, inherit);
+    line-height: var(--_html-editor-h5-line-height, inherit);
+  }
+
+  .mx-html-editor__h6 {
+    color: var(--_html-editor-h6-color, inherit);
+    font-size: var(--_html-editor-h6-font-size, inherit);
+    font-weight: var(--_html-editor-h6-font-weight, inherit);
+    line-height: var(--_html-editor-h6-line-height, inherit);
+  }
+
+  .mx-html-editor__strong {
+    font-weight: var(--_html-editor-strong-font-weight, inherit);
+  }
+
+  .mx-html-editor__link {
+    color: var(--_html-editor-link-color, inherit);
+    text-decoration-line: var(--_html-editor-link-text-decoration, none);
+  }
+
+  .mx-html-editor__link:hover {
+    text-decoration-line: var(--_html-editor-link-hover-text-decoration, var(--_html-editor-link-text-decoration, none));
+  }
+
+  .mx-html-editor__inline-code {
+    padding-inline-end: var(--_html-editor-inline-code-padding-inline, 0px);
+    padding-inline-start: var(--_html-editor-inline-code-padding-inline, 0px);
+    background-color: var(--_html-editor-inline-code-bg, transparent);
+    border-start-start-radius: var(--_html-editor-inline-code-radius, 0px);
+    border-start-end-radius: var(--_html-editor-inline-code-radius, 0px);
+    border-end-start-radius: var(--_html-editor-inline-code-radius, 0px);
+    border-end-end-radius: var(--_html-editor-inline-code-radius, 0px);
+    font-size: var(--_html-editor-inline-code-font-size, inherit);
+  }
+
+  .mx-html-editor__quote {
+    padding-inline-start: var(--_html-editor-quote-padding-start, 0px);
+    border-style: var(--_html-editor-quote-border-style, solid);
+    border-block-start-width: 0px;
+    border-inline-end-width: 0px;
+    border-block-end-width: 0px;
+    border-inline-start-width: var(--_html-editor-quote-border-start-width, 0px);
+    border-inline-start-color: var(--_html-editor-quote-border-start-color, currentcolor);
+    color: var(--_html-editor-quote-color, inherit);
+  }
+
+  .mx-html-editor__list {
+    padding-inline-start: var(--_html-editor-list-padding-start, 0px);
+  }
+
+  .mx-html-editor__rule {
+    border-style: var(--_html-editor-rule-border-style, solid);
+    border-block-start-width: var(--_html-editor-rule-border-top-width, var(--_html-editor-rule-border-width, 0px));
+    border-inline-end-width: var(--_html-editor-rule-border-width, 0px);
+    border-block-end-width: var(--_html-editor-rule-border-width, 0px);
+    border-inline-start-width: var(--_html-editor-rule-border-width, 0px);
+    border-block-start-color: var(--_html-editor-rule-border-top-color, currentcolor);
+  }
+
+  .mx-html-editor__code-block {
+    background-color: var(--_html-editor-code-block-bg, transparent);
+    border-style: var(--_html-editor-code-block-border-style, solid);
+    border-block-start-width: var(--_html-editor-code-block-border-width, 0px);
+    border-inline-end-width: var(--_html-editor-code-block-border-width, 0px);
+    border-block-end-width: var(--_html-editor-code-block-border-width, 0px);
+    border-inline-start-width: var(--_html-editor-code-block-border-width, 0px);
+    border-block-start-color: var(--_html-editor-code-block-border-color, currentcolor);
+    border-inline-end-color: var(--_html-editor-code-block-border-color, currentcolor);
+    border-block-end-color: var(--_html-editor-code-block-border-color, currentcolor);
+    border-inline-start-color: var(--_html-editor-code-block-border-color, currentcolor);
+    border-start-start-radius: var(--_html-editor-code-block-radius, 0px);
+    border-start-end-radius: var(--_html-editor-code-block-radius, 0px);
+    border-end-start-radius: var(--_html-editor-code-block-radius, 0px);
+    border-end-end-radius: var(--_html-editor-code-block-radius, 0px);
+  }
+
+  .mx-html-editor__code-text {
+    padding-block-start: var(--_html-editor-code-text-padding-block, 0px);
+    padding-inline-end: var(--_html-editor-code-text-padding-inline, 0px);
+    padding-block-end: var(--_html-editor-code-text-padding-block, 0px);
+    padding-inline-start: var(--_html-editor-code-text-padding-inline, 0px);
+    font-size: var(--_html-editor-code-text-font-size, inherit);
+    line-height: var(--_html-editor-code-text-line-height, inherit);
+    white-space: var(--_html-editor-code-text-white-space, inherit);
+  }
+
+  .mx-html-editor__table {
+    border-style: var(--_html-editor-table-border-style, solid);
+    border-block-start-width: var(--_html-editor-table-border-width, 0px);
+    border-inline-end-width: var(--_html-editor-table-border-width, 0px);
+    border-block-end-width: var(--_html-editor-table-border-width, 0px);
+    border-inline-start-width: var(--_html-editor-table-border-width, 0px);
+    border-block-start-color: var(--_html-editor-table-border-color, currentcolor);
+    border-inline-end-color: var(--_html-editor-table-border-color, currentcolor);
+    border-block-end-color: var(--_html-editor-table-border-color, currentcolor);
+    border-inline-start-color: var(--_html-editor-table-border-color, currentcolor);
+  }
+
+  .mx-html-editor__cell {
+    padding-block-start: var(--_html-editor-cell-padding-block, 0px);
+    padding-inline-end: var(--_html-editor-cell-padding-inline, 0px);
+    padding-block-end: var(--_html-editor-cell-padding-block, 0px);
+    padding-inline-start: var(--_html-editor-cell-padding-inline, 0px);
+    border-style: var(--_html-editor-cell-border-style, solid);
+    border-block-start-width: var(--_html-editor-cell-border-width, 0px);
+    border-inline-end-width: var(--_html-editor-cell-border-width, 0px);
+    border-block-end-width: var(--_html-editor-cell-border-width, 0px);
+    border-inline-start-width: var(--_html-editor-cell-border-width, 0px);
+    border-block-start-color: var(--_html-editor-cell-border-color, currentcolor);
+    border-inline-end-color: var(--_html-editor-cell-border-color, currentcolor);
+    border-block-end-color: var(--_html-editor-cell-border-color, currentcolor);
+    border-inline-start-color: var(--_html-editor-cell-border-color, currentcolor);
+  }
+
+  th.mx-html-editor__cell {
+    background-color: var(--_html-editor-cell-head-bg, transparent);
+    font-weight: var(--_html-editor-cell-head-font-weight, inherit);
+  }
+
+  .mx-html-editor__image {
+    border-start-start-radius: var(--_html-editor-image-radius, 0px);
+    border-start-end-radius: var(--_html-editor-image-radius, 0px);
+    border-end-start-radius: var(--_html-editor-image-radius, 0px);
+    border-end-end-radius: var(--_html-editor-image-radius, 0px);
+    outline-style: solid;
+    outline-width: 0px;
+  }
+
+  .mx-html-editor__image[data-selected] {
+    outline-style: var(--_html-editor-image-selected-outline-style, solid);
+    outline-width: var(--_html-editor-image-selected-outline-width, 0px);
+    outline-color: var(--_html-editor-image-selected-outline-color, currentcolor);
+  }
+
   .mx-panel {
     border-style: solid;
     border-block-start-width: 0px;

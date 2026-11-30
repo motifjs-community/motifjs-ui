@@ -6,6 +6,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- `HtmlEditor`: a field that edits formatted text and gives HTML as its value. Paragraphs, headings, code blocks;
+  bold, italic, underline, strikethrough, code, subscript and superscript; bulleted and numbered lists with indents;
+  alignment; links, images and tables through small dialogs; quotes and horizontal lines; clearing the formatting;
+  undo and redo; the HTML source to edit as text. A toolbar (`toolbar`) whose items move into its "more" menu when
+  they do not fit, the usual keys (Ctrl/Cmd+B, I, U, K, Z, Y and more, Tab in lists and tables, Alt+F10 to the
+  toolbar), `execute(command)`, `canExecute`, `insertHtml`, `selectedHtml`, `height`, `minHeight`, `placeholder`,
+  `sourceView`, `spellcheck`, `uploadImage` and `dataImages`, and the label, help text and validation of every field.
+  What it reads (a value set, a paste, a drop, the source) keeps only what it can show, so no script, style, event
+  attribute or `javascript:` address gets in, and its value is always the HTML it writes. The text is kept as a
+  document of its own and drawn by the kit, so typing never has the browser rewrite it, and an input method's text is
+  read once it is composed. Its blocks look as Markdown's do in every design language (tokens `html-editor.*`); its
+  kit strings are `htmlEditor*`; 25 new glyphs for its toolbar. The docs have its page.
+
 ## [0.1.0-beta.21] - 2026-11-30
 
 Needs `@motifx/core` 1.2.0-rc.31, `@motifx-community/data` 0.1.0-beta.3 and `@motifx-community/design-system`
