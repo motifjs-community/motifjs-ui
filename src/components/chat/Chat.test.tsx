@@ -352,6 +352,7 @@ describe('Chat: requests', () => {
     expect(choices(chat)[1].hasAttribute('data-checked')).toBe(true);
     const input = $(chat, '.mx-chat__ask[data-kind="choices"] .mx-chat__ask-other input') as HTMLInputElement;
     expect(document.activeElement).toBe(input);
+    expect(input.closest('.mx-field')!.hasAttribute('data-stretch')).toBe(true);
     input.value = 'Run the tests first';
     input.dispatchEvent(new InputEvent('input', { bubbles: true }));
     key(input, 'Enter');
@@ -492,6 +493,18 @@ describe('Chat: requests', () => {
     expect(shown($(chat, '.mx-chat__ask-missing'))).toBe(false);
     ($(chat, '.mx-chat__ask-submit') as HTMLElement).click();
     await expect(asked).resolves.toEqual({ declined: false, answers: [{ id: '2', values: ['B', 'C'] }] });
+  });
+
+  it('gives every box to write in the width of its place: the composer\'s, "Other" and a free answer', () => {
+    const chat = chatOf();
+    const stretched = (el: Element | null) => !!el?.closest('.mx-field')?.hasAttribute('data-stretch');
+    expect(stretched(area(chat))).toBe(true);
+    chat.send('Go');
+    void chat.reply().questions([{ text: 'Which?', options: [{ label: 'A' }] }, { text: 'Anything else?' }]);
+    $$(chat, '.mx-chat__ask-option')[1].click();
+    expect(stretched($(chat, '.mx-chat__ask-other input'))).toBe(true);
+    $$(chat, '.mx-chat__ask-tab')[1].click();
+    expect(stretched($(chat, '.mx-chat__ask-free textarea'))).toBe(true);
   });
 
   it('leaves the decision to the model with "Decide for me"', async () => {
@@ -774,6 +787,7 @@ describe('Chat: history', () => {
     actionsOf(chat, 0)[1].click();
     const box = $(chat, '.mx-chat__edit textarea') as HTMLTextAreaElement;
     expect(box.value).toBe('First');
+    expect(box.closest('.mx-field')!.hasAttribute('data-stretch')).toBe(true);
     expect(shown($$(chat, '.mx-chat__question')[0].querySelector<HTMLElement>('.mx-chat__bubble'))).toBe(false);
     box.value = 'First, again';
     box.dispatchEvent(new InputEvent('input', { bubbles: true }));

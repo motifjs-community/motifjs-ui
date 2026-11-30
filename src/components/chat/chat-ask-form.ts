@@ -172,7 +172,7 @@ export class ChatAskForm {
         this.drawPreview(Math.max(0, this.options.findIndex((_, k) => this.isTaken(k))));
       }
       if (q.other !== false) {
-        const box = new TextBox({ placeholder: strings.chatOtherHint, onEnter: () => this.otherEntered() });
+        const box = new TextBox({ placeholder: strings.chatOtherHint, stretch: true, onEnter: () => this.otherEntered() });
         box.class.add('mx-chat__ask-other');
         box.value = draft.other;
         box.motif.on('input', () => {
@@ -184,7 +184,7 @@ export class ChatAskForm {
         this.otherBox = box;
       }
     } else {
-      const box = new TextArea({ rows: 2, autoGrow: true, placeholder: strings.chatOtherHint });
+      const box = new TextArea({ rows: 2, autoGrow: true, stretch: true, placeholder: strings.chatOtherHint });
       box.class.add('mx-chat__ask-free');
       box.value = draft.text;
       box.motif.on('input', () => {

@@ -45,7 +45,7 @@ export class ChatChoicesView {
     this.list = part<HTMLDivElement>(body, 'div', 'mx-chat__ask-options');
     put(this.list, 'role', 'group');
     put(this.list, 'aria-labelledby', id);
-    this.box = new TextBox({ onEnter: () => this.take(this.boxFor) });
+    this.box = new TextBox({ stretch: true, onEnter: () => this.take(this.boxFor) });
     this.box.class.add('mx-chat__ask-other');
     this.box.motif.on('keydown', (_, e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;

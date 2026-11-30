@@ -101,7 +101,7 @@ export class ChatComposer extends Control<HTMLDivElement, ChatComposerProps> {
     this.field = part<HTMLDivElement>(this, 'div', 'mx-chat-composer__field');
     this.filesRow = part<HTMLDivElement>(this.field, 'div', 'mx-chat-composer__files');
     kept(this.filesRow, false);
-    this.box = new TextArea({ rows: 1, autoGrow: true, submitOnEnter: true, onEnter: () => this.send() });
+    this.box = new TextArea({ rows: 1, autoGrow: true, stretch: true, submitOnEnter: true, onEnter: () => this.send() });
     this.box.class.add('mx-chat-composer__box');
     this.field.controls.add(this.box);
     const tools = part<HTMLDivElement>(this.field, 'div', 'mx-chat-composer__tools');

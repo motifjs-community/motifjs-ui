@@ -132,7 +132,7 @@ export class ChatQuestionView {
   private edit(): void {
     if (this.editor) return;
     const row = part<HTMLDivElement>(this.row, 'div', 'mx-chat__edit');
-    const box = new TextArea({ rows: 1, autoGrow: true, maxRows: 12, submitOnEnter: true, onEnter: () => this.sendEdit() });
+    const box = new TextArea({ rows: 1, autoGrow: true, maxRows: 12, stretch: true, submitOnEnter: true, onEnter: () => this.sendEdit() });
     box.class.add('mx-chat__edit-box');
     box.value = this.said;
     box.motif.on('keydown', (_, e: KeyboardEvent) => {
