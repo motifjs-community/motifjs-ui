@@ -691,5 +691,16 @@
   "Data layer: Pivots and loading in parts": "Data layer: Pivot'lar ve parça parça yükleme",
   "Custom adapters and API": "Custom adapter'lar ve API",
   "Data layer: Custom adapters and API reference": "Data layer: Custom adapter'lar ve API referansı",
-  "New versions are released often, and parts of the API may change before the stable release. [See what changed](https://github.com/motifjs-community/motifjs-data/blob/main/CHANGELOG.md)": "Sık sık yeni sürüm çıkıyor; API'nin bazı kısımları stable sürümden önce değişebilir. [Değişikliklere bakın](https://github.com/motifjs-community/motifjs-data/blob/main/CHANGELOG.md)"
+  "New versions are released often, and parts of the API may change before the stable release. [See what changed](https://github.com/motifjs-community/motifjs-data/blob/main/CHANGELOG.md)": "Sık sık yeni sürüm çıkıyor; API'nin bazı kısımları stable sürümden önce değişebilir. [Değişikliklere bakın](https://github.com/motifjs-community/motifjs-data/blob/main/CHANGELOG.md)",
+  "AI chat": "AI chat",
+  "Chat": "Chat",
+  "Markdown": "Markdown",
+  "String": "String",
+  "Toolbar: API reference": "Toolbar: API referansı",
+  "Toolbar: Customization": "Toolbar: Özelleştirme",
+  "Usage": "Kullanım",
+  "Used for": "Kullanım yeri",
+  "What the Enter key of an on-screen keyboard says: `enter`, `done`, `go`, `next`, `previous`, `search` or `send`. It does not change what Enter does.": "Ekran klavyesinin Enter tuşunun ne söylediği: `enter`, `done`, `go`, `next`, `previous`, `search` ya da `send`. Enter'ın ne yaptığını değiştirmez.",
+  "Diagram": "Diagram",
+  "None": "Yok"
 }

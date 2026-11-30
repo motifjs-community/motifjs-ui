@@ -36,5 +36,6 @@
   "Occurs when the drag ends (`x`, `y`, `target`, `dropped`).": "Sürükleme bittiğinde tetiklenir (`x`, `y`, `target`, `dropped`).",
   "The current position.": "Geçerli konum.",
   "Indicates that a drag is in progress.": "Bir sürüklemenin sürdüğünü söyler.",
-  "The handle that `handle` names, which takes the pointer and the keyboard; `null` when the draggable itself takes them.": "`handle`'ın adlandırdığı, pointer'ı ve klavyeyi alan handle; bunları draggable'ın kendisi alıyorsa `null`."
+  "The handle that `handle` names, which takes the pointer and the keyboard; `null` when the draggable itself takes them.": "`handle`'ın adlandırdığı, pointer'ı ve klavyeyi alan handle; bunları draggable'ın kendisi alıyorsa `null`.",
+  "The draggable. `data-dragging`, `data-handle`, `data-clone`, `data-axis`, and `data-landing` until the place a drag let it go is drawn (a move by the keys or the model glides, a drop does not).": "Draggable. `data-dragging`, `data-handle`, `data-clone`, `data-axis` ve sürüklemenin bıraktığı yer çizilene kadar `data-landing` (tuşlarla ya da model'le yapılan taşıma süzülür, bırakma süzülmez)."
 }

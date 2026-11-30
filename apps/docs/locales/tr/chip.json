@@ -47,5 +47,6 @@
   "The accessible name of the group (“Diet”).": "Grubun accessible name'i (“Beslenme”).",
   "ChipGroup events, properties and methods": "ChipGroup event'leri, property'leri ve method'ları",
   "The chips in order, including those from JSX lists.": "Chip'ler, JSX listelerinden gelenler dahil, sırasıyla.",
-  "Indicates whether the chip for `value` is selected.": "`value` chip'inin seçili olup olmadığını söyler."
+  "Indicates whether the chip for `value` is selected.": "`value` chip'inin seçili olup olmadığını söyler.",
+  "The remove button is named “Remove Ada” in the kit language. Keyboard users reach it with Delete on the chip, which names Delete and Backspace as its shortcuts (`aria-keyshortcuts`). A chip that is a button or an option itself holds no button inside: its remove mark is then for the pointer only (`aria-hidden`), and the keys remove it.": "Kaldırma button'ının adı kit dilinde “Ada öğesini kaldır” olur. Klavye kullananlar ona chip üzerinde Delete ile ulaşır; chip de kısayolları olarak Delete ile Backspace'i bildirir (`aria-keyshortcuts`). Kendisi bir button ya da option olan chip'in içinde ayrıca bir button durmaz: kaldırma işareti o zaman yalnızca pointer içindir (`aria-hidden`); chip'i tuşlar kaldırır."
 }

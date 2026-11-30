@@ -115,5 +115,9 @@
   "How long the try took, in milliseconds.": "Denemenin sürdüğü süre, milisaniye olarak.",
   "The address the changes are sent to.": "Değişikliklerin gönderildiği adres.",
   "Writes the body from the changes; it is sent as JSON.": "Body'yi değişikliklerden yazar; JSON olarak gönderilir.",
-  "Reads the answer into one result per change, in order: `{ ok: true, row? }` or `{ ok: false, error }`.": "Response'u sırayla, her değişiklik için bir sonuç olarak okur: `{ ok: true, row? }` ya da `{ ok: false, error }`."
+  "Reads the answer into one result per change, in order: `{ ok: true, row? }` or `{ ok: false, error }`.": "Response'u sırayla, her değişiklik için bir sonuç olarak okur: `{ ok: true, row? }` ya da `{ ok: false, error }`.",
+  "HttpAdapterOptions": "HttpAdapterOptions",
+  "HttpRequest": "HttpRequest",
+  "HttpResponse": "HttpResponse",
+  "RestBatch": "RestBatch"
 }

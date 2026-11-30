@@ -95,5 +95,6 @@
   "The fields that hold a list of values; their conditions are written with `any()`.": "Değer listesi tutan field'ler; condition'ları `any()` ile yazılır.",
   "Function": "Function",
   "Returns the filter as an OData v4 `$filter` that keeps the rows it keeps in memory, or `'true'` when it keeps every row. Throws a `TypeError` for a value its field type cannot hold, and for a condition OData cannot write.": "Filter'ı, memory'de tuttuğu row'ları tutan bir OData v4 `$filter` metni olarak döner; her row'u tutuyorsa `'true'` döner. Field type'ının tutamayacağı bir değer ve OData'nın yazamayacağı bir condition için `TypeError` fırlatır.",
-  "Returns a value as an OData v4 literal: `'O''Brien'`, `12.5`, `true`, `2024-03-05`, a GUID without quotes. Throws a `TypeError` for a value the type cannot hold.": "Değeri OData v4 literal'i olarak döner: `'O''Brien'`, `12.5`, `true`, `2024-03-05`, tırnaksız bir GUID. Type'ın tutamayacağı bir değer için `TypeError` fırlatır."
+  "Returns a value as an OData v4 literal: `'O''Brien'`, `12.5`, `true`, `2024-03-05`, a GUID without quotes. Throws a `TypeError` for a value the type cannot hold.": "Değeri OData v4 literal'i olarak döner: `'O''Brien'`, `12.5`, `true`, `2024-03-05`, tırnaksız bir GUID. Type'ın tutamayacağı bir değer için `TypeError` fırlatır.",
+  "CORS": "CORS"
 }

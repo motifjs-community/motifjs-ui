@@ -43,5 +43,6 @@
   "[Expression language](/expressions)": "[Expression language](/expressions)",
   "Reading, checking and working out expressions; the types of what steps give.": "Expression'ları okuma, denetleme ve hesaplama; adımların verdiklerinin type'ları.",
   "[API reference](/diagram/api)": "[API referansı](/diagram/api)",
-  "The history, drawing again, and the statuses of a run.": "Geçmiş, yeniden çizme ve bir çalıştırmanın durumları."
+  "The history, drawing again, and the statuses of a run.": "Geçmiş, yeniden çizme ve bir çalıştırmanın durumları.",
+  "[ExpressionEditor](/expressioneditor)": "[ExpressionEditor](/expressioneditor)"
 }

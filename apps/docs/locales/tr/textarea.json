@@ -34,5 +34,7 @@
   "The native `<textarea>`.": "Native `<textarea>`.",
   "Sets focus on the textarea.": "Focus'u textarea'ya verir.",
   "Occurs when the user presses Ctrl+Enter (Cmd+Enter). `e`: `{ value, source, event }`.": "Kullanıcı Ctrl+Enter'a (Cmd+Enter) bastığında tetiklenir. `e`: `{ value, source, event }`.",
-  "DOM events from the textarea bubble up to the field.": "Textarea'dan çıkan DOM event'leri field'e kadar yükselir."
+  "DOM events from the textarea bubble up to the field.": "Textarea'dan çıkan DOM event'leri field'e kadar yükselir.",
+  "Where the selection starts and ends in the text; the caret when nothing is selected.": "Seçimin metinde başladığı ve bittiği yer; bir şey seçili değilken imleç.",
+  "Selects from `start` to `end`, or puts the caret at `start` alone.": "`start`'tan `end`'e kadar seçer ya da yalnızca imleci `start`'a koyar."
 }

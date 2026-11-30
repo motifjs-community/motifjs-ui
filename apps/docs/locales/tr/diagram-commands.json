@@ -14,5 +14,7 @@
   "Undo and redo.": "Geri alır ve yineler.",
   "Zoom in, zoom out, fit the nodes into view.": "Yakınlaştırır, uzaklaştırır, node'ları görünüme sığdırır.",
   "Undo and redo, the clipboard and alignment, as commands that the app’s toolbars and menus name and the user runs with keys of their choice.": "Geri alma ve yineleme, pano ve hizalama; uygulamanın toolbar'ları ve menüleri bunları birer komut olarak anar, kullanıcı da kendi seçtiği tuşlarla çalıştırır.",
-  "Places the nodes as `layoutOptions` says, gliding.": "Node'ları `layoutOptions` değerine göre, süzülerek yerleştirir."
+  "Places the nodes as `layoutOptions` says, gliding.": "Node'ları `layoutOptions` değerine göre, süzülerek yerleştirir.",
+  "Ctrl+D": "Ctrl+D",
+  "Ctrl+A": "Ctrl+A"
 }
