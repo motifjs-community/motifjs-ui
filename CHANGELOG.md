@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.1.0-beta.21] - 2026-11-30
+
+Needs `@motifx/core` 1.2.0-rc.31, `@motifx-community/data` 0.1.0-beta.3 and `@motifx-community/design-system`
+0.1.0-beta.4.
+
 ### Fixed
 
 - `DataGrid`: rows given while the grid waited to be built (in a part held by `x-wait`, such as `Tabs` waiting for

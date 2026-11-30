@@ -1,6 +1,6 @@
 # PivotGrid: State and selection
 
-> PivotGrid · @motifx-community/ui 0.1.0-beta.20
+> PivotGrid · @motifx-community/ui 0.1.0-beta.21
 
 What the user arranges and opens, kept in the browser or saved and given back from code, and the cells the user selects and copies to a spreadsheet.
 

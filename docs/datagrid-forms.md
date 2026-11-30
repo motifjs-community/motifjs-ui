@@ -1,6 +1,6 @@
 # DataGrid: Edit forms and popups
 
-> DataGrid · @motifx-community/ui 0.1.0-beta.20
+> DataGrid · @motifx-community/ui 0.1.0-beta.21
 
 ## Edit forms and popups
 
