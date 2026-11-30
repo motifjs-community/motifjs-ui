@@ -166,7 +166,7 @@ import { TreeView } from '@motifx-community/ui';
 
       <Section anchor="data" title="Flat data, fields and templates">
         <p>
-          <Rich text="Flat rows reference their parent through `parentField`, which defaults to `parentId`. Any field can be a property name or a function. `itemTemplate` customizes a row's content: what it adds to its `host` goes with the row, and a cleanup it returns, for what lives outside the row, runs as the row goes (drawn again or the tree gone; a closed row's rows stay drawn). `enabledField` and `enabledField` and `expandedField` apply per row." />
+          <Rich text="Flat rows reference their parent through `parentField`, which defaults to `parentId`. Any field can be a property name or a function. `itemTemplate` customizes a row's content: what it adds to its `host` goes with the row, and a cleanup it returns, for what lives outside the row, runs as the row goes (drawn again or the tree gone; a closed row's rows stay drawn). `enabledField` and `expandedField` apply per row." />
         </p>
         <Example files={code('FlatData.tsx', 'entry.ts')} stack>
           <FlatData />
