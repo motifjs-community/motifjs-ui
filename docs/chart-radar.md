@@ -1,6 +1,6 @@
 # Chart: Radar
 
-> Charts · @motifx-community/ui 0.1.0-beta.18
+> Charts · @motifx-community/ui 0.1.0-beta.19
 
 A radar compares several measures at once, for one or more items.
 

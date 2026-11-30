@@ -1,6 +1,6 @@
 # Window and dialog
 
-> Navigation · @motifx-community/ui 0.1.0-beta.18
+> Navigation · @motifx-community/ui 0.1.0-beta.19
 
 A window or dialog built on the native `<dialog>` element. A single form can be shown as modeless or modal, depending on how you open it. It has a title bar, can be moved, resized, minimized and maximized, and Enter and Escape activate its buttons. Forms can open other forms, and `messageBox` and `confirm` cover common prompts.
 
@@ -204,6 +204,49 @@ export class RenameForm extends MxForm {
 }
 ```
 
+## Content that fills the window
+
+Content taller than the window scrolls in the content area, its padding scrolling with it. Content that is only a part that scrolls by itself (`DataGrid`, `PivotGrid`, `TreeView`, `ScrollView`, `Scheduler`, `Chat`, `Diagram`, `TabDocumentManager`, `SplitContainer`, `DockPanel`, `TileView` or a scrolling `Panel`) has no padding around it: the part fills the content area, grows with the window, and its scroll bar stands at the window's edge. `padding` sets the space for any content and takes precedence.
+
+```tsx
+import type { Component } from '@motifx/core';
+import { Button, DataGrid, MxForm } from '@motifx-community/ui';
+import type { GridColumn } from '@motifx-community/ui';
+
+type Order = { id: number; customer: string; total: number };
+
+const orders: Order[] = Array.from({ length: 300 }, (_, i) => ({ id: i + 1, customer: `Customer ${(i % 40) + 1}`, total: ((i * 37) % 900) + 100 }));
+
+const columns: GridColumn<Order>[] = [
+  { field: 'id', title: 'No.', type: 'number', width: 80 },
+  { field: 'customer', title: 'Customer', flex: 1 },
+  { field: 'total', title: 'Total', type: 'number', format: { style: 'currency', currency: 'EUR' }, width: 130 },
+];
+
+/** A window whose content is a grid: the grid fills the content area to its edges and grows with the window. */
+export default function GridWindow() {
+  let host: Component<HTMLDivElement> | null = null;
+
+  const open = () => {
+    const form = new MxForm({
+      title: 'Orders',
+      showMaximize: true,
+      width: '34rem',
+      height: '24rem',
+      content: <DataGrid rows={orders} rowKey="id" columns={columns} label="Orders" locale="en" />,
+    });
+    form.show(host!);
+  };
+
+  return (
+    <>
+      <Button text="Open the orders" variant="outline" onclick={open} />
+      <div ref={(c: Component<HTMLDivElement>) => (host = c)} />
+    </>
+  );
+}
+```
+
 ## Events
 
 `onClosing` can keep the form open, in this case while it has unsaved changes. `reason` distinguishes a user action (close button, Escape) from a programmatic close and from the owner being disposed.
@@ -385,6 +428,7 @@ export default function Localization() {
 | `title` | `Bind<string>` | `''` | The title in the title bar, which also names the form. This is the same property as `text`. |
 | `content` | `Bind<ComponentBase \| null>` | — | Content for the content area, in addition to JSX children and `view()`. |
 | `footer` | `Bind<ComponentBase \| null>` | — | A non-scrolling row below the content, for buttons. |
+| `padding` | `Bind<LayoutSpace>` | The theme's | The space inside the content area's edges, one to four values as in CSS. See [Content that fills the window](#fill). |
 | `icon` | `Bind<IconSource \| null>` | — | An icon at the start of the title bar. |
 | `showClose` | `Bind<boolean>` | `true` | Shows the close button. |
 | `showMinimize` | `Bind<boolean>` | `false` | Shows the minimize button, on modeless forms only. |

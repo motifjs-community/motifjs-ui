@@ -1,13 +1,13 @@
 # Layout
 
-> Navigation · @motifx-community/ui 0.1.0-beta.18
+> Navigation · @motifx-community/ui 0.1.0-beta.19
 
 Container controls for arranging other controls: `Stack` (a row or column), `Grid` (rows and columns), `Panel` (a plain box that can scroll), `GroupBox` (a titled frame), `DockPanel` (children docked to its edges) and `SplitContainer` (two panes with a splitter). All of them are controls, so they can disable and hide their content, and they lay out children added at any time.
 
 ## Import
 
 ```tsx
-import { Stack, Grid, Panel, GroupBox, DockPanel, SplitContainer, type LayoutSpace } from '@motifx-community/ui';
+import { Stack, Grid, Panel, GroupBox, DockPanel, SplitContainer, type LayoutSpace, type Responsive } from '@motifx-community/ui';
 ```
 
 ## Declarative and programmatic
@@ -399,6 +399,78 @@ export default function NestedSplit() {
 }
 ```
 
+## Responsive layouts
+
+Every layout prop of `Stack`, `Grid`, `DockPanel`, `Panel` and `GroupBox`, the `orientation` of `SplitContainer`, and the children's `grow`, cells, `dock` and anchors also take values per breakpoint: `columns={{ xs: 1, md: 2, xl: 4 }}`. A value holds from its breakpoint up to the next one given, and below the narrowest one given the default applies. A plain value works as before.
+
+The breakpoint is that of the room the container is laid out in, its parent's content box, not the window: a layout in a narrow pane, a split or a window changes even on a wide screen, and a sidebar docked at the side of a wide page still counts as wide. The widths are the design system's `breakpoint` scale, through the `layout.breakpoint.sm`, `md`, `lg` and `xl` tokens, which a theme can change. Only a container given a value per breakpoint follows its width, with the size observer; its first frame already uses the window's width, and `breakpoint` tells the one it is at.
+
+| Breakpoint | Width | Typically |
+| --- | --- | --- |
+| `xs` | Narrower than 560 px | A phone held upright. |
+| `sm` | 560 px and wider | A large phone, a narrow pane. |
+| `md` | 768 px and wider | A tablet held upright. |
+| `lg` | 1024 px and wider | A tablet on its side, a small desktop. |
+| `xl` | 1440 px and wider | A wide desktop. |
+
+```tsx
+import { createSignal, reactive } from '@motifx/core';
+import { Button, DockPanel, Grid, Panel, Slider, Stack } from '@motifx-community/ui';
+
+/**
+ * A page laid out by its own width, not the window's: drag the width (wider than the page's column, it scrolls sideways).
+ * The folders move from the side to the top, the cards go from three columns to one, the first card spans the row in
+ * between, and the gaps narrow.
+ */
+export default function ResponsiveLayout() {
+  const s = reactive({ width: 1000 });
+  const cards = createSignal<Grid | null>(null);
+
+  return (
+    <>
+      <Stack orientation="horizontal" wrap align="center" gap="md">
+        <Slider label="Width" x-model={() => s.width} min={320} max={1200} step={10} style="inline-size: 16rem" />
+        <output class="layout-breakpoint">{() => `${s.width} px, the cards at ${cards.value?.breakpoint ?? '…'}`}</output>
+      </Stack>
+      <Panel scrollable="horizontal" text="Responsive page" style="inline-size: 100%">
+        <Panel variant="outline" class="layout-responsive" style={() => `inline-size: ${s.width}px`}>
+          <DockPanel gap={{ xs: 'xs', md: 'sm' }} padding="sm">
+            <Stack dock={{ xs: 'top', md: 'start' }} orientation={{ xs: 'horizontal', md: 'vertical' }} wrap={{ xs: true, md: false }} gap="xs" role="group" aria-label="Folders">
+              <Button text="Inbox" size="sm" variant="outline" />
+              <Button text="Drafts" size="sm" variant="outline" />
+              <Button text="Sent" size="sm" variant="outline" />
+              <Button text="Archive" size="sm" variant="outline" />
+            </Stack>
+            <Grid columns={{ xs: 1, sm: 2, lg: 3 }} gap={{ xs: 'xs', md: 'sm' }} ref={(grid: Grid) => (cards.value = grid)}>
+              <Panel variant="card" padding="sm" columnSpan={{ xs: 1, sm: 2, lg: 1 }}>
+                <strong>Orders</strong>
+                <p>128 this week, 12 waiting to ship.</p>
+              </Panel>
+              <Panel variant="card" padding="sm">
+                <strong>Returns</strong>
+                <p>4 open, 2 of them waiting for the parcel.</p>
+              </Panel>
+              <Panel variant="card" padding="sm">
+                <strong>Reviews</strong>
+                <p>31 new, the average is 4.6 stars.</p>
+              </Panel>
+              <Panel variant="card" padding="sm">
+                <strong>Stock</strong>
+                <p>6 products are below their reorder level.</p>
+              </Panel>
+              <Panel variant="card" padding="sm">
+                <strong>Support</strong>
+                <p>9 tickets open, the oldest is 2 days old.</p>
+              </Panel>
+            </Grid>
+          </DockPanel>
+        </Panel>
+      </Panel>
+    </>
+  );
+}
+```
+
 ## Keyboard
 
 | Key | Description |
@@ -479,27 +551,27 @@ Every container also has the properties shared by `Control`: `enabled` and `disa
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `orientation` | `Bind<'horizontal' \| 'vertical'>` | `'vertical'` | `horizontal` follows the reading direction. |
-| `gap` | `Bind<LayoutSpace>` | `layout.gap` | The space between children. |
-| `padding` | `Bind<LayoutSpace>` | — | The space inside the edges. |
-| `align` | `Bind<LayoutAlign>` | `'stretch'` | Alignment across the direction: `start`, `center`, `end`, `stretch` or `baseline`. |
-| `justify` | `Bind<StackJustify>` | `'start'` | Alignment along the direction: `start`, `center`, `end`, `space-between`, `space-around` or `space-evenly`. |
-| `wrap` | `Bind<boolean>` | `false` | Moves children that do not fit to a new line. |
-| `reverse` | `Bind<boolean>` | `false` | Lays out children from the opposite end. The Tab order stays in document order. |
+| `orientation` | `Bind<Responsive<'horizontal' \| 'vertical'>>` | `'vertical'` | `horizontal` follows the reading direction. |
+| `gap` | `Bind<Responsive<LayoutSpace>>` | `layout.gap` | The space between children. |
+| `padding` | `Bind<Responsive<LayoutSpace>>` | — | The space inside the edges. |
+| `align` | `Bind<Responsive<LayoutAlign>>` | `'stretch'` | Alignment across the direction: `start`, `center`, `end`, `stretch` or `baseline`. |
+| `justify` | `Bind<Responsive<StackJustify>>` | `'start'` | Alignment along the direction: `start`, `center`, `end`, `space-between`, `space-around` or `space-evenly`. |
+| `wrap` | `Bind<Responsive<boolean>>` | `false` | Moves children that do not fit to a new line. |
+| `reverse` | `Bind<Responsive<boolean>>` | `false` | Lays out children from the opposite end. The Tab order stays in document order. |
 | `inline` | `Bind<boolean>` | `false` | Flows within a line of text, as wide as its children. |
 
 ### Grid props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `columns, rows` | `Bind<GridTracks>` | One column | See Tracks. |
-| `gap` | `Bind<LayoutSpace>` | `layout.gap` | The gap between rows and columns. |
-| `rowGap, columnGap` | `Bind<LayoutSpace>` | `gap` | The gap in one direction only. |
-| `padding` | `Bind<LayoutSpace>` | — | The space inside the edges. |
-| `autoRows, autoColumns` | `Bind<number \| string>` | `'auto'` | The size of implicit tracks. A number is in pixels. |
-| `flow` | `Bind<GridFlow>` | `'row'` | How children without a position fill the grid: `row`, `column`, `row dense` or `column dense`. |
-| `align` | `Bind<LayoutAlign>` | `'stretch'` | The vertical alignment of children in their cells. |
-| `justify` | `Bind<GridJustify>` | `'stretch'` | The horizontal alignment of children in their cells. |
+| `columns, rows` | `Bind<Responsive<GridTracks>>` | One column | See Tracks. |
+| `gap` | `Bind<Responsive<LayoutSpace>>` | `layout.gap` | The gap between rows and columns. |
+| `rowGap, columnGap` | `Bind<Responsive<LayoutSpace>>` | `gap` | The gap in one direction only. |
+| `padding` | `Bind<Responsive<LayoutSpace>>` | — | The space inside the edges. |
+| `autoRows, autoColumns` | `Bind<Responsive<number \| string>>` | `'auto'` | The size of implicit tracks. A number is in pixels. |
+| `flow` | `Bind<Responsive<GridFlow>>` | `'row'` | How children without a position fill the grid: `row`, `column`, `row dense` or `column dense`. |
+| `align` | `Bind<Responsive<LayoutAlign>>` | `'stretch'` | The vertical alignment of children in their cells. |
+| `justify` | `Bind<Responsive<GridJustify>>` | `'stretch'` | The horizontal alignment of children in their cells. |
 | `inline` | `Bind<boolean>` | `false` | Flows within a line of text. |
 
 ### Panel props
@@ -507,7 +579,7 @@ Every container also has the properties shared by `Control`: `enabled` and `disa
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `scrollable` | `Bind<boolean \| 'vertical' \| 'horizontal' \| 'both'>` | `false` | Scrolls its content. It then becomes a Tab stop, so the keyboard can scroll it. |
-| `padding` | `Bind<LayoutSpace>` | — | The space inside the edges. |
+| `padding` | `Bind<Responsive<LayoutSpace>>` | — | The space inside the edges. |
 | `variant` | `Bind<PanelVariant>` | `'plain'` | `plain`, `outline` (a border) or `card` (a card surface). |
 | `text` | `Bind<string>` | `''` | Names the panel, which makes it a region landmark with that name. |
 
@@ -518,22 +590,22 @@ Every container also has the properties shared by `Control`: `enabled` and `disa
 | `title` | `Bind<string>` | `''` | The legend. `&Address` makes Alt+A move focus to the first control inside. This is the same property as `text`. |
 | `collapsible` | `Bind<boolean>` | `false` | Makes the title a button that shows and hides the content. |
 | `collapsed` | `Bind<boolean>` | `false` | Hides the content (with `collapsible`). |
-| `padding` | `Bind<LayoutSpace>` | `layout.group-box.padding` | The space inside the frame. |
-| `gap` | `Bind<LayoutSpace>` | `layout.group-box.gap` | The space between children, which stack in a column. |
+| `padding` | `Bind<Responsive<LayoutSpace>>` | `layout.group-box.padding` | The space inside the frame. |
+| `gap` | `Bind<Responsive<LayoutSpace>>` | `layout.group-box.gap` | The space between children, which stack in a column. |
 | `variant` | `Bind<GroupBoxVariant>` | `'outline'` | `outline` (a frame with the title on its edge) or `plain` (the title above the content). |
 
 ### DockPanel props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `gap` | `Bind<LayoutSpace>` | — | The space between a docked child and the remaining area. |
-| `padding` | `Bind<LayoutSpace>` | — | The space inside the edges. |
+| `gap` | `Bind<Responsive<LayoutSpace>>` | — | The space between a docked child and the remaining area. |
+| `padding` | `Bind<Responsive<LayoutSpace>>` | — | The space inside the edges. |
 
 ### SplitContainer props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `orientation` | `Bind<'horizontal' \| 'vertical'>` | `'horizontal'` | `horizontal` places the panes side by side, as in Stack, and `vertical` stacks them. |
+| `orientation` | `Bind<Responsive<'horizontal' \| 'vertical'>>` | `'horizontal'` | `horizontal` places the panes side by side, as in Stack, and `vertical` stacks them. |
 | `position` | `Bind<SplitPosition>` | `'50%'` | The size of the pane that keeps its size (the first pane with `fixedPanel="none"`), in pixels, as a share, or as a CSS length. `x-model` binds it. |
 | `fixedPanel` | `Bind<'none' \| 'first' \| 'second'>` | `'none'` | The pane that keeps its size when the container is resized. With `none`, both grow and the position is kept as a share. |
 | `firstMinSize, secondMinSize` | `Bind<number>` | `0` | The minimum size of each pane, in pixels. |
@@ -547,11 +619,11 @@ Every container also has the properties shared by `Control`: `enabled` and `disa
 
 | Prop | Used by | Type | Description |
 | --- | --- | --- | --- |
-| `grow` | Stack | `Bind<boolean \| number>` | Takes the free space along the direction. Numbers share it proportionally. |
-| `row, column` | Grid | `Bind<number \| string>` | The starting line, counted from 1. A string is passed to CSS as is (`-1`). |
-| `rowSpan, columnSpan` | Grid | `Bind<number>` | The number of tracks it spans. |
-| `dock` | DockPanel | `Bind<Dock>` | `top`, `bottom`, `start`, `end`, `fill` (the default) or `float`. |
-| `left, top, right, bottom` | DockPanel | `Bind<number \| string>` | The anchors of a `float` child. A number is in pixels, and `left` plus `right` stretches it. |
+| `grow` | Stack | `Bind<Responsive<boolean \| number>>` | Takes the free space along the direction. Numbers share it proportionally. |
+| `row, column` | Grid | `Bind<Responsive<number \| string>>` | The starting line, counted from 1. A string is passed to CSS as is (`-1`). |
+| `rowSpan, columnSpan` | Grid | `Bind<Responsive<number>>` | The number of tracks it spans. |
+| `dock` | DockPanel | `Bind<Responsive<Dock>>` | `top`, `bottom`, `start`, `end`, `fill` (the default) or `float`. |
+| `left, top, right, bottom` | DockPanel | `Bind<Responsive<number \| string>>` | The anchors of a `float` child. A number is in pixels, and `left` plus `right` stretches it. |
 
 ### Properties
 
@@ -562,6 +634,7 @@ Every container also has the properties shared by `Control`: `enabled` and `disa
 | `SplitContainer.splitterPart` | read-only | The `role="separator"` part. |
 | `SplitContainer.value` | read/write | Maps to `position` for `x-model`. |
 | `GroupBox.legendPart` | read-only | The `<legend>` part. |
+| `breakpoint` | read-only | The breakpoint of the room the container is laid out in (`xs`, `sm`, `md`, `lg` or `xl`), by which its values per breakpoint are picked. See [Responsive layouts](#responsive). |
 
 ### Methods
 

@@ -1,6 +1,6 @@
 # PivotGrid: Remote data
 
-> PivotGrid · @motifx-community/ui 0.1.0-beta.18
+> PivotGrid · @motifx-community/ui 0.1.0-beta.19
 
 A pivot a server computes is read from it: the members open, or, where the server computes the parts of pivots too, only what the view reaches as it scrolls, so a large result never comes whole.
 

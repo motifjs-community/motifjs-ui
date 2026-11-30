@@ -1,6 +1,6 @@
 # PivotGrid: Summaries and display
 
-> PivotGrid · @motifx-community/ui 0.1.0-beta.18
+> PivotGrid · @motifx-community/ui 0.1.0-beta.19
 
 A data field sums up the rows of each cell. It shows that value as it is, or as a share of a total or of its parent, a change from the member before, a running total, or a calculation of your own.
 

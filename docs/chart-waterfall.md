@@ -1,6 +1,6 @@
 # Chart: Waterfall
 
-> Charts · @motifx-community/ui 0.1.0-beta.18
+> Charts · @motifx-community/ui 0.1.0-beta.19
 
 A waterfall shows how a starting value becomes an end value through changes up and down.
 

@@ -1,6 +1,6 @@
 # Design tokens
 
-> Get started · @motifx-community/ui 0.1.0-beta.18
+> Get started · @motifx-community/ui 0.1.0-beta.19
 
 The token system has five layers. The first four (primitives, design language scales, semantic tokens per theme, and density) come from `@motifx-community/design-system` and are listed here for reference. The fifth layer, component tokens, belongs to this kit: each component has its own tokens, written in `@layer mx.components`, and each one references a design system token. Every design language provides its own value for each component token.
 
@@ -2827,6 +2827,10 @@ Source: `tokens/schema/*.json` for names and types, and `tokens/languages/<langu
 | `layout.space.xl` | `--mx-layout-space-xl` | `space.8` | `2rem` |
 | `layout.space.xxl` | `--mx-layout-space-xxl` | `space.12` | `3rem` |
 | `layout.gap` | `--mx-layout-gap` | `space.2` | `0.5rem` |
+| `layout.breakpoint.sm` | `--mx-layout-breakpoint-sm` | `breakpoint.sm` | `560px` |
+| `layout.breakpoint.md` | `--mx-layout-breakpoint-md` | `breakpoint.md` | `768px` |
+| `layout.breakpoint.lg` | `--mx-layout-breakpoint-lg` | `breakpoint.lg` | `1024px` |
+| `layout.breakpoint.xl` | `--mx-layout-breakpoint-xl` | `breakpoint.xl` | `1440px` |
 | `layout.group-box.gap` | `--mx-layout-group-box-gap` | `space.3` | `0.75rem` |
 | `layout.group-box.legend-float` | `--mx-layout-group-box-legend-float` | `` | `none` |
 | `layout.splitter.size` | `--mx-layout-splitter-size` | `space.2` | `0.5rem` |
@@ -6183,6 +6187,10 @@ The shared palette and scales, identical in every design language. Themes and co
 | `icon.size.lg` | dimension | `--mx-icon-size-lg` | `1.25rem` |
 | `border.width.1` | dimension | `--mx-border-width-1` | `1px` |
 | `border.width.2` | dimension | `--mx-border-width-2` | `2px` |
+| `breakpoint.sm` | dimension | `--mx-breakpoint-sm` | `560px` |
+| `breakpoint.md` | dimension | `--mx-breakpoint-md` | `768px` |
+| `breakpoint.lg` | dimension | `--mx-breakpoint-lg` | `1024px` |
+| `breakpoint.xl` | dimension | `--mx-breakpoint-xl` | `1440px` |
 | `opacity.disabled` | number | `--mx-opacity-disabled` | `0.5` |
 | `z.dropdown` | number | `--mx-z-dropdown` | `1000` |
 | `z.sticky` | number | `--mx-z-sticky` | `1100` |

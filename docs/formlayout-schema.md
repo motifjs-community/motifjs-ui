@@ -1,6 +1,6 @@
 # FormLayout: From a schema
 
-> Navigation · @motifx-community/ui 0.1.0-beta.18
+> Navigation · @motifx-community/ui 0.1.0-beta.19
 
 A form can be made from a schema of its data object: a field for each property, with the editor its type, values and format call for, its title as the label and its description as the help text. The same schema checks the value in the form, in the application and on a server, with the data layer's `jsonSchema`, a subset of JSON Schema.
 

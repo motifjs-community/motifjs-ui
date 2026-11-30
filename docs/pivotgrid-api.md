@@ -1,6 +1,6 @@
 # PivotGrid: API reference
 
-> PivotGrid · @motifx-community/ui 0.1.0-beta.18
+> PivotGrid · @motifx-community/ui 0.1.0-beta.19
 
 ## Props
 
