@@ -276,6 +276,21 @@ describe('MxForm', () => {
     expect(form.element.querySelector<HTMLElement>('.mx-form__footer')!.hidden).toBe(false);
   });
 
+  it("writes its padding on the content area and follows it; none given leaves the look's", async () => {
+    const s = reactive<{ padding?: string | number }>({ padding: 'lg' });
+    const host = page();
+    const form = new MxForm({ title: 'Report', padding: () => s.padding });
+    form.show(host);
+    await settle();
+    expect(content(form).style.paddingBlockStart).toBe('var(--mx-layout-space-lg)');
+    s.padding = 0;
+    await settle();
+    expect(content(form).style.paddingInlineEnd).toBe('0px');
+    s.padding = undefined;
+    await settle();
+    expect(content(form).style.paddingInlineEnd).toBe('');
+  });
+
   it('Escape: closes a modal form, not a modeless one; closeOnEscape and cancelButton decide', async () => {
     const host = page();
     const modeless = new MxForm({ title: 'Tools' });

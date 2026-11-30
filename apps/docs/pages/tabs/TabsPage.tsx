@@ -1,6 +1,7 @@
 import { ApiTable, Code, Example, Rich, Section } from '../../shared/doc';
 import { sources } from '../../shared/sources';
 import Closable from './examples/Closable';
+import FillingPanels from './examples/FillingPanels';
 import Programmatic from './examples/Programmatic';
 import IconsAndBadges from './examples/IconsAndBadges';
 import LazyPanels from './examples/LazyPanels';
@@ -25,6 +26,7 @@ const PROPS = [
   ['closable', '`Bind<boolean>`', '`false`', 'Adds a close button to every tab. A tab\'s own `closable` takes precedence.'],
   ['lazy', '`Bind<boolean>`', '`true`', 'Creates a panel the first time it is shown and then keeps it. A tab\'s own `lazy` takes precedence.'],
   ['keepAlive', '`Bind<boolean>`', '`true`', 'With `false`, content created by a tab\'s `content` is disposed while hidden and recreated when shown. A tab\'s own `keepAlive` takes precedence.'],
+  ['padding', '`Bind<LayoutSpace>`', 'The theme\'s', 'The space inside every panel\'s edges, one to four values as in CSS. A tab\'s own `padding` takes precedence. See [Filling the panel](#fill).'],
   ['enabled / disabled, visible, tabStop, tabIndex', 'see Control', '', 'Properties shared by all controls. `tabStop={false}` removes the tab strip from the Tab order.'],
 ];
 
@@ -36,6 +38,7 @@ const TAB_PROPS = [
   ['hint', '`Bind<string>`', "`''`", 'The tooltip text.'],
   ['closable', '`Bind<boolean | undefined>`', 'From Tabs', 'Shows a close button on this tab.'],
   ['lazy, keepAlive', '`Bind<boolean | undefined>`', 'From Tabs', 'This tab\'s own setting.'],
+  ['padding', '`Bind<LayoutSpace | undefined>`', 'From Tabs', 'The space inside this panel\'s edges, one to four values as in CSS.'],
   ['content', '`() => ComponentBase | ComponentBase[]`', '—', 'Creates the panel content when the panel is created, either instead of or after the JSX children.'],
   ['enabled', '`Bind<boolean>`', '`true`', '`false` means the tab cannot be selected and the arrow keys skip it.'],
   ['visible', '`Bind<boolean>`', '`true`', '`false` removes the tab. If it is selected, the selection moves to an adjacent tab.'],
@@ -141,6 +144,15 @@ import { Tabs, Tab } from '@motifx-community/ui';
         </p>
         <Example files={code('ManyTabs.tsx')} stack>
           <ManyTabs />
+        </Example>
+      </Section>
+
+      <Section anchor="fill" title="Filling the panel">
+        <p>
+          <Rich text="In tabs given a height, the shown panel fills the room under the strip, and content longer than the panel scrolls inside it, so the scroll bar stands at the panel's edge. A panel that holds only a part that scrolls by itself (`DataGrid`, `PivotGrid`, `TreeView`, `ScrollView`, `Scheduler`, `Chat`, `Diagram`, `TabDocumentManager`, `SplitContainer`, `DockPanel`, `TileView` or a scrolling `Panel`) drops its padding and gives the part all its room, so the part's own scroll bar is at the edge too. `padding` on the tabs or on a tab sets the space for any content and takes precedence." />
+        </p>
+        <Example files={code('FillingPanels.tsx')} stack>
+          <FillingPanels />
         </Example>
       </Section>
 

@@ -21,6 +21,8 @@ import { resizeFrame } from '../../parts/window/resize-frame';
 import type { WindowBox } from '../../parts/window/window-box';
 import type { WindowEdge } from '../../parts/window/window-edge';
 import { Button } from '../button/Button';
+import type { LayoutSpace } from '../layout/layout-space';
+import { setPadding } from '../layout/set-padding';
 import type { FormCloseReason } from './form-close-reason';
 import type { FormClosedEventArgs } from './form-closed-event-args';
 import type { FormClosingEventArgs } from './form-closing-event-args';
@@ -37,6 +39,7 @@ const OWN = [
   'modal',
   'content',
   'footer',
+  'padding',
   'icon',
   'showClose',
   'showMinimize',
@@ -192,6 +195,7 @@ export class MxForm extends FocusContainer<HTMLDialogElement, FormProps> {
     this.observeProperty<number | string>('height', (height) => this.renderSize('height', lengthOf(height) ?? ''));
     this.observeProperty('content', () => this.placeContent());
     this.observeProperty('footer', () => this.placeFooter());
+    this.observeProperty<LayoutSpace>('padding', (padding) => setPadding(this.parts.contentPart, padding));
     this.observeProperty<ComponentBase | null>('minimizeTarget', (given) => this.takeTarget(given));
 
     if (own.onLoaded) this.onLoaded(own.onLoaded);
@@ -270,6 +274,12 @@ export class MxForm extends FocusContainer<HTMLDialogElement, FormProps> {
   }
   set showMaximize(value: Bind<boolean>) {
     this.assignProperty('showMaximize', value, Boolean);
+  }
+  get padding(): LayoutSpace | undefined {
+    return this.getProperty<LayoutSpace | undefined>('padding');
+  }
+  set padding(value: Bind<LayoutSpace | undefined>) {
+    this.assignProperty('padding', value);
   }
   get resizable(): boolean {
     return this.getProperty<boolean | undefined>('resizable') ?? true;

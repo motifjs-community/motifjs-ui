@@ -1,6 +1,7 @@
 import type { Bind } from '@motifx/core';
 import type { ControlProps } from '../../core/control';
 import type { ControlSize } from '../../core/control-size';
+import type { LayoutSpace } from '../layout/layout-space';
 import type { TabCloseEventArgs } from './tab-close-event-args';
 import type { TabSelectingEventArgs } from './tab-selecting-event-args';
 import type { TabSelectionChangedEventArgs } from './tab-selection-changed-event-args';
@@ -40,6 +41,11 @@ export interface TabsProps extends ControlProps {
    * precedence. The default is `true`.
    */
   keepAlive?: Bind<boolean>;
+  /**
+   * The space inside every panel's edges, one to four values as in CSS. A tab's own `padding` takes precedence. When
+   * omitted, the look's; a panel that holds only a part that scrolls by itself (a grid, a tree, a scroll view …) has none.
+   */
+  padding?: Bind<LayoutSpace | undefined>;
   /** Occurs before the user selects a tab. This event is cancelable. */
   onSelecting?: (e: TabSelectingEventArgs) => void;
   onSelectionChanged?: (e: TabSelectionChangedEventArgs) => void;

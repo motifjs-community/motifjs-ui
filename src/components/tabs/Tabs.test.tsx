@@ -158,6 +158,38 @@ describe('Tabs', () => {
     expect(two.contentBuilt).toBe(true);
   });
 
+  it("writes the padding of the tabs on every panel, a tab's own taking precedence, and follows both", async () => {
+    const s = reactive<{ all?: string; own?: number }>({ all: 'sm', own: 4 });
+    let t!: Tabs;
+    page(
+      <Tabs ref={(x: Tabs) => (t = x)} padding={() => s.all}>
+        <Tab title="One">one</Tab>
+        <Tab title="Two" padding={() => s.own}>
+          two
+        </Tab>
+      </Tabs>,
+    );
+    await settle();
+    // A hidden panel is out of the page: the tabs' own elements are their panels.
+    const [one, two] = t.tabs.map((tab) => tab.element);
+    expect(one.style.paddingBlockStart).toBe('var(--mx-layout-space-sm)');
+    expect(one.style.getPropertyValue('--_panel-inline-start')).toBe('var(--mx-layout-space-sm)');
+    expect(two.style.paddingInlineEnd).toBe('4px');
+    s.own = undefined;
+    await settle();
+    expect(two.style.paddingInlineEnd).toBe('var(--mx-layout-space-sm)');
+    s.all = '0 12';
+    await settle();
+    expect(one.style.paddingBlockStart).toBe('0px');
+    expect(one.style.paddingInlineStart).toBe('12px');
+    expect(one.style.getPropertyValue('--_panel-inline-end')).toBe('12px');
+    s.all = undefined;
+    await settle();
+    // None given: the look's padding, from the stylesheet.
+    expect(one.style.paddingBlockStart).toBe('');
+    expect(two.style.getPropertyValue('--_panel-block-start')).toBe('');
+  });
+
   it('remakes content of its content factory each time when keepAlive is off', async () => {
     let made = 0;
     const t = new Tabs({ keepAlive: false });

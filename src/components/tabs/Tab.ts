@@ -4,17 +4,20 @@ import { Control } from '../../core/control';
 import { clearParts, glyphPart, loose, part, partBefore, removePart } from '../../core/draw-parts';
 import { holdsFocusable, standFor } from '../../core/focus';
 import { keepScroll } from '../../core/measure';
-import { kept, mark, put, text as writeText } from '../../core/part-writes';
+import { css, kept, mark, put, text as writeText } from '../../core/part-writes';
 import { showIcon } from '../../core/show-icon';
 import type { IconSource } from '../../core/icon-source';
 import { nextId } from '../../core/next-id';
 import { uiLocale } from '../../core/ui-locale';
+import type { LayoutSpace } from '../layout/layout-space';
+import { setPadding } from '../layout/set-padding';
+import { spaceValue } from '../layout/space-value';
 import { PanelContent } from './PanelContent';
 import type { TabProps } from './tab-props';
 import type { Tabs } from './Tabs';
 import { onLanguage } from '../../core/on-language';
 
-const OWN = ['key', 'icon', 'badge', 'hint', 'closable', 'lazy', 'keepAlive'] as const;
+const OWN = ['key', 'icon', 'badge', 'hint', 'closable', 'lazy', 'keepAlive', 'padding'] as const;
 
 /** The parts of a tab. On one object made on first use: the base constructor already asks for the focus element. */
 interface Parts {
@@ -64,6 +67,7 @@ export class Tab extends Control<HTMLDivElement, TabProps> {
       else put(parts.headerPart, 'title', null);
     });
     this.observeProperty('closable', () => this.renderClose());
+    this.observeProperty('padding', () => this.renderPadding());
     this.observeProperty('key', () => parts.owner?.tabChanged(this));
     this.observeProperty('lazy', () => parts.owner?.tabChanged(this));
 
@@ -131,6 +135,13 @@ export class Tab extends Control<HTMLDivElement, TabProps> {
   }
   set keepAlive(value: Bind<boolean | undefined>) {
     this.assignProperty('keepAlive', value);
+  }
+  /** This tab's own setting. `undefined` inherits from the `Tabs`. */
+  get padding(): LayoutSpace | undefined {
+    return this.getProperty<LayoutSpace | undefined>('padding');
+  }
+  set padding(value: Bind<LayoutSpace | undefined>) {
+    this.assignProperty('padding', value);
   }
 
   /** Indicates whether the tab shows a close button: its own `closable`, otherwise that of the `Tabs`. Reactive. */
@@ -205,6 +216,7 @@ export class Tab extends Control<HTMLDivElement, TabProps> {
       this.showPanel(false, true);
     }
     this.renderClose();
+    this.renderPadding();
   }
 
   /** @internal Shows or hides the panel; the Tabs decides. */
@@ -236,6 +248,17 @@ export class Tab extends Control<HTMLDivElement, TabProps> {
   /** @internal A panel with nothing focusable in it takes focus itself, so Tab reaches it; read from the markup, which lays nothing out. */
   updatePanelFocus(): void {
     if (this.parts.shown) put(this, 'tabindex', holdsFocusable(this) ? null : '0');
+  }
+
+  /** @internal The panel's padding: its own `padding`, otherwise that of the `Tabs`, otherwise the look's. */
+  renderPadding(): void {
+    const value = this.peekProperty<LayoutSpace>('padding') ?? this.parts.owner?.peekPadding();
+    setPadding(this, value);
+    // A toolbar first in the panel stands against the strip, across the panel: it reads the padding from these.
+    const [start, end = start, , inlineStart = end] = spaceValue(value).split(' ').filter(Boolean);
+    css(this, '--_panel-block-start', start ?? '');
+    css(this, '--_panel-inline-end', end ?? '');
+    css(this, '--_panel-inline-start', inlineStart ?? '');
   }
 
   /** @internal The `Tabs` closable setting changed. */

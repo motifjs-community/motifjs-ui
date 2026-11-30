@@ -295,11 +295,54 @@
     inset-inline: var(--_tabs-indicator-offset) auto;
   }
 
-  /* Panels. */
+  /* Panels. The shown one fills the room the strip leaves: in tabs given a height, what is longer than it scrolls in
+     the panel, its padding scrolling with it, so the scroll bar stands at the panel's edge. */
 
   :where(.mx-tabs) > .mx-tabs__panels {
+    display: flex;
     flex: 1 1 auto;
+    flex-direction: column;
     min-inline-size: 0;
+    min-block-size: 0;
+  }
+
+  :where(.mx-tabs > .mx-tabs__panels) > .mx-tabs__panel {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    overflow: auto;
+  }
+
+  /* A panel that holds only a part that scrolls by itself (a grid, a tree, a scroll view …) gives it all its room: no
+     padding (over the look's, the pill's across it too), so the part's scroll bar stands at the panel's edge, and the
+     part fills the panel. A `padding` given to the tab or the tabs is written on the panel and still holds. */
+  :where(.mx-tabs > .mx-tabs__panels) > .mx-tabs__panel:has(
+    > :only-child:is(
+      .mx-data-grid, .mx-pivot-grid, .mx-tree-view, .mx-scroll-view, .mx-scheduler, .mx-chat, .mx-diagram, .mx-tabdocs,
+      .mx-split-container, .mx-dock-panel, .mx-tile-view, .mx-panel[data-scroll]
+    )
+  ) {
+    display: flex;
+    flex-direction: column;
+    padding-block: 0;
+    padding-inline: 0;
+    overflow: hidden;
+  }
+
+  .mx-tabs[data-variant='pill'] > .mx-tabs__panels > .mx-tabs__panel:has(
+    > :only-child:is(
+      .mx-data-grid, .mx-pivot-grid, .mx-tree-view, .mx-scroll-view, .mx-scheduler, .mx-chat, .mx-diagram, .mx-tabdocs,
+      .mx-split-container, .mx-dock-panel, .mx-tile-view, .mx-panel[data-scroll]
+    )
+  ) {
+    padding-inline: 0;
+  }
+
+  :where(.mx-tabs > .mx-tabs__panels > .mx-tabs__panel) > :only-child:is(
+    .mx-data-grid, .mx-pivot-grid, .mx-tree-view, .mx-scroll-view, .mx-scheduler, .mx-chat, .mx-diagram, .mx-tabdocs,
+    .mx-split-container, .mx-dock-panel, .mx-tile-view, .mx-panel[data-scroll]
+  ) {
+    flex: 1 1 auto;
+    min-block-size: 0;
   }
 
   :where(.mx-tabs > .mx-tabs__panels) > .mx-tabs__panel > :first-child {
@@ -314,12 +357,14 @@
      shortcut editor first in it. */
   :where(.mx-tabs[data-placement='top'] > .mx-tabs__panels) > .mx-tabs__panel > :is(.mx-toolbar, .mx-menubar):first-child,
   :where(.mx-tabs[data-placement='top'] > .mx-tabs__panels) > .mx-tabs__panel > .mx-shortcut-editor:first-child > .mx-toolbar:first-child {
-    margin-block-start: calc(-1 * var(--_tabs-panel-padding, 0px));
-    margin-inline: calc(-1 * var(--_tabs-panel-padding, 0px));
+    margin-block-start: calc(-1 * var(--_panel-block-start, var(--_tabs-panel-padding, 0px)));
+    margin-inline: calc(-1 * var(--_panel-inline-start, var(--_tabs-panel-padding, 0px))) calc(-1 * var(--_panel-inline-end, var(--_tabs-panel-padding, 0px)));
   }
 
   :where(.mx-tabs[data-variant='pill'][data-placement='top'] > .mx-tabs__panels) > .mx-tabs__panel > :is(.mx-toolbar, .mx-menubar):first-child,
   :where(.mx-tabs[data-variant='pill'][data-placement='top'] > .mx-tabs__panels) > .mx-tabs__panel > .mx-shortcut-editor:first-child > .mx-toolbar:first-child {
-    margin-inline: calc(-1 * var(--_tabs-panel-pill-across-padding-inline, var(--_tabs-panel-padding, 0px)));
+    margin-inline:
+      calc(-1 * var(--_panel-inline-start, var(--_tabs-panel-pill-across-padding-inline, var(--_tabs-panel-padding, 0px))))
+      calc(-1 * var(--_panel-inline-end, var(--_tabs-panel-pill-across-padding-inline, var(--_tabs-panel-padding, 0px))));
   }
 }

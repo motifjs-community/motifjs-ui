@@ -145,6 +145,29 @@
     overscroll-behavior: contain;
   }
 
+  /* Content that is only a part that scrolls by itself (a grid, a tree, a scroll view …) gets all the room: no padding,
+     so its scroll bar stands at the edge, and it fills the area. A `padding` given to the form still holds. */
+  .mx-form__content:has(
+    > :only-child:is(
+      .mx-data-grid, .mx-pivot-grid, .mx-tree-view, .mx-scroll-view, .mx-scheduler, .mx-chat, .mx-diagram, .mx-tabdocs,
+      .mx-split-container, .mx-dock-panel, .mx-tile-view, .mx-panel[data-scroll]
+    )
+  ) {
+    display: flex;
+    flex-direction: column;
+    padding-block: 0;
+    padding-inline: 0;
+    overflow: hidden;
+  }
+
+  .mx-form__content > :only-child:is(
+    .mx-data-grid, .mx-pivot-grid, .mx-tree-view, .mx-scroll-view, .mx-scheduler, .mx-chat, .mx-diagram, .mx-tabdocs,
+    .mx-split-container, .mx-dock-panel, .mx-tile-view, .mx-panel[data-scroll]
+  ) {
+    flex: 1 1 auto;
+    min-block-size: 0;
+  }
+
   .mx-form__footer {
     display: flex;
     flex: none;

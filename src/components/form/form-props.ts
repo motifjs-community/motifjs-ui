@@ -1,6 +1,7 @@
 import type { Bind, ComponentBase } from '@motifx/core';
 import type { Control, ControlProps } from '../../core/control';
 import type { IconSource } from '../../core/icon-source';
+import type { LayoutSpace } from '../layout/layout-space';
 import type { FormClosedEventArgs } from './form-closed-event-args';
 import type { FormClosingEventArgs } from './form-closing-event-args';
 import type { FormEventArgs } from './form-event-args';
@@ -19,6 +20,12 @@ export interface FormProps extends ControlProps {
   content?: Bind<ComponentBase | null>;
   /** A non-scrolling row below the content, for the form's buttons. */
   footer?: Bind<ComponentBase | null>;
+  /**
+   * The space inside the content area's edges, one to four values as in CSS. When omitted, the look's; a content area
+   * that holds only a part that scrolls by itself (a grid, a tree, a scroll view …) has none, so its scroll bar stands
+   * at the edge.
+   */
+  padding?: Bind<LayoutSpace | undefined>;
   /** An icon at the start of the title bar. */
   icon?: Bind<IconSource | null>;
   /** Shows the close button in the title bar. The default is `true`. */

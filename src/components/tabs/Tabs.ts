@@ -6,6 +6,7 @@ import { glyphPart, part, partBefore } from '../../core/draw-parts';
 import { focusAway, holdsFocus } from '../../core/focus';
 import { boxOf, isInPage, isRtl, measure, mediaOf, onLayout, reveal, scrollBy, type Box, type ScrollMotion } from '../../core/measure';
 import { mark, put } from '../../core/part-writes';
+import type { LayoutSpace } from '../layout/layout-space';
 import { Tab } from './Tab';
 import type { TabCloseEventArgs } from './tab-close-event-args';
 import type { TabSelectingEventArgs } from './tab-selecting-event-args';
@@ -15,7 +16,7 @@ import type { TabsPlacement } from './tabs-placement';
 import type { TabsProps } from './tabs-props';
 import type { TabsVariant } from './tabs-variant';
 
-const OWN = ['activation', 'placement', 'variant', 'size', 'stretch', 'scrollButtons', 'closable', 'lazy', 'keepAlive', 'selectedIndex', 'value'] as const;
+const OWN = ['activation', 'placement', 'variant', 'size', 'stretch', 'scrollButtons', 'closable', 'lazy', 'keepAlive', 'padding', 'selectedIndex', 'value'] as const;
 
 const LOOK = ['placement', 'variant', 'size', 'stretch'] as const;
 
@@ -70,6 +71,9 @@ export class Tabs extends Control<HTMLDivElement, TabsProps> {
     });
     this.observeProperty('closable', () => this.refreshTabs());
     this.observeProperty('lazy', () => this.refreshTabs());
+    this.observeProperty('padding', () => {
+      for (const tab of this.tabsNow()) tab.renderPadding();
+    });
     this.observeProperty('scrollButtons', () => this.queueOverflow());
 
     for (const name of OWN) if (own[name] !== undefined) this.bindProperty(name, own[name]);
@@ -174,6 +178,12 @@ export class Tabs extends Control<HTMLDivElement, TabsProps> {
   set keepAlive(value: Bind<boolean>) {
     this.assignProperty('keepAlive', value, Boolean);
   }
+  get padding(): LayoutSpace | undefined {
+    return this.getProperty<LayoutSpace | undefined>('padding');
+  }
+  set padding(value: Bind<LayoutSpace | undefined>) {
+    this.assignProperty('padding', value);
+  }
 
   // Events.
 
@@ -260,6 +270,11 @@ export class Tabs extends Control<HTMLDivElement, TabsProps> {
   }
 
   // Called by Tab.
+
+  /** @internal `padding` without tracking it. */
+  peekPadding(): LayoutSpace | undefined {
+    return this.peekProperty<LayoutSpace>('padding');
+  }
 
   /** @internal `closable` without tracking it. */
   peekClosable(): boolean {

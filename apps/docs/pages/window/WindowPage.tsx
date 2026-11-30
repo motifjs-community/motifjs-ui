@@ -3,6 +3,7 @@ import { sources } from '../../shared/sources';
 import DefaultButtons from './examples/DefaultButtons';
 import Events from './examples/Events';
 import Frame from './examples/Frame';
+import GridWindow from './examples/GridWindow';
 import JsxAndCode from './examples/JsxAndCode';
 import Localization from './examples/Localization';
 import MessageBoxes from './examples/MessageBoxes';
@@ -16,6 +17,7 @@ const PROPS = [
   ['title', '`Bind<string>`', "`''`", 'The title in the title bar, which also names the form. This is the same property as `text`.'],
   ['content', '`Bind<ComponentBase | null>`', '—', 'Content for the content area, in addition to JSX children and `view()`.'],
   ['footer', '`Bind<ComponentBase | null>`', '—', 'A non-scrolling row below the content, for buttons.'],
+  ['padding', '`Bind<LayoutSpace>`', 'The theme\'s', 'The space inside the content area\'s edges, one to four values as in CSS. See [Content that fills the window](#fill).'],
   ['icon', '`Bind<IconSource | null>`', '—', 'An icon at the start of the title bar.'],
   ['showClose', '`Bind<boolean>`', '`true`', 'Shows the close button.'],
   ['showMinimize', '`Bind<boolean>`', '`false`', 'Shows the minimize button, on modeless forms only.'],
@@ -151,6 +153,15 @@ import { MxForm, messageBox, confirm, type FormResult } from '@motifx-community/
         </p>
         <Example files={code('DefaultButtons.tsx', 'RenameForm.tsx')}>
           <DefaultButtons />
+        </Example>
+      </Section>
+
+      <Section anchor="fill" title="Content that fills the window">
+        <p>
+          <Rich text="Content taller than the window scrolls in the content area, its padding scrolling with it. Content that is only a part that scrolls by itself (`DataGrid`, `PivotGrid`, `TreeView`, `ScrollView`, `Scheduler`, `Chat`, `Diagram`, `TabDocumentManager`, `SplitContainer`, `DockPanel`, `TileView` or a scrolling `Panel`) has no padding around it: the part fills the content area, grows with the window, and its scroll bar stands at the window's edge. `padding` sets the space for any content and takes precedence." />
+        </p>
+        <Example files={code('GridWindow.tsx')}>
+          <GridWindow />
         </Example>
       </Section>
 
