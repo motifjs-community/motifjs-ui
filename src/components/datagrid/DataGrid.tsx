@@ -2875,14 +2875,11 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
       },
     );
 
-    // Rows in memory: a new array loads again; a change in place shows after `refresh()`.
-    let firstRows = true;
-    follow(this, 'rows', () => read(this.props.rows), () => {
-      if (firstRows) {
-        firstRows = false;
-        return;
-      }
-      if (!read(this.props.dataSource)) void model.data.source.reload();
+    // Rows in memory: a new array loads again, one given while the grid waited to be built (in a part held by `x-wait`)
+    // too; the array the source read already does not; a change in place shows after `refresh()`.
+    follow(this, 'rows', () => read(this.props.rows), (rows) => {
+      if (read(this.props.dataSource) || !model.rowsRead || rows === model.rowsRead.rows) return;
+      void model.data.source.reload();
     });
 
     // Open groups: the list follows the switches (autoExpandAll, a column's autoExpandGroup).

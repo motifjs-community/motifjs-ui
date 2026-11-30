@@ -134,6 +134,11 @@ export class GridModel<T> {
   } as GridState) as GridState;
   /** Set when the grid is disposed: a wait for the rows ends with it. */
   private readonly life = reactive({ over: false });
+  /**
+   * The `rows` the grid's own source read when it loaded last (`null` before it loaded): a new array given since, for
+   * one while the grid waited to be built, loads again.
+   */
+  rowsRead: { readonly rows: unknown } | null = null;
   /** The new-row area, in display order. */
   readonly addedRows: AddedRow<T>[] = [];
   /** The rows, their source and their unsaved changes; recreated when the data props change. */
@@ -1765,7 +1770,11 @@ export class GridModel<T> {
     const column = (field: string) => (this.columns.defs.get(field) ?? { field, title: '' }) as GridColumn<T>;
     const adapter = new GridRowsAdapter<T & object>(
       {
-        data: () => (read(props.rows) ?? []) as (T & object)[],
+        data: () => {
+          const rows = read(props.rows);
+          this.rowsRead = { rows };
+          return (rows ?? []) as (T & object)[];
+        },
         // Rows taken as they are need no key of their own: without `rowKey` a row is known by itself.
         key: (props.rowKey ?? ((row: T & object) => row)) as data.KeyExpr<T & object>,
         locale: this.formatter.locale,

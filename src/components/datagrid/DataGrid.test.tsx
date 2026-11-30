@@ -328,6 +328,28 @@ describe('DataGrid', () => {
     await grid.dispose();
   });
 
+  it('loads the rows given while it waited to be built (held by x-wait), and does not load twice built at once', async () => {
+    const state = reactive({ rows: [] as Row[] });
+    const waited = new DataGrid<Row>({ rowKey: 'id', columns, rows: () => state.rows });
+    // The rows come before the grid is built, as in a part held by `x-wait` until its data arrives.
+    state.rows = makeRows(3);
+    mount(waited);
+    layout(waited);
+    await settle();
+    expect(waited.total).toBe(3);
+    expect(rowEls(waited)).toHaveLength(3);
+    await waited.dispose();
+
+    const now = new DataGrid<Row>({ rowKey: 'id', columns, rows: () => state.rows });
+    const reload = vi.spyOn((now as unknown as { model: { data: { source: { reload(): Promise<void> } } } }).model.data.source, 'reload');
+    mount(now);
+    layout(now);
+    await settle();
+    expect(now.total).toBe(3);
+    expect(reload).not.toHaveBeenCalled();
+    await now.dispose();
+  });
+
   it('pages a data source and asks for one page at a time', async () => {
     const adapter = new RangeAdapter(1234);
     const source = new data.DataSource<Row, number>({ adapter, loadMode: 'page', pageSize: 50 });
