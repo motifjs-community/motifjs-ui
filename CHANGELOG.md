@@ -6,6 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- `firstMinSize` and `secondMinSize` of `SplitContainer` also take values per breakpoint (`{ xs: 120, md: 320 }`), so a
+  split that stacks its panes in a narrow room can ask less of them there (#10).
+
+### Changed
+
+- `SplitContainer`: when the room cannot hold both minimum sizes, the panes share it in their proportion, instead of
+  the second pane keeping its minimum and the first going to almost nothing (#10).
+
 ## [0.1.0-beta.19] - 2026-11-30
 
 Needs `@motifx/core` 1.2.0-rc.31, `@motifx-community/data` 0.1.0-beta.3 and `@motifx-community/design-system`

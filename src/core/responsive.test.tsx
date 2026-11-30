@@ -6,6 +6,7 @@ import { Button } from '../components/button/Button';
 import { DockPanel } from '../components/layout/DockPanel';
 import { Grid } from '../components/layout/Grid';
 import { Panel } from '../components/layout/Panel';
+import { SplitContainer } from '../components/layout/SplitContainer';
 import { Stack } from '../components/layout/Stack';
 import { whenMeasured } from './measure';
 import { breakpointOf, isPerBreakpoint, valueAt } from './responsive';
@@ -142,6 +143,22 @@ describe('layout containers per breakpoint', () => {
     await placed(shell, 1000);
     expect(shell.dockOf(side)).toBe('start');
     expect(side.element.dataset.mxDock).toBe('start');
+  });
+
+  it('turns a split and gives its panes their minimum sizes by its room', async () => {
+    const props = () => ({ orientation: { xs: 'vertical', md: 'horizontal' }, position: 200, firstMinSize: { xs: 80, md: 320 }, secondMinSize: { md: 360 } }) as const;
+    const wide = new SplitContainer(props());
+    await placed(wide, 1000);
+    expect(wide.element.dataset.orientation).toBe('horizontal');
+    expect(wide.element.style.gridTemplateColumns).toContain('clamp(min(320px, calc((100% - var(--_layout-splitter-size)) * 0.4706)), 200px');
+    expect(wide.firstMinSize).toEqual({ xs: 80, md: 320 });
+    // Below the narrowest breakpoint given, the default: no minimum for the second pane.
+    const narrow = new SplitContainer(props());
+    await placed(narrow, 400);
+    expect(narrow.element.dataset.orientation).toBe('vertical');
+    expect(narrow.element.style.gridTemplateRows).toBe(
+      'clamp(80px, 200px, calc(100% - 0px - var(--_layout-splitter-size))) var(--_layout-splitter-size) minmax(0, 1fr)',
+    );
   });
 
   it("gives a form its columns, its items' spans and its labels by its room", async () => {

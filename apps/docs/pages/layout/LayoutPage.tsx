@@ -77,7 +77,7 @@ const SPLIT_PROPS = [
   ['orientation', "`Bind<Responsive<'horizontal' | 'vertical'>>`", "`'horizontal'`", '`horizontal` places the panes side by side, as in Stack, and `vertical` stacks them.'],
   ['position', '`Bind<SplitPosition>`', "`'50%'`", 'The size of the pane that keeps its size (the first pane with `fixedPanel="none"`), in pixels, as a share, or as a CSS length. `x-model` binds it.'],
   ['fixedPanel', "`Bind<'none' | 'first' | 'second'>`", "`'none'`", 'The pane that keeps its size when the container is resized. With `none`, both grow and the position is kept as a share.'],
-  ['firstMinSize, secondMinSize', '`Bind<number>`', '`0`', 'The minimum size of each pane, in pixels.'],
+  ['firstMinSize, secondMinSize', '`Bind<Responsive<number>>`', '`0`', 'The minimum size of each pane, in pixels. When the room cannot hold both, the panes share it in their proportion.'],
   ['collapsed', "`Bind<'none' | 'first' | 'second'>`", "`'none'`", 'The collapsed pane. The other pane takes all the space.'],
   ['resizable', '`Bind<boolean>`', '`true`', 'Lets the pointer and keyboard move the splitter.'],
   ['collapsible', '`Bind<boolean>`', '`true`', 'Enter and a double-click collapse and restore the first pane.'],
@@ -255,7 +255,7 @@ import { Stack, Grid, Panel, GroupBox, DockPanel, SplitContainer, type LayoutSpa
 
       <Section anchor="responsive" title="Responsive layouts">
         <p>
-          <Rich text="Every layout prop of `Stack`, `Grid`, `DockPanel`, `Panel` and `GroupBox`, the `orientation` of `SplitContainer`, and the children's `grow`, cells, `dock` and anchors also take values per breakpoint: `columns={{ xs: 1, md: 2, xl: 4 }}`. A value holds from its breakpoint up to the next one given, and below the narrowest one given the default applies. A plain value works as before." />
+          <Rich text="Every layout prop of `Stack`, `Grid`, `DockPanel`, `Panel` and `GroupBox`, the `orientation`, `firstMinSize` and `secondMinSize` of `SplitContainer`, and the children's `grow`, cells, `dock` and anchors also take values per breakpoint: `columns={{ xs: 1, md: 2, xl: 4 }}`. A value holds from its breakpoint up to the next one given, and below the narrowest one given the default applies. A plain value works as before." />
         </p>
         <p>
           <Rich text="The breakpoint is that of the room the container is laid out in, its parent's content box, not the window: a layout in a narrow pane, a split or a window changes even on a wide screen, and a sidebar docked at the side of a wide page still counts as wide. The widths are the design system's `breakpoint` scale, through the `layout.breakpoint.sm`, `md`, `lg` and `xl` tokens, which a theme can change. Only a container given a value per breakpoint follows its width, with the size observer; its first frame already uses the window's width, and `breakpoint` tells the one it is at." />

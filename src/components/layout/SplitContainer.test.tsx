@@ -62,7 +62,7 @@ describe('SplitContainer', () => {
     expect(splitter.getAttribute('aria-label')).toBe('Resize');
     expect(splitter.tabIndex).toBe(0);
     expect(el.style.gridTemplateColumns).toBe(
-      'clamp(100px, 240px, calc(100% - 50px - var(--_layout-splitter-size))) var(--_layout-splitter-size) minmax(0, 1fr)',
+      'clamp(min(100px, calc((100% - var(--_layout-splitter-size)) * 0.6667)), 240px, calc(100% - min(50px, calc((100% - var(--_layout-splitter-size)) * 0.3333)) - var(--_layout-splitter-size))) var(--_layout-splitter-size) minmax(0, 1fr)',
     );
   });
 
@@ -125,6 +125,37 @@ describe('SplitContainer', () => {
     await tick();
     expect(split.position).toBe(300);
     expect(moves.at(-1)).toMatchObject({ position: 300, byUser: false });
+  });
+
+  it('shares the room by the minimum sizes when it cannot hold both, so neither pane goes to nothing', async () => {
+    let split!: SplitContainer;
+    page(
+      <SplitContainer ref={(x: SplitContainer) => (split = x)} orientation="vertical" position={460} fixedPanel="second" firstMinSize={320} secondMinSize={360}>
+        <Panel />
+        <Panel />
+      </SplitContainer>,
+    );
+    await tick();
+    // Each minimum is no more than its share of the room: 320 to 360.
+    expect(split.element.style.gridTemplateRows).toBe(
+      'minmax(0, 1fr) var(--_layout-splitter-size) clamp(min(360px, calc((100% - var(--_layout-splitter-size)) * 0.5294)), 460px, calc(100% - min(320px, calc((100% - var(--_layout-splitter-size)) * 0.4706)) - var(--_layout-splitter-size)))',
+    );
+    // The keyboard keeps to the same shares: 170 px of a 340 px room are 160 and 180.
+    sizes(split, 170, 170);
+    press(split.splitterPart.element, 'Home');
+    expect(split.position).toBe(180);
+    press(split.splitterPart.element, 'End');
+    expect(split.position).toBe(180);
+    // With room for both, the minimums hold as given.
+    sizes(split, 400, 400);
+    press(split.splitterPart.element, 'End');
+    expect(split.position).toBe(360);
+    press(split.splitterPart.element, 'Home');
+    expect(split.position).toBe(480);
+
+    split.firstMinSize = -5;
+    expect(split.firstMinSize).toBe(0);
+    expect(split.element.style.gridTemplateRows).toContain('clamp(360px, 480px, calc(100% - 0px - var(--_layout-splitter-size)))');
   });
 
   it('keeps the splitter under the pointer when the page scrolls during a drag, the pointer at rest too', async () => {

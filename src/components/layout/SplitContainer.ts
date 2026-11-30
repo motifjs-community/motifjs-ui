@@ -48,6 +48,17 @@ function isShare(position: SplitPosition | undefined): position is string {
   return typeof position === 'string' && position.trim().endsWith('%');
 }
 
+/** A minimum size as given: a number of pixels, no less than 0. */
+function minOf(value: unknown): number {
+  return Math.max(0, Number(value) || 0);
+}
+
+/** Minimum sizes the room cannot hold together share it in their proportion, so neither pane is squeezed to nothing. */
+function fit(min1: number, min2: number, room: number): [number, number] {
+  const total = min1 + min2;
+  return total > room && min1 && min2 ? [(room * min1) / total, (room * min2) / total] : [min1, min2];
+}
+
 /** The CSS size of a position: pixels, a share of the room left by the splitter, or a length as written. */
 function sizeOf(position: SplitPosition): string {
   if (typeof position === 'number') return `${position}px`;
@@ -162,17 +173,17 @@ export class SplitContainer extends FocusContainer<HTMLDivElement, SplitContaine
   set fixedPanel(value: Bind<SplitPanel>) {
     this.assignProperty('fixedPanel', value);
   }
-  get firstMinSize(): number {
-    return this.getProperty<number | undefined>('firstMinSize') ?? 0;
+  get firstMinSize(): Responsive<number> {
+    return this.getProperty<Responsive<number> | undefined>('firstMinSize') ?? 0;
   }
-  set firstMinSize(value: Bind<number>) {
-    this.assignProperty('firstMinSize', value, (v) => Math.max(0, Number(v) || 0));
+  set firstMinSize(value: Bind<Responsive<number>>) {
+    this.assignProperty('firstMinSize', value, (v) => (isPerBreakpoint(v) ? v : minOf(v)));
   }
-  get secondMinSize(): number {
-    return this.getProperty<number | undefined>('secondMinSize') ?? 0;
+  get secondMinSize(): Responsive<number> {
+    return this.getProperty<Responsive<number> | undefined>('secondMinSize') ?? 0;
   }
-  set secondMinSize(value: Bind<number>) {
-    this.assignProperty('secondMinSize', value, (v) => Math.max(0, Number(v) || 0));
+  set secondMinSize(value: Bind<Responsive<number>>) {
+    this.assignProperty('secondMinSize', value, (v) => (isPerBreakpoint(v) ? v : minOf(v)));
   }
   get collapsed(): SplitPanel {
     return this.getProperty<SplitPanel | undefined>('collapsed') ?? 'none';
@@ -252,6 +263,11 @@ export class SplitContainer extends FocusContainer<HTMLDivElement, SplitContaine
     return this.at(this.peekProperty<Responsive<LayoutOrientation>>('orientation')) !== 'vertical';
   }
 
+  /** The minimum sizes of the panes at the container's breakpoint now, in pixels. */
+  private get minSizes(): [number, number] {
+    return [minOf(this.at(this.peekProperty<Responsive<number>>('firstMinSize'))), minOf(this.at(this.peekProperty<Responsive<number>>('secondMinSize')))];
+  }
+
   /** A value at the container's breakpoint now: one per breakpoint starts following its width. */
   private at<T>(value: Responsive<T> | undefined): T | undefined {
     return isPerBreakpoint(value) ? this.breakpoints.pick(value) : value;
@@ -292,10 +308,12 @@ export class SplitContainer extends FocusContainer<HTMLDivElement, SplitContaine
   }
 
   private tracks(collapsed: SplitPanel): string {
-    const min1 = `${this.peekProperty<number>('firstMinSize') ?? 0}px`;
-    const min2 = `${this.peekProperty<number>('secondMinSize') ?? 0}px`;
     if (collapsed === 'first') return `0px ${SPLITTER} minmax(0, 1fr)`;
     if (collapsed === 'second') return `minmax(0, 1fr) ${SPLITTER} 0px`;
+    const [one, two] = this.minSizes;
+    // Each minimum no more than its share of the room (see `fit`): within it when both fit, the whole room when not.
+    const floor = (min: number) => (one && two ? `min(${min}px, calc((100% - ${SPLITTER}) * ${Math.round((min / (one + two)) * 10000) / 10000}))` : `${min}px`);
+    const [min1, min2] = [floor(one), floor(two)];
     const size = sizeOf(this.peekProperty<SplitPosition>('position') ?? '50%');
     if (this.peekProperty('fixedPanel') === 'second') {
       return `minmax(0, 1fr) ${SPLITTER} clamp(${min2}, ${size}, calc(100% - ${min1} - ${SPLITTER}))`;
@@ -343,8 +361,7 @@ export class SplitContainer extends FocusContainer<HTMLDivElement, SplitContaine
   /** Puts the splitter so the first pane is `size` pixels of `room`, within the minimum sizes. */
   private moveTo(size: number, room: number, fire: boolean): void {
     if (!room) return;
-    const min1 = this.peekProperty<number>('firstMinSize') ?? 0;
-    const min2 = this.peekProperty<number>('secondMinSize') ?? 0;
+    const [min1, min2] = fit(...this.minSizes, room);
     const first = Math.min(Math.max(size, min1), Math.max(min1, room - min2));
     const fixed = this.peekProperty<SplitPanel>('fixedPanel') ?? 'none';
     const position: SplitPosition =

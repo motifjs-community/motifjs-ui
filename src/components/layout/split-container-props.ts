@@ -20,10 +20,13 @@ export interface SplitContainerProps extends ControlProps {
    * and the position is kept as a share.
    */
   fixedPanel?: Bind<SplitPanel>;
-  /** The minimum size of the first pane, in pixels. The default is 0. */
-  firstMinSize?: Bind<number>;
-  /** The minimum size of the second pane, in pixels. The default is 0. */
-  secondMinSize?: Bind<number>;
+  /**
+   * The minimum size of the first pane, in pixels, also per breakpoint (`{ xs: 120, md: 320 }`). The default is 0. When
+   * the room cannot hold both minimum sizes, the panes share it in their proportion.
+   */
+  firstMinSize?: Bind<Responsive<number>>;
+  /** The minimum size of the second pane, in pixels, also per breakpoint. The default is 0. */
+  secondMinSize?: Bind<Responsive<number>>;
   /** The hidden pane. The other pane takes all the space. The default is `'none'`. */
   collapsed?: Bind<SplitPanel>;
   /** Lets the pointer and keyboard move the splitter. The default is `true`. */
