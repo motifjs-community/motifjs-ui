@@ -4,6 +4,7 @@ import { focusOn, holdsFocus } from '../../core/focus';
 import { isInPage, isRtl, measure, rectOf } from '../../core/measure';
 import { nextId } from '../../core/next-id';
 import { css, mark, put } from '../../core/part-writes';
+import { BreakpointFollow, isPerBreakpoint, type Breakpoint, type Responsive } from '../../core/responsive';
 import { uiLocale } from '../../core/ui-locale';
 import { followPointer } from '../../parts/window/follow-pointer';
 import type { LayoutOrientation } from './layout-orientation';
@@ -40,6 +41,8 @@ interface Parts {
 }
 
 const PARTS = Symbol('mx.split-container');
+
+const BREAKPOINTS = Symbol('mx.split-container.breakpoints');
 
 function isShare(position: SplitPosition | undefined): position is string {
   return typeof position === 'string' && position.trim().endsWith('%');
@@ -118,15 +121,22 @@ export class SplitContainer extends FocusContainer<HTMLDivElement, SplitContaine
   get second(): Panel {
     return this.parts.second!;
   }
+  /**
+   * The breakpoint of the room the container is laid out in, by which its values per breakpoint are picked. Reactive.
+   */
+  get breakpoint(): Breakpoint {
+    return this.breakpoints.breakpoint;
+  }
+
   /** The splitter part (`role="separator"`). */
   get splitterPart(): Component<HTMLDivElement> {
     return this.parts.splitter;
   }
 
-  get orientation(): LayoutOrientation {
-    return this.getProperty<LayoutOrientation | undefined>('orientation') ?? 'horizontal';
+  get orientation(): Responsive<LayoutOrientation> {
+    return this.getProperty<Responsive<LayoutOrientation> | undefined>('orientation') ?? 'horizontal';
   }
-  set orientation(value: Bind<LayoutOrientation>) {
+  set orientation(value: Bind<Responsive<LayoutOrientation>>) {
     this.assignProperty('orientation', value);
   }
   get position(): SplitPosition {
@@ -239,7 +249,22 @@ export class SplitContainer extends FocusContainer<HTMLDivElement, SplitContaine
   }
 
   private get horizontal(): boolean {
-    return this.peekProperty('orientation') !== 'vertical';
+    return this.at(this.peekProperty<Responsive<LayoutOrientation>>('orientation')) !== 'vertical';
+  }
+
+  /** A value at the container's breakpoint now: one per breakpoint starts following its width. */
+  private at<T>(value: Responsive<T> | undefined): T | undefined {
+    return isPerBreakpoint(value) ? this.breakpoints.pick(value) : value;
+  }
+
+  private get breakpoints(): BreakpointFollow {
+    const self = this as unknown as { [BREAKPOINTS]?: BreakpointFollow };
+    return (self[BREAKPOINTS] ??= new BreakpointFollow(this, () => this.redraw()));
+  }
+
+  /** The breakpoint changed: every value given per breakpoint again. */
+  private redraw(): void {
+    this.renderLayout();
   }
 
   private route(control: ComponentBase): void {

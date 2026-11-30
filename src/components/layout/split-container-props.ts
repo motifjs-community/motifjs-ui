@@ -1,5 +1,6 @@
 import type { Bind } from '@motifx/core';
 import type { ControlProps } from '../../core/control';
+import type { Responsive } from '../../core/responsive';
 import type { LayoutOrientation } from './layout-orientation';
 import type { SplitPanel } from './split-panel';
 import type { SplitPosition } from './split-position';
@@ -8,7 +9,7 @@ import type { SplitterMovedEventArgs } from './splitter-moved-event-args';
 /** Props of `SplitContainer`: the shared `ControlProps` plus its own. Each prop is also a settable, reactive property. */
 export interface SplitContainerProps extends ControlProps {
   /** `'horizontal'` places the panes side by side (the default), and `'vertical'` stacks them. */
-  orientation?: Bind<LayoutOrientation>;
+  orientation?: Bind<Responsive<LayoutOrientation>>;
   /**
    * The size of the pane that keeps its size (`fixedPanel`, or the first pane with `'none'`), in pixels,
    * as a share (`'30%'`) or as a CSS length. The default is `'50%'`. `x-model` provides two-way binding.

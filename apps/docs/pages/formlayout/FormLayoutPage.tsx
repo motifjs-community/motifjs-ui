@@ -1,6 +1,7 @@
 import { ApiTable, Code, Example, Rich, Section } from '../../shared/doc';
 import { sources } from '../../shared/sources';
 import CustomerForm from './examples/CustomerForm';
+import ResponsiveForm from './examples/ResponsiveForm';
 
 const code = sources(import.meta.glob('./examples/*', { query: '?raw', import: 'default', eager: true }));
 
@@ -48,6 +49,18 @@ FormLayout.editors.set('color', (props) => new ColorPicker(props));
         />
       </Section>
 
+      <Section anchor="responsive" title="Responsive forms">
+        <p>
+          <Rich text="`columns`, `minColumnWidth`, `labelMode`, an item's `colSpan` and a group's or a tab's `columns` also take values per breakpoint of the room the form is laid out in: `columns={{ xs: 1, md: 2, lg: 3 }}`, `labelMode={{ xs: 'top', lg: 'side' }}`. A value holds from its breakpoint up to the next one given. The breakpoints and how they are measured are those of the [layout containers](/layout#responsive)." />
+        </p>
+        <p>
+          <Rich text="`minColumnWidth` lays out as many columns as fit, each at least that wide, without measuring anything: with `columns` given, never more than that many." />
+        </p>
+        <Example files={code('ResponsiveForm.tsx')} stack>
+          <ResponsiveForm />
+        </Example>
+      </Section>
+
       <Section anchor="schema" title="From a schema">
         <p>
           <Rich text="`schemaItems` makes the items from a schema of the data object, and the same schema checks the value: see [FormLayout: From a schema](/formlayout/schema)." />
@@ -63,9 +76,9 @@ FormLayout.editors.set('color', (props) => new ColorPicker(props));
           rows={[
             ['data', '`Bind<T | null>`', '—', 'The object the editors display and change.'],
             ['items', '`Bind<readonly FormItem[]>`', '`[]`', 'The form items. A function is tracked.'],
-            ['columns', '`Bind<number>`', '`1`', 'The number of grid columns.'],
-            ['minColumnWidth', '`Bind<string>`', '—', 'As many columns as fit, each at least this wide.'],
-            ['labelMode', '`Bind<FieldLabelMode>`', "`'top'`", 'Passed to every editor.'],
+            ['columns', '`Bind<Responsive<number>>`', '`1`', 'The number of grid columns. See [Responsive forms](#responsive).'],
+            ['minColumnWidth', '`Bind<Responsive<string>>`', '—', 'As many columns as fit, each at least this wide, and no more than `columns` when it is given.'],
+            ['labelMode', '`Bind<Responsive<FieldLabelMode>>`', "`'top'`", 'Passed to every editor.'],
             ['readOnly', '`Bind<boolean>`', '`false`', 'Makes every editor read-only.'],
             ['onValidSubmit(e) / onInvalidSubmit(e)', '', '', 'Occurs when the form is submitted and valid (`{ data, event }`) or submitted and invalid (`{ valid, invalid }`).'],
           ]}
@@ -78,8 +91,8 @@ FormLayout.editors.set('color', (props) => new ColorPicker(props));
           rows={[
             ['field, label, editor, editorProps', 'The property, its label, its editor and the editor\'s props.'],
             ['required, rules, helpText, enabled, readOnly, visible', 'Passed to the editor, each as a value or a function. `visible` hides the item.'],
-            ['colSpan', 'The number of columns it spans. Use `\'all\'` for the whole row.'],
-            ['group, items, columns', 'A labeled group with its own columns. With a `field`, its items edit the object in that field.'],
+            ['colSpan', 'The number of columns it spans. Use `\'all\'` for the whole row. Also per breakpoint: `{ xs: \'all\', md: 1 }`.'],
+            ['group, items, columns', 'A labeled group with its own columns, also per breakpoint. With a `field`, its items edit the object in that field.'],
             ['button', 'Button props. `submit: true` submits the form.'],
             ['template', 'Any component created for this item.'],
           ]}
@@ -95,6 +108,7 @@ FormLayout.editors.set('color', (props) => new ColorPicker(props));
             ['refresh()', 'Your data object and items can be plain or reactive, and the form reads them as they are. After changing them in place, call `refresh()`. Every editor re-reads its value, items re-read their text and states, and added or removed items redraw the form.'],
             ['refreshField(field)', 'Re-reads one field of the data object after it has been changed in place.'],
             ['validationGroup, isValid', 'The validation group of the fields.'],
+            ['breakpoint', 'The breakpoint of the room the form is laid out in, by which its values per breakpoint are picked.'],
             ['FormLayout.editors', 'The editors registered by name.'],
           ]}
         />

@@ -13,6 +13,13 @@
       "xxl": { "$type": "dimension" }
     },
     "gap": { "$type": "dimension" },
+    "breakpoint": {
+      "$description": "Where Grid, Stack, FormLayout and the other layout containers change, measured on the room they are laid out in (their parent's content box, not the window): a prop given per breakpoint (`{ xs: 1, md: 2 }`) takes the value of the widest one the container reaches. Narrower than sm is xs.",
+      "sm": { "$type": "dimension" },
+      "md": { "$type": "dimension" },
+      "lg": { "$type": "dimension" },
+      "xl": { "$type": "dimension" }
+    },
     "group-box": {
       "gap": { "$type": "dimension" },
       "legend-float": { "$type": "keyword", "$description": "Where the title sits: none (on the frame) or inline-start (inside the box, above its content)." }

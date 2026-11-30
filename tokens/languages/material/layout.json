@@ -10,6 +10,12 @@
       "xxl": { "$value": "{space.12}" }
     },
     "gap": { "$value": "{space.2}" },
+    "breakpoint": {
+      "sm": { "$value": "{breakpoint.sm}" },
+      "md": { "$value": "{breakpoint.md}" },
+      "lg": { "$value": "{breakpoint.lg}" },
+      "xl": { "$value": "{breakpoint.xl}" }
+    },
     "group-box": {
       "gap": { "$value": "{space.3}" },
       "legend-float": { "$value": "none" }

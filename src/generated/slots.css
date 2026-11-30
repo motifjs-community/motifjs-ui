@@ -2631,6 +2631,10 @@
     --_layout-space-xl: var(--mx-layout-space-xl);
     --_layout-space-xxl: var(--mx-layout-space-xxl);
     --_layout-gap: var(--mx-layout-gap);
+    --_layout-breakpoint-sm: var(--mx-layout-breakpoint-sm);
+    --_layout-breakpoint-md: var(--mx-layout-breakpoint-md);
+    --_layout-breakpoint-lg: var(--mx-layout-breakpoint-lg);
+    --_layout-breakpoint-xl: var(--mx-layout-breakpoint-xl);
     --_layout-group-box-gap: var(--mx-layout-group-box-gap);
     --_layout-group-box-legend-float: var(--mx-layout-group-box-legend-float);
     --_layout-splitter-size: var(--mx-layout-splitter-size);

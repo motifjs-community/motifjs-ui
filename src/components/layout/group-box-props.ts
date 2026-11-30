@@ -1,5 +1,6 @@
 import type { Bind } from '@motifx/core';
 import type { ControlProps } from '../../core/control';
+import type { Responsive } from '../../core/responsive';
 import type { GroupBoxToggledEventArgs } from './group-box-toggled-event-args';
 import type { GroupBoxVariant } from './group-box-variant';
 import type { LayoutSpace } from './layout-space';
@@ -13,9 +14,9 @@ export interface GroupBoxProps extends ControlProps {
   /** Hides the content (with `collapsible`). The default is `false`. */
   collapsed?: Bind<boolean>;
   /** The space inside the frame, one to four values as in CSS. The default is the `layout.group-box.padding` token. */
-  padding?: Bind<LayoutSpace>;
+  padding?: Bind<Responsive<LayoutSpace>>;
   /** The space between the children. The default is the `layout.group-box.gap` token. */
-  gap?: Bind<LayoutSpace>;
+  gap?: Bind<Responsive<LayoutSpace>>;
   /** The appearance of the box. The default is `'outline'`. */
   variant?: Bind<GroupBoxVariant>;
   /** Occurs when the content is shown or hidden, by the user or by code. */

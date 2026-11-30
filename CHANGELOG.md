@@ -6,6 +6,37 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+Needs `@motifx-community/design-system` 0.1.0-beta.4, for its `breakpoint` scale.
+
+### Added
+
+- Responsive layouts. Every layout prop of `Stack`, `Grid`, `DockPanel`, `Panel` and `GroupBox`, the `orientation` of
+  `SplitContainer`, the children's `grow`, cells, `dock` and anchors, and `columns`, `minColumnWidth`, `labelMode`, an
+  item's `colSpan` and a group's or a tab's `columns` of `FormLayout` also take values per breakpoint:
+  `columns={{ xs: 1, md: 2, xl: 4 }}`. A value holds from its breakpoint up to the next one given. The breakpoint is
+  that of the room the container is laid out in, its parent's content box, not the window, so a layout in a narrow
+  pane, a split or a window changes on a wide screen too. The widths are the design system's `breakpoint` scale (sm 560,
+  md 768, lg 1024, xl 1440 px) through the new `layout.breakpoint` tokens, which a theme can change. Only a container
+  given a value per breakpoint follows its room, with the size observer, and its first frame is already laid out by
+  it; `breakpoint` on each container tells the one it is at, and reactively. `Responsive`, `Breakpoint`,
+  `isPerBreakpoint`, `valueAt` and `breakpointOf` are exported.
+- `padding` on `Tabs`, `Tab` (inherited from the tabs) and `MxForm`: the space inside a panel's or the content area's
+  edges, one to four values as in CSS.
+
+### Changed
+
+- In tabs given a height, the shown panel fills the room under the strip and what is longer scrolls in the panel, with
+  the scroll bar at its edge. A panel or a form's content area that holds only a part that scrolls by itself
+  (`DataGrid`, `PivotGrid`, `TreeView`, `ScrollView`, `Scheduler`, `Chat`, `Diagram`, `TabDocumentManager`,
+  `SplitContainer`, `DockPanel`, `TileView` or a scrolling `Panel`) has no padding around it: the part fills it and its
+  scroll bar stands at the edge, no longer 16 or 20 px inside. A `padding` given takes precedence.
+
+### Fixed
+
+- `FormLayout` with `minColumnWidth` keeps `columns` as the most columns, as documented; it laid out as many as fit.
+- The boxes to write in of `Chat` take the width of their place: the composer's, the one that edits a question, and
+  those of the questions and the choices. They kept the field's default width of 16rem.
+
 ## [0.1.0-beta.18] - 2026-11-29
 
 Needs `@motifx/core` 1.2.0-rc.31 and `@motifx-community/data` 0.1.0-beta.3.

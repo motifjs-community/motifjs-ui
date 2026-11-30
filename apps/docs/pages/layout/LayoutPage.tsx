@@ -2,6 +2,7 @@ import { ApiTable, Code, Example, Rich, Section } from '../../shared/doc';
 import { sources } from '../../shared/sources';
 import AppShell from './examples/AppShell';
 import Programmatic from './examples/Programmatic';
+import ResponsiveLayout from './examples/ResponsiveLayout';
 import GridForm from './examples/GridForm';
 import GridTracks from './examples/GridTracks';
 import GroupBoxes from './examples/GroupBoxes';
@@ -29,31 +30,31 @@ const TRACKS = [
 ];
 
 const STACK_PROPS = [
-  ['orientation', "`Bind<'horizontal' | 'vertical'>`", "`'vertical'`", '`horizontal` follows the reading direction.'],
-  ['gap', '`Bind<LayoutSpace>`', '`layout.gap`', 'The space between children.'],
-  ['padding', '`Bind<LayoutSpace>`', '—', 'The space inside the edges.'],
-  ['align', '`Bind<LayoutAlign>`', "`'stretch'`", 'Alignment across the direction: `start`, `center`, `end`, `stretch` or `baseline`.'],
-  ['justify', '`Bind<StackJustify>`', "`'start'`", 'Alignment along the direction: `start`, `center`, `end`, `space-between`, `space-around` or `space-evenly`.'],
-  ['wrap', '`Bind<boolean>`', '`false`', 'Moves children that do not fit to a new line.'],
-  ['reverse', '`Bind<boolean>`', '`false`', 'Lays out children from the opposite end. The Tab order stays in document order.'],
+  ['orientation', "`Bind<Responsive<'horizontal' | 'vertical'>>`", "`'vertical'`", '`horizontal` follows the reading direction.'],
+  ['gap', '`Bind<Responsive<LayoutSpace>>`', '`layout.gap`', 'The space between children.'],
+  ['padding', '`Bind<Responsive<LayoutSpace>>`', '—', 'The space inside the edges.'],
+  ['align', '`Bind<Responsive<LayoutAlign>>`', "`'stretch'`", 'Alignment across the direction: `start`, `center`, `end`, `stretch` or `baseline`.'],
+  ['justify', '`Bind<Responsive<StackJustify>>`', "`'start'`", 'Alignment along the direction: `start`, `center`, `end`, `space-between`, `space-around` or `space-evenly`.'],
+  ['wrap', '`Bind<Responsive<boolean>>`', '`false`', 'Moves children that do not fit to a new line.'],
+  ['reverse', '`Bind<Responsive<boolean>>`', '`false`', 'Lays out children from the opposite end. The Tab order stays in document order.'],
   ['inline', '`Bind<boolean>`', '`false`', 'Flows within a line of text, as wide as its children.'],
 ];
 
 const GRID_PROPS = [
-  ['columns, rows', '`Bind<GridTracks>`', 'One column', 'See Tracks.'],
-  ['gap', '`Bind<LayoutSpace>`', '`layout.gap`', 'The gap between rows and columns.'],
-  ['rowGap, columnGap', '`Bind<LayoutSpace>`', '`gap`', 'The gap in one direction only.'],
-  ['padding', '`Bind<LayoutSpace>`', '—', 'The space inside the edges.'],
-  ['autoRows, autoColumns', '`Bind<number | string>`', "`'auto'`", 'The size of implicit tracks. A number is in pixels.'],
-  ['flow', '`Bind<GridFlow>`', "`'row'`", 'How children without a position fill the grid: `row`, `column`, `row dense` or `column dense`.'],
-  ['align', '`Bind<LayoutAlign>`', "`'stretch'`", 'The vertical alignment of children in their cells.'],
-  ['justify', '`Bind<GridJustify>`', "`'stretch'`", 'The horizontal alignment of children in their cells.'],
+  ['columns, rows', '`Bind<Responsive<GridTracks>>`', 'One column', 'See Tracks.'],
+  ['gap', '`Bind<Responsive<LayoutSpace>>`', '`layout.gap`', 'The gap between rows and columns.'],
+  ['rowGap, columnGap', '`Bind<Responsive<LayoutSpace>>`', '`gap`', 'The gap in one direction only.'],
+  ['padding', '`Bind<Responsive<LayoutSpace>>`', '—', 'The space inside the edges.'],
+  ['autoRows, autoColumns', '`Bind<Responsive<number | string>>`', "`'auto'`", 'The size of implicit tracks. A number is in pixels.'],
+  ['flow', '`Bind<Responsive<GridFlow>>`', "`'row'`", 'How children without a position fill the grid: `row`, `column`, `row dense` or `column dense`.'],
+  ['align', '`Bind<Responsive<LayoutAlign>>`', "`'stretch'`", 'The vertical alignment of children in their cells.'],
+  ['justify', '`Bind<Responsive<GridJustify>>`', "`'stretch'`", 'The horizontal alignment of children in their cells.'],
   ['inline', '`Bind<boolean>`', '`false`', 'Flows within a line of text.'],
 ];
 
 const PANEL_PROPS = [
   ['scrollable', "`Bind<boolean | 'vertical' | 'horizontal' | 'both'>`", '`false`', 'Scrolls its content. It then becomes a Tab stop, so the keyboard can scroll it.'],
-  ['padding', '`Bind<LayoutSpace>`', '—', 'The space inside the edges.'],
+  ['padding', '`Bind<Responsive<LayoutSpace>>`', '—', 'The space inside the edges.'],
   ['variant', '`Bind<PanelVariant>`', "`'plain'`", '`plain`, `outline` (a border) or `card` (a card surface).'],
   ['text', '`Bind<string>`', "`''`", 'Names the panel, which makes it a region landmark with that name.'],
 ];
@@ -62,18 +63,18 @@ const GROUP_PROPS = [
   ['title', '`Bind<string>`', "`''`", 'The legend. `&Address` makes Alt+A move focus to the first control inside. This is the same property as `text`.'],
   ['collapsible', '`Bind<boolean>`', '`false`', 'Makes the title a button that shows and hides the content.'],
   ['collapsed', '`Bind<boolean>`', '`false`', 'Hides the content (with `collapsible`).'],
-  ['padding', '`Bind<LayoutSpace>`', '`layout.group-box.padding`', 'The space inside the frame.'],
-  ['gap', '`Bind<LayoutSpace>`', '`layout.group-box.gap`', 'The space between children, which stack in a column.'],
+  ['padding', '`Bind<Responsive<LayoutSpace>>`', '`layout.group-box.padding`', 'The space inside the frame.'],
+  ['gap', '`Bind<Responsive<LayoutSpace>>`', '`layout.group-box.gap`', 'The space between children, which stack in a column.'],
   ['variant', '`Bind<GroupBoxVariant>`', "`'outline'`", '`outline` (a frame with the title on its edge) or `plain` (the title above the content).'],
 ];
 
 const DOCK_PROPS = [
-  ['gap', '`Bind<LayoutSpace>`', '—', 'The space between a docked child and the remaining area.'],
-  ['padding', '`Bind<LayoutSpace>`', '—', 'The space inside the edges.'],
+  ['gap', '`Bind<Responsive<LayoutSpace>>`', '—', 'The space between a docked child and the remaining area.'],
+  ['padding', '`Bind<Responsive<LayoutSpace>>`', '—', 'The space inside the edges.'],
 ];
 
 const SPLIT_PROPS = [
-  ['orientation', "`Bind<'horizontal' | 'vertical'>`", "`'horizontal'`", '`horizontal` places the panes side by side, as in Stack, and `vertical` stacks them.'],
+  ['orientation', "`Bind<Responsive<'horizontal' | 'vertical'>>`", "`'horizontal'`", '`horizontal` places the panes side by side, as in Stack, and `vertical` stacks them.'],
   ['position', '`Bind<SplitPosition>`', "`'50%'`", 'The size of the pane that keeps its size (the first pane with `fixedPanel="none"`), in pixels, as a share, or as a CSS length. `x-model` binds it.'],
   ['fixedPanel', "`Bind<'none' | 'first' | 'second'>`", "`'none'`", 'The pane that keeps its size when the container is resized. With `none`, both grow and the position is kept as a share.'],
   ['firstMinSize, secondMinSize', '`Bind<number>`', '`0`', 'The minimum size of each pane, in pixels.'],
@@ -85,11 +86,19 @@ const SPLIT_PROPS = [
 ];
 
 const CHILD_PROPS = [
-  ['grow', 'Stack', '`Bind<boolean | number>`', 'Takes the free space along the direction. Numbers share it proportionally.'],
-  ['row, column', 'Grid', '`Bind<number | string>`', 'The starting line, counted from 1. A string is passed to CSS as is (`-1`).'],
-  ['rowSpan, columnSpan', 'Grid', '`Bind<number>`', 'The number of tracks it spans.'],
-  ['dock', 'DockPanel', '`Bind<Dock>`', '`top`, `bottom`, `start`, `end`, `fill` (the default) or `float`.'],
-  ['left, top, right, bottom', 'DockPanel', '`Bind<number | string>`', 'The anchors of a `float` child. A number is in pixels, and `left` plus `right` stretches it.'],
+  ['grow', 'Stack', '`Bind<Responsive<boolean | number>>`', 'Takes the free space along the direction. Numbers share it proportionally.'],
+  ['row, column', 'Grid', '`Bind<Responsive<number | string>>`', 'The starting line, counted from 1. A string is passed to CSS as is (`-1`).'],
+  ['rowSpan, columnSpan', 'Grid', '`Bind<Responsive<number>>`', 'The number of tracks it spans.'],
+  ['dock', 'DockPanel', '`Bind<Responsive<Dock>>`', '`top`, `bottom`, `start`, `end`, `fill` (the default) or `float`.'],
+  ['left, top, right, bottom', 'DockPanel', '`Bind<Responsive<number | string>>`', 'The anchors of a `float` child. A number is in pixels, and `left` plus `right` stretches it.'],
+];
+
+const BREAKPOINTS = [
+  ['xs', 'Narrower than 560 px', 'A phone held upright.'],
+  ['sm', '560 px and wider', 'A large phone, a narrow pane.'],
+  ['md', '768 px and wider', 'A tablet held upright.'],
+  ['lg', '1024 px and wider', 'A tablet on its side, a small desktop.'],
+  ['xl', '1440 px and wider', 'A wide desktop.'],
 ];
 
 const PROPERTIES = [
@@ -98,6 +107,7 @@ const PROPERTIES = [
   ['SplitContainer.splitterPart', 'read-only', 'The `role="separator"` part.'],
   ['SplitContainer.value', 'read/write', 'Maps to `position` for `x-model`.'],
   ['GroupBox.legendPart', 'read-only', 'The `<legend>` part.'],
+  ['breakpoint', 'read-only', 'The breakpoint of the room the container is laid out in (`xs`, `sm`, `md`, `lg` or `xl`), by which its values per breakpoint are picked. See [Responsive layouts](#responsive).'],
 ];
 
 const METHODS = [
@@ -161,7 +171,7 @@ export default function LayoutPage() {
       <Section anchor="import" title="Import">
         <Code
           code={`
-import { Stack, Grid, Panel, GroupBox, DockPanel, SplitContainer, type LayoutSpace } from '@motifx-community/ui';
+import { Stack, Grid, Panel, GroupBox, DockPanel, SplitContainer, type LayoutSpace, type Responsive } from '@motifx-community/ui';
 `}
         />
       </Section>
@@ -240,6 +250,19 @@ import { Stack, Grid, Panel, GroupBox, DockPanel, SplitContainer, type LayoutSpa
         </p>
         <Example title="Nested split containers" files={code('NestedSplit.tsx')} stack>
           <NestedSplit />
+        </Example>
+      </Section>
+
+      <Section anchor="responsive" title="Responsive layouts">
+        <p>
+          <Rich text="Every layout prop of `Stack`, `Grid`, `DockPanel`, `Panel` and `GroupBox`, the `orientation` of `SplitContainer`, and the children's `grow`, cells, `dock` and anchors also take values per breakpoint: `columns={{ xs: 1, md: 2, xl: 4 }}`. A value holds from its breakpoint up to the next one given, and below the narrowest one given the default applies. A plain value works as before." />
+        </p>
+        <p>
+          <Rich text="The breakpoint is that of the room the container is laid out in, its parent's content box, not the window: a layout in a narrow pane, a split or a window changes even on a wide screen, and a sidebar docked at the side of a wide page still counts as wide. The widths are the design system's `breakpoint` scale, through the `layout.breakpoint.sm`, `md`, `lg` and `xl` tokens, which a theme can change. Only a container given a value per breakpoint follows its width, with the size observer; its first frame already uses the window's width, and `breakpoint` tells the one it is at." />
+        </p>
+        <ApiTable head={['Breakpoint', 'Width', 'Typically']} rows={BREAKPOINTS} />
+        <Example files={code('ResponsiveLayout.tsx')} stack>
+          <ResponsiveLayout />
         </Example>
       </Section>
 

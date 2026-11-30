@@ -1,4 +1,5 @@
 import type { Bind, ComponentBase } from '@motifx/core';
+import type { Responsive } from '../../core/responsive';
 import type { ButtonProps } from '../button/button-props';
 import type { ValidationRule } from '../../parts/validation/validation-rule';
 import type { FormEditorFactory } from './form-editor-factory';
@@ -28,15 +29,15 @@ export interface FormItem {
   required?: Bind<boolean>;
   rules?: Bind<readonly ValidationRule[]>;
   helpText?: Bind<string>;
-  /** The number of columns it spans. Use `'all'` for the whole row. */
-  colSpan?: number | 'all';
+  /** The number of columns it spans. Use `'all'` for the whole row. Also per breakpoint of the room the form is laid out in. */
+  colSpan?: Responsive<number | 'all'>;
   visible?: Bind<boolean>;
   enabled?: Bind<boolean>;
   readOnly?: Bind<boolean>;
   /** A caption over `items`, which are laid out on their own `columns`. */
   group?: Bind<string>;
   items?: readonly FormItem[];
-  columns?: number;
+  columns?: Responsive<number>;
   /** Tabs, each with its own items, all of which are validated with the form. */
   tabs?: readonly FormTab[];
   /** A button. `submit` submits the form once it passes validation. */

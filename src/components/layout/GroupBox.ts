@@ -5,6 +5,7 @@ import { glyphPart, part, partBefore, removePart } from '../../core/draw-parts';
 import { canTakeFocus, focusFirstIn, focusOn, hasFocusableIn, holdsFocus, isFocused, isRendered } from '../../core/focus';
 import { isElement } from '../../core/node-kind';
 import { kept, mark, put } from '../../core/part-writes';
+import { BreakpointFollow, isPerBreakpoint, type Breakpoint, type Responsive } from '../../core/responsive';
 import type { GroupBoxProps } from './group-box-props';
 import type { GroupBoxToggledEventArgs } from './group-box-toggled-event-args';
 import type { GroupBoxVariant } from './group-box-variant';
@@ -25,6 +26,8 @@ interface Parts {
 }
 
 const PARTS = Symbol('mx.group-box');
+
+const BREAKPOINTS = Symbol('mx.group-box.breakpoints');
 
 /**
  * A titled frame around related controls: a `<fieldset>` whose `<legend>` names the group for
@@ -48,8 +51,8 @@ export class GroupBox extends Control<HTMLFieldSetElement, GroupBoxProps> {
     const parts = this.parts;
     if (own.text === undefined && own.title !== undefined) this.bindProperty('text', own.title);
     this.observeProperty<string>('text', (text) => this.renderTitle(text));
-    this.observeProperty<LayoutSpace>('padding', (padding) => setPadding(this, padding));
-    this.observeProperty<LayoutSpace>('gap', (gap) => setSpace(this, '--_gap', gap));
+    this.observeProperty<Responsive<LayoutSpace>>('padding', (padding) => setPadding(this, this.at(padding)));
+    this.observeProperty<Responsive<LayoutSpace>>('gap', (gap) => setSpace(this, '--_gap', this.at(gap)));
     this.observeProperty<GroupBoxVariant>('variant', (variant) => put(this, 'data-variant', variant ?? 'outline'));
     this.observeProperty('collapsible', () => this.renderToggle());
     this.observeProperty<boolean>('collapsed', (collapsed) => {
@@ -82,17 +85,23 @@ export class GroupBox extends Control<HTMLFieldSetElement, GroupBoxProps> {
   set collapsed(value: Bind<boolean>) {
     this.assignProperty('collapsed', value, Boolean);
   }
-  get padding(): LayoutSpace | undefined {
-    return this.getProperty<LayoutSpace | undefined>('padding');
+  get padding(): Responsive<LayoutSpace> | undefined {
+    return this.getProperty<Responsive<LayoutSpace> | undefined>('padding');
   }
-  set padding(value: Bind<LayoutSpace | undefined>) {
+  set padding(value: Bind<Responsive<LayoutSpace> | undefined>) {
     this.assignProperty('padding', value);
   }
-  get gap(): LayoutSpace | undefined {
-    return this.getProperty<LayoutSpace | undefined>('gap');
+  get gap(): Responsive<LayoutSpace> | undefined {
+    return this.getProperty<Responsive<LayoutSpace> | undefined>('gap');
   }
-  set gap(value: Bind<LayoutSpace | undefined>) {
+  set gap(value: Bind<Responsive<LayoutSpace> | undefined>) {
     this.assignProperty('gap', value);
+  }
+  /**
+   * The breakpoint of the room the group box is laid out in, by which its values per breakpoint are picked. Reactive.
+   */
+  get breakpoint(): Breakpoint {
+    return this.breakpoints.breakpoint;
   }
   get variant(): GroupBoxVariant {
     return this.getProperty<GroupBoxVariant | undefined>('variant') ?? 'outline';
@@ -178,6 +187,22 @@ export class GroupBox extends Control<HTMLFieldSetElement, GroupBoxProps> {
     } finally {
       parts.byUser = false;
     }
+  }
+
+  /** A value at the group box's breakpoint now: one per breakpoint starts following its width. */
+  private at<T>(value: Responsive<T> | undefined): T | undefined {
+    return isPerBreakpoint(value) ? this.breakpoints.pick(value) : value;
+  }
+
+  private get breakpoints(): BreakpointFollow {
+    const self = this as unknown as { [BREAKPOINTS]?: BreakpointFollow };
+    return (self[BREAKPOINTS] ??= new BreakpointFollow(this, () => this.redraw()));
+  }
+
+  /** The breakpoint changed: every value given per breakpoint again. */
+  private redraw(): void {
+    setPadding(this, this.at(this.peekProperty<Responsive<LayoutSpace>>('padding')));
+    setSpace(this, '--_gap', this.at(this.peekProperty<Responsive<LayoutSpace>>('gap')));
   }
 
   private renderTitle(text: string | undefined): void {

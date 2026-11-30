@@ -1,6 +1,7 @@
 import type { Bind, ComponentBase, IBaseProp } from '@motifx/core';
 import { Control } from '../../core/control';
 import { css, mark, put } from '../../core/part-writes';
+import { BreakpointFollow, isPerBreakpoint, type Breakpoint, type Responsive } from '../../core/responsive';
 import { ChildSettings } from './ChildSettings';
 import type { LayoutAlign } from './layout-align';
 import type { LayoutOrientation } from './layout-orientation';
@@ -16,9 +17,15 @@ const LOOK = ['orientation', 'align', 'justify', 'wrap', 'reverse', 'inline'] as
 
 const CHILDREN = Symbol('mx.stack');
 
+const BREAKPOINTS = Symbol('mx.stack.breakpoints');
+
+/** The props that take values per breakpoint. */
+const RESPONSIVE = ['orientation', 'gap', 'padding', 'align', 'justify', 'wrap', 'reverse'] as const;
+
 /**
  * Children in a row or a column with a gap between them, aligned across the direction and spread
- * along it, with optional wrapping. A child that sets `grow` takes the free space.
+ * along it, with optional wrapping. A child that sets `grow` takes the free space. Every prop but `inline`, and `grow`,
+ * also takes values per breakpoint of the room the stack is laid out in (`orientation={{ xs: 'vertical', md: 'horizontal' }}`).
  *
  * @example
  * <Stack orientation="horizontal" gap="sm" align="center">
@@ -35,54 +42,54 @@ export class Stack extends Control<HTMLDivElement, StackProps> {
     const own = (this.props ?? {}) as StackProps;
     this.class.add('mx-stack');
     for (const name of LOOK) this.observeProperty(name, () => this.renderLook());
-    this.observeProperty<LayoutSpace>('gap', (gap) => setSpace(this, '--_gap', gap));
-    this.observeProperty<LayoutSpace>('padding', (padding) => setPadding(this, padding));
+    this.observeProperty<Responsive<LayoutSpace>>('gap', (gap) => setSpace(this, '--_gap', this.at(gap)));
+    this.observeProperty<Responsive<LayoutSpace>>('padding', (padding) => setPadding(this, this.at(padding)));
     for (const name of OWN) if (own[name] !== undefined) this.bindProperty(name, own[name]);
     void this.settings;
     if (this.childs?.length) this.controls.add(...this.childs);
   }
 
-  get orientation(): LayoutOrientation {
-    return this.getProperty<LayoutOrientation | undefined>('orientation') ?? 'vertical';
+  get orientation(): Responsive<LayoutOrientation> {
+    return this.getProperty<Responsive<LayoutOrientation> | undefined>('orientation') ?? 'vertical';
   }
-  set orientation(value: Bind<LayoutOrientation>) {
+  set orientation(value: Bind<Responsive<LayoutOrientation>>) {
     this.assignProperty('orientation', value);
   }
-  get gap(): LayoutSpace | undefined {
-    return this.getProperty<LayoutSpace | undefined>('gap');
+  get gap(): Responsive<LayoutSpace> | undefined {
+    return this.getProperty<Responsive<LayoutSpace> | undefined>('gap');
   }
-  set gap(value: Bind<LayoutSpace | undefined>) {
+  set gap(value: Bind<Responsive<LayoutSpace> | undefined>) {
     this.assignProperty('gap', value);
   }
-  get padding(): LayoutSpace | undefined {
-    return this.getProperty<LayoutSpace | undefined>('padding');
+  get padding(): Responsive<LayoutSpace> | undefined {
+    return this.getProperty<Responsive<LayoutSpace> | undefined>('padding');
   }
-  set padding(value: Bind<LayoutSpace | undefined>) {
+  set padding(value: Bind<Responsive<LayoutSpace> | undefined>) {
     this.assignProperty('padding', value);
   }
-  get align(): LayoutAlign {
-    return this.getProperty<LayoutAlign | undefined>('align') ?? 'stretch';
+  get align(): Responsive<LayoutAlign> {
+    return this.getProperty<Responsive<LayoutAlign> | undefined>('align') ?? 'stretch';
   }
-  set align(value: Bind<LayoutAlign>) {
+  set align(value: Bind<Responsive<LayoutAlign>>) {
     this.assignProperty('align', value);
   }
-  get justify(): StackJustify {
-    return this.getProperty<StackJustify | undefined>('justify') ?? 'start';
+  get justify(): Responsive<StackJustify> {
+    return this.getProperty<Responsive<StackJustify> | undefined>('justify') ?? 'start';
   }
-  set justify(value: Bind<StackJustify>) {
+  set justify(value: Bind<Responsive<StackJustify>>) {
     this.assignProperty('justify', value);
   }
-  get wrap(): boolean {
-    return !!this.getProperty<boolean>('wrap');
+  get wrap(): Responsive<boolean> {
+    return this.getProperty<Responsive<boolean> | undefined>('wrap') ?? false;
   }
-  set wrap(value: Bind<boolean>) {
-    this.assignProperty('wrap', value, Boolean);
+  set wrap(value: Bind<Responsive<boolean>>) {
+    this.assignProperty('wrap', value);
   }
-  get reverse(): boolean {
-    return !!this.getProperty<boolean>('reverse');
+  get reverse(): Responsive<boolean> {
+    return this.getProperty<Responsive<boolean> | undefined>('reverse') ?? false;
   }
-  set reverse(value: Bind<boolean>) {
-    this.assignProperty('reverse', value, Boolean);
+  set reverse(value: Bind<Responsive<boolean>>) {
+    this.assignProperty('reverse', value);
   }
   get inline(): boolean {
     return !!this.getProperty<boolean>('inline');
@@ -91,13 +98,20 @@ export class Stack extends Control<HTMLDivElement, StackProps> {
     this.assignProperty('inline', value, Boolean);
   }
 
+  /**
+   * The breakpoint of the room the stack is laid out in, by which its values per breakpoint are picked. Reactive.
+   */
+  get breakpoint(): Breakpoint {
+    return this.breakpoints.breakpoint;
+  }
+
   /** The `grow` of a child, from its props or as set with {@link setGrow}. */
-  growOf(child: ComponentBase): boolean | number {
-    return (this.settings.get(child, 'grow') as boolean | number | undefined) ?? false;
+  growOf(child: ComponentBase): Responsive<boolean | number> {
+    return (this.settings.get(child, 'grow') as Responsive<boolean | number> | undefined) ?? false;
   }
 
   /** Sets a child's `grow` programmatically: a value, or a tracked function. */
-  setGrow(child: ComponentBase, grow: Bind<boolean | number>): void {
+  setGrow(child: ComponentBase, grow: Bind<Responsive<boolean | number>>): void {
     this.settings.set(child, 'grow', grow);
   }
 
@@ -105,12 +119,7 @@ export class Stack extends Control<HTMLDivElement, StackProps> {
     const self = this as unknown as { [CHILDREN]?: ChildSettings };
     if (self[CHILDREN]) return self[CHILDREN];
     self[CHILDREN] = new ChildSettings(this, ['grow'], {
-      changed: (child) => {
-        const grow = this.settings.get(child, 'grow');
-        const amount = grow === true ? 1 : typeof grow === 'number' && grow > 0 ? grow : 0;
-        css(child, 'flex-grow', amount ? String(amount) : '');
-        mark(child, 'data-mx-grow', !!amount);
-      },
+      changed: (child) => this.placeChild(child),
       left: (child) => {
         css(child, 'flex-grow', '');
         mark(child, 'data-mx-grow', false);
@@ -119,12 +128,39 @@ export class Stack extends Control<HTMLDivElement, StackProps> {
     return self[CHILDREN].addPresent();
   }
 
+  private placeChild(child: ComponentBase): void {
+    const grow = this.at(this.settings.get(child, 'grow') as Responsive<boolean | number> | undefined);
+    const amount = grow === true ? 1 : typeof grow === 'number' && grow > 0 ? grow : 0;
+    css(child, 'flex-grow', amount ? String(amount) : '');
+    mark(child, 'data-mx-grow', !!amount);
+  }
+
   private renderLook(): void {
-    put(this, 'data-orientation', this.peekProperty<LayoutOrientation>('orientation') ?? 'vertical');
-    put(this, 'data-align', this.peekProperty<LayoutAlign>('align') ?? 'stretch');
-    put(this, 'data-justify', this.peekProperty<StackJustify>('justify') ?? 'start');
-    mark(this, 'data-wrap', !!this.peekProperty('wrap'));
-    mark(this, 'data-reverse', !!this.peekProperty('reverse'));
+    put(this, 'data-orientation', this.at(this.peekProperty<Responsive<LayoutOrientation>>('orientation')) ?? 'vertical');
+    put(this, 'data-align', this.at(this.peekProperty<Responsive<LayoutAlign>>('align')) ?? 'stretch');
+    put(this, 'data-justify', this.at(this.peekProperty<Responsive<StackJustify>>('justify')) ?? 'start');
+    mark(this, 'data-wrap', !!this.at(this.peekProperty<Responsive<boolean>>('wrap')));
+    mark(this, 'data-reverse', !!this.at(this.peekProperty<Responsive<boolean>>('reverse')));
     mark(this, 'data-inline', !!this.peekProperty('inline'));
+  }
+
+  /** A value at the stack's breakpoint now: one per breakpoint starts following its width. */
+  private at<T>(value: Responsive<T> | undefined): T | undefined {
+    return isPerBreakpoint(value) ? this.breakpoints.pick(value) : value;
+  }
+
+  private get breakpoints(): BreakpointFollow {
+    const self = this as unknown as { [BREAKPOINTS]?: BreakpointFollow };
+    return (self[BREAKPOINTS] ??= new BreakpointFollow(this, () => this.redraw()));
+  }
+
+  /** The breakpoint changed: every value given per breakpoint again. */
+  private redraw(): void {
+    if (RESPONSIVE.some((name) => isPerBreakpoint(this.peekProperty(name)))) {
+      this.renderLook();
+      setSpace(this, '--_gap', this.at(this.peekProperty<Responsive<LayoutSpace>>('gap')));
+      setPadding(this, this.at(this.peekProperty<Responsive<LayoutSpace>>('padding')));
+    }
+    for (const child of this.settings.children) this.placeChild(child);
   }
 }

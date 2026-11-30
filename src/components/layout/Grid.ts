@@ -1,6 +1,7 @@
 import type { Bind, ComponentBase, IBaseProp } from '@motifx/core';
 import { Control } from '../../core/control';
 import { css, mark, put } from '../../core/part-writes';
+import { BreakpointFollow, isPerBreakpoint, type Breakpoint, type Responsive } from '../../core/responsive';
 import { ChildSettings } from './ChildSettings';
 import type { GridCell } from './grid-cell';
 import type { GridFlow } from './grid-flow';
@@ -21,6 +22,26 @@ const PLACEMENT = ['grid-row-start', 'grid-row-end', 'grid-column-start', 'grid-
 
 const CHILDREN = Symbol('mx.grid');
 
+const BREAKPOINTS = Symbol('mx.grid.breakpoints');
+
+/** How each prop that takes values per breakpoint is written, from its value at the grid's breakpoint now. */
+const DRAWS = {
+  rows: (grid: Grid, rows: unknown) => css(grid, 'grid-template-rows', trackList(rows as GridTracks | undefined)),
+  columns: (grid: Grid, columns: unknown) => css(grid, 'grid-template-columns', trackList(columns as GridTracks | undefined)),
+  // A number here is a size, not a count.
+  autoRows: (grid: Grid, rows: unknown) => css(grid, 'grid-auto-rows', trackList(typeof rows === 'number' ? [rows] : (rows as string | undefined))),
+  autoColumns: (grid: Grid, columns: unknown) => css(grid, 'grid-auto-columns', trackList(typeof columns === 'number' ? [columns] : (columns as string | undefined))),
+  gap: (grid: Grid, gap: unknown) => setSpace(grid, '--_gap', gap as LayoutSpace | undefined),
+  rowGap: (grid: Grid, gap: unknown) => setSpace(grid, '--_row-gap', gap as LayoutSpace | undefined),
+  columnGap: (grid: Grid, gap: unknown) => setSpace(grid, '--_column-gap', gap as LayoutSpace | undefined),
+  padding: (grid: Grid, padding: unknown) => setPadding(grid, padding as LayoutSpace | undefined),
+  flow: (grid: Grid, flow: unknown) => css(grid, 'grid-auto-flow', (flow as GridFlow | undefined) ?? ''),
+  align: (grid: Grid, align: unknown) => put(grid, 'data-align', (align as LayoutAlign | undefined) ?? 'stretch'),
+  justify: (grid: Grid, justify: unknown) => put(grid, 'data-justify', (justify as GridJustify | undefined) ?? 'stretch'),
+};
+
+const RESPONSIVE = Object.keys(DRAWS) as (keyof typeof DRAWS)[];
+
 /** A line for CSS: a number as it is, a string passed through. */
 function line(value: unknown): string {
   return typeof value === 'number' || typeof value === 'string' ? String(value) : '';
@@ -34,7 +55,8 @@ function span(value: unknown): string {
 /**
  * Rows and columns defined up front, in a CSS-like form (`columns="auto 1fr 2fr 120"`). Children fill
  * the cells in order, or declare their position in their own props: `row`, `column`, `rowSpan` and
- * `columnSpan`, counted from 1.
+ * `columnSpan`, counted from 1. Every prop but `inline`, and every cell, also takes values per breakpoint of the
+ * room the grid is laid out in (`columns={{ xs: 1, md: '240 1fr' }}`).
  *
  * @example
  * <Grid columns="auto 1fr" gap="sm">
@@ -50,88 +72,77 @@ export class Grid extends Control<HTMLDivElement, GridProps> {
     super('div', props);
     const own = (this.props ?? {}) as GridProps;
     this.class.add('mx-grid');
-    this.observeProperty<GridTracks>('rows', (rows) => this.writeStyle('grid-template-rows', trackList(rows)));
-    this.observeProperty<GridTracks>('columns', (columns) => this.writeStyle('grid-template-columns', trackList(columns)));
-    // A number here is a size, not a count.
-    this.observeProperty<number | string>('autoRows', (rows) => this.writeStyle('grid-auto-rows', trackList(typeof rows === 'number' ? [rows] : rows)));
-    this.observeProperty<number | string>('autoColumns', (columns) => this.writeStyle('grid-auto-columns', trackList(typeof columns === 'number' ? [columns] : columns)));
-    this.observeProperty<LayoutSpace>('gap', (gap) => setSpace(this, '--_gap', gap));
-    this.observeProperty<LayoutSpace>('rowGap', (gap) => setSpace(this, '--_row-gap', gap));
-    this.observeProperty<LayoutSpace>('columnGap', (gap) => setSpace(this, '--_column-gap', gap));
-    this.observeProperty<LayoutSpace>('padding', (padding) => setPadding(this, padding));
-    this.observeProperty<GridFlow>('flow', (flow) => this.writeStyle('grid-auto-flow', flow ?? ''));
-    this.observeProperty<LayoutAlign>('align', (align) => put(this, 'data-align', align ?? 'stretch'));
-    this.observeProperty<GridJustify>('justify', (justify) => put(this, 'data-justify', justify ?? 'stretch'));
+    for (const name of RESPONSIVE) this.observeProperty(name, (value) => DRAWS[name](this, this.at(value)));
     this.observeProperty<boolean>('inline', (inline) => mark(this, 'data-inline', !!inline));
     for (const name of OWN) if (own[name] !== undefined) this.bindProperty(name, own[name]);
     void this.settings;
     if (this.childs?.length) this.controls.add(...this.childs);
   }
 
-  get rows(): GridTracks | undefined {
-    return this.getProperty<GridTracks | undefined>('rows');
+  get rows(): Responsive<GridTracks> | undefined {
+    return this.getProperty<Responsive<GridTracks> | undefined>('rows');
   }
-  set rows(value: Bind<GridTracks | undefined>) {
+  set rows(value: Bind<Responsive<GridTracks> | undefined>) {
     this.assignProperty('rows', value);
   }
-  get columns(): GridTracks | undefined {
-    return this.getProperty<GridTracks | undefined>('columns');
+  get columns(): Responsive<GridTracks> | undefined {
+    return this.getProperty<Responsive<GridTracks> | undefined>('columns');
   }
-  set columns(value: Bind<GridTracks | undefined>) {
+  set columns(value: Bind<Responsive<GridTracks> | undefined>) {
     this.assignProperty('columns', value);
   }
-  get gap(): LayoutSpace | undefined {
-    return this.getProperty<LayoutSpace | undefined>('gap');
+  get gap(): Responsive<LayoutSpace> | undefined {
+    return this.getProperty<Responsive<LayoutSpace> | undefined>('gap');
   }
-  set gap(value: Bind<LayoutSpace | undefined>) {
+  set gap(value: Bind<Responsive<LayoutSpace> | undefined>) {
     this.assignProperty('gap', value);
   }
-  get rowGap(): LayoutSpace | undefined {
-    return this.getProperty<LayoutSpace | undefined>('rowGap');
+  get rowGap(): Responsive<LayoutSpace> | undefined {
+    return this.getProperty<Responsive<LayoutSpace> | undefined>('rowGap');
   }
-  set rowGap(value: Bind<LayoutSpace | undefined>) {
+  set rowGap(value: Bind<Responsive<LayoutSpace> | undefined>) {
     this.assignProperty('rowGap', value);
   }
-  get columnGap(): LayoutSpace | undefined {
-    return this.getProperty<LayoutSpace | undefined>('columnGap');
+  get columnGap(): Responsive<LayoutSpace> | undefined {
+    return this.getProperty<Responsive<LayoutSpace> | undefined>('columnGap');
   }
-  set columnGap(value: Bind<LayoutSpace | undefined>) {
+  set columnGap(value: Bind<Responsive<LayoutSpace> | undefined>) {
     this.assignProperty('columnGap', value);
   }
-  get padding(): LayoutSpace | undefined {
-    return this.getProperty<LayoutSpace | undefined>('padding');
+  get padding(): Responsive<LayoutSpace> | undefined {
+    return this.getProperty<Responsive<LayoutSpace> | undefined>('padding');
   }
-  set padding(value: Bind<LayoutSpace | undefined>) {
+  set padding(value: Bind<Responsive<LayoutSpace> | undefined>) {
     this.assignProperty('padding', value);
   }
-  get autoRows(): number | string | undefined {
-    return this.getProperty<number | string | undefined>('autoRows');
+  get autoRows(): Responsive<number | string> | undefined {
+    return this.getProperty<Responsive<number | string> | undefined>('autoRows');
   }
-  set autoRows(value: Bind<number | string | undefined>) {
+  set autoRows(value: Bind<Responsive<number | string> | undefined>) {
     this.assignProperty('autoRows', value);
   }
-  get autoColumns(): number | string | undefined {
-    return this.getProperty<number | string | undefined>('autoColumns');
+  get autoColumns(): Responsive<number | string> | undefined {
+    return this.getProperty<Responsive<number | string> | undefined>('autoColumns');
   }
-  set autoColumns(value: Bind<number | string | undefined>) {
+  set autoColumns(value: Bind<Responsive<number | string> | undefined>) {
     this.assignProperty('autoColumns', value);
   }
-  get flow(): GridFlow {
-    return this.getProperty<GridFlow | undefined>('flow') ?? 'row';
+  get flow(): Responsive<GridFlow> {
+    return this.getProperty<Responsive<GridFlow> | undefined>('flow') ?? 'row';
   }
-  set flow(value: Bind<GridFlow>) {
+  set flow(value: Bind<Responsive<GridFlow>>) {
     this.assignProperty('flow', value);
   }
-  get align(): LayoutAlign {
-    return this.getProperty<LayoutAlign | undefined>('align') ?? 'stretch';
+  get align(): Responsive<LayoutAlign> {
+    return this.getProperty<Responsive<LayoutAlign> | undefined>('align') ?? 'stretch';
   }
-  set align(value: Bind<LayoutAlign>) {
+  set align(value: Bind<Responsive<LayoutAlign>>) {
     this.assignProperty('align', value);
   }
-  get justify(): GridJustify {
-    return this.getProperty<GridJustify | undefined>('justify') ?? 'stretch';
+  get justify(): Responsive<GridJustify> {
+    return this.getProperty<Responsive<GridJustify> | undefined>('justify') ?? 'stretch';
   }
-  set justify(value: Bind<GridJustify>) {
+  set justify(value: Bind<Responsive<GridJustify>>) {
     this.assignProperty('justify', value);
   }
   get inline(): boolean {
@@ -139,6 +150,13 @@ export class Grid extends Control<HTMLDivElement, GridProps> {
   }
   set inline(value: Bind<boolean>) {
     this.assignProperty('inline', value, Boolean);
+  }
+
+  /**
+   * The breakpoint of the room the grid is laid out in, by which its values per breakpoint are picked. Reactive.
+   */
+  get breakpoint(): Breakpoint {
+    return this.breakpoints.breakpoint;
   }
 
   /** The cell of a child, from its props or as set with {@link setCell}. */
@@ -160,13 +178,7 @@ export class Grid extends Control<HTMLDivElement, GridProps> {
     const self = this as unknown as { [CHILDREN]?: ChildSettings };
     if (self[CHILDREN]) return self[CHILDREN];
     self[CHILDREN] = new ChildSettings(this, CELL, {
-      changed: (child) => {
-        const get = (name: string) => this.settings.get(child, name);
-        this.place(child, 'grid-row-start', line(get('row')));
-        this.place(child, 'grid-row-end', span(get('rowSpan')));
-        this.place(child, 'grid-column-start', line(get('column')));
-        this.place(child, 'grid-column-end', span(get('columnSpan')));
-      },
+      changed: (child) => this.placeChild(child),
       left: (child) => {
         for (const name of PLACEMENT) css(child, name, '');
       },
@@ -174,11 +186,30 @@ export class Grid extends Control<HTMLDivElement, GridProps> {
     return self[CHILDREN].addPresent();
   }
 
-  private place(part: ComponentBase, name: string, value: string): void {
-    css(part, name, value);
+  private placeChild(child: ComponentBase): void {
+    const get = (name: string) => this.at(this.settings.get(child, name));
+    css(child, 'grid-row-start', line(get('row')));
+    css(child, 'grid-row-end', span(get('rowSpan')));
+    css(child, 'grid-column-start', line(get('column')));
+    css(child, 'grid-column-end', span(get('columnSpan')));
   }
 
-  private writeStyle(name: string, value: string): void {
-    this.place(this, name, value);
+  /** A value at the grid's breakpoint now: one per breakpoint starts following its width. */
+  private at<T>(value: Responsive<T> | undefined): T | undefined {
+    return isPerBreakpoint(value) ? this.breakpoints.pick(value) : value;
+  }
+
+  private get breakpoints(): BreakpointFollow {
+    const self = this as unknown as { [BREAKPOINTS]?: BreakpointFollow };
+    return (self[BREAKPOINTS] ??= new BreakpointFollow(this, () => this.redraw()));
+  }
+
+  /** The breakpoint changed: every value given per breakpoint again. */
+  private redraw(): void {
+    for (const name of RESPONSIVE) {
+      const value = this.peekProperty(name);
+      if (isPerBreakpoint(value)) DRAWS[name](this, this.at(value));
+    }
+    for (const child of this.settings.children) this.placeChild(child);
   }
 }

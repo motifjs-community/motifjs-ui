@@ -2981,6 +2981,10 @@
     --mx-layout-space-xl: var(--mx-space-8);
     --mx-layout-space-xxl: var(--mx-space-12);
     --mx-layout-gap: var(--mx-space-2);
+    --mx-layout-breakpoint-sm: var(--mx-breakpoint-sm);
+    --mx-layout-breakpoint-md: var(--mx-breakpoint-md);
+    --mx-layout-breakpoint-lg: var(--mx-breakpoint-lg);
+    --mx-layout-breakpoint-xl: var(--mx-breakpoint-xl);
     --mx-layout-group-box-gap: var(--mx-space-3);
     --mx-layout-splitter-size: var(--mx-space-2);
     --mx-layout-splitter-line-width: var(--mx-border-width-1);

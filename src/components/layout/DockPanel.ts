@@ -1,6 +1,7 @@
 import type { Bind, ComponentBase, IBaseProp } from '@motifx/core';
 import { Control } from '../../core/control';
 import { css, put } from '../../core/part-writes';
+import { BreakpointFollow, isPerBreakpoint, type Breakpoint, type Responsive } from '../../core/responsive';
 import { ChildSettings } from './ChildSettings';
 import type { Dock } from './dock';
 import type { DockChildProps } from './dock-child-props';
@@ -32,6 +33,8 @@ const FACING: Partial<Record<Dock, string>> = {
 
 const CHILDREN = Symbol('mx.dock-panel');
 
+const BREAKPOINTS = Symbol('mx.dock-panel.breakpoints');
+
 function length(value: unknown): string {
   if (typeof value === 'number') return `${value}px`;
   return typeof value === 'string' ? value : '';
@@ -61,33 +64,41 @@ export class DockPanel extends Control<HTMLDivElement, DockPanelProps> {
     const own = (this.props ?? {}) as DockPanelProps;
     this.class.add('mx-dock-panel');
     this.observeProperty('gap', () => this.arrange());
-    this.observeProperty<LayoutSpace>('padding', (padding) => setPadding(this, padding));
+    this.observeProperty<Responsive<LayoutSpace>>('padding', (padding) => setPadding(this, this.at(padding)));
     for (const name of OWN) if (own[name] !== undefined) this.bindProperty(name, own[name]);
     void this.settings;
     if (this.childs?.length) this.controls.add(...this.childs);
   }
 
-  get gap(): LayoutSpace | undefined {
-    return this.getProperty<LayoutSpace | undefined>('gap');
+  get gap(): Responsive<LayoutSpace> | undefined {
+    return this.getProperty<Responsive<LayoutSpace> | undefined>('gap');
   }
-  set gap(value: Bind<LayoutSpace | undefined>) {
+  set gap(value: Bind<Responsive<LayoutSpace> | undefined>) {
     this.assignProperty('gap', value);
   }
-  get padding(): LayoutSpace | undefined {
-    return this.getProperty<LayoutSpace | undefined>('padding');
+  get padding(): Responsive<LayoutSpace> | undefined {
+    return this.getProperty<Responsive<LayoutSpace> | undefined>('padding');
   }
-  set padding(value: Bind<LayoutSpace | undefined>) {
+  set padding(value: Bind<Responsive<LayoutSpace> | undefined>) {
     this.assignProperty('padding', value);
   }
 
-  /** The dock position of a child, from its props or as set with {@link setDock}. */
+
+  /**
+   * The breakpoint of the room the panel is laid out in, by which its values per breakpoint are picked. Reactive.
+   */
+  get breakpoint(): Breakpoint {
+    return this.breakpoints.breakpoint;
+  }
+
+  /** The dock position of a child at the panel's breakpoint now, from its props or as set with {@link setDock}. */
   dockOf(child: ComponentBase): Dock {
-    const dock = this.settings.get(child, 'dock') as Dock | undefined;
+    const dock = this.at(this.settings.get(child, 'dock') as Responsive<Dock> | undefined);
     return dock && DOCKS.has(dock) ? dock : 'fill';
   }
 
   /** Docks a child programmatically: a value, or a tracked function. */
-  setDock(child: ComponentBase, dock: Bind<Dock>): void {
+  setDock(child: ComponentBase, dock: Bind<Responsive<Dock>>): void {
     this.settings.set(child, 'dock', dock);
   }
 
@@ -119,7 +130,7 @@ export class DockPanel extends Control<HTMLDivElement, DockPanelProps> {
     css(this, 'grid-template-rows', tracks(tops, bottoms));
     css(this, 'grid-template-columns', tracks(starts, ends));
 
-    const gap = spaceValue(this.peekProperty<LayoutSpace>('gap'));
+    const gap = spaceValue(this.at(this.peekProperty<Responsive<LayoutSpace>>('gap')));
     let [t, b, s, e] = [0, 0, 0, 0];
     children.forEach((child, i) => {
       const dock = docks[i];
@@ -135,7 +146,7 @@ export class DockPanel extends Control<HTMLDivElement, DockPanelProps> {
       this.write(child, 'grid-row', row);
       this.write(child, 'grid-column', column);
       for (const [side, margin] of Object.entries(FACING)) this.write(child, margin, side === dock ? gap : '');
-      for (const [name, css] of ANCHORS) this.write(child, css, dock === 'float' ? length(this.settings.get(child, name)) : '');
+      for (const [name, css] of ANCHORS) this.write(child, css, dock === 'float' ? length(this.at(this.settings.get(child, name))) : '');
     });
   }
 
@@ -146,5 +157,21 @@ export class DockPanel extends Control<HTMLDivElement, DockPanelProps> {
 
   private write(child: ComponentBase, name: string, value: string): void {
     css(child, name, value);
+  }
+
+  /** A value at the panel's breakpoint now: one per breakpoint starts following its width. */
+  private at<T>(value: Responsive<T> | undefined): T | undefined {
+    return isPerBreakpoint(value) ? this.breakpoints.pick(value) : value;
+  }
+
+  private get breakpoints(): BreakpointFollow {
+    const self = this as unknown as { [BREAKPOINTS]?: BreakpointFollow };
+    return (self[BREAKPOINTS] ??= new BreakpointFollow(this, () => this.redraw()));
+  }
+
+  /** The breakpoint changed: every value given per breakpoint again. */
+  private redraw(): void {
+    setPadding(this, this.at(this.peekProperty<Responsive<LayoutSpace>>('padding')));
+    this.arrange();
   }
 }

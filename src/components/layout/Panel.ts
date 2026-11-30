@@ -1,6 +1,7 @@
 import type { Bind, IBaseProp } from '@motifx/core';
 import { Control } from '../../core/control';
 import { put } from '../../core/part-writes';
+import { BreakpointFollow, isPerBreakpoint, type Breakpoint, type Responsive } from '../../core/responsive';
 import type { LayoutSpace } from './layout-space';
 import type { PanelProps } from './panel-props';
 import type { PanelScroll } from './panel-scroll';
@@ -8,6 +9,8 @@ import type { PanelVariant } from './panel-variant';
 import { setPadding } from './set-padding';
 
 const OWN = ['scrollable', 'padding', 'variant'] as const;
+
+const BREAKPOINTS = Symbol('mx.panel.breakpoints');
 
 function scrollOf(value: PanelScroll | undefined): 'vertical' | 'horizontal' | 'both' | null {
   if (value === true) return 'both';
@@ -31,7 +34,7 @@ export class Panel extends Control<HTMLDivElement, PanelProps> {
     this.class.add('mx-panel');
     this.observeProperty<string>('text', (text) => this.renderName(text));
     this.observeProperty('scrollable', () => this.renderScroll());
-    this.observeProperty<LayoutSpace>('padding', (padding) => setPadding(this, padding));
+    this.observeProperty<Responsive<LayoutSpace>>('padding', (padding) => setPadding(this, this.at(padding)));
     this.observeProperty<PanelVariant>('variant', (variant) => put(this, 'data-variant', variant ?? 'plain'));
     for (const name of OWN) if (own[name] !== undefined) this.bindProperty(name, own[name]);
     if (this.childs?.length) this.controls.add(...this.childs);
@@ -43,11 +46,17 @@ export class Panel extends Control<HTMLDivElement, PanelProps> {
   set scrollable(value: Bind<PanelScroll>) {
     this.assignProperty('scrollable', value);
   }
-  get padding(): LayoutSpace | undefined {
-    return this.getProperty<LayoutSpace | undefined>('padding');
+  get padding(): Responsive<LayoutSpace> | undefined {
+    return this.getProperty<Responsive<LayoutSpace> | undefined>('padding');
   }
-  set padding(value: Bind<LayoutSpace | undefined>) {
+  set padding(value: Bind<Responsive<LayoutSpace> | undefined>) {
     this.assignProperty('padding', value);
+  }
+  /**
+   * The breakpoint of the room the panel is laid out in, by which its values per breakpoint are picked. Reactive.
+   */
+  get breakpoint(): Breakpoint {
+    return this.breakpoints.breakpoint;
   }
   get variant(): PanelVariant {
     return this.getProperty<PanelVariant | undefined>('variant') ?? 'plain';
@@ -64,6 +73,21 @@ export class Panel extends Control<HTMLDivElement, PanelProps> {
     // Only a scrolling panel is a Tab stop; renderScroll decides its tabindex.
     if (name === 'tabStop') this.renderScroll();
     else super.applyProperty(name, value);
+  }
+
+  /** A value at the panel's breakpoint now: one per breakpoint starts following its width. */
+  private at<T>(value: Responsive<T> | undefined): T | undefined {
+    return isPerBreakpoint(value) ? this.breakpoints.pick(value) : value;
+  }
+
+  private get breakpoints(): BreakpointFollow {
+    const self = this as unknown as { [BREAKPOINTS]?: BreakpointFollow };
+    return (self[BREAKPOINTS] ??= new BreakpointFollow(this, () => this.redraw()));
+  }
+
+  /** The breakpoint changed: every value given per breakpoint again. */
+  private redraw(): void {
+    setPadding(this, this.at(this.peekProperty<Responsive<LayoutSpace>>('padding')));
   }
 
   private renderName(text: string | undefined): void {

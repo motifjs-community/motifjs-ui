@@ -13,8 +13,16 @@
     align-items: start;
   }
 
+  /* As many columns as fit, each at least `minColumnWidth` wide, and with `columns` given no more than that many: a column
+     is never narrower than its share of the row at that count. */
   .mx-form-layout[data-fluid] > .mx-form-layout__grid {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--_form-min)), 1fr));
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(
+        min(100%, max(var(--_form-min), (100% - (var(--_form-columns, 1000) - 1) * var(--_form-layout-column-gap)) / var(--_form-columns, 1000))),
+        1fr
+      )
+    );
   }
 
   .mx-form-layout__item {

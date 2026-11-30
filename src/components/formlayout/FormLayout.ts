@@ -5,6 +5,7 @@ import { part } from '../../core/draw-parts';
 import { follow } from '../../core/follow';
 import { givenField, givenList, givenValue } from '../../core/given-field';
 import { css, kept, mark, put, text } from '../../core/part-writes';
+import { BreakpointFollow, isPerBreakpoint, type Breakpoint, type Responsive } from '../../core/responsive';
 import type { FieldLabelMode } from '../../parts/field/field-label-mode';
 import type { ValueChangedEventArgs } from '../../parts/field/value-changed-event-args';
 import { ValidationGroup } from '../../parts/validation/ValidationGroup';
@@ -34,6 +35,8 @@ import type { FormTab } from './form-tab';
 type Props = Record<string, unknown>;
 
 const OWN = ['data', 'items', 'columns', 'minColumnWidth', 'labelMode', 'readOnly'] as const;
+
+const BREAKPOINTS = Symbol('mx.form-layout.breakpoints');
 
 const PARTS = Symbol('mx.formlayout');
 
@@ -125,11 +128,8 @@ export class FormLayout<T extends object = Record<string, unknown>> extends Cont
     this.class.add('mx-form-layout');
     mark(this, 'novalidate', true);
     for (const name of OWN) if (own[name] !== undefined) this.bindProperty(name, own[name]);
-    this.observeProperty<number>('columns', (n) => css(this, '--_form-columns', String(Math.max(1, n || 1))));
-    this.observeProperty<string>('minColumnWidth', (width) => {
-      css(this, '--_form-min', width || '');
-      mark(this, 'data-fluid', !!width);
-    });
+    this.observeProperty<Responsive<number>>('columns', (n) => this.drawColumns(n));
+    this.observeProperty<Responsive<string>>('minColumnWidth', (width) => this.drawMinWidth(width));
     this.motif.on('submit', (_, e) => {
       e.preventDefault();
       void this.submit(e);
@@ -159,23 +159,30 @@ export class FormLayout<T extends object = Record<string, unknown>> extends Cont
   set items(value: Bind<readonly FormItem[]>) {
     this.assignProperty('items', value);
   }
-  get columns(): number {
-    return this.getProperty<number | undefined>('columns') ?? 1;
+  get columns(): Responsive<number> {
+    return this.getProperty<Responsive<number> | undefined>('columns') ?? 1;
   }
-  set columns(value: Bind<number>) {
+  set columns(value: Bind<Responsive<number>>) {
     this.assignProperty('columns', value);
   }
-  get minColumnWidth(): string {
-    return this.getProperty<string | undefined>('minColumnWidth') ?? '';
+  get minColumnWidth(): Responsive<string> {
+    return this.getProperty<Responsive<string> | undefined>('minColumnWidth') ?? '';
   }
-  set minColumnWidth(value: Bind<string>) {
+  set minColumnWidth(value: Bind<Responsive<string>>) {
     this.assignProperty('minColumnWidth', value);
   }
-  get labelMode(): FieldLabelMode {
-    return this.getProperty<FieldLabelMode | undefined>('labelMode') ?? 'top';
+  get labelMode(): Responsive<FieldLabelMode> {
+    return this.getProperty<Responsive<FieldLabelMode> | undefined>('labelMode') ?? 'top';
   }
-  set labelMode(value: Bind<FieldLabelMode>) {
+  set labelMode(value: Bind<Responsive<FieldLabelMode>>) {
     this.assignProperty('labelMode', value);
+  }
+
+  /**
+   * The breakpoint of the room the form is laid out in, by which its values per breakpoint are picked. Reactive.
+   */
+  get breakpoint(): Breakpoint {
+    return this.breakpoints.breakpoint;
   }
   get readOnly(): boolean {
     return !!this.getProperty<boolean>('readOnly');
@@ -281,6 +288,37 @@ export class FormLayout<T extends object = Record<string, unknown>> extends Cont
     const { hidden } = this.formParts;
     for (let c: ComponentBase | null = part; c && c !== this; c = c.parent) if (hidden.has(c)) return true;
     return false;
+  }
+
+  private drawColumns(n: Responsive<number> | undefined): void {
+    css(this, '--_form-columns', String(Math.max(1, this.at(n) || 1)));
+  }
+
+  private drawMinWidth(width: Responsive<string> | undefined): void {
+    const at = this.at(width);
+    css(this, '--_form-min', at || '');
+    mark(this, 'data-fluid', !!at);
+  }
+
+  /**
+   * A value at the form's breakpoint now: one per breakpoint starts following its width. Read in a binding, it is read
+   * again when the breakpoint changes.
+   */
+  private at<T>(value: Responsive<T> | undefined): T | undefined {
+    return isPerBreakpoint(value) ? this.breakpoints.pick(value) : value;
+  }
+
+  private get breakpoints(): BreakpointFollow {
+    const self = this as unknown as { [BREAKPOINTS]?: BreakpointFollow };
+    return (self[BREAKPOINTS] ??= new BreakpointFollow(this, () => this.redraw()));
+  }
+
+  /** The breakpoint changed: the form's columns again (the bindings that picked a value per breakpoint follow it). */
+  private redraw(): void {
+    const columns = this.peekProperty<Responsive<number>>('columns');
+    if (isPerBreakpoint(columns)) this.drawColumns(columns);
+    const width = this.peekProperty<Responsive<string>>('minColumnWidth');
+    if (isPerBreakpoint(width)) this.drawMinWidth(width);
   }
 
   private get formParts(): Parts {
@@ -441,7 +479,7 @@ export class FormLayout<T extends object = Record<string, unknown>> extends Cont
     // A group and tabs take the whole row unless given a span.
     cellPart.bindings.watch(() => {
       const item = cell.item.value;
-      const span = item.colSpan ?? (item.items || item.tabs ? 'all' : undefined);
+      const span = this.at(item.colSpan) ?? (item.items || item.tabs ? 'all' : undefined);
       untracked(() => {
         put(cellPart, 'data-span', span === 'all' ? 'all' : null);
         css(cellPart, '--_form-span', typeof span === 'number' && span > 1 ? String(span) : '');
@@ -503,9 +541,9 @@ export class FormLayout<T extends object = Record<string, unknown>> extends Cont
   }
 
   /** The columns of a group or a tab, as its item gives them now. */
-  private gridColumns(grid: Component<HTMLDivElement>, read: () => number | undefined): void {
+  private gridColumns(grid: Component<HTMLDivElement>, read: () => Responsive<number> | undefined): void {
     grid.bindings.watch(() => {
-      const n = read();
+      const n = this.at(read());
       untracked(() => css(grid, '--_form-columns', n ? String(n) : ''));
     });
   }
@@ -611,7 +649,7 @@ export class FormLayout<T extends object = Record<string, unknown>> extends Cont
       value,
       validationGroup: this.formParts.group,
       // Not given: the field takes the design language's default.
-      labelMode: () => this.getProperty<FieldLabelMode | undefined>('labelMode'),
+      labelMode: () => this.at(this.getProperty<Responsive<FieldLabelMode> | undefined>('labelMode')),
       readOnly: () => {
         void parts.version.value;
         return !!this.getProperty<boolean>('readOnly') || givenField(cell.item.value, 'readOnly') === true;

@@ -19722,6 +19722,34 @@
     "value": "0.5rem"
   },
   {
+    "name": "layout.breakpoint.sm",
+    "cssVar": "--mx-layout-breakpoint-sm",
+    "type": "dimension",
+    "ref": "breakpoint.sm",
+    "value": "560px"
+  },
+  {
+    "name": "layout.breakpoint.md",
+    "cssVar": "--mx-layout-breakpoint-md",
+    "type": "dimension",
+    "ref": "breakpoint.md",
+    "value": "768px"
+  },
+  {
+    "name": "layout.breakpoint.lg",
+    "cssVar": "--mx-layout-breakpoint-lg",
+    "type": "dimension",
+    "ref": "breakpoint.lg",
+    "value": "1024px"
+  },
+  {
+    "name": "layout.breakpoint.xl",
+    "cssVar": "--mx-layout-breakpoint-xl",
+    "type": "dimension",
+    "ref": "breakpoint.xl",
+    "value": "1440px"
+  },
+  {
     "name": "layout.group-box.gap",
     "cssVar": "--mx-layout-group-box-gap",
     "type": "dimension",

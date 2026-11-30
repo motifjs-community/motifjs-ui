@@ -1,5 +1,6 @@
 import type { Bind } from '@motifx/core';
 import type { ControlProps } from '../../core/control';
+import type { Responsive } from '../../core/responsive';
 import type { FieldLabelMode } from '../../parts/field/field-label-mode';
 import type { ValidationResult } from '../../parts/validation/validation-result';
 import type { FormItem } from './form-item';
@@ -9,12 +10,15 @@ export interface FormLayoutProps<T extends object> extends ControlProps {
   /** The object the editors display and change, usually a reactive one. */
   data?: Bind<T | null>;
   items?: Bind<readonly FormItem[]>;
-  /** The number of grid columns. The default is `1`. */
-  columns?: Bind<number>;
-  /** As many columns as fit, each at least this wide (a CSS length). `columns` sets the maximum. */
-  minColumnWidth?: Bind<string>;
+  /** The number of grid columns. The default is `1`. Also per breakpoint of the room the form is laid out in. */
+  columns?: Bind<Responsive<number>>;
+  /**
+   * As many columns as fit, each at least this wide (a CSS length), and no more than `columns` when it is given. Also
+   * per breakpoint.
+   */
+  minColumnWidth?: Bind<Responsive<string>>;
   /** Passed to every editor. The default is `'top'`. */
-  labelMode?: Bind<FieldLabelMode>;
+  labelMode?: Bind<Responsive<FieldLabelMode>>;
   readOnly?: Bind<boolean>;
   /** Occurs when the form is submitted and every field is valid. */
   onValidSubmit?: (e: { data: T | null; event: Event }) => void;

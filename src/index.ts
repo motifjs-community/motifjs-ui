@@ -158,6 +158,7 @@ export type { KeymapChangedEventArgs } from './core/keymap-changed-event-args';
 export { parseAccessKey, renderAccessKey, type ParsedAccessKey } from './core/access-key';
 export type { IconSource } from './core/icon-source';
 export type { ControlSize } from './core/control-size';
+export { BREAKPOINTS, breakpointOf, isPerBreakpoint, valueAt, type Breakpoint, type PerBreakpoint, type Responsive } from './core/responsive';
 export type { InputMode } from './core/input-mode';
 export type { EnterKeyHint } from './core/enter-key-hint';
 export { connectDocument, disconnectDocument, pageDocuments } from './core/page-documents';
