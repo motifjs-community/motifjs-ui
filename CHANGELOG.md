@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- `onLookChange`, `measure` and `styleOf` from the package entry, for a control that paints with a value of the look
+  (a canvas, a part another library draws): it hears a change of the design language, the theme, the density or the
+  reading direction, reads the computed values with the other reads of the frame and writes after them.
+- `Control.isEnabledChanged(enabled)`, a protected hook called when `isEnabled` changes by the control's own
+  `enabled` or by that of a control it stands in, for what the kit cannot disable itself.
+
 ## [0.1.0-beta.23] - 2026-12-01
 
 Needs `@motifx/core` 1.2.0-rc.31, `@motifx-community/data` 0.1.0-beta.3 and `@motifx-community/design-system`

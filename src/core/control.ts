@@ -417,9 +417,17 @@ export class Control<TElement extends HTMLElement = HTMLElement, TProps extends 
     if (!enabled && this.focusWithin && !this.focusStays(this)) rescueFocus(this);
     this.drawArea(this, enabled);
     this.renderTabStop();
+    untracked(() => this.isEnabledChanged(enabled));
     const parent = this.parentControl;
     if (parent) untracked(() => parent.childEnabledChanged(this));
   }
+
+  /**
+   * Called when whether the control can be used now ({@link isEnabled}) changed: by its own `enabled`, or by that of a
+   * control it stands in. For what the kit cannot disable itself, such as a part another library draws. It can run
+   * from the constructor (props are bound there), before subclass fields exist.
+   */
+  protected isEnabledChanged(_enabled: boolean): void {}
 
   /** Called on the nearest parent control when a child control becomes usable or unusable. */
   protected childEnabledChanged(_child: Control): void {}

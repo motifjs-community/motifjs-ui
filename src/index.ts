@@ -145,6 +145,7 @@ export { DragGhost } from './parts/drag/DragGhost';
 export { scrollStep } from './parts/drag/scroll-step';
 export { Control, type ControlProps } from './core/control';
 export { FocusContainer } from './core/container';
+export { measure, onLookChange, styleOf } from './core/measure';
 export { addShortcut, type ShortcutHandler, type ShortcutOptions } from './core/keyboard';
 export { commands, CommandRegistry } from './core/command-registry';
 export type { Command } from './core/command';

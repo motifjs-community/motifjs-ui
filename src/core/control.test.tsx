@@ -275,6 +275,47 @@ describe('Control enabled cascade', () => {
     expect(inner.element.disabled).toBe(false);
   });
 
+  it('tells a control when it becomes usable or unusable, by its own value or by a container', async () => {
+    const heard: boolean[] = [];
+    class Told extends Control<HTMLDivElement> {
+      protected override isEnabledChanged(enabled: boolean): void {
+        heard.push(enabled);
+      }
+    }
+    const inner = new Told();
+    const panel = new Panel({ childs: [inner] });
+    page(panel);
+    await settle();
+    expect(heard).toEqual([]);
+
+    panel.enabled = false;
+    expect(heard).toEqual([false]);
+    inner.enabled = false; // unusable already: nothing changed for it
+    panel.enabled = true;
+    expect(heard).toEqual([false]);
+    inner.enabled = true;
+    expect(heard).toEqual([false, true]);
+  });
+
+  it('tells a control placed into a disabled container, and one created disabled', async () => {
+    const heard: string[] = [];
+    class Told extends Control<HTMLDivElement> {
+      protected override isEnabledChanged(enabled: boolean): void {
+        heard.push(`${this.text}:${enabled}`);
+      }
+    }
+    const panel = new Panel();
+    page(panel);
+    await settle();
+    panel.enabled = false;
+    panel.controls.add(new Told({ text: 'late' }));
+    await settle();
+    expect(heard).toEqual(['late:false']);
+
+    page(new Told({ text: 'off', enabled: false }));
+    expect(heard).toEqual(['late:false', 'off:false']);
+  });
+
   it('disables content added later, and remembers app changes made while disabled', async () => {
     const state = reactive({ more: false, busy: true });
     const panel = new Panel({

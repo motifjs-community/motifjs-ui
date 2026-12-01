@@ -48,6 +48,13 @@ const PROTECTED = [
   ['bindProperty(name, prop)', 'Binds one of your own props. A getter is read immediately and tracked by a binding on the control, so `reState()` reads it again. A value is stored once. Call it from your constructor.'],
   ['applyProperty(name, value) / peekProperty(name)', 'Renders your own properties without an effect. Override `applyProperty` and call `super`, and read the current value without tracking through `peekProperty`. This method can run from the constructor, so touch only `this.element`.'],
   ['setAccessKey(key)', 'Declares the access key parsed from `&Text` (`parseAccessKey`). It is written to `aria-keyshortcuts` as `Alt+K`, which is how Alt+K finds the control.'],
+  ['isEnabledChanged(enabled)', 'Called when `isEnabled` changes, by the control\'s own `enabled` or by that of a control it stands in. Override it for what the kit cannot disable itself, such as a part another library draws. It can run from the constructor.'],
+];
+
+const LOOK = [
+  ['onLookChange(component, heard)', '`() => void`', 'Calls `heard` after the design language, the theme, the density or the reading direction changes anywhere on the page, and when fonts finish loading. Returns the function that stops it.'],
+  ['measure(owner, read, write)', '`() => void`', 'Runs `read` at the next frame of the owner\'s window, together with every other read, then passes its result to `write` after all of them. Nothing runs for an owner disposed by then. Returns the function that takes it back.'],
+  ['styleOf(component, names)', '`Record<string, string>`', 'The computed values of the component\'s element by their CSS names, custom properties included, trimmed. A name with no value gives an empty string.'],
 ];
 
 const DISABLED = [
@@ -211,6 +218,30 @@ class Badge extends Control<HTMLSpanElement, BadgeProps> {
 `}
         />
         <ApiTable head={['Member', 'Description']} rows={PROTECTED} />
+      </Section>
+
+      <Section anchor="look" title="Drawing from the look">
+        <p>
+          <Rich text="A control that paints with a value of the look (a canvas, a part another library draws) reads that value from its own element and reads it again when the look changes. `onLookChange` reports the change, `measure` runs the read with the other reads of the frame and the write after them, and `styleOf` gives the computed values." />
+        </p>
+        <Code
+          code={`
+import { Control, measure, onLookChange, styleOf } from '@motifx-community/ui';
+
+class Sparkline extends Control<HTMLCanvasElement> {
+  static override elementTag = 'canvas';
+
+  override onMounted() {
+    this.motif.setDisposable(onLookChange(this, () => measure(this, this.readInk, this.paint)));
+    measure(this, this.readInk, this.paint);
+  }
+
+  readInk = () => styleOf(this, ['color']).color;
+  paint = (ink: string) => { /* draw with the color */ };
+}
+`}
+        />
+        <ApiTable head={['Function', 'Returns', 'Description']} rows={LOOK} />
       </Section>
 
       <Section anchor="cost" title="Performance">
