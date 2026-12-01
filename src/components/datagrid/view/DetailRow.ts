@@ -76,8 +76,12 @@ export class DetailRow<T> {
     return this.drawn;
   }
 
-  /** Draws the details of grid row `index` at `top`, as wide as the viewport and kept in it while the rows scroll sideways. */
-  use(index: number, row: T, top: number, left: number, width: number, columns: number) {
+  /**
+   * Draws the details of grid row `index` at `top`, as wide as the viewport and kept in it while the rows scroll
+   * sideways. `room` is the height the rows after it were placed for (its height as last measured, or as estimated
+   * before it was); `null` when they were placed for none.
+   */
+  use(index: number, row: T, top: number, left: number, width: number, columns: number, room: number | null) {
     if (this.index !== index || this.row !== row) {
       this.index = index;
       this.row = row;
@@ -88,6 +92,10 @@ export class DetailRow<T> {
     mark(this.part, 'hidden', false);
     css(this.part, 'inline-size', `${width}px`);
     css(this.part, 'transform', `translate(${left}px, ${top}px)`);
+    // Its content grows at once (items added, a grid inside loaded), the rows after it move with the next round, once
+    // its new size is measured: drawn whole meanwhile, it would lie over them for a frame. What lies past `room` is
+    // left undrawn until they have moved. The clip leaves its size alone, so the size watch sees how tall it grew.
+    css(this.part, 'clip-path', room === null ? '' : `inset(-100vmax -100vmax max(0px, calc(100% - ${Math.max(0, room)}px)) -100vmax)`);
     const label = this.model.text(this.kind === 'adaptive' ? 'gridAdaptiveOf' : 'gridDetailsOf', { row: this.model.formatter.count(index + 1) });
     put(this.boxPart, 'aria-label', label);
     // Grouped, the grid is a tree: the details sit at the level of their row.
@@ -114,6 +122,7 @@ export class DetailRow<T> {
     this.drawn = false;
     mark(this.part, 'hidden', true);
     css(this.part, 'transform', '');
+    css(this.part, 'clip-path', '');
     this.index = -1;
   }
 

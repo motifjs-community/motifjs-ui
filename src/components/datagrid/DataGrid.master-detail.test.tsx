@@ -359,6 +359,50 @@ describe('master-detail rows', () => {
     await grid.dispose();
   });
 
+  it('draws no more of each detail than the room the rows after it stand for, estimated or measured', async () => {
+    let tall = 0;
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
+      return this.classList.contains('mx-data-grid__detail-row') && !this.hidden ? tall : 0;
+    });
+    const { grid, scrollTo } = make({ masterDetail: { enabled: true, template: (ctx) => new Detail(ctx), estimatedHeight: 120 } }, makeRows(40));
+    await settle();
+    const y = (el: HTMLElement) => Number(/(-?[\d.]+)px\)$/.exec(el.style.transform)![1]);
+    /** For each detail drawn: what is drawn of it, and the room between its top and the next row. */
+    const rooms = () =>
+      details(grid).map((d) => {
+        const id = Number(d.querySelector('.d-name')!.textContent!.replace('Customer ', ''));
+        return { id, drawn: Number(/100% - ([\d.]+)px/.exec(d.style.clipPath)?.[1]), room: y(rowEl(grid, id + 1)!) - y(d) };
+      });
+    // Not measured yet: the rows after it stand for the estimate, and no more of it is drawn.
+    grid.expandRow(2);
+    await settle();
+    expect(rooms()).toEqual([{ id: 2, drawn: 120, room: 120 }]);
+    // Measured, two of them open: each is drawn as tall as the room left for it.
+    tall = 500;
+    grid.expandRow(4);
+    await settle();
+    expect(rooms()).toEqual([
+      { id: 2, drawn: 500, room: 500 },
+      { id: 4, drawn: 500, room: 500 },
+    ]);
+    // Out of view (parked, kept) nothing is clipped; back in view, the same again.
+    scrollTo(1800);
+    await settle();
+    const parked = Array.from(grid.element.querySelectorAll<HTMLElement>('.mx-data-grid__body > .mx-data-grid__detail-row[hidden]'));
+    expect(parked.map((d) => d.style.clipPath)).toEqual(['', '']);
+    scrollTo(0);
+    await settle();
+    expect(rooms()).toEqual([
+      { id: 2, drawn: 500, room: 500 },
+      { id: 4, drawn: 500, room: 500 },
+    ]);
+    // Closed: the rows after it close up, the other one keeps its room.
+    grid.collapseRow(2);
+    await settle();
+    expect(rooms()).toEqual([{ id: 4, drawn: 500, room: 500 }]);
+    await grid.dispose();
+  });
+
   it('disposes the details seen longest ago past keepLimit', async () => {
     const { grid, scrollTo } = make({ masterDetail: { enabled: true, template: (ctx) => new Detail(ctx), keepLimit: 1, estimatedHeight: 36 } }, makeRows(200));
     await settle();

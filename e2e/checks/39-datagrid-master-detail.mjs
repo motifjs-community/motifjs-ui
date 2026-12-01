@@ -49,6 +49,40 @@ export default async function ({ page, base, check, axeSource }) {
     Math.abs(detailBox.top - masterBox.bottom) < 2 && Math.abs(nextBox.top - detailBox.bottom) < 2 && detailBox.height > 150 && Math.abs(detailBox.width - vpWidth) < 2,
     `row ${masterBox.bottom}, details ${detailBox.top}–${detailBox.bottom} × ${detailBox.width} (${vpWidth}), next ${nextBox.top}`,
   );
+  // Content that grows at once (items added in the details, a part made there): the rows below move with the next
+  // round, once the new size is measured. Every frame shown meanwhile: what is drawn of the details never lies over
+  // the row below (past the height that row was placed for, they are not drawn until it has moved).
+  const growth = await page.evaluate(
+    ([d, r]) =>
+      new Promise((done) => {
+        const detail = document.querySelector(d);
+        const below = () => [...document.querySelectorAll(r)].find((row) => row.querySelector('[data-field="id"]')?.textContent === '2');
+        const topOf = (el) => el.getBoundingClientRect().top;
+        const was = topOf(below());
+        const over = [];
+        const start = performance.now();
+        const look = () => {
+          const rect = detail.getBoundingClientRect();
+          const room = /100% - ([\d.]+)px/.exec(detail.style.clipPath);
+          const drawn = rect.top + (room ? Math.min(rect.height, Number(room[1])) : rect.height);
+          over.push(Math.round(drawn - topOf(below())));
+          if (performance.now() - start < 600) requestAnimationFrame(() => setTimeout(look, 0));
+          else {
+            const moved = Math.round(topOf(below()) - was);
+            added.remove();
+            done({ frames: over.length, most: Math.max(...over), moved });
+          }
+        };
+        const added = document.createElement('div');
+        added.style.blockSize = '200px';
+        detail.querySelector('.mx-data-grid__detail-content').append(added);
+        requestAnimationFrame(() => setTimeout(look, 0));
+      }),
+    [detailRows(master), rows(master)],
+  );
+  check('datagrid master-detail: details that grow never lie over the row below, which then moves by what they grew', growth.frames > 5 && growth.most <= 1 && Math.abs(growth.moved - 200) < 2, JSON.stringify(growth));
+  await page.waitForTimeout(300);
+
   // Sideways the details stay where they are.
   await page.locator(`${master} > .mx-data-grid__main > .mx-data-grid__viewport`).evaluate((el) => (el.scrollLeft = 200));
   await page.waitForTimeout(100);
@@ -71,7 +105,14 @@ export default async function ({ page, base, check, axeSource }) {
   const moved = await page.evaluate(() => document.activeElement?.dataset.field);
   check('datagrid master-detail: Enter, Left and Right on the expand cell open and close, Right then moves on', afterEnter === 1 && afterLeft === 1 && afterRight === 2 && moved === 'id', `${afterEnter} ${afterLeft} ${afterRight} ${moved}`);
 
-  // Tab goes into the details of the row, Escape back to it; Shift+Tab from the first stop too.
+  // Tab goes into the details of the row, Escape back to it; Shift+Tab from the first stop too. The details opened
+  // again by Right are made anew: their grid shows its rows from its first frame on (until then it has nothing to
+  // focus, and Tab stops on the details' own cell). Keys pressed one after the other here come within that frame;
+  // a person's next key comes long after it.
+  await page.waitForFunction((g) => {
+    const grids = [...document.querySelectorAll(`${g} > .mx-data-grid__detail-row:not([hidden]) .dg-orders`)];
+    return grids.length === 2 && grids.every((el) => !el.hasAttribute('data-settling') && el.querySelector('.mx-data-grid__body > .mx-data-grid__row:not([hidden])'));
+  }, own(master));
   await page.keyboard.press('Tab');
   const inside = await page.evaluate(() => ({ grid: document.activeElement?.closest('.dg-orders')?.getAttribute('aria-label') ?? document.activeElement?.closest('.dg-orders .mx-data-grid')?.querySelector('[role=grid]')?.getAttribute('aria-label'), cell: document.activeElement?.className }));
   await page.keyboard.press('ArrowDown');

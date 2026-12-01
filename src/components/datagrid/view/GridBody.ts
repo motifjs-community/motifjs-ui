@@ -1121,7 +1121,8 @@ export class GridBody<T> extends Component<HTMLDivElement> {
         const detail = this.details.get(id) ?? this.createDetail(id, row);
         const l = localOf(i);
         const was = detail.index;
-        detail.use(i, row, top(l) + g.rowHeightOf(l) + g.adaptiveAt(l), view.left, view.width, columns);
+        const room = g.details && g.details.slotOf(l) >= 0 ? g.details.heightAt(l) : null;
+        detail.use(i, row, top(l) + g.rowHeightOf(l) + g.adaptiveAt(l), view.left, view.width, columns, room);
         detail.seen = this.layouts;
         shown.set(i, detail);
         if (was !== i) fresh.push(detail);
@@ -1200,7 +1201,7 @@ export class GridBody<T> extends Component<HTMLDivElement> {
     }
     detail ??= this.createAdaptive(id, row);
     const l = localOf(at);
-    detail.use(at, row, top(l) + g.rowHeightOf(l), view.left, view.width, this.visible.length);
+    detail.use(at, row, top(l) + g.rowHeightOf(l), view.left, view.width, this.visible.length, g.adaptive?.at === l ? g.adaptive.height : null);
   }
 
   private createAdaptive(id: string, row: T): DetailRow<T> {
