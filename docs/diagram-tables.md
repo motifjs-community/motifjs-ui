@@ -1,6 +1,6 @@
 # Diagram: Tables and classes
 
-> Diagram · @motifx-community/ui 0.1.0-beta.22
+> Diagram · @motifx-community/ui 0.1.0-beta.23
 
 Table (entity relationship) and class diagrams with the built-in `table` and `class` kinds, the marks their connections end with, and texts at the ends of a connection.
 

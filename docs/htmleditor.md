@@ -1,6 +1,6 @@
 # HtmlEditor
 
-> Editors · @motifx-community/ui 0.1.0-beta.22
+> Editors · @motifx-community/ui 0.1.0-beta.23
 
 A field that edits formatted text and gives HTML as its value: paragraphs, headings, lists, quotes, code, links, images and tables, with a toolbar, the usual keys, undo and redo, and the HTML source to edit as text. What it reads keeps only what it can show, and the label, help text and validation common to all fields work the same here.
 
@@ -62,6 +62,31 @@ const VALUE = [
 /** Every block the editor draws, ready for the toolbar. */
 export default function Formatting() {
   return <HtmlEditor label="Field notes" value={VALUE} />;
+}
+```
+
+## Ribbon
+
+With `ribbon`, the editor shows its commands in a ribbon instead of the toolbar: Home (History, Font, Paragraph, Styles), Insert (Links, Images, Table, Blocks), View (HTML source), and a Table tab of its context while the caret is in a table. Both run the same commands and show the same state for the selection; the developer picks one, and can switch while the editor shows. `ribbonPart` gives the ribbon to add tabs, groups or commands of the app's own, as `toolbarPart` gives the toolbar.
+
+```tsx
+import { reactive } from '@motifx/core';
+import { HtmlEditor, Switch } from '@motifx-community/ui';
+
+const VALUE = `<h2>Quarterly report</h2>
+<p>Sales rose in <strong>every region</strong>; the <a href="https://example.com">details</a> are below.</p>
+<table><thead><tr><th>Region</th><th>Change</th></tr></thead><tbody><tr><td>North</td><td>+12%</td></tr><tr><td>South</td><td>+8%</td></tr></tbody></table>
+<ul><li>Put the caret in the table: the Table tab shows.</li></ul>`;
+
+/** The same editor with a ribbon or with the toolbar: the developer picks one with `ribbon`. */
+export default function Ribbon() {
+  const s = reactive({ ribbon: true });
+  return (
+    <>
+      <Switch label="Ribbon" x-model={() => s.ribbon} />
+      <HtmlEditor label="Report" ribbon={() => s.ribbon} value={VALUE} minHeight="10rem" />
+    </>
+  );
 }
 ```
 
@@ -160,7 +185,7 @@ Pasting works the same way: pasted HTML is read as below, plain text becomes par
 | ``p`, `div`, …` | A paragraph. `div`, `section`, `article`, `figure` and the other containers flatten into a paragraph per run of inline content; a bare `center` reads as centered. |
 | ``h1` – `h6`` | A heading with its level. The toolbar sets levels 1 to 3; deeper levels read and write as they are. |
 | `mark elements` | `strong`/`b` bold, `em`/`i`/`cite`/`dfn`/`var` italic, `u`/`ins` underline, `s`/`strike`/`del` strikethrough, `code`/`kbd`/`samp`/`tt` code, `sub` and `sup`. |
-| ``style="…"`` | Only what maps onto the model: on an inline element, `font-weight`, `font-style`, `text-decoration` and `vertical-align: sub/super` turn marks on or off; `text-align` sets the alignment of a block. Colors, fonts and sizes are dropped. |
+| ``style="…"`` | Only what maps onto the model: on any element, `font-weight`, `font-style`, `text-decoration` and `vertical-align: sub/super` turn marks on or off for the text in it; `text-align` sets the alignment of a block. Colors, fonts and sizes are dropped. |
 | ``a`` | A link with its `title` and `target="_blank"`, when its address is allowed; otherwise the element is transparent and its text stays. |
 | ``ul`, `ol`, `li`` | List items, nesting as the indent. Each extra block inside one `li` becomes a further item of the same kind and depth. |
 | ``blockquote`` | A quote around the blocks in it. |
@@ -196,6 +221,29 @@ export default function Images() {
     <>
       <HtmlEditor label="With uploadImage" uploadImage={upload} minHeight="6rem" placeholder="Paste or drop an image here." />
       <HtmlEditor label="No data images" dataImages={false} minHeight="6rem" placeholder="Without uploadImage and with dataImages off, a pasted image is not kept." />
+    </>
+  );
+}
+```
+
+## Resizing images
+
+A click on an image selects it, and handles show at its corners. Dragging one resizes the image in its proportions, with its size shown under it, from 16 pixels up to the width of the text; letting go is one edit, which undo takes back. The new width is written as the image's `width`, and its `height` goes so that it keeps its proportions; the image dialog's width does the same from the keyboard.
+
+```tsx
+import { reactive } from '@motifx/core';
+import { HtmlEditor } from '@motifx-community/ui';
+import { PICTURE } from './picture';
+
+/** Click the picture, then drag a handle at a corner: it keeps its proportions, and the HTML gets its width. */
+export default function ResizeImages() {
+  const s = reactive({ html: `<p>A picture in the text <img src="${PICTURE}" alt="A sunset over a hill"> between two words.</p>` });
+  return (
+    <>
+      <HtmlEditor label="Post" x-model={() => s.html} minHeight="10rem" />
+      <pre class="he-value" style={{ whiteSpace: 'pre-wrap' }}>
+        <output>{() => s.html.replace(/data:image\/png;base64,[^"]+/, 'data:image/png;base64,…')}</output>
+      </pre>
     </>
   );
 }
@@ -283,7 +331,7 @@ Ctrl is Cmd on Apple platforms.
 | `Enter` | Starts a new paragraph, or a new item in a list. |
 | `Shift + Enter` | A line break inside the block. |
 | `Tab / Shift + Tab` | In a table, moves between the cells, and Tab past the last cell adds a row. In a list, changes the indent. Elsewhere, focus moves on. |
-| `Alt + F10` | Moves focus to the toolbar; the arrow keys move along it. |
+| `Alt + F10` | Moves focus to the toolbar or the ribbon; the arrow keys move along it. |
 | `Escape` | Closes an open dialog and returns focus to the text. |
 
 ## Accessibility
@@ -292,6 +340,8 @@ Ctrl is Cmd on Apple platforms.
 | --- | --- |
 | `Text` | A `role="textbox"` with `aria-multiline="true"`, named by the label through `aria-labelledby`. |
 | `Toolbar` | A `role="toolbar"` named “Formatting” in the kit language. Alt+F10 reaches it, the arrow keys move along it, and pressing its items keeps the selection in the text. |
+| `Ribbon` | A `RibbonMenu` named “Formatting” in the kit language: its tabs, groups and commands as every ribbon has them (see [RibbonMenu](ribbonmenu.md)). Its Table tab is a tab of a context, shown while the caret is in a table. |
+| `Image handles` | For the pointer, and hidden from screen readers: the image dialog's width gives the same from the keyboard. |
 | `Menus` | The text style, alignment and table items open menus; the choice that holds is checked. |
 | `Dialogs` | The link, image and table dialogs are a `role="dialog"` named by their command. Escape closes them, and focus returns to the text. |
 | `Errors` | `aria-invalid="true"`. The message is a polite live region. |
@@ -331,11 +381,12 @@ The look comes from the design language through the component tokens; the blocks
 
 | Hook | Description |
 | --- | --- |
-| `.mx-field.mx-html-editor` | The field. `data-source` while the HTML source shows, and the field attributes (`data-size`, `data-variant`, `data-label-mode`, `data-invalid`, `data-readonly`, `data-disabled`, `data-filled`). |
-| `.mx-html-editor__bar, .mx-html-editor__toolbar` | The toolbar's place over the text, and the toolbar itself (a `Toolbar`). |
+| `.mx-field.mx-html-editor` | The field. `data-ribbon` with the ribbon, `data-source` while the HTML source shows, `data-resizing` while an image is resized, and the field attributes (`data-size`, `data-variant`, `data-label-mode`, `data-invalid`, `data-readonly`, `data-disabled`, `data-filled`). |
+| `.mx-html-editor__bar, .mx-html-editor__toolbar, .mx-html-editor__ribbon` | The bar's place over the text, and the toolbar (a `Toolbar`) or the ribbon (a `RibbonMenu`) in it. |
 | `.mx-html-editor__surface` | The text. `data-empty` while it is empty; `data-placeholder` carries the placeholder. |
 | `.mx-html-editor__source` | The HTML source (a textarea). |
 | `.mx-html-editor__paragraph, __h1 … __h6, __list, __item, __quote, __code-block, __code-text, __inline-code, __link, __strong, __rule, __table, __cell, __image` | The blocks and marks of the text. An image selected alone carries `data-selected`. |
+| `.mx-html-editor__resizer, __handle, __size` | The frame over the selected image (laid over it in the box), its handles at the corners (`data-corner`: `start-start`, `start-end`, `end-start`, `end-end`) and its size under it. |
 | `.mx-html-editor__dialog, __form, __actions` | A dialog of the editor, its body and its row of buttons. |
 
 ### Component tokens
@@ -346,6 +397,8 @@ The look comes from the design language through the component tokens; the blocks
 | `html-editor.min-height` | The least height of the text area and of the HTML source. |
 | `html-editor.bar, html-editor.surface, html-editor.placeholder, html-editor.source` | Units: the toolbar's place (the line under it is a side of its frame), the text area, the placeholder and the HTML source. |
 | `html-editor.paragraph, .h1 … .h6, .list, .quote, .rule, .code-block, .code-text, .inline-code, .link, .strong, .table, .cell, .image` | Units: the blocks and marks as the design language draws them. Every language takes them from its `markdown.*` values, so formatted text reads the same here and in [Markdown](markdown.md). |
+| `html-editor.handle-size` | The size of a handle that resizes the selected image. |
+| `html-editor.handle, html-editor.size` | Units: a handle at a corner of the selected image, and the size shown under it while it is resized. |
 | `html-editor.form, html-editor.actions` | Units: a dialog's body, and its row of buttons. |
 
 ## API reference
@@ -357,7 +410,8 @@ The look comes from the design language through the component tokens; the blocks
 | `value` | `Bind<string>` | `''` | The HTML, as the editor writes it (see [What it keeps](#keeps)); `''` when it is empty. `x-model` provides two-way binding. |
 | `label` | `Bind<string>` | `''` | The field label. Writing `&Name` assigns Alt+N as the access key. This is the same property as `text`. |
 | `labelMode` | `Bind<FieldLabelMode>` | `'top'` | `top`, `side`, `floating`, `hidden`. |
-| `toolbar` | `Bind<boolean>` | `true` | Shows the toolbar above the text. |
+| `toolbar` | `Bind<boolean>` | `true` | Shows the toolbar, or the ribbon with `ribbon`, above the text. |
+| `ribbon` | `Bind<boolean>` | `false` | Shows the commands in a ribbon instead of the toolbar: tabs of groups (Home, Insert, View, and Table while the caret is in a table). See [Ribbon](#ribbon). |
 | `height` | `Bind<string>` | — | The height of the text area, as a CSS length; longer content scrolls. Without it, the box grows with the content. |
 | `minHeight` | `Bind<string>` | Set by the design language | The least height of the text area (the `html-editor.min-height` token). |
 | `placeholder` | `Bind<string>` | `''` | Displayed while the editor is empty. |
@@ -376,7 +430,8 @@ The look comes from the design language through the component tokens; the blocks
 | --- | --- | --- |
 | `every prop above` | read/write, reactive | Accepts a value or a function, the same as the prop. |
 | `selectedHtml` | read-only | The selected content as HTML; `''` with nothing selected. |
-| `toolbarPart` | read-only | The toolbar, to add items of the app's own or to change it. `null` while it is hidden. |
+| `toolbarPart` | read-only | The toolbar, to add items of the app's own or to change it. `null` while it is hidden or the ribbon shows. |
+| `ribbonPart` | read-only | The ribbon (a `RibbonMenu`) with `ribbon`, to add tabs, groups or commands of the app's own. `null` while it does not show. |
 | `isValid, validationMessage, validating` | read-only, reactive | The validation result. |
 
 ### Methods

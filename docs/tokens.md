@@ -1,6 +1,6 @@
 # Design tokens
 
-> Get started · @motifx-community/ui 0.1.0-beta.22
+> Get started · @motifx-community/ui 0.1.0-beta.23
 
 The token system has five layers. The first four (primitives, design language scales, semantic tokens per theme, and density) come from `@motifx-community/design-system` and are listed here for reference. The fifth layer, component tokens, belongs to this kit: each component has its own tokens, written in `@layer mx.components`, and each one references a design system token. Every design language provides its own value for each component token.
 
@@ -2822,6 +2822,7 @@ Source: `tokens/schema/*.json` for names and types, and `tokens/languages/<langu
 | `html-editor.flow-gap` | `--mx-html-editor-flow-gap` | `space.3` | `0.75rem` |
 | `html-editor.item-gap` | `--mx-html-editor-item-gap` | `space.1` | `0.25rem` |
 | `html-editor.min-height` | `--mx-html-editor-min-height` | `` | `8rem` |
+| `html-editor.handle-size` | `--mx-html-editor-handle-size` | `space.2` | `0.5rem` |
 | `html-editor.bar.border-style` | `--mx-html-editor-bar-border-style` | `` | `solid` |
 | `html-editor.bar.border-bottom-width` | `--mx-html-editor-bar-border-bottom-width` | `border.width.1` | `1px` |
 | `html-editor.bar.border-bottom-color` | `--mx-html-editor-bar-border-bottom-color` | `color.stroke.divider` | `rgb(0 0 0 / 0.1)` |
@@ -2836,6 +2837,18 @@ Source: `tokens/schema/*.json` for names and types, and `tokens/languages/<langu
 | `html-editor.form.gap` | `--mx-html-editor-form-gap` | `space.2` | `0.5rem` |
 | `html-editor.actions.gap` | `--mx-html-editor-actions-gap` | `space.2` | `0.5rem` |
 | `html-editor.actions.padding-top` | `--mx-html-editor-actions-padding-top` | `space.1` | `0.25rem` |
+| `html-editor.handle.bg` | `--mx-html-editor-handle-bg` | `color.accent.solid` | `#c24523` |
+| `html-editor.handle.border-style` | `--mx-html-editor-handle-border-style` | `` | `solid` |
+| `html-editor.handle.border-width` | `--mx-html-editor-handle-border-width` | `border.width.1` | `1px` |
+| `html-editor.handle.border-color` | `--mx-html-editor-handle-border-color` | `color.accent.on-solid` | `#ffffff` |
+| `html-editor.handle.radius` | `--mx-html-editor-handle-radius` | `radius.xs` | `0.25rem` |
+| `html-editor.size.bg` | `--mx-html-editor-size-bg` | `color.accent.solid` | `#c24523` |
+| `html-editor.size.color` | `--mx-html-editor-size-color` | `color.accent.on-solid` | `#ffffff` |
+| `html-editor.size.font-size` | `--mx-html-editor-size-font-size` | `font.size.caption` | `0.75rem` |
+| `html-editor.size.line-height` | `--mx-html-editor-size-line-height` | `font.line.caption` | `1rem` |
+| `html-editor.size.padding-inline` | `--mx-html-editor-size-padding-inline` | `space.1` | `0.25rem` |
+| `html-editor.size.radius` | `--mx-html-editor-size-radius` | `radius.xs` | `0.25rem` |
+| `html-editor.size.margin-top` | `--mx-html-editor-size-margin-top` | `space.1` | `0.25rem` |
 | `html-editor.h1.font-size` | `--mx-html-editor-h1-font-size` | `font.size.title` | `1.75rem` |
 | `html-editor.h1.line-height` | `--mx-html-editor-h1-line-height` | `font.line.title` | `2.25rem` |
 | `html-editor.h1.font-weight` | `--mx-html-editor-h1-font-weight` | `font.weight.semibold` | `600` |

@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.1.0-beta.23] - 2026-12-01
+
+Needs `@motifx/core` 1.2.0-rc.31, `@motifx-community/data` 0.1.0-beta.3 and `@motifx-community/design-system`
+0.1.0-beta.4.
+
 ### Added
 
 - `HtmlEditor`'s `ribbon`: the commands in a ribbon (a `RibbonMenu`) instead of the toolbar, the developer's choice:
