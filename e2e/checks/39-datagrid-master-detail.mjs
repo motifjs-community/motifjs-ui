@@ -1,4 +1,5 @@
 /** Real-browser checks of the datagrid's master-detail rows: opening by click and by keys, the nested grid loading its rows, the rows below moved by the details' height, Tab into the details and back, tabs that make the row grow, a long list with several open details scrolled at frame rate, and axe. */
+import { framesText, missedAfter, screenFrame } from '../frames.mjs';
 
 export default async function ({ page, base, check, axeSource }) {
   await page.goto(base + 'datagrid/master-detail', { waitUntil: 'load' });
@@ -129,17 +130,18 @@ export default async function ({ page, base, check, axeSource }) {
     grown += (await spacer()) - before;
   }
   check('datagrid master-detail: the scroll height grows by the height of each details opened', Math.abs(grown - added) < 4 && added > 600, `grew ${grown}, details ${added}`);
+  const frameMs = await screenFrame(page);
   const stats = await page.evaluate(
-    (sel) =>
+    ([sel, longMs]) =>
       new Promise((done) => {
         const el = document.querySelector(sel);
         const times = [];
-        let last = performance.now();
-        const start = last;
+        let last = 0;
+        let start = 0;
         let down = true;
-        const step = () => {
-          const now = performance.now();
-          times.push(now - last);
+        const step = (now) => {
+          if (!start) start = now;
+          else times.push(now - last);
           last = now;
           if (el.scrollTop > 2400) down = false;
           if (el.scrollTop <= 0) down = true;
@@ -148,7 +150,7 @@ export default async function ({ page, base, check, axeSource }) {
           else
             done({
               frames: times.length,
-              long: times.filter((t) => t > 34).length,
+              long: times.filter((t) => t > longMs).length,
               avg: times.reduce((a, b) => a + b, 0) / times.length,
               rows: el.querySelectorAll(':scope > .mx-data-grid__body > .mx-data-grid__row:not([hidden])').length,
               details: el.querySelectorAll(':scope > .mx-data-grid__body > .mx-data-grid__detail-row').length,
@@ -156,12 +158,12 @@ export default async function ({ page, base, check, axeSource }) {
         };
         requestAnimationFrame(step);
       }),
-    `${master} > .mx-data-grid__main > .mx-data-grid__viewport`,
+    [`${master} > .mx-data-grid__main > .mx-data-grid__viewport`, missedAfter(frameMs)],
   );
   check(
     'datagrid master-detail: scrolling a long list with several open details keeps the frame rate, the DOM stays small',
     stats.long <= stats.frames * 0.1 && stats.rows < 40 && stats.details <= 6,
-    `${Math.round(1000 / stats.avg)} fps, ${stats.long}/${stats.frames} frames over 34 ms, ${stats.rows} rows, ${stats.details} details`,
+    `${framesText(stats, frameMs)}, ${stats.rows} rows, ${stats.details} details`,
   );
   // A jump far down and back: the open rows are where they were.
   await page.locator(`${master} > .mx-data-grid__main > .mx-data-grid__viewport`).evaluate((el) => (el.scrollTop = el.scrollHeight));

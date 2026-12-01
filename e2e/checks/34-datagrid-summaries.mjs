@@ -1,5 +1,6 @@
 /** Real-browser checks of the datagrid's summaries: totals under their columns following a filter, the row of totals pinned under the rows and moving sideways, group summaries in group rows and footers, recalculating while editing, a server's summaries, axe and the frame rate of a grouped virtual list with footers. */
 
+import { framesText, missedAfter, screenFrame } from '../frames.mjs';
 import { useTheme } from '../theme.mjs';
 
 export default async function ({ page, base, check, axeSource, box }) {
@@ -141,30 +142,31 @@ export default async function ({ page, base, check, axeSource, box }) {
   const svp = `${server} .mx-data-grid__viewport`;
   await page.locator(svp).evaluate((el) => (el.scrollTop = 36 * 19_990));
   await page.waitForTimeout(600);
+  const frameMs = await screenFrame(page);
   const stats = await page.evaluate(
-    ([sel, grid]) =>
+    ([sel, grid, longMs]) =>
       new Promise((done) => {
         const el = document.querySelector(sel);
         const times = [];
         let footers = 0;
-        let last = performance.now();
-        const start = last;
-        const step = () => {
-          const now = performance.now();
-          times.push(now - last);
+        let last = 0;
+        let start = 0;
+        const step = (now) => {
+          if (!start) start = now;
+          else times.push(now - last);
           last = now;
           el.scrollTop += 120;
           footers = Math.max(footers, document.querySelectorAll(`${grid} .mx-data-grid__group-footer:not([hidden])`).length);
           if (now - start < 2000) requestAnimationFrame(step);
-          else done({ frames: times.length, long: times.filter((t) => t > 34).length, avg: times.reduce((a, b) => a + b, 0) / times.length, rows: el.querySelectorAll('.mx-data-grid__body > .mx-data-grid__row:not([hidden])').length, footers });
+          else done({ frames: times.length, long: times.filter((t) => t > longMs).length, avg: times.reduce((a, b) => a + b, 0) / times.length, rows: el.querySelectorAll('.mx-data-grid__body > .mx-data-grid__row:not([hidden])').length, footers });
         };
         requestAnimationFrame(step);
       }),
-    [svp, server],
+    [svp, server, missedAfter(frameMs)],
   );
   check(
     'datagrid summaries: a grouped virtual list with group footers scrolls at frame rate, the DOM stays small',
     stats.long <= stats.frames * 0.1 && stats.rows < 40 && stats.footers > 0,
-    `${Math.round(1000 / stats.avg)} fps, ${stats.long}/${stats.frames} frames over 34 ms, ${stats.rows} rows, footers seen: ${stats.footers}`,
+    `${framesText(stats, frameMs)}, ${stats.rows} rows, footers seen: ${stats.footers}`,
   );
 }

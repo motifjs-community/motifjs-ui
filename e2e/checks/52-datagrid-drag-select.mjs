@@ -1,5 +1,6 @@
 /** Real-browser checks of selecting by dragging: rows (plain, Ctrl, Shift, over the check boxes, past the bottom edge), cell ranges (a range, a Ctrl second range, Shift+click, the keys, past the side edge), copying a range, Delete in an editable grid, the bar's summary, the frame rate while drawing over 100,000 rows with no cell text written again, axe in light and dark. */
 
+import { framesText, missedAfter, screenFrame } from '../frames.mjs';
 import { useTheme } from '../theme.mjs';
 
 export default async function ({ page, base, check, axeSource }) {
@@ -169,18 +170,7 @@ export default async function ({ page, base, check, axeSource }) {
     el.scrollLeft = 0;
   });
   await page.waitForTimeout(200);
-  // How long a frame of this screen is with nothing going on (not every screen draws 60 a second). A frame is long
-  // when the next one comes half a frame late or more: the page kept the screen from drawing one. The frames are
-  // timed by their own time (the rAF timestamp), not by when the callback ran, which the other callbacks of the
-  // frame push by a few milliseconds.
-  const frameMs = await page.evaluate(
-    () =>
-      new Promise((done) => {
-        const times = [];
-        const tick = (t) => (times.push(t) < 31 ? requestAnimationFrame(tick) : done((times[30] - times[0]) / 30));
-        requestAnimationFrame(tick);
-      }),
-  );
+  const frameMs = await screenFrame(page);
   const p = await middle(bigGrid, 0, 's0');
   await page.mouse.move(p.x, p.y);
   await page.mouse.down();
@@ -222,15 +212,13 @@ export default async function ({ page, base, check, axeSource }) {
         };
         requestAnimationFrame(step);
       }),
-    [bigGrid, p.x + 20, p.y + 20, frameMs * 1.5],
+    [bigGrid, p.x + 20, p.y + 20, missedAfter(frameMs)],
   );
   await page.mouse.up();
-  const fps = Math.round(1000 / measured.avg);
-  const screen = Math.round(1000 / frameMs);
-  console.log(`MEASURE drawing a range over 100,000 rows × 60 virtual columns: ${fps} of the screen's ${screen} fps, ${measured.long}/${measured.frames} frames missed (drawing inside the rows ${Math.round(1000 / measured.drawAvg)} fps, ${measured.drawLong}/${measured.drawFrames} missed; scrolling past the bottom ${Math.round(1000 / measured.scrollAvg)} fps), ${measured.texts} cell text writes while only the range changed, scrolled to ${measured.top}px, ${measured.marked} cells marked`);
+  console.log(`MEASURE drawing a range over 100,000 rows × 60 virtual columns: ${framesText(measured, frameMs)} (drawing inside the rows ${Math.round(1000 / measured.drawAvg)} fps, ${measured.drawLong}/${measured.drawFrames} missed; scrolling past the bottom ${Math.round(1000 / measured.scrollAvg)} fps), ${measured.texts} cell text writes while only the range changed, scrolled to ${measured.top}px, ${measured.marked} cells marked`);
   check(
     'datagrid cell ranges: drawing over 100,000 rows keeps the frame rate and writes no cell text while only the range changes',
     measured.long <= measured.frames * 0.1 && measured.texts === 0 && measured.top > 1000 && measured.marked > 0,
-    `${fps} of ${screen} fps, ${measured.long}/${measured.frames} missed, ${measured.texts} text writes, scrollTop ${measured.top}`,
+    `${framesText(measured, frameMs)}, ${measured.texts} text writes, scrollTop ${measured.top}`,
   );
 }

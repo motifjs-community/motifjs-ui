@@ -1,5 +1,6 @@
 /** Real-browser checks of the datagrid pages: the virtual body and its requests, keyboard, focus, column layout by mouse and keyboard, sticky columns, the tooltip, pages, editing (the new-row chain, a server error, batch saving), settings, density, row actions, selection, filters, batch saving over pages, copy and paste through the clipboard, export, the kept layout and axe. */
 import { readFileSync } from 'node:fs';
+import { framesText, missedAfter, screenFrame } from '../frames.mjs';
 
 export default async function ({ page, base, check, axeSource, box }) {
   await page.goto(base + 'datagrid', { waitUntil: 'load' });
@@ -17,26 +18,27 @@ export default async function ({ page, base, check, axeSource, box }) {
   check('datagrid: only the first block was asked for', (await loads()) === 1, String(await loads()));
 
   // Scrolling: two seconds, a step per frame.
+  const frameMs = await screenFrame(page);
   const stats = await page.evaluate(
-    (sel) =>
+    ([sel, longMs]) =>
       new Promise((done) => {
         const el = document.querySelector(sel);
         const times = [];
-        let last = performance.now();
-        const start = last;
-        const step = () => {
-          const now = performance.now();
-          times.push(now - last);
+        let last = 0;
+        let start = 0;
+        const step = (now) => {
+          if (!start) start = now;
+          else times.push(now - last);
           last = now;
           el.scrollTop += 180;
           if (now - start < 2000) requestAnimationFrame(step);
-          else done({ frames: times.length, long: times.filter((t) => t > 34).length, avg: times.reduce((a, b) => a + b, 0) / times.length });
+          else done({ frames: times.length, long: times.filter((t) => t > longMs).length, avg: times.reduce((a, b) => a + b, 0) / times.length });
         };
         requestAnimationFrame(step);
       }),
-    vp,
+    [vp, missedAfter(frameMs)],
   );
-  check('datagrid: scrolling keeps the frame rate', stats.long <= stats.frames * 0.1, `${Math.round(1000 / stats.avg)} fps, ${stats.long}/${stats.frames} frames over 34 ms`);
+  check('datagrid: scrolling keeps the frame rate', stats.long <= stats.frames * 0.1, framesText(stats, frameMs));
 
   // Jump to the end: only near the end is asked for.
   await page.waitForTimeout(600);
@@ -582,26 +584,27 @@ async function actionsSelectionFilters({ page, base, check, axeSource }) {
   const farSelected = await page.evaluate((s) => [...document.querySelectorAll(s)].filter((r) => !r.hasAttribute('data-loading') && Number(r.getAttribute('aria-rowindex')) > 20000).every((r) => r.getAttribute('aria-selected') === 'true'), shownRows(server));
   check('datagrid selection: rows loaded later are selected too', farSelected && far !== null);
   // Scrolling with check boxes and action buttons in every row.
+  const frameMs = await screenFrame(page);
   const stats = await page.evaluate(
-    (s) =>
+    ([s, longMs]) =>
       new Promise((done) => {
         const el = document.querySelector(s);
         const times = [];
-        let last = performance.now();
-        const start = last;
-        const step = () => {
-          const now = performance.now();
-          times.push(now - last);
+        let last = 0;
+        let start = 0;
+        const step = (now) => {
+          if (!start) start = now;
+          else times.push(now - last);
           last = now;
           el.scrollTop += 180;
           if (now - start < 2000) requestAnimationFrame(step);
-          else done({ frames: times.length, long: times.filter((t) => t > 34).length, avg: times.reduce((a, b) => a + b, 0) / times.length });
+          else done({ frames: times.length, long: times.filter((t) => t > longMs).length, avg: times.reduce((a, b) => a + b, 0) / times.length });
         };
         requestAnimationFrame(step);
       }),
-    `${server} .mx-data-grid__viewport`,
+    [`${server} .mx-data-grid__viewport`, missedAfter(frameMs)],
   );
-  check('datagrid selection: scrolling with check boxes and actions keeps the frame rate', stats.long <= stats.frames * 0.1, `${Math.round(1000 / stats.avg)} fps, ${stats.long}/${stats.frames} frames over 34 ms`);
+  check('datagrid selection: scrolling with check boxes and actions keeps the frame rate', stats.long <= stats.frames * 0.1, framesText(stats, frameMs));
   await page.click(`${server} [role=columnheader][data-field="mx:select"]`);
   await page.click(`${server} [role=columnheader][data-field="mx:select"]`);
 

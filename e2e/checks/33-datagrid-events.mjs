@@ -1,4 +1,5 @@
 /** Real-browser checks of the datagrid's events: cells styled by onCellPrepared while scrolling, a row menu from onContextMenuPreparing, a save stopped by onRowUpdating, the log, and the frame rate with a listener. */
+import { framesText, missedAfter, screenFrame } from '../frames.mjs';
 
 export default async function ({ page, base, check }) {
   await page.goto(base + 'datagrid/layout', { waitUntil: 'load' });
@@ -46,21 +47,24 @@ export default async function ({ page, base, check }) {
   await page.keyboard.press('Escape');
 
   // Scrolling with a listener on every drawn cell keeps the frame rate.
+  const frameMs = await screenFrame(page);
   const stats = await page.locator(`${grid} .mx-data-grid__viewport`).evaluate(
-    (vp) =>
+    (vp, longMs) =>
       new Promise((done) => {
         const times = [];
-        let last = performance.now();
-        const start = last;
+        let last = 0;
+        let start = 0;
         const step = (now) => {
-          times.push(now - last);
+          if (!start) start = now;
+          else times.push(now - last);
           last = now;
           vp.scrollTop += 24;
           if (now - start < 1500 && vp.scrollTop + vp.clientHeight < vp.scrollHeight) requestAnimationFrame(step);
-          else done({ frames: times.length, long: times.filter((t) => t > 34).length, avg: times.reduce((a, b) => a + b, 0) / times.length });
+          else done({ frames: times.length, long: times.filter((t) => t > longMs).length, avg: times.reduce((a, b) => a + b, 0) / times.length });
         };
         requestAnimationFrame(step);
       }),
+    missedAfter(frameMs),
   );
-  check('datagrid events: scrolling with onCellPrepared keeps the frame rate', stats.long <= stats.frames * 0.1, `${Math.round(1000 / stats.avg)} fps, ${stats.long}/${stats.frames} frames over 34 ms`);
+  check('datagrid events: scrolling with onCellPrepared keeps the frame rate', stats.long <= stats.frames * 0.1, framesText(stats, frameMs));
 }

@@ -1,4 +1,5 @@
 /** Real-browser checks of the datagrid's band headers and adaptive columns: bands over their columns, moving a column inside its band and not out of it, resizing a column under a band, axe with bands; narrowing the grid hides the low-priority columns, the "…" opens their values, widening shows them again. */
+import { framesText, missedAfter, screenFrame } from '../frames.mjs';
 
 export default async function ({ page, base, check, axeSource }) {
   await page.goto(base + 'datagrid/bands', { waitUntil: 'load' });
@@ -160,28 +161,29 @@ export default async function ({ page, base, check, axeSource }) {
   check('datagrid adaptive: axe clean with hidden columns and an open detail', axe2.length === 0, axe2.join('; '));
 
   // Scrolling under band headers, and with columns hidden and a detail open, keeps the frame rate.
+  const frameMs = await screenFrame(page);
   const scroll = (sel) =>
     page.evaluate(
-      (s) =>
+      ([s, longMs]) =>
         new Promise((done) => {
           const el = document.querySelector(s);
           const times = [];
-          let last = performance.now();
-          const start = last;
+          let last = 0;
+          let start = 0;
           let down = true;
-          const step = () => {
-            const now = performance.now();
-            times.push(now - last);
+          const step = (now) => {
+            if (!start) start = now;
+            else times.push(now - last);
             last = now;
             if (el.scrollTop > 2400) down = false;
             if (el.scrollTop <= 0) down = true;
             el.scrollTop += down ? 120 : -120;
             if (now - start < 2000) requestAnimationFrame(step);
-            else done({ frames: times.length, long: times.filter((t) => t > 34).length, avg: times.reduce((a, b) => a + b, 0) / times.length, rows: el.querySelectorAll(':scope > .mx-data-grid__body > .mx-data-grid__row:not([hidden])').length });
+            else done({ frames: times.length, long: times.filter((t) => t > longMs).length, avg: times.reduce((a, b) => a + b, 0) / times.length, rows: el.querySelectorAll(':scope > .mx-data-grid__body > .mx-data-grid__row:not([hidden])').length });
           };
           requestAnimationFrame(step);
         }),
-      sel,
+      [sel, missedAfter(frameMs)],
     );
   const fps = [];
   for (const g of [bands, ad]) {
@@ -191,6 +193,6 @@ export default async function ({ page, base, check, axeSource }) {
   check(
     'datagrid bands and adaptive: scrolling keeps the frame rate, the DOM stays small',
     fps.every((s) => s.long <= s.frames * 0.1 && s.rows < 40),
-    fps.map((s) => `${Math.round(1000 / s.avg)} fps, ${s.long}/${s.frames} frames over 34 ms, ${s.rows} rows`).join(' | '),
+    fps.map((s) => `${framesText(s, frameMs)}, ${s.rows} rows`).join(' | '),
   );
 }

@@ -1,4 +1,5 @@
 /** Real-browser checks of the datagrid's grouping: a header dragged to the group panel, group rows with their counts, opening and closing by mouse and keyboard, the chips' order and removal, the column menu, grouping on a server, axe and the frame rate of a grouped virtual list. */
+import { framesText, missedAfter, screenFrame } from '../frames.mjs';
 
 export default async function ({ page, base, check, axeSource }) {
   await page.goto(base + 'datagrid/grouping', { waitUntil: 'load' });
@@ -140,24 +141,25 @@ export default async function ({ page, base, check, axeSource }) {
   await page.locator('section[aria-labelledby="grouping"]').getByRole('button', { name: 'Open all' }).last().click();
   await page.waitForFunction((s) => [...document.querySelectorAll(`${s} .mx-data-grid__group-row:not([hidden])`)].every((r) => r.getAttribute('aria-expanded') === 'true'), server);
   await page.waitForTimeout(600);
+  const frameMs = await screenFrame(page);
   const stats = await page.evaluate(
-    (sel) =>
+    ([sel, longMs]) =>
       new Promise((done) => {
         const el = document.querySelector(sel);
         const times = [];
-        let last = performance.now();
-        const start = last;
-        const step = () => {
-          const now = performance.now();
-          times.push(now - last);
+        let last = 0;
+        let start = 0;
+        const step = (now) => {
+          if (!start) start = now;
+          else times.push(now - last);
           last = now;
           el.scrollTop += 180;
           if (now - start < 2000) requestAnimationFrame(step);
-          else done({ frames: times.length, long: times.filter((t) => t > 34).length, avg: times.reduce((a, b) => a + b, 0) / times.length, rows: el.querySelectorAll('.mx-data-grid__body > .mx-data-grid__row:not([hidden])').length });
+          else done({ frames: times.length, long: times.filter((t) => t > longMs).length, avg: times.reduce((a, b) => a + b, 0) / times.length, rows: el.querySelectorAll('.mx-data-grid__body > .mx-data-grid__row:not([hidden])').length });
         };
         requestAnimationFrame(step);
       }),
-    `${server} .mx-data-grid__viewport`,
+    [`${server} .mx-data-grid__viewport`, missedAfter(frameMs)],
   );
-  check('datagrid grouping: scrolling a grouped virtual list keeps the frame rate, the DOM stays small', stats.long <= stats.frames * 0.1 && stats.rows < 40, `${Math.round(1000 / stats.avg)} fps, ${stats.long}/${stats.frames} frames over 34 ms, ${stats.rows} rows`);
+  check('datagrid grouping: scrolling a grouped virtual list keeps the frame rate, the DOM stays small', stats.long <= stats.frames * 0.1 && stats.rows < 40, `${framesText(stats, frameMs)}, ${stats.rows} rows`);
 }

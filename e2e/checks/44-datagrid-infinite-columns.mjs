@@ -1,4 +1,5 @@
 /** Real-browser checks of the datagrid's infinite mode and virtual columns: parts loading as the list nears its end over a slow server without a count, the mark and Retry, the end found from a short part, Ctrl+End; 200 columns × 100,000 rows with only the columns in view drawn, sideways and down at a measured frame rate, before (every column drawn) and after, keyboard into a column without cells, axe. */
+import { framesText, missedAfter, screenFrame } from '../frames.mjs';
 
 export default async function ({ page, base, check, axeSource }) {
   await page.goto(base + 'datagrid/scrolling', { waitUntil: 'load' });
@@ -96,23 +97,24 @@ export default async function ({ page, base, check, axeSource }) {
   await page.locator(cols).scrollIntoViewIfNeeded();
   await page.waitForSelector(`${cols} .mx-data-grid__body > .mx-data-grid__row:not([hidden])`);
   const cells = () => page.evaluate((g) => document.querySelectorAll(`${g} .mx-data-grid__cell, ${g} .mx-data-grid__header-cell, ${g} .mx-data-grid__filter-cell`).length, cols);
-  /** Scrolls sideways (or down) for 2 s, a step a frame: the frames, the long ones and the most cells seen. */
+  const frameMs = await screenFrame(page);
+  /** Scrolls sideways (or down) for 2 s, a step a frame: the frames, the missed ones and the most cells seen. */
   const scroll = (dir) =>
     page.evaluate(
-      ([g, d]) =>
+      ([g, d, longMs]) =>
         new Promise((done) => {
           const el = document.querySelector(`${g} .mx-data-grid__viewport`);
           const count = () => el.querySelectorAll('.mx-data-grid__cell, .mx-data-grid__header-cell, .mx-data-grid__filter-cell').length;
           const times = [];
           let most = 0;
-          let last = performance.now();
-          const start = last;
+          let last = 0;
+          let start = 0;
           let forward = true;
           const prop = d === 'side' ? 'scrollLeft' : 'scrollTop';
           const max = d === 'side' ? el.scrollWidth - el.clientWidth : 200_000;
-          const step = () => {
-            const now = performance.now();
-            times.push(now - last);
+          const step = (now) => {
+            if (!start) start = now;
+            else times.push(now - last);
             last = now;
             most = Math.max(most, count());
             if (el[prop] >= max - 1) forward = false;
@@ -121,12 +123,12 @@ export default async function ({ page, base, check, axeSource }) {
             if (now - start < 2000) requestAnimationFrame(step);
             else {
               el[prop] = 0;
-              done({ frames: times.length, long: times.filter((t) => t > 34).length, avg: times.reduce((a, b) => a + b, 0) / times.length, most });
+              done({ frames: times.length, long: times.filter((t) => t > longMs).length, avg: times.reduce((a, b) => a + b, 0) / times.length, most });
             }
           };
           requestAnimationFrame(step);
         }),
-      [cols, dir],
+      [cols, dir, missedAfter(frameMs)],
     );
   const virtualCells = await cells();
   const virtualSide = await scroll('side');
@@ -138,8 +140,7 @@ export default async function ({ page, base, check, axeSource }) {
   const standardDown = await scroll('down');
   await page.getByRole('checkbox', { name: 'Virtual columns' }).click();
   await page.waitForTimeout(400);
-  const fps = (s) => Math.round(1000 / s.avg);
-  const report = `before (every column): ${standardCells} cells, sideways ${fps(standardSide)} fps (${standardSide.long}/${standardSide.frames} long, up to ${standardSide.most} cells), down ${fps(standardDown)} fps (${standardDown.long}/${standardDown.frames} long) | after (virtual): ${virtualCells} cells, sideways ${fps(virtualSide)} fps (${virtualSide.long}/${virtualSide.frames} long, up to ${virtualSide.most} cells), down ${fps(virtualDown)} fps (${virtualDown.long}/${virtualDown.frames} long)`;
+  const report = `before (every column): ${standardCells} cells, sideways ${framesText(standardSide, frameMs)} (up to ${standardSide.most} cells), down ${framesText(standardDown, frameMs)} | after (virtual): ${virtualCells} cells, sideways ${framesText(virtualSide, frameMs)} (up to ${virtualSide.most} cells), down ${framesText(virtualDown, frameMs)}`;
   console.log(`MEASURE ${report}`);
   check(
     'datagrid virtual columns: the DOM cell count stays small while scrolling sideways, a tenth of every column drawn',
@@ -149,7 +150,7 @@ export default async function ({ page, base, check, axeSource }) {
   check(
     'datagrid virtual columns: scrolling sideways and down keeps the frame rate',
     virtualSide.long <= virtualSide.frames * 0.1 && virtualDown.long <= virtualDown.frames * 0.1,
-    `sideways ${fps(virtualSide)} fps, down ${fps(virtualDown)} fps`,
+    `sideways ${framesText(virtualSide, frameMs)}, down ${framesText(virtualDown, frameMs)}`,
   );
 
   // The cells drawn sit under their headers, the band over its columns drawn.
