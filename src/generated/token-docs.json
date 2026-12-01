@@ -19687,6 +19687,13 @@
     "value": "8rem"
   },
   {
+    "name": "html-editor.handle-size",
+    "cssVar": "--mx-html-editor-handle-size",
+    "type": "dimension",
+    "ref": "space.2",
+    "value": "0.5rem"
+  },
+  {
     "name": "html-editor.bar.border-style",
     "cssVar": "--mx-html-editor-bar-border-style",
     "type": "keyword",
@@ -19780,6 +19787,90 @@
   {
     "name": "html-editor.actions.padding-top",
     "cssVar": "--mx-html-editor-actions-padding-top",
+    "type": "dimension",
+    "ref": "space.1",
+    "value": "0.25rem"
+  },
+  {
+    "name": "html-editor.handle.bg",
+    "cssVar": "--mx-html-editor-handle-bg",
+    "type": "color",
+    "ref": "color.accent.solid",
+    "value": "#c24523"
+  },
+  {
+    "name": "html-editor.handle.border-style",
+    "cssVar": "--mx-html-editor-handle-border-style",
+    "type": "keyword",
+    "ref": null,
+    "value": "solid"
+  },
+  {
+    "name": "html-editor.handle.border-width",
+    "cssVar": "--mx-html-editor-handle-border-width",
+    "type": "dimension",
+    "ref": "border.width.1",
+    "value": "1px"
+  },
+  {
+    "name": "html-editor.handle.border-color",
+    "cssVar": "--mx-html-editor-handle-border-color",
+    "type": "color",
+    "ref": "color.accent.on-solid",
+    "value": "#ffffff"
+  },
+  {
+    "name": "html-editor.handle.radius",
+    "cssVar": "--mx-html-editor-handle-radius",
+    "type": "dimension",
+    "ref": "radius.xs",
+    "value": "0.25rem"
+  },
+  {
+    "name": "html-editor.size.bg",
+    "cssVar": "--mx-html-editor-size-bg",
+    "type": "color",
+    "ref": "color.accent.solid",
+    "value": "#c24523"
+  },
+  {
+    "name": "html-editor.size.color",
+    "cssVar": "--mx-html-editor-size-color",
+    "type": "color",
+    "ref": "color.accent.on-solid",
+    "value": "#ffffff"
+  },
+  {
+    "name": "html-editor.size.font-size",
+    "cssVar": "--mx-html-editor-size-font-size",
+    "type": "dimension",
+    "ref": "font.size.caption",
+    "value": "0.75rem"
+  },
+  {
+    "name": "html-editor.size.line-height",
+    "cssVar": "--mx-html-editor-size-line-height",
+    "type": "dimension",
+    "ref": "font.line.caption",
+    "value": "1rem"
+  },
+  {
+    "name": "html-editor.size.padding-inline",
+    "cssVar": "--mx-html-editor-size-padding-inline",
+    "type": "dimension",
+    "ref": "space.1",
+    "value": "0.25rem"
+  },
+  {
+    "name": "html-editor.size.radius",
+    "cssVar": "--mx-html-editor-size-radius",
+    "type": "dimension",
+    "ref": "radius.xs",
+    "value": "0.25rem"
+  },
+  {
+    "name": "html-editor.size.margin-top",
+    "cssVar": "--mx-html-editor-size-margin-top",
     "type": "dimension",
     "ref": "space.1",
     "value": "0.25rem"

@@ -8,7 +8,7 @@
 import { motifComponent, type ComponentBase } from '@motifx/core';
 import { loose, removePart } from '../../core/draw-parts';
 import { compareToPoint, indexInParent, nodeOf, parentNodeOf, type DomPoint } from '../../core/editing';
-import { css, put, text as writeText } from '../../core/part-writes';
+import { css, mark, put, text as writeText } from '../../core/part-writes';
 import { blockLength, inlineLength, MARK_NAMES, type Block, type BlockPath, type Inline, type Marks, type Pos, type RuleBlock, type TableBlock, type TextBlock } from './model/doc';
 
 /** A piece of a block's content as drawn: its node, where it starts in the block and its length. */
@@ -321,6 +321,14 @@ export class EditorView {
     return leaf?.part ?? null;
   }
 
+  /** Where the image an event came from is in the document, or `null` when it came from none. */
+  imageOfEvent(e: Event): Pos | null {
+    for (const view of this.order) {
+      for (const leaf of view.leaves) if (leaf.kind === 'image' && leaf.part.motif.isEventFrom(e)) return { path: view.path, offset: leaf.start };
+    }
+    return null;
+  }
+
   private viewOfNode(node: Node): TextView | null {
     const root = nodeOf(this.surface);
     for (let at: Node | null = node; at && at !== root; at = parentNodeOf(at)) {
@@ -474,7 +482,7 @@ export class EditorView {
     // An empty block, or one ending in a break, needs a stand-in break to show its last line.
     if (!block.content.length || block.content[block.content.length - 1].kind === 'break') {
       const standIn = loose('br');
-      put(standIn, 'data-stand-in', '');
+      mark(standIn, 'data-stand-in', true);
       top(standIn);
       view.leaves.push({ part: standIn, node: nodeOf(standIn), start: at, length: 0, kind: 'stand-in' });
     }

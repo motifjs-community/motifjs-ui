@@ -1178,5 +1178,19 @@
   "htmlEditorClearFormat": "Clear formatting",
   "htmlEditorSource": "HTML source",
   "htmlEditorInsert": "Insert",
-  "htmlEditorApply": "Apply"
+  "htmlEditorApply": "Apply",
+  "htmlEditorTabHome": "Home",
+  "htmlEditorTabInsert": "Insert",
+  "htmlEditorTabView": "View",
+  "htmlEditorGroupHistory": "History",
+  "htmlEditorGroupFont": "Font",
+  "htmlEditorGroupParagraph": "Paragraph",
+  "htmlEditorGroupStyles": "Styles",
+  "htmlEditorGroupLinks": "Links",
+  "htmlEditorGroupMedia": "Images",
+  "htmlEditorGroupBlocks": "Blocks",
+  "htmlEditorGroupDelete": "Delete",
+  "htmlEditorGroupOptions": "Options",
+  "htmlEditorImageSize": "{width} × {height}",
+  "htmlEditorResizeImage": "Resize the image"
 }

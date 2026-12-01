@@ -8,6 +8,11 @@ import type { FieldProps } from '../../parts/field/field-props';
 export interface HtmlEditorProps extends FieldProps<string> {
   /** Shows the toolbar above the text. The default is `true`. */
   toolbar?: Bind<boolean>;
+  /**
+   * Shows the commands in a ribbon instead of the toolbar: tabs of groups (Home, Insert, View, and Table while the
+   * caret is in a table). The default is `false`.
+   */
+  ribbon?: Bind<boolean>;
   /** The height of the text area, as a CSS length; longer content scrolls. The default is to grow with the content. */
   height?: Bind<string>;
   /** The least height of the text area, as a CSS length. The default comes from the design language. */

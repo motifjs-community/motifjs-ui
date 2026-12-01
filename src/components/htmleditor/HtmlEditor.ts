@@ -1,14 +1,17 @@
 import type { Bind, ComponentBase, IBaseProp } from '@motifx/core';
-import { loose, partBefore } from '../../core/draw-parts';
+import { loose, part, partBefore, removePart } from '../../core/draw-parts';
 import { blockTextNow, dropForeignNodes, pointFromCoordinates, readHtml, selectDom, selectionIn, targetRangesOf } from '../../core/editing';
 import { focusOn, holdsFocus } from '../../core/focus';
 import { isChord } from '../../core/keyboard';
 import { onLanguage } from '../../core/on-language';
 import { uiLocale } from '../../core/ui-locale';
-import { css, kept, mark, put } from '../../core/part-writes';
+import { isRtl, measure, onLayout, rectOf, styleOf } from '../../core/measure';
+import { css, kept, mark, put, text as writeText } from '../../core/part-writes';
+import { followPointer } from '../../parts/window/follow-pointer';
 import { onDocument } from '../../core/window-events';
 import { Field } from '../../parts/field/Field';
 import { EditorDialogs, imageAddress } from './EditorDialogs';
+import { EditorRibbon } from './EditorRibbon';
 import { EditorToolbar } from './EditorToolbar';
 import { EditorView } from './EditorView';
 import type { HtmlEditorCommand } from './html-editor-command';
@@ -29,6 +32,7 @@ import {
   joinBackward,
   joinForward,
   linkRange,
+  resizeImage,
   selectedBlocks,
   splitBlock,
   type EditorState,
@@ -38,7 +42,7 @@ import { readDoc } from './model/read-html';
 import { nextCell, insertRow } from './model/table';
 import { writeHtml } from './model/write-html';
 
-const OWN = ['toolbar', 'height', 'minHeight', 'placeholder', 'sourceView', 'spellcheck', 'dataImages'] as const;
+const OWN = ['toolbar', 'ribbon', 'height', 'minHeight', 'placeholder', 'sourceView', 'spellcheck', 'dataImages'] as const;
 
 const PARTS = Symbol('mx.html-editor');
 
@@ -99,7 +103,8 @@ interface Parts {
   state: EditorState;
   /** The value last written or read: given back, it is not read again. */
   written: string | null;
-  bar: EditorToolbar | null;
+  /** The toolbar or the ribbon, while one shows. */
+  bar: EditorToolbar | EditorRibbon | null;
   source: ComponentBase | null;
   /** Where an input method composes, while it does. */
   composing: BlockPath | null;
@@ -111,6 +116,11 @@ interface Parts {
   pressing: boolean;
   /** The image shown as selected. */
   markedImage: ComponentBase | null;
+  /** The frame, handles and size of the selected image over the text; made when an image is first selected. */
+  resizer: { readonly frame: ComponentBase; readonly size: ComponentBase } | null;
+  /** An image is being resized by a handle. */
+  resizing: boolean;
+  stopLayout: (() => void) | null;
   commitQueued: boolean;
   toolsQueued: boolean;
   stopSelection: (() => void) | null;
@@ -198,6 +208,13 @@ export class HtmlEditor extends Field<string, HtmlEditorProps> {
   set toolbar(value: Bind<boolean>) {
     this.assignProperty('toolbar', value, Boolean);
   }
+  /** Shows the commands in a ribbon (tabs of groups) instead of the toolbar. The default is `false`. */
+  get ribbon(): boolean {
+    return !!this.getProperty<boolean>('ribbon');
+  }
+  set ribbon(value: Bind<boolean>) {
+    this.assignProperty('ribbon', value, Boolean);
+  }
   get height(): string {
     return this.getProperty<string | undefined>('height') ?? '';
   }
@@ -241,9 +258,16 @@ export class HtmlEditor extends Field<string, HtmlEditorProps> {
     this.editor.upload = value;
   }
 
-  /** The toolbar, to add items of the app's own or to change it. `null` while it is hidden. */
+  /** The toolbar, to add items of the app's own or to change it. `null` while it is hidden or the ribbon shows. */
   get toolbarPart(): ComponentBase | null {
-    return this.editor.bar?.bar ?? null;
+    const bar = this.editor.bar;
+    return bar instanceof EditorToolbar ? bar.bar : null;
+  }
+
+  /** The ribbon (with `ribbon`), to add tabs, groups or commands of the app's own. `null` while it does not show. */
+  get ribbonPart(): ComponentBase | null {
+    const bar = this.editor.bar;
+    return bar instanceof EditorRibbon ? bar.ribbon : null;
   }
 
   /** Runs a command on the selection, as its toolbar item or its keys do. The link, image and table commands open their dialogs. */
@@ -345,6 +369,9 @@ export class HtmlEditor extends Field<string, HtmlEditorProps> {
       dragged: null,
       pressing: false,
       markedImage: null,
+      resizer: null,
+      resizing: false,
+      stopLayout: null,
       commitQueued: false,
       toolsQueued: false,
       stopSelection: null,
@@ -362,15 +389,10 @@ export class HtmlEditor extends Field<string, HtmlEditorProps> {
   private renderOwn(name: (typeof OWN)[number]): void {
     const e = this.editor;
     switch (name) {
-      case 'toolbar': {
-        const on = this.peekProperty('toolbar') !== false;
-        if (on && !e.bar) {
-          e.bar = new EditorToolbar(e.barHolder, (command) => this.run(command, true));
-          this.queueTools();
-        }
-        kept(e.barHolder, on);
+      case 'toolbar':
+      case 'ribbon':
+        this.drawBar();
         break;
-      }
       case 'height':
         css(this.controlPart, 'block-size', this.peekProperty<string>('height') ?? '');
         if (e.source) css(e.source, 'block-size', this.peekProperty<string>('height') ?? '');
@@ -395,6 +417,24 @@ export class HtmlEditor extends Field<string, HtmlEditorProps> {
 
   // Drawing.
 
+  /** The toolbar or the ribbon, made when first wanted and again when the other kind is asked for. */
+  private drawBar(): void {
+    const e = this.editor;
+    const on = this.peekProperty('toolbar') !== false;
+    const ribbon = !!this.peekProperty('ribbon');
+    if (on && e.bar && e.bar instanceof EditorRibbon !== ribbon) {
+      removePart(e.bar instanceof EditorRibbon ? e.bar.ribbon : e.bar.bar);
+      e.bar = null;
+    }
+    if (on && !e.bar) {
+      const run = (command: HtmlEditorCommand) => this.run(command, true);
+      e.bar = ribbon ? new EditorRibbon(e.barHolder, run) : new EditorToolbar(e.barHolder, run);
+      this.queueTools();
+    }
+    mark(this, 'data-ribbon', on && ribbon);
+    kept(e.barHolder, on);
+  }
+
   private draw(selection = true): void {
     const e = this.editor;
     e.view.render(e.state.doc.blocks);
@@ -414,10 +454,101 @@ export class HtmlEditor extends Field<string, HtmlEditorProps> {
     const e = this.editor;
     const [from, to] = ordered(e.state.selection);
     const image = samePath(from.path, to.path) && to.offset === from.offset + 1 ? e.view.imageAt(from) : null;
-    if (e.markedImage === image) return;
-    if (e.markedImage) put(e.markedImage, 'data-selected', null);
-    if (image) put(image, 'data-selected', '');
-    e.markedImage = image;
+    if (e.markedImage !== image) {
+      if (e.markedImage) mark(e.markedImage, 'data-selected', false);
+      if (image) mark(image, 'data-selected', true);
+      e.markedImage = image;
+    }
+    this.drawResizer();
+  }
+
+  // Resizing an image.
+
+  /** The frame over the image selected alone, with its handles and its size, placed in the next measuring round. */
+  private drawResizer(): void {
+    const e = this.editor;
+    const image = e.markedImage;
+    if (!image || !this.editable || this.peekProperty('sourceView')) {
+      if (e.resizer) kept(e.resizer.frame, false);
+      return;
+    }
+    const resizer = e.resizer ?? this.createResizer();
+    const sides = ['border-left-width', 'border-right-width', 'border-top-width'] as const;
+    measure(
+      this,
+      () => ({ image: rectOf(image), box: rectOf(this.boxPart), area: rectOf(this.controlPart), rtl: isRtl(this), border: styleOf(this.boxPart, sides) }),
+      (m) => {
+        if (e.markedImage !== image) return;
+        // Scrolled out of the text, it shows no frame.
+        const seen = m.image.width > 0 && m.image.bottom > m.area.top && m.image.top < m.area.bottom;
+        kept(resizer.frame, seen);
+        if (!seen) return;
+        const border = (side: (typeof sides)[number]) => parseFloat(m.border[side]) || 0;
+        const start = m.rtl ? m.box.right - m.image.right - border('border-right-width') : m.image.left - m.box.left - border('border-left-width');
+        css(resizer.frame, 'inset-inline-start', `${start}px`);
+        css(resizer.frame, 'inset-block-start', `${m.image.top - m.box.top - border('border-top-width')}px`);
+        css(resizer.frame, 'inline-size', `${m.image.width}px`);
+        css(resizer.frame, 'block-size', `${m.image.height}px`);
+        if (!e.resizing) writeText(resizer.size, uiLocale.text('htmlEditorImageSize', { width: Math.round(m.image.width), height: Math.round(m.image.height) }));
+      },
+    );
+  }
+
+  private createResizer(): { frame: ComponentBase; size: ComponentBase } {
+    const e = this.editor;
+    // For the pointer: the image dialog's width is the keyboard's way to the same.
+    const frame = part(this.boxPart, 'div', 'mx-html-editor__resizer');
+    put(frame, 'aria-hidden', 'true');
+    for (const corner of ['start-start', 'start-end', 'end-start', 'end-end']) {
+      const handle = part(frame, 'span', 'mx-html-editor__handle');
+      put(handle, 'data-corner', corner);
+      handle.motif.on('pointerdown', (_, ev) => this.startResize(handle, corner, ev));
+    }
+    const size = part(frame, 'span', 'mx-html-editor__size');
+    e.resizer = { frame, size };
+    // The frame follows the text's scroll and size.
+    this.controlPart.motif.on('scroll', () => this.drawResizer());
+    e.stopLayout = onLayout(this.controlPart, 'size', () => this.drawResizer(), { owner: this });
+    this.motif.setDisposable(() => e.stopLayout?.());
+    return e.resizer;
+  }
+
+  /** A handle dragged: the image follows in its proportions, at least 16 pixels and at most the text's width wide; one edit when it is let go. */
+  private startResize(handle: ComponentBase, corner: string, ev: PointerEvent): void {
+    const e = this.editor;
+    const image = e.markedImage;
+    if (ev.button !== 0 || !image || !e.resizer || !this.editable) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    const at = ordered(e.state.selection)[0];
+    const start = rectOf(image);
+    const room = rectOf(this.controlPart).width;
+    if (!start.width) return;
+    const ratio = start.height / start.width;
+    // A handle at the inline end grows the image as it moves that way; one at the start, the other way.
+    const grows = corner.endsWith('end') !== isRtl(this) ? 1 : -1;
+    let width = start.width;
+    e.resizing = true;
+    mark(this, 'data-resizing', true);
+    followPointer(
+      handle,
+      ev,
+      (dx) => {
+        width = Math.max(16, Math.min(room, start.width + grows * dx));
+        css(image, 'inline-size', `${Math.round(width)}px`);
+        css(image, 'block-size', 'auto');
+        writeText(e.resizer!.size, uiLocale.text('htmlEditorImageSize', { width: Math.round(width), height: Math.round(width * ratio) }));
+        this.drawResizer();
+      },
+      () => {
+        e.resizing = false;
+        mark(this, 'data-resizing', false);
+        css(image, 'inline-size', '');
+        css(image, 'block-size', '');
+        if (Math.round(width) !== Math.round(start.width)) this.apply(resizeImage(e.state, at, width), 'other');
+        else this.drawResizer();
+      },
+    );
   }
 
   private drawSource(): void {
@@ -598,6 +729,15 @@ export class HtmlEditor extends Field<string, HtmlEditorProps> {
     });
     surface.motif.on('drop', (_, ev) => this.drop(ev as DragEvent));
     surface.motif.on('mousedown', () => (this.editor.pressing = true));
+    // A click on an image selects it alone, which shows its handles.
+    surface.motif.on('click', (_, ev) => {
+      const at = this.editor.view.imageOfEvent(ev);
+      if (!at || !this.editable) return;
+      this.editor.state = { ...this.editor.state, selection: { anchor: at, head: { path: at.path, offset: at.offset + 1 } }, storedMarks: null };
+      this.showSelection();
+      this.markImage();
+      this.queueTools();
+    });
     surface.motif.on('focus', () => this.gotFocus());
     surface.motif.on('blur', () => this.lostFocus());
     // A press on the toolbar keeps focus in the text, so the selection stays shown.
@@ -769,7 +909,7 @@ export class HtmlEditor extends Field<string, HtmlEditorProps> {
     if (ev.isComposing || ev.keyCode === 229) return;
     if (isChord(['Alt+F10'], ev)) {
       ev.preventDefault();
-      if (e.bar) focusOn(e.bar.bar);
+      if (e.bar) focusOn(e.bar instanceof EditorRibbon ? e.bar.ribbon : e.bar.bar);
       return;
     }
     if (ev.key === 'Tab' && !ev.ctrlKey && !ev.altKey && !ev.metaKey && this.editable) {

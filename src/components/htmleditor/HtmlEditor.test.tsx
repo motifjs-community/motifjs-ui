@@ -221,4 +221,47 @@ describe('HtmlEditor', () => {
     await settled();
     expect(editor.value).toBe('<p>ka日本</p>');
   });
+
+  it('shows a ribbon instead of the toolbar when told, and the toolbar again', async () => {
+    const editor = new HtmlEditor({ value: '<p>x</p>', ribbon: true });
+    await place(editor);
+    expect(editor.element.querySelector('.mx-html-editor__ribbon')).not.toBeNull();
+    expect(editor.element.querySelector('.mx-html-editor__toolbar')).toBeNull();
+    expect(editor.ribbonPart).not.toBeNull();
+    expect(editor.toolbarPart).toBeNull();
+    expect(editor.element.hasAttribute('data-ribbon')).toBe(true);
+    editor.ribbon = false;
+    await settled();
+    expect(editor.element.querySelector('.mx-html-editor__ribbon')).toBeNull();
+    expect(editor.element.querySelector('.mx-html-editor__toolbar')).not.toBeNull();
+    expect(editor.ribbonPart).toBeNull();
+  });
+
+  it('selects an image on a click, and resizes it by a handle in one edit', async () => {
+    const editor = new HtmlEditor({ value: '<p>a<img src="x.png" alt="X" width="200" height="100">b</p>' });
+    const surface = await place(editor);
+    const img = surface.querySelector('img')!;
+    const rect = (left: number, top: number, width: number, height: number) => () =>
+      ({ left, top, width, height, right: left + width, bottom: top + height, x: left, y: top, toJSON: () => ({}) }) as DOMRect;
+    img.getBoundingClientRect = rect(10, 10, 200, 100);
+    surface.getBoundingClientRect = rect(0, 0, 600, 300);
+    surface.focus();
+    img.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await settled();
+    const handles = editor.element.querySelectorAll<HTMLElement>('.mx-html-editor__handle');
+    expect(handles).toHaveLength(4);
+    expect(img.hasAttribute('data-selected')).toBe(true);
+    const handle = [...handles].find((h) => h.dataset.corner === 'end-end')!;
+    const pointer = (type: string, x: number) =>
+      handle.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, button: 0, clientX: x, clientY: 110, isPrimary: true }));
+    pointer('pointerdown', 210);
+    pointer('pointermove', 270);
+    expect(img.style.inlineSize).toBe('260px');
+    pointer('pointerup', 270);
+    await settled();
+    expect(editor.value).toBe('<p>a<img src="x.png" alt="X" width="260">b</p>');
+    editor.execute('undo');
+    await settled();
+    expect(editor.value).toBe('<p>a<img src="x.png" alt="X" width="200" height="100">b</p>');
+  });
 });

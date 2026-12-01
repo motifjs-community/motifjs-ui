@@ -67,4 +67,41 @@ export default async function ({ page, base, check }) {
   await page.keyboard.type('!');
   await settle();
   check('typing goes on after the composition', (await value()).endsWith('bad日本!</p>'), await value());
+
+  // The ribbon: as wide as the box, its Table tab while the caret is in a table, the toolbar again when switched off.
+  const ribbonSection = page.locator('section[aria-labelledby="ribbon"]');
+  await ribbonSection.scrollIntoViewIfNeeded();
+  const ribbon = ribbonSection.locator('.mx-html-editor__ribbon');
+  await ribbon.waitFor({ timeout: 5000 }).catch(() => {});
+  const widths = await ribbonSection.evaluate((s) => [s.querySelector('.mx-html-editor__bar').getBoundingClientRect().width, s.querySelector('.mx-html-editor__ribbon').getBoundingClientRect().width]);
+  check('the ribbon fills the width of the box', Math.abs(widths[0] - widths[1]) < 1, widths.join(' / '));
+  const tabs = () => ribbonSection.locator('[role="tab"]').allTextContents();
+  await ribbonSection.locator('.mx-html-editor__surface td').first().click();
+  await settle();
+  check('a Table tab shows while the caret is in a table', (await tabs()).includes('Table'), (await tabs()).join(' | '));
+  await ribbonSection.locator('.mx-html-editor__surface p').first().click();
+  await settle();
+  check('it goes when the caret leaves the table', !(await tabs()).includes('Table'), (await tabs()).join(' | '));
+  await ribbonSection.getByRole('switch', { name: 'Ribbon' }).click();
+  await settle();
+  check('switched off, the toolbar shows instead', (await ribbonSection.locator('.mx-html-editor__toolbar').count()) === 1 && (await ribbonSection.locator('.mx-html-editor__ribbon').count()) === 0, '');
+
+  // Resizing an image by a handle.
+  const resize = page.locator('section[aria-labelledby="resize"]');
+  await resize.scrollIntoViewIfNeeded();
+  const image = resize.locator('.mx-html-editor__surface img');
+  await image.click();
+  await settle();
+  const corner = resize.locator('.mx-html-editor__handle[data-corner="end-end"]');
+  check('a click on an image shows its handles', await corner.isVisible(), '');
+  const before = await image.boundingBox();
+  const h = await corner.boundingBox();
+  await page.mouse.move(h.x + h.width / 2, h.y + h.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(h.x + h.width / 2 + 80, h.y + h.height / 2 + 20, { steps: 8 });
+  await page.mouse.up();
+  await settle();
+  const written = (await resize.locator('.he-value output').textContent()) ?? '';
+  const after = await image.boundingBox();
+  check('dragging a handle resizes the image in its proportions and writes its width', written.includes(`width="${Math.round(before.width + 80)}"`) && Math.abs(after.height / after.width - before.height / before.width) < 0.02, written);
 }

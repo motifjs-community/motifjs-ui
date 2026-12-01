@@ -26,7 +26,8 @@ const BLOCK_STYLES: HtmlEditorCommand[] = ['paragraph', 'heading1', 'heading2', 
 const ALIGNS: HtmlEditorCommand[] = ['alignLeft', 'alignCenter', 'alignRight', 'alignJustify'];
 const TABLE_EDITS: HtmlEditorCommand[] = ['rowAbove', 'rowBelow', 'columnBefore', 'columnAfter', 'deleteRow', 'deleteColumn', 'headerRow', 'deleteTable'];
 
-const ICONS: Partial<Record<HtmlEditorCommand, string>> = {
+/** The glyph of each command (the kit's set). */
+export const ICONS: Partial<Record<HtmlEditorCommand, string>> = {
   undo: 'undo',
   redo: 'redo',
   bold: 'bold',

@@ -6,6 +6,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- `HtmlEditor`'s `ribbon`: the commands in a ribbon (a `RibbonMenu`) instead of the toolbar, the developer's choice:
+  Home (history, font, paragraph, styles), Insert (links, images, tables, blocks), View (the HTML source), and a Table
+  tab of its context while the caret is in a table. `ribbonPart` gives it, to add tabs, groups or commands.
+- Resizing an image in `HtmlEditor`: a click selects it and shows handles at its corners; dragging one resizes it in
+  its proportions, its size shown under it, in one edit undo takes back. The width is written as the image's `width`
+  (its `height` goes). Tokens `html-editor.handle-size`, `html-editor.handle`, `html-editor.size`.
+
+### Fixed
+
+- `HtmlEditor`: an image stands in its line between the words around it (the reset made it a block of its own), and
+  an image selected alone shows as selected.
+
 ## [0.1.0-beta.22] - 2026-11-30
 
 Needs `@motifx/core` 1.2.0-rc.31, `@motifx-community/data` 0.1.0-beta.3 and `@motifx-community/design-system`

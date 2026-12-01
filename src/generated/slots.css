@@ -2626,6 +2626,7 @@
     --_html-editor-flow-gap: var(--mx-html-editor-flow-gap);
     --_html-editor-item-gap: var(--mx-html-editor-item-gap);
     --_html-editor-min-height: var(--mx-html-editor-min-height);
+    --_html-editor-handle-size: var(--mx-html-editor-handle-size);
     --_html-editor-bar-border-style: var(--mx-html-editor-bar-border-style);
     --_html-editor-bar-border-bottom-width: var(--mx-html-editor-bar-border-bottom-width);
     --_html-editor-bar-border-bottom-color: var(--mx-html-editor-bar-border-bottom-color);
@@ -2640,6 +2641,18 @@
     --_html-editor-form-gap: var(--mx-html-editor-form-gap);
     --_html-editor-actions-gap: var(--mx-html-editor-actions-gap);
     --_html-editor-actions-padding-top: var(--mx-html-editor-actions-padding-top);
+    --_html-editor-handle-bg: var(--mx-html-editor-handle-bg);
+    --_html-editor-handle-border-style: var(--mx-html-editor-handle-border-style);
+    --_html-editor-handle-border-width: var(--mx-html-editor-handle-border-width);
+    --_html-editor-handle-border-color: var(--mx-html-editor-handle-border-color);
+    --_html-editor-handle-radius: var(--mx-html-editor-handle-radius);
+    --_html-editor-size-bg: var(--mx-html-editor-size-bg);
+    --_html-editor-size-color: var(--mx-html-editor-size-color);
+    --_html-editor-size-font-size: var(--mx-html-editor-size-font-size);
+    --_html-editor-size-line-height: var(--mx-html-editor-size-line-height);
+    --_html-editor-size-padding-inline: var(--mx-html-editor-size-padding-inline);
+    --_html-editor-size-radius: var(--mx-html-editor-size-radius);
+    --_html-editor-size-margin-top: var(--mx-html-editor-size-margin-top);
     --_html-editor-h1-font-size: var(--mx-html-editor-h1-font-size);
     --_html-editor-h1-line-height: var(--mx-html-editor-h1-line-height);
     --_html-editor-h1-font-weight: var(--mx-html-editor-h1-font-weight);

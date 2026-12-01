@@ -1295,4 +1295,32 @@ export interface UiStrings {
   htmlEditorInsert: string;
   /** HtmlEditor: the button that applies a change made in a dialog. */
   htmlEditorApply: string;
+  /** HtmlEditor ribbon: the tab of the text's formatting. */
+  htmlEditorTabHome: string;
+  /** HtmlEditor ribbon: the tab of what can be put in. */
+  htmlEditorTabInsert: string;
+  /** HtmlEditor ribbon: the tab of how the text shows. */
+  htmlEditorTabView: string;
+  /** HtmlEditor ribbon: the group of undo and redo. */
+  htmlEditorGroupHistory: string;
+  /** HtmlEditor ribbon: the group of the text's marks. */
+  htmlEditorGroupFont: string;
+  /** HtmlEditor ribbon: the group of lists, indents and alignment. */
+  htmlEditorGroupParagraph: string;
+  /** HtmlEditor ribbon: the group of block styles. */
+  htmlEditorGroupStyles: string;
+  /** HtmlEditor ribbon: the group of links. */
+  htmlEditorGroupLinks: string;
+  /** HtmlEditor ribbon: the group of images. */
+  htmlEditorGroupMedia: string;
+  /** HtmlEditor ribbon: the group of quotes and lines. */
+  htmlEditorGroupBlocks: string;
+  /** HtmlEditor ribbon: the group of what deletes a table's parts. */
+  htmlEditorGroupDelete: string;
+  /** HtmlEditor ribbon: the group of a table's options. */
+  htmlEditorGroupOptions: string;
+  /** HtmlEditor: the size shown while an image is resized (`{width}`, `{height}` in pixels). */
+  htmlEditorImageSize: string;
+  /** HtmlEditor: the name of a handle that resizes the selected image. */
+  htmlEditorResizeImage: string;
 }

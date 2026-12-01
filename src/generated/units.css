@@ -6730,6 +6730,37 @@
     gap: var(--_html-editor-actions-gap, normal);
   }
 
+  .mx-html-editor__handle {
+    background-color: var(--_html-editor-handle-bg, transparent);
+    border-style: var(--_html-editor-handle-border-style, solid);
+    border-block-start-width: var(--_html-editor-handle-border-width, 0px);
+    border-inline-end-width: var(--_html-editor-handle-border-width, 0px);
+    border-block-end-width: var(--_html-editor-handle-border-width, 0px);
+    border-inline-start-width: var(--_html-editor-handle-border-width, 0px);
+    border-block-start-color: var(--_html-editor-handle-border-color, currentcolor);
+    border-inline-end-color: var(--_html-editor-handle-border-color, currentcolor);
+    border-block-end-color: var(--_html-editor-handle-border-color, currentcolor);
+    border-inline-start-color: var(--_html-editor-handle-border-color, currentcolor);
+    border-start-start-radius: var(--_html-editor-handle-radius, 0px);
+    border-start-end-radius: var(--_html-editor-handle-radius, 0px);
+    border-end-start-radius: var(--_html-editor-handle-radius, 0px);
+    border-end-end-radius: var(--_html-editor-handle-radius, 0px);
+  }
+
+  .mx-html-editor__size {
+    margin-block-start: var(--_html-editor-size-margin-top, 0px);
+    padding-inline-end: var(--_html-editor-size-padding-inline, 0px);
+    padding-inline-start: var(--_html-editor-size-padding-inline, 0px);
+    background-color: var(--_html-editor-size-bg, transparent);
+    border-start-start-radius: var(--_html-editor-size-radius, 0px);
+    border-start-end-radius: var(--_html-editor-size-radius, 0px);
+    border-end-start-radius: var(--_html-editor-size-radius, 0px);
+    border-end-end-radius: var(--_html-editor-size-radius, 0px);
+    color: var(--_html-editor-size-color, inherit);
+    font-size: var(--_html-editor-size-font-size, inherit);
+    line-height: var(--_html-editor-size-line-height, inherit);
+  }
+
   .mx-html-editor__h1 {
     font-size: var(--_html-editor-h1-font-size, inherit);
     font-weight: var(--_html-editor-h1-font-weight, inherit);

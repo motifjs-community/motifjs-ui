@@ -750,6 +750,25 @@ function flatten(blocks: readonly Block[]): TextBlock[] {
 }
 
 /**
+ * The image at `at` given a width in pixels (resized by its handles or its dialog); its height goes, so it keeps its
+ * proportions. `null` when there is no image there.
+ */
+export function resizeImage(state: EditorState, at: Pos, width: number): EditorState | null {
+  const block = blockAt(state.doc, at.path);
+  if (!block) return null;
+  let offset = 0;
+  const content = block.content.map((inline) => {
+    const here = offset;
+    offset += inlineLength(inline);
+    if (here !== at.offset || inline.kind !== 'image') return inline;
+    const { height: _height, ...image } = inline;
+    return { ...image, width: Math.max(1, Math.round(width)) };
+  });
+  if (content.every((inline, i) => inline === block.content[i])) return null;
+  return { ...state, doc: setText(state.doc, at.path, withContent(block, content)), storedMarks: null };
+}
+
+/**
  * The selected content as blocks, to copy: the stretches of the blocks at the ends, the blocks between them whole (a
  * line or a table among them too); of a table an end is in, the selected cells' text.
  */

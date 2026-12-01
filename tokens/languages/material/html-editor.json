@@ -12,6 +12,9 @@
         "unit": "rem"
       }
     },
+    "handle-size": {
+      "$value": "{space.2}"
+    },
     "bar": {
       "border-style": {
         "$value": "solid"
@@ -63,6 +66,46 @@
         "$value": "{space.2}"
       },
       "padding-top": {
+        "$value": "{space.1}"
+      }
+    },
+    "handle": {
+      "bg": {
+        "$value": "{color.accent.solid}"
+      },
+      "border-style": {
+        "$value": "solid"
+      },
+      "border-width": {
+        "$value": "{border.width.1}"
+      },
+      "border-color": {
+        "$value": "{color.accent.on-solid}"
+      },
+      "radius": {
+        "$value": "{radius.xs}"
+      }
+    },
+    "size": {
+      "bg": {
+        "$value": "{color.accent.solid}"
+      },
+      "color": {
+        "$value": "{color.accent.on-solid}"
+      },
+      "font-size": {
+        "$value": "{font.size.caption}"
+      },
+      "line-height": {
+        "$value": "{font.line.caption}"
+      },
+      "padding-inline": {
+        "$value": "{space.1}"
+      },
+      "radius": {
+        "$value": "{radius.xs}"
+      },
+      "margin-top": {
         "$value": "{space.1}"
       }
     },

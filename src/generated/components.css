@@ -855,6 +855,7 @@
     --mx-gauge-marker-size: 14px;
     --mx-html-editor-min-height: 8rem;
     --mx-html-editor-bar-border-style: solid;
+    --mx-html-editor-handle-border-style: solid;
     --mx-html-editor-link-text-decoration: underline;
     --mx-html-editor-link-hover-text-decoration: none;
     --mx-html-editor-inline-code-font-size: 0.9em;
@@ -2987,6 +2988,7 @@
     --mx-glyph-size: var(--mx-icon-size-sm);
     --mx-html-editor-flow-gap: var(--mx-space-3);
     --mx-html-editor-item-gap: var(--mx-space-1);
+    --mx-html-editor-handle-size: var(--mx-space-2);
     --mx-html-editor-bar-border-bottom-width: var(--mx-border-width-1);
     --mx-html-editor-bar-border-bottom-color: var(--mx-color-stroke-divider);
     --mx-html-editor-surface-padding-inline: var(--mx-space-3);
@@ -2999,6 +3001,13 @@
     --mx-html-editor-form-gap: var(--mx-space-2);
     --mx-html-editor-actions-gap: var(--mx-space-2);
     --mx-html-editor-actions-padding-top: var(--mx-space-1);
+    --mx-html-editor-handle-border-width: var(--mx-border-width-1);
+    --mx-html-editor-handle-radius: var(--mx-radius-xs);
+    --mx-html-editor-size-font-size: var(--mx-font-size-caption);
+    --mx-html-editor-size-line-height: var(--mx-font-line-caption);
+    --mx-html-editor-size-padding-inline: var(--mx-space-1);
+    --mx-html-editor-size-radius: var(--mx-radius-xs);
+    --mx-html-editor-size-margin-top: var(--mx-space-1);
     --mx-html-editor-h1-font-size: var(--mx-font-size-title);
     --mx-html-editor-h1-line-height: var(--mx-font-line-title);
     --mx-html-editor-h1-font-weight: var(--mx-font-weight-semibold);
@@ -5132,6 +5141,10 @@
     --mx-gauge-tip-bg: var(--mx-color-bg-surface);
     --mx-gauge-tip-shadow: var(--mx-elevation-tooltip);
     --mx-html-editor-placeholder-color: var(--mx-color-fg-tertiary);
+    --mx-html-editor-handle-bg: var(--mx-color-accent-solid);
+    --mx-html-editor-handle-border-color: var(--mx-color-accent-on-solid);
+    --mx-html-editor-size-bg: var(--mx-color-accent-solid);
+    --mx-html-editor-size-color: var(--mx-color-accent-on-solid);
     --mx-html-editor-h6-color: var(--mx-color-fg-secondary);
     --mx-html-editor-link-color: var(--mx-color-accent-fg);
     --mx-html-editor-quote-color: var(--mx-color-fg-secondary);

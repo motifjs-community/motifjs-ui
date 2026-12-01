@@ -14,6 +14,10 @@
       "$type": "dimension",
       "$description": "The least height of the text area and of the HTML source."
     },
+    "handle-size": {
+      "$type": "dimension",
+      "$description": "The size of a handle that resizes the selected image."
+    },
     "$units": {
       "bar": {
         "$description": "The toolbar's place over the text: the line under it is a side of its frame.",
@@ -38,6 +42,14 @@
       "actions": {
         "$description": "The buttons of a dialog: the space between them and above them.",
         "selector": ".mx-html-editor__actions"
+      },
+      "handle": {
+        "$description": "A handle at a corner of the selected image, that resizes it.",
+        "selector": ".mx-html-editor__handle"
+      },
+      "size": {
+        "$description": "The size of the selected image, shown under it while it is resized.",
+        "selector": ".mx-html-editor__size"
       },
       "h1": {
         "$description": "A level 1 heading.",

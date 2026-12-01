@@ -1178,5 +1178,19 @@
   "htmlEditorClearFormat": "Biçimi temizle",
   "htmlEditorSource": "HTML kaynağı",
   "htmlEditorInsert": "Ekle",
-  "htmlEditorApply": "Uygula"
+  "htmlEditorApply": "Uygula",
+  "htmlEditorTabHome": "Giriş",
+  "htmlEditorTabInsert": "Ekle",
+  "htmlEditorTabView": "Görünüm",
+  "htmlEditorGroupHistory": "Geçmiş",
+  "htmlEditorGroupFont": "Yazı tipi",
+  "htmlEditorGroupParagraph": "Paragraf",
+  "htmlEditorGroupStyles": "Stiller",
+  "htmlEditorGroupLinks": "Bağlantılar",
+  "htmlEditorGroupMedia": "Görseller",
+  "htmlEditorGroupBlocks": "Bloklar",
+  "htmlEditorGroupDelete": "Sil",
+  "htmlEditorGroupOptions": "Seçenekler",
+  "htmlEditorImageSize": "{width} × {height}",
+  "htmlEditorResizeImage": "Görseli yeniden boyutlandır"
 }

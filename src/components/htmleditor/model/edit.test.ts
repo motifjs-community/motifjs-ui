@@ -15,6 +15,7 @@ import {
   joinBackward,
   joinForward,
   linkRange,
+  resizeImage,
   marksOfSelection,
   selectAll,
   setAlign,
@@ -278,5 +279,13 @@ describe('HtmlEditor model edits', () => {
     expect(textOf(typed.doc.blocks[0])).toBe('');
     expect(history.undo(typed)).toBeNull();
     expect(textOf(history.redo(typed)!.doc.blocks[0])).toBe('abc');
+  });
+
+  it("resizes an image to a width, dropping its height so it keeps its proportions", () => {
+    const image = { kind: 'image' as const, src: 'a.png', alt: 'A', width: 200, height: 100, marks: {} };
+    const d = doc(paragraph([text('x'), image, text('y')]));
+    const resized = resizeImage(at(d, [0], 0), { path: [0], offset: 1 }, 260.4)!;
+    expect((resized.doc.blocks[0] as TextBlock).content[1]).toEqual({ kind: 'image', src: 'a.png', alt: 'A', width: 260, marks: {} });
+    expect(resizeImage(at(d, [0], 0), { path: [0], offset: 0 }, 50)).toBeNull();
   });
 });

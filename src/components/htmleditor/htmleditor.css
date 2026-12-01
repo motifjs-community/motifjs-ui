@@ -13,7 +13,9 @@
     min-inline-size: 0;
   }
 
-  .mx-html-editor__toolbar {
+  /* The toolbar or the ribbon takes the whole width of the box. */
+  .mx-html-editor__toolbar,
+  .mx-html-editor__ribbon {
     flex: 1 1 auto;
     min-inline-size: 0;
   }
@@ -91,7 +93,9 @@
     vertical-align: top;
   }
 
+  /* An image stands in its line, between the words around it (the reset makes images blocks). */
   .mx-html-editor__image {
+    display: inline;
     max-inline-size: 100%;
     block-size: auto;
     vertical-align: bottom;
@@ -109,5 +113,63 @@
 
   .mx-html-editor__file {
     display: none;
+  }
+
+  /* The selected image's frame, laid over it in the box (placed by the editor), its handles at the corners and its
+     size under it. Only the handles take the pointer. */
+  .mx-html-editor__resizer {
+    position: absolute;
+    pointer-events: none;
+  }
+
+  .mx-html-editor__handle {
+    position: absolute;
+    inline-size: var(--_html-editor-handle-size);
+    block-size: var(--_html-editor-handle-size);
+    pointer-events: auto;
+    touch-action: none;
+  }
+
+  .mx-html-editor__handle[data-corner^='start'] {
+    inset-block-start: calc(var(--_html-editor-handle-size) / -2);
+  }
+
+  .mx-html-editor__handle[data-corner^='end'] {
+    inset-block-end: calc(var(--_html-editor-handle-size) / -2);
+  }
+
+  .mx-html-editor__handle[data-corner$='-start'] {
+    inset-inline-start: calc(var(--_html-editor-handle-size) / -2);
+  }
+
+  .mx-html-editor__handle[data-corner$='-end'] {
+    inset-inline-end: calc(var(--_html-editor-handle-size) / -2);
+  }
+
+  .mx-html-editor__handle:is([data-corner='start-start'], [data-corner='end-end']) {
+    cursor: nwse-resize;
+  }
+
+  .mx-html-editor__handle:is([data-corner='start-end'], [data-corner='end-start']) {
+    cursor: nesw-resize;
+  }
+
+  .mx-html-editor__handle:is([data-corner='start-start'], [data-corner='end-end']):dir(rtl) {
+    cursor: nesw-resize;
+  }
+
+  .mx-html-editor__handle:is([data-corner='start-end'], [data-corner='end-start']):dir(rtl) {
+    cursor: nwse-resize;
+  }
+
+  .mx-html-editor__size {
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline-end: 0;
+    white-space: nowrap;
+  }
+
+  .mx-html-editor[data-resizing] {
+    user-select: none;
   }
 }
