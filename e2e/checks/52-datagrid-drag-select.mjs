@@ -169,12 +169,24 @@ export default async function ({ page, base, check, axeSource }) {
     el.scrollLeft = 0;
   });
   await page.waitForTimeout(200);
+  // How long a frame of this screen is with nothing going on (not every screen draws 60 a second). A frame is long
+  // when the next one comes half a frame late or more: the page kept the screen from drawing one. The frames are
+  // timed by their own time (the rAF timestamp), not by when the callback ran, which the other callbacks of the
+  // frame push by a few milliseconds.
+  const frameMs = await page.evaluate(
+    () =>
+      new Promise((done) => {
+        const times = [];
+        const tick = (t) => (times.push(t) < 31 ? requestAnimationFrame(tick) : done((times[30] - times[0]) / 30));
+        requestAnimationFrame(tick);
+      }),
+  );
   const p = await middle(bigGrid, 0, 's0');
   await page.mouse.move(p.x, p.y);
   await page.mouse.down();
   await page.mouse.move(p.x + 20, p.y + 20, { steps: 2 });
   const measured = await page.evaluate(
-    ([g, x0, y0]) =>
+    ([g, x0, y0, longMs]) =>
       new Promise((done) => {
         const vp = document.querySelector(`${g} .mx-data-grid__viewport`);
         const r = vp.getBoundingClientRect();
@@ -184,13 +196,13 @@ export default async function ({ page, base, check, axeSource }) {
         const watch = new MutationObserver((list) => {
           for (const m of list) if (m.type === 'characterData' || (m.type === 'childList' && m.target.classList?.contains('mx-data-grid__cell'))) texts++;
         });
-        let last = performance.now();
-        const start = last;
+        let last = 0;
+        let start = 0;
         let k = 0;
         const move = (x, y) => window.dispatchEvent(new PointerEvent('pointermove', { pointerId: 1, pointerType: 'mouse', clientX: x, clientY: y, buttons: 1, bubbles: true }));
-        const step = () => {
-          const now = performance.now();
-          (now - start < 1000 ? drawing : times).push(now - last);
+        const step = (now) => {
+          if (!start) start = last = now;
+          else (now - start < 1000 ? drawing : times).push(now - last);
           last = now;
           k++;
           // The first second sideways and down inside the rows (only the range changes), then past the bottom edge.
@@ -205,19 +217,20 @@ export default async function ({ page, base, check, axeSource }) {
           else {
             const all = [...drawing, ...times];
             const avg = (list) => list.reduce((s2, t) => s2 + t, 0) / list.length;
-            done({ frames: all.length, long: all.filter((t) => t > 34).length, avg: avg(all), drawAvg: avg(drawing), drawLong: drawing.filter((t) => t > 34).length, drawFrames: drawing.length, scrollAvg: avg(times), texts, top: vp.scrollTop, marked: vp.querySelectorAll('[data-range]').length });
+            done({ frames: all.length, long: all.filter((t) => t > longMs).length, avg: avg(all), drawAvg: avg(drawing), drawLong: drawing.filter((t) => t > longMs).length, drawFrames: drawing.length, scrollAvg: avg(times), texts, top: vp.scrollTop, marked: vp.querySelectorAll('[data-range]').length });
           }
         };
         requestAnimationFrame(step);
       }),
-    [bigGrid, p.x + 20, p.y + 20],
+    [bigGrid, p.x + 20, p.y + 20, frameMs * 1.5],
   );
   await page.mouse.up();
   const fps = Math.round(1000 / measured.avg);
-  console.log(`MEASURE drawing a range over 100,000 rows × 60 virtual columns: ${fps} fps, ${measured.long}/${measured.frames} long frames (drawing inside the rows ${Math.round(1000 / measured.drawAvg)} fps, ${measured.drawLong}/${measured.drawFrames} long; scrolling past the bottom ${Math.round(1000 / measured.scrollAvg)} fps), ${measured.texts} cell text writes while only the range changed, scrolled to ${measured.top}px, ${measured.marked} cells marked`);
+  const screen = Math.round(1000 / frameMs);
+  console.log(`MEASURE drawing a range over 100,000 rows × 60 virtual columns: ${fps} of the screen's ${screen} fps, ${measured.long}/${measured.frames} frames missed (drawing inside the rows ${Math.round(1000 / measured.drawAvg)} fps, ${measured.drawLong}/${measured.drawFrames} missed; scrolling past the bottom ${Math.round(1000 / measured.scrollAvg)} fps), ${measured.texts} cell text writes while only the range changed, scrolled to ${measured.top}px, ${measured.marked} cells marked`);
   check(
     'datagrid cell ranges: drawing over 100,000 rows keeps the frame rate and writes no cell text while only the range changes',
     measured.long <= measured.frames * 0.1 && measured.texts === 0 && measured.top > 1000 && measured.marked > 0,
-    `${fps} fps, ${measured.long}/${measured.frames} long, ${measured.texts} text writes, scrollTop ${measured.top}`,
+    `${fps} of ${screen} fps, ${measured.long}/${measured.frames} missed, ${measured.texts} text writes, scrollTop ${measured.top}`,
   );
 }

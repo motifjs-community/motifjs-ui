@@ -111,12 +111,20 @@ export default async function ({ page, base, check, axeSource }) {
   // A finger: a flick up on the handle goes on, the content scrolls, from its top a drag takes the sheet down.
   const cdp = await page.context().newCDPSession(page);
   const touch = (type, p) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p ? [{ x: p.x, y: p.y }] : [] });
+  // `ms` between the moves; with none, a quick stroke: the moves are sent without waiting for the page to take each,
+  // as a quick finger gives several moves before the page draws again. Waiting for each would make the stroke as slow
+  // as the screen (one move a frame or two, 60 ms a move on a screen of 32 frames a second), no flick at all.
   const stroke = async (from, to, steps, ms) => {
     await touch('touchStart', from);
+    const moves = [];
     for (let i = 1; i <= steps; i++) {
-      await touch('touchMove', { x: from.x + ((to.x - from.x) * i) / steps, y: from.y + ((to.y - from.y) * i) / steps });
-      if (ms) await page.waitForTimeout(ms);
+      const sent = touch('touchMove', { x: from.x + ((to.x - from.x) * i) / steps, y: from.y + ((to.y - from.y) * i) / steps });
+      if (ms) {
+        await sent;
+        await page.waitForTimeout(ms);
+      } else moves.push(sent);
     }
+    await Promise.all(moves);
     await touch('touchEnd');
     await settle();
   };

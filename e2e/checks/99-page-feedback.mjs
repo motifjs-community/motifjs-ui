@@ -49,10 +49,15 @@ export default async function ({ page, base, check, axeSource }) {
   await page.waitForTimeout(400);
   check('a page without issues says so', (await feedback.textContent()).includes('No open issues for this page.'));
 
+  // The new window is answered here, so the check needs no network and sees the address the button gave, not a
+  // sign-in page. It opens empty and goes to that address a moment later: its address is read once it has gone.
+  await page.context().route('https://github.com/**', (route) => route.fulfill({ contentType: 'text/html', body: '<title>issue</title>' }));
   const [popup] = await Promise.all([page.waitForEvent('popup'), feedback.getByRole('button', { name: 'Submit GitHub Issue' }).click()]);
+  await popup.waitForURL(/^https:\/\/github\.com\//, { timeout: 10000 }).catch(() => {});
   const url = popup.url();
   await popup.close();
-  check('the button opens a new issue with the tag in its title', url.includes('/issues/new') || url.includes('login'), url);
+  await page.context().unroute('https://github.com/**');
+  check('the button opens a new issue with the tag in its title', /\/issues\/new\?/.test(url) && new URL(url).searchParams.get('title') === '[Calendar] ', url);
 
   await page.evaluate(() => sessionStorage.removeItem('mx-docs-issues'));
   await page.unroute('https://api.github.com/**');
