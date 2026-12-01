@@ -1,6 +1,6 @@
 # Chart: Bars
 
-> Charts · @motifx-community/ui 0.1.0-beta.23
+> Charts · @motifx-community/ui 0.1.0-beta.24
 
 Bars compare amounts. They stand on a common baseline, so lengths compare exactly, side by side, stacked, or on their side for long names.
 

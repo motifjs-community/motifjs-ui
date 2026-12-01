@@ -1,6 +1,6 @@
 # Diagram: History and commands
 
-> Diagram · @motifx-community/ui 0.1.0-beta.23
+> Diagram · @motifx-community/ui 0.1.0-beta.24
 
 Undo and redo, the clipboard and alignment, as commands that the app’s toolbars and menus name and the user runs with keys of their choice.
 

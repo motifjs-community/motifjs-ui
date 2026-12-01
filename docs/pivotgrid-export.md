@@ -1,6 +1,6 @@
 # PivotGrid: Export
 
-> PivotGrid · @motifx-community/ui 0.1.0-beta.23
+> PivotGrid · @motifx-community/ui 0.1.0-beta.24
 
 A pivot exports what it shows, whole: the line of every open member, read in full where the pivot is read in parts. It writes CSV itself; Excel and PDF are written by the kit's `excel` and `pdf` entries, with the ExcelJS and jsPDF your application brings.
 
