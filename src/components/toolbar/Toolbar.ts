@@ -456,7 +456,9 @@ export class Toolbar extends Control<HTMLDivElement, ToolbarProps> {
   private place(wanted: readonly Wanted[]): void {
     const parts = this.parts;
     const made = new Map<ToolbarItem, Made>();
-    parts.overflowOf.clear();
+    const overflowOf = new Map<ToolbarItem, ToolbarItemOverflow>();
+    // Whether the bar has other parts than the last fit laid out, in another order, or with another say on where they go.
+    let changed = false;
     for (const { node, type, overflow, display } of wanted) {
       const old = parts.made.get(node.item);
       if (old && old.type === type) {
@@ -466,25 +468,43 @@ export class Toolbar extends Control<HTMLDivElement, ToolbarProps> {
         old.drawn = node.drawn;
         old.id = node.id;
         old.display = display;
-        if (renamed || shows) this.fill(old);
+        if (renamed || shows) {
+          this.fill(old);
+          changed = true;
+        }
         made.set(node.item, old);
       } else {
         made.set(node.item, { control: this.make(node.item, node.drawn, type, display), type, item: node.item, drawn: node.drawn, id: node.id, display });
+        changed = true;
       }
-      parts.overflowOf.set(node.item, overflow);
+      if (parts.overflowOf.get(node.item) !== overflow) changed = true;
+      overflowOf.set(node.item, overflow);
     }
-    for (const [item, old] of parts.made) if (made.get(item) !== old) this.controls.remove(old.control);
+    parts.overflowOf = overflowOf;
+    for (const [item, old] of parts.made) {
+      if (made.get(item) === old) continue;
+      this.controls.remove(old.control);
+      changed = true;
+    }
     parts.made = made;
     // The items come first, in their order, before the JSX children. Core places them (a hidden
     // one as its placeholder), and only once the toolbar is built.
     let index = 0;
     for (const { control } of made.values()) {
-      if (!this.controls.items.includes(control)) this.controls.add(index, control);
-      else if (this.controls.items.indexOf(control) !== index) this.controls.moveToIndex(control, index);
+      if (!this.controls.items.includes(control)) {
+        this.controls.add(index, control);
+        changed = true;
+      } else if (this.controls.items.indexOf(control) !== index) {
+        this.controls.moveToIndex(control, index);
+        changed = true;
+      }
       index++;
     }
     this.queueRestyle();
-    this.layout();
+    // The same parts as before are not put back and measured again: `refresh()` runs with every change of an app's
+    // state (a text editor's, on each key). A part that got another size says so itself (`kidResized`), and one
+    // shown or hidden too (`childVisibleChanged`).
+    if (changed) this.layout();
   }
 
   /** Makes the control of an item: `drawn` gives its fields (the user's name too), `item` is what its clicks report. */

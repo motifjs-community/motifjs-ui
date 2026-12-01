@@ -42,6 +42,7 @@ interface Track {
  */
 export class ColorPicker extends Control<HTMLDivElement, ColorPickerProps> {
   private readonly changed = new Emitter<ColorChangedEventArgs>();
+  private readonly presetSelected = new Emitter<ColorChangedEventArgs>();
   /** The color as the handles hold it: the hue stays when the color turns grey. */
   private hsva: ColorHsva = { h: 0, s: 0, v: 0, a: 1 };
   private readonly area: Track;
@@ -95,6 +96,7 @@ export class ColorPicker extends Control<HTMLDivElement, ColorPickerProps> {
 
     for (const name of OWN) if (own[name] !== undefined) this.bindProperty(name, own[name]);
     if (own.onValueChanged) this.onValueChanged(own.onValueChanged);
+    if (own.onPresetSelected) this.onPresetSelected(own.onPresetSelected);
     this.observeProperty<string | null>('value', (value) => this.taken(value));
     this.observeProperty('value', (value) => {
       if (this.ready) this.changed.fire({ value: (value as string | null) ?? null, byUser: this.byUser, source: this });
@@ -103,7 +105,10 @@ export class ColorPicker extends Control<HTMLDivElement, ColorPickerProps> {
     this.observeProperty('palette', () => this.renderSwatches());
     // The handles and inputs are named in the kit's language.
     onLanguage(this, () => this.renderNames());
-    this.motif.setDisposable(() => this.changed.dispose());
+    this.motif.setDisposable(() => {
+      this.changed.dispose();
+      this.presetSelected.dispose();
+    });
     this.ready = true;
   }
 
@@ -143,6 +148,14 @@ export class ColorPicker extends Control<HTMLDivElement, ColorPickerProps> {
   /** Occurs when the color changes, either through user input or programmatically (`e.byUser`). */
   get onValueChanged(): MotifEvent<ColorChangedEventArgs> {
     return this.changed.event;
+  }
+
+  /**
+   * Occurs when a preset color is clicked, after the value took it; also when it is the color already shown, which
+   * changes no value. For a picker that closes on a choice.
+   */
+  get onPresetSelected(): MotifEvent<ColorChangedEventArgs> {
+    return this.presetSelected.event;
   }
 
   /** Sets focus on the handle of the area. */
@@ -354,7 +367,10 @@ export class ColorPicker extends Control<HTMLDivElement, ColorPickerProps> {
       const swatch = part<HTMLButtonElement>(this.swatches, 'button', 'mx-color-picker__swatch');
       swatch.attr.add({ type: 'button' });
       const preset = { swatch, given: '', color: null as string | null };
-      swatch.motif.on('click', () => this.typedHex(preset.given));
+      swatch.motif.on('click', () => {
+        this.typedHex(preset.given);
+        if (preset.color) this.presetSelected.fire({ value: this.peekProperty<string | null>('value') ?? null, byUser: true, source: this });
+      });
       this.presets.push(preset);
     }
     palette.forEach((color, i) => {

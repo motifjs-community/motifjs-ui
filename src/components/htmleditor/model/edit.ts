@@ -16,9 +16,11 @@ import {
   ordered,
   paragraph,
   samePath,
+  STYLE_NAMES,
   textPaths,
   withLink,
   withMark,
+  withStyle,
   type Align,
   type Block,
   type BlockPath,
@@ -32,6 +34,7 @@ import {
   type Pos,
   type RuleBlock,
   type Selection,
+  type StyleName,
   type TableBlock,
   type TextBlock,
   type TextBlockType,
@@ -464,10 +467,11 @@ export function marksOfSelection(state: EditorState): Marks {
   return common ?? NO_MARKS;
 }
 
-/** The marks two sets have in common (a link when it is the same address). */
+/** The marks two sets have in common (a link when it is the same address, a style when it has the same value). */
 function shared(a: Marks, b: Marks): Marks {
   let out = a;
   for (const name of MARK_NAMES) if (out[name] && !b[name]) out = withMark(out, name, false);
+  for (const name of STYLE_NAMES) if (out[name] && out[name] !== b[name]) out = withStyle(out, name, null);
   if (out.link && out.link.href !== b.link?.href) out = withLink(out, null);
   return out;
 }
@@ -484,6 +488,44 @@ export function toggleMark(state: EditorState, name: MarkName): EditorState | nu
   if (!parts.length) return null;
   const on = !parts.every((segment) => everyPiece(textAt(state.doc, segment.path).content, segment.from, segment.to, (inline) => !!inline.marks[name]));
   return changeMarks(state, parts, (marks) => withMark(marks, name, on));
+}
+
+/**
+ * A style (a color, a font, a size) given to the selection, or taken off it with `null`. At a caret, for the next
+ * typed text. `null` where it changes nothing: a code block holds plain text, and text that has the value keeps it.
+ */
+export function setStyle(state: EditorState, name: StyleName, value: string | null): EditorState | null {
+  if (isCollapsed(state.selection)) {
+    const block = textAt(state.doc, state.selection.head.path);
+    if (block.type === 'code') return null;
+    const base = state.storedMarks ?? marksAt(block, state.selection.head.offset);
+    if ((base[name] ?? null) === value) return null;
+    return { ...state, storedMarks: withStyle(base, name, value) };
+  }
+  const parts = selectedSegments(state).filter((segment) => textAt(state.doc, segment.path).type !== 'code' && segment.from < segment.to);
+  if (!parts.length) return null;
+  const has = (inline: Inline): boolean => (inline.marks[name] ?? null) === value;
+  if (parts.every((segment) => everyPiece(textAt(state.doc, segment.path).content, segment.from, segment.to, has))) return null;
+  return changeMarks(state, parts, (marks) => withStyle(marks, name, value));
+}
+
+/**
+ * The value of a style over the selection: the one every selected character has, `null` when none of them has one,
+ * and `undefined` when they differ. At a caret: the one typing takes there.
+ */
+export function styleOfSelection(state: EditorState, name: StyleName): string | null | undefined {
+  if (isCollapsed(state.selection)) return marksOfSelection(state)[name] ?? null;
+  let found: string | null | undefined;
+  for (const segment of selectedSegments(state)) {
+    const block = textAt(state.doc, segment.path);
+    if (block.type === 'code' || segment.from === segment.to) continue;
+    for (const piece of sliceContent(block.content, segment.from, segment.to)) {
+      const value = piece.marks[name] ?? null;
+      if (found === undefined) found = value;
+      else if (found !== value) return undefined;
+    }
+  }
+  return found ?? null;
 }
 
 function changeMarks(state: EditorState, parts: readonly Segment[], change: (marks: Marks) => Marks): EditorState {

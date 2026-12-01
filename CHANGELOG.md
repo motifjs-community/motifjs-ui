@@ -6,6 +6,48 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- `HtmlEditor` keeps the color, the highlight color, the font and the size of text (#13). They are read from the HTML
+  the editor is given (a value, a paste, a received mail): `color`, `font-family`, `font-size` and the `font` shorthand
+  on any element around the text, `background-color` on an element that stands in a line, `<font color face size>`
+  and `<mark>`; a color in any form CSS has for one. They are written back in one `span` per run of text, each color
+  as `#rrggbb`. Every value is rebuilt from what was understood of it, so nothing else of a `style` gets through.
+- `HtmlEditor`'s commands `textColor`, `backColor`, `fontFamily` and `fontSize`: `execute(command, value)` gives the
+  style, `null` takes it off, and `commandValue(command)` tells what the selection has. The toolbar has a list of
+  fonts, a list of sizes and the two color commands, which show the color of the selection; the ribbon has them in
+  its Font group, the lists as drop-downs. A color command opens a dialog: a color of the editor's is chosen with one
+  press, any other is made in the picker. `fonts`, `fontSizes` and `colors` say what they offer.
+- `HtmlEditor`'s `textStyles`: `false` makes it an editor of plain formatted text, which drops colors, fonts and
+  sizes from any HTML it is given and has no command for them.
+- `HtmlEditor` fills its place: a percentage as `height` (`height="100%"`) is the whole field's, and the text area
+  takes what the label, the bar and the message leave.
+- `ColorPicker.onPresetSelected`: occurs when a preset color is clicked, also when it is the color already shown.
+- Tokens `html-editor.color-mark-size`, `html-editor.color-mark`, `html-editor.font-list-width`,
+  `html-editor.size-list-width` and `html-editor.lists`; glyphs `text-color` and `text-background`.
+
+### Changed
+
+- `HtmlEditor`'s toolbar lists its items in the order they are used most (the lists and the links before the marks
+  used least), since the items at its end are the ones a narrow bar moves into its "more" menu.
+- `HtmlEditor` reads the weight and the slant of a `font` shorthand, and the color and the font a list, a table, a
+  part of a table or a row sets for the text inside it.
+- A link in `HtmlEditor` keeps its own color where only an element around it sets one.
+
+### Fixed
+
+- `HtmlEditor`'s ribbon: a toggle (Bold, a list, an alignment, the HTML source) shows the state of the selection. It
+  showed its own last click: pressed after a click that took the mark off, and unchanged by the keys, by undo or by
+  a move of the caret.
+- `Toolbar.refresh()` with the same items no longer puts every item back on the bar to measure them all again. An
+  editor that calls it with every key had its bar laid out again each time, and a click or a test that read the bar
+  in between found the items that belong in its "more" menu.
+- `HtmlEditor` writes its toolbar or its ribbon only when something they show changed, instead of drawing every
+  icon again with every key and every move of the caret.
+- `HtmlEditor` in a design language that floats the labels of its fields (`material`): the text area was as narrow
+  as its text and stood at the end of the box, and the label lay over the bar. The label's mode is the editor's own
+  now (token `html-editor.field.label-mode`, `top` in every language), and a label asked to float stays above the box.
+
 ## [0.1.0-beta.24] - 2026-12-01
 
 Needs `@motifx/core` 1.2.0-rc.31, `@motifx-community/data` 0.1.0-beta.3 and `@motifx-community/design-system`

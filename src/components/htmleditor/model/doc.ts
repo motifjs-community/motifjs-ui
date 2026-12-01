@@ -14,7 +14,10 @@ export interface Link {
   readonly newTab?: true;
 }
 
-/** The formatting a run of text carries. Each mark is on or absent. */
+/**
+ * The formatting a run of text carries. A mark is on or absent; a style has a value or is absent, and its value is
+ * one `style-values.ts` made: a color as `#rrggbb` or `#rrggbbaa`, a font family list, a font size.
+ */
 export interface Marks {
   readonly bold?: true;
   readonly italic?: true;
@@ -24,12 +27,25 @@ export interface Marks {
   readonly sub?: true;
   readonly sup?: true;
   readonly link?: Link;
+  /** The color of the text. */
+  readonly color?: string;
+  /** The color behind the text. */
+  readonly background?: string;
+  /** The font family list. */
+  readonly font?: string;
+  /** The font size. */
+  readonly size?: string;
 }
 
-/** The marks that are on or off, in the order they nest when written (`link` is outermost, before them). */
+/** The marks that are on or off, in the order they nest when written (`link` is outermost, then the styles, before them). */
 export const MARK_NAMES = ['bold', 'italic', 'underline', 'strike', 'code', 'sub', 'sup'] as const;
 
 export type MarkName = (typeof MARK_NAMES)[number];
+
+/** The styles that have a value, in the order they are written. */
+export const STYLE_NAMES = ['color', 'background', 'font', 'size'] as const;
+
+export type StyleName = (typeof STYLE_NAMES)[number];
 
 /** Text with one set of marks. Never empty in a normalized block. */
 export interface TextRun {
@@ -177,7 +193,17 @@ function sameLink(a: Link | undefined, b: Link | undefined): boolean {
 export function sameMarks(a: Marks, b: Marks): boolean {
   if (a === b) return true;
   for (const name of MARK_NAMES) if (!a[name] !== !b[name]) return false;
+  for (const name of STYLE_NAMES) if (a[name] !== b[name]) return false;
   return sameLink(a.link, b.link);
+}
+
+/** `marks` with the style `name` given a value, or taken away with `null`. */
+export function withStyle(marks: Marks, name: StyleName, value: string | null): Marks {
+  if ((marks[name] ?? null) === value) return marks;
+  const next: { -readonly [K in keyof Marks]: Marks[K] } = { ...marks };
+  if (value) next[name] = value;
+  else delete next[name];
+  return next;
 }
 
 /** `marks` with `name` on or off. */

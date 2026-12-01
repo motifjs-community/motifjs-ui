@@ -1,11 +1,13 @@
-/** The small dialogs of an `HtmlEditor`: a link, an image, a table's size. Each opens in a `Popup` by the toolbar. */
+/** The small dialogs of an `HtmlEditor`: a link, an image, a table's size, a color. Each opens in a `Popup` by the toolbar. */
 import type { ComponentBase } from '@motifx/core';
 import { loose, part, removePart } from '../../core/draw-parts';
 import { callNow, put } from '../../core/part-writes';
 import { uiLocale } from '../../core/ui-locale';
 import { Popup } from '../../parts/popup/Popup';
 import { Button } from '../button/Button';
+import type { ButtonTone } from '../button/button-tone';
 import { CheckBox } from '../checkbox/CheckBox';
+import { ColorPicker } from '../colorpicker/ColorPicker';
 import { safeHref } from '../markdown/safe-href';
 import { NumberBox } from '../numberbox/NumberBox';
 import { TextBox } from '../textbox/TextBox';
@@ -137,6 +139,32 @@ export class EditorDialogs {
     });
   }
 
+  /**
+   * The color dialog: the editor's colors, each chosen with one press; any other color with the picker and Apply; and
+   * a button that takes the color off. `done` gets the color as the picker writes it, or `null` to take it off.
+   */
+  color(label: string, current: string | null, palette: readonly string[], noneText: string, done: (color: string | null) => void): void {
+    const s = uiLocale.strings;
+    this.open(label, (body, close) => {
+      // A color that lets what is under it through keeps doing so: the picker shows its opacity then.
+      const picker = new ColorPicker({ value: current, palette: [...palette], alpha: current?.length === 9 });
+      picker.onPresetSelected((e) => {
+        if (!e.value) return;
+        close();
+        done(e.value);
+      });
+      body.controls.add(picker);
+      const apply = (): void => {
+        const value = picker.value;
+        close();
+        if (value) done(value);
+      };
+      this.buttons(body, apply, close, { text: noneText, tone: 'standard', click: () => (close(), done(null)) }, s.htmlEditorApply);
+      // Enter in the picker is the picker's own: a color typed is taken, a color pressed is chosen.
+      return { first: picker, apply, own: picker };
+    });
+  }
+
   /** A picked or pasted image file as an address: the app's upload, else a `data:` address when they are allowed. */
   async fileToAddress(file: File): Promise<string | null> {
     if (!file.type.startsWith('image/')) return null;
@@ -145,10 +173,10 @@ export class EditorDialogs {
     return this.host.dataImages() ? fileAddress(file) : null;
   }
 
-  private buttons(body: ComponentBase, apply: () => void, close: () => void, extra: { text: string; click: () => void } | null, applyText: string): void {
+  private buttons(body: ComponentBase, apply: () => void, close: () => void, extra: { text: string; tone?: ButtonTone; click: () => void } | null, applyText: string): void {
     const row = part(body, 'div', 'mx-html-editor__actions');
     const s = uiLocale.strings;
-    if (extra) row.controls.add(new Button({ text: extra.text, variant: 'ghost', tone: 'danger', onclick: extra.click }));
+    if (extra) row.controls.add(new Button({ text: extra.text, variant: 'ghost', tone: extra.tone ?? 'danger', onclick: extra.click }));
     row.controls.add(new Button({ text: s.cancel, variant: 'ghost', onclick: close }), new Button({ text: applyText, variant: 'solid', onclick: apply }));
     this.actions = row;
   }
@@ -156,7 +184,7 @@ export class EditorDialogs {
   /** The row of the open dialog's buttons: Enter there is the button's own. */
   private actions: ComponentBase | null = null;
 
-  private open(label: string, build: (body: ComponentBase, close: () => void) => { first: { focus(): void }; apply: () => void }): void {
+  private open(label: string, build: (body: ComponentBase, close: () => void) => { first: { focus(): void }; apply: () => void; own?: ComponentBase }): void {
     this.close();
     const popup = new Popup();
     popup.matchWidth = false;
@@ -166,10 +194,10 @@ export class EditorDialogs {
     this.host.owner.controls.add(popup);
     this.popup = popup;
     const body = part(popup, 'div', 'mx-html-editor__form');
-    const { first, apply } = build(body, () => popup.close());
-    // Enter in a box applies the dialog; a button keeps its own Enter.
+    const { first, apply, own } = build(body, () => popup.close());
+    // Enter in a box applies the dialog; a button keeps its own Enter, and so does a part that has keys of its own.
     body.motif.on('keydown', (_, e) => {
-      if (e.key !== 'Enter' || e.defaultPrevented || e.isComposing || this.actions?.motif.isEventFrom(e)) return;
+      if (e.key !== 'Enter' || e.defaultPrevented || e.isComposing || this.actions?.motif.isEventFrom(e) || own?.motif.isEventFrom(e)) return;
       e.preventDefault();
       apply();
     });

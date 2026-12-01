@@ -8,6 +8,25 @@
     align-items: stretch;
   }
 
+  /* A label that floats has no line of text to rest in: the bar is at the top of the box. The label's mode is the
+     editor's own default (`html-editor.field.label-mode`), not the field's; asked to float all the same, it stays
+     above the box, as with `top`, and the text area keeps the whole width of the box. */
+  .mx-html-editor.mx-field[data-label-mode='floating'] > .mx-field__label {
+    --_label-gap: var(--_field-label-gap);
+    --_label-size: var(--_field-label-font-size);
+    --_label-weight: var(--_field-label-font-weight);
+
+    position: static;
+    display: block;
+    block-size: auto;
+    pointer-events: auto;
+  }
+
+  .mx-html-editor.mx-field[data-label-mode='floating'] > .mx-field__box > :is(.mx-html-editor__surface, .mx-html-editor__source) {
+    align-self: stretch;
+    margin-block-end: 0;
+  }
+
   .mx-html-editor__bar {
     display: flex;
     min-inline-size: 0;
@@ -47,6 +66,34 @@
     background: transparent;
     color: inherit;
     outline-style: none;
+  }
+
+  /* A height that is a share of the editor's place (`height="100%"`) is the whole field's: the box takes what the
+     label and the message leave, and the text area (or the HTML source) what the bar leaves, down to nothing, so
+     the editor fits its place exactly and the text scrolls inside. */
+  .mx-html-editor[data-fill] {
+    box-sizing: border-box;
+    min-block-size: 0;
+  }
+
+  .mx-html-editor[data-fill] > .mx-field__box {
+    flex: 1 1 auto;
+    min-block-size: 0;
+  }
+
+  .mx-html-editor[data-fill] > .mx-field__box > :is(.mx-html-editor__surface, .mx-html-editor__source) {
+    flex: 1 1 0;
+    min-block-size: 0;
+    resize: none;
+  }
+
+  /* With the label beside the box, the box's row takes the height and the message's row its own. */
+  .mx-html-editor[data-fill][data-label-mode='side'] {
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .mx-html-editor[data-fill][data-label-mode='side'] > .mx-field__box {
+    align-self: stretch;
   }
 
   :where(
@@ -113,6 +160,33 @@
 
   .mx-html-editor__file {
     display: none;
+  }
+
+  /* The ribbon's lists of fonts and sizes, side by side in one row of their group. */
+  .mx-html-editor__lists {
+    display: flex;
+    align-items: center;
+  }
+
+  .mx-html-editor__lists > .mx-html-editor__font-list {
+    inline-size: var(--_html-editor-font-list-width);
+  }
+
+  .mx-html-editor__lists > .mx-html-editor__size-list {
+    inline-size: var(--_html-editor-size-list-width);
+  }
+
+  /* A color command's glyph over the line that shows the color the selected text has (given by the editor); where
+     the text has none, the line shows its frame alone. */
+  .mx-html-editor__color-icon {
+    display: inline-grid;
+    justify-items: stretch;
+  }
+
+  .mx-html-editor__color-mark {
+    box-sizing: border-box;
+    block-size: var(--_html-editor-color-mark-size);
+    background-color: var(--_color, transparent);
   }
 
   /* The selected image's frame, laid over it in the box (placed by the editor), its handles at the corners and its

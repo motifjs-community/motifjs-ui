@@ -6688,6 +6688,26 @@
     background-color: currentcolor;
   }
 
+  .mx-html-editor__lists {
+    gap: var(--_html-editor-lists-gap, normal);
+  }
+
+  .mx-html-editor__color-mark {
+    border-style: var(--_html-editor-color-mark-border-style, solid);
+    border-block-start-width: var(--_html-editor-color-mark-border-width, 0px);
+    border-inline-end-width: var(--_html-editor-color-mark-border-width, 0px);
+    border-block-end-width: var(--_html-editor-color-mark-border-width, 0px);
+    border-inline-start-width: var(--_html-editor-color-mark-border-width, 0px);
+    border-block-start-color: var(--_html-editor-color-mark-border-color, currentcolor);
+    border-inline-end-color: var(--_html-editor-color-mark-border-color, currentcolor);
+    border-block-end-color: var(--_html-editor-color-mark-border-color, currentcolor);
+    border-inline-start-color: var(--_html-editor-color-mark-border-color, currentcolor);
+    border-start-start-radius: var(--_html-editor-color-mark-radius, 0px);
+    border-start-end-radius: var(--_html-editor-color-mark-radius, 0px);
+    border-end-start-radius: var(--_html-editor-color-mark-radius, 0px);
+    border-end-end-radius: var(--_html-editor-color-mark-radius, 0px);
+  }
+
   .mx-html-editor__bar {
     border-style: var(--_html-editor-bar-border-style, solid);
     border-block-start-width: 0px;

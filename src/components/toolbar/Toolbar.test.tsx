@@ -289,6 +289,38 @@ describe('Toolbar', () => {
     expect(t.element.dataset.overflow).toBe('wrap');
   });
 
+  it('refresh() with the same items leaves the bar as it was fitted', async () => {
+    const items: ToolbarItem[] = [
+      { text: 'Save' },
+      { type: 'toggle', text: 'Bold', pressed: false, overflow: 'always' },
+      { text: 'Print', overflow: 'always' },
+    ];
+    const t = new Toolbar({ items });
+    page(t);
+    await settle();
+    const fitted = () => [more(t)!.hasAttribute('data-idle'), ...items.map((item) => t.controlOf(item)!.element.hasAttribute('data-overflowed'))];
+    expect(fitted()).toEqual([false, false, true, true]);
+    // A state of the app changed (an editor's, with every key): the items are read again, and no part is put back
+    // to be measured, not even until the next frame.
+    items[0].enabled = false;
+    items[1].pressed = true;
+    t.refresh();
+    expect(fitted()).toEqual([false, false, true, true]);
+    await settle();
+    expect(fitted()).toEqual([false, false, true, true]);
+    expect(faces(t)[0].closest('.mx-button')!.hasAttribute('data-disabled') || (faces(t)[0] as HTMLButtonElement).disabled).toBe(true);
+    moreFace(t).click();
+    expect(moreItems(t).map((item) => [name(item), item.getAttribute('aria-checked')])).toEqual([
+      ['Bold', 'true'],
+      ['Print', null],
+    ]);
+    // Another say on where an item goes is a change of the bar: it is fitted again.
+    items[2].overflow = 'auto';
+    t.refresh();
+    await settle();
+    expect(fitted()).toEqual([false, false, true, false]);
+  });
+
   it('fits nothing while hidden, and fits once shown', async () => {
     const t = new Toolbar({ items: [{ text: 'Save' }, { text: 'Print', overflow: 'always' }] });
     page(t);

@@ -26,7 +26,13 @@ export default async function ({ page, base, check }) {
   await page.keyboard.press('End');
   await page.keyboard.press('Enter');
   await page.keyboard.type('item');
-  await ways.getByRole('button', { name: 'Bulleted list' }).first().click();
+  // The bar shows as many items as fit; the others are in its "more" menu, where they do the same.
+  const bulleted = ways.locator('.mx-html-editor__toolbar').getByRole('button', { name: 'Bulleted list', exact: true });
+  if (await bulleted.isVisible()) await bulleted.click();
+  else {
+    await ways.getByRole('button', { name: 'More options', exact: true }).click();
+    await page.getByRole('menuitemcheckbox', { name: 'Bulleted list', exact: true }).click();
+  }
   await settle();
   // Enter at the end of bold text goes on in bold, as typing on would.
   check('the toolbar makes the line a list item, and focus stays in the text', (await value()).endsWith('<ul><li><strong>item</strong></li></ul>') && (await surface.evaluate((el) => el === document.activeElement)), await value());
@@ -82,6 +88,37 @@ export default async function ({ page, base, check }) {
   await ribbonSection.locator('.mx-html-editor__surface p').first().click();
   await settle();
   check('it goes when the caret leaves the table', !(await tabs()).includes('Table'), (await tabs()).join(' | '));
+
+  // The ribbon's toggles and its gallery of styles show the selection, whatever gave it its state: the keys, undo, a
+  // press on the toggle itself.
+  const ribbonPressed = (name) => ribbon.getByRole('button', { name, exact: true }).first().getAttribute('aria-pressed');
+  // The gallery is its button alone where the ribbon is narrow; its choices are in its grid all the same.
+  const chosenStyle = () => page.evaluate(() => Array.from(document.querySelectorAll('.mx-ribbon-menu__gallery-grid .mx-ribbon-menu__tile[aria-pressed="true"]'), (tile) => tile.getAttribute('aria-label')).join(' | '));
+  await ribbonSection.locator('.mx-html-editor__surface h2').first().click();
+  await settle();
+  check('the gallery of styles marks the heading the caret is in', (await chosenStyle()) === 'Heading 2', await chosenStyle());
+  await ribbonSection.locator('.mx-html-editor__surface p').first().click();
+  await settle();
+  check('and the paragraph, once the caret is there', (await chosenStyle()) === 'Paragraph', await chosenStyle());
+  await page.keyboard.press('Home');
+  await page.keyboard.press('Shift+End');
+  await page.keyboard.press('Control+B');
+  await settle();
+  check('a toggle of the ribbon shows what the keys gave', (await ribbonPressed('Bold')) === 'true', await ribbonPressed('Bold'));
+  await page.keyboard.press('Control+B');
+  await settle();
+  check('and that they took it off again', (await ribbonPressed('Bold')) === 'false', await ribbonPressed('Bold'));
+  // The line the caret is in, as a list item or not.
+  const listed = () => ribbonSection.locator('.mx-html-editor__surface li').filter({ hasText: 'Sales rose' }).count();
+  await ribbon.getByRole('button', { name: 'Bulleted list', exact: true }).first().click();
+  await settle();
+  check('pressed, a toggle shows the list it made', (await ribbonPressed('Bulleted list')) === 'true' && (await listed()) === 1, `${await ribbonPressed('Bulleted list')} / ${await listed()}`);
+  await page.keyboard.press('Control+Z');
+  await settle();
+  check('undone, it is not left pressed', (await ribbonPressed('Bulleted list')) === 'false' && (await listed()) === 0, `${await ribbonPressed('Bulleted list')} / ${await listed()}`);
+  await ribbonSection.locator('.mx-html-editor__surface p').first().click();
+  await settle();
+
   await ribbonSection.getByRole('switch', { name: 'Ribbon' }).click();
   await settle();
   check('switched off, the toolbar shows instead', (await ribbonSection.locator('.mx-html-editor__toolbar').count()) === 1 && (await ribbonSection.locator('.mx-html-editor__ribbon').count()) === 0, '');
@@ -104,4 +141,34 @@ export default async function ({ page, base, check }) {
   const written = (await resize.locator('.he-value output').textContent()) ?? '';
   const after = await image.boundingBox();
   check('dragging a handle resizes the image in its proportions and writes its width', written.includes(`width="${Math.round(before.width + 80)}"`) && Math.abs(after.height / after.width - before.height / before.width) < 0.02, written);
+
+  // A design language whose fields float their labels: the editor's box has its bar where a label would rest, so its
+  // label stays above the box and the text area keeps the width of the box; a label asked to float does the same.
+  await page.evaluate(() => localStorage.setItem('mx-docs-design-language', 'material'));
+  try {
+    await page.goto(base + 'htmleditor', { waitUntil: 'load' });
+    const floated = page.locator('section[aria-labelledby="ways"] .mx-html-editor').first();
+    await floated.locator('.mx-html-editor__surface').waitFor({ timeout: 10000 });
+    // The fields read what the language sets for them with a round of the page's measures.
+    await page.waitForTimeout(600);
+    const language = await page.evaluate(() => document.documentElement.getAttribute('data-design-language'));
+    const place = () =>
+      floated.evaluate((el) => {
+        const rect = (selector) => el.querySelector(selector).getBoundingClientRect();
+        const label = rect(':scope > .mx-field__label');
+        const box = rect(':scope > .mx-field__box');
+        const text = rect('.mx-html-editor__surface');
+        const bar = rect('.mx-html-editor__bar');
+        return { mode: el.getAttribute('data-label-mode'), above: label.bottom <= box.top + 1, fills: text.width >= bar.width - 1 && text.left - box.left < 40, text: Math.round(text.width), bar: Math.round(bar.width) };
+      });
+    const drawn = await place();
+    check('in a language of floating labels the editor keeps its label above its box', language === 'material' && drawn.mode === 'top' && drawn.above, `${JSON.stringify(drawn)} (${language})`);
+    check('and its text area the width of the box', drawn.fills, JSON.stringify(drawn));
+    await floated.evaluate((el) => el.setAttribute('data-label-mode', 'floating'));
+    await settle();
+    const asked = await place();
+    check('a label asked to float stays above the box too, the text area as wide', asked.above && asked.fills, JSON.stringify(asked));
+  } finally {
+    await page.evaluate(() => localStorage.removeItem('mx-docs-design-language'));
+  }
 }

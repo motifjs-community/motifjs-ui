@@ -3,7 +3,7 @@
  * marks and block it is in, whether a command can run there).
  */
 import type { HtmlEditorCommand } from '../html-editor-command';
-import { blockAt, caret, isCollapsed, textPaths, type Align, type BlockPath, type Doc, type MarkName, type TableBlock, type TextBlock } from './doc';
+import { blockAt, caret, isCollapsed, textPaths, type Align, type BlockPath, type Doc, type MarkName, type StyleName, type TableBlock, type TextBlock } from './doc';
 import {
   applyLink,
   changeIndent,
@@ -14,11 +14,14 @@ import {
   selectedPaths,
   setAlign,
   setBlockType,
+  setStyle,
+  styleOfSelection,
   toggleList,
   toggleMark,
   toggleQuote,
   type EditorState,
 } from './edit';
+import { readColor, readFont, readSize } from './style-values';
 import { createTable, deleteColumn, deleteRow, hasHeaderRow, insertColumn, insertRow, toggleHeaderRow, type CellRef } from './table';
 
 const MARKS: Partial<Record<HtmlEditorCommand, MarkName>> = {
@@ -32,6 +35,23 @@ const MARKS: Partial<Record<HtmlEditorCommand, MarkName>> = {
 };
 
 const ALIGNS: Partial<Record<HtmlEditorCommand, Align>> = { alignLeft: 'left', alignCenter: 'center', alignRight: 'right', alignJustify: 'justify' };
+
+/** The commands that give the text a value, by the style each sets. */
+export const STYLES: Partial<Record<HtmlEditorCommand, StyleName>> = { textColor: 'color', backColor: 'background', fontFamily: 'font', fontSize: 'size' };
+
+/**
+ * A value given to a style command as the document keeps it: a color, a font family list or a font size, read the
+ * way pasted HTML is. `null` for a value that is none of them.
+ */
+export function styleValue(name: StyleName, value: string): string | null {
+  return name === 'font' ? readFont(value) : name === 'size' ? readSize(value) : readColor(value);
+}
+
+/** The value a style command has over the selection: `null` for none, `undefined` where the selection has several. */
+export function valueOf(state: EditorState, command: HtmlEditorCommand): string | null | undefined {
+  const style = STYLES[command];
+  return style ? styleOfSelection(state, style) : null;
+}
 
 /** The block the caret's end is in. */
 export function headBlock(state: EditorState): TextBlock {
@@ -82,7 +102,7 @@ export function isActive(state: EditorState, command: HtmlEditorCommand): boolea
 /** Whether a command can run on the selection (undo and redo, which the history knows, are always true here). */
 export function canRun(state: EditorState, command: HtmlEditorCommand): boolean {
   const inCode = headBlock(state).type === 'code';
-  if (MARKS[command]) return !inCode || !isCollapsed(state.selection);
+  if (MARKS[command] || STYLES[command]) return !inCode || !isCollapsed(state.selection);
   switch (command) {
     case 'unlink':
       return !!linkRange(state);
@@ -113,11 +133,17 @@ export function canRun(state: EditorState, command: HtmlEditorCommand): boolean 
 /**
  * The state after a command that needs nothing more than the selection, or `null` when it does nothing there. Undo,
  * redo, the source view and the commands that ask something first (a link, an image, a table's size) are the
- * editor's own.
+ * editor's own. A style command takes its `value` (a color, a font, a size); `null` or none takes the style off.
  */
-export function runCommand(state: EditorState, command: HtmlEditorCommand): EditorState | null {
+export function runCommand(state: EditorState, command: HtmlEditorCommand, value?: string | null): EditorState | null {
   const mark = MARKS[command];
   if (mark) return toggleMark(state, mark);
+  const style = STYLES[command];
+  if (style) {
+    if (value === undefined || value === null || value === '') return setStyle(state, style, null);
+    const read = styleValue(style, value);
+    return read ? setStyle(state, style, read) : null;
+  }
   const align = ALIGNS[command];
   // Left is the start: no alignment. Another one given again goes back to it.
   if (align) return setAlign(state, align === 'left' || isActive(state, command) ? null : align);

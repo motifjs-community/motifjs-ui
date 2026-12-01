@@ -10,6 +10,8 @@ import { loose, removePart } from '../../core/draw-parts';
 import { compareToPoint, indexInParent, nodeOf, parentNodeOf, type DomPoint } from '../../core/editing';
 import { css, mark, put, text as writeText } from '../../core/part-writes';
 import { blockLength, inlineLength, MARK_NAMES, type Block, type BlockPath, type Inline, type Marks, type Pos, type RuleBlock, type TableBlock, type TextBlock } from './model/doc';
+import { writeColor } from './model/style-values';
+import { styleText } from './model/write-html';
 
 /** A piece of a block's content as drawn: its node, where it starts in the block and its length. */
 interface Leaf {
@@ -132,17 +134,32 @@ function shapeOf(block: TextBlock): string {
 
 function marksKey(marks: Marks): string {
   let out = marks.link ? `a${marks.link.href}\u0001${marks.link.title ?? ''}\u0001${marks.link.newTab ? 1 : 0}` : '';
+  const style = styleText(marks);
+  if (style) out += `,s${style}`;
   for (const name of MARK_NAMES) if (marks[name]) out += `,${name}`;
   return out;
 }
 
-/** The wrappers a piece of content stands in, outermost first: the link, then the marks in their order. */
+/**
+ * The wrappers a piece of content stands in, outermost first: the link, a span for its color, font and size, then
+ * the marks in their order. The same nesting as the HTML written, so the text shows as its HTML will.
+ */
 function wrappersOf(marks: Marks): { key: string; tag: string; marks: Marks }[] {
   const out: { key: string; tag: string; marks: Marks }[] = [];
   if (marks.link) out.push({ key: `a${marks.link.href}\u0001${marks.link.title ?? ''}\u0001${marks.link.newTab ? 1 : 0}`, tag: 'a', marks });
+  const style = styleText(marks);
+  if (style) out.push({ key: `s${style}`, tag: 'span', marks });
   const tags: Record<string, string> = { bold: 'strong', italic: 'em', underline: 'u', strike: 's', code: 'code', sub: 'sub', sup: 'sup' };
   for (const name of MARK_NAMES) if (marks[name]) out.push({ key: name, tag: tags[name], marks });
   return out;
+}
+
+/** Writes the color, the background, the font and the size of a run on the span that holds it. */
+function paint(span: ComponentBase, marks: Marks): void {
+  css(span, 'color', marks.color ? writeColor(marks.color) : '');
+  css(span, 'background-color', marks.background ? writeColor(marks.background) : '');
+  css(span, 'font-family', marks.font ?? '');
+  css(span, 'font-size', marks.size ?? '');
 }
 
 /** Blocks as wants: runs of quoted blocks in one quote (in the document only), runs of list items in nested lists. */
@@ -474,6 +491,7 @@ export class EditorView {
           put(wrapper, 'href', link.href);
           put(wrapper, 'title', link.title ?? null);
         }
+        if (wanted[k].tag === 'span') paint(wrapper, wanted[k].marks);
         add(wrapper);
         stack.push({ key: wanted[k].key, part: wrapper });
       }

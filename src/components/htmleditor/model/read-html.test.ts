@@ -185,14 +185,17 @@ describe('readDoc: marks', () => {
     expect(read('<p><span style="font-weight:bold !important">x</span></p>')).toEqual([paragraph([text('x', bold)])]);
   });
 
-  it('ignores every other style property', () => {
+  it('keeps the color, the background, the font and the size of the text, and no other style property', () => {
     expect(read('<p><span style="color:red;font-size:30px;font-family:serif;background:yellow">x</span></p>')).toEqual([
+      paragraph([text('x', { color: '#ff0000', background: '#ffff00', font: 'serif', size: '30px' })])
+    ]);
+    expect(read('<p><span style="letter-spacing:2px;margin:4px;position:absolute;display:none;line-height:3;text-transform:uppercase">x</span></p>')).toEqual([
       paragraph([text('x')])
     ]);
   });
 
   it('reads through transparent elements without a mark', () => {
-    for (const tag of ['span', 'font', 'mark', 'small', 'big', 'abbr', 'time', 'label', 'q', 'bdi', 'bdo', 'data']) {
+    for (const tag of ['span', 'font', 'small', 'big', 'abbr', 'time', 'label', 'q', 'bdi', 'bdo', 'data']) {
       expect(read(`<p><${tag}>x</${tag}></p>`), tag).toEqual([paragraph([text('x')])]);
     }
   });
@@ -522,7 +525,14 @@ describe('readDoc: pasted fragments', () => {
       '<p dir="ltr" style="line-height:1.38;" role="presentation"><span style="font-size:11pt;white-space:pre-wrap;">one</span></p></li>' +
       '<ul style="margin-top:0;margin-bottom:0;"><li dir="ltr" style="list-style-type:circle;" aria-level="2">' +
       '<p dir="ltr" role="presentation"><span style="white-space:pre-wrap;">deep</span></p></li></ul></ul></b>';
+    const font = { font: 'Arial, sans-serif', size: '11pt' };
     expect(read(html)).toEqual([
+      paragraph([text('Bold', { bold: true, color: '#000000', ...font }), text(' and plain', font)]),
+      item([text('one', { size: '11pt' })]),
+      item([text('deep')], { indent: 1 })
+    ]);
+    // An editor that keeps no text styles reads the same fragment as plain marks.
+    expect(read(html, { textStyles: false })).toEqual([
       paragraph([text('Bold', bold), text(' and plain')]),
       item([text('one')]),
       item([text('deep')], { indent: 1 })

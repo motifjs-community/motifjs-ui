@@ -12,11 +12,12 @@ import { onDocument } from '../../core/window-events';
 import { Field } from '../../parts/field/Field';
 import { EditorDialogs, imageAddress } from './EditorDialogs';
 import { EditorRibbon } from './EditorRibbon';
-import { EditorToolbar } from './EditorToolbar';
+import { EditorToolbar, type BarOptions, type ColorCommand } from './EditorToolbar';
 import { EditorView } from './EditorView';
 import type { HtmlEditorCommand } from './html-editor-command';
+import { DEFAULT_COLORS, DEFAULT_FONT_SIZES, DEFAULT_FONTS } from './html-editor-lists';
 import type { HtmlEditorProps } from './html-editor-props';
-import { canRun, cellAt, insertTable, runCommand } from './model/commands';
+import { canRun, cellAt, insertTable, runCommand, STYLES, valueOf as commandValueOf } from './model/commands';
 import { blockAt, blockLength, blockText, comparePos, inlineLength, isCollapsed, ordered, paragraph, samePath, type Block, type BlockPath, type Doc, type InlineImage, type Pos, type Selection, type TextBlock } from './model/doc';
 import {
   applyLink,
@@ -38,11 +39,11 @@ import {
   type EditorState,
 } from './model/edit';
 import { EditHistory, type EditKind } from './model/history';
-import { readDoc } from './model/read-html';
+import { readDoc, type ReadOptions } from './model/read-html';
 import { nextCell, insertRow } from './model/table';
 import { writeHtml } from './model/write-html';
 
-const OWN = ['toolbar', 'ribbon', 'height', 'minHeight', 'placeholder', 'sourceView', 'spellcheck', 'dataImages'] as const;
+const OWN = ['toolbar', 'ribbon', 'height', 'minHeight', 'placeholder', 'sourceView', 'spellcheck', 'dataImages', 'textStyles', 'fonts', 'fontSizes', 'colors'] as const;
 
 const PARTS = Symbol('mx.html-editor');
 
@@ -195,7 +196,11 @@ export class HtmlEditor extends Field<string, HtmlEditorProps> {
     for (const name of OWN) if (own[name] !== undefined) this.bindProperty(name, own[name]);
     if (own.uploadImage) this.editor.upload = own.uploadImage;
     if (own.toolbar === undefined) this.renderOwn('toolbar');
-    onLanguage(this, () => this.editor.bar?.drawTexts());
+    onLanguage(this, () => {
+      this.editor.bar?.drawTexts();
+      // The lists show the font and the size of the selection, or their own names: drawn with the state.
+      this.queueTools();
+    });
     this.listen();
     this.motif.setDisposable(() => this.editor.stopSelection?.());
   }
@@ -251,6 +256,30 @@ export class HtmlEditor extends Field<string, HtmlEditorProps> {
   set dataImages(value: Bind<boolean>) {
     this.assignProperty('dataImages', value, Boolean);
   }
+  get textStyles(): boolean {
+    return this.getProperty<boolean | undefined>('textStyles') !== false;
+  }
+  set textStyles(value: Bind<boolean>) {
+    this.assignProperty('textStyles', value, Boolean);
+  }
+  get fonts(): readonly string[] {
+    return this.getProperty<readonly string[] | undefined>('fonts') ?? DEFAULT_FONTS;
+  }
+  set fonts(value: Bind<readonly string[]>) {
+    this.assignProperty('fonts', value);
+  }
+  get fontSizes(): readonly string[] {
+    return this.getProperty<readonly string[] | undefined>('fontSizes') ?? DEFAULT_FONT_SIZES;
+  }
+  set fontSizes(value: Bind<readonly string[]>) {
+    this.assignProperty('fontSizes', value);
+  }
+  get colors(): readonly string[] {
+    return this.getProperty<readonly string[] | undefined>('colors') ?? DEFAULT_COLORS;
+  }
+  set colors(value: Bind<readonly string[]>) {
+    this.assignProperty('colors', value);
+  }
   get uploadImage(): ((file: File) => Promise<string>) | null {
     return this.editor.upload;
   }
@@ -270,9 +299,23 @@ export class HtmlEditor extends Field<string, HtmlEditorProps> {
     return bar instanceof EditorRibbon ? bar.ribbon : null;
   }
 
-  /** Runs a command on the selection, as its toolbar item or its keys do. The link, image and table commands open their dialogs. */
-  execute(command: HtmlEditorCommand): void {
-    this.run(command, false);
+  /**
+   * Runs a command on the selection, as its toolbar item or its keys do. The link, image and table commands open
+   * their dialogs. `textColor`, `backColor`, `fontFamily` and `fontSize` take a `value` as CSS writes it (`'#c00000'`,
+   * `'Georgia, serif'`, `'14pt'`); `null` takes the style off, and a color command with no value opens the color
+   * dialog. A value that is none of its kind does nothing.
+   */
+  execute(command: HtmlEditorCommand, value?: string | null): void {
+    this.run(command, false, value);
+  }
+
+  /**
+   * The value a style command has over the selection (`textColor`, `backColor`, `fontFamily`, `fontSize`), as the
+   * HTML carries it: a color as `#rrggbb` (`#rrggbbaa` when it lets through what is under it), a font family list, a
+   * size. `null` when the text has none, `undefined` when the selection has several. This is not reactive.
+   */
+  commandValue(command: HtmlEditorCommand): string | null | undefined {
+    return commandValueOf(this.editor.state, command);
   }
 
   /** Whether a command can run on the selection now. */
@@ -285,7 +328,7 @@ export class HtmlEditor extends Field<string, HtmlEditorProps> {
 
   /** Puts HTML in at the caret, in place of the selection, as a paste does. */
   insertHtml(html: string): void {
-    const blocks = readDoc(readHtml(html), { dataImages: this.dataImages }).blocks;
+    const blocks = readDoc(readHtml(html), this.readOptions).blocks;
     this.apply(insertBlocks(this.editor.state, blocks), 'other');
   }
 
@@ -330,7 +373,7 @@ export class HtmlEditor extends Field<string, HtmlEditorProps> {
     const e = this.editor;
     if (value === e.written) return;
     e.written = value;
-    e.state = createState(withTail(readDoc(readHtml(value), { dataImages: this.peekProperty('dataImages') !== false })));
+    e.state = createState(withTail(readDoc(readHtml(value), this.readOptions)));
     e.history.clear();
     this.draw(false);
     this.drawSource();
@@ -386,6 +429,20 @@ export class HtmlEditor extends Field<string, HtmlEditorProps> {
     return this.isEnabled && !this.peekProperty('readOnly');
   }
 
+  /** What the editor keeps of the HTML it is given: read untracked, wherever HTML comes in. */
+  private get readOptions(): ReadOptions {
+    return { dataImages: this.peekProperty('dataImages') !== false, textStyles: this.peekProperty('textStyles') !== false };
+  }
+
+  /** What the toolbar or the ribbon asks for: the lists as they are now. */
+  private get barOptions(): BarOptions {
+    return {
+      fonts: () => this.peekProperty<readonly string[]>('fonts') ?? DEFAULT_FONTS,
+      sizes: () => this.peekProperty<readonly string[]>('fontSizes') ?? DEFAULT_FONT_SIZES,
+      styles: () => this.peekProperty('textStyles') !== false,
+    };
+  }
+
   private renderOwn(name: (typeof OWN)[number]): void {
     const e = this.editor;
     switch (name) {
@@ -394,8 +451,7 @@ export class HtmlEditor extends Field<string, HtmlEditorProps> {
         this.drawBar();
         break;
       case 'height':
-        css(this.controlPart, 'block-size', this.peekProperty<string>('height') ?? '');
-        if (e.source) css(e.source, 'block-size', this.peekProperty<string>('height') ?? '');
+        this.drawHeight();
         break;
       case 'minHeight':
         css(this.controlPart, 'min-block-size', this.peekProperty<string>('minHeight') ?? '');
@@ -411,11 +467,41 @@ export class HtmlEditor extends Field<string, HtmlEditorProps> {
         this.queueTools();
         break;
       case 'dataImages':
+      case 'colors':
+        break;
+      case 'fonts':
+      case 'fontSizes':
+        e.bar?.drawLists();
+        this.queueTools();
+        break;
+      case 'textStyles':
+        // The value is read again as the editor keeps it now: without the styles, or with the ones its HTML has.
+        if (e.written !== null) {
+          const html = e.written;
+          e.written = null;
+          this.renderValue(html);
+        }
+        this.queueTools();
         break;
     }
   }
 
   // Drawing.
+
+  /**
+   * The height given. A length is the text area's (and the HTML source's): longer content scrolls in it. A
+   * percentage is a share of the place the editor stands in, so the whole field takes it: the text area then has
+   * what the label, the bar and the message leave, and the editor fits its place exactly (the styles lay that out).
+   */
+  private drawHeight(): void {
+    const e = this.editor;
+    const height = (this.peekProperty<string>('height') ?? '').trim();
+    const share = height.endsWith('%');
+    mark(this, 'data-fill', share);
+    css(this, 'block-size', share ? height : '');
+    css(this.controlPart, 'block-size', share ? '' : height);
+    if (e.source) css(e.source, 'block-size', share ? '' : height);
+  }
 
   /** The toolbar or the ribbon, made when first wanted and again when the other kind is asked for. */
   private drawBar(): void {
@@ -427,8 +513,8 @@ export class HtmlEditor extends Field<string, HtmlEditorProps> {
       e.bar = null;
     }
     if (on && !e.bar) {
-      const run = (command: HtmlEditorCommand) => this.run(command, true);
-      e.bar = ribbon ? new EditorRibbon(e.barHolder, run) : new EditorToolbar(e.barHolder, run);
+      const run = (command: HtmlEditorCommand, value?: string | null) => this.run(command, true, value);
+      e.bar = ribbon ? new EditorRibbon(e.barHolder, run, this.barOptions) : new EditorToolbar(e.barHolder, run, this.barOptions);
       this.queueTools();
     }
     mark(this, 'data-ribbon', on && ribbon);
@@ -557,10 +643,10 @@ export class HtmlEditor extends Field<string, HtmlEditorProps> {
     if (on && !e.source) {
       const source = loose<HTMLTextAreaElement>('textarea', 'mx-html-editor__source');
       source.attr.add({ spellcheck: 'false', 'aria-label': uiLocale.strings.htmlEditorSource });
-      css(source, 'block-size', this.peekProperty<string>('height') ?? '');
       this.boxPart.controls.add(source);
       source.motif.on('input', (_, ev) => this.sourceChanged(ev));
       e.source = source;
+      this.drawHeight();
     }
     if (e.source) {
       if (on) e.source.attr.add({ value: valueOf(e.state.doc) });
@@ -575,7 +661,7 @@ export class HtmlEditor extends Field<string, HtmlEditorProps> {
     const e = this.editor;
     const html = (ev.target as HTMLTextAreaElement).value;
     e.history.record(e.state, 'typing');
-    e.state = createState(withTail(readDoc(readHtml(html), { dataImages: this.peekProperty('dataImages') !== false })));
+    e.state = createState(withTail(readDoc(readHtml(html), this.readOptions)));
     this.draw(false);
     this.queueCommit(ev);
   }
@@ -621,8 +707,8 @@ export class HtmlEditor extends Field<string, HtmlEditorProps> {
     return createState(this.editor.state.doc).selection.head;
   }
 
-  /** Runs a command; from the toolbar, focus goes back to the text afterwards. */
-  private run(command: HtmlEditorCommand, fromBar: boolean): void {
+  /** Runs a command; from the toolbar, focus goes back to the text afterwards. `value` is a style command's. */
+  private run(command: HtmlEditorCommand, fromBar: boolean, value?: string | null): void {
     const e = this.editor;
     if (command === 'source') {
       // The user's change: a function the app gave keeps being followed.
@@ -645,8 +731,25 @@ export class HtmlEditor extends Field<string, HtmlEditorProps> {
     } else if (command === 'link') return this.askLink();
     else if (command === 'image') return this.askImage();
     else if (command === 'table') return this.askTable();
-    else this.apply(runCommand(e.state, command), 'other');
+    else if (STYLES[command]) {
+      // An editor that keeps no text styles has no command that gives one.
+      if (this.peekProperty('textStyles') === false) return;
+      if ((command === 'textColor' || command === 'backColor') && value === undefined) return this.askColor(command);
+      this.apply(runCommand(e.state, command, value), 'other');
+    } else this.apply(runCommand(e.state, command), 'other');
     if (fromBar) this.focusText();
+  }
+
+  private askColor(command: ColorCommand): void {
+    const e = this.editor;
+    const s = uiLocale.strings;
+    const text = command === 'textColor';
+    const current = commandValueOf(e.state, command) ?? null;
+    const palette = this.peekProperty<readonly string[]>('colors') ?? DEFAULT_COLORS;
+    e.dialogs.color(text ? s.htmlEditorTextColor : s.htmlEditorBackColor, current, palette, text ? s.htmlEditorAutomaticColor : s.htmlEditorNoColor, (color) => {
+      this.focusText();
+      this.apply(runCommand(e.state, command, color), 'other');
+    });
   }
 
   private focusText(): void {
@@ -972,7 +1075,7 @@ export class HtmlEditor extends Field<string, HtmlEditorProps> {
       this.apply(block?.type === 'code' ? insertText(this.editor.state, value.replace(/\r\n?/g, '\n')) : insertBlocks(this.editor.state, textBlocks(value)), 'other', ev);
       return;
     }
-    this.apply(insertBlocks(this.editor.state, readDoc(readHtml(html), { dataImages: this.dataImages }).blocks), 'other', ev);
+    this.apply(insertBlocks(this.editor.state, readDoc(readHtml(html), this.readOptions).blocks), 'other', ev);
   }
 
   private copy(ev: ClipboardEvent, cut: boolean): void {
@@ -1003,7 +1106,7 @@ export class HtmlEditor extends Field<string, HtmlEditorProps> {
     }
     const html = ev.dataTransfer.getData('text/html');
     const text = ev.dataTransfer.getData('text/plain');
-    const blocks = html ? readDoc(readHtml(html), { dataImages: this.dataImages }).blocks : text ? textBlocks(text) : [];
+    const blocks = html ? readDoc(readHtml(html), this.readOptions).blocks : text ? textBlocks(text) : [];
     if (!blocks.length) return;
     let s = e.state;
     if (dragged && !isCollapsed(dragged)) {

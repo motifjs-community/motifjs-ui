@@ -19666,6 +19666,13 @@
     "value": "0.75rem"
   },
   {
+    "name": "html-editor.field.label-mode",
+    "cssVar": "--mx-html-editor-field-label-mode",
+    "type": "keyword",
+    "ref": null,
+    "value": "top"
+  },
+  {
     "name": "html-editor.flow-gap",
     "cssVar": "--mx-html-editor-flow-gap",
     "type": "dimension",
@@ -19692,6 +19699,62 @@
     "type": "dimension",
     "ref": "space.2",
     "value": "0.5rem"
+  },
+  {
+    "name": "html-editor.color-mark-size",
+    "cssVar": "--mx-html-editor-color-mark-size",
+    "type": "dimension",
+    "ref": "space.1",
+    "value": "0.25rem"
+  },
+  {
+    "name": "html-editor.color-mark.border-style",
+    "cssVar": "--mx-html-editor-color-mark-border-style",
+    "type": "keyword",
+    "ref": null,
+    "value": "solid"
+  },
+  {
+    "name": "html-editor.color-mark.border-width",
+    "cssVar": "--mx-html-editor-color-mark-border-width",
+    "type": "dimension",
+    "ref": "border.width.1",
+    "value": "1px"
+  },
+  {
+    "name": "html-editor.color-mark.border-color",
+    "cssVar": "--mx-html-editor-color-mark-border-color",
+    "type": "color",
+    "ref": "color.stroke.control.strong",
+    "value": "rgb(0 0 0 / 0.4458)"
+  },
+  {
+    "name": "html-editor.color-mark.radius",
+    "cssVar": "--mx-html-editor-color-mark-radius",
+    "type": "dimension",
+    "ref": "radius.xs",
+    "value": "0.25rem"
+  },
+  {
+    "name": "html-editor.font-list-width",
+    "cssVar": "--mx-html-editor-font-list-width",
+    "type": "dimension",
+    "ref": null,
+    "value": "7.5rem"
+  },
+  {
+    "name": "html-editor.size-list-width",
+    "cssVar": "--mx-html-editor-size-list-width",
+    "type": "dimension",
+    "ref": null,
+    "value": "6.25rem"
+  },
+  {
+    "name": "html-editor.lists.gap",
+    "cssVar": "--mx-html-editor-lists-gap",
+    "type": "dimension",
+    "ref": "space.1",
+    "value": "0.25rem"
   },
   {
     "name": "html-editor.bar.border-style",

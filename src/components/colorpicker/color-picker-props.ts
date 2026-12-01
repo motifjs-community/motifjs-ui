@@ -18,4 +18,6 @@ export interface ColorPickerProps extends ControlProps {
   /** Shows a button that picks a color from the screen, in browsers that support it. The default is `true`. */
   eyeDropper?: Bind<boolean>;
   onValueChanged?: (e: ColorChangedEventArgs) => void;
+  /** Occurs when a preset color is clicked, also when it is the color already shown. */
+  onPresetSelected?: (e: ColorChangedEventArgs) => void;
 }

@@ -307,7 +307,7 @@ describe('writeHtml: stability over read and write', () => {
   });
 
   it('is stable over styled fragments and images', () => {
-    expect(stable('<p><b style="font-weight:normal">x</b> <font color=red>y</font></p>')).toBe('<p>x y</p>');
+    expect(stable('<p><b style="font-weight:normal">x</b> <font color=red>y</font></p>')).toBe('<p>x <span style="color: #ff0000">y</span></p>');
     expect(stable('<img src="/i.png" style="width:24px">')).toBe('<p><img src="/i.png" alt="" width="24"></p>');
   });
 

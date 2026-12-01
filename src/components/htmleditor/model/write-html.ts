@@ -5,6 +5,7 @@
  */
 import type { Align, Block, Doc, Inline, InlineImage, Link, ListKind, MarkName, Marks, TableBlock, TableCell, TableRow, TextBlock } from './doc';
 import { MARK_NAMES } from './doc';
+import { writeColor } from './style-values';
 
 const MARK_TAGS: Readonly<Record<MarkName, string>> = { bold: 'strong', italic: 'em', underline: 'u', strike: 's', code: 'code', sub: 'sub', sup: 'sup' };
 
@@ -134,10 +135,24 @@ function cellBody(cell: TableCell): string {
 
 // --- Inline content: marks nest in one fixed order and neighbours share the open elements they agree on. ---
 
-/** One open mark element; `link` only on an `<a>`. */
+/** One open mark element; `link` only on an `<a>`, `style` only on the `<span>` of the styles. */
 interface OpenMark {
   readonly tag: string;
   readonly link?: Link;
+  readonly style?: string;
+}
+
+/**
+ * The styles of a run as the declarations of one `style` attribute, in a fixed order; `''` when it has none. The
+ * values are the ones `style-values.ts` made, so nothing here can close the attribute or start another property.
+ */
+export function styleText(marks: Marks): string {
+  const parts: string[] = [];
+  if (marks.color) parts.push(`color: ${writeColor(marks.color)}`);
+  if (marks.background) parts.push(`background-color: ${writeColor(marks.background)}`);
+  if (marks.font) parts.push(`font-family: ${marks.font}`);
+  if (marks.size) parts.push(`font-size: ${marks.size}`);
+  return parts.join('; ');
 }
 
 /**
@@ -181,22 +196,28 @@ function writeInline(content: readonly Inline[]): string {
   return out;
 }
 
-/** The elements a run's marks open, outermost first: the link, then `MARK_NAMES` order. */
+/**
+ * The elements a run's marks open, outermost first: the link, one `<span>` for the styles, then `MARK_NAMES` order.
+ * The span is inside the link, so a color given to a link's text wins over the link's own, as it shows in the editor.
+ */
 function chainOf(marks: Marks): OpenMark[] {
   const chain: OpenMark[] = [];
   if (marks.link) chain.push({ tag: 'a', link: marks.link });
+  const style = styleText(marks);
+  if (style) chain.push({ tag: 'span', style });
   for (const name of MARK_NAMES) if (marks[name]) chain.push({ tag: MARK_TAGS[name] });
   return chain;
 }
 
 function sameOpen(a: OpenMark, b: OpenMark): boolean {
-  if (a.tag !== b.tag) return false;
+  if (a.tag !== b.tag || a.style !== b.style) return false;
   if (!a.link && !b.link) return true;
   if (!a.link || !b.link) return false;
   return a.link.href === b.link.href && a.link.title === b.link.title && a.link.newTab === b.link.newTab;
 }
 
 function openTag(mark: OpenMark): string {
+  if (mark.style) return `<span style="${escapeAttr(mark.style)}">`;
   if (!mark.link) return `<${mark.tag}>`;
   let out = `<a href="${escapeAttr(mark.link.href)}"`;
   if (mark.link.title !== undefined) out += ` title="${escapeAttr(mark.link.title)}"`;

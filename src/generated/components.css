@@ -853,7 +853,11 @@
     --mx-gauge-tick-length: 6px;
     --mx-gauge-tick-width: 1px;
     --mx-gauge-marker-size: 14px;
+    --mx-html-editor-field-label-mode: top;
     --mx-html-editor-min-height: 8rem;
+    --mx-html-editor-color-mark-border-style: solid;
+    --mx-html-editor-font-list-width: 7.5rem;
+    --mx-html-editor-size-list-width: 6.25rem;
     --mx-html-editor-bar-border-style: solid;
     --mx-html-editor-handle-border-style: solid;
     --mx-html-editor-link-text-decoration: underline;
@@ -2989,6 +2993,11 @@
     --mx-html-editor-flow-gap: var(--mx-space-3);
     --mx-html-editor-item-gap: var(--mx-space-1);
     --mx-html-editor-handle-size: var(--mx-space-2);
+    --mx-html-editor-color-mark-size: var(--mx-space-1);
+    --mx-html-editor-color-mark-border-width: var(--mx-border-width-1);
+    --mx-html-editor-color-mark-border-color: var(--mx-color-stroke-control-strong);
+    --mx-html-editor-color-mark-radius: var(--mx-radius-xs);
+    --mx-html-editor-lists-gap: var(--mx-space-1);
     --mx-html-editor-bar-border-bottom-width: var(--mx-border-width-1);
     --mx-html-editor-bar-border-bottom-color: var(--mx-color-stroke-divider);
     --mx-html-editor-surface-padding-inline: var(--mx-space-3);

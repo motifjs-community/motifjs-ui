@@ -5,13 +5,16 @@
  */
 import { safeHref } from '../../markdown/safe-href';
 import type { Align, Block, Doc, HeadingLevel, Inline, ListKind, MarkName, Marks, TableCell, TableRow, TextBlock, TextBlockType } from './doc';
-import { NO_MARKS, normalizeContent, paragraph, withLink, withMark } from './doc';
+import { NO_MARKS, normalizeContent, paragraph, withLink, withMark, withStyle } from './doc';
 import type { HtmlElement, HtmlNode } from './html-tree';
+import { readAttributeColor, readBackground, readColor, readFont, readFontShorthand, readFontTagSize, readSize, type FontShorthand } from './style-values';
 
 /** What `readDoc` may keep beyond the always-allowed content. */
 export interface ReadOptions {
   /** Keeps images whose address is a `data:image/(png|jpeg|gif|webp|avif);base64,` URL. */
   dataImages?: boolean;
+  /** `false` drops the color, the background, the font and the size of text. The default keeps them. */
+  textStyles?: boolean;
 }
 
 /** Where the walk is; immutable, a child walk gets a copy of its own. */
@@ -24,6 +27,8 @@ interface Ctx {
   /** Inside a table cell, which holds text blocks only: no rules, no nested tables. */
   readonly cell?: true;
   readonly dataImages: boolean;
+  /** The color, the background, the font and the size of text are kept. */
+  readonly styles: boolean;
 }
 
 /** Collects the blocks of one scope (the document or a table cell) and the inline run being built. */
@@ -60,10 +65,25 @@ const ALIGNS: Readonly<Record<string, Align | undefined>> = { left: 'left', cent
 /** The elements whose `align` attribute counts; `text-align` in `style` counts everywhere. */
 const ALIGN_ATTR = new Set(['p', 'div', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'li', 'td', 'th']);
 
+/**
+ * The elements that stand in a line of text: a background on one of them is behind its text alone, so the text
+ * keeps it. On any other element a background paints a box (a paragraph, a cell, the page), which is not the text's.
+ */
+const INLINE = new Set([
+  'span', 'font', 'mark', 'a', 'b', 'strong', 'i', 'em', 'u', 'ins', 's', 'strike', 'del', 'code', 'kbd', 'samp', 'tt', 'sub', 'sup',
+  'small', 'big', 'abbr', 'cite', 'dfn', 'var', 'q', 'label', 'bdo', 'bdi', 'time', 'data'
+]);
+
+/** What `<mark>` paints behind its text where nothing says otherwise. */
+const MARK_COLOR = '#ffff00';
+
+/** Values of `color` that mean the text's own color again: a color around the element stops there. */
+const DEFAULT_COLOR = new Set(['initial', 'revert', 'windowtext', 'canvastext']);
+
 /** Reads parsed HTML into a document of at least one block. Anything outside the allowlist keeps only its text. */
 export function readDoc(nodes: readonly HtmlNode[], options?: ReadOptions): Doc {
   const sink: Sink = { blocks: [], inline: [], space: null };
-  const ctx: Ctx = { marks: NO_MARKS, dataImages: options?.dataImages === true };
+  const ctx: Ctx = { marks: NO_MARKS, dataImages: options?.dataImages === true, styles: options?.textStyles !== false };
   for (const node of nodes) walkNode(node, ctx, sink);
   flushInline(ctx, sink);
   return { blocks: sink.blocks.length ? sink.blocks : [paragraph()] };
@@ -76,8 +96,13 @@ function walkNode(node: HtmlNode, ctx: Ctx, sink: Sink): void {
   if (tag === 'br') return addBreak(ctx.marks, sink);
   if (tag === 'img') return addImage(node, ctx, sink);
   const mark = MARK_TAGS[tag];
-  if (mark) return walkChildren(node, { ...ctx, marks: styledMarks(node, withMark(ctx.marks, mark, true)) }, sink);
-  if (tag === 'a') return walkChildren(node, { ...ctx, marks: styledMarks(node, linkedMarks(node, ctx.marks)) }, sink);
+  if (mark) return walkChildren(node, { ...ctx, marks: styledMarks(node, ctx, withMark(ctx.marks, mark, true)) }, sink);
+  if (tag === 'a') {
+    const linked = linkedMarks(node, ctx.marks);
+    // A link has a color of its own: the one around it does not reach its text, one given on it or inside it does.
+    const base = linked.link && linked.link !== ctx.marks.link ? withStyle(linked, 'color', null) : linked;
+    return walkChildren(node, { ...ctx, marks: styledMarks(node, ctx, base) }, sink);
+  }
   const level = HEADINGS[tag];
   if (level) return walkFixed(node, ctx, sink, 'heading', level);
   if (tag === 'p' || tag === 'figcaption') return walkFixed(node, ctx, sink, 'paragraph');
@@ -105,7 +130,8 @@ function walkNode(node: HtmlNode, ctx: Ctx, sink: Sink): void {
   }
   // Unknown and purely presentational elements (`span`, `font`, Word's `o:p`, …) are transparent:
   // their text stays, and inline styles still count.
-  walkChildren(node, { ...ctx, marks: styledMarks(node, ctx.marks) }, sink);
+  const own = !ctx.styles ? ctx.marks : tag === 'font' ? fontMarks(node, ctx.marks) : tag === 'mark' ? withStyle(ctx.marks, 'background', MARK_COLOR) : ctx.marks;
+  walkChildren(node, { ...ctx, marks: styledMarks(node, ctx, own) }, sink);
 }
 
 function walkChildren(el: HtmlElement, ctx: Ctx, sink: Sink): void {
@@ -114,7 +140,7 @@ function walkChildren(el: HtmlElement, ctx: Ctx, sink: Sink): void {
 
 /** A flattening container. The caller flushes the run before it, so stray inline stays outside its attributes. */
 function walkContainer(el: HtmlElement, ctx: Ctx, sink: Sink): void {
-  const inner: Ctx = { ...ctx, marks: styledMarks(el, ctx.marks), align: alignOf(el) ?? ctx.align };
+  const inner: Ctx = { ...ctx, marks: styledMarks(el, ctx), align: alignOf(el) ?? ctx.align };
   walkChildren(el, inner, sink);
   flushInline(inner, sink);
 }
@@ -123,7 +149,7 @@ function walkContainer(el: HtmlElement, ctx: Ctx, sink: Sink): void {
 function walkFixed(el: HtmlElement, ctx: Ctx, sink: Sink, type: TextBlockType, level?: HeadingLevel): void {
   flushInline(ctx, sink);
   // A block's own style (`<p style="font-weight: bold">`) marks its text as an inline element's does.
-  const inner: Ctx = { ...ctx, marks: styledMarks(el, ctx.marks), align: alignOf(el) ?? ctx.align };
+  const inner: Ctx = { ...ctx, marks: styledMarks(el, ctx), align: alignOf(el) ?? ctx.align };
   const before = sink.blocks.length;
   walkChildren(el, inner, sink);
   const content = takeInline(sink);
@@ -148,7 +174,9 @@ function rawText(el: HtmlElement): string {
   return out;
 }
 
-function walkList(el: HtmlElement, kind: ListKind, depth: number, ctx: Ctx, sink: Sink): void {
+function walkList(el: HtmlElement, kind: ListKind, depth: number, outer: Ctx, sink: Sink): void {
+  // What the list itself sets (a color, a font) reaches the text of its items.
+  const ctx: Ctx = { ...outer, marks: styledMarks(el, outer) };
   for (const child of el.children) {
     if (typeof child === 'string') {
       // Stray text directly in a list becomes an item of its own.
@@ -163,7 +191,7 @@ function walkList(el: HtmlElement, kind: ListKind, depth: number, ctx: Ctx, sink
 }
 
 function walkItem(el: HtmlElement, kind: ListKind, depth: number, ctx: Ctx, sink: Sink): void {
-  const inner: Ctx = { ...ctx, marks: styledMarks(el, ctx.marks), list: kind, indent: depth, align: alignOf(el) ?? ctx.align };
+  const inner: Ctx = { ...ctx, marks: styledMarks(el, ctx), list: kind, indent: depth, align: alignOf(el) ?? ctx.align };
   const before = sink.blocks.length;
   walkChildren(el, inner, sink);
   const content = takeInline(sink);
@@ -178,16 +206,19 @@ function addRule(ctx: Ctx, sink: Sink): void {
   sink.blocks.push(ctx.quote ? { kind: 'rule', quote: true } : { kind: 'rule' });
 }
 
-function walkTable(el: HtmlElement, ctx: Ctx, sink: Sink): void {
-  flushInline(ctx, sink);
+function walkTable(el: HtmlElement, outer: Ctx, sink: Sink): void {
+  flushInline(outer, sink);
+  // The color and the font given on the table, on a part of it or on a row reach the text of its cells.
+  const ctx: Ctx = { ...outer, marks: styledMarks(el, outer) };
   const rows: TableRow[] = [];
   for (const child of el.children) {
     if (typeof child === 'string') continue;
     if (child.tag === 'caption') walkContainer(child, ctx, sink); // its text: a paragraph before the table
     else if (child.tag === 'tr') readRow(child, ctx, rows, sink);
     else if (child.tag === 'thead' || child.tag === 'tbody' || child.tag === 'tfoot') {
+      const part: Ctx = { ...ctx, marks: styledMarks(child, ctx) };
       for (const tr of child.children) {
-        if (typeof tr !== 'string' && tr.tag === 'tr') readRow(tr, ctx, rows, sink);
+        if (typeof tr !== 'string' && tr.tag === 'tr') readRow(tr, part, rows, sink);
       }
     }
   }
@@ -195,7 +226,8 @@ function walkTable(el: HtmlElement, ctx: Ctx, sink: Sink): void {
   sink.blocks.push(ctx.quote ? { kind: 'table', rows, quote: true } : { kind: 'table', rows });
 }
 
-function readRow(tr: HtmlElement, ctx: Ctx, rows: TableRow[], sink: Sink): void {
+function readRow(tr: HtmlElement, outer: Ctx, rows: TableRow[], sink: Sink): void {
+  const ctx: Ctx = { ...outer, marks: styledMarks(tr, outer) };
   const cells: TableCell[] = [];
   for (const child of tr.children) {
     if (typeof child === 'string' || (child.tag !== 'td' && child.tag !== 'th')) continue;
@@ -206,7 +238,7 @@ function readRow(tr: HtmlElement, ctx: Ctx, rows: TableRow[], sink: Sink): void 
 }
 
 function readCell(el: HtmlElement, ctx: Ctx): TableCell {
-  const inner: Ctx = { marks: styledMarks(el, ctx.marks), align: alignOf(el), cell: true, dataImages: ctx.dataImages };
+  const inner: Ctx = { marks: styledMarks(el, ctx), align: alignOf(el), cell: true, dataImages: ctx.dataImages, styles: ctx.styles };
   const sub: Sink = { blocks: [], inline: [], space: null };
   walkChildren(el, inner, sub);
   flushInline(inner, sub);
@@ -326,23 +358,76 @@ function linkedMarks(el: HtmlElement, marks: Marks): Marks {
   return withLink(marks, link);
 }
 
-/** The last value of `name` in the element's `style`, lower-cased, `!important` dropped; `null` when not given. */
-function styleOf(el: HtmlElement, name: string): string | null {
+/** The last value of `name` in the element's `style` as it was written, `!important` dropped; `null` when not given. */
+function writtenStyleOf(el: HtmlElement, name: string): string | null {
   const style = el.attrs['style'];
   if (!style) return null;
   let found: string | null = null;
   for (const part of style.split(';')) {
     const colon = part.indexOf(':');
     if (colon < 0 || part.slice(0, colon).trim().toLowerCase() !== name) continue;
-    found = part.slice(colon + 1).replace(/!important/gi, '').trim().toLowerCase();
+    found = part.slice(colon + 1).replace(/!important/gi, '').trim();
   }
   return found;
 }
 
-/** Marks the element's own `style` turns on or off; every other property (colors, fonts, sizes) is ignored. */
-function styledMarks(el: HtmlElement, marks: Marks): Marks {
-  if (!el.attrs['style']) return marks;
+/** The last value of `name` in the element's `style`, lower-cased, `!important` dropped; `null` when not given. */
+function styleOf(el: HtmlElement, name: string): string | null {
+  return writtenStyleOf(el, name)?.toLowerCase() ?? null;
+}
+
+/** What a `<font>` gives its text with `color`, `face` and `size`; its `style`, read after, wins over them. */
+function fontMarks(el: HtmlElement, marks: Marks): Marks {
   let out = marks;
+  const color = el.attrs['color'] === undefined ? null : readAttributeColor(el.attrs['color']);
+  if (color) out = withStyle(out, 'color', color);
+  const face = el.attrs['face'] === undefined ? null : readFont(el.attrs['face']);
+  if (face) out = withStyle(out, 'font', face);
+  const size = el.attrs['size'] === undefined ? null : readFontTagSize(el.attrs['size']);
+  if (size) out = withStyle(out, 'size', size);
+  return out;
+}
+
+/**
+ * The color, the font and the size the element's own `style` gives its text. They reach the text from any element
+ * around it, as they do in a page; a background is the text's own only on an element that stands in a line. A value
+ * the document cannot keep changes nothing.
+ */
+function textStyles(el: HtmlElement, marks: Marks, short: FontShorthand | null): Marks {
+  let out = marks;
+  const color = styleOf(el, 'color');
+  if (color !== null) {
+    if (DEFAULT_COLOR.has(color)) out = withStyle(out, 'color', null);
+    else out = withStyle(out, 'color', readColor(color) ?? out.color ?? null);
+  }
+  // A longhand wins over the shorthand, as it does where it is written after it, which is how they are written.
+  const family = writtenStyleOf(el, 'font-family');
+  const font = (family === null ? null : readFont(family)) ?? short?.font ?? null;
+  if (font) out = withStyle(out, 'font', font);
+  const given = styleOf(el, 'font-size');
+  const size = (given === null ? null : readSize(given)) ?? short?.size ?? null;
+  if (size) out = withStyle(out, 'size', size);
+  if (!INLINE.has(el.tag)) return out;
+  const behind = styleOf(el, 'background-color');
+  const all = styleOf(el, 'background');
+  // A word processor marks a highlight with a property of its own beside the background.
+  const highlight = styleOf(el, 'mso-highlight');
+  const background = (behind === null ? null : readColor(behind)) ?? (all === null ? null : readBackground(all)) ?? (highlight === null ? null : readColor(highlight));
+  if (background) out = withStyle(out, 'background', background);
+  return out;
+}
+
+/** The marks and the styles the element's own `style` turns on or off for its text. */
+function styledMarks(el: HtmlElement, ctx: Ctx, marks: Marks = ctx.marks): Marks {
+  if (!el.attrs['style']) return marks;
+  const shorthand = writtenStyleOf(el, 'font');
+  const short = shorthand === null ? null : readFontShorthand(shorthand);
+  let out = ctx.styles ? textStyles(el, marks, short) : marks;
+  // The shorthand sets the weight and the slant too, to none where it names none; their longhands win over it.
+  if (short?.size) {
+    out = withMark(out, 'bold', short.bold);
+    out = withMark(out, 'italic', short.italic);
+  }
   const weight = styleOf(el, 'font-weight');
   if (weight === 'bold' || weight === 'bolder') out = withMark(out, 'bold', true);
   else if (weight === 'normal' || weight === 'lighter') out = withMark(out, 'bold', false);

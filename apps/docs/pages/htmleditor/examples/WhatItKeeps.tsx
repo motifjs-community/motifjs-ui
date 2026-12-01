@@ -3,7 +3,7 @@ import { Button, HtmlEditor, TextArea } from '@motifx-community/ui';
 
 const SAMPLE = [
   '<div onclick="alert(1)">A div with a click handler</div>',
-  '<p><span style="font-weight: 700">Bold by style</span>, <font color="red">the color dropped</font></p>',
+  '<p><span style="font-weight: 700">Bold by style</span>, <font color="red">a color kept</font>, <span style="position: fixed; letter-spacing: 3px">other styles dropped</span></p>',
   '<script>alert("never")</script>',
   '<p align="center">Centered by an old attribute</p>',
   '<p><a href="javascript:alert(1)">a javascript: link</a> and <a href="https://example.com">a safe one</a></p>',

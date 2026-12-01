@@ -628,6 +628,11 @@
     --_field-label-width: var(--mx-form-layout-field-label-width);
   }
 
+  /* html-editor: field — The editor's box: a text field's with a bar at its top, so a label has no line of text to float in. `label-mode` is the editor's own default, in place of the field's. */
+  .mx-html-editor {
+    --_field-label-mode: var(--mx-html-editor-field-label-mode);
+  }
+
   /* listbox: field — The list box's own box: a list, not a text field (its frame, fill, corners and states). */
   .mx-list-box {
     --_field-variant: var(--mx-listbox-field-variant);

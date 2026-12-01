@@ -1,5 +1,8 @@
 {
   "html-editor": {
+    "field": {
+      "label-mode": { "$value": "top" }
+    },
     "flow-gap": {
       "$value": "{markdown.flow-gap}"
     },
@@ -14,6 +17,40 @@
     },
     "handle-size": {
       "$value": "{space.2}"
+    },
+    "color-mark-size": {
+      "$value": "{space.1}"
+    },
+    "color-mark": {
+      "border-style": {
+        "$value": "solid"
+      },
+      "border-width": {
+        "$value": "{border.width.1}"
+      },
+      "border-color": {
+        "$value": "{color.stroke.control.strong}"
+      },
+      "radius": {
+        "$value": "{radius.xs}"
+      }
+    },
+    "font-list-width": {
+      "$value": {
+        "value": 7.5,
+        "unit": "rem"
+      }
+    },
+    "size-list-width": {
+      "$value": {
+        "value": 6.25,
+        "unit": "rem"
+      }
+    },
+    "lists": {
+      "gap": {
+        "$value": "{space.1}"
+      }
     },
     "bar": {
       "border-style": {

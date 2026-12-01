@@ -1219,6 +1219,22 @@ export interface UiStrings {
   htmlEditorSubscript: string;
   /** HtmlEditor: superscript text. */
   htmlEditorSuperscript: string;
+  /** HtmlEditor: the color of the text. */
+  htmlEditorTextColor: string;
+  /** HtmlEditor: the color behind the text. */
+  htmlEditorBackColor: string;
+  /** HtmlEditor: the font of the text. */
+  htmlEditorFontFamily: string;
+  /** HtmlEditor: the size of the text. */
+  htmlEditorFontSize: string;
+  /** HtmlEditor: the choice that takes the font off the text, in the list of fonts. */
+  htmlEditorDefaultFont: string;
+  /** HtmlEditor: the choice that takes the size off the text, in the list of sizes. */
+  htmlEditorDefaultSize: string;
+  /** HtmlEditor: the button that takes the color off the text, in the color dialog. */
+  htmlEditorAutomaticColor: string;
+  /** HtmlEditor: the button that takes the color behind the text away, in the color dialog. */
+  htmlEditorNoColor: string;
   /** HtmlEditor: a bulleted list. */
   htmlEditorBulletList: string;
   /** HtmlEditor: a numbered list. */

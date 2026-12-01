@@ -2627,6 +2627,14 @@
     --_html-editor-item-gap: var(--mx-html-editor-item-gap);
     --_html-editor-min-height: var(--mx-html-editor-min-height);
     --_html-editor-handle-size: var(--mx-html-editor-handle-size);
+    --_html-editor-color-mark-size: var(--mx-html-editor-color-mark-size);
+    --_html-editor-font-list-width: var(--mx-html-editor-font-list-width);
+    --_html-editor-size-list-width: var(--mx-html-editor-size-list-width);
+    --_html-editor-color-mark-border-style: var(--mx-html-editor-color-mark-border-style);
+    --_html-editor-color-mark-border-width: var(--mx-html-editor-color-mark-border-width);
+    --_html-editor-color-mark-border-color: var(--mx-html-editor-color-mark-border-color);
+    --_html-editor-color-mark-radius: var(--mx-html-editor-color-mark-radius);
+    --_html-editor-lists-gap: var(--mx-html-editor-lists-gap);
     --_html-editor-bar-border-style: var(--mx-html-editor-bar-border-style);
     --_html-editor-bar-border-bottom-width: var(--mx-html-editor-bar-border-bottom-width);
     --_html-editor-bar-border-bottom-color: var(--mx-html-editor-bar-border-bottom-color);

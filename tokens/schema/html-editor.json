@@ -18,7 +18,37 @@
       "$type": "dimension",
       "$description": "The size of a handle that resizes the selected image."
     },
+    "color-mark-size": {
+      "$type": "dimension",
+      "$description": "The height of the line under the glyph of a color command."
+    },
+    "font-list-width": {
+      "$type": "dimension",
+      "$description": "The width of the list of fonts in the ribbon."
+    },
+    "size-list-width": {
+      "$type": "dimension",
+      "$description": "The width of the list of sizes in the ribbon."
+    },
+    "$places": {
+      "field": {
+        "$description": "The editor's box: a text field's with a bar at its top, so a label has no line of text to float in. `label-mode` is the editor's own default, in place of the field's.",
+        "selector": ".mx-html-editor",
+        "part": "field",
+        "tokens": [
+          "label-mode"
+        ]
+      }
+    },
     "$units": {
+      "lists": {
+        "$description": "The lists of fonts and sizes side by side in the ribbon: the space between them.",
+        "selector": ".mx-html-editor__lists"
+      },
+      "color-mark": {
+        "$description": "The line under the glyph of a color command, in the color the selected text has: its frame, which shows where the text has none.",
+        "selector": ".mx-html-editor__color-mark"
+      },
       "bar": {
         "$description": "The toolbar's place over the text: the line under it is a side of its frame.",
         "selector": ".mx-html-editor__bar"
