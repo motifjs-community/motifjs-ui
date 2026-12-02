@@ -48,6 +48,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   were drawn over the rows below them for a frame or two, until those rows moved; with several details open the page
   flickered at each change. What lies past the height the rows below were placed for is now not drawn until they
   have moved (`clip-path`), so nothing ever lies over them.
+- `DataGrid` edit form and rows whose text wraps: the same for them. The form was drawn whole over the rows below
+  for two frames when it opened and for one when a message made it taller, and a row whose text was edited longer
+  for one frame; now neither is drawn past the room the rows below were placed for until they have moved.
 - `HtmlEditor` in a design language that floats the labels of its fields (`material`): the text area was as narrow
   as its text and stood at the end of the box, and the label lay over the bar. The label's mode is the editor's own
   now (token `html-editor.field.label-mode`, `top` in every language), and a label asked to float stays above the box.

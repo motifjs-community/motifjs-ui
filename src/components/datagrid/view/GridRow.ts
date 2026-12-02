@@ -16,6 +16,7 @@ import { createDragHandle } from './drag-handle';
 import { createExpandButton, drawExpandButton } from './expand-button';
 import type { ResolvedAction } from './resolved-action';
 import { RowActions } from './RowActions';
+import { clipToRoom } from './room-clip';
 import { givenValue } from '../../../core/given-field';
 import { readField } from '../model/read-field';
 
@@ -127,8 +128,11 @@ export class GridRow<T> {
     });
   }
 
-  /** Shows grid row `index` at `top`. Visibility and position change at once, so a cell can take focus right after. */
-  use(index: number, row: T | undefined, rowId: string | undefined, top: number) {
+  /**
+   * Shows grid row `index` at `top`. Visibility and position change at once, so a cell can take focus right after. `room`
+   * is the height the rows after it were placed for while rows are measured (a column wraps); `null` while they are not.
+   */
+  use(index: number, row: T | undefined, rowId: string | undefined, top: number, room: number | null) {
     if (this.index !== index || this.row !== row || this.rowId !== rowId) {
       this.index = index;
       this.row = row;
@@ -138,6 +142,8 @@ export class GridRow<T> {
     }
     kept(this.part, true);
     css(this.part, 'transform', `translateY(${top}px)`);
+    // A text edited longer: never over the rows after it while they catch up.
+    clipToRoom(this.part, room);
   }
 
   /**
@@ -173,6 +179,7 @@ export class GridRow<T> {
       this.draw();
     }
     kept(this.part, false);
+    clipToRoom(this.part, null);
   }
 
   /** Puts the cells in display order and numbers the visible ones; while columns are virtual, only the columns drawn have their cells in the row. */

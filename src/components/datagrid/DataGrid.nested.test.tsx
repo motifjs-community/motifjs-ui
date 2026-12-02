@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { reactive } from '@motifx/core';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mount, settled } from '../../../tests/helpers';
 import { classesOf, inner, selectorsOf, split, stateful, steps } from '../../../tests/selector-steps';
 import { DataGrid } from './DataGrid';
@@ -283,6 +283,54 @@ describe('a grid inside a grid', () => {
     s.wrap = false;
     await settle();
     expect([given(dataRow(), 'block-size'), given(cell('field_2'), 'white-space'), given(cell('n'), 'contain')]).toEqual(['', '', '']);
+    await grid.dispose();
+  });
+
+  it('draws no more of a row whose text wraps than the room the rows after it stand for, and all of it once none wraps', async () => {
+    const s = reactive({ wrap: true });
+    let tall = 90;
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
+      if (!this.matches('.mx-data-grid__body > .mx-data-grid__row') || this.classList.length !== 1) return 0;
+      return this.querySelector('[data-field="id"]')?.textContent === '2' ? tall : 36;
+    });
+    const grid = sized(
+      mount(
+        new DataGrid<Row>({
+          rowKey: 'id',
+          rows: makeRows(),
+          rowHeight: 36,
+          locale: 'en-US',
+          columns: [
+            { field: 'id', title: 'Id', type: 'number', width: 60 },
+            { field: 'field_2', title: 'F2', width: 120, wrap: () => s.wrap },
+          ],
+        }),
+      ),
+    );
+    await settle();
+    const rowOf = (id: number) => own(grid, '.mx-data-grid__body > .mx-data-grid__row').find((row) => row.querySelector('[data-field="id"]')?.textContent === String(id))!;
+    const y = (el: HTMLElement) => Number(/(-?[\d.]+)px\)$/.exec(el.style.transform)![1]);
+    /** For rows 1 to 3: what is drawn of each, and the room between its top and the next row. */
+    const rooms = () => [1, 2, 3].map((id) => ({ id, drawn: Number(/100% - ([\d.]+)px/.exec(rowOf(id).style.clipPath)?.[1]), room: y(rowOf(id + 1)) - y(rowOf(id)) }));
+    expect(rooms()).toEqual([
+      { id: 1, drawn: 36, room: 36 },
+      { id: 2, drawn: 90, room: 90 },
+      { id: 3, drawn: 36, room: 36 },
+    ]);
+    // Its text longer, the row drawn again: measured again, drawn as tall as the room the rows after it moved down to leave.
+    tall = 150;
+    grid.repaintRows([2]);
+    await settle();
+    expect(rooms()).toEqual([
+      { id: 1, drawn: 36, room: 36 },
+      { id: 2, drawn: 150, room: 150 },
+      { id: 3, drawn: 36, room: 36 },
+    ]);
+    // No column wraps: rows of one height, drawn whole.
+    s.wrap = false;
+    await settle();
+    expect(own(grid, '.mx-data-grid__body > .mx-data-grid__row').map((row) => row.style.clipPath).filter(Boolean)).toEqual([]);
+    vi.restoreAllMocks();
     await grid.dispose();
   });
 

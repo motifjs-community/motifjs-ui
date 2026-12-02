@@ -240,6 +240,36 @@ describe('form mode', () => {
     vi.restoreAllMocks();
     await grid.dispose();
   });
+
+  it('draws no more of the form than the room the rows after it stand for, a row before it is measured', async () => {
+    let tall = 0;
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
+      return this.classList.contains('mx-data-grid__form-row') ? tall : 0;
+    });
+    const { grid } = make({ settings: { editable: true, editMode: 'form' } }, makeRows(50));
+    await settle();
+    const y = (el: HTMLElement) => Number(/(-?[\d.]+)px\)$/.exec(el.style.transform)![1]);
+    const room = () => ({ drawn: Number(/100% - ([\d.]+)px/.exec(formRow(grid)!.style.clipPath)?.[1]), room: y(rowEl(grid, 2)!) - y(formRow(grid)!) });
+    // Not measured yet: the rows after it stand for its row, and no more of it is drawn.
+    grid.editRow(1);
+    await settle();
+    expect(room()).toEqual({ drawn: 36, room: 36 });
+    // Measured (a test document tells a size when the form is first shown): drawn as tall as the room the rows after it
+    // moved down to leave.
+    grid.cancelEditData();
+    await settle();
+    tall = 200;
+    grid.editRow(1);
+    await settle();
+    expect(room()).toEqual({ drawn: 200, room: 200 });
+    // Closed: the rows are drawn whole again.
+    grid.cancelEditData();
+    await settle();
+    expect(formRow(grid)).toBeNull();
+    expect(Array.from(grid.element.querySelectorAll<HTMLElement>('.mx-data-grid__body > .mx-data-grid__row')).map((r) => r.style.clipPath).filter(Boolean)).toEqual([]);
+    vi.restoreAllMocks();
+    await grid.dispose();
+  });
   it('never sends the form element; Enter in its only field saves', async () => {
     const { grid, adapter } = make({ settings: { editable: true, editMode: 'form' }, form: { items: ['name'] } });
     await settle();

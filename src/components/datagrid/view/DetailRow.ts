@@ -3,6 +3,7 @@ import type { DetailContext } from '../detail-context';
 import type { GridModel } from '../model/GridModel';
 import { AdaptiveForm } from './AdaptiveForm';
 import type { DetailHost } from './detail-host';
+import { clipToRoom } from './room-clip';
 import { textPart } from '../../../core/draw-parts';
 import { css, mark, put } from '../../../core/part-writes';
 
@@ -92,10 +93,8 @@ export class DetailRow<T> {
     mark(this.part, 'hidden', false);
     css(this.part, 'inline-size', `${width}px`);
     css(this.part, 'transform', `translate(${left}px, ${top}px)`);
-    // Its content grows at once (items added, a grid inside loaded), the rows after it move with the next round, once
-    // its new size is measured: drawn whole meanwhile, it would lie over them for a frame. What lies past `room` is
-    // left undrawn until they have moved. The clip leaves its size alone, so the size watch sees how tall it grew.
-    css(this.part, 'clip-path', room === null ? '' : `inset(-100vmax -100vmax max(0px, calc(100% - ${Math.max(0, room)}px)) -100vmax)`);
+    // Items added, a grid inside loaded: never over the rows after it while they catch up.
+    clipToRoom(this.part, room);
     const label = this.model.text(this.kind === 'adaptive' ? 'gridAdaptiveOf' : 'gridDetailsOf', { row: this.model.formatter.count(index + 1) });
     put(this.boxPart, 'aria-label', label);
     // Grouped, the grid is a tree: the details sit at the level of their row.
@@ -122,7 +121,7 @@ export class DetailRow<T> {
     this.drawn = false;
     mark(this.part, 'hidden', true);
     css(this.part, 'transform', '');
-    css(this.part, 'clip-path', '');
+    clipToRoom(this.part, null);
     this.index = -1;
   }
 

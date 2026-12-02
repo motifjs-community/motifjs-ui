@@ -1,7 +1,8 @@
 /**
  * Real-browser checks of a DataGrid column that wraps its text (10,000 notes): rows as tall as their notes and none over
  * another, the first row in view steady while rows are measured and when the grid narrows, scrolling up without jumps,
- * Ctrl+End, Page Down, the switch back to rows of one height, an edit that shortens a row, and axe.
+ * Ctrl+End, Page Down, the switch back to rows of one height, an edit that shortens a row, one that makes it longer and
+ * never lies over the next row while the rows after it move, and axe.
  */
 export default async function ({ page, base, check, axeSource }) {
   // A bounded wait on a state in the page; the check after it reads whatever state was reached.
@@ -122,6 +123,35 @@ export default async function ({ page, base, check, axeSource }) {
   r = await rows();
   const edited = r.list.find((x) => x.id === tall.id);
   check('wrapped notes: a note edited to one line makes its row one height, the rows after it follow', !!edited && edited.h === r.base && apart(r.list).length === 0, JSON.stringify({ tall, edited }));
+
+  // The same note made long again: the row grows at once, the rows after it move once it is measured. Every frame shown
+  // meanwhile: what is drawn of it never lies over the next row (past the height that row was placed for, it is not drawn
+  // until the row has moved).
+  await note.dblclick();
+  await page.keyboard.press('Control+A');
+  await page.keyboard.type('A note that goes on and on, long enough to take several lines in its column. '.repeat(4).trim());
+  await grid.evaluate((el, id) => {
+    window.__wrapOver = null;
+    const rowOf = () => [...el.querySelectorAll('.mx-data-grid__body > .mx-data-grid__row')].find((x) => x.getClientRects().length && x.querySelector('[data-field="id"]')?.textContent === id);
+    const was = rowOf().getBoundingClientRect().height;
+    const over = [];
+    const start = performance.now();
+    const look = () => {
+      const row = rowOf();
+      const next = row && el.querySelector(`.mx-data-grid__body > .mx-data-grid__row[aria-rowindex="${Number(row.getAttribute('aria-rowindex')) + 1}"]`);
+      if (row && next) {
+        const rect = row.getBoundingClientRect();
+        const room = /100% - ([\d.]+)px/.exec(row.style.clipPath);
+        over.push(Math.round(rect.top + (room ? Math.min(rect.height, Number(room[1])) : rect.height) - next.getBoundingClientRect().top));
+      }
+      if (performance.now() - start < 600) requestAnimationFrame(() => setTimeout(look, 0));
+      else window.__wrapOver = { frames: over.length, most: Math.max(...over), grew: Math.round(rowOf().getBoundingClientRect().height - was) };
+    };
+    requestAnimationFrame(() => setTimeout(look, 0));
+  }, tall.id);
+  await page.keyboard.press('Enter');
+  const grow = await (await page.waitForFunction(() => window.__wrapOver, null, { timeout: 5000 })).jsonValue();
+  check('wrapped notes: a note edited longer never lies over the next row while the rows after it move', grow.grew > 40 && grow.frames > 5 && grow.most <= 1, JSON.stringify(grow));
 
   await page.addScriptTag({ content: axeSource });
   const violations = await page.evaluate(async () => (await window.axe.run(document.querySelector('section[aria-labelledby="wrap"]'))).violations.map((v) => v.id));

@@ -9,6 +9,7 @@ import { GROUP_FOOTER, GROUP_LOOK, GROUP_SUMMARY, GROUP_TEXT, ROW_CELLS, ROW_ACT
 import type { ActionWidths } from './ActionWidths';
 import type { DetailHost } from './detail-host';
 import { DetailRow } from './DetailRow';
+import { clipToRoom } from './room-clip';
 import { GridRow } from './GridRow';
 import { GroupFooterRow } from './GroupFooterRow';
 import { GroupRow } from './GroupRow';
@@ -1031,7 +1032,8 @@ export class GridBody<T> extends Component<HTMLDivElement> {
       else if (footer) footers.set(i, footer);
       else if (i !== formAt) rows.push(i);
     }
-    this.placeForm(formAt, formAt >= 0 && localOf(formAt) >= 0 ? top(localOf(formAt)) : -1, view);
+    const formLocal = formAt >= 0 ? localOf(formAt) : -1;
+    this.placeForm(formAt, formLocal >= 0 ? top(formLocal) : -1, formLocal >= 0 ? g.rowHeightOf(formLocal) : 0, view);
     this.placeGroups(groups, top, localOf);
     this.placeFooters(footers, top, localOf);
 
@@ -1057,8 +1059,9 @@ export class GridBody<T> extends Component<HTMLDivElement> {
     const keep = new Map<number, GridRow<T>>();
     rows.forEach((i, n) => {
       const row = assigned[n] ?? free.pop() ?? this.createRow();
-      const at = top(localOf(i));
-      row.use(i, grid.rowAt(i), idOf[n], at);
+      const l = localOf(i);
+      const at = top(l);
+      row.use(i, grid.rowAt(i), idOf[n], at, this.wrapping ? g.rowHeightOf(l) : null);
       this.laidTop.set(row.part, at);
       keep.set(i, row);
     });
@@ -1240,8 +1243,11 @@ export class GridBody<T> extends Component<HTMLDivElement> {
     onLayout(detail.part, 'size', (size) => this.detailResized(detail, size), { owner: this });
   }
 
-  /** The edit form's row: at its row's place, as wide as the viewport and kept in it while the rows scroll sideways. */
-  private placeForm(index: number, top: number, view: GridBody<T>['lastView']) {
+  /**
+   * The edit form's row: at its row's place, as wide as the viewport and kept in it while the rows scroll sideways. `room` is
+   * the height the rows after it were placed for (the form's height as last measured, a row's before it was).
+   */
+  private placeForm(index: number, top: number, room: number, view: GridBody<T>['lastView']) {
     const form = this.form;
     if (!form) return;
     kept(form.part, top >= 0);
@@ -1250,6 +1256,8 @@ export class GridBody<T> extends Component<HTMLDivElement> {
     put(form.cell, 'aria-colspan', String(Math.max(1, this.visible.length)));
     css(form.part, 'inline-size', `${view.width}px`);
     css(form.part, 'transform', `translate(${view.left}px, ${top}px)`);
+    // Shown, a message added: never over the rows after it while they catch up.
+    clipToRoom(form.part, room);
   }
 
   /** Group rows: the one that showed a group keeps it, the others take the rest. */
