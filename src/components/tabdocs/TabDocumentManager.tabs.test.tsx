@@ -381,6 +381,7 @@ describe('TabDocumentManager: menus', () => {
       'Reopen closed',
       'Close all',
       'Close saved',
+      'Close group',
       'Lock group',
       'Split right',
       'Split down',
@@ -393,6 +394,8 @@ describe('TabDocumentManager: menus', () => {
       'Move into new window',
     ]);
     expect(menuItem(m, 'Reopen closed').getAttribute('aria-disabled')).toBe('true');
+    // The last group never closes.
+    expect(menuItem(m, 'Close group').getAttribute('aria-disabled')).toBe('true');
     menuItem(m, 'New document').click();
     expect(titles(m)).toEqual(['Untitled-1']);
     strip.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
@@ -401,6 +404,51 @@ describe('TabDocumentManager: menus', () => {
     menuItem(m, 'Lock group').click();
     expect(m.groups[0].locked).toBe(true);
     expect(rightClick(m.groups[0].element.querySelector('.mx-tabdocs__panels')!)).toBe(false);
+  });
+
+  it('a split with no document to take along opens an empty group, which its menus and the close keys close; never the last one', async () => {
+    const m = manager();
+    m.open(doc('A'));
+    const disabled = (names: string[]) => names.map((n) => menuItem(m, n).getAttribute('aria-disabled') === 'true');
+    headers(m)[0].focus();
+    // The group's only document cannot be open twice: the new group starts empty.
+    press('\\', { ctrlKey: true });
+    expect(m.groups.map((g) => g.documents.length)).toEqual([1, 0]);
+    expect(m.activeGroup).toBe(m.groups[1]);
+    // Its "…" list: nothing in it to close, the group itself closes.
+    m.showOpenList(m.groups[1]);
+    await settle();
+    expect(disabled(['Close all', 'Close saved', 'Close group'])).toEqual([true, true, false]);
+    menuItem(m, 'Close group').click();
+    await settle();
+    expect(m.groups).toHaveLength(1);
+    // Its strip menu.
+    m.split(m.groups[0], 'right');
+    rightClick(m.groups[1].element.querySelector('.mx-tabdocs__strip')!);
+    expect(disabled(['Close all', 'Close saved', 'Close group'])).toEqual([true, true, false]);
+    menuItem(m, 'Close group').click();
+    await settle();
+    expect(m.groups).toHaveLength(1);
+    // The close key and the key that closes the group's documents.
+    const chords: [string, KeyboardEventInit][][] = [[['w', { ctrlKey: true }]], [['k', { ctrlKey: true }], ['w', {}]]];
+    for (const chord of chords) {
+      headers(m)[0].focus();
+      press('\\', { ctrlKey: true });
+      expect(m.groups.map((g) => g.documents.length)).toEqual([1, 0]);
+      for (const [key, init] of chord) press(key, init);
+      await settle();
+      expect(m.groups).toHaveLength(1);
+      expect(m.groups[0].element.contains(document.activeElement)).toBe(true);
+    }
+    expect(titles(m)).toEqual(['A']);
+    // The last group stays, empty, whatever closes in it.
+    headers(m)[0].focus();
+    press('w', { ctrlKey: true });
+    await settle();
+    expect(titles(m)).toEqual([]);
+    expect(press('w', { ctrlKey: true })).toBe(false);
+    await settle();
+    expect(m.groups).toHaveLength(1);
   });
 
   it('the "…" list shows the group\'s documents to search and open, with its commands', async () => {

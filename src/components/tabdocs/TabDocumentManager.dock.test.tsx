@@ -387,6 +387,7 @@ describe('TabDocumentManager: floating windows', () => {
       'Reopen closed',
       'Close all',
       'Close saved',
+      'Close group',
       'Lock group',
       'Split right',
       'Split down',

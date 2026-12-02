@@ -23,6 +23,7 @@ const TEXTS: Record<TabMenuCommand, keyof UiStrings> = {
   closeLeft: 'tabDocsCloseLeft',
   closeSaved: 'tabDocsCloseSaved',
   closeAll: 'tabDocsCloseAll',
+  closeGroup: 'tabDocsCloseGroup',
   keepOpen: 'tabDocsKeepOpen',
   pin: 'tabDocsPin',
   unpin: 'tabDocsUnpin',
@@ -170,6 +171,8 @@ export class TabMenus {
         [
           ['closeAll', tabs.some(closable), keys.closeAllTabs[0]],
           ['closeSaved', tabs.some((d) => !d.dirty && closable(d)), keys.closeSavedTabs[0]],
+          // A group with no documents has no tab to close it by: a split that had none to take along opens one.
+          ['closeGroup', m.mayCloseGroup(group)],
         ],
         [[group.locked ? 'unlock' : 'lock'], m.hiddenDocuments.length ? ['showHidden'] : null],
         [['splitRight', true, keys.splitRight[0]], ['splitDown'], ['moveGroupTo', m.allowDragGroups && m.dragPeers().some((p) => p.groups.some((g) => g !== group))]],

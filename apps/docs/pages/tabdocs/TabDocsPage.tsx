@@ -12,7 +12,7 @@ const PROPS = [
   ['label', '`Bind<string>`', "`''`", 'Names the manager, making it a `region` landmark. This is the same property as `text`.'],
   ['closeButton', "`Bind<'always' | 'active' | 'never'>`", "`'always'`", 'Which tabs show a close button: every tab, the active tab and the tab under the pointer, or none. A document with `closable: false` shows none.'],
   ['contentLifetime', "`Bind<'keep' | 'lazy' | 'dispose'>`", "`'keep'`", 'When content is created and how long it lives (see below). A document\'s own value takes precedence.'],
-  ['closeEmptyGroups', '`Bind<boolean>`', '`true`', 'Closes a group when it has no documents left. The last group never closes.'],
+  ['closeEmptyGroups', '`Bind<boolean>`', '`true`', 'Closes a group when it has no documents left. The last group never closes. A group that a split opens empty stays until it is closed with "Close group" in its menus, or with the close keys while it is active.'],
   ['openPosition', "`Bind<'afterActive' | 'end' | 'start'>`", "`'afterActive'`", 'Where `open` places a tab when no `index` is given.'],
   ['afterClose', "`Bind<'recent' | 'left' | 'right'>`", "`'recent'`", 'Which tab becomes active when the active tab closes: the most recently used tab, or a neighbor.'],
   ['activation', "`Bind<'auto' | 'manual'>`", "`'auto'`", 'With `auto`, the arrow keys activate the tab they reach. With `manual`, Enter or Space activates it.'],
@@ -98,9 +98,9 @@ const LIFETIME = [
 
 const KEYS = [
   ['Alt + Page Down / Page Up (Ctrl + Page Down / Up)', 'Moves to the next or previous tab of the active group, wrapping around at the ends (`nextTab`, `previousTab`).'],
-  ['Ctrl + Alt + W (Ctrl + W)', 'Closes the active document (`closeTab`).'],
+  ['Ctrl + Alt + W (Ctrl + W)', 'Closes the active document, or the active group when it has no documents and is not the last one (`closeTab`).'],
   ['Ctrl + Alt + 1 … 9 (Ctrl + 1 … 9)', 'Sets focus on group 1 to 9 (`focusGroup`, written as `Ctrl+Alt+{n}`).'],
-  ['Ctrl + \\', 'Splits the active group to the right. The active document moves to the new group if it is not the only one, otherwise a copy opens there (`splitRight`).'],
+  ['Ctrl + \\', 'Splits the active group to the right. The active document moves to the new group if it is not the only one. If it is, a copy opens there when it can be open twice (`allowDuplicate`), otherwise the new group starts empty, ready for a document to be dragged into it (`splitRight`).'],
   ['Right / Left, Home / End (on a tab)', 'Moves to the next, previous, first or last tab, which also activates it unless `activation` is manual (`stripNext`, `stripPrevious`, `stripFirst`, `stripLast`).'],
   ['Enter, Space (on a tab)', 'Activates the tab.'],
   ['Delete (on a tab)', 'Closes the tab (`closeFocusedTab`).'],

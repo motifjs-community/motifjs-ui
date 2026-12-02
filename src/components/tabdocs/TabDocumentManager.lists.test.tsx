@@ -63,7 +63,7 @@ describe('TabDocumentManager: the "…" menu of documents', () => {
     expect(p.querySelector('[role="listbox"], [role="option"], .mx-list-box')).toBeNull();
     expect(Array.from(p.querySelectorAll(':scope .mx-menu')).map((menu) => menu.className)).toEqual(['mx-tabdocs__documents mx-menu', 'mx-tabdocs__commands mx-menu']);
     expect(documentItems(m).map(label)).toEqual(['index.ts', 'app.ts', 'R&D.md']);
-    expect(commandItems(m).map(label)).toEqual(['Close all', 'Close saved', 'Lock group']);
+    expect(commandItems(m).map(label)).toEqual(['Close all', 'Close saved', 'Close group', 'Lock group']);
     // The commands keep the documents' mark column: their texts line up.
     expect(p.querySelector('.mx-tabdocs__commands')!.hasAttribute('data-icons')).toBe(true);
     const between = p.querySelector('.mx-tabdocs__list')!.nextElementSibling as HTMLElement;
@@ -136,11 +136,11 @@ describe('TabDocumentManager: the "…" menu of documents', () => {
     m.showOpenList();
     await settle();
     const walked: string[] = [];
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < 8; i++) {
       press('ArrowDown');
       walked.push(focused());
     }
-    expect(walked).toEqual(['index.ts', 'app.ts', 'R&D.md', 'Close all', 'Close saved', 'Lock group', 'input']);
+    expect(walked).toEqual(['index.ts', 'app.ts', 'R&D.md', 'Close all', 'Close saved', 'Close group', 'Lock group', 'input']);
     press('ArrowUp');
     expect(focused()).toBe('Lock group');
     press('ArrowDown');

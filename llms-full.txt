@@ -36430,9 +36430,9 @@ The keys work while focus is inside the manager. Each one is a list of key combi
 | Key | Description |
 | --- | --- |
 | `Alt + Page Down / Page Up (Ctrl + Page Down / Up)` | Moves to the next or previous tab of the active group, wrapping around at the ends (`nextTab`, `previousTab`). |
-| `Ctrl + Alt + W (Ctrl + W)` | Closes the active document (`closeTab`). |
+| `Ctrl + Alt + W (Ctrl + W)` | Closes the active document, or the active group when it has no documents and is not the last one (`closeTab`). |
 | `Ctrl + Alt + 1 … 9 (Ctrl + 1 … 9)` | Sets focus on group 1 to 9 (`focusGroup`, written as `Ctrl+Alt+{n}`). |
-| `Ctrl + \` | Splits the active group to the right. The active document moves to the new group if it is not the only one, otherwise a copy opens there (`splitRight`). |
+| `Ctrl + \` | Splits the active group to the right. The active document moves to the new group if it is not the only one. If it is, a copy opens there when it can be open twice (`allowDuplicate`), otherwise the new group starts empty, ready for a document to be dragged into it (`splitRight`). |
 | `Right / Left, Home / End (on a tab)` | Moves to the next, previous, first or last tab, which also activates it unless `activation` is manual (`stripNext`, `stripPrevious`, `stripFirst`, `stripLast`). |
 | `Enter, Space (on a tab)` | Activates the tab. |
 | `Delete (on a tab)` | Closes the tab (`closeFocusedTab`). |
@@ -36487,7 +36487,7 @@ All text comes from `uiLocale.strings` (`tabDocs…`: group and strip names, “
 | `label` | `Bind<string>` | `''` | Names the manager, making it a `region` landmark. This is the same property as `text`. |
 | `closeButton` | `Bind<'always' \| 'active' \| 'never'>` | `'always'` | Which tabs show a close button: every tab, the active tab and the tab under the pointer, or none. A document with `closable: false` shows none. |
 | `contentLifetime` | `Bind<'keep' \| 'lazy' \| 'dispose'>` | `'keep'` | When content is created and how long it lives (see below). A document's own value takes precedence. |
-| `closeEmptyGroups` | `Bind<boolean>` | `true` | Closes a group when it has no documents left. The last group never closes. |
+| `closeEmptyGroups` | `Bind<boolean>` | `true` | Closes a group when it has no documents left. The last group never closes. A group that a split opens empty stays until it is closed with "Close group" in its menus, or with the close keys while it is active. |
 | `openPosition` | `Bind<'afterActive' \| 'end' \| 'start'>` | `'afterActive'` | Where `open` places a tab when no `index` is given. |
 | `afterClose` | `Bind<'recent' \| 'left' \| 'right'>` | `'recent'` | Which tab becomes active when the active tab closes: the most recently used tab, or a neighbor. |
 | `activation` | `Bind<'auto' \| 'manual'>` | `'auto'` | With `auto`, the arrow keys activate the tab they reach. With `manual`, Enter or Space activates it. |
@@ -37858,6 +37858,7 @@ export function fileDocument(path: string, extra: TabDocumentOptions = {}): TabD
 | --- | --- | --- |
 | `close` | Close | Closes the tab. Its key is shown next to it. |
 | `closeOthers, closeRight, closeLeft, closeSaved, closeAll` | Close others / to the right / to the left / saved / all | Pinned tabs stay while `keepPinned` is on. |
+| `closeGroup` | Close group (empty strip) | Closes the group's documents, and then the group. Disabled on the last group, and when one of its documents cannot close. The only way to close a group with no documents, along with the close keys. |
 | `copyTitle` | Copy the title | Copies it to the clipboard. |
 | `keepOpen` | Keep open | Available only on a preview tab. |
 | `pin, unpin` | Pin / Unpin | Shows whichever applies. |
@@ -38067,13 +38068,13 @@ A page in a browser tab never receives Ctrl+W, Ctrl+Tab, Ctrl+Shift+T, Ctrl+Page
 
 | Browser tab | Installed app | Description |
 | --- | --- | --- |
-| `Ctrl + Alt + W` | Ctrl + W, Ctrl + F4 | Closes the active document (`closeTab`). |
+| `Ctrl + Alt + W` | Ctrl + W, Ctrl + F4 | Closes the active document, or the active group when it has no documents and is not the last one (`closeTab`). |
 | `Alt + Page Down / Page Up` | Ctrl + Page Down / Page Up | Moves to the next or previous tab (`nextTab`, `previousTab`). |
 | `Ctrl + Alt + 1 … 9` | Ctrl + 1 … 9 | Sets focus on a group (`focusGroup`). |
 | `Ctrl + E, Ctrl + Shift + E` | Ctrl + Tab, Ctrl + Shift + Tab | Opens the recently used list and moves through it while Ctrl is held. Releasing Ctrl opens the highlighted document (`recentNext`, `recentPrevious`). |
 | `Alt + Left / Right` | Same | Moves back and forward (`goBack`, `goForward`). |
 | `Ctrl + Alt + Shift + T` | Ctrl + Shift + T | Reopens the most recently closed document (`reopenClosed`). |
-| `Ctrl + K, then W / U` | Same | Closes the group's documents, or its saved documents (`closeAllTabs`, `closeSavedTabs`). |
+| `Ctrl + K, then W / U` | Same | Closes the group's documents, or its saved documents (`closeAllTabs`, `closeSavedTabs`). In a group with no documents, W closes the group, unless it is the last one. |
 | `Ctrl + K, then Enter` | Same | Keeps a preview tab open (`keepOpen`). |
 | `Ctrl + K, then Shift + Enter` | Same | Pins or unpins the active document (`togglePin`). |
 | `Ctrl + K, then Ctrl + P` | Same | Opens the "…" list (`showOpenList`). |
@@ -38122,7 +38123,7 @@ new TabDocumentManager({ keyPreset: 'desktop', keys: { closeTab: ['Ctrl+Q'] } })
 
 | Member | Returns | Description |
 | --- | --- | --- |
-| `showOpenList(group?)` | `boolean` | Opens a group's "…" list, to search and open documents, close all, close saved, and lock or unlock. |
+| `showOpenList(group?)` | `boolean` | Opens a group's "…" list, to search and open documents, close all, close saved, close the group, and lock or unlock. |
 | `showRecentList(by?)` | `boolean` | Opens the recently used list, with the next document (or the last, with `-1`) highlighted. |
 | `goBack(), goForward()` | `boolean` | Activates the previous or next document in the history, in any group. `canGoBack` and `canGoForward` indicate whether one exists (reactive). |
 | `reopenClosed()` | `TabDocument \| null` | Reopens the most recently closed document, in its original group and position. `closedDocuments` lists them (reactive). |

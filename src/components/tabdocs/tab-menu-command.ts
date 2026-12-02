@@ -8,6 +8,7 @@ export type TabMenuCommand =
   | 'closeLeft'
   | 'closeSaved'
   | 'closeAll'
+  | 'closeGroup'
   | 'keepOpen'
   | 'pin'
   | 'unpin'

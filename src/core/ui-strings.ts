@@ -337,6 +337,7 @@ export interface UiStrings {
   tabDocsCloseLeft: string;
   tabDocsCloseSaved: string;
   tabDocsCloseAll: string;
+  tabDocsCloseGroup: string;
   tabDocsKeepOpen: string;
   tabDocsPin: string;
   tabDocsUnpin: string;

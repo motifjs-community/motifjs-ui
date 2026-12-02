@@ -1973,9 +1973,12 @@ export class TabDocumentManager extends FocusContainer<HTMLDivElement, TabDocume
       const list = (this.parts.openList ??= new DocumentList(this, 'open'));
       const anchor = target.moreButtonPart ?? target.stripPart;
       const compact = target.isCompact;
+      const keep = this.keepPinned;
+      const closable = (d: TabDocument) => d.closable && !(keep && d.pinned);
       const commands: MenuItem[] = [
-        { text: this.textOf('tabDocsCloseAll'), beginGroup: compact, click: () => void this.closeMany([...target.documents], undefined, true) },
-        { text: this.textOf('tabDocsCloseSaved'), click: () => void this.closeMany(target.documents.filter((d) => !d.dirty), undefined, true) },
+        { text: this.textOf('tabDocsCloseAll'), enabled: target.documents.some(closable), beginGroup: compact, click: () => void this.closeMany([...target.documents], undefined, true) },
+        { text: this.textOf('tabDocsCloseSaved'), enabled: target.documents.some((d) => !d.dirty && closable(d)), click: () => void this.closeMany(target.documents.filter((d) => !d.dirty), undefined, true) },
+        { text: this.textOf('tabDocsCloseGroup'), enabled: this.mayCloseGroup(target), click: () => void this.closeGroupBy(target, true) },
         {
           text: this.textOf(target.locked ? 'tabDocsUnlock' : 'tabDocsLock'),
           beginGroup: true,
@@ -2824,6 +2827,9 @@ export class TabDocumentManager extends FocusContainer<HTMLDivElement, TabDocume
         case 'closeAll':
           void this.closeMany([...group.documents], undefined, true);
           break;
+        case 'closeGroup':
+          void this.closeGroupBy(group, true);
+          break;
         case 'keepOpen':
           if (doc) this.keepBy(doc, true);
           break;
@@ -3072,6 +3078,19 @@ export class TabDocumentManager extends FocusContainer<HTMLDivElement, TabDocume
   /** Whether a document may be hidden: its own `allowHide`, else the manager's. */
   private mayHide(doc: TabDocument): boolean {
     return this.isEnabled && (doc.allowHide ?? this.allowHide);
+  }
+
+  /** @internal Whether the user can close a group: any but the documents' last one, when each of its documents can close. */
+  mayCloseGroup(group: TabGroup): boolean {
+    return this.isEnabled && this.groups.includes(group) && this.closable(group) && group.documents.every((d) => d.closable);
+  }
+
+  /** The close keys in a group with no documents: the group closes, as its last tab would have closed it. */
+  private closeEmptyGroupByKey(): boolean {
+    const group = this.activeGroup;
+    if (!group || group.documents.length || !this.mayCloseGroup(group)) return false;
+    void this.closeGroupBy(group, true);
+    return true;
   }
 
   /** @internal Whether the close button of a dock area can do something with a document: close it, or hide it. Reactive. */
@@ -3724,7 +3743,7 @@ export class TabDocumentManager extends FocusContainer<HTMLDivElement, TabDocume
   }
 
   private async closeGroupBy(group: TabGroup, byUser: boolean): Promise<boolean> {
-    if (!this.groups.includes(group) || !this.layoutChanging('closeGroup', group, byUser)) return false;
+    if (!this.groups.includes(group) || (byUser && !this.isEnabled) || !this.layoutChanging('closeGroup', group, byUser)) return false;
     for (const doc of [...group.documents]) {
       if (!(await this.closeDocument(doc, byUser))) return false;
     }
@@ -5266,11 +5285,19 @@ export class TabDocumentManager extends FocusContainer<HTMLDivElement, TabDocume
     };
     each('nextTab', (e) => this.stepByKey(1, e));
     each('previousTab', (e) => this.stepByKey(-1, e));
-    each(
-      'closeTab',
-      withActive((doc) => void this.closeDocument(doc, true)),
-    );
-    each('closeAllTabs', () => !!this.activeGroup && (void this.closeMany([...this.activeGroup.documents], undefined, true), true));
+    each('closeTab', () => {
+      const doc = this.activeDocument;
+      if (!doc?.group) return this.closeEmptyGroupByKey();
+      void this.closeDocument(doc, true);
+      return true;
+    });
+    each('closeAllTabs', () => {
+      const group = this.activeGroup;
+      if (!group) return false;
+      if (!group.documents.length) return this.closeEmptyGroupByKey();
+      void this.closeMany([...group.documents], undefined, true);
+      return true;
+    });
     each('closeSavedTabs', () => !!this.activeGroup && (void this.closeMany(this.activeGroup.documents.filter((d) => !d.dirty), undefined, true), true));
     // A shortcut of its own for each group: the user can give group 3 other keys than group 4.
     for (let n = 1; n <= 9; n++) {

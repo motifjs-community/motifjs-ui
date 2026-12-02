@@ -6,6 +6,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Fixed
+
+- `TabDocumentManager`: a group with no documents can be closed. A split from the strip's button, `Ctrl + \` or the
+  strip menu opens an empty group when the group's only document cannot be open twice, and nothing closed it: its
+  "…" list offered "Close all" over no documents, and the close keys needed a document. The strip menu and the "…"
+  list have "Close group" (`closeGroup` in `TabMenuCommand`, the `tabDocsCloseGroup` text), and the close keys
+  (`closeTab`, `closeAllTabs`) close a group with no documents, never the last one. "Close all" and "Close saved" in
+  the "…" list are disabled when they have nothing to close, as in the strip menu.
+
 ## [0.1.0-beta.24] - 2026-12-02
 
 Needs `@motifx/core` 1.2.0-rc.31, `@motifx-community/data` 0.1.0-beta.3 and `@motifx-community/design-system`

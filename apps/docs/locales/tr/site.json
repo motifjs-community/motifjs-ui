@@ -96,7 +96,7 @@
   "Closes a submenu, then the menu, and returns to where it opened.": "Önce alt menüyü, sonra menüyü kapatır ve açıldığı yere döner.",
   "Closes it.": "Kapatır.",
   "Closes it. Returns `false` if `onClosing` canceled the close.": "Kapatır. `onClosing` kapatmayı iptal ettiyse `false` döner.",
-  "Closes the active document (`closeTab`).": "Aktif document'i kapatır (`closeTab`).",
+  "Closes the active document, or the active group when it has no documents and is not the last one (`closeTab`).": "Aktif document'i kapatır; aktif group'ta document yoksa ve son group değilse group'u kapatır (`closeTab`).",
   "ColorBox": "ColorBox",
   "ColorBox and ColorPicker": "ColorBox ve ColorPicker",
   "Colors of your own, in the order of the values.": "Değerlerin sırasıyla kendi renkleriniz.",

@@ -313,7 +313,7 @@ describe('TabDocumentManager: the single "…" menu', () => {
     await settle();
     expect(m.showOpenList(floating)).toBe(true);
     await settle();
-    expect(menuNames(m)).toEqual(['Split right', 'Close N2', 'Maximize window', 'Dock back', 'Close all', 'Close saved', 'Lock group']);
+    expect(menuNames(m)).toEqual(['Split right', 'Close N2', 'Maximize window', 'Dock back', 'Close all', 'Close saved', 'Close group', 'Lock group']);
     const p = popup(m);
     const menu = p.querySelector('.mx-tabdocs__commands')!;
     const list = p.querySelector('.mx-tabdocs__list')!;
@@ -333,7 +333,7 @@ describe('TabDocumentManager: the single "…" menu', () => {
     const { m, main } = await places();
     m.showOpenList(main);
     await settle();
-    expect(menuNames(m)).toEqual(['Close all', 'Close saved', 'Lock group']);
+    expect(menuNames(m)).toEqual(['Close all', 'Close saved', 'Close group', 'Lock group']);
     const p = popup(m);
     expect(p.querySelector('.mx-tabdocs__list')!.compareDocumentPosition(p.querySelector('.mx-tabdocs__commands')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(p.querySelector('.mx-tabdocs__list')!.nextElementSibling!.matches('.mx-menu__separator')).toBe(true);
@@ -352,7 +352,7 @@ describe('TabDocumentManager: the single "…" menu', () => {
     expect(buttons(side)).toEqual(['Run', 'Open documents and commands', 'Auto hide', 'Close Tool']);
     m.showOpenList(side);
     await settle();
-    expect(menuNames(m)).toEqual(['Refresh', 'Filter', 'Close all', 'Close saved', 'Lock group']);
+    expect(menuNames(m)).toEqual(['Refresh', 'Filter', 'Close all', 'Close saved', 'Close group', 'Lock group']);
     menuItem(m, 'Refresh').click();
     await settle();
     expect(log).toEqual(['refresh']);
@@ -364,7 +364,7 @@ describe('TabDocumentManager: the single "…" menu', () => {
     await settle();
     m.showOpenList(floating);
     await settle();
-    expect(menuNames(m)).toEqual(['Close Note', 'Dock back', 'Close all', 'Close saved', 'Lock group']);
+    expect(menuNames(m)).toEqual(['Close Note', 'Dock back', 'Close all', 'Close saved', 'Close group', 'Lock group']);
   });
 
   it('with no list of documents the menu has the commands only, and focus goes to them', async () => {

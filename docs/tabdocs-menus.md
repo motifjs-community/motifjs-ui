@@ -57,6 +57,7 @@ export function fileDocument(path: string, extra: TabDocumentOptions = {}): TabD
 | --- | --- | --- |
 | `close` | Close | Closes the tab. Its key is shown next to it. |
 | `closeOthers, closeRight, closeLeft, closeSaved, closeAll` | Close others / to the right / to the left / saved / all | Pinned tabs stay while `keepPinned` is on. |
+| `closeGroup` | Close group (empty strip) | Closes the group's documents, and then the group. Disabled on the last group, and when one of its documents cannot close. The only way to close a group with no documents, along with the close keys. |
 | `copyTitle` | Copy the title | Copies it to the clipboard. |
 | `keepOpen` | Keep open | Available only on a preview tab. |
 | `pin, unpin` | Pin / Unpin | Shows whichever applies. |
@@ -266,13 +267,13 @@ A page in a browser tab never receives Ctrl+W, Ctrl+Tab, Ctrl+Shift+T, Ctrl+Page
 
 | Browser tab | Installed app | Description |
 | --- | --- | --- |
-| `Ctrl + Alt + W` | Ctrl + W, Ctrl + F4 | Closes the active document (`closeTab`). |
+| `Ctrl + Alt + W` | Ctrl + W, Ctrl + F4 | Closes the active document, or the active group when it has no documents and is not the last one (`closeTab`). |
 | `Alt + Page Down / Page Up` | Ctrl + Page Down / Page Up | Moves to the next or previous tab (`nextTab`, `previousTab`). |
 | `Ctrl + Alt + 1 … 9` | Ctrl + 1 … 9 | Sets focus on a group (`focusGroup`). |
 | `Ctrl + E, Ctrl + Shift + E` | Ctrl + Tab, Ctrl + Shift + Tab | Opens the recently used list and moves through it while Ctrl is held. Releasing Ctrl opens the highlighted document (`recentNext`, `recentPrevious`). |
 | `Alt + Left / Right` | Same | Moves back and forward (`goBack`, `goForward`). |
 | `Ctrl + Alt + Shift + T` | Ctrl + Shift + T | Reopens the most recently closed document (`reopenClosed`). |
-| `Ctrl + K, then W / U` | Same | Closes the group's documents, or its saved documents (`closeAllTabs`, `closeSavedTabs`). |
+| `Ctrl + K, then W / U` | Same | Closes the group's documents, or its saved documents (`closeAllTabs`, `closeSavedTabs`). In a group with no documents, W closes the group, unless it is the last one. |
 | `Ctrl + K, then Enter` | Same | Keeps a preview tab open (`keepOpen`). |
 | `Ctrl + K, then Shift + Enter` | Same | Pins or unpins the active document (`togglePin`). |
 | `Ctrl + K, then Ctrl + P` | Same | Opens the "…" list (`showOpenList`). |
@@ -321,7 +322,7 @@ new TabDocumentManager({ keyPreset: 'desktop', keys: { closeTab: ['Ctrl+Q'] } })
 
 | Member | Returns | Description |
 | --- | --- | --- |
-| `showOpenList(group?)` | `boolean` | Opens a group's "…" list, to search and open documents, close all, close saved, and lock or unlock. |
+| `showOpenList(group?)` | `boolean` | Opens a group's "…" list, to search and open documents, close all, close saved, close the group, and lock or unlock. |
 | `showRecentList(by?)` | `boolean` | Opens the recently used list, with the next document (or the last, with `-1`) highlighted. |
 | `goBack(), goForward()` | `boolean` | Activates the previous or next document in the history, in any group. `canGoBack` and `canGoForward` indicate whether one exists (reactive). |
 | `reopenClosed()` | `TabDocument \| null` | Reopens the most recently closed document, in its original group and position. `closedDocuments` lists them (reactive). |
