@@ -317,13 +317,23 @@ describe('a grid inside a grid', () => {
       { id: 2, drawn: 90, room: 90 },
       { id: 3, drawn: 36, room: 36 },
     ]);
-    // Its text longer, the row drawn again: measured again, drawn as tall as the room the rows after it moved down to leave.
+    // Its text longer: measured again once the cell shows it (a test document has no size watch to tell), drawn as tall
+    // as the room the rows after it moved down to leave.
     tall = 150;
-    grid.repaintRows([2]);
+    grid.cellValue(1, 'field_2', 'a text long enough to take three lines');
     await settle();
     expect(rooms()).toEqual([
       { id: 1, drawn: 36, room: 36 },
       { id: 2, drawn: 150, room: 150 },
+      { id: 3, drawn: 36, room: 36 },
+    ]);
+    // Shorter: the rows after it move up to it.
+    tall = 36;
+    grid.cellValue(1, 'field_2', 'short');
+    await settle();
+    expect(rooms()).toEqual([
+      { id: 1, drawn: 36, room: 36 },
+      { id: 2, drawn: 36, room: 36 },
       { id: 3, drawn: 36, room: 36 },
     ]);
     // No column wraps: rows of one height, drawn whole.

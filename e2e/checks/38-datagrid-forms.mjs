@@ -1,4 +1,4 @@
-/** Real-browser checks of the datagrid's edit forms: the form in place of a row with its fields, a message, Save writing the row, Escape, the rows below moved by the form's height and never drawn over while they move, the modal window and focus coming back, a new row in the window, an async rule, and axe. */
+/** Real-browser checks of the datagrid's edit forms: the form in place of a row with its fields, a message, Save writing the row, Escape, the rows below moved by the form's height in the frame it shows, grows or shrinks in, the modal window and focus coming back, a new row in the window, an async rule, and axe. */
 
 import { useTheme } from '../theme.mjs';
 
@@ -12,14 +12,16 @@ export default async function ({ page, base, check, axeSource }) {
   await page.locator(form).scrollIntoViewIfNeeded();
   await page.waitForSelector(row(form, 2));
 
-  // The form is drawn at once when it shows or grows, the rows below move once its new height is measured. Every frame
-  // shown for 600 ms from now: how far what is drawn of the form lies over the row below (past the height that row was
-  // placed for, it is not drawn until the row has moved). `formOver()` hands the frames counted and the most.
+  // The form is measured before the screen is drawn when it shows or what it holds changes, and the rows below move in
+  // the same frame. Every frame shown for 600 ms from now: how far what is drawn of the form lies over the row below
+  // (`most`, past the height that row was placed for it is not drawn) or leaves room above it (`least` below 0), and in
+  // how many frames it was not drawn whole. `formOver()` hands them over.
   const watchOver = () =>
     page.evaluate(
       ([f, b]) => {
         window.__formOver = null;
         const over = [];
+        let clipped = 0;
         const start = performance.now();
         const look = () => {
           const shown = document.querySelector(f);
@@ -27,10 +29,12 @@ export default async function ({ page, base, check, axeSource }) {
           if (shown && below) {
             const rect = shown.getBoundingClientRect();
             const room = /100% - ([\d.]+)px/.exec(shown.style.clipPath);
-            over.push(Math.round(rect.top + (room ? Math.min(rect.height, Number(room[1])) : rect.height) - below.getBoundingClientRect().top));
+            const drawn = room ? Math.min(rect.height, Number(room[1])) : rect.height;
+            if (drawn < rect.height - 1) clipped++;
+            over.push(Math.round(rect.top + drawn - below.getBoundingClientRect().top));
           }
           if (performance.now() - start < 600) requestAnimationFrame(() => setTimeout(look, 0));
-          else window.__formOver = { frames: over.length, most: Math.max(...over) };
+          else window.__formOver = { frames: over.length, most: Math.max(...over), least: Math.min(...over), clipped };
         };
         requestAnimationFrame(() => setTimeout(look, 0));
       },
@@ -72,7 +76,7 @@ export default async function ({ page, base, check, axeSource }) {
     `above ${rowAbove.bottom}, form ${formBox.top}–${formBox.bottom} × ${formBox.width} (${vp}), below ${rowBelow.top}`,
   );
   const opened = await formOver();
-  check('datagrid forms: the form shown never lies over the row below while that row moves down', opened.frames > 5 && opened.most <= 1, JSON.stringify(opened));
+  check('datagrid forms: the form shows whole from its first frame, the rows below already moved down', opened.frames > 5 && opened.most <= 1 && opened.least >= -1 && opened.clipped === 0, JSON.stringify(opened));
 
   // An empty customer: the message shows on its field and Save keeps the form.
   const customer = page.locator(`${field(formRow, 'customer')} input`);
@@ -84,10 +88,26 @@ export default async function ({ page, base, check, axeSource }) {
   check('datagrid forms: a message shows on the field and the form stays', (await page.locator(formRow).count()) === 1 && (await customer.getAttribute('aria-invalid')) === 'true');
   const grown = await formOver();
   const tallAfter = await page.locator(formRow).evaluate((el) => el.getBoundingClientRect().height);
-  check('datagrid forms: the form a message makes taller never lies over the row below while that row moves down', tallAfter > tallBefore && grown.frames > 5 && grown.most <= 1, JSON.stringify({ ...grown, grew: Math.round(tallAfter - tallBefore) }));
+  check(
+    'datagrid forms: a message makes the form taller and the rows below move down in the same frame',
+    tallAfter > tallBefore && grown.frames > 5 && grown.most <= 1 && grown.least >= -1 && grown.clipped === 0,
+    JSON.stringify({ ...grown, grew: Math.round(tallAfter - tallBefore) }),
+  );
 
-  // A name and Save: the row is written and the form closes.
+  // A name, the field left: the message goes, the form is shorter and the rows below move up in the same frame.
   await customer.fill('Hedy Lamarr');
+  await watchOver();
+  await customer.press('Tab');
+  await page.waitForFunction((f) => !document.querySelector(f)?.textContent.includes('This field is required.'), field(formRow, 'customer'));
+  const shrunk = await formOver();
+  const tallFixed = await page.locator(formRow).evaluate((el) => el.getBoundingClientRect().height);
+  check(
+    'datagrid forms: the message gone makes the form shorter and the rows below move up in the same frame',
+    tallFixed < tallAfter && shrunk.frames > 5 && shrunk.most <= 1 && shrunk.least >= -1,
+    JSON.stringify({ ...shrunk, shrank: Math.round(tallAfter - tallFixed) }),
+  );
+
+  // Save: the row is written and the form closes.
   await page.locator(`${formRow} .mx-data-grid__form-buttons button`, { hasText: 'Save' }).click();
   await page.waitForSelector(formRow, { state: 'detached', timeout: 5000 });
   await page.waitForFunction((r) => document.querySelector(`${r} [data-field="customer"]`)?.textContent === 'Hedy Lamarr', row(form, 1), { timeout: 5000 });

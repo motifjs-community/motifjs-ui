@@ -1,4 +1,4 @@
-/** Real-browser checks of the datagrid's master-detail rows: opening by click and by keys, the nested grid loading its rows, the rows below moved by the details' height, Tab into the details and back, tabs that make the row grow, a long list with several open details scrolled at frame rate, and axe. */
+/** Real-browser checks of the datagrid's master-detail rows: opening by click and by keys, the nested grid loading its rows, the rows below moved by the details' height, and in the same frame when what they hold grows or shrinks, Tab into the details and back, tabs that make the row grow, a long list with several open details scrolled at frame rate, and axe. */
 import { framesText, missedAfter, screenFrame } from '../frames.mjs';
 
 export default async function ({ page, base, check, axeSource }) {
@@ -49,38 +49,49 @@ export default async function ({ page, base, check, axeSource }) {
     Math.abs(detailBox.top - masterBox.bottom) < 2 && Math.abs(nextBox.top - detailBox.bottom) < 2 && detailBox.height > 150 && Math.abs(detailBox.width - vpWidth) < 2,
     `row ${masterBox.bottom}, details ${detailBox.top}–${detailBox.bottom} × ${detailBox.width} (${vpWidth}), next ${nextBox.top}`,
   );
-  // Content that grows at once (items added in the details, a part made there): the rows below move with the next
-  // round, once the new size is measured. Every frame shown meanwhile: what is drawn of the details never lies over
-  // the row below (past the height that row was placed for, they are not drawn until it has moved).
-  const growth = await page.evaluate(
+  // Content added to the details and taken out again (items, a part made there): they are measured before the screen
+  // is drawn and the rows below move in the same frame. Every frame shown for 600 ms after each: how far what is drawn
+  // of the details lies over the row below (`most`, past the height that row was placed for they are not drawn) or
+  // leaves room above it (`least` below 0), in how many frames they were not drawn whole, and how far the row moved.
+  const changed = await page.evaluate(
     ([d, r]) =>
       new Promise((done) => {
         const detail = document.querySelector(d);
         const below = () => [...document.querySelectorAll(r)].find((row) => row.querySelector('[data-field="id"]')?.textContent === '2');
         const topOf = (el) => el.getBoundingClientRect().top;
-        const was = topOf(below());
-        const over = [];
-        const start = performance.now();
-        const look = () => {
-          const rect = detail.getBoundingClientRect();
-          const room = /100% - ([\d.]+)px/.exec(detail.style.clipPath);
-          const drawn = rect.top + (room ? Math.min(rect.height, Number(room[1])) : rect.height);
-          over.push(Math.round(drawn - topOf(below())));
-          if (performance.now() - start < 600) requestAnimationFrame(() => setTimeout(look, 0));
-          else {
-            const moved = Math.round(topOf(below()) - was);
-            added.remove();
-            done({ frames: over.length, most: Math.max(...over), moved });
-          }
+        const watch = (change, then) => {
+          const was = topOf(below());
+          const over = [];
+          let clipped = 0;
+          const start = performance.now();
+          const look = () => {
+            const rect = detail.getBoundingClientRect();
+            const room = /100% - ([\d.]+)px/.exec(detail.style.clipPath);
+            const drawn = room ? Math.min(rect.height, Number(room[1])) : rect.height;
+            if (drawn < rect.height - 1) clipped++;
+            over.push(Math.round(rect.top + drawn - topOf(below())));
+            if (performance.now() - start < 600) requestAnimationFrame(() => setTimeout(look, 0));
+            else then({ frames: over.length, most: Math.max(...over), least: Math.min(...over), clipped, moved: Math.round(topOf(below()) - was) });
+          };
+          change();
+          requestAnimationFrame(() => setTimeout(look, 0));
         };
         const added = document.createElement('div');
         added.style.blockSize = '200px';
-        detail.querySelector('.mx-data-grid__detail-content').append(added);
-        requestAnimationFrame(() => setTimeout(look, 0));
+        watch(
+          () => detail.querySelector('.mx-data-grid__detail-content').append(added),
+          (grown) => watch(() => added.remove(), (shrunk) => done({ grown, shrunk })),
+        );
       }),
     [detailRows(master), rows(master)],
   );
-  check('datagrid master-detail: details that grow never lie over the row below, which then moves by what they grew', growth.frames > 5 && growth.most <= 1 && Math.abs(growth.moved - 200) < 2, JSON.stringify(growth));
+  const { grown: taller, shrunk: shorter } = changed;
+  check(
+    'datagrid master-detail: details that grow move the row below down in the same frame, never lain over',
+    taller.frames > 5 && taller.most <= 1 && taller.least >= -1 && taller.clipped === 0 && Math.abs(taller.moved - 200) < 2,
+    JSON.stringify(taller),
+  );
+  check('datagrid master-detail: details that shrink move the row below up in the same frame, leaving no room', shorter.frames > 5 && shorter.most <= 1 && shorter.least >= -1 && Math.abs(shorter.moved + 200) < 2, JSON.stringify(shorter));
   await page.waitForTimeout(300);
 
   // Sideways the details stay where they are.

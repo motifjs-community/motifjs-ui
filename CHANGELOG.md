@@ -51,6 +51,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - `DataGrid` edit form and rows whose text wraps: the same for them. The form was drawn whole over the rows below
   for two frames when it opened and for one when a message made it taller, and a row whose text was edited longer
   for one frame; now neither is drawn past the room the rows below were placed for until they have moved.
+- `DataGrid` details, edit form and rows whose text wraps are measured as soon as what they hold changes (items added
+  or taken out, a message shown or gone, a text edited), before the screen is drawn, so the rows below move in the
+  same frame. Before, they moved a frame later: a part that got shorter left empty room above them for that frame,
+  and one that got taller was cut short for it. The size watch still tells what changes without the content (a
+  width, fonts loaded), a frame later, with the clip above for that frame.
 - `HtmlEditor` in a design language that floats the labels of its fields (`material`): the text area was as narrow
   as its text and stood at the end of the box, and the label lay over the bar. The label's mode is the editor's own
   now (token `html-editor.field.label-mode`, `top` in every language), and a label asked to float stays above the box.

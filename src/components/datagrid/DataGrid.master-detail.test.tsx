@@ -403,6 +403,32 @@ describe('master-detail rows', () => {
     await grid.dispose();
   });
 
+  it('measures a detail again as soon as what it holds changes, taller or shorter', async () => {
+    let tall = 300;
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
+      return this.classList.contains('mx-data-grid__detail-row') && !this.hidden ? tall : 0;
+    });
+    const { grid } = make({}, makeRows(40));
+    await settle();
+    grid.expandRow(2);
+    await settle();
+    const y = (el: HTMLElement) => Number(/(-?[\d.]+)px\)$/.exec(el.style.transform)![1]);
+    const room = () => y(rowEl(grid, 3)!) - y(details(grid)[0]);
+    expect(room()).toBe(300);
+    // Items added in it (a test document has no size watch to tell): the rows after it move down.
+    tall = 420;
+    const added = document.createElement('div');
+    details(grid)[0].querySelector('.detail')!.append(added);
+    await settle();
+    expect(room()).toBe(420);
+    // Taken out: they move up again, no room left empty.
+    tall = 300;
+    added.remove();
+    await settle();
+    expect(room()).toBe(300);
+    await grid.dispose();
+  });
+
   it('disposes the details seen longest ago past keepLimit', async () => {
     const { grid, scrollTo } = make({ masterDetail: { enabled: true, template: (ctx) => new Detail(ctx), keepLimit: 1, estimatedHeight: 36 } }, makeRows(200));
     await settle();

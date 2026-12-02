@@ -262,6 +262,20 @@ describe('form mode', () => {
     grid.editRow(1);
     await settle();
     expect(room()).toEqual({ drawn: 200, room: 200 });
+    // A message under a field (a test document has no size watch to tell): measured as it shows, the rows after it move
+    // down to it.
+    tall = 224;
+    fill(formRow(grid)!, 'name', '');
+    button(formRow(grid)!, 'Save').click();
+    await settle();
+    expect(field(formRow(grid)!, 'name').textContent).toContain('This field is required.');
+    expect(room()).toEqual({ drawn: 224, room: 224 });
+    // The message gone with a name: they move up to it again, no room left empty.
+    tall = 200;
+    fill(formRow(grid)!, 'name', 'Named');
+    await settle();
+    expect(field(formRow(grid)!, 'name').textContent).not.toContain('This field is required.');
+    expect(room()).toEqual({ drawn: 200, room: 200 });
     // Closed: the rows are drawn whole again.
     grid.cancelEditData();
     await settle();

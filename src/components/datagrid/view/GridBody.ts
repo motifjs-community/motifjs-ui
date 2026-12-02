@@ -40,7 +40,9 @@ const grids = new Set<ComponentBase>();
  * column wraps its text, a data row is as tall as its cells: the rows drawn are measured in the round after
  * they are laid out, before the screen is drawn, and again when one changes size; what they add over the
  * rows' height is kept by position (`RowHeights`), and the first row in view stays where it stood when the
- * rows above it come out taller or shorter.
+ * rows above it come out taller or shorter. What details, the edit form and those rows hold is watched too:
+ * when it changes, they are measured with the next round, before the screen is drawn, so the rows after them
+ * move in the same frame; their size watches tell what changes without it (a width, fonts loaded) a frame later.
  */
 export class GridBody<T> extends Component<HTMLDivElement> {
   /** Every row ever made; reused, never disposed before the grid. */
@@ -109,6 +111,8 @@ export class GridBody<T> extends Component<HTMLDivElement> {
   private heightsFor = '';
   /** The size watches of the pooled rows, while rows are measured. */
   private readonly rowWatches = new Map<GridRow<T>, () => void>();
+  /** Watches what details, the edit form and the rows measured hold; made the first time one is watched. */
+  private contentWatch: MutationObserver | null = null;
   /**
    * The row kept in place after the last layout, the first in view or the one `reveal` brought in: its position, its id,
    * how far below the top of the view its top (or its bottom, `edge`) stood, and the scroll then.
@@ -187,6 +191,11 @@ export class GridBody<T> extends Component<HTMLDivElement> {
     } else {
       for (const stop of this.rowWatches.values()) stop();
       this.rowWatches.clear();
+      // What the rows hold is not watched any more; what details and the form hold still is.
+      this.contentWatch?.disconnect();
+      for (const detail of this.details.values()) this.watchContent(detail.cellPart);
+      if (this.adaptive) this.watchContent(this.adaptive.cellPart);
+      if (this.form) this.watchContent(this.form.cell);
       const anchor = this.anchor;
       this.heights = null;
       this.heightsFor = '';
@@ -235,11 +244,58 @@ export class GridBody<T> extends Component<HTMLDivElement> {
     });
   }
 
-  /** Watches a pooled row's size while rows are measured: a row that changes size (its content drawn again) is measured again. */
+  /**
+   * Watches a pooled row while rows are measured: a row whose content is drawn again is measured before the screen is,
+   * one that changes size without it (a width, fonts loaded) when its size watch tells.
+   */
   private watchRow(row: GridRow<T>) {
     if (this.rowWatches.has(row)) return;
     this.rowWatches.set(row, onLayout(row.part, 'size', (size) => this.rowResized(row, size), { owner: this }));
+    this.watchContent(row.part);
   }
+
+  /**
+   * Watches what `part` holds (a row measured, a detail's cell, the form's cell): when it changes (items added or taken
+   * out, a message shown or gone, a text edited), what grows with its content is measured with the next round, before
+   * the screen is drawn, and the rows after it move in the same frame.
+   */
+  private watchContent(part: ComponentBase) {
+    const el = part.element as Element | null;
+    if (!el) return;
+    if (!this.contentWatch) {
+      const Observer = el.ownerDocument.defaultView?.MutationObserver;
+      if (typeof Observer !== 'function') return;
+      this.contentWatch = new Observer((records) => this.contentChanged(records));
+      this.motif.setDisposable(() => this.contentWatch?.disconnect());
+    }
+    this.contentWatch.observe(el, { subtree: true, childList: true, characterData: true, attributes: true });
+  }
+
+  private contentChanged(records: MutationRecord[]) {
+    const body = this.element;
+    // A row's own attributes are the body's writes (its place, its clip, its marks): what it holds is as it was.
+    if (this.isDisposed || records.every((r) => r.type === 'attributes' && r.target.parentNode === body)) return;
+    measure(this, this.readParts, this.writeParts);
+  }
+
+  /** The heights of what grows with its content, drawn now: the rows while a column wraps, the edit form, the details. */
+  private readonly readParts = () => {
+    const form = this.form;
+    return {
+      rows: this.wrapping ? this.readHeights() : [],
+      form: form ? ([form, boxOf(form.part).offsetHeight] as const) : null,
+      details: this.drawnDetails().map((detail) => [detail, boxOf(detail.part).offsetHeight] as const),
+    };
+  };
+
+  /** What came out another height: the rows after it move with the next round, in the same frame. */
+  private readonly writeParts = (read: ReturnType<GridBody<T>['readParts']>) => {
+    if (!this.isBuilt) return;
+    this.writeHeights(read.rows);
+    // Out of view, the form is not laid out: it keeps the height it was measured at.
+    if (read.form && read.form[1] > 0) this.formResized(read.form[0], read.form[1]);
+    for (const [detail, height] of read.details) this.detailResized(detail, height);
+  };
 
   /** A row drawn came out another size than it was measured at: the rows after it move, with the next round. */
   private rowResized(row: GridRow<T>, size: Size) {
@@ -412,8 +468,11 @@ export class GridBody<T> extends Component<HTMLDivElement> {
     const form: NonNullable<GridBody<T>['form']> = { rowId, row, index, part, cell: cellPart, height: 0 };
     this.form = form;
     // The watch ends with the form's row.
-    onLayout(part, 'size', (size) => this.formResized(form, size), { owner: this });
+    onLayout(part, 'size', (size) => this.formResized(form, size.height), { owner: this });
+    this.watchContent(cellPart);
     this.relayout(true);
+    // Measured before the screen is drawn: it shows whole, the rows after it already moved.
+    measure(this, this.readParts, this.writeParts);
   }
 
   /** `aria-rowindex` of grid row `i`: the open details and the adaptive detail above it count as rows. */
@@ -494,9 +553,9 @@ export class GridBody<T> extends Component<HTMLDivElement> {
     return extras;
   }
 
-  /** A detail row came out another size (drawn the first time, its content changed): the rows after it move with the next round. */
-  private detailResized(detail: DetailRow<T>, size: Size) {
-    const height = Math.round(size.height);
+  /** A detail row came out another height (drawn the first time, its content changed): the rows after it move with the next round. */
+  private detailResized(detail: DetailRow<T>, measured: number) {
+    const height = Math.round(measured);
     if (this.isDisposed || height <= 0 || height === detail.height) return;
     detail.height = height;
     if (detail.kind === 'detail') this.setExtra(detail, height);
@@ -546,8 +605,8 @@ export class GridBody<T> extends Component<HTMLDivElement> {
   }
 
   /** The form's height changed (shown the first time, fields shown, messages): the rows after it move with the next round. */
-  private formResized(form: NonNullable<GridBody<T>['form']>, size: Size) {
-    const height = Math.round(size.height);
+  private formResized(form: NonNullable<GridBody<T>['form']>, measured: number) {
+    const height = Math.round(measured);
     if (this.form !== form || height === form.height) return;
     form.height = height;
     this.layoutSoon(true);
@@ -1238,9 +1297,10 @@ export class GridBody<T> extends Component<HTMLDivElement> {
     return detail;
   }
 
-  /** Measures a detail row when it is first drawn and whenever its size changes; the watch ends with the row. */
+  /** Measures a detail row when it is first drawn, when what it holds changes and whenever its size changes; the watch ends with the row. */
   private watchSize(detail: DetailRow<T>) {
-    onLayout(detail.part, 'size', (size) => this.detailResized(detail, size), { owner: this });
+    onLayout(detail.part, 'size', (size) => this.detailResized(detail, size.height), { owner: this });
+    this.watchContent(detail.cellPart);
   }
 
   /**
