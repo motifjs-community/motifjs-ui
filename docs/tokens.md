@@ -2819,10 +2819,19 @@ Source: `tokens/schema/*.json` for names and types, and `tokens/languages/<langu
 | `gauge.tip.shadow` | `--mx-gauge-tip-shadow` | `elevation.tooltip` | `0px 4px 8px 0px rgb(0 0 0 / 0.14), 0px 0px 2px 0px rgb(0 0 0 / 0.12)` |
 | `gauge.tip.margin-bottom` | `--mx-gauge-tip-margin-bottom` | `space.1` | `0.25rem` |
 | `glyph.size` | `--mx-glyph-size` | `icon.size.sm` | `0.75rem` |
+| `html-editor.field.label-mode` | `--mx-html-editor-field-label-mode` | `` | `top` |
 | `html-editor.flow-gap` | `--mx-html-editor-flow-gap` | `space.3` | `0.75rem` |
 | `html-editor.item-gap` | `--mx-html-editor-item-gap` | `space.1` | `0.25rem` |
 | `html-editor.min-height` | `--mx-html-editor-min-height` | `` | `8rem` |
 | `html-editor.handle-size` | `--mx-html-editor-handle-size` | `space.2` | `0.5rem` |
+| `html-editor.color-mark-size` | `--mx-html-editor-color-mark-size` | `space.1` | `0.25rem` |
+| `html-editor.color-mark.border-style` | `--mx-html-editor-color-mark-border-style` | `` | `solid` |
+| `html-editor.color-mark.border-width` | `--mx-html-editor-color-mark-border-width` | `border.width.1` | `1px` |
+| `html-editor.color-mark.border-color` | `--mx-html-editor-color-mark-border-color` | `color.stroke.control.strong` | `rgb(0 0 0 / 0.4458)` |
+| `html-editor.color-mark.radius` | `--mx-html-editor-color-mark-radius` | `radius.xs` | `0.25rem` |
+| `html-editor.font-list-width` | `--mx-html-editor-font-list-width` | `` | `7.5rem` |
+| `html-editor.size-list-width` | `--mx-html-editor-size-list-width` | `` | `6.25rem` |
+| `html-editor.lists.gap` | `--mx-html-editor-lists-gap` | `space.1` | `0.25rem` |
 | `html-editor.bar.border-style` | `--mx-html-editor-bar-border-style` | `` | `solid` |
 | `html-editor.bar.border-bottom-width` | `--mx-html-editor-bar-border-bottom-width` | `border.width.1` | `1px` |
 | `html-editor.bar.border-bottom-color` | `--mx-html-editor-bar-border-bottom-color` | `color.stroke.divider` | `rgb(0 0 0 / 0.1)` |
