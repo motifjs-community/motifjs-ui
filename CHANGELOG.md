@@ -6,8 +6,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.1.0-beta.24] - 2026-12-02
+
+Needs `@motifx/core` 1.2.0-rc.31, `@motifx-community/data` 0.1.0-beta.3 and `@motifx-community/design-system`
+0.1.0-beta.4.
+
 ### Added
 
+- `onLookChange`, `measure` and `styleOf` from the package entry, for a control that paints with a value of the look
+  (a canvas, a part another library draws): it hears a change of the design language, the theme, the density or the
+  reading direction, reads the computed values with the other reads of the frame and writes after them.
+- `Control.isEnabledChanged(enabled)`, a protected hook called when `isEnabled` changes by the control's own
+  `enabled` or by that of a control it stands in, for what the kit cannot disable itself.
 - `HtmlEditor` keeps the color, the highlight color, the font and the size of text (#13). They are read from the HTML
   the editor is given (a value, a paste, a received mail): `color`, `font-family`, `font-size` and the `font` shorthand
   on any element around the text, `background-color` on an element that stands in a line, `<font color face size>`
@@ -59,19 +69,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - `HtmlEditor` in a design language that floats the labels of its fields (`material`): the text area was as narrow
   as its text and stood at the end of the box, and the label lay over the bar. The label's mode is the editor's own
   now (token `html-editor.field.label-mode`, `top` in every language), and a label asked to float stays above the box.
-
-## [0.1.0-beta.24] - 2026-12-01
-
-Needs `@motifx/core` 1.2.0-rc.31, `@motifx-community/data` 0.1.0-beta.3 and `@motifx-community/design-system`
-0.1.0-beta.4.
-
-### Added
-
-- `onLookChange`, `measure` and `styleOf` from the package entry, for a control that paints with a value of the look
-  (a canvas, a part another library draws): it hears a change of the design language, the theme, the density or the
-  reading direction, reads the computed values with the other reads of the frame and writes after them.
-- `Control.isEnabledChanged(enabled)`, a protected hook called when `isEnabled` changes by the control's own
-  `enabled` or by that of a control it stands in, for what the kit cannot disable itself.
 
 ## [0.1.0-beta.23] - 2026-12-01
 
