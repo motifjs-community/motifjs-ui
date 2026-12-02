@@ -1,6 +1,6 @@
 import type { ComponentBase } from '@motifx/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { mountHost } from '../../../tests/helpers';
+import { mountHost, settled } from '../../../tests/helpers';
 import { measureNow } from '../../core/measure';
 import { uiLocale } from '../../core/ui-locale';
 import { Diagram } from './Diagram';
@@ -34,7 +34,7 @@ function define(el: Element, width: number, height: number) {
 async function shown(props: DiagramProps): Promise<Diagram> {
   const diagram = make(props);
   sized(diagram);
-  await tick();
+  await settled();
   measureNow(diagram);
   await tick();
   return diagram;

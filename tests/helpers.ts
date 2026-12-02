@@ -7,13 +7,22 @@ export const tick = () => Promise.resolve();
 const macrotask = () => new Promise<void>((done) => setTimeout(done, 0));
 
 /**
- * Waits for the work started to be over, not for a time: `turns` timer turns (loads, timers, the microtasks between
- * them), then, while the measuring layer still has work in the window, its next run and the turns again. A timer turn
- * lasts 15 ms on Windows and under 1 ms on Linux: the measuring frame must not be left to the clock.
+ * Resolves once core has told every component placed so far that it is mounted. Core tells them in the order they were
+ * placed, a slice of 8 ms a timer turn, so under load the last ones come several turns later; a notice asked for now
+ * comes after theirs. The measuring layer starts watching a part only once it is told.
+ */
+const mountsTold = () => new Promise<void>((done) => void pageRoot().motif.on('x:mounted', () => done()));
+
+/**
+ * Waits for the work started to be over, not for a time: the notices of mounting, `turns` timer turns (loads, timers,
+ * the microtasks between them), then, while the measuring layer still has work in the window, its next run and the
+ * turns again. A timer turn lasts 15 ms on Windows and under 1 ms on Linux: the measuring frame must not be left to the
+ * clock.
  */
 export async function settled(turns = 6, owner?: ComponentBase): Promise<void> {
   const root = owner && !owner.isDisposed ? owner : pageRoot();
   for (let i = 0; i < 20; i++) {
+    await mountsTold();
     for (let t = 0; t < turns; t++) await macrotask();
     if (!isMeasurePending(root)) return;
     await whenMeasured(root);

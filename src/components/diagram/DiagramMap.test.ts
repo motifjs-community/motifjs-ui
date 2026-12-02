@@ -1,6 +1,6 @@
 import type { ComponentBase } from '@motifx/core';
 import { afterEach, describe, expect, it } from 'vitest';
-import { mountHost } from '../../../tests/helpers';
+import { mountHost, settled } from '../../../tests/helpers';
 import { measureNow } from '../../core/measure';
 import { enStrings } from '../../core/ui-locale';
 import { Diagram } from './Diagram';
@@ -8,7 +8,6 @@ import { DiagramMap } from './DiagramMap';
 import type { DiagramNode } from './diagram-node';
 
 const hosts: ComponentBase[] = [];
-const tick = () => new Promise((resolve) => setTimeout(resolve, 20));
 
 function define(el: Element, width: number, height: number) {
   Object.defineProperty(el, 'offsetWidth', { value: width, configurable: true });
@@ -25,7 +24,7 @@ async function make(nodes: DiagramNode[]) {
   for (const el of diagram.element.querySelectorAll('.mx-diagram__node')) define(el, 100, 40);
   define(map.element, 200, 100);
   define(map.surface.element, 200, 100);
-  await tick();
+  await settled();
   measureNow(diagram);
   measureNow(map);
   return { diagram, map };

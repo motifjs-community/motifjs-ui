@@ -1,6 +1,6 @@
 import { errorHandler, reactive, type ComponentBase } from '@motifx/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { mountHost } from '../../../tests/helpers';
+import { mountHost, settled } from '../../../tests/helpers';
 import { commands } from '../../core/command-registry';
 import { part } from '../../core/draw-parts';
 import { measureNow } from '../../core/measure';
@@ -38,7 +38,7 @@ function define(el: Element, width: number, height: number) {
 }
 
 async function settle(diagram: Diagram) {
-  await tick();
+  await settled();
   measureNow(diagram);
 }
 
