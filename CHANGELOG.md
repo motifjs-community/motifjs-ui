@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.1.0-beta.25] - 2026-12-03
+
+Needs `@motifx/core` 1.2.0-rc.31, `@motifx-community/data` 0.1.0-beta.3 and `@motifx-community/design-system`
+0.1.0-beta.4.
+
 ### Added
 
 - `Chat`: a reply gives files and charts (#14). `reply.attachment({ name, type?, size?, url?, file? })` puts a file a

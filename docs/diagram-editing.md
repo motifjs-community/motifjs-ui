@@ -1,6 +1,6 @@
 # Diagram: Moving and selecting
 
-> Diagram · @motifx-community/ui 0.1.0-beta.24
+> Diagram · @motifx-community/ui 0.1.0-beta.25
 
 The user moves, selects and deletes nodes and connections with the pointer and the keys, and the diagram writes every change to the app’s objects.
 

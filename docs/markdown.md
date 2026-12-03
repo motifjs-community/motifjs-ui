@@ -1,6 +1,6 @@
 # Markdown
 
-> AI chat · @motifx-community/ui 0.1.0-beta.24
+> AI chat · @motifx-community/ui 0.1.0-beta.25
 
 Shows markdown, either all at once or as it arrives from a model. Each character appears the moment it is written. A mark whose meaning is not known yet shows as text until it is, then its element is made and the text continues inside it. Nothing that has been drawn is drawn again, while the text grows or when it ends.
 

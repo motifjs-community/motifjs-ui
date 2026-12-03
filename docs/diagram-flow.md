@@ -1,6 +1,6 @@
 # Diagram: Flow nodes
 
-> Diagram · @motifx-community/ui 0.1.0-beta.24
+> Diagram · @motifx-community/ui 0.1.0-beta.25
 
 The pieces of a flow designer: the card, a kind of node to start one’s own from, ports with labels, the status a run shows on each node, and the connections of a node and the nodes at their other ends, for an app that walks the flow.
 

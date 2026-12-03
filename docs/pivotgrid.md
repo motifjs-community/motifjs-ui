@@ -1,6 +1,6 @@
 # PivotGrid
 
-> PivotGrid · @motifx-community/ui 0.1.0-beta.24
+> PivotGrid · @motifx-community/ui 0.1.0-beta.25
 
 A pivot table: rows summed up by row fields down the side and column fields across the top, with a value of every data field where they cross and totals for every member. The data layer computes it (`loadPivot`), in the browser for rows in memory or on the server where the adapter can. Members open and close, and the table draws only the rows and columns in view.
 

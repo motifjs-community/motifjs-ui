@@ -1,6 +1,6 @@
 # HtmlEditor
 
-> Editors · @motifx-community/ui 0.1.0-beta.24
+> Editors · @motifx-community/ui 0.1.0-beta.25
 
 A field that edits formatted text and gives HTML as its value: paragraphs, headings, lists, quotes, code, links, images and tables, with a toolbar, the usual keys, undo and redo, and the HTML source to edit as text. What it reads keeps only what it can show, and the label, help text and validation common to all fields work the same here.
 

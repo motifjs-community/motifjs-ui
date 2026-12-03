@@ -1,6 +1,6 @@
 # Scheduler: Agenda
 
-> Scheduler · @motifx-community/ui 0.1.0-beta.24
+> Scheduler · @motifx-community/ui 0.1.0-beta.25
 
 Displays upcoming days as a list, with each day's appointments in time order. Days without appointments are omitted.
 
