@@ -1,6 +1,6 @@
 import { nextId } from '../../core/next-id';
 import type { ChatFlowView } from './chat-flow-view';
-import type { ChatNoticePart, ChatPart, ChatSource, ChatThinkingPart, ChatTodoItem, ChatToolPart } from './chat-part';
+import type { ChatAttachmentPart, ChatChartPart, ChatNoticePart, ChatPart, ChatSource, ChatThinkingPart, ChatTodoItem, ChatToolPart } from './chat-part';
 import type {
   ChatFormAnswer,
   ChatFormPart,
@@ -201,6 +201,25 @@ export class ChatWriter {
       added = true;
     }
     if (added) this.redraw(last);
+  }
+
+  /**
+   * A file the reply gives the user, one a tool made: a chip in the flow, an image with its picture. A click saves it,
+   * from `url` or from `file`; an address of another site opens where the chat's links open.
+   */
+  attachment(file: Omit<ChatAttachmentPart, 'kind'>): void {
+    if (this.isOpen && file.name) this.add({ ...file, kind: 'attachment' });
+  }
+
+  /** A chart of values by category, as a tool gives them: drawn with the kit's `Chart`, its table a button away. */
+  chart(chart: Omit<ChatChartPart, 'kind'>): void {
+    if (!this.isOpen) return;
+    this.add({
+      ...chart,
+      kind: 'chart',
+      categories: [...chart.categories],
+      series: chart.series.map((s) => ({ ...s, values: [...s.values] }))
+    });
   }
 
   /** Ends the thinking being written, with its seconds. */

@@ -18,9 +18,9 @@ const LONG_LENGTH = 400;
 
 /**
  * The user's message at the top of a turn: its time and its actions, the text in its box exactly as it was written (it
- * is not markdown: what was typed is what shows), and the files it carries as chips under it. A long one shows its
- * first lines, and a button opens the rest. Its actions copy it, edit it in place and send it again, go back to before
- * it (its text back in the box), and start another conversation from it when the app takes forks.
+ * is not markdown: what was typed is what shows), and the files it carries as chips under it, which save them. A long
+ * one shows its first lines, and a button opens the rest. Its actions copy it, edit it in place and send it again, go
+ * back to before it (its text back in the box), and start another conversation from it when the app takes forks.
  */
 export class ChatQuestionView {
   readonly row: Component<HTMLDivElement>;
@@ -64,7 +64,7 @@ export class ChatQuestionView {
     const files = message.parts.filter((p) => p.kind === 'attachment');
     if (files.length) {
       this.files = part<HTMLDivElement>(this.row, 'div', 'mx-chat__files');
-      for (const file of files) this.files.controls.add(attachmentChip(file));
+      for (const file of files) this.files.controls.add(attachmentChip(file, {}, look.linkTarget));
     }
     let lines = 1;
     for (let i = 0; i < said.length && lines <= LONG_LINES; i++) if (said.charCodeAt(i) === 10) lines++;

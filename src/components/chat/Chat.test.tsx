@@ -2,12 +2,15 @@ import { Component } from '@motifx/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mountHost, settled, tick } from '../../../tests/helpers';
 import { enStrings, uiLocale } from '../../core/ui-locale';
+import { Chart } from '../chart/Chart';
 import { Chat } from './Chat';
+import { chatCharts } from './chat-charts';
 import type { ChatContextItem } from './chat-context-item';
 import type { ChatMention } from './chat-mention';
 import type { ChatLoadOlderEventArgs } from './chat-load-older-event-args';
 import type { ChatLook } from './chat-look';
 import type { ChatMessage } from './chat-message';
+import type { ChatChartPart } from './chat-part';
 import type { ChatProps } from './chat-props';
 import type { ChatFormSchema } from './chat-request';
 import { ChatTurnView } from './chat-turn-view';
@@ -39,6 +42,7 @@ const look: ChatLook = {
   highlighter: null,
   mathRenderer: null,
   diagramRenderer: null,
+  chartRenderer: null,
   linkTarget: '_blank',
   codeLines: 0,
   time: () => '10:00',
@@ -1308,5 +1312,133 @@ describe('Chat: feed, search and keys', () => {
     } finally {
       window.matchMedia = was;
     }
+  });
+});
+
+describe('Chat: files and charts', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  /** What the links the chips click save: the address, the file name and where it opens. */
+  function saving(): string[][] {
+    const saved: string[][] = [];
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      saved.push([this.getAttribute('href') ?? '', this.getAttribute('download') ?? '', this.getAttribute('target') ?? '']);
+    });
+    vi.spyOn(URL, 'createObjectURL').mockImplementation(() => 'blob:made');
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+    return saved;
+  }
+
+  it('gives a file in a reply as a chip that saves it: from its address or from the file, never from an unsafe address', async () => {
+    const saved = saving();
+    const chat = chatOf();
+    chat.send('Export it');
+    const reply = chat.reply();
+    reply.text('Here it is.');
+    reply.attachment({ name: 'orders.csv', type: 'text/csv', size: 120, url: '/files/orders.csv' });
+    reply.attachment({ name: 'notes.txt', file: new File(['n'], 'notes.txt', { type: 'text/plain' }) });
+    reply.attachment({ name: 'bad.csv', url: 'javascript:alert(1)' });
+    reply.attachment({ name: 'plot.png', url: 'https://example.com/plot.png' });
+    reply.attachment({ name: '' });
+    reply.done();
+    reply.attachment({ name: 'late.csv' });
+    expect(kinds(chat)).toEqual(['text', 'attachment', 'attachment', 'attachment', 'attachment']);
+    const chips = $$(chat, '.mx-chat__flow .mx-chat__file');
+    expect(chips.map((c) => c.getAttribute('role'))).toEqual(['button', 'button', null, 'button']);
+    expect(chips[0].getAttribute('aria-label')).toBe('Download orders.csv');
+    // A file shows its glyph, an image its picture: an address is not a picture unless it is an image's.
+    expect(chips.map((c) => c.querySelector('img')?.getAttribute('src') ?? '')).toEqual(['', '', '', 'https://example.com/plot.png']);
+    // A link the browser follows is clicked once its attributes are written.
+    for (const chip of chips) {
+      if (chip === chips[1]) chip.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+      else chip.click();
+      await settled();
+    }
+    expect(saved).toEqual([
+      ['/files/orders.csv', 'orders.csv', '_blank'],
+      ['blob:made', 'notes.txt', ''],
+      ['https://example.com/plot.png', 'plot.png', '_blank']
+    ]);
+    expect(reply.message.parts.filter((p) => p.kind === 'attachment').map((p) => p.name)).toEqual(['orders.csv', 'notes.txt', 'bad.csv', 'plot.png']);
+  });
+
+  it('saves a file the user sent from its chip under the question; the composer\'s chips only come off', async () => {
+    const saved = saving();
+    const chat = chatOf({ composer: { attachments: true }, linkTarget: '_self' });
+    chat.composer.attach([new File(['x'], 'a.txt', { type: 'text/plain' })]);
+    expect($(chat, '.mx-chat-composer__file')?.getAttribute('role')).toBeNull();
+    press(chat, 'Enter');
+    await tick();
+    const chip = $(chat, '.mx-chat__files .mx-chat__file')!;
+    expect(chip.getAttribute('role')).toBe('button');
+    chip.click();
+    await settled();
+    expect(saved).toEqual([['blob:made', 'a.txt', '']]);
+    await uiLocale.use('tr');
+    expect(chip.getAttribute('aria-label')).toBe('a.txt dosyasını indir');
+  });
+
+  it('draws a chart a reply gives with the chart door, from a copy of what it was given; drawn again, anew', async () => {
+    const chat = chatOf({ chartRenderer: chatCharts });
+    chat.send('Plot it');
+    const reply = chat.reply();
+    const given = { title: 'Sales', categories: ['Q1', 'Q2'], series: [{ name: '2026', values: [3, 4] }] };
+    reply.chart(given);
+    given.categories.push('Q3');
+    given.series[0].values.push(5);
+    reply.done();
+    reply.chart(given);
+    expect(kinds(chat)).toEqual(['chart']);
+    await settled();
+    const title = () => $(chat, '.mx-chat__entry[data-kind="chart"] .mx-chat__chart.mx-chart .mx-chart__title')?.textContent;
+    expect(title()).toBe('Sales');
+    const part = reply.message.parts[0];
+    expect(part.kind === 'chart' && [part.categories, part.series[0].values]).toEqual([['Q1', 'Q2'], [3, 4]]);
+    if (part.kind === 'chart') part.title = 'Sales by quarter';
+    reply.redraw(part);
+    await settled();
+    expect($$(chat, '.mx-chat__chart').length).toBe(1);
+    expect(title()).toBe('Sales by quarter');
+  });
+
+  it('gives the kit\'s chart a row per category and a series per set of values; a pie draws them as one; marks come in only as the reply is written', () => {
+    const part: ChatChartPart = {
+      kind: 'chart',
+      title: 'Orders',
+      categories: ['Mon', 'Tue', 'Wed'],
+      series: [{ name: 'Shop', values: [5, 7] }, { name: 'Trend', values: [5, 6, 7], type: 'line' }],
+      stacked: 'normal',
+      format: { style: 'currency', currency: 'EUR' }
+    };
+    const chart = chatCharts.render(part, true) as Chart;
+    expect(chart).toBeInstanceOf(Chart);
+    const values = (c: Chart) => c.data!.map((row) => `${row.category}: ${c.series.map((s) => (s.yField as (r: typeof row) => unknown)(row) ?? '-').join(' ')}`);
+    expect(values(chart)).toEqual(['Mon: 5 5', 'Tue: 7 6', 'Wed: - 7']);
+    expect(chart.series.map((s) => [s.name, s.type])).toEqual([['Shop', 'bar'], ['Trend', 'line']]);
+    expect([chart.title, chart.stacked, chart.yAxis.format, chart.animation]).toEqual(['Orders', 'normal', { style: 'currency', currency: 'EUR' }, true]);
+    part.type = 'pie';
+    part.series[0].values = [1, 2, 3];
+    const pie = chatCharts.render(part, false) as Chart;
+    expect(pie.series.map((s) => s.type)).toEqual(['pie', 'pie']);
+    expect(values(pie)).toEqual(['Mon: 1 5', 'Tue: 2 6', 'Wed: 3 7']);
+    expect(pie.animation).toBe(false);
+  });
+
+  it('shows a chart\'s values as a table without a chart door, in the kit language', async () => {
+    const chat = chatOf();
+    chat.send('Plot it');
+    const reply = chat.reply();
+    reply.chart({ title: 'Orders | week', categories: ['Mon', 'Tue *late*'], series: [{ name: 'Shop', values: [1234.5, null] }, { name: 'Web', values: [2] }], format: { maximumFractionDigits: 1 } });
+    reply.done();
+    await settled();
+    expect(kinds(chat)).toEqual(['chart']);
+    expect($(chat, '.mx-chat__chart')).toBeNull();
+    const table = () => $(chat, '.mx-chat__entry[data-kind="chart"] .mx-chat__chart-table')!;
+    const rows = () => [...table().querySelectorAll('tr')].map((tr) => [...tr.children].map((c) => c.textContent).join('|'));
+    expect(table().querySelector('strong')?.textContent).toBe('Orders | week');
+    expect(rows()).toEqual(['|Shop|Web', 'Mon|1,234.5|2', 'Tue *late*||']);
+    await uiLocale.use('tr');
+    await settled();
+    expect(rows()[1]).toBe('Mon|1.234,5|2');
   });
 });

@@ -1,6 +1,7 @@
 import type { CodeHighlighter } from '../markdown/code-highlighter';
 import type { DiagramRenderer } from '../markdown/diagram-renderer';
 import type { MathRenderer } from '../markdown/math-renderer';
+import type { ChatChartRenderer } from './chat-chart-renderer';
 import type { ChatFeedback, ChatMessage } from './chat-message';
 import type { ChatRequestPart } from './chat-request';
 import type { ChatTurn } from './chat-turn';
@@ -10,6 +11,7 @@ export interface ChatLook {
   highlighter: CodeHighlighter | null;
   mathRenderer: MathRenderer | null;
   diagramRenderer: DiagramRenderer | null;
+  chartRenderer: ChatChartRenderer | null;
   linkTarget: string;
   /** A code block longer than this many lines is folded to them; `0` folds none. */
   codeLines: number;

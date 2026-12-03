@@ -3,6 +3,7 @@ import type { ControlProps } from '../../core/control';
 import type { CodeHighlighter } from '../markdown/code-highlighter';
 import type { DiagramRenderer } from '../markdown/diagram-renderer';
 import type { MathRenderer } from '../markdown/math-renderer';
+import type { ChatChartRenderer } from './chat-chart-renderer';
 import type { ChatComposerProps } from './chat-composer-props';
 import type { ChatFeedbackEventArgs, ChatForkEventArgs, ChatRetryEventArgs, ChatRewindEventArgs } from './chat-history-event-args';
 import type { ChatLoadOlderEventArgs } from './chat-load-older-event-args';
@@ -28,6 +29,11 @@ export interface ChatProps extends ControlProps {
   mathRenderer?: Bind<MathRenderer | null>;
   /** Draws the diagrams of messages drawn after it is set (a fenced `mermaid` block). The default is none. */
   diagramRenderer?: Bind<DiagramRenderer | null>;
+  /**
+   * Draws the charts of replies drawn after it is set (`reply.chart()`); the kit's own is `chatCharts`. The default is
+   * none: a chart shows its values as a table, and the app carries no chart code.
+   */
+  chartRenderer?: Bind<ChatChartRenderer | null>;
   /** Where links in messages open, and the sources' links. The default is `'_blank'`. */
   linkTarget?: Bind<string>;
   /**

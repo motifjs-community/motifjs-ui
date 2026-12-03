@@ -775,6 +775,7 @@
   "chatGood": "Good reply",
   "chatBad": "Bad reply",
   "chatSources": "Sources",
+  "chatDownload": "Download {name}",
   "chatForm": "Information request",
   "chatFormFrom": "{source} asks",
   "chatFormSubmit": "Submit",

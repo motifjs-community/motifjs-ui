@@ -2,6 +2,7 @@ import type { Component, ComponentBase } from '@motifx/core';
 import { loose } from '../../core/draw-parts';
 import { ChatAskedEntry } from './chat-asked-entry';
 import { ChatAttachmentEntry } from './chat-attachment-entry';
+import { ChatChartEntry } from './chat-chart-entry';
 import { ChatCompactionEntry } from './chat-compaction-entry';
 import type { ChatEntry } from './chat-entry';
 import { ChatFormEntry } from './chat-form-entry';
@@ -106,7 +107,9 @@ export class ChatFlowView {
       case 'sources':
         return new ChatSourcesEntry(part, this.look);
       case 'attachment':
-        return new ChatAttachmentEntry(part);
+        return new ChatAttachmentEntry(part, this.look);
+      case 'chart':
+        return new ChatChartEntry(part, this.look, this.live());
       case 'compaction':
         return new ChatCompactionEntry(part, this.look);
     }

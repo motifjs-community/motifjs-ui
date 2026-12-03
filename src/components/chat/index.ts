@@ -2,6 +2,8 @@ export { Chat } from './Chat';
 export { ChatComposer } from './ChatComposer';
 export { ChatReply } from './ChatReply';
 export { ChatToolCall, ChatWriter } from './ChatWriter';
+export { chatCharts } from './chat-charts';
+export type { ChatChartRenderer } from './chat-chart-renderer';
 export type { ChatCommand } from './chat-command';
 export type { ChatComposerProps } from './chat-composer-props';
 export type { ChatContextChangedEventArgs } from './chat-context-changed-event-args';
@@ -15,6 +17,9 @@ export type { ChatFeedback, ChatMessage } from './chat-message';
 export type { ChatMessageStatus } from './chat-message-status';
 export type {
   ChatAttachmentPart,
+  ChatChartPart,
+  ChatChartSeries,
+  ChatChartType,
   ChatCompactionPart,
   ChatNoticePart,
   ChatPart,

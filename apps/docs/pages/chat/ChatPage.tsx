@@ -19,6 +19,8 @@ const REPLY = [
   ['questions(list)', 'Asks the user questions and returns a `Promise<ChatQuestionsAnswer>`: `{ declined, answers: [{ id, values }] }`. The form takes the composer’s place; the flow keeps the questions and their answers.'],
   ['form(message, schema, { source? })', 'Asks the user to fill in a form, as an MCP server’s elicitation asks: `schema` is its `requestedSchema`, `source` who asks. Returns a `Promise<ChatFormAnswer>`, the elicitation’s result: `{ action: \'accept\', content }`, `decline` or `cancel`. On a tool call (`call.form()`) the flow keeps it inside the call.'],
   ['sources(items)', 'The sources the reply names (`{ title, url?, snippet? }`), as numbered chips. Right after other sources they join them, each once.'],
+  ['attachment(file)', 'A file the reply gives the user, one a tool made (`{ name, type?, size?, url?, file? }`): a chip in the flow, an image with its picture. A click saves it, from `url` or from `file` (see “Files and charts”).'],
+  ['chart(chart)', 'A chart of values by category, as a tool gives them (`{ type?, title?, subtitle?, categories, series, horizontal?, stacked?, format? }`): drawn by `chartRenderer`, or without one shown as a table (see “Files and charts”).'],
   ['status(text)', 'What the model does now, in a word or two. The line under the conversation says it, with the seconds since the reply started.'],
   ['done()', 'The reply is complete.'],
   ['stop()', 'Stops the reply where it is: `signal` is aborted, and the flow says it stopped.'],
@@ -31,7 +33,7 @@ const REPLY = [
 const MESSAGE = [
   ['id', '`string | number`', 'Identifies the message.'],
   ['role', "`'user' | 'assistant' | 'system'`", 'Who wrote it. Each user message starts a turn; the messages after it, up to the next one, are its flow.'],
-  ['parts', '`ChatPart[]`', 'The pieces of the message, in order: `text` (markdown), `thinking`, `tool` (with `permission` when it asked), `todo`, `notice`, `plan`, `questions`, `form`, `sources`, `attachment`, `compaction`. A request’s `answer` is written when the user answers, so a turn drawn again shows it. A user message shows its text as it was typed.'],
+  ['parts', '`ChatPart[]`', 'The pieces of the message, in order: `text` (markdown), `thinking`, `tool` (with `permission` when it asked), `todo`, `notice`, `plan`, `questions`, `form`, `sources`, `attachment`, `chart`, `compaction`. A request’s `answer` is written when the user answers, so a turn drawn again shows it. A user message shows its text as it was typed.'],
   ['time', '`Date`', 'Shown above the question, and above the first text of a reply.'],
   ['status', "`'streaming' | 'done' | 'stopped' | 'error'`", 'The default is `done`.'],
   ['error', '`string`', 'Shown under a message whose status is `error`.'],
@@ -45,6 +47,7 @@ const PROPS = [
   ['highlighter', '`Bind<CodeHighlighter | null>`', 'None', 'Colours the code blocks of messages drawn after it is set.'],
   ['mathRenderer', '`Bind<MathRenderer | null>`', 'None', 'Draws the math of messages drawn after it is set (see Markdown). Without it, `$` is text.'],
   ['diagramRenderer', '`Bind<DiagramRenderer | null>`', 'None', 'Draws the diagrams of messages drawn after it is set, such as a fenced `mermaid` block (see Markdown).'],
+  ['chartRenderer', '`Bind<ChatChartRenderer | null>`', 'None', 'Draws the charts of replies drawn after it is set (`reply.chart()`). Give the kit’s own, `chatCharts`, which draws them with `Chart`. Without it, a chart shows its values as a table, and the app carries no chart code.'],
   ['linkTarget', '`Bind<string>`', "`'_blank'`", 'Where links in messages, and the links of sources, open.'],
   ['codeLines', '`Bind<number>`', '`0`', 'A code block in a reply longer than this many lines shows that many, and a button under it shows them all (see Markdown). For messages drawn after it is set; `0` shows every line.'],
   ['label', '`Bind<string>`', 'The kit string “Conversation”', 'The accessible name of the conversation.'],
@@ -112,6 +115,7 @@ const A11Y = [
   ['Buttons', 'The send button says “Send” or “Stop”, and the button back to the latest message says how many messages arrived.'],
   ['Actions', 'A question’s actions (copy, edit, go back, fork) and a reply’s (copy, good, bad, try again, regenerate) are buttons named by what they do; good and bad are toggle buttons with `aria-pressed`. Where a pointer can hover they show on hover or when the focus is in the question or the turn, and they are always in the Tab order. The button of a summary has `aria-expanded`.'],
   ['Forms and sources', 'A form is a group named “Information request”; its fields are the kit’s editors with their labels, help and messages, checked as its schema says. The sources of a reply are a group named “Sources”; a chip with an address is a link.'],
+  ['Files and charts', 'A chip that saves a file is a button named “Download orders.csv” in the kit language; Enter and Space save it too. A chart of `chatCharts` is the kit’s `Chart`, named by its title, with its table a button away (see Chart); without a chart door, the values are a table.'],
   ['Composer', 'The attach, commands and send buttons show their icon alone and are named (`aria-label`, and a tooltip). The box has `aria-autocomplete="list"` when it suggests, and `aria-activedescendant` points to the active line of the open menu. The context meter has the role `meter` with its percent. Files and context items are chips: their remove buttons, Delete and Backspace take them off.'],
 ];
 
@@ -138,6 +142,7 @@ const LOCALE = [
   ['chatSearch, chatSearchCount, chatSearchNone, chatSearchPrevious, chatSearchNext', 'The search: its box, “3 of 12”, no results, and its buttons. Its close button says the kit’s `close`.'],
   ['chatRegenerate, chatGood, chatBad', 'The actions of a reply that ended: another reply, good and bad.'],
   ['chatSources', 'The name of a reply’s sources.'],
+  ['chatDownload', 'The name of a chip that saves a file (“Download orders.csv”).'],
   ['chatForm, chatFormFrom, chatFormSubmit, chatFormDecline, chatFormCancel, chatFormDeclined, chatFormCancelled', 'A form: its name, who asks (“git asks”), its buttons and what the user did. A yes or no in the flow says the kit’s `yes` and `no`.'],
 ];
 
@@ -151,7 +156,7 @@ const HOOKS = [
   ['.mx-chat__question-head, __question-actions, __action, __edit, __edit-box, __edit-actions, __edit-cancel, __edit-send, __turn-actions', 'The actions of a question (over its box, with its time) and of a reply (at the end of its turn, `data-failed` when it can be tried again), and a question being edited (`data-editing` on the question).'],
   ['.mx-chat__compaction, __compaction-line, __compaction-head, __compaction-text', 'Where the conversation was summed up (`data-expanded` on its entry).'],
   ['.mx-chat__question, __time, __bubble, __more', 'The user’s question (`data-long`, `data-expanded`), its time, its box and the button for the rest.'],
-  ['.mx-chat__flow, .mx-chat__entry, __dot, __entry-main', 'What the model did: one entry per part, with `data-kind` (`text`, `thinking`, `tool`, `todo`, `notice`, `plan`, `questions`, `form`, `sources`, `attachment`, `compaction`), and on a tool call `data-status`, `data-density`, `data-look` and `data-full`.'],
+  ['.mx-chat__flow, .mx-chat__entry, __dot, __entry-main', 'What the model did: one entry per part, with `data-kind` (`text`, `thinking`, `tool`, `todo`, `notice`, `plan`, `questions`, `form`, `sources`, `attachment`, `chart`, `compaction`), and on a tool call `data-status`, `data-density`, `data-look` and `data-full`.'],
   ['.mx-chat__tool-head, __tool-name, __tool-title, __tool-wait, __tool-box, __tool-side, __tool-label, __tool-code, __diff-line', 'A tool call: its line, what went in and came out, a diff’s lines (`data-line`).'],
   ['.mx-chat__thinking-head, __thinking-label, __thinking-note, __thinking-body, __thinking-item', 'A thinking (`data-state`): its line, its newest note, what it wrote and its notes.'],
   ['.mx-chat__todo-title, __todo-list, __todo-item, __todo-glyph, __notice', 'The to-do list (`data-status` on each task) and a notice (`data-tone`).'],
@@ -167,7 +172,8 @@ const HOOKS = [
   ['.mx-chat-composer, __field, __files, __file, __box, __tools', 'The composer (`data-busy` while a reply is written): the field (`data-dragover` while files are dragged over it) with the files above the box and the tools under it.'],
   ['.mx-chat-composer__attach, __commands, __context, __context-item, __mode, __model, __space, __usage, __usage-ring, __usage-text, __button', 'The tools: attach, commands, the context chips, the mode and the model, the context meter (`data-high` when nearly full) and the send button.'],
   ['.mx-chat-composer__popup, __menu, __menu-label, __menu-description', 'The menu of commands or mentions.'],
-  ['.mx-chat__files, .mx-chat__file', 'The files and context of a question, as chips under its box.'],
+  ['.mx-chat__files, .mx-chat__file', 'The files and context of a question, as chips under its box; a file in a reply is a chip of its own entry (`attachment`).'],
+  ['.mx-chat__chart, .mx-chat__chart-table', 'A chart in a reply, in an entry of the kind `chart`: the `Chart` of `chatCharts`, with its own hooks (see Chart), or without a chart door its values as a table (a `Markdown`).'],
 ];
 
 const TOKENS = [
@@ -297,7 +303,7 @@ chat.findPrevious();
 
       <Section anchor="connect" title="Connecting a model">
         <p>
-          <Rich text="The chat has no provider. Your server, or the provider’s SDK, reads the model’s stream and gives five things, which most providers send in their own words: thinking, text, the start of a tool call, its arguments as they arrive, and its end; a model that searches names its sources too (`model.ts`). The loop below is the code to copy (`connect.ts`): it writes the stream into the reply as it comes, runs the calls the model made, asking first where a tool says so and remembering “always”, gives the model what they returned, and asks again until the model answers without calling anything. Asking the user, the plan and the to-do list are tools of your model too: their `run` calls `reply.questions()`, `reply.plan()` and `reply.todo()`, and what the user said goes back to the model as the tool’s result. The demo above runs this code against a model that stands in for yours (`fake-model.ts`, `demo-tools.ts`)." />
+          <Rich text="The chat has no provider. Your server, or the provider’s SDK, reads the model’s stream and gives five things, which most providers send in their own words: thinking, text, the start of a tool call, its arguments as they arrive, and its end; a model that searches names its sources too (`model.ts`). The loop below is the code to copy (`connect.ts`): it writes the stream into the reply as it comes, runs the calls the model made, asking first where a tool says so and remembering “always”, gives the model what they returned, and asks again until the model answers without calling anything. Asking the user, the plan and the to-do list are tools of your model too: their `run` calls `reply.questions()`, `reply.plan()` and `reply.todo()`, and what the user said goes back to the model as the tool’s result. A tool that makes a file or a chart for the user calls `reply.attachment()` or `reply.chart()`. The demo above runs this code against a model that stands in for yours (`fake-model.ts`, `demo-tools.ts`)." />
         </p>
         <CodeFile file={code('connect.ts')[0]} />
         <CodeFile file={code('model.ts')[0]} />
@@ -342,6 +348,35 @@ client.setRequestHandler(ElicitRequestSchema, (request) =>
 for (const chunk of response.candidates[0].groundingMetadata?.groundingChunks ?? []) {
   if (chunk.web) reply.sources([{ title: chunk.web.title, url: chunk.web.uri }]);
 }
+`}
+        />
+      </Section>
+
+      <Section anchor="files" title="Files and charts">
+        <p>
+          <Rich text="A model’s tools make things the user should get from the reply itself: a file built from the records they read, numbers that read better as a chart. `reply.attachment()` puts a file in the flow as a chip, an image with its picture. A click, Enter or Space saves it: from `url`, the address of a file the app keeps (one of another site opens where `linkTarget` says), or from `file` while the page has it. A file the user sent saves from its chip under the question the same way." />
+        </p>
+        <p>
+          <Rich text="`reply.chart()` gives values by category. The chat draws them through its chart door, `chartRenderer`: give it the kit’s `chatCharts` and each chart is a `Chart` — `bar` (the default), `line` or `area`, or the parts of one whole as a `pie` or a `donut` of the first series. A series of its own `type` draws as a line over the bars, `stacked` stacks them, `horizontal` lays them on their side, and `format` takes the browser’s number format options for the axis, the tooltip and the table, which is a button away. Without a door the chat carries no chart code, and a chart shows its values as a table, written with `format` in the kit language. Both are parts of the message (`attachment`, `chart`), so a turn drawn again shows them; the marks of a chart come in only while the reply is written. The demo above ends with both (`demo-tools.ts`)." />
+        </p>
+        <Code
+          code={`
+import { Chat, chatCharts } from '@motifx-community/ui';
+
+<Chat chartRenderer={chatCharts} onSend={(e) => this.agent.answer(chat.reply(), e.text)} />
+
+// A tool of your model that exports what it read, and shows the totals.
+const csv = ['region,total', ...rows.map((r) => \`\${r.region},\${r.total}\`)].join('\\n');
+reply.attachment({ name: 'orders.csv', type: 'text/csv', file: new File([csv], 'orders.csv', { type: 'text/csv' }) });
+reply.chart({
+  title: 'Orders by region',
+  categories: rows.map((r) => r.region),
+  series: [{ name: 'Total', values: rows.map((r) => r.total) }],
+  format: { style: 'currency', currency: 'EUR' },
+});
+
+// A file your server keeps: the chip saves it from there.
+reply.attachment({ name: 'report.xlsx', size: 48_213, url: '/exports/report.xlsx' });
 `}
         />
       </Section>

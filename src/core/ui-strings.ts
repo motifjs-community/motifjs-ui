@@ -933,6 +933,8 @@ export interface UiStrings {
   chatBad: string;
   /** The sources a reply names. */
   chatSources: string;
+  /** A file of a message, as a chip that saves it (`{name}`). */
+  chatDownload: string;
   /** A form a reply asks the user to fill in: its name, who asks (`{source}`), its buttons, and what the user did. */
   chatForm: string;
   chatFormFrom: string;

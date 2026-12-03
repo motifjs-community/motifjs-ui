@@ -17,6 +17,7 @@ import { ScrollView } from '../scrollview/ScrollView';
 import { ChatComposer } from './ChatComposer';
 import { ChatReply, type ChatReplyHost } from './ChatReply';
 import { ChatAskForm } from './chat-ask-form';
+import type { ChatChartRenderer } from './chat-chart-renderer';
 import { ChatChoicesView } from './chat-choices-view';
 import type { ChatContextItem } from './chat-context-item';
 import type { ChatFlowView } from './chat-flow-view';
@@ -34,7 +35,7 @@ import type { ChatSendEventArgs } from './chat-send-event-args';
 import type { ChatTurn } from './chat-turn';
 import { ChatTurnView } from './chat-turn-view';
 
-const OWN = ['hasOlder', 'placeholder', 'highlighter', 'mathRenderer', 'diagramRenderer', 'linkTarget', 'codeLines', 'label'] as const;
+const OWN = ['hasOlder', 'placeholder', 'highlighter', 'mathRenderer', 'diagramRenderer', 'chartRenderer', 'linkTarget', 'codeLines', 'label'] as const;
 
 /** How near the top, in pixels, asks for older messages. */
 const OLDER_OFFSET = 200;
@@ -42,6 +43,8 @@ const OLDER_OFFSET = 200;
 const ESTIMATE_LINE = 90;
 const ESTIMATE_LINE_HEIGHT = 22;
 const ESTIMATE_FRAME = 32;
+/** About the height of a chart in a reply, with its title. */
+const ESTIMATE_CHART = 320;
 
 type ChatSent = ChatSendEventArgs & { message: ChatMessage };
 
@@ -289,6 +292,12 @@ export class Chat extends Control<HTMLDivElement, ChatProps> {
   }
   set diagramRenderer(value: Bind<DiagramRenderer | null>) {
     this.assignProperty('diagramRenderer', value);
+  }
+  get chartRenderer(): ChatChartRenderer | null {
+    return this.getProperty<ChatChartRenderer | null | undefined>('chartRenderer') ?? null;
+  }
+  set chartRenderer(value: Bind<ChatChartRenderer | null>) {
+    this.assignProperty('chartRenderer', value);
   }
   get linkTarget(): string {
     return this.getProperty<string | undefined>('linkTarget') ?? '_blank';
@@ -578,6 +587,7 @@ export class Chat extends Control<HTMLDivElement, ChatProps> {
       highlighter: this.highlighter,
       mathRenderer: this.mathRenderer,
       diagramRenderer: this.diagramRenderer,
+      chartRenderer: this.chartRenderer,
       linkTarget: this.linkTarget,
       codeLines: this.codeLines,
       time: this.formatTime,
@@ -671,6 +681,7 @@ export class Chat extends Control<HTMLDivElement, ChatProps> {
         height += ESTIMATE_FRAME;
         if (p.kind === 'text' || p.kind === 'plan') height += this.lines(p.text) * ESTIMATE_LINE_HEIGHT;
         else if (p.kind === 'questions') height += p.questions.length * 2 * ESTIMATE_LINE_HEIGHT;
+        else if (p.kind === 'chart') height += ESTIMATE_CHART;
       }
     }
     return Math.max(ESTIMATE_FRAME, height);

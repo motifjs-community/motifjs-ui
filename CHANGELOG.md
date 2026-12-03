@@ -6,8 +6,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- `Chat`: a reply gives files and charts (#14). `reply.attachment({ name, type?, size?, url?, file? })` puts a file a
+  tool made in the flow as a chip, and `reply.chart({ type?, title?, subtitle?, categories, series, horizontal?,
+  stacked?, format? })` gives values by category. The chat draws a chart through its door, the `chartRenderer` prop
+  (`ChatChartRenderer`): the kit's `chatCharts` draws it with `Chart` (`bar`, `line`, `area`, `pie` or `donut`, a series
+  of its own `type` as a line over bars, its table a button away). Without a door the chat carries no chart code and a
+  chart shows its values as a table in the kit language. The chart is a part of the message (`ChatChartPart`,
+  `kind: 'chart'`), so a turn drawn again shows it; its marks come in only while the reply is written.
+- `Chat`: a file's chip saves the file, in a reply and under the user's question: a click, Enter or Space saves it
+  from `url` or from `file`, and an address of another site opens where `linkTarget` says. The chip is a button named
+  "Download orders.csv" (the `chatDownload` text).
+
 ### Fixed
 
+- `Chat`: a file that is not an image no longer takes its `url` for a picture: a chip shows a picture only for an
+  image, by its `type` or, without one, by its name's extension.
 - `TabDocumentManager`: a group with no documents can be closed. A split from the strip's button, `Ctrl + \` or the
   strip menu opens an empty group when the group's only document cannot be open twice, and nothing closed it: its
   "…" list offered "Close all" over no documents, and the close keys needed a document. The strip menu and the "…"

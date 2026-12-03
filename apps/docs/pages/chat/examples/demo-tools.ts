@@ -27,9 +27,17 @@ const DIFF = `   return () => {
      timer = setTimeout(run, wait);
    };`;
 
+/** How many times the helper ran for a burst of calls, before the fix and after it. */
+const RUNS = [
+  { burst: '1 call', before: 1, after: 1 },
+  { burst: '3 calls', before: 3, after: 1 },
+  { burst: '10 calls', before: 10, after: 1 }
+];
+
 /**
- * The demo's tools. Asking the user, the plan and the to-do list are tools of the model that draw into the reply; the
- * others stand in for reading a file, running a command, editing and a sub-agent, and take a while as real ones do.
+ * The demo's tools. Asking the user, the plan, the to-do list and the report are tools of the model that draw into the
+ * reply; the others stand in for reading a file, running a command, editing and a sub-agent, and take a while as real
+ * ones do.
  */
 export const tools: Record<string, AppTool> = {
   ask_user: {
@@ -100,6 +108,23 @@ export const tools: Record<string, AppTool> = {
       await pause(400, reply.signal);
       const c = said.content ?? {};
       return `Committed "${String(c.message)}" to ${String(c.branch)}${c.push ? ', and pushed' : ''}.`;
+    }
+  },
+  // What the user gets from the reply itself: the runs as a file to save, and as a chart.
+  report: {
+    quiet: true,
+    run: async (_, reply) => {
+      const csv = ['burst,before,after', ...RUNS.map((r) => `${r.burst},${r.before},${r.after}`)].join('\n');
+      reply.attachment({ name: 'debounce-runs.csv', type: 'text/csv', size: csv.length, file: new File([csv], 'debounce-runs.csv', { type: 'text/csv' }) });
+      reply.chart({
+        title: 'Runs for a burst of calls',
+        categories: RUNS.map((r) => r.burst),
+        series: [
+          { name: 'Before', values: RUNS.map((r) => r.before) },
+          { name: 'After', values: RUNS.map((r) => r.after) }
+        ]
+      });
+      return 'The user has the runs as a file and a chart.';
     }
   }
 };

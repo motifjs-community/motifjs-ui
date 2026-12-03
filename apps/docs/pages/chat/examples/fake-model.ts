@@ -73,9 +73,9 @@ function tasks(done: number): ChatTodoItem[] {
  * Stands in for your model: a scripted agent that answers anything the same way, one step a request, reading what its
  * calls returned. It asks two questions, shows a plan, keeps a to-do list, reads a file, runs the tests (one fails),
  * edits the file (its arguments arrive in pieces), sends a sub-agent to look around, commits through a git server
- * that asks for the message, and answers, naming its sources. What the user says to the questions, the plan, the
- * permission and the commit changes what it does. Its very first request is refused as busy once, as a provider does
- * at times: the agent tries it again.
+ * that asks for the message, gives the runs as a file and a chart, and answers, naming its sources. What the user says
+ * to the questions, the plan, the permission and the commit changes what it does. Its very first request is refused as
+ * busy once, as a provider does at times: the agent tries it again.
  */
 export class FakeModel implements Model {
   private calls = 0;
@@ -151,6 +151,9 @@ export class FakeModel implements Model {
       case 10:
         yield* this.call('todo', { items: tasks(4) }, signal);
         return;
+      case 11:
+        yield* this.call('report', {}, signal);
+        return;
       default: {
         const commit = results.get('commit') ?? '';
         yield* this.say('text', `${ANSWER}\n\nIt now runs ${timing}. ${commit}\n\n${NOTE}`, signal);
@@ -209,6 +212,11 @@ function turn(n: number, at: Date): ChatMessage[] {
       output: ' ✓ 42 passed\n Tests  42 passed (42)',
       permission: { answer: { choice: 'yes' } }
     });
+  }
+  // Now and then a chart a tool made: a turn drawn again shows it as it was.
+  if (n % 6 === 0) {
+    const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+    parts.push({ kind: 'chart', type: 'line', title: `Minutes on ${topic}`, categories: days, series: [{ name: 'Minutes', values: days.map((_, d) => 10 + ((n + d * 7) % 25)) }] });
   }
   let said = `Turn ${n}: looked at **${topic}**.${n % 4 === 0 ? `\n\n- checked the cause\n- wrote the fix\n- ran the tests\n\n\`\`\`ts\nexport const answer${n} = ${n};\n\`\`\`` : ' It is fine as it is.'}`;
   // A long block now and then: the chat shows its first lines (`codeLines`) and a button for the rest.

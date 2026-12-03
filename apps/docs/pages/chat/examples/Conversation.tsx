@@ -1,4 +1,4 @@
-import { Chat } from '@motifx-community/ui';
+import { Chat, chatCharts } from '@motifx-community/ui';
 import { Agent } from './connect';
 import { tools } from './demo-tools';
 import { FakeModel, history, olderPage } from './fake-model';
@@ -26,8 +26,9 @@ const MODELS = [
  * A long conversation that opens at its end, and an agent connected the way a real one is (`connect.ts`), to a model
  * that stands in for yours: send anything and it asks two questions, shows a plan, keeps a to-do list, reads a file,
  * asks before running the tests (one fails), edits the file, sends a sub-agent, commits through a git server that
- * asks for the message in a form, and answers with its sources. Send again while it works: the message waits above
- * the box. Escape stops it. Scroll up for older turns; a long code block shows its first lines. In the box: files to
+ * asks for the message in a form, gives the runs as a file and a chart, and answers with its sources. Send again while
+ * it works: the message waits above the box. Escape stops it. Scroll up for older turns; some show a chart, and a long
+ * code block shows its first lines. In the box: files to
  * attach (the button, paste or drop), the open file as context, `/` for commands, `@` for files; under it the mode
  * (Shift+Tab; "Edit automatically" runs the tests without asking), the model and its thinking, and how full the
  * context is. Hover a question to copy it, edit and send it again, go back to it, or start a new conversation from
@@ -47,6 +48,7 @@ export default function Conversation() {
       messages={history(200)}
       hasOlder
       codeLines={12}
+      chartRenderer={chatCharts}
       composer={{
         attachments: true,
         contextItems: [{ label: 'debounce.ts', data: 'src/debounce.ts' }],

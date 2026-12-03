@@ -1,3 +1,4 @@
+import type { ChartStacked } from '../chart/chart-stacked';
 import type { ChatFormPart, ChatPermission, ChatPlanPart, ChatQuestionsPart } from './chat-request';
 import type { ChatTextPart } from './chat-text-part';
 
@@ -87,18 +88,56 @@ export interface ChatCompactionPart {
   text?: string;
 }
 
-/** A file attached to a message: a chip, an image with its picture. */
+/**
+ * A file of a message: one the user attached, or one a reply gives (`reply.attachment()`). A chip, an image with its
+ * picture; a click saves it, from `url` or from `file`.
+ */
 export interface ChatAttachmentPart {
   kind: 'attachment';
   name: string;
-  /** Its media type (`image/png`): an image shows its picture. */
+  /** Its media type (`image/png`): an image shows its picture. Without it, the name's extension tells an image. */
   type?: string;
   /** Its size in bytes. */
   size?: number;
-  /** Where its picture is, for an image the app keeps elsewhere; by default it is read from `file` while it is shown. */
+  /** Where the file is, for one the app keeps elsewhere: a click saves it from there, and an image shows its picture from there. */
   url?: string;
   /** The file itself, while the page has it. */
   file?: File;
+}
+
+/** How a chart in a reply draws: on two axes `bar`, `line` or `area`; as the parts of one whole, `pie` or `donut`. */
+export type ChatChartType = 'bar' | 'line' | 'area' | 'pie' | 'donut';
+
+/** A set of values of a chart in a reply: one per category, in their order. */
+export interface ChatChartSeries {
+  /** The name in the legend, the tooltip and the table. */
+  name: string;
+  /** One value per category; `null` where there is none. */
+  values: (number | null)[];
+  /** How it draws on a chart with two axes, a line over bars. Default: the chart's `type`. */
+  type?: 'bar' | 'line' | 'area';
+}
+
+/**
+ * A chart in a reply (`reply.chart()`), drawn with the kit's `Chart`: values by category, as a model's tool gives them.
+ * Its table is a button away. A pie or a donut draws the first series.
+ */
+export interface ChatChartPart {
+  kind: 'chart';
+  /** Default: `'bar'`. */
+  type?: ChatChartType;
+  title?: string;
+  /** A line under the title. */
+  subtitle?: string;
+  /** The positions along the axis, or the slices of a pie. */
+  categories: string[];
+  series: ChatChartSeries[];
+  /** Lays the bars on their side. Default: `false`. */
+  horizontal?: boolean;
+  /** Stacks the bars and areas, as they are or as shares of a hundred. Default: `false`. */
+  stacked?: ChartStacked;
+  /** How the values read in the tooltip, the labels and the table: the browser's number format options. */
+  format?: Intl.NumberFormatOptions;
 }
 
 /** A source a reply names: a page it read, a document it quotes. */
@@ -118,7 +157,7 @@ export interface ChatSourcesPart {
 
 /**
  * A piece of a message, drawn in order: text, thinking, tool calls, a to-do list, notices, a plan, questions, a form,
- * sources, files, a summary.
+ * sources, files, charts, a summary.
  */
 export type ChatPart =
   | ChatTextPart
@@ -131,4 +170,5 @@ export type ChatPart =
   | ChatFormPart
   | ChatSourcesPart
   | ChatAttachmentPart
+  | ChatChartPart
   | ChatCompactionPart;
