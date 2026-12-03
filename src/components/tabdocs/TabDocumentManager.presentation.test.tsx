@@ -1,6 +1,6 @@
 import { Component, errorHandler } from '@motifx/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { mountHost, tick } from '../../../tests/helpers';
+import { mountHost, settled, tick } from '../../../tests/helpers';
 import { backButtonHolders } from '../../core/back-button';
 import { whenMeasured } from '../../core/measure';
 import { uiLocale } from '../../core/ui-locale';
@@ -22,13 +22,15 @@ afterEach(async () => {
   delete (window as { ResizeObserver?: unknown }).ResizeObserver;
 });
 
-/** The manager laid out `width` × `height`: the measuring layer reads its border box with the window's next frame. */
+/**
+ * The manager laid out `width` × `height`: the measuring layer reads its border box in the first run after core tells
+ * the manager it is mounted. Under load that notice comes timer turns later, so the wait is for it, then for the run.
+ */
 async function layOut(m: TabDocumentManager, width: number, height: number) {
   m.element.getBoundingClientRect = () => new DOMRect(0, 0, width, height);
   Object.defineProperty(m.element, 'offsetWidth', { configurable: true, get: () => width });
   Object.defineProperty(m.element, 'offsetHeight', { configurable: true, get: () => height });
-  await settle();
-  await whenMeasured(m);
+  await settled(6, m);
 }
 
 /** The size observers made in this file: the measuring layer keeps the one it made for the window from test to test. */
