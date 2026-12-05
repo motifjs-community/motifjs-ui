@@ -7,12 +7,14 @@ import {
   blockAt,
   blockLength,
   caret,
+  collectPaths,
   comparePaths,
   comparePos,
   inlineLength,
   isCollapsed,
   MARK_NAMES,
   NO_MARKS,
+  nodeAt,
   ordered,
   paragraph,
   samePath,
@@ -47,8 +49,8 @@ export interface EditorState {
   readonly storedMarks: Marks | null;
 }
 
-/** The document's own blocks (`[]`) or a table cell's (`[table, row, cell]`). */
-type Container = readonly [] | readonly [number, number, number];
+/** The document's own blocks (`[]`), or a table cell's: the table's path, then the cell's row and index. */
+type Container = readonly number[];
 
 /** A stretch of one text block. */
 export interface Segment {
@@ -66,7 +68,7 @@ export function createState(doc: Doc): EditorState {
 // Containers.
 
 function containerOf(path: BlockPath): Container {
-  return path.length === 1 ? [] : [path[0], path[1], path[2]];
+  return path.slice(0, -1);
 }
 
 function sameContainer(a: Container, b: Container): boolean {
@@ -74,29 +76,44 @@ function sameContainer(a: Container, b: Container): boolean {
 }
 
 function pathIn(container: Container, index: number): BlockPath {
-  return container.length ? [container[0], container[1], container[2], index] : [index];
+  return [...container, index];
 }
 
 function indexOf(path: BlockPath): number {
   return path[path.length - 1];
 }
 
-function blocksOf(doc: Doc, container: Container): readonly Block[] {
-  if (!container.length) return doc.blocks;
-  const table = doc.blocks[container[0]] as TableBlock;
-  return table.rows[container[1]].cells[container[2]].blocks;
+/** The deepest container both paths are in: their common table cells, or the document. */
+function commonContainer(a: BlockPath, b: BlockPath): Container {
+  let n = 0;
+  while (n + 3 < a.length && n + 3 < b.length && a[n] === b[n] && a[n + 1] === b[n + 1] && a[n + 2] === b[n + 2]) n += 3;
+  return a.slice(0, n);
 }
 
-/** The document with a container's blocks replaced. A table cell keeps text blocks only, and at least one. */
+/** The table holding a cell container, and the cell's row and index. */
+function cellOf(doc: Doc, container: Container): { tablePath: BlockPath; table: TableBlock; row: number; cell: number } {
+  const tablePath = container.slice(0, -2);
+  return { tablePath, table: nodeAt(doc, tablePath) as TableBlock, row: container[container.length - 2], cell: container[container.length - 1] };
+}
+
+function blocksOf(doc: Doc, container: Container): readonly Block[] {
+  if (!container.length) return doc.blocks;
+  const { table, row, cell } = cellOf(doc, container);
+  return table.rows[row].cells[cell].blocks;
+}
+
+/** The document with a container's blocks replaced. A table cell keeps at least one. */
 function withBlocks(doc: Doc, container: Container, blocks: readonly Block[]): Doc {
   if (!container.length) return { ...doc, blocks: blocks.length ? blocks : [paragraph()] };
-  const [t, r, c] = container;
-  const table = doc.blocks[t] as TableBlock;
-  const texts = blocks.filter((block): block is TextBlock => block.kind === 'text');
-  const cell = { ...table.rows[r].cells[c], blocks: texts.length ? texts : [paragraph()] };
+  const { tablePath, table, row: r, cell: c } = cellOf(doc, container);
+  const cell = { ...table.rows[r].cells[c], blocks: blocks.length ? blocks : [paragraph()] };
   const row = { ...table.rows[r], cells: replaceAt(table.rows[r].cells, c, cell) };
-  const next: TableBlock = { ...table, rows: replaceAt(table.rows, r, row) };
-  return { ...doc, blocks: replaceAt(doc.blocks, t, next) };
+  return setBlock(doc, tablePath, { ...table, rows: replaceAt(table.rows, r, row) });
+}
+
+/** The document with the block at `path` replaced, at any depth. */
+export function setBlock(doc: Doc, path: BlockPath, block: Block): Doc {
+  return splice(doc, containerOf(path), indexOf(path), 1, [block]);
 }
 
 function replaceAt<T>(list: readonly T[], index: number, item: T): T[] {
@@ -178,33 +195,46 @@ export function deleteSelection(state: EditorState): EditorState {
 export function deleteRange(state: EditorState, from: Pos, to: Pos): EditorState {
   const done = (doc: Doc): EditorState => ({ doc, selection: caret(from.path, from.offset), storedMarks: null });
   if (comparePos(from, to) >= 0) return done(state.doc);
-  const fromBox = containerOf(from.path);
-  const toBox = containerOf(to.path);
-  if (sameContainer(fromBox, toBox)) return done(deleteWithin(state.doc, fromBox, from, to));
+  if (sameContainer(containerOf(from.path), containerOf(to.path))) return done(deleteWithin(state.doc, containerOf(from.path), from, to));
+  // The deepest container holding both ends; in it, the block each end is in (a text block, or a table it is inside).
+  const common = commonContainer(from.path, to.path);
+  const depth = common.length;
+  const i = from.path[depth];
+  const j = to.path[depth];
+  const cellOfEnd = (pos: Pos): readonly [number, number] => [pos.path[depth + 1], pos.path[depth + 2]];
   let doc = state.doc;
   // Later parts first, so the places of the earlier ones stay where they are.
-  if (toBox.length) {
-    doc = cutHead(doc, to);
-    doc = clearCells(doc, toBox[0], (r, c) => isBefore([r, c], [toBox[1], toBox[2]]) && (!fromBox.length || fromBox[0] !== toBox[0] || isBefore([fromBox[1], fromBox[2]], [r, c])));
+  if (i === j) {
+    // Both ends in one table, in two of its cells: the cells between them empty.
+    const tablePath = pathIn(common, i);
+    const [fromCell, toCell] = [cellOfEnd(from), cellOfEnd(to)];
+    doc = keepAfter(doc, [...tablePath, ...toCell], to);
+    doc = clearCells(doc, tablePath, (r, c) => isBefore(fromCell, [r, c]) && isBefore([r, c], toCell));
+    return done(keepBefore(doc, [...tablePath, ...fromCell], from));
   }
-  // The document's blocks between the two ends go; an end in the document itself keeps what is after it.
-  const firstTop = from.path[0] + 1;
-  if (to.path[0] > firstTop) doc = splice(doc, [], firstTop, to.path[0] - firstTop, []);
-  if (!toBox.length) {
-    const end = textAt(doc, [firstTop]);
-    doc = setText(doc, [firstTop], withContent(end, sliceContent(end.content, to.offset, blockLength(end))));
+  const fromIsText = from.path.length === depth + 1;
+  const toIsText = to.path.length === depth + 1;
+  if (!toIsText) {
+    const toCell = cellOfEnd(to);
+    doc = keepAfter(doc, [...pathIn(common, j), ...toCell], to);
+    doc = clearCells(doc, pathIn(common, j), (r, c) => isBefore([r, c], toCell));
   }
-  if (fromBox.length) {
-    if (!toBox.length || toBox[0] !== fromBox[0]) doc = clearCells(doc, fromBox[0], (r, c) => isBefore([fromBox[1], fromBox[2]], [r, c]));
-    doc = cutTail(doc, from);
-  } else {
+  // The blocks between the two ends go; an end that is a text block keeps what is after it.
+  if (j > i + 1) doc = splice(doc, common, i + 1, j - i - 1, []);
+  if (toIsText) {
+    const end = textAt(doc, pathIn(common, i + 1));
+    doc = setText(doc, pathIn(common, i + 1), withContent(end, sliceContent(end.content, to.offset, blockLength(end))));
+  }
+  if (fromIsText) {
     const block = textAt(doc, from.path);
-    doc = setText(doc, from.path, withContent(block, sliceContent(block.content, 0, from.offset)));
+    return done(setText(doc, from.path, withContent(block, sliceContent(block.content, 0, from.offset))));
   }
-  return done(doc);
+  const fromCell = cellOfEnd(from);
+  doc = clearCells(doc, pathIn(common, i), (r, c) => isBefore(fromCell, [r, c]));
+  return done(keepBefore(doc, [...pathIn(common, i), ...fromCell], from));
 }
 
-function isBefore(a: readonly [number, number], b: readonly [number, number]): boolean {
+function isBefore(a: readonly [number, number] | readonly number[], b: readonly [number, number] | readonly number[]): boolean {
   return a[0] < b[0] || (a[0] === b[0] && a[1] < b[1]);
 }
 
@@ -221,26 +251,40 @@ function deleteWithin(doc: Doc, container: Container, from: Pos, to: Pos): Doc {
   return splice(doc, container, i, j - i + 1, [merged]);
 }
 
-/** A cell's content from `pos` on taken out. */
-function cutTail(doc: Doc, pos: Pos): Doc {
-  const container = containerOf(pos.path);
-  const i = indexOf(pos.path);
-  const block = textAt(doc, pos.path);
-  const blocks = blocksOf(doc, container);
-  return splice(doc, container, i, blocks.length - i, [withContent(block, sliceContent(block.content, 0, pos.offset))]);
+/** What a container holds from `pos` on taken out, `pos` in it at any depth (a table it is in keeps its cells before). */
+function keepBefore(doc: Doc, container: Container, pos: Pos): Doc {
+  const depth = container.length;
+  const k = pos.path[depth];
+  const count = blocksOf(doc, container).length;
+  if (pos.path.length === depth + 1) {
+    const block = textAt(doc, pos.path);
+    return splice(doc, container, k, count - k, [withContent(block, sliceContent(block.content, 0, pos.offset))]);
+  }
+  const tablePath = pathIn(container, k);
+  const cell = [pos.path[depth + 1], pos.path[depth + 2]] as const;
+  let next = splice(doc, container, k + 1, count - k - 1, []);
+  next = clearCells(next, tablePath, (r, c) => isBefore(cell, [r, c]));
+  return keepBefore(next, [...tablePath, ...cell], pos);
 }
 
-/** A cell's content up to `pos` taken out. */
-function cutHead(doc: Doc, pos: Pos): Doc {
-  const container = containerOf(pos.path);
-  const i = indexOf(pos.path);
-  const block = textAt(doc, pos.path);
-  return splice(doc, container, 0, i + 1, [withContent(block, sliceContent(block.content, pos.offset, blockLength(block)))]);
+/** What a container holds up to `pos` taken out, `pos` in it at any depth (a table it is in keeps its cells after). */
+function keepAfter(doc: Doc, container: Container, pos: Pos): Doc {
+  const depth = container.length;
+  const k = pos.path[depth];
+  if (pos.path.length === depth + 1) {
+    const block = textAt(doc, pos.path);
+    return splice(doc, container, 0, k + 1, [withContent(block, sliceContent(block.content, pos.offset, blockLength(block)))]);
+  }
+  const tablePath = pathIn(container, k);
+  const cell = [pos.path[depth + 1], pos.path[depth + 2]] as const;
+  let next = keepAfter(doc, [...tablePath, ...cell], pos);
+  next = clearCells(next, tablePath, (r, c) => isBefore([r, c], cell));
+  return splice(next, container, 0, k, []);
 }
 
-/** A table with the cells `which` picks emptied. */
-function clearCells(doc: Doc, t: number, which: (row: number, cell: number) => boolean): Doc {
-  const table = doc.blocks[t] as TableBlock;
+/** The table at `tablePath` with the cells `which` picks emptied. */
+function clearCells(doc: Doc, tablePath: BlockPath, which: (row: number, cell: number) => boolean): Doc {
+  const table = nodeAt(doc, tablePath) as TableBlock;
   let changed = false;
   const rows = table.rows.map((row, r) => {
     let rowChanged = false;
@@ -253,7 +297,7 @@ function clearCells(doc: Doc, t: number, which: (row: number, cell: number) => b
     changed = true;
     return { ...row, cells };
   });
-  return changed ? splice(doc, [], t, 1, [{ ...table, rows }]) : doc;
+  return changed ? setBlock(doc, tablePath, { ...table, rows }) : doc;
 }
 
 /** One character (a whole grapheme) before or after the caret removed, within its block. */
@@ -325,11 +369,11 @@ export function joinBackward(state: EditorState): EditorState | null {
   }
   if (previous.kind === 'rule') return { doc: splice(state.doc, container, i - 1, 1, []), selection: caret(pathIn(container, i - 1), 0), storedMarks: null };
   if (previous.kind === 'table') {
-    const lastRow = previous.rows.length - 1;
-    const lastCell = previous.rows[lastRow].cells.length - 1;
-    const cellBlocks = previous.rows[lastRow].cells[lastCell].blocks;
-    const path: BlockPath = [i - 1, lastRow, lastCell, cellBlocks.length - 1];
-    return { ...state, selection: caret(path, blockLength(cellBlocks[cellBlocks.length - 1])), storedMarks: null };
+    // The last text block of its last cell, in a table inside it too.
+    const paths: BlockPath[] = [];
+    collectPaths(blocks.slice(0, i), container, paths);
+    const path = paths[paths.length - 1];
+    return { ...state, selection: caret(path, blockLength(textAt(state.doc, path))), storedMarks: null };
   }
   if (!blockLength(previous)) return { doc: splice(state.doc, container, i - 1, 1, []), selection: caret(pathIn(container, i - 1), 0), storedMarks: null };
   const at = blockLength(previous);
@@ -698,14 +742,14 @@ export function toggleQuote(state: EditorState): EditorState | null {
 
 /**
  * A line or a table put in at the caret, in place of the selection: it splits the block there (or takes an empty
- * paragraph's place). Not in a table cell. The caret goes after a line, into the first cell of a table.
+ * paragraph's place), in a table cell too. The caret goes after a line, into the first cell of a table.
  */
 export function insertBlock(state: EditorState, block: RuleBlock | TableBlock): EditorState | null {
   const s = deleteSelection(state);
   const pos = s.selection.head;
-  if (pos.path.length > 1) return null;
+  const container = containerOf(pos.path);
   const current = textAt(s.doc, pos.path);
-  const i = pos.path[0];
+  const i = indexOf(pos.path);
   const length = blockLength(current);
   const quoted: Block = current.quote ? { ...block, quote: true } : block;
   const follow = (): TextBlock => paragraph([], current.quote ? { quote: true } : {});
@@ -718,28 +762,28 @@ export function insertBlock(state: EditorState, block: RuleBlock | TableBlock): 
     items = [quoted, current];
     at = i;
   } else if (pos.offset === length) {
-    const next = s.doc.blocks[i + 1];
+    const next = blocksOf(s.doc, container)[i + 1];
     items = next && next.kind === 'text' ? [current, quoted] : [current, quoted, follow()];
     at = i + 1;
   } else {
     items = [withContent(current, sliceContent(current.content, 0, pos.offset)), quoted, withContent(current, sliceContent(current.content, pos.offset, length))];
     at = i + 1;
   }
-  const doc = splice(s.doc, [], i, 1, items);
-  const selection = block.kind === 'table' ? caret([at, 0, 0, 0], 0) : caret([at + 1], 0);
+  const doc = splice(s.doc, container, i, 1, items);
+  const selection = block.kind === 'table' ? caret([...container, at, 0, 0, 0], 0) : caret(pathIn(container, at + 1), 0);
   return { doc, selection, storedMarks: null };
 }
 
 /**
  * Blocks put in at the caret in place of the selection (pasted or dropped content). One plain paragraph goes in as
  * text. Otherwise the block at the caret splits: the first block put in joins what is before the caret, the last one
- * what is after it. In a table cell, tables and lines become their text.
+ * what is after it. In a table cell they go in as they are, out of a quote.
  */
 export function insertBlocks(state: EditorState, incoming: readonly Block[]): EditorState {
   const s = deleteSelection(state);
   const pos = s.selection.head;
   const container = containerOf(pos.path);
-  const blocks = container.length ? flatten(incoming) : incoming;
+  const blocks = container.length ? incoming.map(unquoted) : incoming;
   if (!blocks.length) return s;
   const only = blocks.length === 1 ? blocks[0] : null;
   if (only && only.kind === 'text' && only.type === 'paragraph' && !only.list && !only.quote && !only.align) return insertInlines(s, only.content);
@@ -781,14 +825,25 @@ export function insertBlocks(state: EditorState, incoming: readonly Block[]): Ed
   return { doc, selection: caret(pathIn(container, i + caretBlock), caretOffset), storedMarks: null };
 }
 
-/** Blocks a table cell can hold: tables become their cells' text, lines go. */
-function flatten(blocks: readonly Block[]): TextBlock[] {
-  const out: TextBlock[] = [];
-  for (const block of blocks) {
-    if (block.kind === 'text') out.push(block.quote ? dropKeys(block, 'quote') : block);
-    else if (block.kind === 'table') for (const row of block.rows) for (const cell of row.cells) out.push(...cell.blocks);
-  }
-  return out;
+/** The block at `path` taken out (a table, at any depth), the caret in the block after it: one made when that is no text. */
+export function removeBlock(state: EditorState, path: BlockPath): EditorState {
+  const container = containerOf(path);
+  const index = indexOf(path);
+  const blocks = blocksOf(state.doc, container).slice();
+  blocks.splice(index, 1);
+  if (!blocks.length || blocks[Math.min(index, blocks.length - 1)].kind !== 'text') blocks.splice(index, 0, paragraph());
+  const doc = withBlocks(state.doc, container, blocks);
+  // The caret stays where the block was: the next text block of its container, else the last one before it.
+  const paths = textPaths(doc).filter((each) => container.every((value, i) => each[i] === value));
+  const target = paths.find((each) => comparePaths(each, pathIn(container, index)) >= 0) ?? paths[paths.length - 1];
+  return { doc, selection: caret(target, 0), storedMarks: null };
+}
+
+/** A block out of its quote: a table cell holds no quote of the document's. */
+function unquoted(block: Block): Block {
+  if (!block.quote) return block;
+  const { quote: _quote, ...rest } = block;
+  return rest as Block;
 }
 
 /**

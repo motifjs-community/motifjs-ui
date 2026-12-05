@@ -2,8 +2,9 @@
  * The document an `HtmlEditor` edits: a flat list of blocks, the way the editor thinks of it. A list item, a quoted
  * paragraph, a heading are text blocks with attributes (`list`, `indent`, `quote`, `type`), so splitting, joining and
  * indenting are array work; `writeHtml` groups them into `<ul>`, `<ol>` and `<blockquote>` again. A table is one block
- * whose cells hold text blocks of their own. Every object is immutable: an edit makes new objects along the way it
- * changes and keeps the others, so a snapshot for undo costs nothing and the view redraws only what is new.
+ * whose cells hold blocks of their own, tables among them, as a mail's layout nests them. Every object is immutable: an
+ * edit makes new objects along the way it changes and keeps the others, so a snapshot for undo costs nothing and the
+ * view redraws only what is new.
  */
 
 /** A link on a run of text: an address that `safeHref` accepted. */
@@ -103,23 +104,54 @@ export interface RuleBlock {
   readonly quote?: true;
 }
 
-/** A table cell: a header cell (`<th>`) or a data cell, its spans, and its own text blocks (at least one). */
+/**
+ * How a table or a cell is drawn: its size, its fill, its borders and its padding. Every value is one `style-values.ts`
+ * made: a length, a color, a border as `width style color` (`none` for none), a padding as four lengths.
+ */
+export interface BoxStyle {
+  readonly width?: string;
+  readonly height?: string;
+  readonly background?: string;
+  readonly borderTop?: string;
+  readonly borderRight?: string;
+  readonly borderBottom?: string;
+  readonly borderLeft?: string;
+  /** Top, right, bottom and left. */
+  readonly padding?: string;
+}
+
+/** Where the content of a cell stands from top to bottom. Absent: where the editor puts it, the top. */
+export type VerticalAlign = 'top' | 'middle' | 'bottom';
+
+/**
+ * A table cell: a header cell (`<th>`) or a data cell, its spans, how it is drawn, and its own blocks (at least one).
+ * What stands across in it is its blocks' own: a text block's `align`, a table's `align`.
+ */
 export interface TableCell {
   readonly header?: true;
   readonly colspan?: number;
   readonly rowspan?: number;
-  readonly blocks: readonly TextBlock[];
+  readonly style?: BoxStyle;
+  readonly valign?: VerticalAlign;
+  readonly blocks: readonly Block[];
 }
 
 export interface TableRow {
   readonly cells: readonly TableCell[];
 }
 
-/** A table. Its cells hold text blocks; a table never holds another table. */
+/**
+ * A table: its rows, how it is drawn, where it stands across what holds it (`align`), and the space between its cells
+ * (`spacing`), or their borders drawn as one (`collapse`).
+ */
 export interface TableBlock {
   readonly kind: 'table';
   readonly rows: readonly TableRow[];
   readonly quote?: true;
+  readonly style?: BoxStyle;
+  readonly align?: 'center' | 'right';
+  readonly spacing?: string;
+  readonly collapse?: true;
 }
 
 export type Block = TextBlock | RuleBlock | TableBlock;
@@ -130,10 +162,12 @@ export interface Doc {
 }
 
 /**
- * Where a text block is: `[block]` for one in the document, `[table, row, cell, block]` for one in a table cell
- * (`row` and `cell` index `rows` and `cells` as they are, spans not counted).
+ * Where a block is: its index in the document, then for each table on the way, the row, the cell and the block's
+ * index in that cell (`row` and `cell` index `rows` and `cells` as they are, spans not counted). `[2]` is the
+ * document's third block, `[2, 0, 1, 0]` the first block of a cell of that table, `[2, 0, 1, 3, 1, 0, 0]` one in a
+ * table inside that cell.
  */
-export type BlockPath = readonly [number] | readonly [number, number, number, number];
+export type BlockPath = readonly number[];
 
 /** A place in a text block: before the character at `offset` (UTF-16 units; a break or an image counts as one). */
 export interface Pos {
@@ -248,13 +282,20 @@ export function normalizeContent(content: readonly Inline[]): readonly Inline[] 
   return changed ? out : content;
 }
 
+/** The block at `path`, of any kind, or `null` when there is none there. */
+export function nodeAt(doc: Doc, path: BlockPath): Block | null {
+  let block: Block | undefined = doc.blocks[path[0]];
+  for (let i = 1; block && i < path.length; i += 3) {
+    if (block.kind !== 'table') return null;
+    block = block.rows[path[i]]?.cells[path[i + 1]]?.blocks[path[i + 2]];
+  }
+  return block ?? null;
+}
+
 /** The text block at `path`, or `null` when there is none there. */
 export function blockAt(doc: Doc, path: BlockPath): TextBlock | null {
-  const top = doc.blocks[path[0]];
-  if (!top) return null;
-  if (path.length === 1) return top.kind === 'text' ? top : null;
-  if (top.kind !== 'table') return null;
-  return top.rows[path[1]]?.cells[path[2]]?.blocks[path[3]] ?? null;
+  const block = path.length % 3 === 1 ? nodeAt(doc, path) : null;
+  return block?.kind === 'text' ? block : null;
 }
 
 /** Whether two paths name the same block. */
@@ -292,14 +333,29 @@ export function caret(path: BlockPath, offset: number): Selection {
   return { anchor: pos, head: pos };
 }
 
-/** Every text block's path, in document order: the document's own and those in table cells. */
+/** Every text block's path, in document order: the document's own and those in table cells, at any depth. */
 export function textPaths(doc: Doc): BlockPath[] {
   const paths: BlockPath[] = [];
-  doc.blocks.forEach((block, i) => {
-    if (block.kind === 'text') paths.push([i]);
+  collectPaths(doc.blocks, [], paths);
+  return paths;
+}
+
+/** The paths of the text blocks among `blocks` and in their tables; `base` is the path of what holds `blocks`. */
+export function collectPaths(blocks: readonly Block[], base: BlockPath, out: BlockPath[]): void {
+  blocks.forEach((block, i) => {
+    if (block.kind === 'text') out.push([...base, i]);
     else if (block.kind === 'table') {
-      block.rows.forEach((row, r) => row.cells.forEach((cell, c) => cell.blocks.forEach((_, b) => paths.push([i, r, c, b]))));
+      block.rows.forEach((row, r) => row.cells.forEach((cell, c) => collectPaths(cell.blocks, [...base, i, r, c], out)));
     }
   });
-  return paths;
+}
+
+/** The first text block in a table's cell at `row`, `cell` (a table in it too); `null` when it holds none. */
+export function firstTextInCell(doc: Doc, tablePath: BlockPath, row: number, cell: number): BlockPath | null {
+  const table = nodeAt(doc, tablePath);
+  const found = table?.kind === 'table' ? table.rows[row]?.cells[cell] : undefined;
+  if (!found) return null;
+  const paths: BlockPath[] = [];
+  collectPaths(found.blocks, [...tablePath, row, cell], paths);
+  return paths[0] ?? null;
 }

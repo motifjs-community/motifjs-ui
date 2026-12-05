@@ -1,7 +1,8 @@
 /**
- * The values of the text styles the document keeps: a color, a font family, a font size. Each one is read from HTML
- * anyone may have written and goes back out in a `style` attribute, so this file is part of the sanitizer: a value
- * is rebuilt from what was understood of it, never passed through, and what is not understood is dropped. Pure.
+ * The values of the styles the document keeps: a color, a font family, a font size, and of tables and cells a length,
+ * a border, a padding. Each one is read from HTML anyone may have written and goes back out in a `style` attribute, so
+ * this file is part of the sanitizer: a value is rebuilt from what was understood of it, never passed through, and
+ * what is not understood is dropped. Pure.
  */
 
 /** The CSS color names, each as `rrggbb`. */
@@ -209,6 +210,83 @@ function pieces(value: string): string[] {
   }
   if (current) out.push(current);
   return out;
+}
+
+/** The most a length of each unit may be: beyond it the value is someone's mistake or mischief. */
+const MOST_LENGTH: Readonly<Record<string, number>> = { px: 10000, pt: 7500, pc: 625, cm: 265, mm: 2650, in: 105, em: 100, rem: 100, '%': 1000 };
+
+/**
+ * A length of a table or a cell as the document keeps one: a number with `px`, `pt`, `pc`, `cm`, `mm`, `in`, `em`,
+ * `rem`, or `%` where `percent` allows it; `0` for nothing. A bare number is pixels where `bare` says so (an old
+ * attribute: `width="600"`), and CSS takes one only as `0`. `null` for anything else and for a huge length.
+ */
+export function readLength(text: string, options: { percent?: boolean; bare?: boolean } = {}): string | null {
+  const found = /^(\d+\.?\d*|\.\d+)(px|pt|pc|cm|mm|in|em|rem|%)?$/.exec(text.trim().toLowerCase());
+  if (!found) return null;
+  const amount = Number(found[1]);
+  if (amount === 0) return '0';
+  const unit = found[2] ?? (options.bare ? 'px' : null);
+  if (!unit || (unit === '%' && !options.percent) || amount > MOST_LENGTH[unit]) return null;
+  return `${Math.round(amount * 100) / 100}${unit}`;
+}
+
+/** A padding as the document keeps one: four lengths, top, right, bottom and left, read from one to four of them. */
+export function readPadding(text: string): string | null {
+  if (text.length > 256) return null;
+  const read = pieces(text).map((piece) => readLength(piece, { percent: true }));
+  if (!read.length || read.length > 4 || read.some((piece) => piece === null)) return null;
+  const [top, right = top, bottom = top, left = right] = read as string[];
+  return `${top} ${right} ${bottom} ${left}`;
+}
+
+/** A padding of the document as CSS writes it: as few lengths as say the same. */
+export function writePadding(padding: string): string {
+  const [top, right, bottom, left] = padding.split(' ');
+  if (left !== right) return padding;
+  if (bottom !== top) return `${top} ${right} ${bottom}`;
+  return right === top ? top : `${top} ${right}`;
+}
+
+const BORDER_STYLES = new Set(['solid', 'dashed', 'dotted', 'double', 'groove', 'ridge', 'inset', 'outset']);
+const BORDER_WIDTHS = new Set(['thin', 'medium', 'thick']);
+
+/**
+ * A border as the document keeps one: `width style color`, each of them as it was given (a width and a color can be
+ * left out), or `none` for a border that draws nothing (no style, `none`, a width of 0). A color the document cannot
+ * keep (`windowtext`, a variable) is left out, so the border takes the text's color, as a border with no color does.
+ */
+export function readBorder(text: string): string | null {
+  const value = text.trim().toLowerCase();
+  if (!value || value.length > 256) return null;
+  let width = '';
+  let style = '';
+  let color = '';
+  for (const piece of pieces(value)) {
+    if (piece === 'none' || piece === 'hidden') style = 'none';
+    else if (BORDER_STYLES.has(piece)) style = piece;
+    else if (BORDER_WIDTHS.has(piece)) width = piece;
+    else {
+      const length = readLength(piece);
+      if (length) width = length;
+      else color = readColor(piece) ?? color;
+    }
+  }
+  if (!style || style === 'none' || width === '0') return 'none';
+  return [width, style, color].filter(Boolean).join(' ');
+}
+
+/** A border of the document as CSS every reader of HTML takes: its color as `writeColor` writes it. */
+export function writeBorder(border: string): string {
+  return border
+    .split(' ')
+    .map((piece) => (piece.startsWith('#') ? writeColor(piece) : piece))
+    .join(' ');
+}
+
+/** A cell's `vertical-align` or `valign` the document keeps: `top`, `middle` or `bottom`; `null` for anything else. */
+export function readVerticalAlign(text: string): 'top' | 'middle' | 'bottom' | null {
+  const value = text.trim().toLowerCase();
+  return value === 'top' || value === 'middle' || value === 'bottom' ? value : null;
 }
 
 /** The color of a `background` shorthand: the first of its pieces that is one. An image or a gradient beside it is dropped. */

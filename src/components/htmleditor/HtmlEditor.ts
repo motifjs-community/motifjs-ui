@@ -18,7 +18,7 @@ import type { HtmlEditorCommand } from './html-editor-command';
 import { DEFAULT_COLORS, DEFAULT_FONT_SIZES, DEFAULT_FONTS } from './html-editor-lists';
 import type { HtmlEditorProps } from './html-editor-props';
 import { canRun, cellAt, insertTable, runCommand, STYLES, valueOf as commandValueOf } from './model/commands';
-import { blockAt, blockLength, blockText, comparePos, inlineLength, isCollapsed, ordered, paragraph, samePath, type Block, type BlockPath, type Doc, type InlineImage, type Pos, type Selection, type TextBlock } from './model/doc';
+import { blockAt, blockLength, blockText, comparePos, firstTextInCell, inlineLength, isCollapsed, ordered, paragraph, samePath, type Block, type BlockPath, type Doc, type InlineImage, type Pos, type Selection, type TextBlock } from './model/doc';
 import {
   applyLink,
   changeIndent,
@@ -35,6 +35,7 @@ import {
   linkRange,
   resizeImage,
   selectedBlocks,
+  setBlock,
   splitBlock,
   type EditorState,
 } from './model/edit';
@@ -153,13 +154,13 @@ function valueOf(doc: Doc): string {
   return writeHtml({ blocks: kept });
 }
 
-/** The plain text of blocks, for the clipboard: lines between blocks, cells apart by tabs. */
+/** The plain text of blocks, for the clipboard: lines between blocks, cells apart by tabs (a table in a cell, its text in a line). */
 function plainText(blocks: readonly Block[]): string {
   return blocks
     .map((block) => {
       if (block.kind === 'text') return blockText(block).replace(/￼/g, '');
       if (block.kind === 'rule') return '';
-      return block.rows.map((row) => row.cells.map((cell) => cell.blocks.map((b) => blockText(b).replace(/￼/g, '')).join(' ')).join('\t')).join('\n');
+      return block.rows.map((row) => row.cells.map((cell) => plainText(cell.blocks).replace(/\s*\n\s*/g, ' ')).join('\t')).join('\n');
     })
     .join('\n');
 }
@@ -1035,19 +1036,18 @@ export class HtmlEditor extends Field<string, HtmlEditorProps> {
     const cell = cellAt(e.state);
     if (cell) {
       const next = nextCell(cell.table, cell.at, back);
-      if (next) {
-        const path: BlockPath = [cell.index, next.row, next.cell, 0];
-        e.state = { ...e.state, selection: { anchor: { path, offset: 0 }, head: { path, offset: blockLength(blockAt(e.state.doc, path)!) } }, storedMarks: null };
+      const target = next ? firstTextInCell(e.state.doc, cell.path, next.row, next.cell) : null;
+      if (target) {
+        e.state = { ...e.state, selection: { anchor: { path: target, offset: 0 }, head: { path: target, offset: blockLength(blockAt(e.state.doc, target)!) } }, storedMarks: null };
         this.showSelection();
         this.queueTools();
         return true;
       }
       if (back) return false;
       const grown = insertRow(cell.table, cell.at, 'after');
-      const blocks = e.state.doc.blocks.slice();
-      blocks[cell.index] = grown.table;
-      const path: BlockPath = [cell.index, grown.focus.row, grown.focus.cell, 0];
-      return this.apply({ doc: { ...e.state.doc, blocks }, selection: { anchor: { path, offset: 0 }, head: { path, offset: 0 } }, storedMarks: null }, 'other');
+      const doc = setBlock(e.state.doc, cell.path, grown.table);
+      const path = firstTextInCell(doc, cell.path, grown.focus.row, grown.focus.cell)!;
+      return this.apply({ doc, selection: { anchor: { path, offset: 0 }, head: { path, offset: 0 } }, storedMarks: null }, 'other');
     }
     const block = blockAt(e.state.doc, e.state.selection.head.path);
     if (block?.list) return this.apply(changeIndent(e.state, back ? -1 : 1), 'other') || true;

@@ -6,6 +6,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- `HtmlEditor` keeps a received mail's layout, so a reply quotes it as it came (#13). A table in a table cell stays a
+  table of its own (sixteen deep), and how a table and a cell are drawn is kept and written back as their `style`:
+  width and height, fill, the borders of each side, a cell's padding, the space between cells or
+  `border-collapse: collapse`, a table centered or at the right, a cell's vertical place. Old attributes read too
+  (`width`, `height`, `bgcolor`, `border`, `cellpadding`, `cellspacing`, `align`, `valign`), and a row's fill, height
+  and `valign` reach its cells. In such a layout the caret, typing, deleting and Tab work in every cell, and the table
+  commands on the table the caret is in. A table and a line can be put in a cell. Six kinds of mail (a newsletter, a
+  receipt, a word processor's reply, a quoted reply, a hybrid template, a signature) keep every table, cell and
+  property through reading and writing (`mail-html.test.ts`).
+
+### Changed
+
+- `HtmlEditor`: a table inside a cell is no longer flattened into its text, and a line (`<hr>`) in a cell is kept.
+
 ## [0.1.0-beta.25] - 2026-12-03
 
 Needs `@motifx/core` 1.2.0-rc.31, `@motifx-community/data` 0.1.0-beta.3 and `@motifx-community/design-system`

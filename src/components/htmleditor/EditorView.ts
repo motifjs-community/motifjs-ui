@@ -11,7 +11,7 @@ import { compareToPoint, indexInParent, nodeOf, parentNodeOf, type DomPoint } fr
 import { css, mark, put, text as writeText } from '../../core/part-writes';
 import { blockLength, inlineLength, MARK_NAMES, type Block, type BlockPath, type Inline, type Marks, type Pos, type RuleBlock, type TableBlock, type TextBlock } from './model/doc';
 import { writeColor } from './model/style-values';
-import { styleText } from './model/write-html';
+import { cellDeclarations, styleText, tableDeclarations } from './model/write-html';
 
 /** A piece of a block's content as drawn: its node, where it starts in the block and its length. */
 interface Leaf {
@@ -49,6 +49,8 @@ interface CellView {
   readonly part: ComponentBase;
   readonly tag: string;
   views: View[];
+  /** The CSS properties written for how it is drawn. */
+  painted: string[];
 }
 
 interface RowView {
@@ -63,6 +65,7 @@ interface TableView {
   readonly body: ComponentBase;
   block: TableBlock | null;
   rows: RowView[];
+  painted: string[];
 }
 
 interface WrapView {
@@ -86,7 +89,7 @@ interface TextWant {
 type Want =
   | TextWant
   | { readonly kind: 'rule'; readonly block: RuleBlock }
-  | { readonly kind: 'table'; readonly block: TableBlock; readonly index: number }
+  | { readonly kind: 'table'; readonly block: TableBlock; readonly path: BlockPath }
   | { readonly kind: 'quote'; readonly first: Block; readonly children: Want[] }
   | { readonly kind: 'list'; readonly first: Block; readonly ordered: boolean; readonly children: Want[] };
 
@@ -162,6 +165,21 @@ function paint(span: ComponentBase, marks: Marks): void {
   css(span, 'font-size', marks.size ?? '');
 }
 
+/**
+ * Writes CSS declarations (`name: value`) on a part as properties of its own, after taking off those written `before`
+ * that are gone. Returns the names now written.
+ */
+function paintBox(part: ComponentBase, declarations: readonly string[], before: readonly string[]): string[] {
+  const written = declarations.map((declaration) => {
+    const colon = declaration.indexOf(':');
+    return [declaration.slice(0, colon).trim(), declaration.slice(colon + 1).trim()] as const;
+  });
+  const names = written.map(([name]) => name);
+  for (const name of before) if (!names.includes(name)) css(part, name, '');
+  for (const [name, value] of written) css(part, name, value);
+  return names;
+}
+
 /** Blocks as wants: runs of quoted blocks in one quote (in the document only), runs of list items in nested lists. */
 function wantsOf(blocks: readonly Block[], pathOf: (index: number) => BlockPath, quotes: boolean): Want[] {
   const out: Want[] = [];
@@ -191,7 +209,7 @@ function listsOf(blocks: readonly Block[], from: number, to: number, pathOf: (in
     }
     if (block.kind === 'text') out.push({ kind: 'text', block, path: pathOf(k), tag: tagOf(block), nested: [] });
     else if (block.kind === 'rule') out.push({ kind: 'rule', block });
-    else out.push({ kind: 'table', block, index: k });
+    else out.push({ kind: 'table', block, path: pathOf(k) });
     k++;
   }
   return out;
@@ -412,7 +430,7 @@ export class EditorView {
         const part = element('table');
         const body = loose('tbody');
         part.controls.add(body);
-        return { kind: 'table', part, tag: 'table', body, block: null, rows: [] };
+        return { kind: 'table', part, tag: 'table', body, block: null, rows: [], painted: [] };
       }
       default:
         return { kind: want.kind, part: element(tag), tag, first: want.first, children: [] };
@@ -422,7 +440,7 @@ export class EditorView {
   private update(view: View, want: Want): void {
     if (view.kind === 'text' && want.kind === 'text') this.updateText(view, want);
     else if (view.kind === 'rule' && want.kind === 'rule') view.block = want.block;
-    else if (view.kind === 'table' && want.kind === 'table') this.updateTable(view, want.block, want.index);
+    else if (view.kind === 'table' && want.kind === 'table') this.updateTable(view, want.block, want.path);
     else if ((view.kind === 'quote' || view.kind === 'list') && (want.kind === 'quote' || want.kind === 'list')) {
       view.first = want.first;
       view.children = this.reconcile(view.part, view.children, want.children, 0);
@@ -527,8 +545,12 @@ export class EditorView {
     return length;
   }
 
-  private updateTable(view: TableView, table: TableBlock, index: number): void {
+  private updateTable(view: TableView, table: TableBlock, path: BlockPath): void {
     view.block = table;
+    // The editor draws its tables' borders as one: a table with space between its cells draws them apart.
+    const declarations = tableDeclarations(table);
+    if (table.spacing && !table.collapse) declarations.push('border-collapse: separate');
+    view.painted = paintBox(view.part, declarations, view.painted);
     const rows: RowView[] = [];
     table.rows.forEach((row, r) => {
       let rowView = view.rows[r];
@@ -544,11 +566,12 @@ export class EditorView {
           removePart(cellView.part);
           cellView = undefined;
         }
-        if (!cellView) cellView = { part: element(tag), tag, views: [] };
+        if (!cellView) cellView = { part: element(tag), tag, views: [], painted: [] };
         put(cellView.part, 'colspan', cell.colspan && cell.colspan > 1 ? String(cell.colspan) : null);
         put(cellView.part, 'rowspan', cell.rowspan && cell.rowspan > 1 ? String(cell.rowspan) : null);
+        cellView.painted = paintBox(cellView.part, cellDeclarations(cell), cellView.painted);
         place(rowView.part, cellView.part, c);
-        cellView.views = this.reconcile(cellView.part, cellView.views, wantsOf(cell.blocks, (b) => [index, r, c, b], false), 0);
+        cellView.views = this.reconcile(cellView.part, cellView.views, wantsOf(cell.blocks, (b) => [...path, r, c, b], false), 0);
         cells.push(cellView);
       });
       for (const extra of rowView.cells.slice(row.cells.length)) removePart(extra.part);

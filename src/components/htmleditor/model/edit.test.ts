@@ -214,7 +214,7 @@ describe('HtmlEditor model edits', () => {
     expect(toggleQuote(at(doc(table(['x'])), [0, 0, 0, 0], 0))).toBeNull();
   });
 
-  it('puts a line or a table in at the caret', () => {
+  it('puts a line or a table in at the caret, in a table cell too', () => {
     expect(texts(insertBlock(at(doc(p('ab')), [0], 1), { kind: 'rule' })!.doc)).toEqual(['a', '<rule>', 'b']);
     const empty = insertBlock(at(doc(p('')), [0], 0), { kind: 'rule' })!;
     expect(texts(empty.doc)).toEqual(['<rule>', '']);
@@ -222,10 +222,15 @@ describe('HtmlEditor model edits', () => {
     const end = insertBlock(at(doc(p('ab')), [0], 2), table(['', '']))!;
     expect(texts(end.doc)).toEqual(['ab', '<table>', '']);
     expect(head(end)).toEqual({ path: [1, 0, 0, 0], offset: 0 });
-    expect(insertBlock(at(doc(table(['x'])), [0, 0, 0, 0], 0), { kind: 'rule' })).toBeNull();
+    const ruled = insertBlock(at(doc(table(['x'])), [0, 0, 0, 0], 1), { kind: 'rule' })!;
+    expect((ruled.doc.blocks[0] as TableBlock).rows[0].cells[0].blocks.map(textOf)).toEqual(['x', '<rule>', '']);
+    expect(head(ruled)).toEqual({ path: [0, 0, 0, 2], offset: 0 });
+    const nested = insertBlock(at(doc(table(['x'])), [0, 0, 0, 0], 1), table(['', '']))!;
+    expect((nested.doc.blocks[0] as TableBlock).rows[0].cells[0].blocks.map(textOf)).toEqual(['x', '<table>', '']);
+    expect(head(nested)).toEqual({ path: [0, 0, 0, 1, 0, 0, 0], offset: 0 });
   });
 
-  it('pastes one plain paragraph as text, and blocks by splitting the block at the caret', () => {
+  it('pastes one plain paragraph as text, and blocks by splitting the block at the caret, in a table cell as they are', () => {
     const d = doc(p('abcdef'));
     expect(texts(insertBlocks(at(d, [0], 3), [p('XY')]).doc)).toEqual(['abcXYdef']);
     const h: TextBlock = { ...p('Title'), type: 'heading', level: 1 };
@@ -238,7 +243,7 @@ describe('HtmlEditor model edits', () => {
     expect(texts(withTable.doc)).toEqual(['abc', '<table>', 'def']);
     expect(head(withTable)).toEqual({ path: [2], offset: 0 });
     const inCell = insertBlocks(at(doc(table(['ab'])), [0, 0, 0, 0], 1), [p('1'), table(['t']), { kind: 'rule' }]);
-    expect((inCell.doc.blocks[0] as TableBlock).rows[0].cells[0].blocks.map(textOf)).toEqual(['a1', 'tb']);
+    expect((inCell.doc.blocks[0] as TableBlock).rows[0].cells[0].blocks.map(textOf)).toEqual(['a1', '<table>', '<rule>', 'b']);
   });
 
   it('clears formatting but keeps links and the structure', () => {

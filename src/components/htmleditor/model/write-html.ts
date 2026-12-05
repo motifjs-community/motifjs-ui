@@ -3,9 +3,9 @@
  * marks nested in one fixed order, consecutive list items grouped into lists and quoted blocks into one blockquote,
  * so that reading what was written gives the document back.
  */
-import type { Align, Block, Doc, Inline, InlineImage, Link, ListKind, MarkName, Marks, TableBlock, TableCell, TableRow, TextBlock } from './doc';
+import type { Align, Block, BoxStyle, Doc, Inline, InlineImage, Link, ListKind, MarkName, Marks, TableBlock, TableCell, TableRow, TextBlock } from './doc';
 import { MARK_NAMES } from './doc';
-import { writeColor } from './style-values';
+import { writeBorder, writeColor, writePadding } from './style-values';
 
 const MARK_TAGS: Readonly<Record<MarkName, string>> = { bold: 'strong', italic: 'em', underline: 'u', strike: 's', code: 'code', sub: 'sub', sup: 'sup' };
 
@@ -109,7 +109,7 @@ function writeTable(table: TableBlock): string {
   const rows = table.rows;
   const headed = rows.length > 0 && rows[0].cells.length > 0 && rows[0].cells.every((cell) => cell.header);
   const body = headed ? rows.slice(1) : rows;
-  let out = '<table>';
+  let out = `<table${styleAttr(tableDeclarations(table))}>`;
   if (headed) out += `<thead>${writeRow(rows[0])}</thead>`;
   if (body.length) out += `<tbody>${body.map(writeRow).join('')}</tbody>`;
   return `${out}</table>`;
@@ -122,15 +122,56 @@ function writeRow(row: TableRow): string {
     out += `<${tag}`;
     if (cell.colspan !== undefined && cell.colspan > 1) out += ` colspan="${cell.colspan}"`;
     if (cell.rowspan !== undefined && cell.rowspan > 1) out += ` rowspan="${cell.rowspan}"`;
-    out += `>${cellBody(cell)}</${tag}>`;
+    out += `${styleAttr(cellDeclarations(cell))}>${cellBody(cell)}</${tag}>`;
   }
   return `${out}</tr>`;
 }
 
 function cellBody(cell: TableCell): string {
   const only = cell.blocks.length === 1 ? cell.blocks[0] : null;
-  if (only && only.type === 'paragraph' && !only.align && !only.list && !only.quote) return writeInline(only.content);
+  if (only && only.kind === 'text' && only.type === 'paragraph' && !only.align && !only.list && !only.quote) return writeInline(only.content);
   return writeBlocks(cell.blocks, '', false);
+}
+
+/** A `style` attribute of declarations, or nothing for none. Every value is one `style-values.ts` made. */
+function styleAttr(declarations: readonly string[]): string {
+  return declarations.length ? ` style="${escapeAttr(declarations.join('; '))}"` : '';
+}
+
+/**
+ * How a table is drawn, as CSS declarations: its box, its cells' borders drawn as one or the space between them, and
+ * where it stands (`auto` margins: centered, or at the right).
+ */
+export function tableDeclarations(table: TableBlock): string[] {
+  const out = boxDeclarations(table.style);
+  if (table.collapse) out.push('border-collapse: collapse');
+  if (table.spacing) out.push(`border-spacing: ${table.spacing}`);
+  if (table.align === 'center') out.push('margin-left: auto', 'margin-right: auto');
+  else if (table.align === 'right') out.push('margin-left: auto');
+  return out;
+}
+
+/** How a cell is drawn, as CSS declarations: its box, and where its content stands from top to bottom. */
+export function cellDeclarations(cell: TableCell): string[] {
+  const out = boxDeclarations(cell.style);
+  if (cell.valign) out.push(`vertical-align: ${cell.valign}`);
+  return out;
+}
+
+const SIDE_NAMES = ['top', 'right', 'bottom', 'left'] as const;
+
+/** A box as CSS declarations: its size, its fill, its borders (one shorthand when every side has the same) and its padding. */
+function boxDeclarations(style: BoxStyle | undefined): string[] {
+  const out: string[] = [];
+  if (!style) return out;
+  if (style.width) out.push(`width: ${style.width}`);
+  if (style.height) out.push(`height: ${style.height}`);
+  if (style.background) out.push(`background-color: ${writeColor(style.background)}`);
+  const sides = [style.borderTop, style.borderRight, style.borderBottom, style.borderLeft];
+  if (sides[0] && sides.every((side) => side === sides[0])) out.push(`border: ${writeBorder(sides[0])}`);
+  else sides.forEach((side, i) => side && out.push(`border-${SIDE_NAMES[i]}: ${writeBorder(side)}`));
+  if (style.padding) out.push(`padding: ${writePadding(style.padding)}`);
+  return out;
 }
 
 // --- Inline content: marks nest in one fixed order and neighbours share the open elements they agree on. ---

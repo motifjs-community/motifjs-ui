@@ -23,7 +23,7 @@ const item = (content: readonly Inline[], attrs: BlockAttrs = {}): TextBlock => 
 
 const image = (src: string, extra: Partial<InlineImage> = {}): InlineImage => ({ kind: 'image', src, alt: '', marks: {}, ...extra });
 const br: Inline = { kind: 'break', marks: {} };
-const cell = (blocks: readonly TextBlock[], extra: Partial<TableCell> = {}): TableCell => ({ ...extra, blocks });
+const cell = (blocks: readonly Block[], extra: Partial<TableCell> = {}): TableCell => ({ ...extra, blocks });
 const row = (...cells: TableCell[]): TableRow => ({ cells });
 
 const bold: Marks = { bold: true };
@@ -480,17 +480,29 @@ describe('readDoc: tables', () => {
     expect(read('<table></table>')).toEqual([paragraph()]);
   });
 
-  it('flattens a table inside a cell into paragraphs', () => {
+  it('keeps a table inside a cell as a table of its own', () => {
     expect(read('<table><tr><td>a<table><tr><td>b</td><td>c</td></tr></table></td></tr></table>')).toEqual([
-      { kind: 'table', rows: [row(cell([paragraph([text('a')]), paragraph([text('b')]), paragraph([text('c')])]))] }
+      { kind: 'table', rows: [row(cell([paragraph([text('a')]), { kind: 'table', rows: [row(cell([paragraph([text('b')])]), cell([paragraph([text('c')])]))] }]))] }
     ]);
   });
 
-  it('reads blocks inside a cell, lists included, but no rule', () => {
+  it('reads tables sixteen deep, and the cells of one deeper as their content', () => {
+    let html = 'x';
+    for (let i = 0; i < 17; i++) html = `<table><tr><td>${html}</td></tr></table>`;
+    let depth = 0;
+    let block: Block = read(html)[0];
+    while (block.kind === 'table') {
+      depth++;
+      block = block.rows[0].cells[0].blocks[0];
+    }
+    expect([depth, block]).toEqual([16, paragraph([text('x')])]);
+  });
+
+  it('reads blocks inside a cell, lists and lines included', () => {
     expect(read('<table><tr><td><h2>t</h2><ul><li>x</li></ul></td></tr></table>')).toEqual([
       { kind: 'table', rows: [row(cell([heading(2, [text('t')]), item([text('x')])]))] }
     ]);
-    expect(read('<table><tr><td><hr></td></tr></table>')).toEqual([{ kind: 'table', rows: [row(cell([paragraph()]))] }]);
+    expect(read('<table><tr><td><hr></td></tr></table>')).toEqual([{ kind: 'table', rows: [row(cell([{ kind: 'rule' }]))] }]);
   });
 });
 
@@ -547,10 +559,19 @@ describe('readDoc: pasted fragments', () => {
       "<table class=MsoTableGrid border=1 cellspacing=0 cellpadding=0 style='border-collapse:collapse'>" +
       "<tr style='mso-yfti-irow:0'><td width=301 valign=top style='width:225.4pt;border:solid windowtext 1.0pt'>" +
       '<p class=MsoNormal>Cell<o:p></o:p></p></td></tr></table>';
+    // The table's `border` gives it and its cells a border, its `cellpadding` the cells' padding; a cell's style wins.
+    const frame = { borderTop: '1px solid', borderRight: '1px solid', borderBottom: '1px solid', borderLeft: '1px solid' };
+    const cellBorder = { borderTop: '1pt solid', borderRight: '1pt solid', borderBottom: '1pt solid', borderLeft: '1pt solid' };
     expect(read(html)).toEqual([
       paragraph([text('Title', bold)], { align: 'center' }),
       paragraph([text('Plain '), text('ital', italic)]),
-      { kind: 'table', rows: [row(cell([paragraph([text('Cell')])]))] }
+      {
+        kind: 'table',
+        rows: [row(cell([paragraph([text('Cell')])], { style: { width: '225.4pt', ...cellBorder, padding: '0 0 0 0' }, valign: 'top' }))],
+        style: frame,
+        spacing: '0',
+        collapse: true
+      }
     ]);
   });
 

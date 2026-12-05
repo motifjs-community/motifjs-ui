@@ -209,6 +209,40 @@ describe('HtmlEditor', () => {
     expect(editor.value).toBe('<table><tbody><tr><td>a</td><td>b</td></tr><tr><td></td><td></td></tr></tbody></table>');
   });
 
+  it('draws a table in a cell with how each is drawn, and types in it', async () => {
+    const value =
+      '<table style="width: 600px; border-spacing: 0; margin-left: auto; margin-right: auto"><tbody><tr>' +
+      '<td style="background-color: #f4f4f4; padding: 20px 0; vertical-align: middle"><p>a</p><table><tbody><tr><td style="border-bottom: 1px solid #dddddd">x</td><td>y</td></tr></tbody></table></td>' +
+      '</tr></tbody></table>';
+    const editor = new HtmlEditor({ value });
+    const surface = await place(editor);
+    const outer = surface.querySelector<HTMLElement>(':scope > table')!;
+    const inner = outer.querySelector<HTMLElement>('td table')!;
+    const cell = outer.querySelector<HTMLElement>('td')!;
+    expect(inner).not.toBeNull();
+    expect([outer.style.width, outer.style.marginLeft, outer.style.borderSpacing, outer.style.borderCollapse]).toEqual(['600px', 'auto', '0px', 'separate']);
+    expect([cell.style.backgroundColor, cell.style.padding, cell.style.verticalAlign]).toEqual(['rgb(244, 244, 244)', '20px 0px', 'middle']);
+    expect(inner.querySelector<HTMLElement>('td')!.style.borderBottom).toBe('1px solid rgb(221, 221, 221)');
+    caretIn(surface, 'y', 1);
+    input(surface, 'insertText', '!');
+    await settled();
+    expect(editor.value).toBe(value.replace('<td>y</td>', '<td>y!</td>'));
+  });
+
+  it('moves between the cells of a table in a cell with Tab, and adds a row to that table after its last cell', async () => {
+    const editor = new HtmlEditor({ value: '<table><tbody><tr><td><table><tbody><tr><td>x</td><td>y</td></tr></tbody></table></td><td>b</td></tr></tbody></table>' });
+    const surface = await place(editor);
+    caretIn(surface, 'x', 1);
+    surface.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }));
+    await settled();
+    input(surface, 'insertText', 'Y');
+    await settled();
+    expect(editor.value).toBe('<table><tbody><tr><td><table><tbody><tr><td>x</td><td>Y</td></tr></tbody></table></td><td>b</td></tr></tbody></table>');
+    surface.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }));
+    await settled();
+    expect(editor.value).toBe('<table><tbody><tr><td><table><tbody><tr><td>x</td><td>Y</td></tr><tr><td></td><td></td></tr></tbody></table></td><td>b</td></tr></tbody></table>');
+  });
+
   it('reads what an input method wrote when its composition ends', async () => {
     const editor = new HtmlEditor({ value: '<p>ka</p>' });
     const surface = await place(editor);

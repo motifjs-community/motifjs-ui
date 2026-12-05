@@ -77,7 +77,7 @@ const KEYS = [
   ['Ctrl + A', 'Selects everything.'],
   ['Enter', 'Starts a new paragraph, or a new item in a list.'],
   ['Shift + Enter', 'A line break inside the block.'],
-  ['Tab / Shift + Tab', 'In a table, moves between the cells, and Tab past the last cell adds a row. In a list, changes the indent. Elsewhere, focus moves on.'],
+  ['Tab / Shift + Tab', 'In a table, moves between the cells, and Tab past the last cell adds a row; in a table inside a cell, those of that table. In a list, changes the indent. Elsewhere, focus moves on.'],
   ['Alt + F10', 'Moves focus to the toolbar or the ribbon; the arrow keys move along it.'],
   ['Escape', 'Closes an open dialog and returns focus to the text.'],
 ];
@@ -98,14 +98,15 @@ const KEEPS = [
   ['`p`, `div`, …', 'A paragraph. `div`, `section`, `article`, `figure` and the other containers flatten into a paragraph per run of inline content; a bare `center` reads as centered.'],
   ['`h1` – `h6`', 'A heading with its level. The toolbar sets levels 1 to 3; deeper levels read and write as they are.'],
   ['mark elements', '`strong`/`b` bold, `em`/`i`/`cite`/`dfn`/`var` italic, `u`/`ins` underline, `s`/`strike`/`del` strikethrough, `code`/`kbd`/`samp`/`tt` code, `sub` and `sup`.'],
-  ['`style="…"`', 'Only what maps onto the model: on any element, `font-weight`, `font-style`, `text-decoration` and `vertical-align: sub/super` turn marks on or off for the text in it; `text-align` sets the alignment of a block. Every other property is dropped: positions, margins, spacing, images.'],
+  ['`style="…"`', 'Only what maps onto the model: on any element, `font-weight`, `font-style`, `text-decoration` and `vertical-align: sub/super` turn marks on or off for the text in it; `text-align` sets the alignment of a block; on a table and a cell, how they are drawn (below). Every other property is dropped: positions, margins but those that place a table, images.'],
   ['colors, fonts and sizes', '`color`, `font-family`, `font-size` and the `font` shorthand, on any element around the text, as they reach it in a page; `background-color` (or the color of `background`) on an element that stands in a line, such as a `span`. A color is read in any form CSS has for one and kept as `#rrggbb`; a size keeps its unit (`px`, `pt`, `em`, `rem`, `%`, or a named size). A value that is not one of these changes nothing. They are written back in one `span` with a `style`. A link keeps its own color unless one is given on it. With `textStyles={false}` they are all dropped.'],
   ['`font`, `mark`', 'A `font` gives its `color`, `face` and `size` (1 to 7 as points); a `mark` gives a yellow highlight unless its style says another.'],
   ['`a`', 'A link with its `title` and `target="_blank"`, when its address is allowed; otherwise the element is transparent and its text stays.'],
   ['`ul`, `ol`, `li`', 'List items, nesting as the indent. Each extra block inside one `li` becomes a further item of the same kind and depth.'],
   ['`blockquote`', 'A quote around the blocks in it.'],
   ['`pre`', 'A code block: its text exactly as written, marks dropped, a `<br>` a line.'],
-  ['`table`', 'Rows and cells (`thead`, `tbody`, `tfoot`, `tr`, `th`, `td`) with `colspan` and `rowspan`. A caption’s text becomes a paragraph before the table, and a table inside a cell flattens into its text.'],
+  ['`table`', 'Rows and cells (`thead`, `tbody`, `tfoot`, `tr`, `th`, `td`) with `colspan` and `rowspan`, and a table inside a cell as a table of its own, sixteen deep (one deeper becomes the content of its cells). A caption’s text becomes a paragraph before the table.'],
+  ['how a table and a cell are drawn', 'Their `width` and `height` (as attributes too, a bare number in pixels); their fill (`background-color`, the color of `background`, `bgcolor`); their borders (`border` and each side’s, in the order they are written; a table’s `border` attribute gives it and its cells a border); a cell’s padding (`padding` and each side’s; a table’s `cellpadding` gives it to its cells); the space between a table’s cells (`border-spacing`, `cellspacing`) or `border-collapse: collapse`; where a table stands, centered (`align="center"`, `auto` margins, or an `align` on the cell or the `center` around it) or at the right; and where a cell holds its content from top to bottom (`vertical-align`, `valign`). A row’s fill, height and `valign` reach its cells. A length keeps its unit (`px`, `pt`, `cm`, `mm`, `in`, `em`, `rem`, `%`), a border its width, style and color. They are written back as a `style` on the table and its cells. A table floated beside the text stands in its own line; a background image and rounded corners are dropped.'],
   ['`img`', 'An image with its `alt`, `width` and `height`, when its address is allowed — or a `data:` image where `dataImages` allows it.'],
   ['`hr`, `br`', 'A horizontal line; a line break.'],
   ['addresses', 'A link or image address may be relative, `#…`, or `http:`, `https:`, `mailto:`, `tel:`. Everything else — `javascript:` above all — is refused.'],
@@ -212,6 +213,9 @@ import { HtmlEditor, type HtmlEditorProps, type HtmlEditorCommand } from '@motif
         </Example>
         <p>
           <Rich text="Pasting works the same way: pasted HTML is read as below, plain text becomes paragraphs, and a paste into a code block stays plain text. Copy and cut write both HTML (as the editor writes it) and plain text, with table cells apart by tabs; a drag within the editor moves the selection to the drop point." />
+        </p>
+        <p>
+          <Rich text="A received mail keeps its layout, so a reply can quote it as it came: a newsletter’s tables inside each other, their widths, fills, borders and padding, a receipt’s lines, a word processor’s grid. In such a layout the caret goes into every cell, Tab moves between the cells of the table it is in, and the table commands work on that table; a table or a line can be put in a cell too." />
         </p>
         <ApiTable head={['Content', 'Read as']} rows={KEEPS} />
       </Section>

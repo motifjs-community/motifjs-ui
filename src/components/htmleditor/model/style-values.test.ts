@@ -1,5 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { fontName, readAttributeColor, readBackground, readColor, readFont, readFontShorthand, readFontTagSize, readSize, writeColor } from './style-values';
+import {
+  fontName,
+  readAttributeColor,
+  readBackground,
+  readBorder,
+  readColor,
+  readFont,
+  readFontShorthand,
+  readFontTagSize,
+  readLength,
+  readPadding,
+  readSize,
+  readVerticalAlign,
+  writeBorder,
+  writeColor,
+  writePadding
+} from './style-values';
 
 // The values of the text styles are read from HTML anyone may have written and go back out in a `style` attribute:
 // what these functions return is all that can reach it.
@@ -187,5 +203,65 @@ describe('readFontShorthand', () => {
     expect(readFontShorthand('caption')).toEqual(nothing);
     expect(readFontShorthand('inherit')).toEqual(nothing);
     expect(readFontShorthand('bold Arial')).toEqual(nothing);
+  });
+});
+
+describe('the lengths, borders and paddings of tables and cells', () => {
+  it('reads a length with its unit, a bare number of an attribute as pixels, a percent where allowed', () => {
+    expect(readLength('600px')).toBe('600px');
+    expect(readLength(' 155.80pt ')).toBe('155.8pt');
+    expect(readLength('.5CM')).toBe('0.5cm');
+    expect(readLength('0')).toBe('0');
+    expect(readLength('0px')).toBe('0');
+    expect(readLength('600')).toBeNull();
+    expect(readLength('600', { bare: true })).toBe('600px');
+    expect(readLength('50%')).toBeNull();
+    expect(readLength('50%', { percent: true })).toBe('50%');
+  });
+
+  it('gives nothing for a length it cannot keep', () => {
+    for (const value of ['-5px', 'auto', '10vw', 'calc(100% - 10px)', '1e3px', '99999px', 'expression(alert(1))', '10px;color:red', '']) expect(readLength(value, { percent: true, bare: true })).toBeNull();
+  });
+
+  it('reads a padding of one to four lengths as four, and writes it as few as say the same', () => {
+    expect(readPadding('8px')).toBe('8px 8px 8px 8px');
+    expect(readPadding('20px 0')).toBe('20px 0 20px 0');
+    expect(readPadding('0 30px 20px')).toBe('0 30px 20px 30px');
+    expect(readPadding('0cm 5.4pt 0cm 5.4pt')).toBe('0 5.4pt 0 5.4pt');
+    expect(readPadding('1px 2px 3px 4px 5px')).toBeNull();
+    expect(readPadding('1px auto')).toBeNull();
+    expect(writePadding('8px 8px 8px 8px')).toBe('8px');
+    expect(writePadding('20px 0 20px 0')).toBe('20px 0');
+    expect(writePadding('0 30px 20px 30px')).toBe('0 30px 20px');
+    expect(writePadding('1px 2px 3px 4px')).toBe('1px 2px 3px 4px');
+  });
+
+  it('reads a border in any order as width, style and color, and none for one that draws nothing', () => {
+    expect(readBorder('1px solid #DDD')).toBe('1px solid #dddddd');
+    expect(readBorder('solid windowtext 1.0pt')).toBe('1pt solid');
+    expect(readBorder('#ccc dashed')).toBe('dashed #cccccc');
+    expect(readBorder('thick double rgb(255, 0, 0)')).toBe('thick double #ff0000');
+    expect(readBorder('none')).toBe('none');
+    expect(readBorder('0')).toBe('none');
+    expect(readBorder('1px #ccc')).toBe('none');
+    expect(readBorder('0 solid red')).toBe('none');
+    expect(readBorder('')).toBeNull();
+  });
+
+  it('keeps nothing of a border it does not understand', () => {
+    expect(readBorder('1px solid url(javascript:alert(1))')).toBe('1px solid');
+    expect(readBorder('1px solid red; background: url(x)')).toBe('1px solid');
+    expect(readBorder('expression(alert(1)) solid')).toBe('solid');
+  });
+
+  it('writes a border color as every mail reader takes it', () => {
+    expect(writeBorder('1px solid #ff000080')).toBe('1px solid rgba(255, 0, 0, 0.5)');
+    expect(writeBorder('2px dashed')).toBe('2px dashed');
+  });
+
+  it('reads where a cell holds its content from top to bottom', () => {
+    expect(readVerticalAlign(' Top ')).toBe('top');
+    expect(readVerticalAlign('middle')).toBe('middle');
+    expect(readVerticalAlign('baseline')).toBeNull();
   });
 });

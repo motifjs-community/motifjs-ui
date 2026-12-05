@@ -3,7 +3,7 @@
  * marks and block it is in, whether a command can run there).
  */
 import type { HtmlEditorCommand } from '../html-editor-command';
-import { blockAt, caret, isCollapsed, textPaths, type Align, type BlockPath, type Doc, type MarkName, type StyleName, type TableBlock, type TextBlock } from './doc';
+import { blockAt, caret, firstTextInCell, isCollapsed, nodeAt, type Align, type BlockPath, type MarkName, type StyleName, type TableBlock, type TextBlock } from './doc';
 import {
   applyLink,
   changeIndent,
@@ -11,8 +11,10 @@ import {
   insertBlock,
   linkRange,
   marksOfSelection,
+  removeBlock,
   selectedPaths,
   setAlign,
+  setBlock,
   setBlockType,
   setStyle,
   styleOfSelection,
@@ -58,11 +60,12 @@ export function headBlock(state: EditorState): TextBlock {
   return blockAt(state.doc, state.selection.head.path)!;
 }
 
-/** The table cell the caret's end is in, or `null`. */
-export function cellAt(state: EditorState): { table: TableBlock; index: number; at: CellRef } | null {
+/** The table cell the caret's end is in (of the innermost table around it), and that table's path; `null` when there is none. */
+export function cellAt(state: EditorState): { table: TableBlock; path: BlockPath; at: CellRef } | null {
   const path = state.selection.head.path;
-  if (path.length === 1) return null;
-  return { table: state.doc.blocks[path[0]] as TableBlock, index: path[0], at: { row: path[1], cell: path[2] } };
+  if (path.length < 4) return null;
+  const tablePath = path.slice(0, -3);
+  return { table: nodeAt(state.doc, tablePath) as TableBlock, path: tablePath, at: { row: path[path.length - 3], cell: path[path.length - 2] } };
 }
 
 /** Whether a toggle shows pressed for the selection. */
@@ -114,6 +117,7 @@ export function canRun(state: EditorState, command: HtmlEditorCommand): boolean 
       return selectedPaths(state).some((path) => blockAt(state.doc, path)!.list);
     case 'rule':
     case 'table':
+      return true;
     case 'quote':
       return state.selection.head.path.length === 1;
     case 'rowAbove':
@@ -194,7 +198,7 @@ export function insertTable(state: EditorState, rows: number, columns: number, h
 function tableCommand(state: EditorState, command: HtmlEditorCommand): EditorState | null {
   const cell = cellAt(state);
   if (!cell) return null;
-  const { table, index, at } = cell;
+  const { table, path: tablePath, at } = cell;
   let result: { table: TableBlock; focus: CellRef } | null;
   switch (command) {
     case 'rowAbove':
@@ -221,20 +225,8 @@ function tableCommand(state: EditorState, command: HtmlEditorCommand): EditorSta
     default:
       result = null;
   }
-  if (!result) return removeTable(state, index);
-  const blocks = state.doc.blocks.slice();
-  blocks[index] = result.table;
-  const doc: Doc = { ...state.doc, blocks };
-  const path: BlockPath = [index, result.focus.row, result.focus.cell, 0];
-  return { doc, selection: blockAt(doc, path) ? caret(path, 0) : state.selection, storedMarks: null };
-}
-
-/** The table taken out, the caret in the block after it (one made when there is none). */
-function removeTable(state: EditorState, index: number): EditorState {
-  const blocks = state.doc.blocks.slice();
-  blocks.splice(index, 1);
-  if (!blocks.length || blocks[Math.min(index, blocks.length - 1)].kind !== 'text') blocks.splice(index, 0, { kind: 'text', type: 'paragraph', content: [] });
-  const doc: Doc = { ...state.doc, blocks };
-  const target = textPaths(doc).find((path) => path[0] >= index) ?? textPaths(doc).at(-1)!;
-  return { doc, selection: caret(target, 0), storedMarks: null };
+  if (!result) return removeBlock(state, tablePath);
+  const doc = setBlock(state.doc, tablePath, result.table);
+  const path = firstTextInCell(doc, tablePath, result.focus.row, result.focus.cell);
+  return { doc, selection: path ? caret(path, 0) : state.selection, storedMarks: null };
 }

@@ -4,10 +4,23 @@
  * every address passes `safeHref`, and everything the model cannot hold is dropped. Pure: no DOM, nothing runs.
  */
 import { safeHref } from '../../markdown/safe-href';
-import type { Align, Block, Doc, HeadingLevel, Inline, ListKind, MarkName, Marks, TableCell, TableRow, TextBlock, TextBlockType } from './doc';
+import type { Align, Block, BoxStyle, Doc, HeadingLevel, Inline, ListKind, MarkName, Marks, TableBlock, TableCell, TableRow, TextBlock, TextBlockType, VerticalAlign } from './doc';
 import { NO_MARKS, normalizeContent, paragraph, withLink, withMark, withStyle } from './doc';
 import type { HtmlElement, HtmlNode } from './html-tree';
-import { readAttributeColor, readBackground, readColor, readFont, readFontShorthand, readFontTagSize, readSize, type FontShorthand } from './style-values';
+import {
+  readAttributeColor,
+  readBackground,
+  readBorder,
+  readColor,
+  readFont,
+  readFontShorthand,
+  readFontTagSize,
+  readLength,
+  readPadding,
+  readSize,
+  readVerticalAlign,
+  type FontShorthand
+} from './style-values';
 
 /** What `readDoc` may keep beyond the always-allowed content. */
 export interface ReadOptions {
@@ -24,8 +37,10 @@ interface Ctx {
   readonly quote?: true;
   readonly list?: ListKind;
   readonly indent?: number;
-  /** Inside a table cell, which holds text blocks only: no rules, no nested tables. */
-  readonly cell?: true;
+  /** How many tables are around the walk. */
+  readonly tables?: number;
+  /** Where an old `align` attribute around the walk places a table (a cell's, a row's, a `center`'s). */
+  readonly place?: TableBlock['align'];
   readonly dataImages: boolean;
   /** The color, the background, the font and the size of text are kept. */
   readonly styles: boolean;
@@ -63,7 +78,12 @@ const LISTS: Readonly<Record<string, ListKind | undefined>> = { ul: 'bullet', me
 const ALIGNS: Readonly<Record<string, Align | undefined>> = { left: 'left', center: 'center', right: 'right', justify: 'justify', start: 'left', end: 'right' };
 
 /** The elements whose `align` attribute counts; `text-align` in `style` counts everywhere. */
-const ALIGN_ATTR = new Set(['p', 'div', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'li', 'td', 'th']);
+const ALIGN_ATTR = new Set(['p', 'div', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'li', 'td', 'th', 'tr']);
+
+/** How deep tables nest: one deeper is read as the content of its cells, so no input makes the document endless. */
+const MOST_TABLE_DEPTH = 16;
+
+const SIDES = ['Top', 'Right', 'Bottom', 'Left'] as const;
 
 /**
  * The elements that stand in a line of text: a background on one of them is behind its text alone, so the text
@@ -125,8 +145,8 @@ function walkNode(node: HtmlNode, ctx: Ctx, sink: Sink): void {
   if (tag === 'table') return walkTable(node, ctx, sink);
   if (CONTAINERS.has(tag)) {
     flushInline(ctx, sink);
-    // A bare `center` means centered even without a style of its own.
-    return walkContainer(node, tag === 'center' && !alignOf(node) ? { ...ctx, align: 'center' } : ctx, sink);
+    // A bare `center` means centered even without a style of its own, and it centers a table in it.
+    return walkContainer(node, tag === 'center' && !alignOf(node) ? { ...ctx, align: 'center', place: 'center' } : ctx, sink);
   }
   // Unknown and purely presentational elements (`span`, `font`, Word's `o:p`, …) are transparent:
   // their text stays, and inline styles still count.
@@ -140,7 +160,7 @@ function walkChildren(el: HtmlElement, ctx: Ctx, sink: Sink): void {
 
 /** A flattening container. The caller flushes the run before it, so stray inline stays outside its attributes. */
 function walkContainer(el: HtmlElement, ctx: Ctx, sink: Sink): void {
-  const inner: Ctx = { ...ctx, marks: styledMarks(el, ctx), align: alignOf(el) ?? ctx.align };
+  const inner: Ctx = { ...ctx, marks: styledMarks(el, ctx), align: alignOf(el) ?? ctx.align, place: placeOf(el) ?? ctx.place };
   walkChildren(el, inner, sink);
   flushInline(inner, sink);
 }
@@ -202,56 +222,203 @@ function walkItem(el: HtmlElement, kind: ListKind, depth: number, ctx: Ctx, sink
 
 function addRule(ctx: Ctx, sink: Sink): void {
   flushInline(ctx, sink);
-  if (ctx.cell) return;
   sink.blocks.push(ctx.quote ? { kind: 'rule', quote: true } : { kind: 'rule' });
+}
+
+/** What a table gives every cell of its own: the 1px border of its `border` attribute, the padding of its `cellpadding`. */
+interface CellDefaults {
+  readonly border?: string;
+  readonly padding?: string;
+}
+
+/** What a row gives its cells where they say nothing of their own. */
+interface RowDefaults {
+  readonly background?: string;
+  readonly height?: string;
+  readonly valign?: VerticalAlign;
 }
 
 function walkTable(el: HtmlElement, outer: Ctx, sink: Sink): void {
   flushInline(outer, sink);
+  const depth = (outer.tables ?? 0) + 1;
   // The color and the font given on the table, on a part of it or on a row reach the text of its cells.
-  const ctx: Ctx = { ...outer, marks: styledMarks(el, outer) };
+  const ctx: Ctx = { ...outer, marks: styledMarks(el, outer), tables: depth, place: undefined };
+  // Tables nested deeper than any layout does are read as the content of their cells.
+  const flat = depth > MOST_TABLE_DEPTH;
+  const border = Number(el.attrs['border']?.trim());
+  const cellpadding = el.attrs['cellpadding'] === undefined ? null : readLength(el.attrs['cellpadding'], { bare: true });
+  const defaults: CellDefaults = {
+    border: border > 0 ? '1px solid' : undefined,
+    padding: cellpadding ? `${cellpadding} ${cellpadding} ${cellpadding} ${cellpadding}` : undefined
+  };
   const rows: TableRow[] = [];
   for (const child of el.children) {
     if (typeof child === 'string') continue;
     if (child.tag === 'caption') walkContainer(child, ctx, sink); // its text: a paragraph before the table
-    else if (child.tag === 'tr') readRow(child, ctx, rows, sink);
+    else if (child.tag === 'tr') readRow(child, ctx, defaults, rows, sink, flat);
     else if (child.tag === 'thead' || child.tag === 'tbody' || child.tag === 'tfoot') {
       const part: Ctx = { ...ctx, marks: styledMarks(child, ctx) };
       for (const tr of child.children) {
-        if (typeof tr !== 'string' && tr.tag === 'tr') readRow(tr, part, rows, sink);
+        if (typeof tr !== 'string' && tr.tag === 'tr') readRow(tr, part, defaults, rows, sink, flat);
       }
     }
   }
-  if (ctx.cell || !rows.length) return; // a table in a cell was flattened; one with no rows is dropped
-  sink.blocks.push(ctx.quote ? { kind: 'table', rows, quote: true } : { kind: 'table', rows });
+  if (flat || !rows.length) return; // one with no rows is dropped
+  const table: { -readonly [K in keyof TableBlock]: TableBlock[K] } = { kind: 'table', rows };
+  if (outer.quote) table.quote = true;
+  const style = boxStyle(el, border > 0 ? `${Math.min(border, 100)}px solid` : undefined);
+  if (style) table.style = style;
+  const align = tablePlace(el) ?? outer.place;
+  if (align) table.align = align;
+  const spacing = styleOf(el, 'border-spacing');
+  const gap = spacing === null ? null : readLength(pieces(spacing)[0] ?? '');
+  const cellspacing = gap ?? (el.attrs['cellspacing'] === undefined ? null : readLength(el.attrs['cellspacing'], { bare: true }));
+  if (cellspacing) table.spacing = cellspacing;
+  if (styleOf(el, 'border-collapse') === 'collapse') table.collapse = true;
+  sink.blocks.push(table);
 }
 
-function readRow(tr: HtmlElement, outer: Ctx, rows: TableRow[], sink: Sink): void {
-  const ctx: Ctx = { ...outer, marks: styledMarks(tr, outer) };
+function readRow(tr: HtmlElement, outer: Ctx, defaults: CellDefaults, rows: TableRow[], sink: Sink, flat: boolean): void {
+  // A cell's text takes its own alignment or its row's, not one from around the table.
+  const ctx: Ctx = { ...outer, marks: styledMarks(tr, outer), align: alignOf(tr), place: placeOf(tr) ?? outer.place };
+  const row: RowDefaults = { background: fillOf(tr) ?? undefined, height: sizeStyle(tr, 'height') ?? undefined, valign: valignOf(tr) ?? undefined };
   const cells: TableCell[] = [];
   for (const child of tr.children) {
     if (typeof child === 'string' || (child.tag !== 'td' && child.tag !== 'th')) continue;
-    if (ctx.cell) walkContainer(child, ctx, sink); // no nested tables: its cells flatten into paragraphs
-    else cells.push(readCell(child, ctx));
+    if (flat) walkContainer(child, ctx, sink);
+    else cells.push(readCell(child, ctx, defaults, row));
   }
   if (cells.length) rows.push({ cells });
 }
 
-function readCell(el: HtmlElement, ctx: Ctx): TableCell {
-  const inner: Ctx = { marks: styledMarks(el, ctx), align: alignOf(el), cell: true, dataImages: ctx.dataImages, styles: ctx.styles };
+function readCell(el: HtmlElement, ctx: Ctx, defaults: CellDefaults, row: RowDefaults): TableCell {
+  const inner: Ctx = {
+    marks: styledMarks(el, ctx),
+    align: alignOf(el) ?? ctx.align,
+    place: placeOf(el) ?? ctx.place,
+    tables: ctx.tables,
+    dataImages: ctx.dataImages,
+    styles: ctx.styles
+  };
   const sub: Sink = { blocks: [], inline: [], space: null };
   walkChildren(el, inner, sub);
   flushInline(inner, sub);
-  const blocks = sub.blocks.filter((block): block is TextBlock => block.kind === 'text');
-  const cell: { header?: true; colspan?: number; rowspan?: number; blocks: readonly TextBlock[] } = {
-    blocks: blocks.length ? blocks : [paragraph()]
-  };
+  const cell: { -readonly [K in keyof TableCell]: TableCell[K] } = { blocks: sub.blocks.length ? sub.blocks : [paragraph()] };
   if (el.tag === 'th') cell.header = true;
   const colspan = spanOf(el.attrs['colspan']);
   if (colspan) cell.colspan = colspan;
   const rowspan = spanOf(el.attrs['rowspan']);
   if (rowspan) cell.rowspan = rowspan;
+  const style = boxStyle(el, defaults.border, defaults.padding, row);
+  if (style) cell.style = style;
+  const valign = valignOf(el) ?? row.valign;
+  if (valign) cell.valign = valign;
   return cell;
+}
+
+/**
+ * How a table or a cell is drawn, from its attributes and its `style` (which wins over them): its size, its fill, its
+ * borders and its padding. `border` and `padding` are what it has where it says nothing of them (its table's), `row`
+ * what its row gives it. `null` when it says nothing.
+ */
+function boxStyle(el: HtmlElement, border?: string, padding?: string, row?: RowDefaults): BoxStyle | null {
+  const box: { -readonly [K in keyof BoxStyle]: BoxStyle[K] } = {};
+  const width = sizeStyle(el, 'width');
+  if (width) box.width = width;
+  const height = sizeStyle(el, 'height') ?? row?.height;
+  if (height) box.height = height;
+  const background = fillOf(el) ?? row?.background;
+  if (background) box.background = background;
+  const borders: (string | undefined)[] = [border, border, border, border];
+  const pads: (string | undefined)[] = padding ? padding.split(' ') : [undefined, undefined, undefined, undefined];
+  // In the order they are written: a side given after the shorthand wins over it, and the shorthand over a side before it.
+  for (const [name, value] of declarations(el)) {
+    if (name === 'border') {
+      const read = readBorder(value);
+      if (read) borders.fill(read);
+    } else if (name === 'padding') {
+      const read = readPadding(value);
+      if (read) read.split(' ').forEach((piece, i) => (pads[i] = piece));
+    } else {
+      const side = /^(border|padding)-(top|right|bottom|left)$/.exec(name);
+      if (!side) continue;
+      const i = ['top', 'right', 'bottom', 'left'].indexOf(side[2]);
+      if (side[1] === 'border') borders[i] = readBorder(value) ?? borders[i];
+      else pads[i] = readLength(value, { percent: true }) ?? pads[i];
+    }
+  }
+  SIDES.forEach((side, i) => {
+    if (borders[i]) box[`border${side}`] = borders[i];
+  });
+  if (pads.some(Boolean)) box.padding = pads.map((piece) => piece ?? '0').join(' ');
+  return Object.keys(box).length ? box : null;
+}
+
+/** The declarations of an element's `style` in the order they are written, names lower-cased, `!important` dropped. */
+function declarations(el: HtmlElement): [string, string][] {
+  const out: [string, string][] = [];
+  for (const part of (el.attrs['style'] ?? '').split(';')) {
+    const colon = part.indexOf(':');
+    if (colon < 0) continue;
+    out.push([part.slice(0, colon).trim().toLowerCase(), part.slice(colon + 1).replace(/!important/gi, '').trim()]);
+  }
+  return out;
+}
+
+/** A width or a height of a table or a cell: from its `style`, else from its attribute (a bare number is pixels). */
+function sizeStyle(el: HtmlElement, name: 'width' | 'height'): string | null {
+  const styled = styleOf(el, name);
+  const fromStyle = styled === null ? null : readLength(styled, { percent: true });
+  if (fromStyle) return fromStyle;
+  const attr = el.attrs[name];
+  return attr === undefined ? null : readLength(attr, { percent: true, bare: true });
+}
+
+/** The color a table, a row or a cell is filled with: `background-color`, a `background` shorthand's color, `bgcolor`. */
+function fillOf(el: HtmlElement): string | null {
+  const behind = styleOf(el, 'background-color');
+  const all = styleOf(el, 'background');
+  const attr = el.attrs['bgcolor'];
+  return (behind === null ? null : readColor(behind)) ?? (all === null ? null : readBackground(all)) ?? (attr === undefined ? null : readAttributeColor(attr));
+}
+
+/** Where a cell's or a row's content stands from top to bottom: `vertical-align`, else `valign`. */
+function valignOf(el: HtmlElement): VerticalAlign | null {
+  const styled = styleOf(el, 'vertical-align');
+  const fromStyle = styled === null ? null : readVerticalAlign(styled);
+  return fromStyle ?? (el.attrs['valign'] === undefined ? null : readVerticalAlign(el.attrs['valign']));
+}
+
+/** Where a table stands across what holds it: its `align` attribute, else `auto` margins on both sides (one: right). */
+function tablePlace(el: HtmlElement): TableBlock['align'] | null {
+  const attr = placeOf(el);
+  if (attr) return attr;
+  let left = styleOf(el, 'margin-left');
+  let right = styleOf(el, 'margin-right');
+  const margin = styleOf(el, 'margin');
+  if (margin !== null) {
+    const parts = pieces(margin);
+    const sideRight = parts[1] ?? parts[0];
+    const sideLeft = parts[3] ?? sideRight;
+    left ??= sideLeft;
+    right ??= sideRight;
+  }
+  if (left === 'auto' && right === 'auto') return 'center';
+  return left === 'auto' ? 'right' : null;
+}
+
+/**
+ * Where an old `align` attribute places a table: on a table itself, or on what holds it (a cell, a row, a `div`). Left
+ * is where a table stands anyway; a table the attribute floats beside its text stands at its side.
+ */
+function placeOf(el: HtmlElement): TableBlock['align'] | null {
+  const attr = el.attrs['align']?.trim().toLowerCase();
+  return attr === 'center' || attr === 'right' ? attr : null;
+}
+
+/** The pieces of a CSS value at its top level: split at spaces, never inside brackets. */
+function pieces(value: string): string[] {
+  return value.trim().split(/\s+(?![^(]*\))/).filter(Boolean);
 }
 
 /** A `colspan`/`rowspan` worth keeping: an integer 2..1000; 1 and anything invalid mean none. */
