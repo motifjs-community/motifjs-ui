@@ -1,6 +1,6 @@
 # Toolbar: Customization
 
-> Toolbar · @motifx-community/ui 0.1.0-beta.25
+> Toolbar · @motifx-community/ui 0.1.0-beta.26
 
 With `customizable`, the user arranges a toolbar: hides, moves and renames its items, adds commands and separators, chooses what a button shows, sends commands to it from the menus of the page, and changes keyboard shortcuts. The items you give stay as they are; what the user changed is one object for the app to save.
 

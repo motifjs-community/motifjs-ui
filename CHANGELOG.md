@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.1.0-beta.26] - 2026-12-05
+
+Needs `@motifx/core` 1.2.0-rc.31, `@motifx-community/data` 0.1.0-beta.3 and `@motifx-community/design-system`
+0.1.0-beta.4.
+
 ### Added
 
 - `HtmlEditor` keeps the layout of tables, from wherever the HTML comes: a web page, a document editor, a spreadsheet,

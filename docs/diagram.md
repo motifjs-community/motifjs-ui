@@ -1,6 +1,6 @@
 # Diagram
 
-> Diagram · @motifx-community/ui 0.1.0-beta.25
+> Diagram · @motifx-community/ui 0.1.0-beta.26
 
 Nodes and the connections between them on a surface that the user pans and zooms. The user draws connections between the ports of nodes and moves their ends. The diagram is only the surface: toolbars and menus belong to the app, which uses the diagram’s methods.
 

@@ -1,6 +1,6 @@
 # Chat
 
-> AI chat · @motifx-community/ui 0.1.0-beta.25
+> AI chat · @motifx-community/ui 0.1.0-beta.26
 
 A conversation with a model, drawn by turn: the user’s question, then what the model did, in order — its thinking, text, tool calls, to-do list — each with a dot at its start. The chat draws everything, and your app talks to the model and writes the reply. There is no built-in provider: any streaming API connects through `reply()`.
 

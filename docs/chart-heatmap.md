@@ -1,6 +1,6 @@
 # Chart: Heat map
 
-> Charts · @motifx-community/ui 0.1.0-beta.25
+> Charts · @motifx-community/ui 0.1.0-beta.26
 
 A heat map shows a value for each pair of two categories as a color.
 
