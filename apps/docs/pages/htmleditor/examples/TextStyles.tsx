@@ -10,8 +10,8 @@ const VALUE = [
 /**
  * The color, the highlight, the font and the size of text: kept from the HTML, given by the toolbar, and given from
  * code with `execute(command, value)`. `commandValue` tells what the selection has. Without `textStyles` the editor
- * drops them all. The colors are the writer's, chosen for a light page as mail is: the editor stands in a part of
- * the page that keeps the light theme (`data-theme`), so they read the same when the app is dark.
+ * drops them all. On a dark theme a color that would not read shows lighter (`adaptColors`); the HTML below keeps it
+ * as written.
  */
 export default function TextStyles() {
   const s = reactive({ html: VALUE, keep: true, color: '' });
@@ -33,9 +33,7 @@ export default function TextStyles() {
         <output class="he-color">{() => s.color}</output>
       </Stack>
       <Switch label="Keep the styles of text" x-model={() => s.keep} />
-      <div data-theme="light" style={{ padding: 'var(--mx-space-3)', borderRadius: 'var(--mx-radius-md)', background: 'var(--mx-color-bg-surface)' }}>
-        <HtmlEditor label="Message" textStyles={() => s.keep} x-model={() => s.html} ref={(c: HtmlEditor) => (editor = c)} />
-      </div>
+      <HtmlEditor label="Text" textStyles={() => s.keep} x-model={() => s.html} ref={(c: HtmlEditor) => (editor = c)} />
       <pre class="he-html" style={{ whiteSpace: 'pre-wrap' }}>
         <output>{() => s.html}</output>
       </pre>

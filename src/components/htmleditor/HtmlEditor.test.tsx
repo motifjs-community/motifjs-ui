@@ -226,11 +226,40 @@ describe('HtmlEditor', () => {
     caretIn(surface, 'y', 1);
     input(surface, 'insertText', '!');
     await settled();
-    // The value it writes carries the old attributes beside each style, for mail readers that take little CSS.
-    const written = editor.value;
-    expect(written).toContain('<td>y!</td>');
-    expect(written.startsWith('<table width="600" align="center" cellspacing="0" style="width: 600px; border-spacing: 0;')).toBe(true);
-    expect(written).toContain('<td bgcolor="#f4f4f4" valign="middle" style="background-color: #f4f4f4; padding: 20px 0; vertical-align: middle">');
+    expect(editor.value).toBe(value.replace('<td>y</td>', '<td>y!</td>'));
+    // Told to, it writes the old attributes beside each style, for mail programs that take little CSS.
+    editor.tableAttributes = true;
+    input(surface, 'insertText', '?');
+    await settled();
+    expect(editor.value.startsWith('<table width="600" align="center" cellspacing="0" style="width: 600px; border-spacing: 0;')).toBe(true);
+    expect(editor.value).toContain('<td bgcolor="#f4f4f4" valign="middle" style="background-color: #f4f4f4; padding: 20px 0; vertical-align: middle">');
+  });
+
+  it('on a dark theme shows the text\'s colors as they read on it, in the page alone, and as written with adaptColors off', async () => {
+    const value = '<p><span style="color: #5f5f5f">grey</span> and <span style="background-color: #ffd43b">marked</span></p>\n<table><tbody><tr><td style="background-color: #ffffff">cell</td></tr></tbody></table>';
+    const editor = new HtmlEditor({ value });
+    const surface = await place(editor);
+    const grey = () => [...surface.querySelectorAll<HTMLElement>('span')].find((span) => span.textContent === 'grey')!;
+    const marked = () => [...surface.querySelectorAll<HTMLElement>('span')].find((span) => span.textContent === 'marked')!;
+    const cell = () => surface.querySelector<HTMLElement>('td')!;
+    expect([grey().style.color, marked().style.color, cell().style.color]).toEqual(['rgb(95, 95, 95)', '', '']);
+    // The theme turns dark: its text is light on a dark background.
+    surface.style.backgroundColor = 'rgb(30, 30, 30)';
+    surface.style.color = 'rgb(230, 230, 230)';
+    document.documentElement.setAttribute('data-theme', 'dark');
+    try {
+      await settled();
+      expect(grey().style.color).not.toBe('rgb(95, 95, 95)');
+      expect(marked().style.color).not.toBe('');
+      expect(marked().style.backgroundColor).toBe('rgb(255, 212, 59)');
+      expect(cell().style.color).not.toBe('');
+      expect(editor.value).toBe(value);
+      editor.adaptColors = false;
+      await settled();
+      expect([grey().style.color, marked().style.color, cell().style.color]).toEqual(['rgb(95, 95, 95)', '', '']);
+    } finally {
+      document.documentElement.removeAttribute('data-theme');
+    }
   });
 
   it('moves between the cells of a table in a cell with Tab, and adds a row to that table after its last cell', async () => {

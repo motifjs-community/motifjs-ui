@@ -8,20 +8,26 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 
-- `HtmlEditor` keeps a received mail's layout, so a reply quotes it as it came (#13). A table in a table cell stays a
-  table of its own (sixteen deep), and how a table and a cell are drawn is kept and written back as their `style`:
-  width and height, fill, the borders of each side, a cell's padding, the space between cells or
-  `border-collapse: collapse`, a table centered or at the right, a cell's vertical place. Old attributes read too
-  (`width`, `height`, `bgcolor`, `border`, `cellpadding`, `cellspacing`, `align`, `valign`), and a row's fill, height
-  and `valign` reach its cells. Beside the `style`, the old attributes a mail reader that takes little CSS draws by
-  are written too: `width` and `height` in pixels or percent, `bgcolor`, `align="center"`, `cellspacing`, `valign`. In such a layout the caret, typing, deleting and Tab work in every cell, and the table
-  commands on the table the caret is in. A table and a line can be put in a cell. Six kinds of mail (a newsletter, a
-  receipt, a word processor's reply, a quoted reply, a hybrid template, a signature) keep every table, cell and
-  property through reading and writing (`mail-html.test.ts`).
+- `HtmlEditor` keeps the layout of tables, from wherever the HTML comes: a web page, a document editor, a spreadsheet,
+  a word processor, a received mail (#13). A table in a table cell stays a table of its own (sixteen deep), and how a
+  table and a cell are drawn is kept and written back as their `style`: width and height, fill, the borders of each
+  side, a cell's padding, the space between cells or `border-collapse: collapse`, a table centered or at the right, a
+  cell's vertical place. Old attributes read too (`width`, `height`, `bgcolor`, `border`, `cellpadding`,
+  `cellspacing`, `align`, `valign`), and a row's fill, height and `valign` reach its cells. In such a layout the caret,
+  typing, deleting and Tab work in every cell, and the table commands on the table the caret is in. A table and a
+  line can be put in a cell. Eleven samples (five kinds of pasted tables, six of mail) keep every table, cell and
+  property through reading and writing (`pasted-tables.test.ts`, `mail-html.test.ts`).
+- `HtmlEditor`: `tableAttributes` writes tables and cells with the old attributes too (`width` and `height` in pixels
+  or percent, `bgcolor`, `align="center"`, `cellspacing`, `valign`), beside their `style`, for HTML that a mail
+  program taking little CSS draws. Off by default.
+- `HtmlEditor`: on a dark theme, a color of the text that would not read on the dark background shows lighter, its
+  hue kept, and text on a highlight or in a filled table cell shows in a color that reads there. Only the page shows
+  them so: the value keeps every color as written. `adaptColors={false}` shows the colors as written.
 
 ### Changed
 
 - `HtmlEditor`: a table inside a cell is no longer flattened into its text, and a line (`<hr>`) in a cell is kept.
+- `HtmlEditor` docs: the "Colors and fonts" example follows the site's theme; it kept the editor light on a dark one.
 
 ## [0.1.0-beta.25] - 2026-12-03
 

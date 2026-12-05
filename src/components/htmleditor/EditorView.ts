@@ -9,9 +9,10 @@ import { motifComponent, type ComponentBase } from '@motifx/core';
 import { loose, removePart } from '../../core/draw-parts';
 import { compareToPoint, indexInParent, nodeOf, parentNodeOf, type DomPoint } from '../../core/editing';
 import { css, mark, put, text as writeText } from '../../core/part-writes';
-import { blockLength, inlineLength, MARK_NAMES, type Block, type BlockPath, type Inline, type Marks, type Pos, type RuleBlock, type TableBlock, type TextBlock } from './model/doc';
+import { blockLength, inlineLength, MARK_NAMES, type Block, type BlockPath, type Inline, type Marks, type Pos, type RuleBlock, type TableBlock, type TableCell, type TextBlock } from './model/doc';
 import { writeColor } from './model/style-values';
 import { cellDeclarations, styleText, tableDeclarations } from './model/write-html';
+import { fillBehind, inkOn, samePalette, shownColors, type Palette } from './readable-colors';
 
 /** A piece of a block's content as drawn: its node, where it starts in the block and its length. */
 interface Leaf {
@@ -31,9 +32,13 @@ interface TextView {
   block: TextBlock | null;
   path: BlockPath;
   shape: string;
+  /** The fill of the cell or the table it stands in, as the document has it. */
+  fill: string | undefined;
   /** The parts of the content placed in the host itself (their own parts go with them). */
   inline: ComponentBase[];
   leaves: Leaf[];
+  /** The spans that hold a run's color, font and size, with the marks they show. */
+  spans: { part: ComponentBase; marks: Marks }[];
   /** Lists inside a list item, after its content. */
   nested: View[];
 }
@@ -66,6 +71,8 @@ interface TableView {
   block: TableBlock | null;
   rows: RowView[];
   painted: string[];
+  /** The fill of what holds it, as the document has it. */
+  fill: string | undefined;
 }
 
 interface WrapView {
@@ -83,13 +90,14 @@ interface TextWant {
   readonly block: TextBlock;
   readonly path: BlockPath;
   readonly tag: string;
+  readonly fill: string | undefined;
   readonly nested: Want[];
 }
 
 type Want =
   | TextWant
   | { readonly kind: 'rule'; readonly block: RuleBlock }
-  | { readonly kind: 'table'; readonly block: TableBlock; readonly path: BlockPath }
+  | { readonly kind: 'table'; readonly block: TableBlock; readonly path: BlockPath; readonly fill: string | undefined }
   | { readonly kind: 'quote'; readonly first: Block; readonly children: Want[] }
   | { readonly kind: 'list'; readonly first: Block; readonly ordered: boolean; readonly children: Want[] };
 
@@ -157,9 +165,13 @@ function wrappersOf(marks: Marks): { key: string; tag: string; marks: Marks }[] 
   return out;
 }
 
-/** Writes the color, the background, the font and the size of a run on the span that holds it. */
-function paint(span: ComponentBase, marks: Marks): void {
-  css(span, 'color', marks.color ? writeColor(marks.color) : '');
+/**
+ * Writes the color, the background, the font and the size of a run on the span that holds it. With a dark theme's
+ * `palette` its color shows as it reads on what it stands on (`fill`, else the editor's background).
+ */
+function paint(span: ComponentBase, marks: Marks, palette: Palette | null, fill: string | undefined): void {
+  const shown = palette ? shownColors(marks, fillBehind(fill, palette), palette).color : null;
+  css(span, 'color', shown ?? (marks.color ? writeColor(marks.color) : ''));
   css(span, 'background-color', marks.background ? writeColor(marks.background) : '');
   css(span, 'font-family', marks.font ?? '');
   css(span, 'font-size', marks.size ?? '');
@@ -181,14 +193,15 @@ function paintBox(part: ComponentBase, declarations: readonly string[], before: 
 }
 
 /** Blocks as wants: runs of quoted blocks in one quote (in the document only), runs of list items in nested lists. */
-function wantsOf(blocks: readonly Block[], pathOf: (index: number) => BlockPath, quotes: boolean): Want[] {
+/** `fill`: the fill of the cell or the table the blocks stand in. */
+function wantsOf(blocks: readonly Block[], pathOf: (index: number) => BlockPath, quotes: boolean, fill?: string): Want[] {
   const out: Want[] = [];
   let i = 0;
   while (i < blocks.length) {
     const quoted = quotes && !!blocks[i].quote;
     let j = i;
     while (j < blocks.length && (quotes && !!blocks[j].quote) === quoted) j++;
-    const run = listsOf(blocks, i, j, pathOf);
+    const run = listsOf(blocks, i, j, pathOf, fill);
     if (quoted) out.push({ kind: 'quote', first: blocks[i], children: run });
     else out.push(...run);
     i = j;
@@ -196,26 +209,26 @@ function wantsOf(blocks: readonly Block[], pathOf: (index: number) => BlockPath,
   return out;
 }
 
-function listsOf(blocks: readonly Block[], from: number, to: number, pathOf: (index: number) => BlockPath): Want[] {
+function listsOf(blocks: readonly Block[], from: number, to: number, pathOf: (index: number) => BlockPath, fill: string | undefined): Want[] {
   const out: Want[] = [];
   let k = from;
   while (k < to) {
     const block = blocks[k];
     if (block.kind === 'text' && block.list) {
-      const [list, next] = listFrom(blocks, k, to, 0, pathOf);
+      const [list, next] = listFrom(blocks, k, to, 0, pathOf, fill);
       out.push(list);
       k = next;
       continue;
     }
-    if (block.kind === 'text') out.push({ kind: 'text', block, path: pathOf(k), tag: tagOf(block), nested: [] });
+    if (block.kind === 'text') out.push({ kind: 'text', block, path: pathOf(k), tag: tagOf(block), fill, nested: [] });
     else if (block.kind === 'rule') out.push({ kind: 'rule', block });
-    else out.push({ kind: 'table', block, path: pathOf(k) });
+    else out.push({ kind: 'table', block, path: pathOf(k), fill });
     k++;
   }
   return out;
 }
 
-function listFrom(blocks: readonly Block[], start: number, to: number, depth: number, pathOf: (index: number) => BlockPath): [Want, number] {
+function listFrom(blocks: readonly Block[], start: number, to: number, depth: number, pathOf: (index: number) => BlockPath, fill: string | undefined): [Want, number] {
   const first = blocks[start] as TextBlock;
   const kind = first.list;
   const items: TextWant[] = [];
@@ -226,13 +239,13 @@ function listFrom(blocks: readonly Block[], start: number, to: number, depth: nu
     const indent = block.indent ?? 0;
     if (indent < depth) break;
     if (indent > depth && items.length) {
-      const [nested, next] = listFrom(blocks, k, to, depth + 1, pathOf);
+      const [nested, next] = listFrom(blocks, k, to, depth + 1, pathOf, fill);
       items[items.length - 1].nested.push(nested);
       k = next;
       continue;
     }
     if (block.list !== kind && items.length) break;
-    items.push({ kind: 'text', block, path: pathOf(k), tag: 'li', nested: [] });
+    items.push({ kind: 'text', block, path: pathOf(k), tag: 'li', fill, nested: [] });
     k++;
   }
   return [{ kind: 'list', first, ordered: kind === 'number', children: items }, k];
@@ -286,8 +299,17 @@ export class EditorView {
   private byNode = new Map<Node, TextView>();
   private leafByNode = new Map<Node, Leaf>();
   private order: TextView[] = [];
+  /** A dark theme's colors, while the text's own colors show as they read on it; `null`: as written. */
+  private palette: Palette | null = null;
 
   constructor(private readonly surface: ComponentBase) {}
+
+  /** Shows the text's own colors as they read on a dark theme's `palette`, or as written with `null`; draws them again in place. */
+  setPalette(palette: Palette | null): void {
+    if (samePalette(palette, this.palette)) return;
+    this.palette = palette;
+    this.repaint(this.views);
+  }
 
   /** Draws `blocks` (the document's), keeping what did not change. */
   render(blocks: readonly Block[]): void {
@@ -422,7 +444,7 @@ export class EditorView {
           host.controls.add(code);
           host = code;
         }
-        return { kind: 'text', part, host, tag, block: null, path: want.path, shape: '', inline: [], leaves: [], nested: [] };
+        return { kind: 'text', part, host, tag, block: null, path: want.path, shape: '', fill: want.fill, inline: [], leaves: [], spans: [], nested: [] };
       }
       case 'rule':
         return { kind: 'rule', part: element('hr'), tag: 'hr', block: want.block };
@@ -430,7 +452,7 @@ export class EditorView {
         const part = element('table');
         const body = loose('tbody');
         part.controls.add(body);
-        return { kind: 'table', part, tag: 'table', body, block: null, rows: [], painted: [] };
+        return { kind: 'table', part, tag: 'table', body, block: null, rows: [], painted: [], fill: want.fill };
       }
       default:
         return { kind: want.kind, part: element(tag), tag, first: want.first, children: [] };
@@ -440,7 +462,7 @@ export class EditorView {
   private update(view: View, want: Want): void {
     if (view.kind === 'text' && want.kind === 'text') this.updateText(view, want);
     else if (view.kind === 'rule' && want.kind === 'rule') view.block = want.block;
-    else if (view.kind === 'table' && want.kind === 'table') this.updateTable(view, want.block, want.path);
+    else if (view.kind === 'table' && want.kind === 'table') this.updateTable(view, want.block, want.path, want.fill);
     else if ((view.kind === 'quote' || view.kind === 'list') && (want.kind === 'quote' || want.kind === 'list')) {
       view.first = want.first;
       view.children = this.reconcile(view.part, view.children, want.children, 0);
@@ -449,10 +471,15 @@ export class EditorView {
 
   private updateText(view: TextView, want: TextWant): void {
     view.path = want.path;
+    const moved = view.fill !== want.fill;
+    view.fill = want.fill;
     if (view.block !== want.block) {
       view.block = want.block;
       css(view.part, 'text-align', want.block.align ?? '');
       this.drawContent(view);
+    } else if (moved) {
+      // The same block on another fill: its colors read against that one.
+      for (const span of view.spans) paint(span.part, span.marks, this.palette, view.fill);
     }
     if (want.tag === 'li' || view.nested.length) view.nested = this.reconcile(view.part, view.nested, want.nested, view.host === view.part ? view.inline.length : 1);
     this.byPath.set(pathKey(view.path), view);
@@ -482,6 +509,7 @@ export class EditorView {
     for (const part of view.inline) removePart(part);
     view.inline = [];
     view.leaves = [];
+    view.spans = [];
     view.shape = shape;
     const before = view.host === view.part ? (view.nested[0]?.part ?? null) : null;
     const top = (part: ComponentBase): void => {
@@ -509,7 +537,10 @@ export class EditorView {
           put(wrapper, 'href', link.href);
           put(wrapper, 'title', link.title ?? null);
         }
-        if (wanted[k].tag === 'span') paint(wrapper, wanted[k].marks);
+        if (wanted[k].tag === 'span') {
+          paint(wrapper, wanted[k].marks, this.palette, view.fill);
+          view.spans.push({ part: wrapper, marks: wanted[k].marks });
+        }
         add(wrapper);
         stack.push({ key: wanted[k].key, part: wrapper });
       }
@@ -545,12 +576,12 @@ export class EditorView {
     return length;
   }
 
-  private updateTable(view: TableView, table: TableBlock, path: BlockPath): void {
+  private updateTable(view: TableView, table: TableBlock, path: BlockPath, fill: string | undefined): void {
     view.block = table;
-    // The editor draws its tables' borders as one: a table with space between its cells draws them apart.
-    const declarations = tableDeclarations(table);
-    if (table.spacing && !table.collapse) declarations.push('border-collapse: separate');
-    view.painted = paintBox(view.part, declarations, view.painted);
+    view.fill = fill;
+    this.paintTable(view);
+    // What stands in a cell stands on its fill, else on the table's, else on what holds the table.
+    const tableFill = table.style?.background ?? fill;
     const rows: RowView[] = [];
     table.rows.forEach((row, r) => {
       let rowView = view.rows[r];
@@ -569,9 +600,9 @@ export class EditorView {
         if (!cellView) cellView = { part: element(tag), tag, views: [], painted: [] };
         put(cellView.part, 'colspan', cell.colspan && cell.colspan > 1 ? String(cell.colspan) : null);
         put(cellView.part, 'rowspan', cell.rowspan && cell.rowspan > 1 ? String(cell.rowspan) : null);
-        cellView.painted = paintBox(cellView.part, cellDeclarations(cell), cellView.painted);
+        this.paintCell(cellView, cell);
         place(rowView.part, cellView.part, c);
-        cellView.views = this.reconcile(cellView.part, cellView.views, wantsOf(cell.blocks, (b) => [...path, r, c, b], false), 0);
+        cellView.views = this.reconcile(cellView.part, cellView.views, wantsOf(cell.blocks, (b) => [...path, r, c, b], false, cell.style?.background ?? tableFill), 0);
         cells.push(cellView);
       });
       for (const extra of rowView.cells.slice(row.cells.length)) removePart(extra.part);
@@ -580,5 +611,49 @@ export class EditorView {
     });
     for (const extra of view.rows.slice(table.rows.length)) removePart(extra.part);
     view.rows = rows;
+  }
+
+  /**
+   * How a table is drawn. The editor draws its tables' borders as one: a table with space between its cells draws them
+   * apart. On a dark theme a filled one gives its text a color that reads on its fill.
+   */
+  private paintTable(view: TableView): void {
+    const table = view.block!;
+    const declarations = tableDeclarations(table);
+    if (table.spacing && !table.collapse) declarations.push('border-collapse: separate');
+    const ink = this.palette && table.style?.background ? inkOn(fillBehind(table.style.background, this.palette), this.palette) : null;
+    if (ink) declarations.push(`color: ${ink}`);
+    view.painted = paintBox(view.part, declarations, view.painted);
+  }
+
+  /** How a cell is drawn; on a dark theme a filled one gives its text a color that reads on its fill. */
+  private paintCell(view: CellView, cell: TableCell): void {
+    const declarations = cellDeclarations(cell);
+    const ink = this.palette && cell.style?.background ? inkOn(fillBehind(cell.style.background, this.palette), this.palette) : null;
+    if (ink) declarations.push(`color: ${ink}`);
+    view.painted = paintBox(view.part, declarations, view.painted);
+  }
+
+  /** Draws the colors of the views again, in place: after the theme's colors changed. */
+  private repaint(views: readonly View[]): void {
+    for (const view of views) {
+      if (view.kind === 'text') {
+        for (const span of view.spans) paint(span.part, span.marks, this.palette, view.fill);
+        this.repaint(view.nested);
+      } else if (view.kind === 'quote' || view.kind === 'list') {
+        this.repaint(view.children);
+      } else if (view.kind === 'table' && view.block) {
+        const table = view.block;
+        this.paintTable(view);
+        view.rows.forEach((row, r) =>
+          row.cells.forEach((cellView, c) => {
+            const cell = table.rows[r]?.cells[c];
+            if (!cell) return;
+            this.paintCell(cellView, cell);
+            this.repaint(cellView.views);
+          })
+        );
+      }
+    }
   }
 }

@@ -7,7 +7,7 @@ const SAMPLE = [
   '<script>alert("never")</script>',
   '<p align="center">Centered by an old attribute</p>',
   '<p><a href="javascript:alert(1)">a javascript: link</a> and <a href="https://example.com">a safe one</a></p>',
-  '<table width="100%" cellpadding="0" cellspacing="0" bgcolor="#f4f4f4"><tr><td align="center" style="padding: 12px"><table width="420" cellpadding="8" style="background-color: #ffffff; border: 1px solid #dddddd"><tr><td bgcolor="#1a73e8" style="color: #ffffff">A quoted mail</td></tr><tr><td style="border-radius: 6px">its table inside a table kept, its rounded corners dropped</td></tr></table></td></tr></table>',
+  '<table width="100%" cellpadding="0" cellspacing="0" bgcolor="#f4f4f4"><tr><td align="center" style="padding: 12px"><table width="420" cellpadding="8" style="background-color: #ffffff; border: 1px solid #dddddd"><tr><td bgcolor="#1a73e8" style="color: #ffffff">A layout table</td></tr><tr><td style="border-radius: 6px">its table inside a table kept, its rounded corners dropped</td></tr></table></td></tr></table>',
 ].join('\n');
 
 /** Any HTML above; what the editor keeps of it, and the value it writes, below. */

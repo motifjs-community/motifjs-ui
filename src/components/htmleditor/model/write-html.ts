@@ -9,19 +9,29 @@ import { writeBorder, writeColor, writePadding } from './style-values';
 
 const MARK_TAGS: Readonly<Record<MarkName, string>> = { bold: 'strong', italic: 'em', underline: 'u', strike: 's', code: 'code', sub: 'sub', sup: 'sup' };
 
-/** The document as HTML, top-level blocks joined with `\n`; nothing else is pretty-printed. */
-export function writeHtml(doc: Doc): string {
-  return writeBlocks(doc.blocks, '\n', false);
+/** How `writeHtml` writes. */
+export interface WriteOptions {
+  /**
+   * Writes the size, the fill, the place and the spacing of tables and cells as the old attributes too (`width`,
+   * `height`, `bgcolor`, `align`, `cellspacing`, `valign`), beside their `style`: for HTML a mail program that takes
+   * little CSS draws.
+   */
+  tableAttributes?: boolean;
 }
 
-function writeBlocks(blocks: readonly Block[], separator: string, inQuote: boolean): string {
+/** The document as HTML, top-level blocks joined with `\n`; nothing else is pretty-printed. */
+export function writeHtml(doc: Doc, options: WriteOptions = {}): string {
+  return writeBlocks(doc.blocks, '\n', false, options);
+}
+
+function writeBlocks(blocks: readonly Block[], separator: string, inQuote: boolean, options: WriteOptions): string {
   const parts: string[] = [];
   for (let i = 0; i < blocks.length; ) {
     const block = blocks[i];
     if (!inQuote && block.quote) {
       const start = i;
       do i++; while (i < blocks.length && blocks[i].quote);
-      parts.push(`<blockquote>${writeBlocks(blocks.slice(start, i), '', true)}</blockquote>`);
+      parts.push(`<blockquote>${writeBlocks(blocks.slice(start, i), '', true, options)}</blockquote>`);
       continue;
     }
     if (listItem(block, inQuote)) {
@@ -34,7 +44,7 @@ function writeBlocks(blocks: readonly Block[], separator: string, inQuote: boole
       parts.push(writeList(items));
       continue;
     }
-    parts.push(writeBlock(block));
+    parts.push(writeBlock(block, options));
     i++;
   }
   return parts.join(separator);
@@ -45,9 +55,9 @@ function listItem(block: Block | undefined, inQuote: boolean): block is TextBloc
   return !!block && block.kind === 'text' && !!block.list && (inQuote || !block.quote);
 }
 
-function writeBlock(block: Block): string {
+function writeBlock(block: Block, options: WriteOptions): string {
   if (block.kind === 'rule') return '<hr>';
-  if (block.kind === 'table') return writeTable(block);
+  if (block.kind === 'table') return writeTable(block, options);
   return writeTextBlock(block, block.align);
 }
 
@@ -105,32 +115,34 @@ function itemBody(item: TextBlock): string {
   return item.type === 'paragraph' ? writeInline(item.content) : writeTextBlock(item, undefined);
 }
 
-function writeTable(table: TableBlock): string {
+function writeTable(table: TableBlock, options: WriteOptions): string {
   const rows = table.rows;
   const headed = rows.length > 0 && rows[0].cells.length > 0 && rows[0].cells.every((cell) => cell.header);
   const body = headed ? rows.slice(1) : rows;
-  let out = `<table${tableAttrs(table)}${styleAttr(tableDeclarations(table))}>`;
-  if (headed) out += `<thead>${writeRow(rows[0])}</thead>`;
-  if (body.length) out += `<tbody>${body.map(writeRow).join('')}</tbody>`;
+  const attrs = options.tableAttributes ? tableAttrs(table) : '';
+  let out = `<table${attrs}${styleAttr(tableDeclarations(table))}>`;
+  if (headed) out += `<thead>${writeRow(rows[0], options)}</thead>`;
+  if (body.length) out += `<tbody>${body.map((row) => writeRow(row, options)).join('')}</tbody>`;
   return `${out}</table>`;
 }
 
-function writeRow(row: TableRow): string {
+function writeRow(row: TableRow, options: WriteOptions): string {
   let out = '<tr>';
   for (const cell of row.cells) {
     const tag = cell.header ? 'th' : 'td';
     out += `<${tag}`;
     if (cell.colspan !== undefined && cell.colspan > 1) out += ` colspan="${cell.colspan}"`;
     if (cell.rowspan !== undefined && cell.rowspan > 1) out += ` rowspan="${cell.rowspan}"`;
-    out += `${cellAttrs(cell)}${styleAttr(cellDeclarations(cell))}>${cellBody(cell)}</${tag}>`;
+    if (options.tableAttributes) out += cellAttrs(cell);
+    out += `${styleAttr(cellDeclarations(cell))}>${cellBody(cell, options)}</${tag}>`;
   }
   return `${out}</tr>`;
 }
 
-function cellBody(cell: TableCell): string {
+function cellBody(cell: TableCell, options: WriteOptions): string {
   const only = cell.blocks.length === 1 ? cell.blocks[0] : null;
   if (only && only.kind === 'text' && only.type === 'paragraph' && !only.align && !only.list && !only.quote) return writeInline(only.content);
-  return writeBlocks(cell.blocks, '', false);
+  return writeBlocks(cell.blocks, '', false, options);
 }
 
 /**

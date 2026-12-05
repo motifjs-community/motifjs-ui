@@ -71,7 +71,7 @@ Text keeps its color, its highlight color, its font and its size: the ones it ha
 
 From code, `execute` takes the value as CSS writes it, and `commandValue` tells what the selection has. The HTML carries the styles in one `span` per run of text, each color as `#rrggbb`, which every reader of HTML shows, a mail program included. Clearing the formatting takes them off with the other marks. An editor for plain formatted text sets `textStyles={false}`: it then drops colors, fonts and sizes from whatever it is given, as it drops everything else it does not keep, and shows no command for them.
 
-A color in the text is the writer's, and stays as written whatever the theme of the app: dark text written for a light page is dark on a dark one too. An app with a dark theme that edits such text, mail above all, keeps the editor light, with `data-theme="light"` on an element around it, as the example does.
+A color in the text is the writer’s, chosen for the page it was written on, and the HTML keeps it as written. On a dark theme, a color that would not read on the dark background shows lighter, its hue and saturation kept; a highlight keeps its color, and text on it, or in a filled table cell, shows in a color that reads there. Only the page shows them so: the value and the HTML source keep every color as written, so the same text reads on a light theme and on a dark one. `adaptColors={false}` shows every color as written. Turn the site’s theme dark to see it in the example.
 
 ```tsx
 import { reactive } from '@motifx/core';
@@ -86,8 +86,8 @@ const VALUE = [
 /**
  * The color, the highlight, the font and the size of text: kept from the HTML, given by the toolbar, and given from
  * code with `execute(command, value)`. `commandValue` tells what the selection has. Without `textStyles` the editor
- * drops them all. The colors are the writer's, chosen for a light page as mail is: the editor stands in a part of
- * the page that keeps the light theme (`data-theme`), so they read the same when the app is dark.
+ * drops them all. On a dark theme a color that would not read shows lighter (`adaptColors`); the HTML below keeps it
+ * as written.
  */
 export default function TextStyles() {
   const s = reactive({ html: VALUE, keep: true, color: '' });
@@ -109,9 +109,7 @@ export default function TextStyles() {
         <output class="he-color">{() => s.color}</output>
       </Stack>
       <Switch label="Keep the styles of text" x-model={() => s.keep} />
-      <div data-theme="light" style={{ padding: 'var(--mx-space-3)', borderRadius: 'var(--mx-radius-md)', background: 'var(--mx-color-bg-surface)' }}>
-        <HtmlEditor label="Message" textStyles={() => s.keep} x-model={() => s.html} ref={(c: HtmlEditor) => (editor = c)} />
-      </div>
+      <HtmlEditor label="Text" textStyles={() => s.keep} x-model={() => s.html} ref={(c: HtmlEditor) => (editor = c)} />
       <pre class="he-html" style={{ whiteSpace: 'pre-wrap' }}>
         <output>{() => s.html}</output>
       </pre>
@@ -207,7 +205,7 @@ const SAMPLE = [
   '<script>alert("never")</script>',
   '<p align="center">Centered by an old attribute</p>',
   '<p><a href="javascript:alert(1)">a javascript: link</a> and <a href="https://example.com">a safe one</a></p>',
-  '<table width="100%" cellpadding="0" cellspacing="0" bgcolor="#f4f4f4"><tr><td align="center" style="padding: 12px"><table width="420" cellpadding="8" style="background-color: #ffffff; border: 1px solid #dddddd"><tr><td bgcolor="#1a73e8" style="color: #ffffff">A quoted mail</td></tr><tr><td style="border-radius: 6px">its table inside a table kept, its rounded corners dropped</td></tr></table></td></tr></table>',
+  '<table width="100%" cellpadding="0" cellspacing="0" bgcolor="#f4f4f4"><tr><td align="center" style="padding: 12px"><table width="420" cellpadding="8" style="background-color: #ffffff; border: 1px solid #dddddd"><tr><td bgcolor="#1a73e8" style="color: #ffffff">A layout table</td></tr><tr><td style="border-radius: 6px">its table inside a table kept, its rounded corners dropped</td></tr></table></td></tr></table>',
 ].join('\n');
 
 /** Any HTML above; what the editor keeps of it, and the value it writes, below. */
@@ -236,7 +234,7 @@ export default function WhatItKeeps() {
 
 Pasting works the same way: pasted HTML is read as below, plain text becomes paragraphs, and a paste into a code block stays plain text. Copy and cut write both HTML (as the editor writes it) and plain text, with table cells apart by tabs; a drag within the editor moves the selection to the drop point.
 
-A received mail keeps its layout, so a reply can quote it as it came: a newsletter’s tables inside each other, their widths, fills, borders and padding, a receipt’s lines, a word processor’s grid. In such a layout the caret goes into every cell, Tab moves between the cells of the table it is in, and the table commands work on that table; a table or a line can be put in a cell too.
+Tables keep their layout, from wherever the HTML comes: a web page’s or a document editor’s table, a spreadsheet’s grid, a word processor’s, the tables inside each other of a received mail, with their widths, fills, borders and padding. In such a layout the caret goes into every cell, Tab moves between the cells of the table it is in, and the table commands work on that table; a table or a line can be put in a cell too.
 
 | Content | Read as |
 | --- | --- |
@@ -251,7 +249,7 @@ A received mail keeps its layout, so a reply can quote it as it came: a newslett
 | ``blockquote`` | A quote around the blocks in it. |
 | ``pre`` | A code block: its text exactly as written, marks dropped, a `<br>` a line. |
 | ``table`` | Rows and cells (`thead`, `tbody`, `tfoot`, `tr`, `th`, `td`) with `colspan` and `rowspan`, and a table inside a cell as a table of its own, sixteen deep (one deeper becomes the content of its cells). A caption’s text becomes a paragraph before the table. |
-| `how a table and a cell are drawn` | Their `width` and `height` (as attributes too, a bare number in pixels); their fill (`background-color`, the color of `background`, `bgcolor`); their borders (`border` and each side’s, in the order they are written; a table’s `border` attribute gives it and its cells a border); a cell’s padding (`padding` and each side’s; a table’s `cellpadding` gives it to its cells); the space between a table’s cells (`border-spacing`, `cellspacing`) or `border-collapse: collapse`; where a table stands, centered (`align="center"`, `auto` margins, or an `align` on the cell or the `center` around it) or at the right; and where a cell holds its content from top to bottom (`vertical-align`, `valign`). A row’s fill, height and `valign` reach its cells. A length keeps its unit (`px`, `pt`, `cm`, `mm`, `in`, `em`, `rem`, `%`), a border its width, style and color. They are written back as a `style` on the table and its cells, and beside it as the old attributes a mail reader that takes little CSS still draws by: `width` and `height` in pixels or percent, `bgcolor`, `align="center"`, `cellspacing` and `valign`. A table floated beside the text stands in its own line; a background image and rounded corners are dropped. |
+| `how a table and a cell are drawn` | Their `width` and `height` (as attributes too, a bare number in pixels); their fill (`background-color`, the color of `background`, `bgcolor`); their borders (`border` and each side’s, in the order they are written; a table’s `border` attribute gives it and its cells a border); a cell’s padding (`padding` and each side’s; a table’s `cellpadding` gives it to its cells); the space between a table’s cells (`border-spacing`, `cellspacing`) or `border-collapse: collapse`; where a table stands, centered (`align="center"`, `auto` margins, or an `align` on the cell or the `center` around it) or at the right; and where a cell holds its content from top to bottom (`vertical-align`, `valign`). A row’s fill, height and `valign` reach its cells. A length keeps its unit (`px`, `pt`, `cm`, `mm`, `in`, `em`, `rem`, `%`), a border its width, style and color. They are written back as a `style` on the table and its cells; with `tableAttributes`, beside it as the old attributes a mail program that takes little CSS still draws by: `width` and `height` in pixels or percent, `bgcolor`, `align="center"`, `cellspacing` and `valign`. A table floated beside the text stands in its own line; a background image and rounded corners are dropped. |
 | ``img`` | An image with its `alt`, `width` and `height`, when its address is allowed — or a `data:` image where `dataImages` allows it. |
 | ``hr`, `br`` | A horizontal line; a line break. |
 | `addresses` | A link or image address may be relative, `#…`, or `http:`, `https:`, `mailto:`, `tel:`. Everything else — `javascript:` above all — is refused. |
@@ -516,6 +514,8 @@ The look comes from the design language through the component tokens; the blocks
 | `uploadImage` | `(file: File) => Promise<string>` | — | Keeps an image file the user pastes, drops or picks (uploads it) and gives the address it is shown from. Without it, such an image becomes a `data:` address when `dataImages` allows it. |
 | `dataImages` | `Bind<boolean>` | `true` | Accepts images as `data:` addresses: a pasted screenshot, or a picked file without `uploadImage`. |
 | `textStyles` | `Bind<boolean>` | `true` | Keeps the color, the highlight color, the font and the size of text, and shows their commands. With `false` the editor drops them from any HTML it is given and has no such commands. See [Colors and fonts](#styles). |
+| `adaptColors` | `Bind<boolean>` | `true` | On a dark theme, shows a color of the text that would not read on the dark background lighter, its hue kept, and the text on a highlight or a filled cell in a color that reads on it. Only the page shows them so: the HTML keeps every color as written. With `false` the colors show as written. See [Colors and fonts](#styles). |
+| `tableAttributes` | `Bind<boolean>` | `false` | Writes the size, the fill, the place and the spacing of tables and cells as the old attributes too (`width`, `height`, `bgcolor`, `align`, `cellspacing`, `valign`), beside their `style`: for HTML that a mail program taking little CSS draws. For the HTML written after it is set. See [What it keeps](#keeps). |
 | `fonts` | `Bind<readonly string[]>` | Seven common fonts | The fonts the font list offers: font family lists as CSS writes them (`'Georgia, serif'`), each shown by its first name. Text keeps a font that is not in the list. |
 | `fontSizes` | `Bind<readonly string[]>` | `8pt` … `72pt` | The sizes the size list offers, as CSS font sizes (`'12pt'`, `'16px'`). |
 | `colors` | `Bind<readonly string[]>` | Greys and hues | The colors the color dialog offers to choose with one press. |

@@ -41,6 +41,18 @@ export interface HtmlEditorProps extends FieldProps<string> {
    */
   textStyles?: Bind<boolean>;
   /**
+   * On a dark theme, shows a color of the text that would not read on the dark background lighter, its hue kept, and
+   * the text on a highlight or a filled cell in a color that reads on it. Only the page shows them so: the HTML keeps
+   * every color as written. With `false` the colors show as written. The default is `true`.
+   */
+  adaptColors?: Bind<boolean>;
+  /**
+   * Writes the size, the fill, the place and the spacing of tables and cells as the old attributes too (`width`,
+   * `height`, `bgcolor`, `align`, `cellspacing`, `valign`), beside their `style`: for HTML that a mail program taking
+   * little CSS draws. For the HTML written after it is set. The default is `false`.
+   */
+  tableAttributes?: Bind<boolean>;
+  /**
    * The fonts the font list offers: font family lists as CSS writes them (`'Georgia, serif'`), each shown by its
    * first name. The default is a list of fonts most systems have. Text keeps a font that is not in the list.
    */
