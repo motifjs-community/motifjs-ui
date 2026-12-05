@@ -13,7 +13,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   width and height, fill, the borders of each side, a cell's padding, the space between cells or
   `border-collapse: collapse`, a table centered or at the right, a cell's vertical place. Old attributes read too
   (`width`, `height`, `bgcolor`, `border`, `cellpadding`, `cellspacing`, `align`, `valign`), and a row's fill, height
-  and `valign` reach its cells. In such a layout the caret, typing, deleting and Tab work in every cell, and the table
+  and `valign` reach its cells. Beside the `style`, the old attributes a mail reader that takes little CSS draws by
+  are written too: `width` and `height` in pixels or percent, `bgcolor`, `align="center"`, `cellspacing`, `valign`. In such a layout the caret, typing, deleting and Tab work in every cell, and the table
   commands on the table the caret is in. A table and a line can be put in a cell. Six kinds of mail (a newsletter, a
   receipt, a word processor's reply, a quoted reply, a hybrid template, a signature) keep every table, cell and
   property through reading and writing (`mail-html.test.ts`).

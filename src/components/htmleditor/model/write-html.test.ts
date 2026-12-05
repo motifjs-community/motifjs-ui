@@ -327,7 +327,7 @@ describe('writeHtml: stability over read and write', () => {
       "<table class=MsoTableGrid border=1><tr><td width=301 valign=top><p class=MsoNormal>Cell</p></td></tr></table>";
     expect(stable(html)).toBe(
       '<p style="text-align: center"><strong>Title</strong></p>\n<p>Plain <em>ital</em></p>\n' +
-        '<table style="border: 1px solid"><tbody><tr><td style="width: 301px; border: 1px solid; vertical-align: top">Cell</td></tr></tbody></table>'
+        '<table style="border: 1px solid"><tbody><tr><td width="301" valign="top" style="width: 301px; border: 1px solid; vertical-align: top">Cell</td></tr></tbody></table>'
     );
   });
 

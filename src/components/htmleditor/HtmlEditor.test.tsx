@@ -226,7 +226,11 @@ describe('HtmlEditor', () => {
     caretIn(surface, 'y', 1);
     input(surface, 'insertText', '!');
     await settled();
-    expect(editor.value).toBe(value.replace('<td>y</td>', '<td>y!</td>'));
+    // The value it writes carries the old attributes beside each style, for mail readers that take little CSS.
+    const written = editor.value;
+    expect(written).toContain('<td>y!</td>');
+    expect(written.startsWith('<table width="600" align="center" cellspacing="0" style="width: 600px; border-spacing: 0;')).toBe(true);
+    expect(written).toContain('<td bgcolor="#f4f4f4" valign="middle" style="background-color: #f4f4f4; padding: 20px 0; vertical-align: middle">');
   });
 
   it('moves between the cells of a table in a cell with Tab, and adds a row to that table after its last cell', async () => {

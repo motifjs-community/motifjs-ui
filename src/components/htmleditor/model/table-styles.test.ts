@@ -95,9 +95,20 @@ describe('writing how a table is drawn', () => {
 
   it('writes its box, its cells\' borders as one or the space between them and its place, then its cells\' boxes', () => {
     expect(writeHtml({ blocks: [table] })).toBe(
-      '<table style="width: 600px; background-color: rgba(255, 255, 255, 0.5); border: 1px solid #dddddd; border-collapse: collapse; border-spacing: 0; margin-left: auto; margin-right: auto">' +
-        '<thead><tr><th style="border-bottom: 2px solid #333333; padding: 8px">Item</th><th style="padding: 8px 12px; vertical-align: middle">Price</th></tr></thead>' +
-        '<tbody><tr><td><p>a</p><table><tbody><tr><td style="width: 50%">x</td></tr></tbody></table></td><td style="height: 20px"><p style="text-align: right">1</p></td></tr></tbody></table>'
+      '<table width="600" align="center" cellspacing="0" style="width: 600px; background-color: rgba(255, 255, 255, 0.5); border: 1px solid #dddddd; border-collapse: collapse; border-spacing: 0; margin-left: auto; margin-right: auto">' +
+        '<thead><tr><th style="border-bottom: 2px solid #333333; padding: 8px">Item</th><th valign="middle" style="padding: 8px 12px; vertical-align: middle">Price</th></tr></thead>' +
+        '<tbody><tr><td><p>a</p><table><tbody><tr><td width="50%" style="width: 50%">x</td></tr></tbody></table></td><td height="20" style="height: 20px"><p style="text-align: right">1</p></td></tr></tbody></table>'
+    );
+  });
+
+  it('writes the old attributes a mail reader taking little CSS draws by: pixels and percents, a fill with no alpha, a centered place', () => {
+    const write = (block: TableBlock) => writeHtml({ blocks: [block] });
+    const one = (cell: TableCell): TableBlock => ({ kind: 'table', rows: [{ cells: [cell] }] });
+    expect(write(one({ style: { width: '155.8pt', height: '0', background: '#f0f0f0' }, valign: 'bottom', blocks: [paragraph([text('a')])] }))).toBe(
+      '<table><tbody><tr><td height="0" bgcolor="#f0f0f0" valign="bottom" style="width: 155.8pt; height: 0; background-color: #f0f0f0; vertical-align: bottom">a</td></tr></tbody></table>'
+    );
+    expect(write({ kind: 'table', align: 'right', spacing: '0.5em', rows: [{ cells: [{ blocks: [paragraph([text('a')])] }] }] })).toBe(
+      '<table style="border-spacing: 0.5em; margin-left: auto"><tbody><tr><td>a</td></tr></tbody></table>'
     );
   });
 

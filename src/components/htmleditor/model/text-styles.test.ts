@@ -242,7 +242,7 @@ describe('HTML as mail and pasted text carry it', () => {
     [
       'a newsletter that sets its text on table cells',
       `<table width="600" style="font-family: Helvetica, Arial, sans-serif; color: #444444"><tr><td style="font-size: 22px; color: #111111; background-color: #f0f0f0">Monthly news</td></tr><tr><td style="font-size: 14px">Read <a href="https://example.com/news" style="color: #d93025; text-decoration: none">the full story</a> online.</td></tr></table>`,
-      `<table style="width: 600px"><tbody><tr><td style="background-color: #f0f0f0"><span style="color: #111111; font-family: Helvetica, Arial, sans-serif; font-size: 22px">Monthly news</span></td></tr><tr><td><span style="color: #444444; font-family: Helvetica, Arial, sans-serif; font-size: 14px">Read </span><a href="https://example.com/news"><span style="color: #d93025; font-family: Helvetica, Arial, sans-serif; font-size: 14px">the full story</span></a><span style="color: #444444; font-family: Helvetica, Arial, sans-serif; font-size: 14px"> online.</span></td></tr></tbody></table>`,
+      `<table width="600" style="width: 600px"><tbody><tr><td bgcolor="#f0f0f0" style="background-color: #f0f0f0"><span style="color: #111111; font-family: Helvetica, Arial, sans-serif; font-size: 22px">Monthly news</span></td></tr><tr><td><span style="color: #444444; font-family: Helvetica, Arial, sans-serif; font-size: 14px">Read </span><a href="https://example.com/news"><span style="color: #d93025; font-family: Helvetica, Arial, sans-serif; font-size: 14px">the full story</span></a><span style="color: #444444; font-family: Helvetica, Arial, sans-serif; font-size: 14px"> online.</span></td></tr></tbody></table>`,
     ],
   ];
 

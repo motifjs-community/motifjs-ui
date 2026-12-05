@@ -109,7 +109,7 @@ function writeTable(table: TableBlock): string {
   const rows = table.rows;
   const headed = rows.length > 0 && rows[0].cells.length > 0 && rows[0].cells.every((cell) => cell.header);
   const body = headed ? rows.slice(1) : rows;
-  let out = `<table${styleAttr(tableDeclarations(table))}>`;
+  let out = `<table${tableAttrs(table)}${styleAttr(tableDeclarations(table))}>`;
   if (headed) out += `<thead>${writeRow(rows[0])}</thead>`;
   if (body.length) out += `<tbody>${body.map(writeRow).join('')}</tbody>`;
   return `${out}</table>`;
@@ -122,7 +122,7 @@ function writeRow(row: TableRow): string {
     out += `<${tag}`;
     if (cell.colspan !== undefined && cell.colspan > 1) out += ` colspan="${cell.colspan}"`;
     if (cell.rowspan !== undefined && cell.rowspan > 1) out += ` rowspan="${cell.rowspan}"`;
-    out += `${styleAttr(cellDeclarations(cell))}>${cellBody(cell)}</${tag}>`;
+    out += `${cellAttrs(cell)}${styleAttr(cellDeclarations(cell))}>${cellBody(cell)}</${tag}>`;
   }
   return `${out}</tr>`;
 }
@@ -131,6 +131,44 @@ function cellBody(cell: TableCell): string {
   const only = cell.blocks.length === 1 ? cell.blocks[0] : null;
   if (only && only.kind === 'text' && only.type === 'paragraph' && !only.align && !only.list && !only.quote) return writeInline(only.content);
   return writeBlocks(cell.blocks, '', false);
+}
+
+/**
+ * The old attributes of a table that a mail reader taking little CSS still draws it by, beside its `style`: its size in
+ * pixels or percent, its fill, its place when centered (a table at the right would float), the space between its cells.
+ */
+function tableAttrs(table: TableBlock): string {
+  let out = sizeAttrs(table.style);
+  if (table.style?.background && table.style.background.length === 7) out += ` bgcolor="${table.style.background}"`;
+  if (table.align === 'center') out += ' align="center"';
+  const spacing = table.spacing === undefined ? null : attrLength(table.spacing, false);
+  if (spacing !== null) out += ` cellspacing="${spacing}"`;
+  return out;
+}
+
+/** The old attributes of a cell, beside its `style`: its size in pixels or percent, its fill, its vertical place. */
+function cellAttrs(cell: TableCell): string {
+  let out = sizeAttrs(cell.style);
+  if (cell.style?.background && cell.style.background.length === 7) out += ` bgcolor="${cell.style.background}"`;
+  if (cell.valign) out += ` valign="${cell.valign}"`;
+  return out;
+}
+
+function sizeAttrs(style: BoxStyle | undefined): string {
+  let out = '';
+  const width = style?.width === undefined ? null : attrLength(style.width, true);
+  if (width !== null) out += ` width="${width}"`;
+  const height = style?.height === undefined ? null : attrLength(style.height, true);
+  if (height !== null) out += ` height="${height}"`;
+  return out;
+}
+
+/** A length as an old attribute writes one: pixels as a bare number, or a percent where `percent` allows; `null` for any other unit. */
+function attrLength(length: string, percent: boolean): string | null {
+  if (length === '0') return '0';
+  const found = /^(\d+(?:\.\d+)?)(px|%)$/.exec(length);
+  if (!found || (found[2] === '%' && !percent)) return null;
+  return found[2] === '%' ? length : found[1];
 }
 
 /** A `style` attribute of declarations, or nothing for none. Every value is one `style-values.ts` made. */
