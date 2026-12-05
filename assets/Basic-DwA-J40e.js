@@ -1,0 +1,1 @@
+import{er as e}from"./next-id-C6sniUmA.js";import{t}from"./BarGauge-CzyHZ2S9.js";function n(){return e(t,{class:`bg-basic`,data:[47.3,65.3,84.6,71.9],format:{style:`unit`,unit:`percent`,maximumFractionDigits:1},label:`Ratings`,runover:{},childs:[]})}export{n as t};
