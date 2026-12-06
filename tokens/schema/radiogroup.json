@@ -88,7 +88,7 @@
       },
       "options": {
         "$description": "The field's box as the group lays it out: it holds the options, at their own text size.",
-        "selector": ".mx-radio-group.mx-field > .mx-field__box",
+        "selector": ".mx-radio-group.mx-field > :where(.mx-field__body) > .mx-field__box",
         "defaults": {
           "min-height": "0px",
           "font-size": "var(--_text-size)"

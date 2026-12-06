@@ -9,7 +9,7 @@ export default function Room() {
 
     return (
         <Stack gap="md" style="inline-size: 100%">
-            <Stack orientation="horizontal" gap="lg" wrap align="center">
+            <Stack orientation="horizontal" gap="lg" wrap align="control">
                 <Slider label="Width" min={220} max={900} step={10} x-model={() => s.width} style="inline-size: 16rem" />
                 <ButtonGroup
                     label="Layout"

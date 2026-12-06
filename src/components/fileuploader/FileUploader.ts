@@ -490,7 +490,7 @@ export class FileUploader extends Field<readonly File[], FileUploaderProps> {
             return;
         }
         if (!parts.list) {
-            parts.list = part<HTMLUListElement>(this, 'ul', 'mx-file-uploader__list');
+            parts.list = part<HTMLUListElement>(this.bodyPart, 'ul', 'mx-file-uploader__list');
         }
         kept(parts.list, true);
         const seen = new Set<UploadItem>();

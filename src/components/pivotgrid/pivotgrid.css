@@ -338,7 +338,7 @@
     min-block-size: 0;
   }
 
-  .mx-pivot-grid__values-list > .mx-field > .mx-field__box,
+  .mx-pivot-grid__values-list > .mx-field > :where(.mx-field__body) > .mx-field__box,
   .mx-pivot-grid__values-list .mx-list {
     flex: 0 1 auto;
     min-block-size: 0;

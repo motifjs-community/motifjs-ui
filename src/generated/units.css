@@ -2789,7 +2789,7 @@
     color: var(--_checkbox-label-disabled-color, var(--_checkbox-label-color, inherit));
   }
 
-  .mx-toggle-field.mx-field > .mx-field__box {
+  .mx-toggle-field.mx-field > :where(.mx-field__body) > .mx-field__box {
     min-block-size: var(--_row);
     font-size: var(--_text-size);
   }
@@ -2965,7 +2965,7 @@
     box-shadow: 0 0 #0000, var(--_checkbox-box-checked-disabled-shadow, var(--_checkbox-box-shadow, 0 0 #0000));
   }
 
-  .mx-check-box > .mx-field__box > .mx-check-box__mark {
+  .mx-check-box > :where(.mx-field__body) > .mx-field__box > .mx-check-box__mark {
     inline-size: var(--_box);
     block-size: var(--_box);
     margin-block-start: 0px;
@@ -2975,7 +2975,7 @@
     color: var(--_checkbox-overlay-color, inherit);
   }
 
-  .mx-check-box[data-disabled] > .mx-field__box > .mx-check-box__mark {
+  .mx-check-box[data-disabled] > :where(.mx-field__body) > .mx-field__box > .mx-check-box__mark {
     color: var(--_checkbox-overlay-disabled-color, var(--_checkbox-overlay-color, inherit));
   }
 
@@ -2991,7 +2991,7 @@
     --_icon: var(--_checkbox-dash-icon, none);
   }
 
-  .mx-check-box > .mx-field__box > .mx-check-box__mark::before {
+  .mx-check-box > :where(.mx-field__body) > .mx-field__box > .mx-check-box__mark::before {
     display: none;
   }
 
@@ -3289,7 +3289,7 @@
     --_icon: var(--_combo-box-arrow-glyph-icon, none);
   }
 
-  .mx-combo-box[data-open] > :where(.mx-field__box) > * > .mx-combo-box__arrow > .mx-glyph {
+  .mx-combo-box[data-open] > :where(.mx-field__body) > :where(.mx-field__box) > * > .mx-combo-box__arrow > .mx-glyph {
     rotate: var(--_combo-box-arrow-glyph-open-rotate, none);
   }
 
@@ -5362,11 +5362,11 @@
     --_icon: var(--_drop-down-chevron-icon, none);
   }
 
-  .mx-drop-down[data-open] > :where(.mx-field__box) > * > .mx-drop-down__chevron {
+  .mx-drop-down[data-open] > :where(.mx-field__body) > :where(.mx-field__box) > * > .mx-drop-down__chevron {
     rotate: var(--_drop-down-chevron-open-rotate, none);
   }
 
-  .mx-drop-down[data-disabled] > :where(.mx-field__box) > * > .mx-drop-down__chevron {
+  .mx-drop-down[data-disabled] > :where(.mx-field__body) > :where(.mx-field__box) > * > .mx-drop-down__chevron {
     color: var(--_drop-down-chevron-disabled-color, var(--_drop-down-chevron-color, inherit));
   }
 
@@ -5515,7 +5515,7 @@
     color: var(--_expression-editor-help-problem-warning-color, var(--_expression-editor-help-problem-color, inherit));
   }
 
-  :where(.mx-field) > .mx-field__box {
+  :where(.mx-field) > :where(.mx-field__body) > .mx-field__box {
     min-block-size: var(--_box-height);
     padding-inline-end: var(--_padding-end);
     padding-inline-start: var(--_padding-start);
@@ -5540,45 +5540,45 @@
     cursor: var(--_field-box-cursor, inherit);
   }
 
-  :where(.mx-field[data-variant='outline']:not([data-invalid], [data-readonly], [data-disabled])) > .mx-field__box:hover:where(:not(:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))))) {
+  :where(.mx-field[data-variant='outline']:not([data-invalid], [data-readonly], [data-disabled])) > :where(.mx-field__body) > .mx-field__box:hover:where(:not(:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))))) {
     background-color: var(--_field-box-hover-bg, var(--_field-box-bg, transparent));
   }
 
-  :where(.mx-field[data-variant='outline']:not([data-invalid], [data-readonly], [data-disabled])) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) {
+  :where(.mx-field[data-variant='outline']:not([data-invalid], [data-readonly], [data-disabled])) > :where(.mx-field__body) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) {
     background-color: var(--_field-box-focus-bg, var(--_field-box-bg, transparent));
     box-shadow: var(--_field-box-focus-shadow, var(--_field-box-shadow, none));
   }
 
-  .mx-field[data-pressable]:where([data-variant='outline']:not([data-invalid], [data-readonly], [data-disabled])) > .mx-field__box:active:focus-within:not(:has(.mx-field :focus, .mx-field__button:active)) {
+  .mx-field[data-pressable]:where([data-variant='outline']:not([data-invalid], [data-readonly], [data-disabled])) > :where(.mx-field__body) > .mx-field__box:active:focus-within:not(:has(.mx-field :focus, .mx-field__button:active)) {
     background-color: var(--_field-box-pressed-bg, var(--_field-box-focus-bg, var(--_field-box-bg, transparent)));
     color: var(--_field-box-pressed-color, var(--_field-box-color, inherit));
   }
 
-  .mx-field[data-invalid]:where([data-variant='outline']:not([data-readonly], [data-disabled])) > .mx-field__box:hover:where(:not(:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))))) {
+  .mx-field[data-invalid]:where([data-variant='outline']:not([data-readonly], [data-disabled])) > :where(.mx-field__body) > .mx-field__box:hover:where(:not(:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))))) {
     background-color: var(--_field-box-invalid-hover-bg, var(--_field-box-bg, transparent));
   }
 
-  .mx-field[data-invalid]:where([data-variant='outline']:not([data-readonly], [data-disabled])) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) {
+  .mx-field[data-invalid]:where([data-variant='outline']:not([data-readonly], [data-disabled])) > :where(.mx-field__body) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) {
     background-color: var(--_field-box-invalid-focus-bg, var(--_field-box-bg, transparent));
     box-shadow: var(--_field-box-invalid-focus-shadow, var(--_field-box-shadow, none));
   }
 
-  .mx-field[data-invalid][data-readonly]:where([data-variant='outline']:not([data-disabled])) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) {
+  .mx-field[data-invalid][data-readonly]:where([data-variant='outline']:not([data-disabled])) > :where(.mx-field__body) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) {
     box-shadow: var(--_field-box-readonly-invalid-focus-shadow, var(--_field-box-shadow, none));
   }
 
-  .mx-field[data-readonly]:where([data-variant='outline']:not([data-invalid], [data-disabled])) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) {
+  .mx-field[data-readonly]:where([data-variant='outline']:not([data-invalid], [data-disabled])) > :where(.mx-field__body) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) {
     box-shadow: var(--_field-box-readonly-focus-shadow, var(--_field-box-shadow, none));
   }
 
-  .mx-field[data-disabled]:where([data-variant='outline']) > .mx-field__box {
+  .mx-field[data-disabled]:where([data-variant='outline']) > :where(.mx-field__body) > .mx-field__box {
     background-color: var(--_field-box-disabled-bg, var(--_field-box-bg, transparent));
     box-shadow: var(--_field-box-disabled-shadow, var(--_field-box-shadow, none));
     color: var(--_field-box-disabled-color, var(--_field-box-color, inherit));
     cursor: var(--_field-box-disabled-cursor, var(--_field-box-cursor, inherit));
   }
 
-  .mx-field[data-variant='filled'] > .mx-field__box {
+  .mx-field[data-variant='filled'] > :where(.mx-field__body) > .mx-field__box {
     background-color: var(--_field-box-filled-bg, var(--_field-box-bg, transparent));
     border-start-start-radius: var(--_field-box-filled-radius-top, var(--_field-box-radius, 0px));
     border-start-end-radius: var(--_field-box-filled-radius-top, var(--_field-box-radius, 0px));
@@ -5586,39 +5586,39 @@
     border-end-end-radius: var(--_field-box-filled-radius-bottom, var(--_field-box-radius, 0px));
   }
 
-  .mx-field[data-variant='filled']:where(:not([data-invalid], [data-readonly], [data-disabled])) > .mx-field__box:hover:where(:not(:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))))) {
+  .mx-field[data-variant='filled']:where(:not([data-invalid], [data-readonly], [data-disabled])) > :where(.mx-field__body) > .mx-field__box:hover:where(:not(:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))))) {
     background-color: var(--_field-box-filled-hover-bg, var(--_field-box-filled-bg, var(--_field-box-bg, transparent)));
   }
 
-  .mx-field[data-variant='filled']:where(:not([data-invalid], [data-readonly], [data-disabled])) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) {
+  .mx-field[data-variant='filled']:where(:not([data-invalid], [data-readonly], [data-disabled])) > :where(.mx-field__body) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) {
     background-color: var(--_field-box-filled-focus-bg, var(--_field-box-filled-bg, var(--_field-box-bg, transparent)));
     box-shadow: var(--_field-box-filled-focus-shadow, var(--_field-box-shadow, none));
   }
 
-  .mx-field[data-variant='filled'][data-invalid]:where(:not([data-readonly], [data-disabled])) > .mx-field__box:hover:where(:not(:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))))) {
+  .mx-field[data-variant='filled'][data-invalid]:where(:not([data-readonly], [data-disabled])) > :where(.mx-field__body) > .mx-field__box:hover:where(:not(:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))))) {
     background-color: var(--_field-box-filled-invalid-hover-bg, var(--_field-box-filled-bg, var(--_field-box-bg, transparent)));
   }
 
-  .mx-field[data-variant='filled'][data-invalid]:where(:not([data-readonly], [data-disabled])) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) {
+  .mx-field[data-variant='filled'][data-invalid]:where(:not([data-readonly], [data-disabled])) > :where(.mx-field__body) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) {
     background-color: var(--_field-box-filled-invalid-focus-bg, var(--_field-box-filled-bg, var(--_field-box-bg, transparent)));
     box-shadow: var(--_field-box-filled-invalid-focus-shadow, var(--_field-box-shadow, none));
   }
 
-  .mx-field[data-variant='filled'][data-invalid][data-readonly]:where(:not([data-disabled])) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) {
+  .mx-field[data-variant='filled'][data-invalid][data-readonly]:where(:not([data-disabled])) > :where(.mx-field__body) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) {
     box-shadow: var(--_field-box-filled-readonly-invalid-focus-shadow, var(--_field-box-shadow, none));
   }
 
-  .mx-field[data-variant='filled'][data-readonly]:where(:not([data-invalid], [data-disabled])) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) {
+  .mx-field[data-variant='filled'][data-readonly]:where(:not([data-invalid], [data-disabled])) > :where(.mx-field__body) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) {
     box-shadow: var(--_field-box-filled-readonly-focus-shadow, var(--_field-box-shadow, none));
   }
 
-  .mx-field[data-variant='filled'][data-disabled] > .mx-field__box {
+  .mx-field[data-variant='filled'][data-disabled] > :where(.mx-field__body) > .mx-field__box {
     background-color: var(--_field-box-filled-disabled-bg, var(--_field-box-filled-bg, var(--_field-box-bg, transparent)));
     color: var(--_field-box-filled-disabled-color, var(--_field-box-color, inherit));
     cursor: var(--_field-box-filled-disabled-cursor, var(--_field-box-cursor, inherit));
   }
 
-  .mx-field[data-variant='underline'] > .mx-field__box {
+  .mx-field[data-variant='underline'] > :where(.mx-field__body) > .mx-field__box {
     background-color: var(--_field-box-underline-bg, var(--_field-box-bg, transparent));
     border-start-start-radius: var(--_field-box-underline-radius, var(--_field-box-radius, 0px));
     border-start-end-radius: var(--_field-box-underline-radius, var(--_field-box-radius, 0px));
@@ -5626,30 +5626,30 @@
     border-end-end-radius: var(--_field-box-underline-radius, var(--_field-box-radius, 0px));
   }
 
-  .mx-field[data-variant='underline']:where(:not([data-invalid], [data-readonly], [data-disabled])) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) {
+  .mx-field[data-variant='underline']:where(:not([data-invalid], [data-readonly], [data-disabled])) > :where(.mx-field__body) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) {
     box-shadow: var(--_field-box-underline-focus-shadow, var(--_field-box-shadow, none));
   }
 
-  .mx-field[data-variant='underline'][data-invalid]:where(:not([data-readonly], [data-disabled])) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) {
+  .mx-field[data-variant='underline'][data-invalid]:where(:not([data-readonly], [data-disabled])) > :where(.mx-field__body) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) {
     box-shadow: var(--_field-box-underline-invalid-focus-shadow, var(--_field-box-shadow, none));
   }
 
-  .mx-field[data-variant='underline'][data-invalid][data-readonly]:where(:not([data-disabled])) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) {
+  .mx-field[data-variant='underline'][data-invalid][data-readonly]:where(:not([data-disabled])) > :where(.mx-field__body) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) {
     box-shadow: var(--_field-box-underline-readonly-invalid-focus-shadow, var(--_field-box-shadow, none));
   }
 
-  .mx-field[data-variant='underline'][data-readonly]:where(:not([data-invalid], [data-disabled])) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) {
+  .mx-field[data-variant='underline'][data-readonly]:where(:not([data-invalid], [data-disabled])) > :where(.mx-field__body) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) {
     box-shadow: var(--_field-box-underline-readonly-focus-shadow, var(--_field-box-shadow, none));
   }
 
-  .mx-field[data-variant='underline'][data-disabled] > .mx-field__box {
+  .mx-field[data-variant='underline'][data-disabled] > :where(.mx-field__body) > .mx-field__box {
     background-color: var(--_field-box-underline-disabled-bg, var(--_field-box-underline-bg, var(--_field-box-bg, transparent)));
     box-shadow: var(--_field-box-underline-disabled-shadow, var(--_field-box-shadow, none));
     color: var(--_field-box-underline-disabled-color, var(--_field-box-color, inherit));
     cursor: var(--_field-box-underline-disabled-cursor, var(--_field-box-cursor, inherit));
   }
 
-  :where(.mx-field) > .mx-field__box::before {
+  :where(.mx-field) > :where(.mx-field__body) > .mx-field__box::before {
     display: none;
     border-start-start-radius: inherit;
     border-start-end-radius: inherit;
@@ -5657,7 +5657,7 @@
     border-end-end-radius: inherit;
   }
 
-  :where(.mx-field) > .mx-field__box > .mx-field__frame {
+  :where(.mx-field) > :where(.mx-field__body) > .mx-field__box > .mx-field__frame {
     display: var(--_field-frame-display, flex);
     border-style: solid;
     border-block-start-width: var(--_field-border-width);
@@ -5674,14 +5674,14 @@
     border-end-end-radius: inherit;
   }
 
-  :where(.mx-field[data-variant='outline']:not([data-invalid], [data-readonly], [data-disabled])) > .mx-field__box:hover:where(:not(:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))))) > .mx-field__frame {
+  :where(.mx-field[data-variant='outline']:not([data-invalid], [data-readonly], [data-disabled])) > :where(.mx-field__body) > .mx-field__box:hover:where(:not(:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))))) > .mx-field__frame {
     border-block-start-color: var(--_field-frame-hover-border-color, var(--_field-frame-border-color, currentcolor));
     border-inline-end-color: var(--_field-frame-hover-border-color, var(--_field-frame-border-color, currentcolor));
     border-block-end-color: var(--_field-frame-hover-border-bottom-color, var(--_field-frame-hover-border-color, var(--_field-frame-border-bottom-color, var(--_field-frame-border-color, currentcolor))));
     border-inline-start-color: var(--_field-frame-hover-border-color, var(--_field-frame-border-color, currentcolor));
   }
 
-  :where(.mx-field[data-variant='outline']:not([data-invalid], [data-readonly], [data-disabled])) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame {
+  :where(.mx-field[data-variant='outline']:not([data-invalid], [data-readonly], [data-disabled])) > :where(.mx-field__body) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame {
     border-block-start-width: var(--_field-frame-focus-border-width, var(--_field-border-width));
     border-inline-end-width: var(--_field-frame-focus-border-width, var(--_field-border-width));
     border-block-end-width: var(--_field-frame-focus-border-width, var(--_field-border-width));
@@ -5692,25 +5692,25 @@
     border-inline-start-color: var(--_field-frame-focus-border-color, var(--_field-frame-border-color, currentcolor));
   }
 
-  .mx-field[data-invalid]:where([data-variant='outline']:not([data-disabled])) > .mx-field__box > .mx-field__frame {
+  .mx-field[data-invalid]:where([data-variant='outline']:not([data-disabled])) > :where(.mx-field__body) > .mx-field__box > .mx-field__frame {
     border-block-start-color: var(--_field-frame-invalid-border-color, var(--_field-frame-border-color, currentcolor));
     border-inline-end-color: var(--_field-frame-invalid-border-color, var(--_field-frame-border-color, currentcolor));
     border-block-end-color: var(--_field-frame-invalid-border-color, var(--_field-frame-border-bottom-color, var(--_field-frame-border-color, currentcolor)));
     border-inline-start-color: var(--_field-frame-invalid-border-color, var(--_field-frame-border-color, currentcolor));
   }
 
-  .mx-field[data-invalid]:where([data-variant='outline']:not([data-readonly], [data-disabled])) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame {
+  .mx-field[data-invalid]:where([data-variant='outline']:not([data-readonly], [data-disabled])) > :where(.mx-field__body) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame {
     border-block-start-width: var(--_field-frame-invalid-focus-border-width, var(--_field-border-width));
     border-inline-end-width: var(--_field-frame-invalid-focus-border-width, var(--_field-border-width));
     border-block-end-width: var(--_field-frame-invalid-focus-border-width, var(--_field-border-width));
     border-inline-start-width: var(--_field-frame-invalid-focus-border-width, var(--_field-border-width));
   }
 
-  .mx-field[data-invalid][data-readonly]:where([data-variant='outline']:not([data-disabled])) > .mx-field__box > .mx-field__frame {
+  .mx-field[data-invalid][data-readonly]:where([data-variant='outline']:not([data-disabled])) > :where(.mx-field__body) > .mx-field__box > .mx-field__frame {
     border-block-end-color: var(--_field-frame-readonly-invalid-border-bottom-color, var(--_field-frame-invalid-border-color, var(--_field-frame-border-bottom-color, var(--_field-frame-border-color, currentcolor))));
   }
 
-  .mx-field[data-invalid][data-readonly]:where([data-variant='outline']:not([data-disabled])) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame {
+  .mx-field[data-invalid][data-readonly]:where([data-variant='outline']:not([data-disabled])) > :where(.mx-field__body) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame {
     border-block-start-width: var(--_field-frame-readonly-invalid-focus-border-width, var(--_field-border-width));
     border-inline-end-width: var(--_field-frame-readonly-invalid-focus-border-width, var(--_field-border-width));
     border-block-end-width: var(--_field-frame-readonly-invalid-focus-border-width, var(--_field-border-width));
@@ -5718,11 +5718,11 @@
     border-block-end-color: var(--_field-frame-readonly-invalid-focus-border-bottom-color, var(--_field-frame-readonly-invalid-border-bottom-color, var(--_field-frame-invalid-border-color, var(--_field-frame-border-bottom-color, var(--_field-frame-border-color, currentcolor)))));
   }
 
-  .mx-field[data-readonly]:where([data-variant='outline']:not([data-invalid], [data-disabled])) > .mx-field__box > .mx-field__frame {
+  .mx-field[data-readonly]:where([data-variant='outline']:not([data-invalid], [data-disabled])) > :where(.mx-field__body) > .mx-field__box > .mx-field__frame {
     border-block-end-color: var(--_field-frame-readonly-border-bottom-color, var(--_field-frame-border-bottom-color, var(--_field-frame-border-color, currentcolor)));
   }
 
-  .mx-field[data-readonly]:where([data-variant='outline']:not([data-invalid], [data-disabled])) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame {
+  .mx-field[data-readonly]:where([data-variant='outline']:not([data-invalid], [data-disabled])) > :where(.mx-field__body) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame {
     border-block-start-width: var(--_field-frame-readonly-focus-border-width, var(--_field-border-width));
     border-inline-end-width: var(--_field-frame-readonly-focus-border-width, var(--_field-border-width));
     border-block-end-width: var(--_field-frame-readonly-focus-border-width, var(--_field-border-width));
@@ -5730,25 +5730,25 @@
     border-block-end-color: var(--_field-frame-readonly-focus-border-bottom-color, var(--_field-frame-readonly-border-bottom-color, var(--_field-frame-border-bottom-color, var(--_field-frame-border-color, currentcolor))));
   }
 
-  .mx-field[data-disabled]:where([data-variant='outline']) > .mx-field__box > .mx-field__frame {
+  .mx-field[data-disabled]:where([data-variant='outline']) > :where(.mx-field__body) > .mx-field__box > .mx-field__frame {
     border-block-start-color: var(--_field-frame-disabled-border-color, var(--_field-frame-border-color, currentcolor));
     border-inline-end-color: var(--_field-frame-disabled-border-color, var(--_field-frame-border-color, currentcolor));
     border-block-end-color: var(--_field-frame-disabled-border-bottom-color, var(--_field-frame-disabled-border-color, var(--_field-frame-border-bottom-color, var(--_field-frame-border-color, currentcolor))));
     border-inline-start-color: var(--_field-frame-disabled-border-color, var(--_field-frame-border-color, currentcolor));
   }
 
-  .mx-field[data-variant='filled'] > .mx-field__box > .mx-field__frame {
+  .mx-field[data-variant='filled'] > :where(.mx-field__body) > .mx-field__box > .mx-field__frame {
     border-block-start-color: var(--_field-frame-filled-border-color, var(--_field-frame-border-color, currentcolor));
     border-inline-end-color: var(--_field-frame-filled-border-color, var(--_field-frame-border-color, currentcolor));
     border-block-end-color: var(--_field-frame-filled-border-bottom-color, var(--_field-frame-filled-border-color, var(--_field-frame-border-bottom-color, var(--_field-frame-border-color, currentcolor))));
     border-inline-start-color: var(--_field-frame-filled-border-color, var(--_field-frame-border-color, currentcolor));
   }
 
-  .mx-field[data-variant='filled']:where(:not([data-invalid], [data-readonly], [data-disabled])) > .mx-field__box:hover:where(:not(:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))))) > .mx-field__frame {
+  .mx-field[data-variant='filled']:where(:not([data-invalid], [data-readonly], [data-disabled])) > :where(.mx-field__body) > .mx-field__box:hover:where(:not(:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))))) > .mx-field__frame {
     border-block-end-color: var(--_field-frame-filled-hover-border-bottom-color, var(--_field-frame-filled-border-bottom-color, var(--_field-frame-filled-border-color, var(--_field-frame-border-bottom-color, var(--_field-frame-border-color, currentcolor)))));
   }
 
-  .mx-field[data-variant='filled']:where(:not([data-invalid], [data-readonly], [data-disabled])) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame {
+  .mx-field[data-variant='filled']:where(:not([data-invalid], [data-readonly], [data-disabled])) > :where(.mx-field__body) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame {
     border-block-start-width: var(--_field-frame-filled-focus-border-width, var(--_field-border-width));
     border-inline-end-width: var(--_field-frame-filled-focus-border-width, var(--_field-border-width));
     border-block-end-width: var(--_field-frame-filled-focus-border-width, var(--_field-border-width));
@@ -5759,25 +5759,25 @@
     border-inline-start-color: var(--_field-frame-filled-focus-border-color, var(--_field-frame-filled-border-color, var(--_field-frame-border-color, currentcolor)));
   }
 
-  .mx-field[data-variant='filled'][data-invalid]:where(:not([data-disabled])) > .mx-field__box > .mx-field__frame {
+  .mx-field[data-variant='filled'][data-invalid]:where(:not([data-disabled])) > :where(.mx-field__body) > .mx-field__box > .mx-field__frame {
     border-block-start-color: var(--_field-frame-filled-invalid-border-color, var(--_field-frame-filled-border-color, var(--_field-frame-border-color, currentcolor)));
     border-inline-end-color: var(--_field-frame-filled-invalid-border-color, var(--_field-frame-filled-border-color, var(--_field-frame-border-color, currentcolor)));
     border-block-end-color: var(--_field-frame-filled-invalid-border-color, var(--_field-frame-filled-border-bottom-color, var(--_field-frame-filled-border-color, var(--_field-frame-border-bottom-color, var(--_field-frame-border-color, currentcolor)))));
     border-inline-start-color: var(--_field-frame-filled-invalid-border-color, var(--_field-frame-filled-border-color, var(--_field-frame-border-color, currentcolor)));
   }
 
-  .mx-field[data-variant='filled'][data-invalid]:where(:not([data-readonly], [data-disabled])) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame {
+  .mx-field[data-variant='filled'][data-invalid]:where(:not([data-readonly], [data-disabled])) > :where(.mx-field__body) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame {
     border-block-start-width: var(--_field-frame-filled-invalid-focus-border-width, var(--_field-border-width));
     border-inline-end-width: var(--_field-frame-filled-invalid-focus-border-width, var(--_field-border-width));
     border-block-end-width: var(--_field-frame-filled-invalid-focus-border-width, var(--_field-border-width));
     border-inline-start-width: var(--_field-frame-filled-invalid-focus-border-width, var(--_field-border-width));
   }
 
-  .mx-field[data-variant='filled'][data-invalid][data-readonly]:where(:not([data-disabled])) > .mx-field__box > .mx-field__frame {
+  .mx-field[data-variant='filled'][data-invalid][data-readonly]:where(:not([data-disabled])) > :where(.mx-field__body) > .mx-field__box > .mx-field__frame {
     border-block-end-color: var(--_field-frame-filled-readonly-invalid-border-bottom-color, var(--_field-frame-filled-invalid-border-color, var(--_field-frame-filled-border-bottom-color, var(--_field-frame-filled-border-color, var(--_field-frame-border-bottom-color, var(--_field-frame-border-color, currentcolor))))));
   }
 
-  .mx-field[data-variant='filled'][data-invalid][data-readonly]:where(:not([data-disabled])) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame {
+  .mx-field[data-variant='filled'][data-invalid][data-readonly]:where(:not([data-disabled])) > :where(.mx-field__body) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame {
     border-block-start-width: var(--_field-frame-filled-readonly-invalid-focus-border-width, var(--_field-border-width));
     border-inline-end-width: var(--_field-frame-filled-readonly-invalid-focus-border-width, var(--_field-border-width));
     border-block-end-width: var(--_field-frame-filled-readonly-invalid-focus-border-width, var(--_field-border-width));
@@ -5785,11 +5785,11 @@
     border-block-end-color: var(--_field-frame-filled-readonly-invalid-focus-border-bottom-color, var(--_field-frame-filled-readonly-invalid-border-bottom-color, var(--_field-frame-filled-invalid-border-color, var(--_field-frame-filled-border-bottom-color, var(--_field-frame-filled-border-color, var(--_field-frame-border-bottom-color, var(--_field-frame-border-color, currentcolor)))))));
   }
 
-  .mx-field[data-variant='filled'][data-readonly]:where(:not([data-invalid], [data-disabled])) > .mx-field__box > .mx-field__frame {
+  .mx-field[data-variant='filled'][data-readonly]:where(:not([data-invalid], [data-disabled])) > :where(.mx-field__body) > .mx-field__box > .mx-field__frame {
     border-block-end-color: var(--_field-frame-filled-readonly-border-bottom-color, var(--_field-frame-filled-border-bottom-color, var(--_field-frame-filled-border-color, var(--_field-frame-border-bottom-color, var(--_field-frame-border-color, currentcolor)))));
   }
 
-  .mx-field[data-variant='filled'][data-readonly]:where(:not([data-invalid], [data-disabled])) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame {
+  .mx-field[data-variant='filled'][data-readonly]:where(:not([data-invalid], [data-disabled])) > :where(.mx-field__body) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame {
     border-block-start-width: var(--_field-frame-filled-readonly-focus-border-width, var(--_field-border-width));
     border-inline-end-width: var(--_field-frame-filled-readonly-focus-border-width, var(--_field-border-width));
     border-block-end-width: var(--_field-frame-filled-readonly-focus-border-width, var(--_field-border-width));
@@ -5797,25 +5797,25 @@
     border-block-end-color: var(--_field-frame-filled-readonly-focus-border-bottom-color, var(--_field-frame-filled-readonly-border-bottom-color, var(--_field-frame-filled-border-bottom-color, var(--_field-frame-filled-border-color, var(--_field-frame-border-bottom-color, var(--_field-frame-border-color, currentcolor))))));
   }
 
-  .mx-field[data-variant='filled'][data-disabled] > .mx-field__box > .mx-field__frame {
+  .mx-field[data-variant='filled'][data-disabled] > :where(.mx-field__body) > .mx-field__box > .mx-field__frame {
     border-block-start-color: var(--_field-frame-filled-disabled-border-color, var(--_field-frame-filled-border-color, var(--_field-frame-border-color, currentcolor)));
     border-inline-end-color: var(--_field-frame-filled-disabled-border-color, var(--_field-frame-filled-border-color, var(--_field-frame-border-color, currentcolor)));
     border-block-end-color: var(--_field-frame-filled-disabled-border-color, var(--_field-frame-filled-border-bottom-color, var(--_field-frame-filled-border-color, var(--_field-frame-border-bottom-color, var(--_field-frame-border-color, currentcolor)))));
     border-inline-start-color: var(--_field-frame-filled-disabled-border-color, var(--_field-frame-filled-border-color, var(--_field-frame-border-color, currentcolor)));
   }
 
-  .mx-field[data-variant='underline'] > .mx-field__box > .mx-field__frame {
+  .mx-field[data-variant='underline'] > :where(.mx-field__body) > .mx-field__box > .mx-field__frame {
     border-block-start-color: var(--_field-frame-underline-border-color, var(--_field-frame-border-color, currentcolor));
     border-inline-end-color: var(--_field-frame-underline-border-color, var(--_field-frame-border-color, currentcolor));
     border-block-end-color: var(--_field-frame-underline-border-bottom-color, var(--_field-frame-underline-border-color, var(--_field-frame-border-bottom-color, var(--_field-frame-border-color, currentcolor))));
     border-inline-start-color: var(--_field-frame-underline-border-color, var(--_field-frame-border-color, currentcolor));
   }
 
-  .mx-field[data-variant='underline']:where(:not([data-invalid], [data-readonly], [data-disabled])) > .mx-field__box:hover:where(:not(:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))))) > .mx-field__frame {
+  .mx-field[data-variant='underline']:where(:not([data-invalid], [data-readonly], [data-disabled])) > :where(.mx-field__body) > .mx-field__box:hover:where(:not(:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))))) > .mx-field__frame {
     border-block-end-color: var(--_field-frame-underline-hover-border-bottom-color, var(--_field-frame-underline-border-bottom-color, var(--_field-frame-underline-border-color, var(--_field-frame-border-bottom-color, var(--_field-frame-border-color, currentcolor)))));
   }
 
-  .mx-field[data-variant='underline']:where(:not([data-invalid], [data-readonly], [data-disabled])) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame {
+  .mx-field[data-variant='underline']:where(:not([data-invalid], [data-readonly], [data-disabled])) > :where(.mx-field__body) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame {
     border-block-start-width: var(--_field-frame-underline-focus-border-width, var(--_field-border-width));
     border-inline-end-width: var(--_field-frame-underline-focus-border-width, var(--_field-border-width));
     border-block-end-width: var(--_field-frame-underline-focus-border-width, var(--_field-border-width));
@@ -5823,22 +5823,22 @@
     border-block-end-color: var(--_field-frame-underline-focus-border-bottom-color, var(--_field-frame-underline-border-bottom-color, var(--_field-frame-underline-border-color, var(--_field-frame-border-bottom-color, var(--_field-frame-border-color, currentcolor)))));
   }
 
-  .mx-field[data-variant='underline'][data-invalid]:where(:not([data-disabled])) > .mx-field__box > .mx-field__frame {
+  .mx-field[data-variant='underline'][data-invalid]:where(:not([data-disabled])) > :where(.mx-field__body) > .mx-field__box > .mx-field__frame {
     border-block-end-color: var(--_field-frame-underline-invalid-border-bottom-color, var(--_field-frame-underline-border-bottom-color, var(--_field-frame-underline-border-color, var(--_field-frame-border-bottom-color, var(--_field-frame-border-color, currentcolor)))));
   }
 
-  .mx-field[data-variant='underline'][data-invalid]:where(:not([data-readonly], [data-disabled])) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame {
+  .mx-field[data-variant='underline'][data-invalid]:where(:not([data-readonly], [data-disabled])) > :where(.mx-field__body) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame {
     border-block-start-width: var(--_field-frame-underline-invalid-focus-border-width, var(--_field-border-width));
     border-inline-end-width: var(--_field-frame-underline-invalid-focus-border-width, var(--_field-border-width));
     border-block-end-width: var(--_field-frame-underline-invalid-focus-border-width, var(--_field-border-width));
     border-inline-start-width: var(--_field-frame-underline-invalid-focus-border-width, var(--_field-border-width));
   }
 
-  .mx-field[data-variant='underline'][data-invalid][data-readonly]:where(:not([data-disabled])) > .mx-field__box > .mx-field__frame {
+  .mx-field[data-variant='underline'][data-invalid][data-readonly]:where(:not([data-disabled])) > :where(.mx-field__body) > .mx-field__box > .mx-field__frame {
     border-block-end-color: var(--_field-frame-underline-readonly-invalid-border-bottom-color, var(--_field-frame-underline-invalid-border-bottom-color, var(--_field-frame-underline-border-bottom-color, var(--_field-frame-underline-border-color, var(--_field-frame-border-bottom-color, var(--_field-frame-border-color, currentcolor))))));
   }
 
-  .mx-field[data-variant='underline'][data-invalid][data-readonly]:where(:not([data-disabled])) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame {
+  .mx-field[data-variant='underline'][data-invalid][data-readonly]:where(:not([data-disabled])) > :where(.mx-field__body) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame {
     border-block-start-width: var(--_field-frame-underline-readonly-invalid-focus-border-width, var(--_field-border-width));
     border-inline-end-width: var(--_field-frame-underline-readonly-invalid-focus-border-width, var(--_field-border-width));
     border-block-end-width: var(--_field-frame-underline-readonly-invalid-focus-border-width, var(--_field-border-width));
@@ -5846,11 +5846,11 @@
     border-block-end-color: var(--_field-frame-underline-readonly-invalid-focus-border-bottom-color, var(--_field-frame-underline-readonly-invalid-border-bottom-color, var(--_field-frame-underline-invalid-border-bottom-color, var(--_field-frame-underline-border-bottom-color, var(--_field-frame-underline-border-color, var(--_field-frame-border-bottom-color, var(--_field-frame-border-color, currentcolor)))))));
   }
 
-  .mx-field[data-variant='underline'][data-readonly]:where(:not([data-invalid], [data-disabled])) > .mx-field__box > .mx-field__frame {
+  .mx-field[data-variant='underline'][data-readonly]:where(:not([data-invalid], [data-disabled])) > :where(.mx-field__body) > .mx-field__box > .mx-field__frame {
     border-block-end-color: var(--_field-frame-underline-readonly-border-bottom-color, var(--_field-frame-underline-border-bottom-color, var(--_field-frame-underline-border-color, var(--_field-frame-border-bottom-color, var(--_field-frame-border-color, currentcolor)))));
   }
 
-  .mx-field[data-variant='underline'][data-readonly]:where(:not([data-invalid], [data-disabled])) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame {
+  .mx-field[data-variant='underline'][data-readonly]:where(:not([data-invalid], [data-disabled])) > :where(.mx-field__body) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame {
     border-block-start-width: var(--_field-frame-underline-readonly-focus-border-width, var(--_field-border-width));
     border-inline-end-width: var(--_field-frame-underline-readonly-focus-border-width, var(--_field-border-width));
     border-block-end-width: var(--_field-frame-underline-readonly-focus-border-width, var(--_field-border-width));
@@ -5858,14 +5858,14 @@
     border-block-end-color: var(--_field-frame-underline-readonly-focus-border-bottom-color, var(--_field-frame-underline-readonly-border-bottom-color, var(--_field-frame-underline-border-bottom-color, var(--_field-frame-underline-border-color, var(--_field-frame-border-bottom-color, var(--_field-frame-border-color, currentcolor))))));
   }
 
-  .mx-field[data-variant='underline'][data-disabled] > .mx-field__box > .mx-field__frame {
+  .mx-field[data-variant='underline'][data-disabled] > :where(.mx-field__body) > .mx-field__box > .mx-field__frame {
     border-block-start-color: var(--_field-frame-underline-disabled-border-color, var(--_field-frame-underline-border-color, var(--_field-frame-border-color, currentcolor)));
     border-inline-end-color: var(--_field-frame-underline-disabled-border-color, var(--_field-frame-underline-border-color, var(--_field-frame-border-color, currentcolor)));
     border-block-end-color: var(--_field-frame-underline-disabled-border-color, var(--_field-frame-underline-border-bottom-color, var(--_field-frame-underline-border-color, var(--_field-frame-border-bottom-color, var(--_field-frame-border-color, currentcolor)))));
     border-inline-start-color: var(--_field-frame-underline-disabled-border-color, var(--_field-frame-underline-border-color, var(--_field-frame-border-color, currentcolor)));
   }
 
-  .mx-field[data-notch][data-variant='outline'][data-label-mode='floating'] > .mx-field__box > .mx-field__frame > .mx-field__frame-start {
+  .mx-field[data-notch][data-variant='outline'][data-label-mode='floating'] > :where(.mx-field__body) > .mx-field__box > .mx-field__frame > .mx-field__frame-start {
     border-style: solid;
     border-block-start-width: var(--_field-border-width);
     border-inline-end-width: 0px;
@@ -5879,31 +5879,31 @@
     border-end-start-radius: inherit;
   }
 
-  .mx-field[data-notch][data-variant='outline'][data-label-mode='floating']:where(:not([data-invalid], [data-readonly], [data-disabled])) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame > .mx-field__frame-start {
+  .mx-field[data-notch][data-variant='outline'][data-label-mode='floating']:where(:not([data-invalid], [data-readonly], [data-disabled])) > :where(.mx-field__body) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame > .mx-field__frame-start {
     border-block-start-width: var(--_field-frame-start-focus-border-block-width, var(--_field-border-width));
     border-block-end-width: var(--_field-frame-start-focus-border-block-width, var(--_field-border-width));
     border-inline-start-width: var(--_field-frame-start-focus-border-start-width, var(--_field-border-width));
   }
 
-  .mx-field[data-notch][data-variant='outline'][data-label-mode='floating'][data-invalid]:where(:not([data-readonly], [data-disabled])) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame > .mx-field__frame-start {
+  .mx-field[data-notch][data-variant='outline'][data-label-mode='floating'][data-invalid]:where(:not([data-readonly], [data-disabled])) > :where(.mx-field__body) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame > .mx-field__frame-start {
     border-block-start-width: var(--_field-frame-start-invalid-focus-border-block-width, var(--_field-border-width));
     border-block-end-width: var(--_field-frame-start-invalid-focus-border-block-width, var(--_field-border-width));
     border-inline-start-width: var(--_field-frame-start-invalid-focus-border-start-width, var(--_field-border-width));
   }
 
-  .mx-field[data-notch][data-variant='outline'][data-label-mode='floating'][data-invalid][data-readonly]:where(:not([data-disabled])) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame > .mx-field__frame-start {
+  .mx-field[data-notch][data-variant='outline'][data-label-mode='floating'][data-invalid][data-readonly]:where(:not([data-disabled])) > :where(.mx-field__body) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame > .mx-field__frame-start {
     border-block-start-width: var(--_field-frame-start-readonly-invalid-focus-border-block-width, var(--_field-border-width));
     border-block-end-width: var(--_field-frame-start-readonly-invalid-focus-border-block-width, var(--_field-border-width));
     border-inline-start-width: var(--_field-frame-start-readonly-invalid-focus-border-start-width, var(--_field-border-width));
   }
 
-  .mx-field[data-notch][data-variant='outline'][data-label-mode='floating'][data-readonly]:where(:not([data-invalid], [data-disabled])) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame > .mx-field__frame-start {
+  .mx-field[data-notch][data-variant='outline'][data-label-mode='floating'][data-readonly]:where(:not([data-invalid], [data-disabled])) > :where(.mx-field__body) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame > .mx-field__frame-start {
     border-block-start-width: var(--_field-frame-start-readonly-focus-border-block-width, var(--_field-border-width));
     border-block-end-width: var(--_field-frame-start-readonly-focus-border-block-width, var(--_field-border-width));
     border-inline-start-width: var(--_field-frame-start-readonly-focus-border-start-width, var(--_field-border-width));
   }
 
-  .mx-field[data-notch][data-variant='outline'][data-label-mode='floating'] > .mx-field__box > .mx-field__frame > .mx-field__frame-notch {
+  .mx-field[data-notch][data-variant='outline'][data-label-mode='floating'] > :where(.mx-field__body) > .mx-field__box > .mx-field__frame > .mx-field__frame-notch {
     padding-inline-end: var(--_notch-gap, 0px);
     padding-inline-start: var(--_notch-gap, 0px);
     border-style: solid;
@@ -5917,23 +5917,23 @@
     border-inline-start-color: inherit;
   }
 
-  .mx-field[data-notch][data-variant='outline'][data-label-mode='floating']:where(:not([data-invalid], [data-readonly], [data-disabled])) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame > .mx-field__frame-notch {
+  .mx-field[data-notch][data-variant='outline'][data-label-mode='floating']:where(:not([data-invalid], [data-readonly], [data-disabled])) > :where(.mx-field__body) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame > .mx-field__frame-notch {
     border-block-end-width: var(--_field-frame-notch-focus-border-bottom-width, var(--_field-border-width));
   }
 
-  .mx-field[data-notch][data-variant='outline'][data-label-mode='floating'][data-invalid]:where(:not([data-readonly], [data-disabled])) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame > .mx-field__frame-notch {
+  .mx-field[data-notch][data-variant='outline'][data-label-mode='floating'][data-invalid]:where(:not([data-readonly], [data-disabled])) > :where(.mx-field__body) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame > .mx-field__frame-notch {
     border-block-end-width: var(--_field-frame-notch-invalid-focus-border-bottom-width, var(--_field-border-width));
   }
 
-  .mx-field[data-notch][data-variant='outline'][data-label-mode='floating'][data-invalid][data-readonly]:where(:not([data-disabled])) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame > .mx-field__frame-notch {
+  .mx-field[data-notch][data-variant='outline'][data-label-mode='floating'][data-invalid][data-readonly]:where(:not([data-disabled])) > :where(.mx-field__body) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame > .mx-field__frame-notch {
     border-block-end-width: var(--_field-frame-notch-readonly-invalid-focus-border-bottom-width, var(--_field-border-width));
   }
 
-  .mx-field[data-notch][data-variant='outline'][data-label-mode='floating'][data-readonly]:where(:not([data-invalid], [data-disabled])) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame > .mx-field__frame-notch {
+  .mx-field[data-notch][data-variant='outline'][data-label-mode='floating'][data-readonly]:where(:not([data-invalid], [data-disabled])) > :where(.mx-field__body) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame > .mx-field__frame-notch {
     border-block-end-width: var(--_field-frame-notch-readonly-focus-border-bottom-width, var(--_field-border-width));
   }
 
-  .mx-field[data-notch][data-variant='outline'][data-label-mode='floating'] > .mx-field__box > .mx-field__frame > .mx-field__frame-end {
+  .mx-field[data-notch][data-variant='outline'][data-label-mode='floating'] > :where(.mx-field__body) > .mx-field__box > .mx-field__frame > .mx-field__frame-end {
     border-style: solid;
     border-block-start-width: var(--_field-border-width);
     border-inline-end-width: var(--_field-border-width);
@@ -5947,31 +5947,31 @@
     border-end-end-radius: inherit;
   }
 
-  .mx-field[data-notch][data-variant='outline'][data-label-mode='floating']:where(:not([data-invalid], [data-readonly], [data-disabled])) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame > .mx-field__frame-end {
+  .mx-field[data-notch][data-variant='outline'][data-label-mode='floating']:where(:not([data-invalid], [data-readonly], [data-disabled])) > :where(.mx-field__body) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame > .mx-field__frame-end {
     border-block-start-width: var(--_field-frame-end-focus-border-block-width, var(--_field-border-width));
     border-inline-end-width: var(--_field-frame-end-focus-border-end-width, var(--_field-border-width));
     border-block-end-width: var(--_field-frame-end-focus-border-block-width, var(--_field-border-width));
   }
 
-  .mx-field[data-notch][data-variant='outline'][data-label-mode='floating'][data-invalid]:where(:not([data-readonly], [data-disabled])) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame > .mx-field__frame-end {
+  .mx-field[data-notch][data-variant='outline'][data-label-mode='floating'][data-invalid]:where(:not([data-readonly], [data-disabled])) > :where(.mx-field__body) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame > .mx-field__frame-end {
     border-block-start-width: var(--_field-frame-end-invalid-focus-border-block-width, var(--_field-border-width));
     border-inline-end-width: var(--_field-frame-end-invalid-focus-border-end-width, var(--_field-border-width));
     border-block-end-width: var(--_field-frame-end-invalid-focus-border-block-width, var(--_field-border-width));
   }
 
-  .mx-field[data-notch][data-variant='outline'][data-label-mode='floating'][data-invalid][data-readonly]:where(:not([data-disabled])) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame > .mx-field__frame-end {
+  .mx-field[data-notch][data-variant='outline'][data-label-mode='floating'][data-invalid][data-readonly]:where(:not([data-disabled])) > :where(.mx-field__body) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame > .mx-field__frame-end {
     border-block-start-width: var(--_field-frame-end-readonly-invalid-focus-border-block-width, var(--_field-border-width));
     border-inline-end-width: var(--_field-frame-end-readonly-invalid-focus-border-end-width, var(--_field-border-width));
     border-block-end-width: var(--_field-frame-end-readonly-invalid-focus-border-block-width, var(--_field-border-width));
   }
 
-  .mx-field[data-notch][data-variant='outline'][data-label-mode='floating'][data-readonly]:where(:not([data-invalid], [data-disabled])) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame > .mx-field__frame-end {
+  .mx-field[data-notch][data-variant='outline'][data-label-mode='floating'][data-readonly]:where(:not([data-invalid], [data-disabled])) > :where(.mx-field__body) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame > .mx-field__frame-end {
     border-block-start-width: var(--_field-frame-end-readonly-focus-border-block-width, var(--_field-border-width));
     border-inline-end-width: var(--_field-frame-end-readonly-focus-border-end-width, var(--_field-border-width));
     border-block-end-width: var(--_field-frame-end-readonly-focus-border-block-width, var(--_field-border-width));
   }
 
-  :where(.mx-field) > .mx-field__box > .mx-field__frame > .mx-field__indicator {
+  :where(.mx-field) > :where(.mx-field__body) > .mx-field__box > .mx-field__frame > .mx-field__indicator {
     display: var(--_field-indicator-display, block);
     border-start-start-radius: var(--_field-indicator-radius, 0px);
     border-start-end-radius: var(--_field-indicator-radius, 0px);
@@ -5979,69 +5979,69 @@
     border-end-end-radius: var(--_field-indicator-radius, 0px);
   }
 
-  :where(.mx-field[data-variant='outline']:not([data-invalid], [data-readonly], [data-disabled])) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame > .mx-field__indicator {
+  :where(.mx-field[data-variant='outline']:not([data-invalid], [data-readonly], [data-disabled])) > :where(.mx-field__body) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame > .mx-field__indicator {
     box-shadow: var(--_field-indicator-focus-shadow, none);
   }
 
-  .mx-field[data-invalid]:where([data-variant='outline']:not([data-readonly], [data-disabled])) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame > .mx-field__indicator {
+  .mx-field[data-invalid]:where([data-variant='outline']:not([data-readonly], [data-disabled])) > :where(.mx-field__body) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame > .mx-field__indicator {
     box-shadow: var(--_field-indicator-invalid-focus-shadow, none);
   }
 
-  .mx-field[data-invalid][data-readonly]:where([data-variant='outline']:not([data-disabled])) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame > .mx-field__indicator {
+  .mx-field[data-invalid][data-readonly]:where([data-variant='outline']:not([data-disabled])) > :where(.mx-field__body) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame > .mx-field__indicator {
     box-shadow: var(--_field-indicator-readonly-invalid-focus-shadow, none);
   }
 
-  .mx-field[data-readonly]:where([data-variant='outline']:not([data-invalid], [data-disabled])) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame > .mx-field__indicator {
+  .mx-field[data-readonly]:where([data-variant='outline']:not([data-invalid], [data-disabled])) > :where(.mx-field__body) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame > .mx-field__indicator {
     box-shadow: var(--_field-indicator-readonly-focus-shadow, none);
   }
 
-  .mx-field[data-variant='filled'] > .mx-field__box > .mx-field__frame > .mx-field__indicator {
+  .mx-field[data-variant='filled'] > :where(.mx-field__body) > .mx-field__box > .mx-field__frame > .mx-field__indicator {
     border-start-start-radius: var(--_field-indicator-filled-radius, var(--_field-indicator-radius, 0px));
     border-start-end-radius: var(--_field-indicator-filled-radius, var(--_field-indicator-radius, 0px));
     border-end-start-radius: var(--_field-indicator-filled-radius, var(--_field-indicator-radius, 0px));
     border-end-end-radius: var(--_field-indicator-filled-radius, var(--_field-indicator-radius, 0px));
   }
 
-  .mx-field[data-variant='filled']:where(:not([data-invalid], [data-readonly], [data-disabled])) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame > .mx-field__indicator {
+  .mx-field[data-variant='filled']:where(:not([data-invalid], [data-readonly], [data-disabled])) > :where(.mx-field__body) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame > .mx-field__indicator {
     box-shadow: var(--_field-indicator-filled-focus-shadow, none);
   }
 
-  .mx-field[data-variant='filled'][data-invalid]:where(:not([data-readonly], [data-disabled])) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame > .mx-field__indicator {
+  .mx-field[data-variant='filled'][data-invalid]:where(:not([data-readonly], [data-disabled])) > :where(.mx-field__body) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame > .mx-field__indicator {
     box-shadow: var(--_field-indicator-filled-invalid-focus-shadow, none);
   }
 
-  .mx-field[data-variant='filled'][data-invalid][data-readonly]:where(:not([data-disabled])) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame > .mx-field__indicator {
+  .mx-field[data-variant='filled'][data-invalid][data-readonly]:where(:not([data-disabled])) > :where(.mx-field__body) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame > .mx-field__indicator {
     box-shadow: var(--_field-indicator-filled-readonly-invalid-focus-shadow, none);
   }
 
-  .mx-field[data-variant='filled'][data-readonly]:where(:not([data-invalid], [data-disabled])) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame > .mx-field__indicator {
+  .mx-field[data-variant='filled'][data-readonly]:where(:not([data-invalid], [data-disabled])) > :where(.mx-field__body) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame > .mx-field__indicator {
     box-shadow: var(--_field-indicator-filled-readonly-focus-shadow, none);
   }
 
-  .mx-field[data-variant='underline'] > .mx-field__box > .mx-field__frame > .mx-field__indicator {
+  .mx-field[data-variant='underline'] > :where(.mx-field__body) > .mx-field__box > .mx-field__frame > .mx-field__indicator {
     border-start-start-radius: var(--_field-indicator-underline-radius, var(--_field-indicator-radius, 0px));
     border-start-end-radius: var(--_field-indicator-underline-radius, var(--_field-indicator-radius, 0px));
     border-end-start-radius: var(--_field-indicator-underline-radius, var(--_field-indicator-radius, 0px));
     border-end-end-radius: var(--_field-indicator-underline-radius, var(--_field-indicator-radius, 0px));
   }
 
-  .mx-field[data-variant='underline']:where(:not([data-invalid], [data-readonly], [data-disabled])) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame > .mx-field__indicator {
+  .mx-field[data-variant='underline']:where(:not([data-invalid], [data-readonly], [data-disabled])) > :where(.mx-field__body) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame > .mx-field__indicator {
     box-shadow: var(--_field-indicator-underline-focus-shadow, none);
   }
 
-  .mx-field[data-variant='underline'][data-invalid]:where(:not([data-readonly], [data-disabled])) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame > .mx-field__indicator {
+  .mx-field[data-variant='underline'][data-invalid]:where(:not([data-readonly], [data-disabled])) > :where(.mx-field__body) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame > .mx-field__indicator {
     box-shadow: var(--_field-indicator-underline-invalid-focus-shadow, none);
   }
 
-  .mx-field[data-variant='underline'][data-invalid][data-readonly]:where(:not([data-disabled])) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame > .mx-field__indicator {
+  .mx-field[data-variant='underline'][data-invalid][data-readonly]:where(:not([data-disabled])) > :where(.mx-field__body) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame > .mx-field__indicator {
     box-shadow: var(--_field-indicator-underline-readonly-invalid-focus-shadow, none);
   }
 
-  .mx-field[data-variant='underline'][data-readonly]:where(:not([data-invalid], [data-disabled])) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame > .mx-field__indicator {
+  .mx-field[data-variant='underline'][data-readonly]:where(:not([data-invalid], [data-disabled])) > :where(.mx-field__body) > .mx-field__box:focus-within:not(:has(.mx-field :focus, > .mx-list:focus:not(:focus-visible, [data-keys]))) > .mx-field__frame > .mx-field__indicator {
     box-shadow: var(--_field-indicator-underline-readonly-focus-shadow, none);
   }
 
-  :where(.mx-field) > .mx-field__box::after {
+  :where(.mx-field) > :where(.mx-field__body) > .mx-field__box::after {
     display: none;
   }
 
@@ -6085,18 +6085,18 @@
     color: var(--_field-required-color, inherit);
   }
 
-  :where(.mx-field > .mx-field__box) > .mx-field__icon {
+  :where(.mx-field > .mx-field__body > .mx-field__box) > .mx-field__icon {
     inline-size: var(--_field-icon-size);
     block-size: var(--_field-icon-size);
     color: var(--_field-icon-color, inherit);
   }
 
-  :where(.mx-field > .mx-field__box) > .mx-field__prefix {
+  :where(.mx-field > .mx-field__body > .mx-field__box) > .mx-field__prefix {
     margin-block-end: var(--_lift);
     color: var(--_field-prefix-color, inherit);
   }
 
-  :where(.mx-field > .mx-field__box) > .mx-field__suffix {
+  :where(.mx-field > .mx-field__body > .mx-field__box) > .mx-field__suffix {
     margin-block-end: var(--_lift);
     color: var(--_field-suffix-color, inherit);
   }
@@ -6106,7 +6106,7 @@
     color: var(--_field-placeholder-color, inherit);
   }
 
-  :where(.mx-field > .mx-field__box) > :is(.mx-field__start, .mx-field__tools, .mx-field__end, .mx-field__actions) {
+  :where(.mx-field > .mx-field__body > .mx-field__box) > :is(.mx-field__start, .mx-field__tools, .mx-field__end, .mx-field__actions) {
     margin-inline-end: var(--_slot-end);
     margin-inline-start: var(--_slot-start);
     gap: var(--_field-slot-gap, normal);
@@ -6171,7 +6171,7 @@
     block-size: var(--_field-icon-size);
   }
 
-  :where(.mx-field) > .mx-field__foot {
+  :where(.mx-field) > :where(.mx-field__body) > .mx-field__foot {
     display: var(--_field-foot-display, flex);
     gap: var(--_field-gap);
     color: var(--_field-foot-color, inherit);
@@ -6179,15 +6179,15 @@
     line-height: var(--_field-foot-line-height, inherit);
   }
 
-  .mx-field[data-message] > .mx-field__foot {
+  .mx-field[data-message] > :where(.mx-field__body) > .mx-field__foot {
     padding-block-start: var(--_field-foot-shown-padding-top, 0px);
   }
 
-  .mx-field[data-invalid] > :where(.mx-field__foot) > .mx-field__message {
+  .mx-field[data-invalid] > :where(.mx-field__body) > :where(.mx-field__foot) > .mx-field__message {
     color: var(--_field-message-invalid-color, inherit);
   }
 
-  :where(.mx-field > .mx-field__foot) > .mx-field__counter {
+  :where(.mx-field > .mx-field__body > .mx-field__foot) > .mx-field__counter {
     margin-inline-start: auto;
   }
 
@@ -7257,7 +7257,7 @@
     margin-inline-start: var(--_listbox-container-margin, 0px);
   }
 
-  .mx-list-box > .mx-field__box {
+  .mx-list-box > :where(.mx-field__body) > .mx-field__box {
     padding-block-start: var(--_listbox-box-padding-block, var(--_listbox-box-padding, 0px));
     padding-inline-end: var(--_listbox-box-padding-inline, var(--_listbox-box-padding, 0px));
     padding-block-end: var(--_listbox-box-padding-block, var(--_listbox-box-padding, 0px));
@@ -7265,7 +7265,7 @@
     gap: var(--_listbox-box-gap, normal);
   }
 
-  .mx-list-box[data-check-boxes] > :where(.mx-field__box) > :where(.mx-list) > :where(.mx-list__item) > .mx-list__check, .mx-list-box[data-check-boxes] > :where(.mx-field__box) > :where(.mx-list) > :where([role='group']) > :where(.mx-list__item) > .mx-list__check {
+  .mx-list-box[data-check-boxes] > :where(.mx-field__body) > :where(.mx-field__box) > :where(.mx-list) > :where(.mx-list__item) > .mx-list__check, .mx-list-box[data-check-boxes] > :where(.mx-field__body) > :where(.mx-field__box) > :where(.mx-list) > :where([role='group']) > :where(.mx-list__item) > .mx-list__check {
     inline-size: var(--_listbox-check-size, auto);
     block-size: var(--_listbox-check-size, auto);
     background-color: var(--_listbox-check-bg, transparent);
@@ -7285,7 +7285,7 @@
     color: var(--_listbox-check-color, inherit);
   }
 
-  .mx-list-box[data-check-boxes] > :where(.mx-field__box) > :where(.mx-list) > .mx-list__item[data-selected] > .mx-list__check, .mx-list-box[data-check-boxes] > :where(.mx-field__box) > :where(.mx-list) > :where([role='group']) > .mx-list__item[data-selected] > .mx-list__check {
+  .mx-list-box[data-check-boxes] > :where(.mx-field__body) > :where(.mx-field__box) > :where(.mx-list) > .mx-list__item[data-selected] > .mx-list__check, .mx-list-box[data-check-boxes] > :where(.mx-field__body) > :where(.mx-field__box) > :where(.mx-list) > :where([role='group']) > .mx-list__item[data-selected] > .mx-list__check {
     background-color: var(--_listbox-check-checked-bg, var(--_listbox-check-bg, transparent));
     border-block-start-color: var(--_listbox-check-checked-border-color, var(--_listbox-check-border-color, currentcolor));
     border-inline-end-color: var(--_listbox-check-checked-border-color, var(--_listbox-check-border-color, currentcolor));
@@ -7294,7 +7294,7 @@
     color: var(--_listbox-check-checked-color, var(--_listbox-check-color, inherit));
   }
 
-  .mx-list-box[data-check-boxes] > :where(.mx-field__box) > :where(.mx-list) > .mx-list__item[aria-disabled='true'] > .mx-list__check, .mx-list-box[data-check-boxes] > :where(.mx-field__box) > :where(.mx-list) > :where([role='group']) > .mx-list__item[aria-disabled='true'] > .mx-list__check {
+  .mx-list-box[data-check-boxes] > :where(.mx-field__body) > :where(.mx-field__box) > :where(.mx-list) > .mx-list__item[aria-disabled='true'] > .mx-list__check, .mx-list-box[data-check-boxes] > :where(.mx-field__body) > :where(.mx-field__box) > :where(.mx-list) > :where([role='group']) > .mx-list__item[aria-disabled='true'] > .mx-list__check {
     background-color: var(--_listbox-check-disabled-bg, var(--_listbox-check-bg, transparent));
     border-block-start-color: var(--_listbox-check-disabled-border-color, var(--_listbox-check-border-color, currentcolor));
     border-inline-end-color: var(--_listbox-check-disabled-border-color, var(--_listbox-check-border-color, currentcolor));
@@ -7302,7 +7302,7 @@
     border-inline-start-color: var(--_listbox-check-disabled-border-color, var(--_listbox-check-border-color, currentcolor));
   }
 
-  .mx-list-box[data-disabled][data-check-boxes] > :where(.mx-field__box) > :where(.mx-list) > .mx-list__item[data-selected] > .mx-list__check, .mx-list-box[data-disabled][data-check-boxes] > :where(.mx-field__box) > :where(.mx-list) > :where([role='group']) > .mx-list__item[data-selected] > .mx-list__check {
+  .mx-list-box[data-disabled][data-check-boxes] > :where(.mx-field__body) > :where(.mx-field__box) > :where(.mx-list) > .mx-list__item[data-selected] > .mx-list__check, .mx-list-box[data-disabled][data-check-boxes] > :where(.mx-field__body) > :where(.mx-field__box) > :where(.mx-list) > :where([role='group']) > .mx-list__item[data-selected] > .mx-list__check {
     background-color: var(--_listbox-check-checked-disabled-bg, var(--_listbox-check-checked-bg, var(--_listbox-check-bg, transparent)));
     border-block-start-color: var(--_listbox-check-checked-disabled-border-color, var(--_listbox-check-checked-border-color, var(--_listbox-check-border-color, currentcolor)));
     border-inline-end-color: var(--_listbox-check-checked-disabled-border-color, var(--_listbox-check-checked-border-color, var(--_listbox-check-border-color, currentcolor)));
@@ -7311,14 +7311,14 @@
     color: var(--_listbox-check-checked-disabled-color, var(--_listbox-check-checked-color, var(--_listbox-check-color, inherit)));
   }
 
-  .mx-list-box > :where(.mx-field__box) > .mx-list:is(:focus-visible, [data-keys]:focus) > .mx-list__item[data-active], .mx-list-box > :where(.mx-field__box) > .mx-list:is(:focus-visible, [data-keys]:focus) > :where([role='group']) > .mx-list__item[data-active] {
+  .mx-list-box > :where(.mx-field__body) > :where(.mx-field__box) > .mx-list:is(:focus-visible, [data-keys]:focus) > .mx-list__item[data-active], .mx-list-box > :where(.mx-field__body) > :where(.mx-field__box) > .mx-list:is(:focus-visible, [data-keys]:focus) > :where([role='group']) > .mx-list__item[data-active] {
     outline-style: solid;
     outline-width: var(--_listbox-keys-outline-width, 0px);
     outline-color: var(--_listbox-keys-outline-color, currentcolor);
     outline-offset: var(--_listbox-keys-outline-offset, 0px);
   }
 
-  .mx-list-box > :where(.mx-field__box) > .mx-list:not(:focus, :hover) > .mx-list__item[data-active]:not([data-selected]), .mx-list-box > :where(.mx-field__box) > .mx-list:not(:focus, :hover) > :where([role='group']) > .mx-list__item[data-active]:not([data-selected]) {
+  .mx-list-box > :where(.mx-field__body) > :where(.mx-field__box) > .mx-list:not(:focus, :hover) > .mx-list__item[data-active]:not([data-selected]), .mx-list-box > :where(.mx-field__body) > :where(.mx-field__box) > .mx-list:not(:focus, :hover) > :where([role='group']) > .mx-list__item[data-active]:not([data-selected]) {
     background-color: var(--_listbox-idle-bg, transparent);
   }
 
@@ -7927,7 +7927,7 @@
     outline-width: 0px;
   }
 
-  .mx-otp-input:not([data-readonly], [data-disabled], [data-invalid]) > .mx-field__box:hover .mx-otp-input__cell:not([data-active]) {
+  .mx-otp-input:not([data-readonly], [data-disabled], [data-invalid]) > :where(.mx-field__body) > .mx-field__box:hover .mx-otp-input__cell:not([data-active]) {
     border-block-start-color: var(--_otp-input-cell-hover-border-color, var(--_otp-input-cell-border-color, currentcolor));
     border-inline-end-color: var(--_otp-input-cell-hover-border-color, var(--_otp-input-cell-border-color, currentcolor));
     border-block-end-color: var(--_otp-input-cell-hover-border-color, var(--_otp-input-cell-border-bottom-color, var(--_otp-input-cell-border-color, currentcolor)));
@@ -8574,7 +8574,7 @@
     font-weight: var(--_field-label-font-weight);
   }
 
-  .mx-radio-group.mx-field > .mx-field__box {
+  .mx-radio-group.mx-field > :where(.mx-field__body) > .mx-field__box {
     min-block-size: 0px;
     font-size: var(--_text-size);
   }
@@ -12508,7 +12508,7 @@
     outline-offset: var(--_tabs-panel-focus-outline-offset, 0px);
   }
 
-  .mx-tag-box > .mx-field__box {
+  .mx-tag-box > :where(.mx-field__body) > .mx-field__box {
     padding-block-start: var(--_tagbox-inset);
     padding-block-end: var(--_tagbox-inset);
   }
@@ -12612,11 +12612,11 @@
     --_icon: var(--_tagbox-arrow-glyph-icon, none);
   }
 
-  .mx-tag-box[data-open] > :where(.mx-field__box) > * > .mx-tag-box__arrow > .mx-glyph {
+  .mx-tag-box[data-open] > :where(.mx-field__body) > :where(.mx-field__box) > * > .mx-tag-box__arrow > .mx-glyph {
     rotate: var(--_tagbox-arrow-glyph-open-rotate, none);
   }
 
-  .mx-text-area:is([data-resize='vertical'], [data-resize='both']):not([data-disabled]) > .mx-field__box > .mx-field__frame::after {
+  .mx-text-area:is([data-resize='vertical'], [data-resize='both']):not([data-disabled]) > :where(.mx-field__body) > .mx-field__box > .mx-field__frame::after {
     display: none;
   }
 

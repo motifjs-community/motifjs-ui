@@ -8,7 +8,7 @@
   }
 
   /* Icons and the prefix stay at the start, before the tags. */
-  .mx-tag-box > :where(.mx-field__box) > :is(.mx-field__icon, .mx-field__prefix) {
+  .mx-tag-box > :where(.mx-field__body) > :where(.mx-field__box) > :is(.mx-field__icon, .mx-field__prefix) {
     order: -1;
   }
 

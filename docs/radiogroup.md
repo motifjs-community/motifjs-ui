@@ -202,12 +202,12 @@ export default function States() {
 
   return (
     <>
-      <Stack orientation="horizontal" wrap align="center">
+      <Stack orientation="horizontal" align="control">
         <RadioGroup label="Pa&yment" orientation="horizontal" required validationGroup={group} items={['Card', 'Transfer', 'Cash']} x-model={() => s.payment} />
         <Button text="Pay" tone="accent" onclick={pay} />
         <output>{() => s.result}</output>
       </Stack>
-      <Stack orientation="horizontal" wrap align="center">
+      <Stack orientation="horizontal" align="control">
         <Button text="Toggle" variant="outline" onclick={() => (s.editable = !s.editable)} />
         <RadioGroup label="Read-only" readOnly={() => !s.editable} items={['Free', 'Pro']} value="Pro" />
         <RadioGroup label="Disabled" enabled={() => s.editable} items={['Free', 'Pro']} value="Pro" />

@@ -345,7 +345,7 @@ export default function FilterPanel() {
 
   return (
     <>
-      <Stack orientation="horizontal" wrap align="center">
+      <Stack orientation="horizontal" wrap align="control">
         <RadioGroup
           label="Rows"
           orientation="horizontal"

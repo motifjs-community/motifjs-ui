@@ -10,6 +10,7 @@ export { trackList } from './track-list';
 export type { StackProps } from './stack-props';
 export type { StackChildProps } from './stack-child-props';
 export type { StackJustify } from './stack-justify';
+export type { StackAlign } from './stack-align';
 export type { GridProps } from './grid-props';
 export type { GridCell } from './grid-cell';
 export type { GridTracks } from './grid-tracks';

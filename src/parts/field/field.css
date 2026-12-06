@@ -23,6 +23,12 @@
     inline-size: 100%;
   }
 
+  /* The box and the line under it, held together. It draws no box of its own: they are laid out as the field's own
+     children, until a row of fields gives them one place (a form row: the label on the labels' line, this under it). */
+  :where(.mx-field) > .mx-field__body {
+    display: contents;
+  }
+
   .mx-field[data-size='sm'] {
     --_height: var(--_field-height-sm);
     --_padding: var(--_field-padding-sm);
@@ -84,7 +90,8 @@
     inline-size: 100%;
   }
 
-  .mx-field[data-label-mode='side'] > :not(.mx-field__label) {
+  .mx-field[data-label-mode='side'] > :not(.mx-field__label, .mx-field__body),
+  .mx-field[data-label-mode='side'] > :where(.mx-field__body) > :not(.mx-field__label) {
     grid-column: 2;
   }
 
@@ -94,16 +101,16 @@
   }
 
   /* The text goes down under the label that moved up; the icons and the buttons stay in the middle of the box. */
-  .mx-field[data-label-mode='floating'] > .mx-field__box {
+  .mx-field[data-label-mode='floating'] > :where(.mx-field__body) > .mx-field__box {
     --_box-height: var(--_field-floating-height);
     --_lift: var(--_field-floating-padding);
   }
 
-  .mx-field[data-label-mode='floating'] > :where(.mx-field__box) > :is(.mx-field__control, .mx-field__prefix, .mx-field__suffix) {
+  .mx-field[data-label-mode='floating'] > :where(.mx-field__body) > :where(.mx-field__box) > :is(.mx-field__control, .mx-field__prefix, .mx-field__suffix) {
     align-self: flex-end;
   }
 
-  .mx-field[data-label-mode='floating'] > :where(.mx-field__box) > .mx-field__control {
+  .mx-field[data-label-mode='floating'] > :where(.mx-field__body) > :where(.mx-field__box) > .mx-field__control {
     margin-block-end: var(--_lift);
   }
 
@@ -140,7 +147,7 @@
   /* Box. Its border is clear room for the frame laid over it. The frame and the indicator lie under the
      content, so a focus ring inside the box is drawn over them. */
 
-  :where(.mx-field) > .mx-field__box {
+  :where(.mx-field) > :where(.mx-field__body) > .mx-field__box {
     --_under: -1;
     --_box-height: var(--_height);
     --_lift: 0px;
@@ -155,7 +162,7 @@
   }
 
   /* The state layer over the box's fill, and the ring around the box. */
-  :where(.mx-field) > .mx-field__box::before {
+  :where(.mx-field) > :where(.mx-field__body) > .mx-field__box::before {
     content: '';
     position: absolute;
     inset: calc(-1 * var(--_field-border-width));
@@ -164,7 +171,7 @@
     transition: opacity var(--mx-motion-duration-fast) var(--mx-motion-easing-standard);
   }
 
-  :where(.mx-field) > .mx-field__box::after {
+  :where(.mx-field) > :where(.mx-field__body) > .mx-field__box::after {
     content: '';
     position: absolute;
     inset: calc(-1 * var(--_field-border-width));
@@ -173,7 +180,7 @@
 
   /* The frame: the box's border, laid over it. Its pieces are there for a design language that cuts a
      notch for a floating label; otherwise they draw nothing and the frame is one border. */
-  :where(.mx-field > .mx-field__box) > .mx-field__frame {
+  :where(.mx-field > .mx-field__body > .mx-field__box) > .mx-field__frame {
     position: absolute;
     inset: calc(-1 * var(--_field-border-width));
     z-index: var(--_under);
@@ -183,38 +190,38 @@
   }
 
   /* Notch: the frame is drawn by its pieces, and the top opens under the label once it has moved up. */
-  .mx-field[data-notch][data-variant='outline'][data-label-mode='floating'] > .mx-field__box {
+  .mx-field[data-notch][data-variant='outline'][data-label-mode='floating'] > :where(.mx-field__body) > .mx-field__box {
     --_lift: 0px;
   }
 
-  .mx-field[data-notch][data-variant='outline'][data-label-mode='floating'] > :where(.mx-field__box) > :is(.mx-field__control, .mx-field__prefix, .mx-field__suffix) {
+  .mx-field[data-notch][data-variant='outline'][data-label-mode='floating'] > :where(.mx-field__body) > :where(.mx-field__box) > :is(.mx-field__control, .mx-field__prefix, .mx-field__suffix) {
     align-self: auto;
   }
 
-  .mx-field[data-notch][data-variant='outline'][data-label-mode='floating'] > :where(.mx-field__box) > .mx-field__frame {
+  .mx-field[data-notch][data-variant='outline'][data-label-mode='floating'] > :where(.mx-field__body) > :where(.mx-field__box) > .mx-field__frame {
     border-style: none;
   }
 
-  .mx-field[data-notch][data-variant='outline'][data-label-mode='floating'] > :where(.mx-field__box) > :where(.mx-field__frame) > :is(.mx-field__frame-start, .mx-field__frame-notch, .mx-field__frame-end) {
+  .mx-field[data-notch][data-variant='outline'][data-label-mode='floating'] > :where(.mx-field__body) > :where(.mx-field__box) > :where(.mx-field__frame) > :is(.mx-field__frame-start, .mx-field__frame-notch, .mx-field__frame-end) {
     box-sizing: border-box;
     transition: border-color var(--mx-motion-duration-fast) var(--mx-motion-easing-standard);
   }
 
-  .mx-field[data-notch][data-variant='outline'][data-label-mode='floating'] > :where(.mx-field__box) > :where(.mx-field__frame) > .mx-field__frame-start {
+  .mx-field[data-notch][data-variant='outline'][data-label-mode='floating'] > :where(.mx-field__body) > :where(.mx-field__box) > :where(.mx-field__frame) > .mx-field__frame-start {
     flex: none;
     inline-size: calc(var(--_padding-start) + var(--_field-border-width) - var(--_field-notch-gap));
   }
 
-  .mx-field[data-notch][data-variant='outline'][data-label-mode='floating'] > :where(.mx-field__box) > :where(.mx-field__frame) > .mx-field__frame-notch {
+  .mx-field[data-notch][data-variant='outline'][data-label-mode='floating'] > :where(.mx-field__body) > :where(.mx-field__box) > :where(.mx-field__frame) > .mx-field__frame-notch {
     flex: none;
   }
 
-  .mx-field[data-notch][data-variant='outline'][data-label-mode='floating'] > :where(.mx-field__box) > :where(.mx-field__frame) > .mx-field__frame-end {
+  .mx-field[data-notch][data-variant='outline'][data-label-mode='floating'] > :where(.mx-field__body) > :where(.mx-field__box) > :where(.mx-field__frame) > .mx-field__frame-end {
     flex: 1 1 auto;
   }
 
   .mx-field[data-notch][data-variant='outline'][data-label-mode='floating']:is(:focus-within, [data-filled], [data-placeholder], [data-prefix], [data-icon])
-    > :where(.mx-field__box)
+    > :where(.mx-field__body) > :where(.mx-field__box)
     > :where(.mx-field__frame)
     > .mx-field__frame-notch {
     --_notch-gap: var(--_field-notch-gap);
@@ -222,7 +229,7 @@
   }
 
   .mx-field[data-notch][data-variant='outline'][data-label-mode='floating']:is(:focus-within, [data-filled], [data-placeholder], [data-prefix], [data-icon])
-    > :where(.mx-field__box)
+    > :where(.mx-field__body) > :where(.mx-field__box)
     > :where(.mx-field__frame)
     > .mx-field__frame-notch::before {
     max-inline-size: none;
@@ -235,7 +242,7 @@
   }
 
   /* The label's text in the notch (drawn from `data-label`, so it is in no text and read by nobody): it gives the notch its width. */
-  :where(.mx-field > .mx-field__box > .mx-field__frame) > .mx-field__frame-notch::before {
+  :where(.mx-field > .mx-field__body > .mx-field__box > .mx-field__frame) > .mx-field__frame-notch::before {
     content: attr(data-label);
     display: block;
     max-inline-size: 0;
@@ -248,14 +255,14 @@
   }
 
   /* The indicator: over the frame's inside, its line drawn along the bottom. */
-  :where(.mx-field > .mx-field__box > .mx-field__frame) > .mx-field__indicator {
+  :where(.mx-field > .mx-field__body > .mx-field__box > .mx-field__frame) > .mx-field__indicator {
     position: absolute;
     inset: 0;
     z-index: var(--_under);
     transition: box-shadow var(--mx-motion-duration-fast) var(--mx-motion-easing-standard);
   }
 
-  :where(.mx-field > .mx-field__box) > .mx-field__control {
+  :where(.mx-field > .mx-field__body > .mx-field__box) > .mx-field__control {
     flex: 1 1 auto;
     min-inline-size: 0;
   }
@@ -265,7 +272,7 @@
      the top of the box, so there the input keeps its own height; check boxes, radios and the other
      inputs that are not text keep theirs too. */
   .mx-field:not([data-label-mode='floating'])
-    > .mx-field__box
+    > :where(.mx-field__body) > .mx-field__box
     > input.mx-field__control:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file']) {
     align-self: stretch;
   }
@@ -287,41 +294,41 @@
     box-shadow: none;
   }
 
-  .mx-field[data-align='center'] > :where(.mx-field__box) > .mx-field__input {
+  .mx-field[data-align='center'] > :where(.mx-field__body) > :where(.mx-field__box) > .mx-field__input {
     text-align: center;
   }
 
-  .mx-field[data-align='end'] > :where(.mx-field__box) > .mx-field__input {
+  .mx-field[data-align='end'] > :where(.mx-field__body) > :where(.mx-field__box) > .mx-field__input {
     text-align: end;
   }
 
-  :where(.mx-field > .mx-field__box) > .mx-field__icon {
+  :where(.mx-field > .mx-field__body > .mx-field__box) > .mx-field__icon {
     display: inline-flex;
     flex: none;
   }
 
-  :where(.mx-field > .mx-field__box) > .mx-field__icon > :is(img, svg, .mx-glyph) {
+  :where(.mx-field > .mx-field__body > .mx-field__box) > .mx-field__icon > :is(img, svg, .mx-glyph) {
     inline-size: 100%;
     block-size: 100%;
   }
 
-  :where(.mx-field > .mx-field__box) > :is(.mx-field__prefix, .mx-field__suffix) {
+  :where(.mx-field > .mx-field__body > .mx-field__box) > :is(.mx-field__prefix, .mx-field__suffix) {
     flex: none;
     white-space: nowrap;
   }
 
-  :where(.mx-field > .mx-field__box) > :is(.mx-field__start, .mx-field__tools, .mx-field__end, .mx-field__actions) {
+  :where(.mx-field > .mx-field__body > .mx-field__box) > :is(.mx-field__start, .mx-field__tools, .mx-field__end, .mx-field__actions) {
     display: inline-flex;
     flex: none;
     align-items: center;
   }
 
   /* Buttons at the edge sit close to it. */
-  :where(.mx-field > .mx-field__box) > .mx-field__frame + .mx-field__start {
+  :where(.mx-field > .mx-field__body > .mx-field__box) > .mx-field__frame + .mx-field__start {
     --_slot-start: calc(var(--_field-button-inset) - var(--_padding-start));
   }
 
-  :where(.mx-field) > .mx-field__box > :last-child:is(.mx-field__tools, .mx-field__end, .mx-field__actions) {
+  :where(.mx-field) > :where(.mx-field__body) > .mx-field__box > :last-child:is(.mx-field__tools, .mx-field__end, .mx-field__actions) {
     --_slot-end: calc(var(--_field-button-inset) - var(--_padding-end));
   }
 
@@ -335,7 +342,7 @@
     font: inherit;
   }
 
-  .mx-field:is(:not([data-filled]), [data-readonly], [data-disabled]) > :where(.mx-field__box) > * > .mx-field__clear {
+  .mx-field:is(:not([data-filled]), [data-readonly], [data-disabled]) > :where(.mx-field__body) > :where(.mx-field__box) > * > .mx-field__clear {
     display: none;
   }
 
@@ -350,12 +357,12 @@
 
   /* The line under the box. The message is a live region: it stays in the page, empty, so a new error is read out. */
 
-  :where(.mx-field > .mx-field__foot) > .mx-field__message {
+  :where(.mx-field > .mx-field__body > .mx-field__foot) > .mx-field__message {
     flex: 1 1 auto;
     min-inline-size: 0;
   }
 
-  :where(.mx-field > .mx-field__foot) > .mx-field__counter {
+  :where(.mx-field > .mx-field__body > .mx-field__foot) > .mx-field__counter {
     flex: none;
     font-variant-numeric: tabular-nums;
   }

@@ -115,6 +115,7 @@ const HOOKS = [
   ['.mx-field', 'The field. `data-size`, `data-variant`, `data-label-mode`, `data-invalid`, `data-readonly`, `data-disabled`, `data-filled`, `data-required`, `data-stretch`.'],
   ['.mx-text-box', 'Added by TextBox.'],
   ['.mx-field__label, .mx-field__box, .mx-field__input', 'The label, the box and the input.'],
+  ['.mx-field__body', 'The box and the line below it, held together. It draws no box of its own, so a row of a form or a `Stack` with `align="control"` can put the labels on one line and the boxes on the line under it.'],
   ['.mx-field__icon, .mx-field__prefix, .mx-field__suffix', 'The parts on either side of the input.'],
   ['.mx-field__button, .mx-text-box__clear, .mx-text-box__reveal', 'Buttons inside the box.'],
   ['.mx-field__message, .mx-field__counter', 'Help text below the box.'],

@@ -20,7 +20,7 @@ export default function Modes() {
     return (
         <Stack gap="md" style="inline-size: 100%">
             <FileUploader label="Photo" multiple={false} allowDrop={false} accept="image/*" upload={quick} uploadMode="button" x-model={() => s.one} />
-            <Stack orientation="horizontal" wrap align="center">
+            <Stack orientation="horizontal" align="control">
                 <FileUploader ref={(u: FileUploader) => (manual = u)} label="Logs" accept=".log,.txt" upload={quick} uploadMode="manual" />
                 <Button text="Send the logs" variant="outline" onclick={() => void manual.upload()} />
             </Stack>

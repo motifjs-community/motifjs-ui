@@ -45,7 +45,7 @@
   }
 
   /* The box holds the control and what is drawn over it, in one cell. */
-  .mx-toggle-field.mx-field > .mx-field__box {
+  .mx-toggle-field.mx-field > :where(.mx-field__body) > .mx-field__box {
     grid-area: control;
     display: grid;
     align-items: center;
@@ -53,16 +53,16 @@
     transition: none;
   }
 
-  .mx-toggle-field > .mx-field__box > * {
+  .mx-toggle-field > :where(.mx-field__body) > .mx-field__box > * {
     grid-area: 1 / 1;
   }
 
-  .mx-toggle-field.mx-field > .mx-field__foot {
+  .mx-toggle-field.mx-field > :where(.mx-field__body) > .mx-field__foot {
     grid-area: foot;
   }
 
   /* Text-field parts have no place next to a box. */
-  .mx-toggle-field > :where(.mx-field__box) > :is(.mx-field__icon, .mx-field__prefix, .mx-field__suffix, .mx-field__start, .mx-field__end) {
+  .mx-toggle-field > :where(.mx-field__body) > :where(.mx-field__box) > :is(.mx-field__icon, .mx-field__prefix, .mx-field__suffix, .mx-field__start, .mx-field__end) {
     display: none;
   }
 
@@ -113,7 +113,7 @@
 
   /* The ring around the box and its caption together (`focus-scope: item`): over the first row of the layout,
      standing out of it by its negative margins. */
-  .mx-check-box[data-focus-scope='item']:has(> .mx-field__box > .mx-check-box__input:focus-visible) {
+  .mx-check-box[data-focus-scope='item']:has(> :where(.mx-field__body) > .mx-field__box > .mx-check-box__input:focus-visible) {
     position: relative;
   }
 
@@ -127,7 +127,7 @@
   }
 
   /* The mark is drawn over the box (positioned, so it paints above it) and lets clicks through. */
-  .mx-check-box > .mx-field__box > .mx-check-box__mark {
+  .mx-check-box > :where(.mx-field__body) > .mx-field__box > .mx-check-box__mark {
     position: relative;
     display: grid;
     place-items: center;
@@ -138,7 +138,7 @@
 
   /* The halo around the box: out of the mark's grid, so a halo wider than the box neither grows the cell nor
      moves the mark; centred on the box (its middle on the box's middle, whatever its size), under the box and its mark. */
-  .mx-check-box > .mx-field__box > .mx-check-box__mark::before {
+  .mx-check-box > :where(.mx-field__body) > .mx-field__box > .mx-check-box__mark::before {
     content: '';
     position: absolute;
     inset: 50% auto auto 50%;

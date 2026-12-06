@@ -4,7 +4,7 @@
    here: the pieces, the lines and the parts of the popups are units of the editor's schema
    (`$units`), painted by units.css. */
 @layer mx.components {
-  .mx-expression-editor[data-multiline] > .mx-field__box {
+  .mx-expression-editor[data-multiline] > :where(.mx-field__body) > .mx-field__box {
     align-items: flex-start;
   }
 

@@ -59,11 +59,11 @@
     animation: mx-spinner-morph var(--_spinner-morph-duration) infinite;
   }
 
-  .mx-drop-down[data-loading] > :where(.mx-field__box) > * > .mx-drop-down__spinner {
+  .mx-drop-down[data-loading] > :where(.mx-field__body) > :where(.mx-field__box) > * > .mx-drop-down__spinner {
     display: block;
   }
 
-  .mx-drop-down[data-loading] > :where(.mx-field__box) > * > :is(.mx-drop-down__chevron, .mx-drop-down__clear) {
+  .mx-drop-down[data-loading] > :where(.mx-field__body) > :where(.mx-field__box) > * > :is(.mx-drop-down__chevron, .mx-drop-down__clear) {
     display: none;
   }
 

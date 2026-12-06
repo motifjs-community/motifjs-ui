@@ -63,7 +63,7 @@ export default function Options() {
         <Switch label="Swipe back closes" x-model={() => s.swipe} />
         <Switch label="Back button closes" x-model={() => s.back} />
       </Stack>
-      <Stack orientation="horizontal" wrap align="center" gap="lg">
+      <Stack orientation="horizontal" wrap align="control" gap="lg">
         <RadioGroup
           label="Edge"
           orientation="horizontal"

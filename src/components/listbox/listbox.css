@@ -6,23 +6,23 @@
    and the field's state attributes; the rows are the shared list's (data-active, data-selected,
    data-select-all, data-mixed). */
 @layer mx.components {
-  .mx-list-box > .mx-field__box {
+  .mx-list-box > :where(.mx-field__body) > .mx-field__box {
     flex-direction: column;
     align-items: stretch;
   }
 
-  .mx-list-box > :where(.mx-field__box) > .mx-field__control {
+  .mx-list-box > :where(.mx-field__body) > :where(.mx-field__box) > .mx-field__control {
     outline: none;
   }
 
   /* A disabled list cannot be focused, so it does not scroll either. */
-  .mx-list-box[data-disabled] > :where(.mx-field__box) > .mx-list {
+  .mx-list-box[data-disabled] > :where(.mx-field__body) > :where(.mx-field__box) > .mx-list {
     overflow: hidden;
   }
 
   /* By its own rows (in a group or not): a list box in an item's drawing keeps its own checks. */
-  .mx-list-box[data-check-boxes] > :where(.mx-field__box) > :where(.mx-list) > :where(.mx-list__item) > .mx-list__check,
-  .mx-list-box[data-check-boxes] > :where(.mx-field__box) > :where(.mx-list) > :where([role='group']) > :where(.mx-list__item) > .mx-list__check {
+  .mx-list-box[data-check-boxes] > :where(.mx-field__body) > :where(.mx-field__box) > :where(.mx-list) > :where(.mx-list__item) > .mx-list__check,
+  .mx-list-box[data-check-boxes] > :where(.mx-field__body) > :where(.mx-field__box) > :where(.mx-list) > :where([role='group']) > :where(.mx-list__item) > .mx-list__check {
     align-items: center;
     justify-content: center;
     visibility: visible;

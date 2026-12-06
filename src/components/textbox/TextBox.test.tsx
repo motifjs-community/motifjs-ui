@@ -73,6 +73,9 @@ describe('TextBox', () => {
     expect(message(jsx)).toBe('As on your ID');
     expect(input(jsx).getAttribute('aria-describedby')).toContain(jsx.element.querySelector('.mx-field__message')!.id);
     expect({ ...jsx.element.dataset }).toMatchObject({ size: 'md', variant: 'outline', labelMode: 'top' });
+    const parts = (e: Element) => Array.from(e.children, (c) => c.classList[0]);
+    expect(parts(jsx.element)).toEqual(['mx-field__label', 'mx-field__body']);
+    expect(parts(jsx.element.querySelector('.mx-field__body')!)).toEqual(['mx-field__box', 'mx-field__foot']);
 
     coded.value = 'Ankara';
     coded.size = 'lg';

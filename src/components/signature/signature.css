@@ -7,7 +7,7 @@
         max-inline-size: var(--_signature-width);
     }
 
-    .mx-signature > .mx-field__box {
+    .mx-signature > :where(.mx-field__body) > .mx-field__box {
         position: relative;
         inline-size: 100%;
     }

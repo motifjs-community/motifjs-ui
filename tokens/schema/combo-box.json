@@ -30,14 +30,14 @@
         "$description": "The arrow button (a field button: its hover, pressed and focus are the field's `button`); `open` while the list shows.",
         "selector": ".mx-combo-box__arrow",
         "states": {
-          "open": ".mx-combo-box[data-open] > :where(.mx-field__box) > * > .mx-combo-box__arrow"
+          "open": ".mx-combo-box[data-open] > :where(.mx-field__body) > :where(.mx-field__box) > * > .mx-combo-box__arrow"
         }
       },
       "arrow-glyph": {
         "$description": "The arrow button's glyph: `open` while the list shows.",
         "selector": ".mx-combo-box__arrow > .mx-glyph",
         "states": {
-          "open": ".mx-combo-box[data-open] > :where(.mx-field__box) > * > .mx-combo-box__arrow > .mx-glyph"
+          "open": ".mx-combo-box[data-open] > :where(.mx-field__body) > :where(.mx-field__box) > * > .mx-combo-box__arrow > .mx-glyph"
         }
       },
       "loading": {

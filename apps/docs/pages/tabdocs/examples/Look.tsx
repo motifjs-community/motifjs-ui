@@ -16,7 +16,7 @@ export default function Look() {
 
   return (
     <>
-      <Stack orientation="horizontal" wrap align="center" gap="lg">
+      <Stack orientation="horizontal" wrap align="control" gap="lg">
         <Button text="New mail" variant="outline" onclick={() => s.unread++} />
         <Button text="Read all" variant="outline" onclick={() => (s.unread = 0)} />
         <Button text={() => (s.errors ? 'Fix the build' : 'Break the build')} variant="outline" onclick={() => (s.errors = s.errors ? 0 : 2)} />

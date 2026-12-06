@@ -668,7 +668,7 @@
   }
 
   /* listbox: list — The list in the box: its check size, and its items' height and corners. */
-  .mx-list-box > :where(.mx-field__box) > .mx-list {
+  .mx-list-box > :where(.mx-field__body) > :where(.mx-field__box) > .mx-list {
     --_list-mark-size: var(--mx-listbox-list-mark-size);
     --_list-item-height: var(--mx-listbox-list-item-height);
     --_list-item-radius: var(--mx-listbox-list-item-radius);

@@ -60,7 +60,7 @@
 
   /* The thumb keeps its middle half a track height from its end, whatever its size in a state. It holds the halo
      (centred on it, under it and over the track) and an icon (centred in it). */
-  .mx-switch > .mx-field__box > .mx-switch__thumb {
+  .mx-switch > :where(.mx-field__body) > .mx-field__box > .mx-switch__thumb {
     --_size: var(--_size-rest);
     --_stretch: 0px;
 
@@ -95,7 +95,7 @@
   }
 
   /* A margin in percent is measured against the cell, that is the track. */
-  .mx-switch[data-state='checked'] > .mx-field__box > .mx-switch__thumb {
+  .mx-switch[data-state='checked'] > :where(.mx-field__body) > .mx-field__box > .mx-switch__thumb {
     margin-inline-start: calc(100% - var(--_track-height) / 2 - var(--_size) / 2 - var(--_stretch));
   }
 
@@ -109,7 +109,7 @@
     --_stretch: var(--_switch-thumb-stretch);
   }
 
-  .mx-switch > .mx-field__box > .mx-switch__text {
+  .mx-switch > :where(.mx-field__body) > .mx-field__box > .mx-switch__text {
     position: relative;
     display: grid;
     pointer-events: none;
@@ -125,20 +125,20 @@
   }
 
   /* Inside: the text sits on the side the thumb is not on. */
-  .mx-switch[data-state-text='inside'] > .mx-field__box > .mx-switch__text {
+  .mx-switch[data-state-text='inside'] > :where(.mx-field__body) > .mx-field__box > .mx-switch__text {
     padding-inline: calc(var(--_thumb) + 2 * var(--_inset)) var(--_switch-text-padding);
     transition: color var(--mx-motion-duration-fast) var(--mx-motion-easing-standard);
   }
 
-  .mx-switch[data-state-text='inside'][data-state='checked'] > .mx-field__box > .mx-switch__text {
+  .mx-switch[data-state-text='inside'][data-state='checked'] > :where(.mx-field__body) > .mx-field__box > .mx-switch__text {
     padding-inline: var(--_switch-text-padding) calc(var(--_thumb) + 2 * var(--_inset));
   }
 
-  .mx-switch[data-state-text='beside'] > .mx-field__box > .mx-switch__text {
+  .mx-switch[data-state-text='beside'] > :where(.mx-field__body) > .mx-field__box > .mx-switch__text {
     grid-area: 1 / 2;
   }
 
-  .mx-switch[data-state-text='none'] > .mx-field__box > .mx-switch__text {
+  .mx-switch[data-state-text='none'] > :where(.mx-field__body) > .mx-field__box > .mx-switch__text {
     display: none;
   }
 }

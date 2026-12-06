@@ -29,7 +29,7 @@ export default function Basic() {
         <Stack orientation="horizontal" wrap align="center">
             <Button ref={(b: Button) => (button = b)} text="Rename" variant="outline" />
             <Popover target={() => button} title="New name" showClose x-model={() => s.open}>
-                <Stack orientation="horizontal" wrap align="center">
+                <Stack orientation="horizontal" align="control">
                     <TextBox label="Name" x-model={() => s.name} />
                     <Button text="Save" tone="accent" onclick={() => ((s.saved = s.name), (s.open = false))} />
                 </Stack>

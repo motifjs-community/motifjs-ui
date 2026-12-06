@@ -21,6 +21,9 @@ import { FormLayout, type FormItem } from '@motifx-community/ui';
       </Section>
 
       <Section anchor="form" title="Form bound to an object">
+        <p>
+          <Rich text="The items of a row share lines: the labels sit on one line, at its bottom when one of them takes two lines, and every box, check box, switch and button of the row starts on the line under it. A field's help text or error stays under its own box." />
+        </p>
         <Example files={code('CustomerForm.tsx')} stack>
           <CustomerForm />
         </Example>

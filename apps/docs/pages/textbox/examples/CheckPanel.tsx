@@ -12,7 +12,7 @@ export default function CheckPanel() {
   };
 
   return (
-    <Stack orientation="horizontal" wrap align="center" ref={(c: Stack) => (panel = c)}>
+    <Stack orientation="horizontal" wrap align="control" ref={(c: Stack) => (panel = c)}>
       <TextBox label="First name" required />
       <TextBox label="Last name" required />
       <Button text="Check the panel" variant="outline" onclick={check} />

@@ -21,7 +21,7 @@ export default async function ({ page, base, check }) {
           await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
           const found = [];
           let measured = 0;
-          for (const box of document.querySelectorAll('.docs-main .mx-field > .mx-field__box')) {
+          for (const box of document.querySelectorAll('.docs-main .mx-field > .mx-field__body > .mx-field__box')) {
             const field = box.parentElement;
             if (!box.getClientRects().length || skip.some((name) => field.classList.contains(name))) continue;
             const style = getComputedStyle(box);

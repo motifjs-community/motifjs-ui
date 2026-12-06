@@ -30,7 +30,7 @@ export default function Tasks() {
 
   return (
     <>
-      <Stack orientation="horizontal" wrap align="end">
+      <Stack orientation="horizontal" align="control">
         <TextBox label="New task" x-model={() => form.title} />
         <Button text="Add" variant="outline" onclick={add} />
       </Stack>

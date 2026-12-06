@@ -280,7 +280,7 @@ export default function Cover() {
   return (
     <>
       <Panel class="pr-panel" variant="outline" padding="md" ref={(c: Panel) => (panel = c)}>
-        <Stack orientation="horizontal" wrap align="center">
+        <Stack orientation="horizontal" align="control">
           <TextBox label="Customer" value="Ada" />
           <Button text="Load orders" tone="accent" onclick={load} />
         </Stack>

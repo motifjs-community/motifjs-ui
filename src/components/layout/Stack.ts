@@ -3,11 +3,11 @@ import { Control } from '../../core/control';
 import { css, mark, put } from '../../core/part-writes';
 import { BreakpointFollow, isPerBreakpoint, type Breakpoint, type Responsive } from '../../core/responsive';
 import { ChildSettings } from './ChildSettings';
-import type { LayoutAlign } from './layout-align';
 import type { LayoutOrientation } from './layout-orientation';
 import type { LayoutSpace } from './layout-space';
 import { setPadding } from './set-padding';
 import { setSpace } from './set-space';
+import type { StackAlign } from './stack-align';
 import type { StackJustify } from './stack-justify';
 import type { StackProps } from './stack-props';
 
@@ -26,9 +26,11 @@ const RESPONSIVE = ['orientation', 'gap', 'padding', 'align', 'justify', 'wrap',
  * Children in a row or a column with a gap between them, aligned across the direction and spread
  * along it, with optional wrapping. A child that sets `grow` takes the free space. Every prop but `inline`, and `grow`,
  * also takes values per breakpoint of the room the stack is laid out in (`orientation={{ xs: 'vertical', md: 'horizontal' }}`).
+ * A row of controls aligns on the controls' line with `align="control"`: a button next to a field with a label sits
+ * on the field's box, not on its label.
  *
  * @example
- * <Stack orientation="horizontal" gap="sm" align="center">
+ * <Stack orientation="horizontal" gap="sm" align="control">
  *   <TextBox label="Search" grow />
  *   <Button text="Go" />
  * </Stack>
@@ -67,10 +69,10 @@ export class Stack extends Control<HTMLDivElement, StackProps> {
   set padding(value: Bind<Responsive<LayoutSpace> | undefined>) {
     this.assignProperty('padding', value);
   }
-  get align(): Responsive<LayoutAlign> {
-    return this.getProperty<Responsive<LayoutAlign> | undefined>('align') ?? 'stretch';
+  get align(): Responsive<StackAlign> {
+    return this.getProperty<Responsive<StackAlign> | undefined>('align') ?? 'stretch';
   }
-  set align(value: Bind<Responsive<LayoutAlign>>) {
+  set align(value: Bind<Responsive<StackAlign>>) {
     this.assignProperty('align', value);
   }
   get justify(): Responsive<StackJustify> {
@@ -123,25 +125,50 @@ export class Stack extends Control<HTMLDivElement, StackProps> {
       left: (child) => {
         css(child, 'flex-grow', '');
         mark(child, 'data-mx-grow', false);
+        this.renderColumns();
       },
     });
     return self[CHILDREN].addPresent();
   }
 
   private placeChild(child: ComponentBase): void {
-    const grow = this.at(this.settings.get(child, 'grow') as Responsive<boolean | number> | undefined);
-    const amount = grow === true ? 1 : typeof grow === 'number' && grow > 0 ? grow : 0;
+    const amount = this.growAmount(child);
     css(child, 'flex-grow', amount ? String(amount) : '');
     mark(child, 'data-mx-grow', !!amount);
+    this.renderColumns();
+  }
+
+  private growAmount(child: ComponentBase): number {
+    const grow = this.at(this.settings.get(child, 'grow') as Responsive<boolean | number> | undefined);
+    return grow === true ? 1 : typeof grow === 'number' && grow > 0 ? grow : 0;
+  }
+
+  /**
+   * A row on the controls' line is a grid, one column per child shown: there a child that grows takes the free space
+   * by its column, as its `grow` gives.
+   */
+  private renderColumns(): void {
+    const onLine =
+      this.at(this.peekProperty<Responsive<StackAlign>>('align')) === 'control' &&
+      this.at(this.peekProperty<Responsive<LayoutOrientation>>('orientation')) === 'horizontal' &&
+      !this.at(this.peekProperty<Responsive<boolean>>('wrap')) &&
+      !this.at(this.peekProperty<Responsive<boolean>>('reverse'));
+    const grows = onLine ? this.settings.children.filter((child) => child.isVisible).map((child) => this.growAmount(child)) : [];
+    css(this, 'grid-template-columns', grows.some((n) => n > 0) ? grows.map((n) => `minmax(0, ${n ? `${n}fr` : 'auto'})`).join(' ') : '');
+  }
+
+  protected override childVisibleChanged(): void {
+    this.renderColumns();
   }
 
   private renderLook(): void {
     put(this, 'data-orientation', this.at(this.peekProperty<Responsive<LayoutOrientation>>('orientation')) ?? 'vertical');
-    put(this, 'data-align', this.at(this.peekProperty<Responsive<LayoutAlign>>('align')) ?? 'stretch');
+    put(this, 'data-align', this.at(this.peekProperty<Responsive<StackAlign>>('align')) ?? 'stretch');
     put(this, 'data-justify', this.at(this.peekProperty<Responsive<StackJustify>>('justify')) ?? 'start');
     mark(this, 'data-wrap', !!this.at(this.peekProperty<Responsive<boolean>>('wrap')));
     mark(this, 'data-reverse', !!this.at(this.peekProperty<Responsive<boolean>>('reverse')));
     mark(this, 'data-inline', !!this.peekProperty('inline'));
+    this.renderColumns();
   }
 
   /** A value at the stack's breakpoint now: one per breakpoint starts following its width. */

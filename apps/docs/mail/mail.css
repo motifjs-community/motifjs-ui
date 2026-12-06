@@ -290,7 +290,7 @@ body {
   padding: 0 var(--mx-space-2) var(--mx-space-2);
 }
 
-.ml-list > .mx-field__box {
+.ml-list > :where(.mx-field__body) > .mx-field__box {
   flex: 1;
   min-block-size: 0;
 }
@@ -515,7 +515,7 @@ body {
   min-block-size: 8rem;
 }
 
-.ml-compose-text > .mx-field__box {
+.ml-compose-text > :where(.mx-field__body) > .mx-field__box {
   flex: 1;
 }
 

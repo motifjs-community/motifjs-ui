@@ -7,7 +7,7 @@
     "$units": {
       "box": {
         "$description": "The field's box as the tag box lays it out: the room above and below the tags (`inset`, which the tags' height follows).",
-        "selector": ".mx-tag-box > .mx-field__box",
+        "selector": ".mx-tag-box > :where(.mx-field__body) > .mx-field__box",
         "defaults": {
           "padding-block": "var(--_tagbox-inset)"
         }
@@ -62,14 +62,14 @@
         "$description": "The arrow button (a field button: its hover, pressed and focus are the field's `button`); `open` while the list shows.",
         "selector": ".mx-tag-box__arrow",
         "states": {
-          "open": ".mx-tag-box[data-open] > :where(.mx-field__box) > * > .mx-tag-box__arrow"
+          "open": ".mx-tag-box[data-open] > :where(.mx-field__body) > :where(.mx-field__box) > * > .mx-tag-box__arrow"
         }
       },
       "arrow-glyph": {
         "$description": "The arrow button's glyph: `open` while the list shows.",
         "selector": ".mx-tag-box__arrow > .mx-glyph",
         "states": {
-          "open": ".mx-tag-box[data-open] > :where(.mx-field__box) > * > .mx-tag-box__arrow > .mx-glyph"
+          "open": ".mx-tag-box[data-open] > :where(.mx-field__body) > :where(.mx-field__box) > * > .mx-tag-box__arrow > .mx-glyph"
         }
       }
     }

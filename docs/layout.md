@@ -110,6 +110,36 @@ export default function StackOptions() {
 }
 ```
 
+`align="control"` puts a row of controls on one line, as a form does: the labels above the fields share a line, every box, button and check box sits on the line under it, and a field's help text or error stays under its box. A child with `grow` still takes the free space. The row cannot wrap or run from the end; with `wrap` or `reverse` the children's bottom edges meet instead.
+
+```tsx
+import { reactive } from '@motifx/core';
+import { Button, CheckBox, DropDown, Stack, TextBox, type StackAlign } from '@motifx-community/ui';
+
+const ALIGNS: StackAlign[] = ['control', 'center', 'end'];
+
+/** A row of fields, a check box and a button on the controls' line, and the same row aligned in the middle or at the end. */
+export default function ControlLine() {
+  const s = reactive({ align: 'control' as StackAlign, help: true });
+  return (
+    <>
+      <Stack orientation="horizontal" wrap align="center" role="group" aria-label="Align">
+        {ALIGNS.map((a) => (
+          <Button key={a} text={a} size="sm" variant={() => (s.align === a ? 'solid' : 'ghost')} aria-pressed={() => s.align === a} onclick={() => (s.align = a)} />
+        ))}
+        <Button text="help text" size="sm" toggle x-model={() => s.help} variant="outline" />
+      </Stack>
+      <Stack orientation="horizontal" gap="sm" align={() => s.align}>
+        <TextBox label="Customer" placeholder="Name or city" helpText={() => (s.help ? 'Two letters at least' : '')} grow />
+        <DropDown label="Status" items={['Open', 'Shipped', 'Closed']} value="Open" />
+        <CheckBox label="Archived too" />
+        <Button text="Search" />
+      </Stack>
+    </>
+  );
+}
+```
+
 ## Spacing
 
 `gap` and `padding` accept a step from the spacing scale, a number of pixels, or any CSS length.
@@ -554,7 +584,7 @@ Every container also has the properties shared by `Control`: `enabled` and `disa
 | `orientation` | `Bind<Responsive<'horizontal' \| 'vertical'>>` | `'vertical'` | `horizontal` follows the reading direction. |
 | `gap` | `Bind<Responsive<LayoutSpace>>` | `layout.gap` | The space between children. |
 | `padding` | `Bind<Responsive<LayoutSpace>>` | — | The space inside the edges. |
-| `align` | `Bind<Responsive<LayoutAlign>>` | `'stretch'` | Alignment across the direction: `start`, `center`, `end`, `stretch` or `baseline`. |
+| `align` | `Bind<Responsive<StackAlign>>` | `'stretch'` | Alignment across the direction: `start`, `center`, `end`, `stretch`, `baseline`, or `control` for a row of controls on one line. |
 | `justify` | `Bind<Responsive<StackJustify>>` | `'start'` | Alignment along the direction: `start`, `center`, `end`, `space-between`, `space-around` or `space-evenly`. |
 | `wrap` | `Bind<Responsive<boolean>>` | `false` | Moves children that do not fit to a new line. |
 | `reverse` | `Bind<Responsive<boolean>>` | `false` | Lays out children from the opposite end. The Tab order stays in document order. |

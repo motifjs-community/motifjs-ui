@@ -19,7 +19,7 @@ export default function Sizing() {
 
   return (
     <>
-      <Stack orientation="horizontal" wrap align="center" gap="lg">
+      <Stack orientation="horizontal" wrap align="control" gap="lg">
         <RadioGroup
           label="Tab size"
           orientation="horizontal"

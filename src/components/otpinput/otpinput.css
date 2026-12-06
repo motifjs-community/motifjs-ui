@@ -28,7 +28,7 @@
         max-inline-size: 100%;
     }
 
-    .mx-otp-input > .mx-field__box {
+    .mx-otp-input > :where(.mx-field__body) > .mx-field__box {
         position: relative;
         inline-size: max-content;
         max-inline-size: 100%;

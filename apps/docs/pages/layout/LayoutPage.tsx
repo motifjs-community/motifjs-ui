@@ -1,6 +1,7 @@
 import { ApiTable, Code, Example, Rich, Section } from '../../shared/doc';
 import { sources } from '../../shared/sources';
 import AppShell from './examples/AppShell';
+import ControlLine from './examples/ControlLine';
 import Programmatic from './examples/Programmatic';
 import ResponsiveLayout from './examples/ResponsiveLayout';
 import GridForm from './examples/GridForm';
@@ -33,7 +34,7 @@ const STACK_PROPS = [
   ['orientation', "`Bind<Responsive<'horizontal' | 'vertical'>>`", "`'vertical'`", '`horizontal` follows the reading direction.'],
   ['gap', '`Bind<Responsive<LayoutSpace>>`', '`layout.gap`', 'The space between children.'],
   ['padding', '`Bind<Responsive<LayoutSpace>>`', '—', 'The space inside the edges.'],
-  ['align', '`Bind<Responsive<LayoutAlign>>`', "`'stretch'`", 'Alignment across the direction: `start`, `center`, `end`, `stretch` or `baseline`.'],
+  ['align', '`Bind<Responsive<StackAlign>>`', "`'stretch'`", 'Alignment across the direction: `start`, `center`, `end`, `stretch`, `baseline`, or `control` for a row of controls on one line.'],
   ['justify', '`Bind<Responsive<StackJustify>>`', "`'start'`", 'Alignment along the direction: `start`, `center`, `end`, `space-between`, `space-around` or `space-evenly`.'],
   ['wrap', '`Bind<Responsive<boolean>>`', '`false`', 'Moves children that do not fit to a new line.'],
   ['reverse', '`Bind<Responsive<boolean>>`', '`false`', 'Lays out children from the opposite end. The Tab order stays in document order.'],
@@ -191,6 +192,12 @@ import { Stack, Grid, Panel, GroupBox, DockPanel, SplitContainer, type LayoutSpa
         </p>
         <Example files={code('StackOptions.tsx')} stack>
           <StackOptions />
+        </Example>
+        <p>
+          <Rich text={"`align=\"control\"` puts a row of controls on one line, as a form does: the labels above the fields share a line, every box, button and check box sits on the line under it, and a field's help text or error stays under its box. A child with `grow` still takes the free space. The row cannot wrap or run from the end; with `wrap` or `reverse` the children's bottom edges meet instead."} />
+        </p>
+        <Example title="Controls on one line" files={code('ControlLine.tsx')} stack>
+          <ControlLine />
         </Example>
       </Section>
 

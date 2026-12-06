@@ -9,7 +9,7 @@ export default function Limits() {
     const s = reactive({ stay: [null, null] as DateRange, told: '' });
     let box!: DateRangeBox;
     return (
-        <Stack orientation="horizontal" wrap align="center">
+        <Stack orientation="horizontal" align="control">
             <DateRangeBox
                 ref={(b: DateRangeBox) => (box = b)}
                 label="Stay"

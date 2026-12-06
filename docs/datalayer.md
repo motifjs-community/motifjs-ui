@@ -219,7 +219,7 @@ export default function Overview() {
 
   return (
     <>
-      <Stack orientation="horizontal" wrap align="end">
+      <Stack orientation="horizontal" wrap align="control">
         <TextBox label="Search" placeholder="Customer or city" updateOn="input" onValueChanged={(e) => source.search(String(e.value ?? ''))} />
         <Button text="Add an order" variant="outline" onclick={add} />
         <output>{() => `${s.total.toLocaleString('en')} orders`}</output>

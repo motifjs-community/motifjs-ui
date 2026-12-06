@@ -12,6 +12,8 @@ import { FormLayout, type FormItem } from '@motifx-community/ui';
 
 ## Form bound to an object
 
+The items of a row share lines: the labels sit on one line, at its bottom when one of them takes two lines, and every box, check box, switch and button of the row starts on the line under it. A field's help text or error stays under its own box.
+
 ```tsx
 import { reactive } from '@motifx/core';
 import { FormLayout, type FormItem } from '@motifx-community/ui';

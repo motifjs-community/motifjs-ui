@@ -1,6 +1,12 @@
 /* FormLayout: the fields of an object on a grid of columns; groups under captions. A group's card and
    its caption are units (units.css); the fields' label column is the form layout's field place. This
-   file only places them. */
+   file only places them.
+
+   A row of items is three lines of the grid, shared by every item in it: the gap above the row (none above the
+   first), the labels' line and the line of the boxes. A field with its label above puts the label on the labels' line
+   and its box, with the line under it, on the boxes' line; everything else in a row (a button, a check box or a
+   switch, a field whose label is beside or inside its box, a group, tabs, a template) sits on the boxes' line. So
+   every box of a row starts on one line whether its item has a label or not, a label of two lines included. */
 @layer mx.components {
   .mx-form-layout {
     display: block;
@@ -9,7 +15,9 @@
   .mx-form-layout__grid {
     display: grid;
     grid-template-columns: repeat(var(--_form-columns, 1), minmax(0, 1fr));
-    gap: var(--_form-layout-row-gap) var(--_form-layout-column-gap);
+    grid-template-rows: 0 auto auto;
+    grid-auto-rows: var(--_form-layout-row-gap) auto auto;
+    column-gap: var(--_form-layout-column-gap);
     align-items: start;
   }
 
@@ -27,6 +35,11 @@
 
   .mx-form-layout__item {
     grid-column: span var(--_form-span, 1);
+    grid-row: span 3;
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
     min-inline-size: 0;
   }
 
@@ -34,9 +47,35 @@
     grid-column: 1 / -1;
   }
 
-  /* Buttons sit on the line of the fields' boxes. */
-  .mx-form-layout__item[data-kind='button'] {
+  .mx-form-layout__item > * {
+    grid-row: 3;
+  }
+
+  /* A button keeps its own width. */
+  .mx-form-layout__item[data-kind='button'] > * {
+    justify-self: start;
+  }
+
+  .mx-form-layout__item > .mx-field[data-label-mode='top']:not(.mx-toggle-field):has(> .mx-field__label) {
+    display: grid;
+    grid-row: 2 / span 2;
+    grid-template-rows: subgrid;
+  }
+
+  /* A label of one line next to one of two stays on its box. */
+  .mx-form-layout__item > .mx-field[data-label-mode='top']:not(.mx-toggle-field) > .mx-field__label {
     align-self: end;
+  }
+
+  .mx-form-layout__item > .mx-field[data-label-mode='top']:not(.mx-toggle-field) > .mx-field__body {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* A check box or a switch: the line of its control as high as a box of its size, so the control sits in the middle
+     of the boxes beside it. */
+  .mx-form-layout__item > .mx-toggle-field.mx-field[data-label-mode] {
+    grid-template-rows: minmax(var(--_height), auto);
   }
 
   .mx-form-layout__group {

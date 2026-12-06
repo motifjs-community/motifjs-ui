@@ -156,7 +156,7 @@ export default async function ({ page, base, check }) {
       floated.evaluate((el) => {
         const rect = (selector) => el.querySelector(selector).getBoundingClientRect();
         const label = rect(':scope > .mx-field__label');
-        const box = rect(':scope > .mx-field__box');
+        const box = rect(':scope > .mx-field__body > .mx-field__box');
         const text = rect('.mx-html-editor__surface');
         const bar = rect('.mx-html-editor__bar');
         return { mode: el.getAttribute('data-label-mode'), above: label.bottom <= box.top + 1, fills: text.width >= bar.width - 1 && text.left - box.left < 40, text: Math.round(text.width), bar: Math.round(bar.width) };

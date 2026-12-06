@@ -6,6 +6,29 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- `Stack`: `align="control"` puts a row of controls on one line, as a form does. The labels above the fields share a
+  line, and every box, button, check box and switch sits on the line under it, so a button next to a field with a
+  label is on the field's box, not on its label. A field's help text or error stays under its box, a child with
+  `grow` takes the free space by its column, and a short row gives way as a row does. A row that wraps or runs from
+  the end cannot share lines: with `wrap` or `reverse` the children's bottom edges meet. `StackAlign` is the new type
+  of `align`.
+
+### Changed
+
+- `FormLayout`: the items of a row share lines. Every label of a row sits on one line, at its bottom when one of
+  them takes two lines, and every box, check box, switch and button starts on the line under it; a label of two lines
+  moved its own box down and a check box, a switch or a button stood level with the labels. A check box or a switch
+  sits in the middle of the boxes beside it, also where they are taller than it. A field's help text or error stays
+  under its own box.
+- Fields: the box and the line under it are held in a new part, `.mx-field__body` (`display: contents`), between the
+  field and them: `.mx-field > .mx-field__body > .mx-field__box` and `.mx-field__foot`. CSS that reached the box or
+  the foot as a child of the field (`.mx-field > .mx-field__box`) reaches it through the body now. `FileUploader`'s
+  list of files is in the body too, under the help text.
+- The docs examples that put a field with a label beside a button, a check box or a switch in a row use
+  `align="control"`: on one line where the row fits on a phone, with `wrap` where it does not.
+
 ## [0.1.0-beta.26] - 2026-12-05
 
 Needs `@motifx/core` 1.2.0-rc.31, `@motifx-community/data` 0.1.0-beta.3 and `@motifx-community/design-system`

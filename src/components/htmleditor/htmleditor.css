@@ -3,7 +3,7 @@
    from the design language (the blocks as Markdown's). Blocks of a container (the text, a quote, an item, a cell)
    follow one another `flow-gap` apart; the browser's own margins of these elements are taken off first. */
 @layer mx.components {
-  .mx-html-editor > .mx-field__box {
+  .mx-html-editor > :where(.mx-field__body) > .mx-field__box {
     flex-direction: column;
     align-items: stretch;
   }
@@ -22,7 +22,7 @@
     pointer-events: auto;
   }
 
-  .mx-html-editor.mx-field[data-label-mode='floating'] > .mx-field__box > :is(.mx-html-editor__surface, .mx-html-editor__source) {
+  .mx-html-editor.mx-field[data-label-mode='floating'] > :where(.mx-field__body) > .mx-field__box > :is(.mx-html-editor__surface, .mx-html-editor__source) {
     align-self: stretch;
     margin-block-end: 0;
   }
@@ -76,12 +76,12 @@
     min-block-size: 0;
   }
 
-  .mx-html-editor[data-fill] > .mx-field__box {
+  .mx-html-editor[data-fill] > :where(.mx-field__body) > .mx-field__box {
     flex: 1 1 auto;
     min-block-size: 0;
   }
 
-  .mx-html-editor[data-fill] > .mx-field__box > :is(.mx-html-editor__surface, .mx-html-editor__source) {
+  .mx-html-editor[data-fill] > :where(.mx-field__body) > .mx-field__box > :is(.mx-html-editor__surface, .mx-html-editor__source) {
     flex: 1 1 0;
     min-block-size: 0;
     resize: none;
@@ -92,7 +92,7 @@
     grid-template-rows: minmax(0, 1fr) auto;
   }
 
-  .mx-html-editor[data-fill][data-label-mode='side'] > .mx-field__box {
+  .mx-html-editor[data-fill][data-label-mode='side'] > :where(.mx-field__body) > .mx-field__box {
     align-self: stretch;
   }
 

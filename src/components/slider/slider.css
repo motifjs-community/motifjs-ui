@@ -40,7 +40,7 @@
   }
 
   /* The field's box only holds the parts here: no text-field look (the `field` place). */
-  .mx-slider[data-orientation='vertical'] > .mx-field__box {
+  .mx-slider[data-orientation='vertical'] > :where(.mx-field__body) > .mx-field__box {
     justify-content: center;
   }
 

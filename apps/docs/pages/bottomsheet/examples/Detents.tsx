@@ -27,7 +27,7 @@ export default function Detents() {
         <Switch label="Swipe down closes" x-model={() => s.swipe} />
         <Switch label="Back button closes" x-model={() => s.back} />
       </Stack>
-      <Stack orientation="horizontal" wrap align="center">
+      <Stack orientation="horizontal" align="control">
         <RadioGroup
           label="Height"
           orientation="horizontal"

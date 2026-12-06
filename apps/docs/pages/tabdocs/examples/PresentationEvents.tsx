@@ -50,7 +50,7 @@ export default function PresentationEvents() {
 
   return (
     <>
-      <Stack orientation="horizontal" wrap align="center" gap="lg">
+      <Stack orientation="horizontal" wrap align="control" gap="lg">
         <RadioGroup
           label="Presentation"
           orientation="horizontal"

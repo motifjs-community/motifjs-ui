@@ -1,9 +1,9 @@
 import type { Bind } from '@motifx/core';
 import type { ControlProps } from '../../core/control';
 import type { Responsive } from '../../core/responsive';
-import type { LayoutAlign } from './layout-align';
 import type { LayoutOrientation } from './layout-orientation';
 import type { LayoutSpace } from './layout-space';
+import type { StackAlign } from './stack-align';
 import type { StackJustify } from './stack-justify';
 
 /** Props of `Stack`: the shared `ControlProps` plus its own. Each prop is also a settable, reactive property. */
@@ -14,8 +14,12 @@ export interface StackProps extends ControlProps {
   gap?: Bind<Responsive<LayoutSpace>>;
   /** The space inside the edges, one to four values as in CSS. There is none by default. */
   padding?: Bind<Responsive<LayoutSpace>>;
-  /** The alignment across the direction. The default is `'stretch'`. */
-  align?: Bind<Responsive<LayoutAlign>>;
+  /**
+   * The alignment across the direction. The default is `'stretch'`. `'control'` puts a row on the controls' line: the
+   * labels above the fields on one line, every box, button and check box on the line under it. A row that wraps or
+   * runs from the end cannot share lines: there the children's bottom edges meet instead.
+   */
+  align?: Bind<Responsive<StackAlign>>;
   /** The alignment along the direction. The default is `'start'`. */
   justify?: Bind<Responsive<StackJustify>>;
   /** Moves children that do not fit to a new line. The default is `false`. */

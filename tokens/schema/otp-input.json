@@ -88,7 +88,7 @@
         "$description": "A box: `hover`, `active` where the caret is, `filled` with a character, `invalid`, `invalid-active`, `disabled`, `readonly`.",
         "selector": ".mx-otp-input__cell",
         "states": {
-          "hover": ".mx-otp-input:not([data-readonly], [data-disabled], [data-invalid]) > .mx-field__box:hover .mx-otp-input__cell:not([data-active])",
+          "hover": ".mx-otp-input:not([data-readonly], [data-disabled], [data-invalid]) > :where(.mx-field__body) > .mx-field__box:hover .mx-otp-input__cell:not([data-active])",
           "filled": ".mx-otp-input__cell[data-filled]",
           "active": ".mx-otp-input__cell[data-active]",
           "invalid": ".mx-otp-input[data-invalid] .mx-otp-input__cell",

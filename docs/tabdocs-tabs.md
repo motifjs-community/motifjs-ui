@@ -581,7 +581,7 @@ export default function Pinning() {
 
   return (
     <>
-      <Stack orientation="horizontal" wrap align="center" gap="lg">
+      <Stack orientation="horizontal" wrap align="control" gap="lg">
         <RadioGroup
           label="Pinned tab size"
           orientation="horizontal"
@@ -633,7 +633,7 @@ export default function Sizing() {
 
   return (
     <>
-      <Stack orientation="horizontal" wrap align="center" gap="lg">
+      <Stack orientation="horizontal" wrap align="control" gap="lg">
         <RadioGroup
           label="Tab size"
           orientation="horizontal"
@@ -768,7 +768,7 @@ export default function Look() {
 
   return (
     <>
-      <Stack orientation="horizontal" wrap align="center" gap="lg">
+      <Stack orientation="horizontal" wrap align="control" gap="lg">
         <Button text="New mail" variant="outline" onclick={() => s.unread++} />
         <Button text="Read all" variant="outline" onclick={() => (s.unread = 0)} />
         <Button text={() => (s.errors ? 'Fix the build' : 'Break the build')} variant="outline" onclick={() => (s.errors = s.errors ? 0 : 2)} />

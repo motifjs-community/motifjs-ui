@@ -186,7 +186,7 @@ export default function Limits() {
   const s = reactive({ max: '1', notOps: true, nested: true });
   return (
     <>
-      <Stack orientation="horizontal" wrap align="center">
+      <Stack orientation="horizontal" wrap align="control">
         <RadioGroup
           label="maxGroupLevel"
           orientation="horizontal"

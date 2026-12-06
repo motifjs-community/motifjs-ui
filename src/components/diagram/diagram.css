@@ -429,7 +429,7 @@
     align-items: center;
   }
 
-  .mx-diagram__table-row > .mx-diagram__table-check.mx-field > .mx-field__box {
+  .mx-diagram__table-row > .mx-diagram__table-check.mx-field > :where(.mx-field__body) > .mx-field__box {
     min-block-size: 0;
   }
 

@@ -9318,7 +9318,7 @@ export default function CheckPanel() {
   };
 
   return (
-    <Stack orientation="horizontal" wrap align="center" ref={(c: Stack) => (panel = c)}>
+    <Stack orientation="horizontal" wrap align="control" ref={(c: Stack) => (panel = c)}>
       <TextBox label="First name" required />
       <TextBox label="Last name" required />
       <Button text="Check the panel" variant="outline" onclick={check} />
@@ -9400,6 +9400,7 @@ export default function Localization() {
 | `.mx-field` | The field. `data-size`, `data-variant`, `data-label-mode`, `data-invalid`, `data-readonly`, `data-disabled`, `data-filled`, `data-required`, `data-stretch`. |
 | `.mx-text-box` | Added by TextBox. |
 | `.mx-field__label, .mx-field__box, .mx-field__input` | The label, the box and the input. |
+| `.mx-field__body` | The box and the line below it, held together. It draws no box of its own, so a row of a form or a `Stack` with `align="control"` can put the labels on one line and the boxes on the line under it. |
 | `.mx-field__icon, .mx-field__prefix, .mx-field__suffix` | The parts on either side of the input. |
 | `.mx-field__button, .mx-text-box__clear, .mx-text-box__reveal` | Buttons inside the box. |
 | `.mx-field__message, .mx-field__counter` | Help text below the box. |
@@ -11425,7 +11426,7 @@ export default function Programmatic() {
                 <DateRangeBox label="Stay" x-model={() => s.stay} clearButton />
                 <output class="dr-stay">{() => `${say(s.stay[0])} to ${say(s.stay[1])}`}</output>
             </Stack>
-            <Stack orientation="horizontal" wrap align="center">
+            <Stack orientation="horizontal" wrap align="control">
                 <span onConfig={c => c.controls.add(coded)} />
                 <Button text="This week" variant="outline" onclick={() => (coded.value = [new Date(2026, 2, 16), new Date(2026, 2, 22)])} />
                 <output class="dr-told">{() => s.told}</output>
@@ -11485,7 +11486,7 @@ export default function Limits() {
     const s = reactive({ stay: [null, null] as DateRange, told: '' });
     let box!: DateRangeBox;
     return (
-        <Stack orientation="horizontal" wrap align="center">
+        <Stack orientation="horizontal" align="control">
             <DateRangeBox
                 ref={(b: DateRangeBox) => (box = b)}
                 label="Stay"
@@ -13046,7 +13047,7 @@ export default function Modes() {
     return (
         <Stack gap="md" style="inline-size: 100%">
             <FileUploader label="Photo" multiple={false} allowDrop={false} accept="image/*" upload={quick} uploadMode="button" x-model={() => s.one} />
-            <Stack orientation="horizontal" wrap align="center">
+            <Stack orientation="horizontal" align="control">
                 <FileUploader ref={(u: FileUploader) => (manual = u)} label="Logs" accept=".log,.txt" upload={quick} uploadMode="manual" />
                 <Button text="Send the logs" variant="outline" onclick={() => void manual.upload()} />
             </Stack>
@@ -14350,12 +14351,12 @@ export default function States() {
 
   return (
     <>
-      <Stack orientation="horizontal" wrap align="center">
+      <Stack orientation="horizontal" align="control">
         <RadioGroup label="Pa&yment" orientation="horizontal" required validationGroup={group} items={['Card', 'Transfer', 'Cash']} x-model={() => s.payment} />
         <Button text="Pay" tone="accent" onclick={pay} />
         <output>{() => s.result}</output>
       </Stack>
-      <Stack orientation="horizontal" wrap align="center">
+      <Stack orientation="horizontal" align="control">
         <Button text="Toggle" variant="outline" onclick={() => (s.editable = !s.editable)} />
         <RadioGroup label="Read-only" readOnly={() => !s.editable} items={['Free', 'Pro']} value="Pro" />
         <RadioGroup label="Disabled" enabled={() => s.editable} items={['Free', 'Pro']} value="Pro" />
@@ -15677,7 +15678,7 @@ export default function Cover() {
   return (
     <>
       <Panel class="pr-panel" variant="outline" padding="md" ref={(c: Panel) => (panel = c)}>
-        <Stack orientation="horizontal" wrap align="center">
+        <Stack orientation="horizontal" align="control">
           <TextBox label="Customer" value="Ada" />
           <Button text="Load orders" tone="accent" onclick={load} />
         </Stack>
@@ -16182,7 +16183,7 @@ export default function Basic() {
         <Stack orientation="horizontal" wrap align="center">
             <Button ref={(b: Button) => (button = b)} text="Rename" variant="outline" />
             <Popover target={() => button} title="New name" showClose x-model={() => s.open}>
-                <Stack orientation="horizontal" wrap align="center">
+                <Stack orientation="horizontal" align="control">
                     <TextBox label="Name" x-model={() => s.name} />
                     <Button text="Save" tone="accent" onclick={() => ((s.saved = s.name), (s.open = false))} />
                 </Stack>
@@ -16419,7 +16420,7 @@ export default function Container() {
     return (
         <Stack gap="md" style="inline-size: 100%">
             <Panel class="lp-panel" variant="outline" padding="md" style="min-block-size: 10rem" ref={(c: Panel) => (panel = c)}>
-                <Stack orientation="horizontal" wrap align="center">
+                <Stack orientation="horizontal" align="control">
                     <TextBox label="Customer" value="Ada" />
                     <Button text="Load orders" tone="accent" onclick={load} />
                 </Stack>
@@ -24268,7 +24269,7 @@ export default function Detents() {
         <Switch label="Swipe down closes" x-model={() => s.swipe} />
         <Switch label="Back button closes" x-model={() => s.back} />
       </Stack>
-      <Stack orientation="horizontal" wrap align="center">
+      <Stack orientation="horizontal" align="control">
         <RadioGroup
           label="Height"
           orientation="horizontal"
@@ -24566,7 +24567,7 @@ export default function Options() {
         <Switch label="Swipe back closes" x-model={() => s.swipe} />
         <Switch label="Back button closes" x-model={() => s.back} />
       </Stack>
-      <Stack orientation="horizontal" wrap align="center" gap="lg">
+      <Stack orientation="horizontal" wrap align="control" gap="lg">
         <RadioGroup
           label="Edge"
           orientation="horizontal"
@@ -25068,6 +25069,36 @@ export default function StackOptions() {
 }
 ```
 
+`align="control"` puts a row of controls on one line, as a form does: the labels above the fields share a line, every box, button and check box sits on the line under it, and a field's help text or error stays under its box. A child with `grow` still takes the free space. The row cannot wrap or run from the end; with `wrap` or `reverse` the children's bottom edges meet instead.
+
+```tsx
+import { reactive } from '@motifx/core';
+import { Button, CheckBox, DropDown, Stack, TextBox, type StackAlign } from '@motifx-community/ui';
+
+const ALIGNS: StackAlign[] = ['control', 'center', 'end'];
+
+/** A row of fields, a check box and a button on the controls' line, and the same row aligned in the middle or at the end. */
+export default function ControlLine() {
+  const s = reactive({ align: 'control' as StackAlign, help: true });
+  return (
+    <>
+      <Stack orientation="horizontal" wrap align="center" role="group" aria-label="Align">
+        {ALIGNS.map((a) => (
+          <Button key={a} text={a} size="sm" variant={() => (s.align === a ? 'solid' : 'ghost')} aria-pressed={() => s.align === a} onclick={() => (s.align = a)} />
+        ))}
+        <Button text="help text" size="sm" toggle x-model={() => s.help} variant="outline" />
+      </Stack>
+      <Stack orientation="horizontal" gap="sm" align={() => s.align}>
+        <TextBox label="Customer" placeholder="Name or city" helpText={() => (s.help ? 'Two letters at least' : '')} grow />
+        <DropDown label="Status" items={['Open', 'Shipped', 'Closed']} value="Open" />
+        <CheckBox label="Archived too" />
+        <Button text="Search" />
+      </Stack>
+    </>
+  );
+}
+```
+
 ## Spacing
 
 `gap` and `padding` accept a step from the spacing scale, a number of pixels, or any CSS length.
@@ -25512,7 +25543,7 @@ Every container also has the properties shared by `Control`: `enabled` and `disa
 | `orientation` | `Bind<Responsive<'horizontal' \| 'vertical'>>` | `'vertical'` | `horizontal` follows the reading direction. |
 | `gap` | `Bind<Responsive<LayoutSpace>>` | `layout.gap` | The space between children. |
 | `padding` | `Bind<Responsive<LayoutSpace>>` | — | The space inside the edges. |
-| `align` | `Bind<Responsive<LayoutAlign>>` | `'stretch'` | Alignment across the direction: `start`, `center`, `end`, `stretch` or `baseline`. |
+| `align` | `Bind<Responsive<StackAlign>>` | `'stretch'` | Alignment across the direction: `start`, `center`, `end`, `stretch`, `baseline`, or `control` for a row of controls on one line. |
 | `justify` | `Bind<Responsive<StackJustify>>` | `'start'` | Alignment along the direction: `start`, `center`, `end`, `space-between`, `space-around` or `space-evenly`. |
 | `wrap` | `Bind<Responsive<boolean>>` | `false` | Moves children that do not fit to a new line. |
 | `reverse` | `Bind<Responsive<boolean>>` | `false` | Lays out children from the opposite end. The Tab order stays in document order. |
@@ -26607,6 +26638,8 @@ import { FormLayout, type FormItem } from '@motifx-community/ui';
 ```
 
 ## Form bound to an object
+
+The items of a row share lines: the labels sit on one line, at its bottom when one of them takes two lines, and every box, check box, switch and button of the row starts on the line under it. A field's help text or error stays under its own box.
 
 ```tsx
 import { reactive } from '@motifx/core';
@@ -32394,7 +32427,7 @@ export default function Limits() {
   const s = reactive({ max: '1', notOps: true, nested: true });
   return (
     <>
-      <Stack orientation="horizontal" wrap align="center">
+      <Stack orientation="horizontal" wrap align="control">
         <RadioGroup
           label="maxGroupLevel"
           orientation="horizontal"
@@ -33633,7 +33666,7 @@ export default function Room() {
 
     return (
         <Stack gap="md" style="inline-size: 100%">
-            <Stack orientation="horizontal" gap="lg" wrap align="center">
+            <Stack orientation="horizontal" gap="lg" wrap align="control">
                 <Slider label="Width" min={220} max={900} step={10} x-model={() => s.width} style="inline-size: 16rem" />
                 <ButtonGroup
                     label="Layout"
@@ -37622,7 +37655,7 @@ export default function Pinning() {
 
   return (
     <>
-      <Stack orientation="horizontal" wrap align="center" gap="lg">
+      <Stack orientation="horizontal" wrap align="control" gap="lg">
         <RadioGroup
           label="Pinned tab size"
           orientation="horizontal"
@@ -37674,7 +37707,7 @@ export default function Sizing() {
 
   return (
     <>
-      <Stack orientation="horizontal" wrap align="center" gap="lg">
+      <Stack orientation="horizontal" wrap align="control" gap="lg">
         <RadioGroup
           label="Tab size"
           orientation="horizontal"
@@ -37809,7 +37842,7 @@ export default function Look() {
 
   return (
     <>
-      <Stack orientation="horizontal" wrap align="center" gap="lg">
+      <Stack orientation="horizontal" wrap align="control" gap="lg">
         <Button text="New mail" variant="outline" onclick={() => s.unread++} />
         <Button text="Read all" variant="outline" onclick={() => (s.unread = 0)} />
         <Button text={() => (s.errors ? 'Fix the build' : 'Break the build')} variant="outline" onclick={() => (s.errors = s.errors ? 0 : 2)} />
@@ -40884,7 +40917,7 @@ export default function PresentationEvents() {
 
   return (
     <>
-      <Stack orientation="horizontal" wrap align="center" gap="lg">
+      <Stack orientation="horizontal" wrap align="control" gap="lg">
         <RadioGroup
           label="Presentation"
           orientation="horizontal"
@@ -48873,7 +48906,7 @@ export default function FilterPanel() {
 
   return (
     <>
-      <Stack orientation="horizontal" wrap align="center">
+      <Stack orientation="horizontal" wrap align="control">
         <RadioGroup
           label="Rows"
           orientation="horizontal"
@@ -60393,7 +60426,7 @@ export default function Overview() {
 
   return (
     <>
-      <Stack orientation="horizontal" wrap align="end">
+      <Stack orientation="horizontal" wrap align="control">
         <TextBox label="Search" placeholder="Customer or city" updateOn="input" onValueChanged={(e) => source.search(String(e.value ?? ''))} />
         <Button text="Add an order" variant="outline" onclick={add} />
         <output>{() => `${s.total.toLocaleString('en')} orders`}</output>
@@ -61736,7 +61769,7 @@ export default function BatchList() {
   const Row = (props: { row: Product }) => {
     const row = props.row;
     return (
-      <Stack orientation="horizontal" align="end" wrap>
+      <Stack orientation="horizontal" align="control">
         <TextBox
           label="Product"
           value={live(() => tracker.getValue(row, 'name') as string)}
@@ -61901,7 +61934,7 @@ export default function RejectedSave() {
   const Row = (props: { row: Product }) => {
     const row = props.row;
     return (
-      <Stack orientation="horizontal" align="end" wrap>
+      <Stack orientation="horizontal" align="control">
         <TextBox
           label="Product"
           value={live(() => tracker.getValue(row, 'name') as string)}
@@ -62972,7 +63005,7 @@ export default function Inspector() {
 
   return (
     <>
-      <Stack orientation="horizontal" wrap align="end">
+      <Stack orientation="horizontal" wrap align="control">
         <TextBox label="City contains" clearButton x-model={() => s.city} onValueChanged={send} style="inline-size: 9rem" />
         <DropDown label="Has the tag" items={TAGS} clearButton placeholder="any" x-model={() => s.tag} onValueChanged={send} style="inline-size: 9rem" />
         <DateBox label="Ordered on or after" clearButton x-model={() => s.after} onValueChanged={send} style="inline-size: 11rem" />
@@ -63292,7 +63325,7 @@ export default function Writing() {
 
   return (
     <>
-      <Stack orientation="horizontal" wrap align="end">
+      <Stack orientation="horizontal" wrap align="control">
         <NumberBox label="Freight of order 1" min={0} x-model={() => s.freight1} style="inline-size: 9rem" />
         <Button text="Save the change" onclick={save} />
         <Button
@@ -63306,7 +63339,7 @@ export default function Writing() {
         <Button text="Read it again" variant="outline" onclick={read} />
         <Button text="Save without original" variant="outline" onclick={withoutOriginal} />
       </Stack>
-      <Stack orientation="horizontal" wrap align="end">
+      <Stack orientation="horizontal" wrap align="control">
         <NumberBox label="Freight of order 2" min={0} x-model={() => s.freight2} style="inline-size: 9rem" />
         <CheckBox label="allOrNothing: one change set" x-model={() => s.allOrNothing} />
         <Button text="Save both in one $batch" onclick={saveBatch} />
@@ -65292,7 +65325,7 @@ export default function Tasks() {
 
   return (
     <>
-      <Stack orientation="horizontal" wrap align="end">
+      <Stack orientation="horizontal" align="control">
         <TextBox label="New task" x-model={() => form.title} />
         <Button text="Add" variant="outline" onclick={add} />
       </Stack>

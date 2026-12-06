@@ -3,7 +3,7 @@
    schema (`$units`), painted by units.css. */
 @layer mx.components {
   /* Typed text can be cleared before it is a value. */
-  .mx-combo-box[data-text]:not([data-readonly], [data-disabled]) > :where(.mx-field__box) > * > .mx-field__clear {
+  .mx-combo-box[data-text]:not([data-readonly], [data-disabled]) > :where(.mx-field__body) > :where(.mx-field__box) > * > .mx-field__clear {
     display: inline-flex;
   }
 
@@ -11,7 +11,7 @@
     transition: rotate var(--mx-motion-duration-fast) var(--mx-motion-easing-standard);
   }
 
-  .mx-combo-box[data-readonly] > :where(.mx-field__box) > * > .mx-combo-box__arrow {
+  .mx-combo-box[data-readonly] > :where(.mx-field__body) > :where(.mx-field__box) > * > .mx-combo-box__arrow {
     display: none;
   }
 

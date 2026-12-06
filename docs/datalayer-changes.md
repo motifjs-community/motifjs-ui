@@ -306,7 +306,7 @@ export default function BatchList() {
   const Row = (props: { row: Product }) => {
     const row = props.row;
     return (
-      <Stack orientation="horizontal" align="end" wrap>
+      <Stack orientation="horizontal" align="control">
         <TextBox
           label="Product"
           value={live(() => tracker.getValue(row, 'name') as string)}
@@ -471,7 +471,7 @@ export default function RejectedSave() {
   const Row = (props: { row: Product }) => {
     const row = props.row;
     return (
-      <Stack orientation="horizontal" align="end" wrap>
+      <Stack orientation="horizontal" align="control">
         <TextBox
           label="Product"
           value={live(() => tracker.getValue(row, 'name') as string)}

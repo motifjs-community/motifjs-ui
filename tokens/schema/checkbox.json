@@ -76,7 +76,7 @@
       },
       "control": {
         "$description": "The field's box as a toggle lays it out: one cell, a row high, holding the box (or the track) and what is drawn over it.",
-        "selector": ".mx-toggle-field.mx-field > .mx-field__box",
+        "selector": ".mx-toggle-field.mx-field > :where(.mx-field__body) > .mx-field__box",
         "defaults": {
           "min-height": "var(--_row)",
           "font-size": "var(--_text-size)"
@@ -155,14 +155,14 @@
       },
       "overlay": {
         "$description": "What is drawn over the box, as large as it: the mark and the dash, in its colour; `pressed` while the box is held, `disabled`.",
-        "selector": ".mx-check-box > .mx-field__box > .mx-check-box__mark",
+        "selector": ".mx-check-box > :where(.mx-field__body) > .mx-field__box > .mx-check-box__mark",
         "defaults": {
           "size": "var(--_box)",
           "margin": "0px"
         },
         "states": {
           "pressed": ".mx-check-box:not([data-readonly]) .mx-check-box__input:hover:active:not(:disabled) ~ .mx-check-box__mark",
-          "disabled": ".mx-check-box[data-disabled] > .mx-field__box > .mx-check-box__mark"
+          "disabled": ".mx-check-box[data-disabled] > :where(.mx-field__body) > .mx-field__box > .mx-check-box__mark"
         }
       },
       "mark": {
@@ -181,12 +181,12 @@
       },
       "halo": {
         "$description": "A halo centred on the box, under it (a state layer: its colour per value, its opacity per state). None unless a language shows it.",
-        "selector": ".mx-check-box > .mx-field__box > .mx-check-box__mark::before",
+        "selector": ".mx-check-box > :where(.mx-field__body) > .mx-field__box > .mx-check-box__mark::before",
         "defaults": {
           "display": "none"
         },
         "states": {
-          "checked": ".mx-check-box:is([data-state='checked'], [data-state='mixed']) > .mx-field__box > .mx-check-box__mark::before",
+          "checked": ".mx-check-box:is([data-state='checked'], [data-state='mixed']) > :where(.mx-field__body) > .mx-field__box > .mx-check-box__mark::before",
           "hover": ".mx-check-box:not([data-readonly]) .mx-check-box__input:hover:not(:disabled) ~ .mx-check-box__mark::before",
           "focus": ".mx-check-box .mx-check-box__input:focus-visible ~ .mx-check-box__mark::before",
           "pressed": ".mx-check-box:not([data-readonly]) .mx-check-box__input:active:not(:disabled) ~ .mx-check-box__mark::before"
@@ -199,7 +199,7 @@
           "display": "none"
         },
         "states": {
-          "focus": ".mx-check-box[data-focus-scope='item']:has(> .mx-field__box > .mx-check-box__input:focus-visible)::after"
+          "focus": ".mx-check-box[data-focus-scope='item']:has(> :where(.mx-field__body) > .mx-field__box > .mx-check-box__input:focus-visible)::after"
         }
       }
     }

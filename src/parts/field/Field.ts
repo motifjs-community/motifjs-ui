@@ -69,6 +69,7 @@ interface Parts {
   /** The label shows a text, and so names the control. */
   labelShown: boolean;
   requiredMark: Component<HTMLSpanElement> | null;
+  bodyPart: Component<HTMLDivElement>;
   boxPart: Component<HTMLDivElement>;
   footPart: Component<HTMLDivElement>;
   /** The notch of the frame, where a language cuts one for the label: it carries the label's text for CSS to draw. */
@@ -454,6 +455,11 @@ export abstract class Field<T, TProps extends FieldProps<T> = FieldProps<T>> ext
     return this.parts.boxPart;
   }
 
+  /** The box and the line under it as one component: a subclass's own parts shown under the box are added to it. */
+  protected get bodyPart(): ComponentBase {
+    return this.parts.bodyPart;
+  }
+
   /** The buttons the field draws in the box: the clear button while it shows, then the buttons given. */
   protected get boxButtons(): readonly ComponentBase[] {
     const parts = this.parts;
@@ -558,13 +564,14 @@ export abstract class Field<T, TProps extends FieldProps<T> = FieldProps<T>> ext
   private createParts(): Parts {
     const id = nextId('field');
     this.class.add('mx-field');
-    // Every part is a component of the field, in order: the label, the box, the line under it.
+    // Every part is a component of the field, in order: the label, then the box and the line under it held together, so
+    // a row of fields can put its labels on one line and keep each line under its own box.
     const labelPart = new Component<HTMLLabelElement>('label');
     labelPart.class.add('mx-field__label');
     labelPart.attr.add({ id: `${id}-label` });
     kept(labelPart, false);
     const labelText = part<HTMLSpanElement>(labelPart, 'span', '');
-    // The box and the foot are components of the field after the label, so a control that is a component is the box's child.
+    // The box and the foot are components of the field's body, so a control that is a component is the box's child.
     const boxPart = new Component<HTMLDivElement>('div');
     boxPart.class.add('mx-field__box');
     showsPresses(boxPart);
@@ -585,7 +592,10 @@ export abstract class Field<T, TProps extends FieldProps<T> = FieldProps<T>> ext
     footPart.class.add('mx-field__foot');
     const message = part<HTMLSpanElement>(footPart, 'span', 'mx-field__message');
     message.attr.add({ id: `${id}-message`, 'aria-live': 'polite' });
-    this.controls.add(labelPart, boxPart, footPart);
+    const bodyPart = new Component<HTMLDivElement>('div');
+    bodyPart.class.add('mx-field__body');
+    bodyPart.controls.add(boxPart, footPart);
+    this.controls.add(labelPart, bodyPart);
     return {
       id,
       tag,
@@ -593,6 +603,7 @@ export abstract class Field<T, TProps extends FieldProps<T> = FieldProps<T>> ext
       labelText,
       labelShown: false,
       requiredMark: null,
+      bodyPart,
       boxPart,
       footPart,
       notch: pieces[1],

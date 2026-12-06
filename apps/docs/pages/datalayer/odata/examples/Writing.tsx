@@ -81,7 +81,7 @@ export default function Writing() {
 
   return (
     <>
-      <Stack orientation="horizontal" wrap align="end">
+      <Stack orientation="horizontal" wrap align="control">
         <NumberBox label="Freight of order 1" min={0} x-model={() => s.freight1} style="inline-size: 9rem" />
         <Button text="Save the change" onclick={save} />
         <Button
@@ -95,7 +95,7 @@ export default function Writing() {
         <Button text="Read it again" variant="outline" onclick={read} />
         <Button text="Save without original" variant="outline" onclick={withoutOriginal} />
       </Stack>
-      <Stack orientation="horizontal" wrap align="end">
+      <Stack orientation="horizontal" wrap align="control">
         <NumberBox label="Freight of order 2" min={0} x-model={() => s.freight2} style="inline-size: 9rem" />
         <CheckBox label="allOrNothing: one change set" x-model={() => s.allOrNothing} />
         <Button text="Save both in one $batch" onclick={saveBatch} />

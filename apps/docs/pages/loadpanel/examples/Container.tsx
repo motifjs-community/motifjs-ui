@@ -19,7 +19,7 @@ export default function Container() {
     return (
         <Stack gap="md" style="inline-size: 100%">
             <Panel class="lp-panel" variant="outline" padding="md" style="min-block-size: 10rem" ref={(c: Panel) => (panel = c)}>
-                <Stack orientation="horizontal" wrap align="center">
+                <Stack orientation="horizontal" align="control">
                     <TextBox label="Customer" value="Ada" />
                     <Button text="Load orders" tone="accent" onclick={load} />
                 </Stack>

@@ -29,7 +29,7 @@ export default function Programmatic() {
                 <DateRangeBox label="Stay" x-model={() => s.stay} clearButton />
                 <output class="dr-stay">{() => `${say(s.stay[0])} to ${say(s.stay[1])}`}</output>
             </Stack>
-            <Stack orientation="horizontal" wrap align="center">
+            <Stack orientation="horizontal" wrap align="control">
                 <span onConfig={c => c.controls.add(coded)} />
                 <Button text="This week" variant="outline" onclick={() => (coded.value = [new Date(2026, 2, 16), new Date(2026, 2, 22)])} />
                 <output class="dr-told">{() => s.told}</output>
@@ -89,7 +89,7 @@ export default function Limits() {
     const s = reactive({ stay: [null, null] as DateRange, told: '' });
     let box!: DateRangeBox;
     return (
-        <Stack orientation="horizontal" wrap align="center">
+        <Stack orientation="horizontal" align="control">
             <DateRangeBox
                 ref={(b: DateRangeBox) => (box = b)}
                 label="Stay"

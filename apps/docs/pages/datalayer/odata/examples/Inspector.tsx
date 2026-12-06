@@ -66,7 +66,7 @@ export default function Inspector() {
 
   return (
     <>
-      <Stack orientation="horizontal" wrap align="end">
+      <Stack orientation="horizontal" wrap align="control">
         <TextBox label="City contains" clearButton x-model={() => s.city} onValueChanged={send} style="inline-size: 9rem" />
         <DropDown label="Has the tag" items={TAGS} clearButton placeholder="any" x-model={() => s.tag} onValueChanged={send} style="inline-size: 9rem" />
         <DateBox label="Ordered on or after" clearButton x-model={() => s.after} onValueChanged={send} style="inline-size: 11rem" />

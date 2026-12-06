@@ -54,11 +54,11 @@
   }
 
   /* The field's box holds the options: no text-field look (the `field` place), only the layout. */
-  .mx-radio-group.mx-field > .mx-field__box {
+  .mx-radio-group.mx-field > :where(.mx-field__body) > .mx-field__box {
     display: block;
   }
 
-  .mx-radio-group > :where(.mx-field__box) > :is(.mx-field__icon, .mx-field__prefix, .mx-field__suffix, .mx-field__start, .mx-field__end) {
+  .mx-radio-group > :where(.mx-field__body) > :where(.mx-field__box) > :is(.mx-field__icon, .mx-field__prefix, .mx-field__suffix, .mx-field__start, .mx-field__end) {
     display: none;
   }
 

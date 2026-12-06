@@ -1,7 +1,8 @@
 import { Component, reactive } from '@motifx/core';
 import { afterEach, describe, expect, it } from 'vitest';
-import { mountHost, tick } from '../../../tests/helpers';
+import { mountHost, settled, tick } from '../../../tests/helpers';
 import { Button } from '../button/Button';
+import { TextBox } from '../textbox/TextBox';
 import { Stack } from './Stack';
 import { spaceValue } from './space-value';
 
@@ -89,6 +90,56 @@ describe('Stack', () => {
     expect(el.style.getPropertyValue('--_gap')).toBe('');
     expect(el.hasAttribute('data-wrap')).toBe(false);
     expect(el.style.paddingBlockStart).toBe('');
+  });
+
+  it('gives a row on the controls\' line a column per child shown, a growing one by its grow', async () => {
+    const s = reactive({ shown: true, wrap: false });
+    let stack!: Stack;
+    page(
+      <Stack ref={(x: Stack) => (stack = x)} orientation="horizontal" align="control" wrap={() => s.wrap}>
+        <TextBox label="Search" grow />
+        <Button text="Go" />
+        <Button text="More" visible={() => s.shown} />
+      </Stack>,
+    );
+    await tick();
+    const el = stack.element;
+    expect(el.dataset.align).toBe('control');
+    expect(stack.align).toBe('control');
+    expect(el.style.gridTemplateColumns).toBe('minmax(0, 1fr) minmax(0, auto) minmax(0, auto)');
+
+    s.shown = false;
+    await settled();
+    expect(el.style.gridTemplateColumns).toBe('minmax(0, 1fr) minmax(0, auto)');
+
+    const more = new Button({ text: 'Most', grow: 2 });
+    stack.controls.add(more);
+    await tick();
+    expect(el.style.gridTemplateColumns).toBe('minmax(0, 1fr) minmax(0, auto) minmax(0, 2fr)');
+
+    s.wrap = true;
+    await tick();
+    expect(el.hasAttribute('data-wrap')).toBe(true);
+    expect(el.style.gridTemplateColumns).toBe('');
+
+    s.wrap = false;
+    await tick();
+    stack.align = 'center';
+    expect(el.style.gridTemplateColumns).toBe('');
+    expect(more.element.style.flexGrow).toBe('2');
+  });
+
+  it('leaves the columns of a row on the controls\' line to the grid when no child grows', async () => {
+    let stack!: Stack;
+    page(
+      <Stack ref={(x: Stack) => (stack = x)} orientation="horizontal" align="control">
+        <TextBox label="Search" />
+        <Button text="Go" />
+      </Stack>,
+    );
+    await tick();
+    expect(stack.element.dataset.align).toBe('control');
+    expect(stack.element.style.gridTemplateColumns).toBe('');
   });
 
   it('undoes a child setting when the child moves away', async () => {
