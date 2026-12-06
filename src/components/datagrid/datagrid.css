@@ -71,7 +71,8 @@
     outline: none;
   }
 
-  /* Rows share one template, so the header and the body line up. */
+  /* Rows share one template, so the header and the body line up. The tint is a layer over the row's fill (the
+     `row` unit's `image`, which its parts draw too). */
   .mx-data-grid__row {
     --_tint: transparent;
 
@@ -80,7 +81,6 @@
     inline-size: max-content;
     min-inline-size: 100%;
     block-size: var(--_row-height);
-    background-image: linear-gradient(var(--_tint), var(--_tint));
   }
 
   /* A row is as wide as its tracks, never as its content: a column that flexes takes the same width in every row,
@@ -164,7 +164,9 @@
     pointer-events: none;
   }
 
-  /* Cells: one line, cut with an ellipsis. */
+  /* Cells: one line, cut with an ellipsis. Each draws its row's fill (a pinned cell covers what scrolls under it),
+     from the custom properties the `row` unit shares: inheriting the row's own background would have every cell of a
+     row styled again whenever the row is (moved to show another row while the view scrolls). */
   .mx-data-grid__cell,
   .mx-data-grid__header-cell {
     position: relative;
@@ -173,7 +175,8 @@
     line-height: calc(var(--_row-height) - var(--_datagrid-row-line-width));
     text-overflow: ellipsis;
     white-space: nowrap;
-    background: inherit;
+    background-color: var(--_datagrid-row--bg);
+    background-image: var(--_datagrid-row--image);
   }
 
   .mx-data-grid__cell:focus-visible,
@@ -705,7 +708,8 @@
   /* Bands: a row of headers per level over the header row. A band's header draws its line under it
      and at its end; the rows draw none, so a column without a band over it reads as one tall header. */
   .mx-data-grid__band-filler {
-    background: inherit;
+    background-color: var(--_datagrid-row--bg);
+    background-image: var(--_datagrid-row--image);
   }
 
   /* Bands and the pieces over pinned columns are placed by track, in any order: all on the one line. */
@@ -798,7 +802,8 @@
     align-items: center;
     min-inline-size: 0;
     overflow: hidden;
-    background: inherit;
+    background-color: var(--_datagrid-row--bg);
+    background-image: var(--_datagrid-row--image);
   }
 
   .mx-data-grid__filter {

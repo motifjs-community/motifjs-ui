@@ -239,6 +239,8 @@
       "row": {
         "$description": "A row: the header row (`header`, a row of bands `band`), the filter row, a body row (`body`) and what it can be (selected, dragged, a drop target), a group row, a group's footer, the totals row. Its fill; the tints over it (stripes, hover, the active row, a new row) are the plain `stripe`, `hover`, `active`, `new` tokens.",
         "selector": ".mx-data-grid__row",
+        "shares": ["bg", "image"],
+        "defaults": { "image": "linear-gradient(var(--_tint), var(--_tint))" },
         "states": {
           "header": ".mx-data-grid__row--header",
           "band": {

@@ -496,4 +496,17 @@ describe("the grid's selectors", () => {
     // The stripe itself is over a row's plain tint.
     expect(wins(stripe, tints.find((rule) => rule.selector === '.mx-data-grid__row')!)).toBe(true);
   });
+
+  it("draw a row's fill under its parts from what the row unit shares, never by inheriting the row's own background", () => {
+    // A part that inherits a property that is not inherited is styled again whenever its row is: every cell of every row
+    // the view moves while it scrolls.
+    const css = gridCss.replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(css).not.toMatch(/background[\w-]*:\s*inherit/);
+    const rules = Array.from(css.matchAll(/([^{}]+)\{([^{}]*)\}/g)).map(([, selector, body]) => ({ selector: selector.trim().replace(/\s+/g, ' '), body }));
+    for (const part of ['.mx-data-grid__cell, .mx-data-grid__header-cell', '.mx-data-grid__band-filler', '.mx-data-grid__filter-cell']) {
+      const body = rules.find((rule) => rule.selector === part)?.body ?? '';
+      expect(body, part).toContain('background-color: var(--_datagrid-row--bg);');
+      expect(body, part).toContain('background-image: var(--_datagrid-row--image);');
+    }
+  });
 });

@@ -32,6 +32,8 @@ export interface Unit {
   selector: string;
   states: { name: string; selector: string; from?: string }[];
   defaults: Record<string, string>;
+  /** The tokens of its box its parts draw too: each in `--_<component>-<unit>--<token>`, which the unit draws from. */
+  shares: string[];
   $description?: string;
 }
 

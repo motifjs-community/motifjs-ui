@@ -55,6 +55,13 @@
 // becomes its height, its sides and corners go round). What follows the light, such as a key's lower
 // edge, is left out of `what`. A unit's shadow and glow are drawn together (a focus halo over a shadow).
 //
+// A unit whose parts draw some of its paint too (a row's fill under its cells, so that a pinned cell covers what
+// scrolls under it) shares it (`shares`: tokens of the box, such as `bg` and `image`). Each value goes into a custom
+// property of its own, `--_<component>-<unit>--<token>`, declared at rest and in every state that writes it, and the
+// unit draws it from there. A part reads that property and never inherits the unit's own box: a part that inherits
+// a property that is not inherited (`background: inherit`) is styled again on every change of the unit's style (a
+// row given another place), every part of it, every time.
+//
 // The tokens are declared again on every theme, language and density scope: a custom property
 // holding var() is resolved where it is declared, so tokens declared on :root alone would keep the
 // root's values inside a nested scope.
@@ -345,7 +352,9 @@ export function schema() {
       const states = Object.entries(spec.states ?? {}).map(([state, v]) => (typeof v === 'string' ? { name: state, selector: v } : { name: state, ...v }));
       const turn = spec.turn ? { where: spec.turn.where, what: spec.turn.what ?? TURN_WHAT } : null;
       for (const what of turn?.what ?? []) if (!TURN_WHAT.includes(what)) throw new Error(`${name}.$units.${unit}.turn.what: "${what}" is not one of ${TURN_WHAT.join(', ')}`);
-      units.push({ component: name, unit, selector: spec.selector, states, defaults: spec.defaults ?? {}, turn, $description: spec.$description ?? '' });
+      const shares = spec.shares ?? [];
+      for (const token of shares) if (!BOX.some((p) => p.chain[0] === token)) throw new Error(`${name}.$units.${unit}.shares: "${token}" names no property of a unit's box (${BOX.map((p) => p.chain[0]).join(', ')})`);
+      units.push({ component: name, unit, selector: spec.selector, states, defaults: spec.defaults ?? {}, turn, shares, $description: spec.$description ?? '' });
     }
   }
   // A unit's tokens are the ones some language writes (or a place decides): the others need no slot and no paint.
@@ -627,10 +636,14 @@ export function renderUnits() {
       if (fallback === null) throw new Error(`${base}: ${prop.chain[0]} is written, so the schema gives its default ($units.${u.unit}.defaults.${prop.chain[0]})`);
       return chain.reduceRight((rest, p) => `var(${slotName(p)}, ${rest})`, String(fallback));
     };
-    const rule = (selector, props, value) => rules.push(`  ${selector} {\n${indent(props.map((css) => `${css}: ${value(css)};`).join('\n'), '    ')}\n  }`);
+    // What the unit shares with its parts, by property: the custom property that holds it.
+    const shared = new Map(u.shares.map((t) => [BOX.find((p) => p.chain[0] === t).css, `--_${u.component}-${u.unit}--${t}`]));
+    const rule = (selector, lines) => rules.push(`  ${selector} {\n${indent(lines.join('\n'), '    ')}\n  }`);
     const block = (state, selector) => {
       // At rest, what the schema gives a default for; in a state, what a language writes for it.
       const written = new Set(BOX.filter((p) => p.chain.some((t) => tokens.has(at(state, t)) || (!state && u.defaults[t] !== undefined))).map((p) => p.css));
+      // What is shared is declared at rest whatever is written, so the parts always find it.
+      if (!state) for (const css of shared.keys()) written.add(css);
       // A frame or an outline written in any state is drawn in its style, solid unless a language says otherwise.
       const own = [...tokens.keys()].filter((p) => p.startsWith(`${base}.`)).map((p) => p.split('.').at(-1));
       // With its style come its widths, at 0 where nothing is written: a style alone would draw the browser's medium width.
@@ -638,12 +651,21 @@ export function renderUnits() {
       if (!state && own.includes('outline-width')) written.add('outline-style').add('outline-width');
       const props = BOX.map((p) => p.css).filter((css) => written.has(css));
       if (!props.length) return;
-      rule(selector, props, (css) => valueOf(state, byCss.get(css)));
+      rule(
+        selector,
+        props.flatMap((css) => {
+          const value = valueOf(state, byCss.get(css));
+          const name = shared.get(css);
+          if (!name) return [`${css}: ${value};`];
+          // A state gives the shared property its value; the unit draws it from the rest's rule.
+          return state ? [`${name}: ${value};`] : [`${name}: ${value};`, `${css}: var(${name});`];
+        }),
+      );
       if (!u.turn) return;
       // Standing: each property that turns takes the value of the one that becomes it.
       const turns = (css) => TURNS.has(css) && u.turn.what.includes(TURN_GROUP(css));
       const turning = [...new Set(props.filter(turns).flatMap((css) => [css, TURNS.get(css)]))];
-      if (turning.length) rule(standing(selector, u.turn.where), turning, (css) => valueOf(state, byCss.get(TURNED_FROM.get(css))));
+      if (turning.length) rule(standing(selector, u.turn.where), turning.map((css) => `${css}: ${valueOf(state, byCss.get(TURNED_FROM.get(css)))};`));
     };
     block(null, u.selector);
     for (const s of u.states) block(s.name, s.selector);

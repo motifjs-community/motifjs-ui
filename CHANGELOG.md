@@ -32,6 +32,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Fixed
 
+- `DataGrid`: scrolling no longer styles every cell of a row again each time the row moves. A cell drew its row's
+  fill by inheriting the row's background, and in the browser a part that inherits a property that is not inherited
+  is styled again with every change of its parent's style: on each frame of a scroll, all the cells of the rows that
+  moved, more slowly with every place a row had taken. The cells draw the fill from custom properties the row sets,
+  `--_datagrid-row--bg` and `--_datagrid-row--image`. Scrolling a grid of 171 cells at 60 frames a second spends
+  about 0.3 ms a frame on styles instead of about 10 ms, and drops no frames where it dropped one in five. The look
+  is unchanged. CSS that gives a row a background of its own no longer reaches its cells; the
+  `--mx-datagrid-row-bg` token still does.
 - Docs: the Scheduler's big data examples fill the week the scheduler shows, from its own `firstDayOfWeek`. They
   filled the week from Monday, so where the locale starts the week on a Sunday, on a Sunday only its first day had
   appointments. The browser check of the page runs on a Sunday and looks for appointments on every day.

@@ -144,6 +144,25 @@ describe('component tokens', { timeout: 30_000 }, () => {
     for (const line of css.split('\n').filter((l) => l.startsWith('    '))) expect(line).toMatch(/^ {4}[\w-]+: (var\(--_[\w-]+, .+\)|[^;]+);$/);
   });
 
+  it('puts what a unit shares with its parts in a custom property of its own, at rest and in each state that writes it, and draws it from there', () => {
+    const css = renderUnits();
+    const { units, tokens } = schema();
+    const sharing = units.filter((u) => u.shares.length);
+    expect(sharing.map((u) => `${u.component}.${u.unit}`)).toContain('datagrid.row');
+    const block = (selector: string) => css.split(`  ${selector} {\n`)[1]?.split('\n  }')[0] ?? '';
+    for (const u of sharing) {
+      for (const t of u.shares) {
+        const name = `--_${u.component}-${u.unit}--${t}`;
+        expect(block(u.selector), `${u.component}.${u.unit}.${t}`).toContain(`    ${name}: `);
+        expect(block(u.selector), `${u.component}.${u.unit}.${t}`).toContain(`: var(${name});`);
+        for (const s of u.states.filter((s) => tokens.has(`${u.component}.${u.unit}.${s.name}.${t}`))) {
+          expect(block(s.selector), `${u.component}.${u.unit}.${s.name}.${t}`).toContain(`    ${name}: `);
+          expect(block(s.selector), `${u.component}.${u.unit}.${s.name}.${t}`).not.toContain(`: var(${name});`);
+        }
+      }
+    }
+  });
+
   it('generated files match the source', async () => {
     expect(read('src/generated/components.css')).toBe(await renderCss());
     expect(read('src/generated/slots.css')).toBe(renderSlots());

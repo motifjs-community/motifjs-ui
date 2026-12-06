@@ -3329,7 +3329,10 @@
   }
 
   .mx-data-grid__row {
-    background-color: var(--_datagrid-row-bg, transparent);
+    --_datagrid-row--bg: var(--_datagrid-row-bg, transparent);
+    background-color: var(--_datagrid-row--bg);
+    --_datagrid-row--image: linear-gradient(var(--_tint), var(--_tint));
+    background-image: var(--_datagrid-row--image);
     border-style: solid;
     border-block-start-width: 0px;
     border-inline-end-width: 0px;
@@ -3340,7 +3343,7 @@
   }
 
   .mx-data-grid__row--header {
-    background-color: var(--_datagrid-row-header-bg, var(--_datagrid-row-bg, transparent));
+    --_datagrid-row--bg: var(--_datagrid-row-header-bg, var(--_datagrid-row-bg, transparent));
     border-block-end-width: var(--_datagrid-row-header-border-bottom-width, 0px);
     border-block-end-color: var(--_datagrid-row-header-border-bottom-color, currentcolor);
     color: var(--_datagrid-row-header-color, inherit);
@@ -3352,17 +3355,17 @@
   }
 
   .mx-data-grid__row--header[data-drop] {
-    background-image: var(--_datagrid-row-header-drop-image, none);
+    --_datagrid-row--image: var(--_datagrid-row-header-drop-image, linear-gradient(var(--_tint), var(--_tint)));
   }
 
   .mx-data-grid__row--filter {
-    background-color: var(--_datagrid-row-filter-bg, var(--_datagrid-row-bg, transparent));
+    --_datagrid-row--bg: var(--_datagrid-row-filter-bg, var(--_datagrid-row-bg, transparent));
     border-block-end-width: var(--_datagrid-row-filter-border-bottom-width, 0px);
     border-block-end-color: var(--_datagrid-row-filter-border-bottom-color, currentcolor);
   }
 
   .mx-data-grid__total-row {
-    background-color: var(--_datagrid-row-total-bg, var(--_datagrid-row-bg, transparent));
+    --_datagrid-row--bg: var(--_datagrid-row-total-bg, var(--_datagrid-row-bg, transparent));
     border-block-start-width: var(--_datagrid-row-total-border-top-width, 0px);
     border-block-start-color: var(--_datagrid-row-total-border-top-color, currentcolor);
     color: var(--_datagrid-row-total-color, inherit);
@@ -3383,11 +3386,11 @@
   }
 
   .mx-data-grid__body > .mx-data-grid__group-row {
-    background-color: var(--_datagrid-row-group-bg, var(--_datagrid-row-bg, transparent));
+    --_datagrid-row--bg: var(--_datagrid-row-group-bg, var(--_datagrid-row-bg, transparent));
   }
 
   .mx-data-grid__body > .mx-data-grid__group-footer {
-    background-color: var(--_datagrid-row-group-footer-bg, var(--_datagrid-row-bg, transparent));
+    --_datagrid-row--bg: var(--_datagrid-row-group-footer-bg, var(--_datagrid-row-bg, transparent));
   }
 
   .mx-data-grid__group-footer:focus-visible {
@@ -3395,7 +3398,7 @@
   }
 
   .mx-data-grid__body > .mx-data-grid__row[data-selected] {
-    background-color: var(--_datagrid-row-selected-bg, var(--_datagrid-row-bg, transparent));
+    --_datagrid-row--bg: var(--_datagrid-row-selected-bg, var(--_datagrid-row-bg, transparent));
     color: var(--_datagrid-row-selected-color, inherit);
   }
 
@@ -3404,7 +3407,7 @@
   }
 
   .mx-data-grid__body > .mx-data-grid__row[data-drag-source='push'] {
-    background-color: var(--_datagrid-row-drag-push-bg, var(--_datagrid-row-bg, transparent));
+    --_datagrid-row--bg: var(--_datagrid-row-drag-push-bg, var(--_datagrid-row-bg, transparent));
     outline-style: var(--_datagrid-row-drag-push-outline-style, solid);
     outline-width: var(--_datagrid-row-drag-push-outline-width, 0px);
     outline-color: var(--_datagrid-row-drag-push-outline-color, currentcolor);
