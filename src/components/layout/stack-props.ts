@@ -16,13 +16,17 @@ export interface StackProps extends ControlProps {
   padding?: Bind<Responsive<LayoutSpace>>;
   /**
    * The alignment across the direction. The default is `'stretch'`. `'control'` puts a row on the controls' line: the
-   * labels above the fields on one line, every box, button and check box on the line under it. A row that wraps or
-   * runs from the end cannot share lines: there the children's bottom edges meet instead.
+   * labels above the fields on one line, every box, button and check box on the line under it. With `wrap` the row
+   * stays on that line while its children fit on one line. A row that wraps onto more lines, or runs from the end,
+   * cannot share lines: there the children's bottom edges meet instead.
    */
   align?: Bind<Responsive<StackAlign>>;
   /** The alignment along the direction. The default is `'start'`. */
   justify?: Bind<Responsive<StackJustify>>;
-  /** Moves children that do not fit to a new line. The default is `false`. */
+  /**
+   * Moves children that do not fit to a new line. The default is `false`. With `align="control"` the row wraps only
+   * when its children do not fit on one line.
+   */
   wrap?: Bind<Responsive<boolean>>;
   /** Lays out the children from the opposite end. The default is `false`. */
   reverse?: Bind<Responsive<boolean>>;

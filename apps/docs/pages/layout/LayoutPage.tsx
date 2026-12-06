@@ -36,7 +36,7 @@ const STACK_PROPS = [
   ['padding', '`Bind<Responsive<LayoutSpace>>`', '—', 'The space inside the edges.'],
   ['align', '`Bind<Responsive<StackAlign>>`', "`'stretch'`", 'Alignment across the direction: `start`, `center`, `end`, `stretch`, `baseline`, or `control` for a row of controls on one line.'],
   ['justify', '`Bind<Responsive<StackJustify>>`', "`'start'`", 'Alignment along the direction: `start`, `center`, `end`, `space-between`, `space-around` or `space-evenly`.'],
-  ['wrap', '`Bind<Responsive<boolean>>`', '`false`', 'Moves children that do not fit to a new line.'],
+  ['wrap', '`Bind<Responsive<boolean>>`', '`false`', 'Moves children that do not fit to a new line. With `align="control"` the row wraps only when its children do not fit on one line.'],
   ['reverse', '`Bind<Responsive<boolean>>`', '`false`', 'Lays out children from the opposite end. The Tab order stays in document order.'],
   ['inline', '`Bind<boolean>`', '`false`', 'Flows within a line of text, as wide as its children.'],
 ];
@@ -194,7 +194,7 @@ import { Stack, Grid, Panel, GroupBox, DockPanel, SplitContainer, type LayoutSpa
           <StackOptions />
         </Example>
         <p>
-          <Rich text={"`align=\"control\"` puts a row of controls on one line, as a form does: the labels above the fields share a line, every box, button and check box sits on the line under it, and a field's help text or error stays under its box. A child with `grow` still takes the free space. The row cannot wrap or run from the end; with `wrap` or `reverse` the children's bottom edges meet instead."} />
+          <Rich text={"`align=\"control\"` puts a row of controls on one line, as a form does: the labels above the fields share a line, every box, button and check box sits on the line under it, and a field's help text or error stays under its box. A child with `grow` still takes the free space. With `wrap` the row stays on that line while its children fit on one line, and wraps when they do not; a row that wraps onto more lines, or runs from the end with `reverse`, cannot share lines, and there the children's bottom edges meet instead."} />
         </p>
         <Example title="Controls on one line" files={code('ControlLine.tsx')} stack>
           <ControlLine />

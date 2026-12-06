@@ -34,16 +34,17 @@ export function machines(count: number): Machine[] {
 }
 
 /**
- * `count` tasks over the week of `day`, spread over the resources: each one an hour or a few long,
- * in the working hours, some over each other (a pseudo-random spread, the same each time).
+ * `count` tasks over the week of `day` that starts on `firstDay` (0 Sunday … 6 Saturday; a scheduler's
+ * `firstDayOfWeek`, so they fill the week it shows), spread over the resources: each one an hour or a few long, in
+ * the working hours, some over each other (a pseudo-random spread, the same each time).
  */
-export function tasks(count: number, resources: number, day = new Date()): Task[] {
-  const monday = new Date(day.getFullYear(), day.getMonth(), day.getDate() - ((day.getDay() + 6) % 7));
+export function tasks(count: number, resources: number, firstDay: number, day = new Date()): Task[] {
+  const first = new Date(day.getFullYear(), day.getMonth(), day.getDate() - ((day.getDay() - firstDay + 7) % 7));
   let seed = 7;
   const next = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
   const out: Task[] = [];
   for (let i = 0; i < count; i++) {
-    const start = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + Math.floor(next() * 7), 6 + Math.floor(next() * 12), next() < 0.5 ? 0 : 30);
+    const start = new Date(first.getFullYear(), first.getMonth(), first.getDate() + Math.floor(next() * 7), 6 + Math.floor(next() * 12), next() < 0.5 ? 0 : 30);
     const end = new Date(start.getTime() + (1 + Math.floor(next() * 4)) * 3_600_000);
     out.push({ id: i + 1, text: `${WORK[i % WORK.length]} ${i + 1}`, startDate: start, endDate: end, resourceId: 1 + (i % resources) });
   }
@@ -81,16 +82,17 @@ export function machines(count: number): Machine[] {
 }
 
 /**
- * `count` tasks over the week of `day`, spread over the resources: each one an hour or a few long,
- * in the working hours, some over each other (a pseudo-random spread, the same each time).
+ * `count` tasks over the week of `day` that starts on `firstDay` (0 Sunday … 6 Saturday; a scheduler's
+ * `firstDayOfWeek`, so they fill the week it shows), spread over the resources: each one an hour or a few long, in
+ * the working hours, some over each other (a pseudo-random spread, the same each time).
  */
-export function tasks(count: number, resources: number, day = new Date()): Task[] {
-  const monday = new Date(day.getFullYear(), day.getMonth(), day.getDate() - ((day.getDay() + 6) % 7));
+export function tasks(count: number, resources: number, firstDay: number, day = new Date()): Task[] {
+  const first = new Date(day.getFullYear(), day.getMonth(), day.getDate() - ((day.getDay() - firstDay + 7) % 7));
   let seed = 7;
   const next = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
   const out: Task[] = [];
   for (let i = 0; i < count; i++) {
-    const start = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + Math.floor(next() * 7), 6 + Math.floor(next() * 12), next() < 0.5 ? 0 : 30);
+    const start = new Date(first.getFullYear(), first.getMonth(), first.getDate() + Math.floor(next() * 7), 6 + Math.floor(next() * 12), next() < 0.5 ? 0 : 30);
     const end = new Date(start.getTime() + (1 + Math.floor(next() * 4)) * 3_600_000);
     out.push({ id: i + 1, text: `${WORK[i % WORK.length]} ${i + 1}`, startDate: start, endDate: end, resourceId: 1 + (i % resources) });
   }
@@ -144,7 +146,7 @@ export default function BigTimeline() {
   return (
     <div class="sched-demo">
       <Scheduler<Task>
-        appointments={tasks(10_000, 1000)}
+        ref={(scheduler: Scheduler<Task>) => (scheduler.appointments = tasks(10_000, 1000, scheduler.firstDayOfWeek))}
         resources={resources}
         groups={['resourceId']}
         views={['timelineWeek', 'timelineDay']}
@@ -197,16 +199,17 @@ export function machines(count: number): Machine[] {
 }
 
 /**
- * `count` tasks over the week of `day`, spread over the resources: each one an hour or a few long,
- * in the working hours, some over each other (a pseudo-random spread, the same each time).
+ * `count` tasks over the week of `day` that starts on `firstDay` (0 Sunday … 6 Saturday; a scheduler's
+ * `firstDayOfWeek`, so they fill the week it shows), spread over the resources: each one an hour or a few long, in
+ * the working hours, some over each other (a pseudo-random spread, the same each time).
  */
-export function tasks(count: number, resources: number, day = new Date()): Task[] {
-  const monday = new Date(day.getFullYear(), day.getMonth(), day.getDate() - ((day.getDay() + 6) % 7));
+export function tasks(count: number, resources: number, firstDay: number, day = new Date()): Task[] {
+  const first = new Date(day.getFullYear(), day.getMonth(), day.getDate() - ((day.getDay() - firstDay + 7) % 7));
   let seed = 7;
   const next = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
   const out: Task[] = [];
   for (let i = 0; i < count; i++) {
-    const start = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + Math.floor(next() * 7), 6 + Math.floor(next() * 12), next() < 0.5 ? 0 : 30);
+    const start = new Date(first.getFullYear(), first.getMonth(), first.getDate() + Math.floor(next() * 7), 6 + Math.floor(next() * 12), next() < 0.5 ? 0 : 30);
     const end = new Date(start.getTime() + (1 + Math.floor(next() * 4)) * 3_600_000);
     out.push({ id: i + 1, text: `${WORK[i % WORK.length]} ${i + 1}`, startDate: start, endDate: end, resourceId: 1 + (i % resources) });
   }
@@ -232,7 +235,7 @@ export default function BigWeek() {
   return (
     <div class="sched-demo">
       <Scheduler<Task>
-        appointments={tasks(4000, 200)}
+        ref={(scheduler: Scheduler<Task>) => (scheduler.appointments = tasks(4000, 200, scheduler.firstDayOfWeek))}
         resources={resources}
         groups={['resourceId']}
         views={['week', 'day']}

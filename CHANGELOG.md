@@ -11,9 +11,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - `Stack`: `align="control"` puts a row of controls on one line, as a form does. The labels above the fields share a
   line, and every box, button, check box and switch sits on the line under it, so a button next to a field with a
   label is on the field's box, not on its label. A field's help text or error stays under its box, a child with
-  `grow` takes the free space by its column, and a short row gives way as a row does. A row that wraps or runs from
-  the end cannot share lines: with `wrap` or `reverse` the children's bottom edges meet. `StackAlign` is the new type
-  of `align`.
+  `grow` takes the free space by its column, and a short row gives way as a row does. With `wrap` the row stays on
+  that line while its children fit on one line, and wraps when they do not; the stack measures its room and its
+  children for it. A row that wraps onto more lines, or runs from the end with `reverse`, cannot share lines: there the
+  children's bottom edges meet. `StackAlign` is the new type of `align`.
 
 ### Changed
 
@@ -28,6 +29,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   list of files is in the body too, under the help text.
 - The docs examples that put a field with a label beside a button, a check box or a switch in a row use
   `align="control"`: on one line where the row fits on a phone, with `wrap` where it does not.
+
+### Fixed
+
+- Docs: the Scheduler's big data examples fill the week the scheduler shows, from its own `firstDayOfWeek`. They
+  filled the week from Monday, so where the locale starts the week on a Sunday, on a Sunday only its first day had
+  appointments. The browser check of the page runs on a Sunday and looks for appointments on every day.
 
 ## [0.1.0-beta.26] - 2026-12-05
 

@@ -11427,7 +11427,7 @@ export default function Programmatic() {
                 <output class="dr-stay">{() => `${say(s.stay[0])} to ${say(s.stay[1])}`}</output>
             </Stack>
             <Stack orientation="horizontal" wrap align="control">
-                <span onConfig={c => c.controls.add(coded)} />
+                {coded}
                 <Button text="This week" variant="outline" onclick={() => (coded.value = [new Date(2026, 2, 16), new Date(2026, 2, 22)])} />
                 <output class="dr-told">{() => s.told}</output>
             </Stack>
@@ -25069,7 +25069,7 @@ export default function StackOptions() {
 }
 ```
 
-`align="control"` puts a row of controls on one line, as a form does: the labels above the fields share a line, every box, button and check box sits on the line under it, and a field's help text or error stays under its box. A child with `grow` still takes the free space. The row cannot wrap or run from the end; with `wrap` or `reverse` the children's bottom edges meet instead.
+`align="control"` puts a row of controls on one line, as a form does: the labels above the fields share a line, every box, button and check box sits on the line under it, and a field's help text or error stays under its box. A child with `grow` still takes the free space. With `wrap` the row stays on that line while its children fit on one line, and wraps when they do not; a row that wraps onto more lines, or runs from the end with `reverse`, cannot share lines, and there the children's bottom edges meet instead.
 
 ```tsx
 import { reactive } from '@motifx/core';
@@ -25545,7 +25545,7 @@ Every container also has the properties shared by `Control`: `enabled` and `disa
 | `padding` | `Bind<Responsive<LayoutSpace>>` | — | The space inside the edges. |
 | `align` | `Bind<Responsive<StackAlign>>` | `'stretch'` | Alignment across the direction: `start`, `center`, `end`, `stretch`, `baseline`, or `control` for a row of controls on one line. |
 | `justify` | `Bind<Responsive<StackJustify>>` | `'start'` | Alignment along the direction: `start`, `center`, `end`, `space-between`, `space-around` or `space-evenly`. |
-| `wrap` | `Bind<Responsive<boolean>>` | `false` | Moves children that do not fit to a new line. |
+| `wrap` | `Bind<Responsive<boolean>>` | `false` | Moves children that do not fit to a new line. With `align="control"` the row wraps only when its children do not fit on one line. |
 | `reverse` | `Bind<Responsive<boolean>>` | `false` | Lays out children from the opposite end. The Tab order stays in document order. |
 | `inline` | `Bind<boolean>` | `false` | Flows within a line of text, as wide as its children. |
 
@@ -45632,16 +45632,17 @@ export function machines(count: number): Machine[] {
 }
 
 /**
- * `count` tasks over the week of `day`, spread over the resources: each one an hour or a few long,
- * in the working hours, some over each other (a pseudo-random spread, the same each time).
+ * `count` tasks over the week of `day` that starts on `firstDay` (0 Sunday … 6 Saturday; a scheduler's
+ * `firstDayOfWeek`, so they fill the week it shows), spread over the resources: each one an hour or a few long, in
+ * the working hours, some over each other (a pseudo-random spread, the same each time).
  */
-export function tasks(count: number, resources: number, day = new Date()): Task[] {
-  const monday = new Date(day.getFullYear(), day.getMonth(), day.getDate() - ((day.getDay() + 6) % 7));
+export function tasks(count: number, resources: number, firstDay: number, day = new Date()): Task[] {
+  const first = new Date(day.getFullYear(), day.getMonth(), day.getDate() - ((day.getDay() - firstDay + 7) % 7));
   let seed = 7;
   const next = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
   const out: Task[] = [];
   for (let i = 0; i < count; i++) {
-    const start = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + Math.floor(next() * 7), 6 + Math.floor(next() * 12), next() < 0.5 ? 0 : 30);
+    const start = new Date(first.getFullYear(), first.getMonth(), first.getDate() + Math.floor(next() * 7), 6 + Math.floor(next() * 12), next() < 0.5 ? 0 : 30);
     const end = new Date(start.getTime() + (1 + Math.floor(next() * 4)) * 3_600_000);
     out.push({ id: i + 1, text: `${WORK[i % WORK.length]} ${i + 1}`, startDate: start, endDate: end, resourceId: 1 + (i % resources) });
   }
@@ -45679,16 +45680,17 @@ export function machines(count: number): Machine[] {
 }
 
 /**
- * `count` tasks over the week of `day`, spread over the resources: each one an hour or a few long,
- * in the working hours, some over each other (a pseudo-random spread, the same each time).
+ * `count` tasks over the week of `day` that starts on `firstDay` (0 Sunday … 6 Saturday; a scheduler's
+ * `firstDayOfWeek`, so they fill the week it shows), spread over the resources: each one an hour or a few long, in
+ * the working hours, some over each other (a pseudo-random spread, the same each time).
  */
-export function tasks(count: number, resources: number, day = new Date()): Task[] {
-  const monday = new Date(day.getFullYear(), day.getMonth(), day.getDate() - ((day.getDay() + 6) % 7));
+export function tasks(count: number, resources: number, firstDay: number, day = new Date()): Task[] {
+  const first = new Date(day.getFullYear(), day.getMonth(), day.getDate() - ((day.getDay() - firstDay + 7) % 7));
   let seed = 7;
   const next = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
   const out: Task[] = [];
   for (let i = 0; i < count; i++) {
-    const start = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + Math.floor(next() * 7), 6 + Math.floor(next() * 12), next() < 0.5 ? 0 : 30);
+    const start = new Date(first.getFullYear(), first.getMonth(), first.getDate() + Math.floor(next() * 7), 6 + Math.floor(next() * 12), next() < 0.5 ? 0 : 30);
     const end = new Date(start.getTime() + (1 + Math.floor(next() * 4)) * 3_600_000);
     out.push({ id: i + 1, text: `${WORK[i % WORK.length]} ${i + 1}`, startDate: start, endDate: end, resourceId: 1 + (i % resources) });
   }
@@ -45742,7 +45744,7 @@ export default function BigTimeline() {
   return (
     <div class="sched-demo">
       <Scheduler<Task>
-        appointments={tasks(10_000, 1000)}
+        ref={(scheduler: Scheduler<Task>) => (scheduler.appointments = tasks(10_000, 1000, scheduler.firstDayOfWeek))}
         resources={resources}
         groups={['resourceId']}
         views={['timelineWeek', 'timelineDay']}
@@ -45795,16 +45797,17 @@ export function machines(count: number): Machine[] {
 }
 
 /**
- * `count` tasks over the week of `day`, spread over the resources: each one an hour or a few long,
- * in the working hours, some over each other (a pseudo-random spread, the same each time).
+ * `count` tasks over the week of `day` that starts on `firstDay` (0 Sunday … 6 Saturday; a scheduler's
+ * `firstDayOfWeek`, so they fill the week it shows), spread over the resources: each one an hour or a few long, in
+ * the working hours, some over each other (a pseudo-random spread, the same each time).
  */
-export function tasks(count: number, resources: number, day = new Date()): Task[] {
-  const monday = new Date(day.getFullYear(), day.getMonth(), day.getDate() - ((day.getDay() + 6) % 7));
+export function tasks(count: number, resources: number, firstDay: number, day = new Date()): Task[] {
+  const first = new Date(day.getFullYear(), day.getMonth(), day.getDate() - ((day.getDay() - firstDay + 7) % 7));
   let seed = 7;
   const next = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
   const out: Task[] = [];
   for (let i = 0; i < count; i++) {
-    const start = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + Math.floor(next() * 7), 6 + Math.floor(next() * 12), next() < 0.5 ? 0 : 30);
+    const start = new Date(first.getFullYear(), first.getMonth(), first.getDate() + Math.floor(next() * 7), 6 + Math.floor(next() * 12), next() < 0.5 ? 0 : 30);
     const end = new Date(start.getTime() + (1 + Math.floor(next() * 4)) * 3_600_000);
     out.push({ id: i + 1, text: `${WORK[i % WORK.length]} ${i + 1}`, startDate: start, endDate: end, resourceId: 1 + (i % resources) });
   }
@@ -45830,7 +45833,7 @@ export default function BigWeek() {
   return (
     <div class="sched-demo">
       <Scheduler<Task>
-        appointments={tasks(4000, 200)}
+        ref={(scheduler: Scheduler<Task>) => (scheduler.appointments = tasks(4000, 200, scheduler.firstDayOfWeek))}
         resources={resources}
         groups={['resourceId']}
         views={['week', 'day']}

@@ -1,6 +1,7 @@
 import { Component, reactive } from '@motifx/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { mountHost, settled, tick } from '../../../tests/helpers';
+import { whenMeasured } from '../../core/measure';
 import { Button } from '../button/Button';
 import { TextBox } from '../textbox/TextBox';
 import { Stack } from './Stack';
@@ -11,12 +12,45 @@ let hosts: Component[] = [];
 afterEach(async () => {
   for (const host of hosts.splice(0)) if (!host.isDisposed) await host.dispose();
   document.body.innerHTML = '';
+  delete (window as { ResizeObserver?: unknown }).ResizeObserver;
 });
 
 function page(...children: Parameters<typeof mountHost>) {
   const host = mountHost(...children);
   hosts.push(host);
   return host;
+}
+
+const rect = (left: number, top: number, width: number, height: number) =>
+  ({ x: left, y: top, left, top, width, height, right: left + width, bottom: top + height, toJSON: () => ({}) }) as DOMRect;
+
+/** jsdom has no size observer: the test gives the window one, and the function returned tells it a new width. */
+function sizeObserver() {
+  const watches: { report: ResizeObserverCallback; targets: Set<Element> }[] = [];
+  Object.defineProperty(window, 'ResizeObserver', {
+    configurable: true,
+    value: class {
+      private readonly watch: { report: ResizeObserverCallback; targets: Set<Element> };
+      constructor(report: ResizeObserverCallback) {
+        this.watch = { report, targets: new Set() };
+        watches.push(this.watch);
+      }
+      observe(el: Element) {
+        this.watch.targets.add(el);
+      }
+      unobserve(el: Element) {
+        this.watch.targets.delete(el);
+      }
+      disconnect() {
+        this.watch.targets.clear();
+      }
+    },
+  });
+  return (el: Element, width: number) => {
+    const size = [{ inlineSize: width, blockSize: 60 }];
+    const entry = { target: el, borderBoxSize: size, contentBoxSize: size, contentRect: new DOMRect(0, 0, width, 60) } as unknown as ResizeObserverEntry;
+    for (const watch of watches) if (watch.targets.has(el)) watch.report([entry], watch as unknown as ResizeObserver);
+  };
 }
 
 describe('spaceValue', () => {
@@ -106,6 +140,7 @@ describe('Stack', () => {
     const el = stack.element;
     expect(el.dataset.align).toBe('control');
     expect(stack.align).toBe('control');
+    expect(el.hasAttribute('data-line')).toBe(true);
     expect(el.style.gridTemplateColumns).toBe('minmax(0, 1fr) minmax(0, auto) minmax(0, auto)');
 
     s.shown = false;
@@ -117,16 +152,73 @@ describe('Stack', () => {
     await tick();
     expect(el.style.gridTemplateColumns).toBe('minmax(0, 1fr) minmax(0, auto) minmax(0, 2fr)');
 
+    // Wrapping, it waits for a measure of whether its children fit on one line: a window that lays nothing out has none.
     s.wrap = true;
-    await tick();
+    await settled();
     expect(el.hasAttribute('data-wrap')).toBe(true);
+    expect(el.hasAttribute('data-line')).toBe(false);
     expect(el.style.gridTemplateColumns).toBe('');
 
     s.wrap = false;
     await tick();
+    expect(el.hasAttribute('data-line')).toBe(true);
     stack.align = 'center';
+    expect(el.hasAttribute('data-line')).toBe(false);
     expect(el.style.gridTemplateColumns).toBe('');
     expect(more.element.style.flexGrow).toBe('2');
+  });
+
+  it('keeps a row that wraps on the controls\' line while its children fit on one line, and wraps it when they do not', async () => {
+    const resize = sizeObserver();
+    let stack!: Stack;
+    page(
+      <Stack ref={(x: Stack) => (stack = x)} orientation="horizontal" align="control" wrap>
+        <TextBox label="Search" grow />
+        <Button text="Go" />
+      </Stack>,
+    );
+    await tick();
+    const el = stack.element;
+    const [field, button] = Array.from(el.children) as HTMLElement[];
+    // jsdom lays nothing out: the row is `room` wide, the field 300 wide and the button 90, beside it or under it.
+    const at = { room: 600, under: false };
+    Object.defineProperty(el, 'clientWidth', { configurable: true, get: () => at.room });
+    el.getBoundingClientRect = () => rect(0, 0, at.room, 60);
+    field.getBoundingClientRect = () => rect(0, 0, 300, 60);
+    button.getBoundingClientRect = () => (at.under ? rect(0, 70, 90, 32) : rect(310, 28, 90, 32));
+    const laidOut = async (room: number, under: boolean) => {
+      at.room = room;
+      at.under = under;
+      resize(el, room);
+      await settled();
+      await whenMeasured(stack);
+    };
+
+    await laidOut(600, false);
+    expect(el.hasAttribute('data-line')).toBe(true);
+    expect(el.style.gridTemplateColumns).toBe('minmax(max-content, 1fr) minmax(max-content, auto)');
+
+    // The button runs out of the room: the row wraps.
+    await laidOut(350, false);
+    expect(el.hasAttribute('data-line')).toBe(false);
+    expect(el.style.gridTemplateColumns).toBe('');
+
+    // On two lines in a little more room: still wrapping.
+    await laidOut(380, true);
+    expect(el.hasAttribute('data-line')).toBe(false);
+
+    // On one line in no more room than the button ran out of (a child that fits one way and not the other): still
+    // wrapping, or the row would flip each frame.
+    await laidOut(350, false);
+    expect(el.hasAttribute('data-line')).toBe(false);
+
+    await laidOut(420, false);
+    expect(el.hasAttribute('data-line')).toBe(true);
+
+    // Without `wrap` the row is on the line whatever its room.
+    stack.wrap = false;
+    expect(el.hasAttribute('data-line')).toBe(true);
+    expect(el.style.gridTemplateColumns).toBe('minmax(0, 1fr) minmax(0, auto)');
   });
 
   it('leaves the columns of a row on the controls\' line to the grid when no child grows', async () => {

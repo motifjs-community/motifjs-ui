@@ -56,14 +56,16 @@
     align-items: baseline;
   }
 
-  /* On the controls' line: a row on the lines of a grid, one column per child (a growing child's column written by
-     the stack): the labels above the fields, the controls' line, and the lines under the fields. Every field puts its
-     parts on them (its label above on the first, its box, or its box and the label beside it, on the second, its help
-     or error on the third, and a part it shows under that, as a file uploader's list of files, on the fourth); every
-     other child sits on the second, in its middle, as the boxes do. A line no field uses takes no room. A row that
-     wraps or runs from the end cannot share lines: there the children's bottom edges meet.
-     A column is as wide as its child and gives way when the row is short of room, as a row's children do. */
-  .mx-stack[data-orientation='horizontal'][data-align='control']:not([data-wrap], [data-reverse]) {
+  /* On the controls' line (`data-line`, written by the stack): a row on the lines of a grid, one column per child (a
+     growing child's column written by the stack): the labels above the fields, the controls' line, and the lines under
+     the fields. Every field puts its parts on them (its label above on the first, its box, or its box and the label
+     beside it, on the second, its help or error on the third, and a part it shows under that, as a file uploader's list
+     of files, on the fourth); every other child sits on the second, in its middle, as the boxes do. A line no field
+     uses takes no room. A row that wraps is there while its children fit on one line; one that wraps onto more lines,
+     or runs from the end, cannot share lines: there the children's bottom edges meet.
+     A column is as wide as its child and gives way when the row is short of room, as a row's children do; in a row that
+     wraps it never does, the row wraps instead. */
+  .mx-stack[data-line] {
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, auto);
@@ -73,45 +75,42 @@
     align-items: center;
   }
 
-  .mx-stack[data-inline][data-orientation='horizontal'][data-align='control']:not([data-wrap], [data-reverse]) {
+  .mx-stack[data-line][data-wrap] {
+    grid-auto-columns: max-content;
+  }
+
+  .mx-stack[data-inline][data-line] {
     display: inline-grid;
   }
 
-  :where(.mx-stack[data-orientation='horizontal'][data-align='control']:not([data-wrap], [data-reverse])) > * {
+  :where(.mx-stack[data-line]) > * {
     grid-row: 2;
   }
 
-  :where(.mx-stack[data-orientation='horizontal'][data-align='control']:not([data-wrap], [data-reverse])) > .mx-field[data-label-mode] {
+  :where(.mx-stack[data-line]) > .mx-field[data-label-mode] {
     grid-row: 2 / -1;
     grid-template-rows: subgrid;
     align-items: center;
   }
 
-  :where(.mx-stack[data-orientation='horizontal'][data-align='control']:not([data-wrap], [data-reverse]))
-    > .mx-field[data-label-mode]:not(.mx-toggle-field, [data-label-mode='side']) {
+  :where(.mx-stack[data-line]) > .mx-field[data-label-mode]:not(.mx-toggle-field, [data-label-mode='side']) {
     display: grid;
   }
 
-  :where(.mx-stack[data-orientation='horizontal'][data-align='control']:not([data-wrap], [data-reverse]))
-    > .mx-field[data-label-mode='top']:not(.mx-toggle-field):has(> .mx-field__label) {
+  :where(.mx-stack[data-line]) > .mx-field[data-label-mode='top']:not(.mx-toggle-field):has(> .mx-field__label) {
     grid-row: 1 / -1;
   }
 
   /* A label of one line next to one of two stays on its box. */
-  :where(.mx-stack[data-orientation='horizontal'][data-align='control']:not([data-wrap], [data-reverse]))
-    > .mx-field[data-label-mode='top']:not(.mx-toggle-field)
-    > .mx-field__label {
+  :where(.mx-stack[data-line]) > .mx-field[data-label-mode='top']:not(.mx-toggle-field) > .mx-field__label {
     align-self: end;
   }
 
-  :where(.mx-stack[data-orientation='horizontal'][data-align='control']:not([data-wrap], [data-reverse]))
-    > .mx-field[data-label-mode]
-    > :where(.mx-field__body)
-    > .mx-field__foot {
+  :where(.mx-stack[data-line]) > .mx-field[data-label-mode] > :where(.mx-field__body) > .mx-field__foot {
     align-self: start;
   }
 
-  .mx-stack[data-orientation='horizontal'][data-align='control']:is([data-wrap], [data-reverse]) {
+  .mx-stack[data-orientation='horizontal'][data-align='control']:not([data-line]) {
     align-items: flex-end;
   }
 

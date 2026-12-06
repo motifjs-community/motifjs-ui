@@ -7,7 +7,8 @@
 import { useTheme } from '../theme.mjs';
 
 export default async function ({ page, base, check, axeSource }) {
-  await page.clock.install({ time: new Date(2026, 9, 28, 10, 0) });
+  // A Sunday: a week counted from Monday and one counted from Sunday (the locale's) share only that day.
+  await page.clock.install({ time: new Date(2026, 10, 1, 10, 0) });
   await page.clock.resume();
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(base + 'scheduler/big-data', { waitUntil: 'load' });
@@ -125,6 +126,22 @@ export default async function ({ page, base, check, axeSource }) {
   const after = await t.evaluate((el) => el.querySelectorAll('*').length);
   for (const way of ['Down', 'Up', 'Along', 'Back']) check(`scrolling ${way.toLowerCase()}: 30 fps or more`, numbers[`timeline${way}`].fps >= 30, JSON.stringify(numbers[`timeline${way}`]));
   check('scrolling builds no more than it drops', after < 3000, String(after));
+  // Every day of the week has its tasks drawn as it comes into view: the week the tasks fill is the week shown.
+  const days = [];
+  for (let day = 0; day < 7; day++) {
+    await scroller.evaluate((el, day) => (el.scrollLeft = (el.scrollWidth * (day + 0.5)) / 7 - el.clientWidth / 2), day);
+    await page.waitForTimeout(300);
+    days.push(
+      await scroller.evaluate((el) => {
+        const view = el.getBoundingClientRect();
+        return [...el.querySelectorAll('.mx-scheduler__appointment')].filter((a) => {
+          const r = a.getBoundingClientRect();
+          return r.width > 0 && r.right > view.left && r.left < view.right && r.bottom > view.top && r.top < view.bottom;
+        }).length;
+      }),
+    );
+  }
+  check('every day of the week has its tasks drawn as it comes into view', days.every((n) => n > 0), days.join(' '));
   numbers.timelineDrag = await dragging(t);
   check('dragging: 30 fps or more', numbers.timelineDrag.fps >= 30, JSON.stringify(numbers.timelineDrag));
 

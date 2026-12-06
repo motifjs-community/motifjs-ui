@@ -14,7 +14,7 @@ export default function BigTimeline() {
   return (
     <div class="sched-demo">
       <Scheduler<Task>
-        appointments={tasks(10_000, 1000)}
+        ref={(scheduler: Scheduler<Task>) => (scheduler.appointments = tasks(10_000, 1000, scheduler.firstDayOfWeek))}
         resources={resources}
         groups={['resourceId']}
         views={['timelineWeek', 'timelineDay']}
