@@ -59,6 +59,10 @@ const PROPS = [
 const MAX_ELEMENTS = 700;
 const TABS = 30;
 const HOVERS = 25;
+// How long a hover may wait for its part. A part another one covers in part (a box in the DataGrid's filter row) is
+// reached after about 1.5 s of retries from other scroll positions, so a shorter wait records it hovered on one run and
+// at rest on the next; a hover that never lands records the part at rest.
+const HOVER_MS = 5000;
 // The parts a pointer changes.
 const INTERACTIVE =
   '.mx-button__face, .mx-field__box, .mx-list__item, .mx-tree-view__row, .mx-tabs__tab, .mx-menu__item, .mx-check-box__input, .mx-radio-group__input, .mx-switch__input, .mx-accordion__header, .mx-menubar__item, .mx-calendar__cell, .mx-slider__thumb, .mx-tag-box__tag, .mx-field__button, .mx-data-grid__cell';
@@ -168,7 +172,7 @@ try {
         for (const handle of (await page.$$(INTERACTIVE)).slice(0, HOVERS)) {
           if (!(await handle.isVisible())) continue;
           await handle.scrollIntoViewIfNeeded().catch(() => {});
-          await handle.hover({ timeout: 1500 }).catch(() => {});
+          await handle.hover({ timeout: HOVER_MS }).catch(() => {});
           entry.hover.push(await handle.evaluate(hovered, PROPS));
         }
         await page.mouse.move(1, 1);
