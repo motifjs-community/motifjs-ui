@@ -111,6 +111,37 @@ describe('schemaItems', () => {
     expect(jsonSchema.validate(email, { ...data, to: [], subject: 'x' }).problems.map((p) => `${p.code}@${p.path.join('.')}`)).toEqual(['required@account']);
   });
 
+  it('edits a writeOnly text masked, never shows the value it holds, and leaves it out when left empty', async () => {
+    const connection: jsonSchema.JsonSchema = {
+      type: 'object',
+      properties: { user: { type: 'string' }, password: { type: 'string', title: 'Password', writeOnly: true, minLength: 4 } },
+    };
+    const data = reactive({ user: 'ada', password: 'saved-secret' } as Record<string, unknown>);
+    let form!: FormLayout<typeof data>;
+    page(<FormLayout ref={(f: FormLayout<typeof data>) => (form = f)} data={data} items={schemaItems(connection)} />);
+    await settle();
+
+    const password = form.editorOf('password') as TextBox;
+    expect(password).toBeInstanceOf(TextBox);
+    expect(password.type).toBe('password');
+    expect(password.value).toBe('');
+    expect(password.inputPart.element.value).toBe('');
+    expect(form.element.innerHTML).not.toContain('saved-secret');
+
+    type(password.inputPart.element, 'new-secret');
+    await settle();
+    expect(data.password).toBe('new-secret');
+    expect(password.inputPart.element.value).toBe('new-secret');
+    type(password.inputPart.element, 'abc');
+    await settle();
+    expect((await form.validate({ focus: false })).valid).toBe(false);
+    expect((password as unknown as { validationMessage: string }).validationMessage).toBe('Enter at least 4 characters.');
+    type(password.inputPart.element, '');
+    await settle();
+    expect(data.password).toBeUndefined();
+    expect('password' in data && data.password !== undefined).toBe(false);
+  });
+
   it('checks each field as the data layer does, with the texts of the kit', async () => {
     const data = reactive({ account: 'ab', to: ['ada@example.com', 'nope'], subject: 's', code: 'tr1', retries: 9, address: { zip: '123456' } } as Record<string, unknown>);
     let form!: FormLayout<typeof data>;

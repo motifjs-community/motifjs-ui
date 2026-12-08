@@ -69,6 +69,18 @@ function momentWay(nullable: boolean): Way {
   };
 }
 
+/**
+ * A value given, never shown back (`writeOnly`: a password, a key): the editor starts empty whatever the data holds, and
+ * shows only what is typed in it; left empty, the field is left out, so the one who keeps the value keeps the one it had.
+ */
+function secretWay(): Way {
+  let typed: unknown;
+  return {
+    toEditor: (stored) => (typed !== undefined && stored === typed ? typed : ''),
+    toStored: (edited) => (typed = isEmpty(edited) ? undefined : edited),
+  };
+}
+
 /** A number typed in a list of numbers: `null` for a text that is not one, which the list does not take. */
 const numberOf = (text: string) => {
   const n = Number(text.trim().replace(',', '.'));
@@ -111,7 +123,8 @@ function pick(schema: Schema, warn: (text: string) => void, path: string): Pick 
       case 'object':
         break;
       default:
-        if (schema.format === 'date') found = { name: 'date', props: {}, way: dayWay(nullable) };
+        if (schema.writeOnly === true) found = { name: 'password', props: lengths, way: secretWay() };
+        else if (schema.format === 'date') found = { name: 'date', props: {}, way: dayWay(nullable) };
         else if (schema.format === 'date-time') found = { name: 'datetime', props: {}, way: momentWay(nullable) };
         else if (schema.format === 'email') found = { name: 'email', props: lengths, way: plain(nullable) };
         else if (schema.format === 'uri') found = { name: 'text', props: { ...lengths, type: 'url' }, way: plain(nullable) };
@@ -218,7 +231,8 @@ const told = new WeakSet<Schema>();
  * The items of a form from a schema of its data object (the data layer's `jsonSchema` subset): a field for each
  * property, with the editor its values, type and format call for, its `title` as the label, its `description` as the
  * help text, and the same checks the data layer's `validate` makes, with the kit's texts. An object property is a group
- * that edits the object in it; a list of texts, numbers or values of an enum is a tag box; a `const` is left out.
+ * that edits the object in it; a list of texts, numbers or values of an enum is a tag box; a `const` is left out. A
+ * `writeOnly` text is edited masked and never shown back: the field starts empty, and left empty it is not written.
  * `x-editor` picks an editor of `FormLayout.editors` by name (`expression`, `template`, an application's own), and
  * `x-editorProps` gives it props. In development, what the schema has that the form does not read or edit is told once.
  * Make the items once: each call makes new editors.
