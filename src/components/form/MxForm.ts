@@ -613,7 +613,8 @@ export class MxForm extends FocusContainer<HTMLDialogElement, FormProps> {
     this.motif.on('keydown', (_, e) => this.keyDown(e));
     this.motif.on('pointerdown:capture', () => parts.open && windowStack.bringToFront(parts.entry));
     this.motif.on('focusin', (_, e) => this.focusIn(e));
-    this.motif.on('cancel', (_, e) => {
+    // Only the dialog's own cancel (Escape): a file input fires one too when its picker closes, and it bubbles here.
+    this.motif.on('cancel:self', (_, e) => {
       e.preventDefault();
       if (parts.open) this.escape();
     });

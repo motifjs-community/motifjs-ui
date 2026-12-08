@@ -318,6 +318,26 @@ describe('MxForm', () => {
     expect(await done).toBe('cancelled');
   });
 
+  it('a cancel from inside, as a file input fires when its picker is closed, leaves the form open (#15)', async () => {
+    const host = page();
+    const form = new MxForm({ title: 'Upload' });
+    const done = form.showDialog(host);
+    await settle();
+    const file = document.createElement('input');
+    file.type = 'file';
+    content(form).append(file);
+    const picked = new Event('cancel', { bubbles: true, cancelable: true });
+    file.dispatchEvent(picked);
+    await settle();
+    expect(form.isOpen).toBe(true);
+    expect(picked.defaultPrevented).toBe(false);
+    // The dialog's own cancel is Escape: it still closes the form.
+    const own = new Event('cancel', { cancelable: true });
+    form.element.dispatchEvent(own);
+    expect(own.defaultPrevented).toBe(true);
+    expect(await done).toBe('cancel');
+  });
+
   it('Enter in a one-line field clicks the accept button, not in a text area or on a button', async () => {
     const host = page();
     const ok = new Button({ text: 'OK' });

@@ -48,6 +48,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Fixed
 
+- `MxForm`: closing a file picker without choosing a file no longer closes the form (#15). A file input fires a
+  `cancel` event then, and it bubbles to the form's dialog, which took it for Escape. The form answers only its own
+  `cancel` now.
 - `DataGrid`: scrolling no longer styles every cell of a row again each time the row moves. A cell drew its row's
   fill by inheriting the row's background, and in the browser a part that inherits a property that is not inherited
   is styled again with every change of its parent's style: on each frame of a scroll, all the cells of the rows that
