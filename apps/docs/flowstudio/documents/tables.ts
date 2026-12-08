@@ -1,7 +1,6 @@
 import type { DiagramEdge, DiagramNode, DiagramPoint } from '@motifx-community/ui';
-import type { ColumnQuery, TableColumn, TableNode, TableRelation } from '../model/table-node';
+import type { ColumnQuery, RelationJoin, TableColumn, TableNode, TableRelation } from '../model/table-node';
 import { fieldKey, readField, renameFields, summaryKey } from '../model/tables-query';
-import type { SqlJoinType } from '../sql/sql-ast';
 import type { ItemEditor } from './ItemEditor';
 import { freePlace } from './placement';
 
@@ -189,7 +188,7 @@ export function addRelation(editor: ItemEditor, spec: RelationSpec): string | nu
 }
 
 /** Changes how many rows each side of a relation takes. */
-export function editRelation(editor: ItemEditor, id: string, sides: { many?: ManySide; one?: OneSide; join?: SqlJoinType | null }): void {
+export function editRelation(editor: ItemEditor, id: string, sides: { many?: ManySide; one?: OneSide; join?: RelationJoin | null }): void {
     editor.changeAll(() => {
         const edge = editor.edge(id) as TableRelation | undefined;
         if (!edge) return;

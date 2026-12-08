@@ -11,10 +11,9 @@ import { COLUMN_TYPES, addColumn, editColumn, editColumnQuery, editRelation, mov
 import { glyphIcon } from '../icons';
 import { t } from '../locale';
 import type { FlowNode, FlowStepData, FlowStepKind } from '../model/flow-node';
-import type { ColumnQuery, TableColumn, TableNode, TableRelation } from '../model/table-node';
+import type { ColumnQuery, RelationJoin, TableColumn, TableNode, TableRelation } from '../model/table-node';
 import { manySides } from '../parts/ask-relation';
 import { Solution } from '../model/Solution';
-import type { SqlJoinType } from '../sql/sql-ast';
 import { Workspace } from '../Workspace';
 
 type Mode = 'none' | 'document' | 'step' | 'connection' | 'table' | 'relation' | 'many' | 'automationStep';
@@ -557,7 +556,7 @@ export class PropertiesPanel extends Component<HTMLDivElement> {
             { value: 'right', text: t('Right') },
             { value: 'full', text: t('Full') }
         ];
-        const edit = (sides: { many?: ManySide; one?: OneSide; join?: SqlJoinType | null }) => {
+        const edit = (sides: { many?: ManySide; one?: OneSide; join?: RelationJoin | null }) => {
             const id = w.active?.state.edges[0];
             if (id) editRelation(w.active!, id, sides);
         };
@@ -591,7 +590,7 @@ export class PropertiesPanel extends Component<HTMLDivElement> {
                     stretch
                     helpText={t('Inner keeps the rows both tables have; Left every row of the tables joined before; Right every row of the table joined; Full every row of both. By the foreign key: Left where it may be empty, else Inner.')}
                     value={() => (edge() as TableRelation | undefined)?.join ?? 'auto'}
-                    onValueChanged={(e) => e.byUser && edit({ join: e.value === 'auto' ? null : (e.value as SqlJoinType) })}
+                    onValueChanged={(e) => e.byUser && edit({ join: e.value === 'auto' ? null : (e.value as RelationJoin) })}
                 />
             </Stack>
         );

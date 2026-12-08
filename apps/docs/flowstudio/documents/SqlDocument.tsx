@@ -1,10 +1,11 @@
 import { Component, reactive, untracked } from '@motifx/core';
+import { sql } from '@motifx-community/data';
 import { Button, ButtonGroup, Stack } from '@motifx-community/ui';
 import { saveFile } from '../files';
 import { glyphIcon } from '../icons';
 import { t } from '../locale';
-import type { SqlScript } from '../sql/sql-ast';
-import { writeSql } from '../sql/write-sql';
+
+type SqlScript = sql.SqlScript;
 
 /** What the document shows: the query or the schema in SQL to read, or the tree a system writes its own SQL from. */
 type SqlView = 'query' | 'schema' | 'ast';
@@ -33,7 +34,7 @@ export class SqlDocument extends Component<HTMLDivElement> {
         const script = this.state.script;
         const view = this.state.view;
         // A script is made anew each time and never changed in place: its parts are read without following them.
-        return untracked(() => (view === 'ast' ? `${JSON.stringify(script, null, 2)}\n` : writeSql(script, view)));
+        return untracked(() => (view === 'ast' ? `${JSON.stringify(script, null, 2)}\n` : sql.writeSql(script, view)));
     }
 
     /** The name of the file it is saved as. */

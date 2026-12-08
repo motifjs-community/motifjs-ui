@@ -1,9 +1,10 @@
-import type { expression } from '@motifx-community/data';
+import { type expression, sql } from '@motifx-community/data';
 import type { TableNode } from '../model/table-node';
 import type { TablesData } from '../model/tables-query';
-import { sqlType, tableName } from '../sql/schema-script';
+import { tableName } from '../sql/schema-script';
 import { selectOf } from '../sql/select-query';
-import type { SqlColumnRef, SqlFilter } from '../sql/sql-ast';
+
+const { sqlType } = sql;
 
 const NUMBER: expression.Type = { name: 'number' };
 const ANY: expression.Type = { name: 'any' };
@@ -37,12 +38,12 @@ export interface QueryShape {
 }
 
 /** The parameters a filter takes, in the order they come. */
-function parametersOf(filter: SqlFilter | null, found: string[]): void {
+function parametersOf(filter: sql.SqlFilter | null, found: string[]): void {
     if (!filter) return;
     if (filter.kind === 'compare') {
         for (const operand of filter.operands) if (operand?.kind === 'parameter' && !found.includes(operand.name)) found.push(operand.name);
     } else if (filter.kind === 'not') parametersOf(filter.item, found);
-    else for (const item of filter.items) parametersOf(item, found);
+    else if (filter.kind === 'and' || filter.kind === 'or') for (const item of filter.items) parametersOf(item, found);
 }
 
 /**
@@ -54,12 +55,14 @@ export function queryShape(data: TablesData): QueryShape {
     const select = selectOf(data);
     if (!select) return { row: { name: 'object', fields: {}, open: true }, parameters: [] };
     const tables = data.nodes.filter((node): node is TableNode => node.kind === 'table');
-    const typeOf = (ref: SqlColumnRef) => valueType(tables.find((table) => tableName(table) === ref.table)?.columns.find((column) => column.name === ref.column)?.type);
+    const typeOf = (ref: sql.SqlColumnRef) => valueType(tables.find((table) => tableName(table) === ref.table)?.columns.find((column) => column.name === ref.column)?.type);
     const fields: Record<string, expression.Type> = {};
+    // The diagram's query gives columns and summaries of columns only.
     for (const column of select.columns) {
         const value = column.value;
-        const name = column.alias ?? (value.kind === 'column' ? value.column : `${value.name}_${value.column.column}`);
-        fields[name] = value.kind === 'column' ? typeOf(value) : value.name === 'min' || value.name === 'max' ? typeOf(value.column) : NUMBER;
+        const summed = value.kind === 'aggregate' && value.column?.kind === 'column' ? value.column : null;
+        const name = column.alias ?? (value.kind === 'column' ? value.column : value.kind === 'aggregate' && summed ? `${value.name}_${summed.column}` : '');
+        fields[name] = value.kind === 'column' ? typeOf(value) : value.kind !== 'aggregate' ? ANY : (value.name === 'min' || value.name === 'max') && summed ? typeOf(summed) : NUMBER;
     }
     const parameters: string[] = [];
     parametersOf(select.where, parameters);

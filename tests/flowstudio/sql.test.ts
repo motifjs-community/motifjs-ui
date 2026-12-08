@@ -5,7 +5,9 @@ import type { TableColumn, TableNode, TableRelation } from '../../apps/docs/flow
 import type { TablesData } from '../../apps/docs/flowstudio/model/tables-query';
 import { sqlType } from '../../apps/docs/flowstudio/sql/schema-script';
 import { sqlScript } from '../../apps/docs/flowstudio/sql/sql-script';
-import { writeSql } from '../../apps/docs/flowstudio/sql/write-sql';
+import { sql } from '@motifx-community/data';
+
+const { writeSql } = sql;
 
 const demo = (id: string) => sampleItems().find((item) => item.id === id)!;
 const table = (id: string, columns: TableColumn[]): TableNode => ({ id, x: 0, y: 0, kind: 'table', text: id, columns });

@@ -1,4 +1,5 @@
 import { reactive, type ComponentBase } from '@motifx/core';
+import type { sql } from '@motifx-community/data';
 import { DropDown, FormLayout, TabDocument, commands, confirm, messageBox, type Command, type DiagramEdgePath, type TabDocumentManager, type TabLayout, type TabLayoutDocument } from '@motifx-community/ui';
 import type { AutomationContext, AutomationStepKind } from './automation/automation-node';
 import { automationDefinition, isDefinition, readDefinition, writeDefinition } from './automation/definition';
@@ -24,7 +25,6 @@ import { askRelation } from './parts/ask-relation';
 import { checkItem } from './rules/check-item';
 import { checkTables } from './rules/table-rules';
 import { sqlScript } from './sql/sql-script';
-import type { SqlScript } from './sql/sql-ast';
 import type { TablesData } from './model/tables-query';
 
 const LAYOUT_KEY = 'flowstudio.layout';
@@ -533,7 +533,7 @@ export class Workspace {
     }
 
     /** The `.sql` document of an item, showing `script`: the one open, shown again, or a new one. */
-    private sqlDocument(id: string, script: SqlScript): TabDocument {
+    private sqlDocument(id: string, script: sql.SqlScript): TabDocument {
         const open = this.docs?.findDocument(SQL_PREFIX + id);
         const shown = this.sqlDocs.get(id);
         if (open && shown) {

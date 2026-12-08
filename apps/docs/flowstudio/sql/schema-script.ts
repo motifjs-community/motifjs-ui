@@ -1,35 +1,14 @@
+import { sql } from '@motifx-community/data';
 import type { DiagramData, DiagramEdge } from '@motifx-community/ui';
 import type { TableNode } from '../model/table-node';
-import type { SqlAddForeignKey, SqlCreateTable, SqlForeignKey, SqlPlainType, SqlStatement, SqlType } from './sql-ast';
 
-/** The types written without a size, by the names they are written with. */
-const PLAIN: Record<string, SqlPlainType> = {
-    int: 'int',
-    integer: 'int',
-    bigint: 'bigint',
-    text: 'text',
-    boolean: 'boolean',
-    bool: 'boolean',
-    date: 'date',
-    timestamp: 'timestamp',
-    uuid: 'uuid'
-};
+type SqlAddForeignKey = sql.SqlAddForeignKey;
+type SqlCreateTable = sql.SqlCreateTable;
+type SqlForeignKey = sql.SqlForeignKey;
+type SqlStatement = sql.SqlStatement;
 
-/** A type as it is written (`varchar(200)`, `DECIMAL (10, 2)`), by what it is; `null` when none is written. */
-export function sqlType(written: string | undefined): SqlType | null {
-    const text = (written ?? '').trim();
-    if (!text) return null;
-    const m = /^([a-z]+)\s*(?:\(\s*(\d+)\s*(?:,\s*(\d+)\s*)?\))?$/i.exec(text);
-    if (m) {
-        const name = m[1].toLowerCase();
-        const first = m[2] === undefined ? undefined : Number(m[2]);
-        const second = m[3] === undefined ? undefined : Number(m[3]);
-        if (first === undefined && name in PLAIN) return { name: PLAIN[name] };
-        if (name === 'varchar' && first !== undefined && second === undefined) return { name: 'varchar', length: first };
-        if ((name === 'decimal' || name === 'numeric') && first !== undefined) return { name: 'decimal', precision: first, scale: second ?? 0 };
-    }
-    return { name: 'other', text };
-}
+/** A type as it is written (`varchar(200)`, `DECIMAL (10, 2)`), by what it is: the data layer's. */
+export const sqlType = sql.sqlType;
 
 /** The name of a table in SQL: its text, else its id. */
 export const tableName = (table: TableNode) => table.text?.trim() || table.id;

@@ -119,7 +119,10 @@ export function checkTables(item: CheckedItem, data: TablesData): Problem[] {
     const select = selectOf(data);
     const named = new Set<string>();
     for (const column of select?.columns ?? []) {
-        const ref = column.value.kind === 'column' ? column.value : column.value.column;
+        // The diagram's query gives columns and summaries of columns only.
+        const value = column.value;
+        const ref = value.kind === 'column' ? value : value.kind === 'aggregate' && value.column?.kind === 'column' ? value.column : null;
+        if (!ref) continue;
         const name = column.alias ?? ref.column;
         if (named.has(name.toLowerCase())) {
             const table = tables.find((one) => nameOf(one) === ref.table);

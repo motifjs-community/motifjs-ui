@@ -1,10 +1,9 @@
-import { expression, type jsonSchema } from '@motifx-community/data';
+import { expression, type jsonSchema, type sql } from '@motifx-community/data';
 import type { DiagramData, DiagramEdge } from '@motifx-community/ui';
 import { CONNECTION_TYPES, type ConnectionType, type SolutionConnection } from '../model/connection';
 import type { ReadSolutionFile } from '../model/solution-file';
 import type { SolutionItem } from '../model/solution-item';
 import { selectOf } from '../sql/select-query';
-import type { SqlSelect } from '../sql/sql-ast';
 import { AUTOMATION_KINDS, type AutomationContext, type AutomationNode, type AutomationStepKind } from './automation-node';
 import { AutomationScope, typeOfExpression } from './scope';
 import { STEP_TYPES } from './step-types';
@@ -45,7 +44,7 @@ export interface DefinitionStep {
     /** The type of `steps.<id>`; `null` for a step that gives nothing. */
     output: expression.Type | null;
     /** The query of a query step, as a tree its database's SQL is written from. */
-    query?: SqlSelect;
+    query?: sql.SqlSelect;
 }
 
 /** A setting: a value, an expression or a template as its tree, or the settings of a group (the parameters of a query). */

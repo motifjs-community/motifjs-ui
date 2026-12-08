@@ -1,8 +1,20 @@
-import type { data } from '@motifx-community/data';
+import type { data, sql } from '@motifx-community/data';
 import type { TableColumn, TableNode, TableRelation } from '../model/table-node';
 import { eachCondition, fieldKey, readField, type TablesData } from '../model/tables-query';
 import { sqlType, tableName } from './schema-script';
-import type { SqlAggregate, SqlColumnRef, SqlCompare, SqlCondition, SqlFilter, SqlJoin, SqlJoinType, SqlOperand, SqlOrder, SqlResultColumn, SqlSelect, SqlType } from './sql-ast';
+
+type SqlAggregate = sql.SqlAggregate;
+type SqlColumnRef = sql.SqlColumnRef;
+type SqlCompare = sql.SqlCompare;
+type SqlCondition = sql.SqlCondition;
+type SqlFilter = sql.SqlFilter;
+type SqlJoin = sql.SqlJoin;
+type SqlJoinType = sql.SqlJoinType;
+type SqlOperand = sql.SqlOperand;
+type SqlOrder = sql.SqlOrder;
+type SqlResultColumn = sql.SqlResultColumn;
+type SqlSelect = sql.SqlSelect;
+type SqlType = sql.SqlType;
 
 /** The summaries of a group's rows, apart from the group itself. */
 const AGGREGATES = ['count', 'sum', 'avg', 'min', 'max'];
