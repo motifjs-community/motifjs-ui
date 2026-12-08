@@ -109,3 +109,71 @@ export const dockGuideMark = (side: 'center' | 'left' | 'right' | 'up' | 'down')
 
 /** Two columns of three dots: a row to take hold of and drag. */
 export const dragDots = (): Component<HTMLSpanElement> => glyph('drag-dots');
+
+/** Scissors: cut. */
+export const cutMark = (): Component<HTMLSpanElement> => glyph('cut');
+
+/** A clipboard with a sheet: paste. */
+export const pasteMark = (): Component<HTMLSpanElement> => glyph('paste');
+
+/** The selected object, filled, over the other: bring to front. */
+export const bringToFrontMark = (): Component<HTMLSpanElement> => glyph('bring-to-front');
+
+/** The selected object, filled, under the other: send to back. */
+export const sendToBackMark = (): Component<HTMLSpanElement> => glyph('send-to-back');
+
+/** The selected object with an arrow up: one step forward. */
+export const bringForwardMark = (): Component<HTMLSpanElement> => glyph('bring-forward');
+
+/** The selected object with an arrow down: one step backward. */
+export const sendBackwardMark = (): Component<HTMLSpanElement> => glyph('send-backward');
+
+/** A box between two edges, the same gap on both sides: equal gaps across. */
+export const distributeHorizontalMark = (): Component<HTMLSpanElement> => glyph('distribute-horizontal');
+
+/** A box between two edges, the same gap on both sides: equal gaps down. */
+export const distributeVerticalMark = (): Component<HTMLSpanElement> => glyph('distribute-vertical');
+
+export const sameWidthMark = (): Component<HTMLSpanElement> => glyph('same-width');
+
+export const sameHeightMark = (): Component<HTMLSpanElement> => glyph('same-height');
+
+export const sameSizeMark = (): Component<HTMLSpanElement> => glyph('same-size');
+
+/** Objects lined up on their start edges (`align-left` is the text's). Drawn for left to right, as the end one. */
+export const alignObjectsStartMark = (): Component<HTMLSpanElement> => glyph('align-objects-start');
+
+/** Objects lined up on their centres, one under the other. */
+export const alignObjectsCenterMark = (): Component<HTMLSpanElement> => glyph('align-objects-center');
+
+export const alignObjectsEndMark = (): Component<HTMLSpanElement> => glyph('align-objects-end');
+
+export const alignObjectsTopMark = (): Component<HTMLSpanElement> => glyph('align-objects-top');
+
+/** Objects lined up on their middles, side by side. */
+export const alignObjectsMiddleMark = (): Component<HTMLSpanElement> => glyph('align-objects-middle');
+
+export const alignObjectsBottomMark = (): Component<HTMLSpanElement> => glyph('align-objects-bottom');
+
+/** Lines across and down: show the grid. */
+export const gridMark = (): Component<HTMLSpanElement> => glyph('grid');
+
+/** A magnet: snap to the grid. */
+export const snapToGridMark = (): Component<HTMLSpanElement> => glyph('snap-to-grid');
+
+export const rulerMark = (): Component<HTMLSpanElement> => glyph('ruler');
+
+export const arrowUpMark = (): Component<HTMLSpanElement> => glyph('arrow-up');
+
+export const arrowDownMark = (): Component<HTMLSpanElement> => glyph('arrow-down');
+
+/** An arrow up beside lines that grow downwards: smallest first. */
+export const sortAscendingMark = (): Component<HTMLSpanElement> => glyph('sort-ascending');
+
+export const sortDescendingMark = (): Component<HTMLSpanElement> => glyph('sort-descending');
+
+/** Two sliders: a value given from outside, such as a report's parameter. */
+export const parameterMark = (): Component<HTMLSpanElement> => glyph('parameter');
+
+/** ƒx: a formula. */
+export const functionMark = (): Component<HTMLSpanElement> => glyph('function');
