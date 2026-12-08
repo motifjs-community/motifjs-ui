@@ -16,7 +16,7 @@ Every prop accepts a value or a function. When you create the component with `ne
 
 ```tsx
 import { reactive } from '@motifx/core';
-import { Badge, Button } from '@motifx-community/ui';
+import { Badge, Button, Stack } from '@motifx-community/ui';
 
 /** A badge in JSX tracks its functions, and one created with `new` accepts the same properties programmatically. */
 export default function Programmatic() {
@@ -24,14 +24,14 @@ export default function Programmatic() {
   const coded = new Badge({ text: 'Beta', tone: 'info', variant: 'subtle' });
 
   return (
-    <>
+    <Stack orientation="horizontal" wrap align="center">
       <span>
         Inbox <Badge count={() => s.unread} label={() => `${s.unread} unread`} />
       </span>
       <Button text="Add one" variant="outline" onclick={() => s.unread++} />
       <Button text="Read all" variant="outline" onclick={() => (s.unread = 0)} />
       <span onConfig={(c) => c.controls.add(coded)}>Search </span>
-    </>
+    </Stack>
   );
 }
 ```
@@ -71,16 +71,18 @@ export default function Counts() {
   const s = reactive({ count: 120, max: 99, showZero: false });
 
   return (
-    <>
-      <NumberBox label="Count" min={0} x-model={() => s.count} />
-      <NumberBox label="Max" min={1} x-model={() => s.max} />
-      <Switch label="Show zero" x-model={() => s.showZero} />
+    <Stack>
+      <Stack orientation="horizontal" wrap align="control">
+        <NumberBox label="Count" min={0} x-model={() => s.count} style="inline-size: 8rem" />
+        <NumberBox label="Max" min={1} x-model={() => s.max} style="inline-size: 8rem" />
+        <Switch label="Show zero" x-model={() => s.showZero} />
+      </Stack>
       <Stack orientation="horizontal" align="center">
         <Badge count={() => s.count} max={() => s.max} showZero={() => s.showZero} />
         <Badge count={() => s.count} max={() => s.max} showZero={() => s.showZero} variant="subtle" />
         <Badge count={() => s.count} dot label="Something new" />
       </Stack>
-    </>
+    </Stack>
   );
 }
 ```

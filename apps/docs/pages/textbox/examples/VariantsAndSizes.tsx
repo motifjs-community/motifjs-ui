@@ -7,10 +7,10 @@ export default function VariantsAndSizes() {
   return (
     <>
       {VARIANTS.map((variant) => (
-        <Stack key={variant} orientation="horizontal" wrap align="center">
-          <TextBox label={`${variant} sm`} variant={variant} size="sm" placeholder="Small" />
-          <TextBox label={`${variant} md`} variant={variant} placeholder="Medium" />
-          <TextBox label={`${variant} lg`} variant={variant} size="lg" placeholder="Large" />
+        <Stack key={variant} orientation="horizontal" wrap align="control">
+          <TextBox label={`${variant} sm`} variant={variant} size="sm" placeholder="Small" style="inline-size: 12rem" />
+          <TextBox label={`${variant} md`} variant={variant} placeholder="Medium" style="inline-size: 12rem" />
+          <TextBox label={`${variant} lg`} variant={variant} size="lg" placeholder="Large" style="inline-size: 12rem" />
         </Stack>
       ))}
     </>

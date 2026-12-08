@@ -10,13 +10,16 @@ import { fillSummaryCell } from './summary-cell';
  * that show under it, one under the other. It stays at the bottom of the viewport while the rows
  * scroll, and moves sideways with the columns (sticky columns stay). A stop of its own in the Tab
  * order (`totalSummaryTabStop`), after the rows. It follows nothing: it draws itself again whenever the grid tells a
- * change, and writes its cells (and tells `rowPrepared`) only when what they show changed.
+ * change, and writes a cell (and tells `rowPrepared`) only when what that cell shows changed.
  */
 export class TotalRow<T> extends Component<HTMLDivElement> {
   /** Cell components by field. */
   readonly cells = new Map<string, Component<HTMLDivElement>>();
-  /** What the cells show, as last written: `''` writes them again. */
-  private drawnKey = '';
+  /**
+   * What each cell shows, by field, as last written; a cell taken out while columns are virtual keeps what it showed, so
+   * coming back it is written only if that changed. A cell with none is written.
+   */
+  private readonly filledWith = new Map<string, string>();
 
   constructor(private readonly grid: GridModel<T>) {
     super();
@@ -37,7 +40,7 @@ export class TotalRow<T> extends Component<HTMLDivElement> {
 
   /** Writes the items again (`grid.repaint()`). */
   redraw() {
-    this.drawnKey = '';
+    this.filledWith.clear();
     this.draw();
   }
 
@@ -56,12 +59,12 @@ export class TotalRow<T> extends Component<HTMLDivElement> {
     const cell = part<HTMLDivElement>(this, 'div', 'mx-data-grid__cell mx-data-grid__summary-cell');
     cell.attr.add({ role: 'gridcell', 'data-field': field });
     this.cells.set(field, cell);
-    this.drawnKey = '';
   }
 
   removeColumn(field: string) {
     removePart(this.cells.get(field));
     this.cells.delete(field);
+    this.filledWith.delete(field);
   }
 
   /** Puts the cells in display order and numbers the visible ones; while columns are virtual, only the columns drawn have their cell in the row. */
@@ -84,7 +87,6 @@ export class TotalRow<T> extends Component<HTMLDivElement> {
       else if (cell.parent === this) this.controls.silentDetach(cell);
     }
     orderControls(this, desired);
-    if (!drawn.all) this.drawnKey = '';
     this.draw();
   }
 
@@ -102,11 +104,17 @@ export class TotalRow<T> extends Component<HTMLDivElement> {
       put(this, 'data-state', status === 'ready' ? null : status);
       const parts = s.partsByColumn(s.totalItems(), s.total);
       const some = !grid.columnWindow.all;
-      const filled = [...this.cells].filter(([, cell]) => !some || cell.parent === this);
-      const key = JSON.stringify(filled.map(([field]) => [field, parts.get(field) ?? []]));
-      if (key === this.drawnKey) return;
-      this.drawnKey = key;
-      for (const [field, cell] of filled) fillSummaryCell(cell, parts.get(field) ?? [], null);
+      let filled = false;
+      for (const [field, cell] of this.cells) {
+        if (some && cell.parent !== this) continue;
+        const items = parts.get(field) ?? [];
+        const key = JSON.stringify(items);
+        if (this.filledWith.get(field) === key) continue;
+        this.filledWith.set(field, key);
+        fillSummaryCell(cell, items, null);
+        filled = true;
+      }
+      if (!filled) return;
       const ev = grid.events;
       if (ev.listened(ev.rowPrepared)) ev.rowPrepared.fire({ row: undefined, rowIndex: grid.count, rowType: 'totalFooter', isSelected: false, part: this });
     });

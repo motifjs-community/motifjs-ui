@@ -1,11 +1,11 @@
 import { reactive } from '@motifx/core';
-import { Button } from '@motifx-community/ui';
+import { Button, Stack } from '@motifx-community/ui';
 
 /** A split button: its own action, and an arrow that opens the menu. `split` can be switched off. */
 export default function Split() {
   const s = reactive({ last: '', split: true });
   return (
-    <>
+    <Stack orientation="horizontal" wrap align="center">
       <Button
         text="Sa&ve"
         tone="accent"
@@ -20,6 +20,6 @@ export default function Split() {
       <span>
         Last: <output class="split-log">{() => s.last || '—'}</output>
       </span>
-    </>
+    </Stack>
   );
 }

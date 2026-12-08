@@ -33,13 +33,17 @@ export default function Programmatic() {
   };
 
   return (
-    <>
-      <DateBox label="&Delivery" x-model={() => order.delivery} clearButton />
-      <output class="db-day">{() => (order.delivery ? order.delivery.toDateString() : '—')}</output>
-      <Button text="Add a date box programmatically" variant="outline" onclick={addProgrammatic} />
-      <output class="db-made">{() => order.result}</output>
+    <Stack gap="sm">
+      <Stack orientation="horizontal" wrap align="control">
+        <DateBox label="&Delivery" x-model={() => order.delivery} clearButton />
+        <output class="db-day">{() => (order.delivery ? order.delivery.toDateString() : '—')}</output>
+      </Stack>
+      <Stack orientation="horizontal" wrap align="center">
+        <Button text="Add a date box programmatically" variant="outline" onclick={addProgrammatic} />
+        <output class="db-made">{() => order.result}</output>
+      </Stack>
       <Stack orientation="horizontal" wrap align="center" ref={(c: Stack) => (host = c)} />
-    </>
+    </Stack>
   );
 }
 ```
@@ -87,7 +91,7 @@ export default function TimeAndDate() {
 
 ```tsx
 import { reactive } from '@motifx/core';
-import { Button, DateBox, ValidationGroup } from '@motifx-community/ui';
+import { Button, DateBox, Stack, ValidationGroup } from '@motifx-community/ui';
 
 const today = new Date();
 const inDays = (n: number) => new Date(today.getFullYear(), today.getMonth(), today.getDate() + n);
@@ -103,7 +107,7 @@ export default function Limits() {
   };
 
   return (
-    <>
+    <Stack orientation="horizontal" wrap align="control">
       <DateBox
         label="Appointment"
         required
@@ -116,7 +120,7 @@ export default function Limits() {
       />
       <Button text="Check" variant="outline" onclick={check} />
       <output class="db-check">{() => s.result}</output>
-    </>
+    </Stack>
   );
 }
 ```

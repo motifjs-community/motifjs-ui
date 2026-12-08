@@ -7,7 +7,7 @@ class CustomerEditor extends FocusContainer<HTMLDivElement> {}
 export default function TabOrder() {
   let editor: CustomerEditor | null = null;
   return (
-    <>
+    <Stack orientation="horizontal" wrap align="center">
       <CustomerEditor ref={(c: CustomerEditor) => (editor = c)}>
         <Panel variant="outline" padding="md">
           <Stack orientation="horizontal" wrap align="center">
@@ -21,6 +21,6 @@ export default function TabOrder() {
         activeControl: <output class="active-name">{() => editor?.activeControl?.text ?? '—'}</output>
       </span>
       <Button text="restoreFocus()" onclick={() => editor?.restoreFocus()} />
-    </>
+    </Stack>
   );
 }

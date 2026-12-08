@@ -8,6 +8,26 @@
     align-items: flex-start;
   }
 
+  /* Several lines, as in a text area: the first stands where a single line stands in the box. */
+  .mx-expression-editor[data-multiline] > :where(.mx-field__body) > :where(.mx-field__box) > .mx-field__control {
+    padding-block: calc((var(--_height) - 2 * var(--_field-border-width) - 1lh) / 2);
+  }
+
+  /* A floating label over several lines, as in a text area: it rests on the first line and moves up into its own
+     band above the lines, which fill the box under it. */
+  .mx-expression-editor:where([data-multiline])[data-label-mode='floating'] > :where(.mx-field__body) > .mx-field__box {
+    padding-block: calc(var(--_field-floating-height) / 2) 0;
+  }
+
+  .mx-expression-editor:where([data-multiline])[data-label-mode='floating'] > :where(.mx-field__body) > :where(.mx-field__box) > .mx-field__control {
+    align-self: stretch;
+    margin-block-end: 0;
+  }
+
+  .mx-expression-editor:where([data-multiline])[data-label-mode='floating'] > .mx-field__label {
+    block-size: calc(var(--_field-floating-height) + var(--_height));
+  }
+
   /* Drawn after the copy, over it; its own glyphs are not painted. */
   /* No ligatures in either: a piece drawn apart must be as wide as in the text. */
   .mx-expression-editor__input {

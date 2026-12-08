@@ -69,13 +69,13 @@ export default function EditorsDemo() {
                 <DateRangeBox label="&Stay" required min={today} minDays={1} x-model={() => b.stay} validationGroup={group} />
                 <DateBox label="&Arrival time" type="time" timeStep={30} x-model={() => b.arrival} />
                 <Slider label="Budget a night" range min={40} max={300} step={10} x-model={() => b.budget} format={{ style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }} showValue="drag" />
-                <ColorBox label="Room light" x-model={() => b.accent} />
-                <Rating label="Your last stay" x-model={() => b.rating} />
                 <OtpInput label="Member code" length={6} x-model={() => b.code} helpText="Six digits from the member card." />
+                <ColorBox label="Room light" x-model={() => b.accent} />
+                <Calendar x-model={() => b.day} min={today} />
                 <TextArea class="ov-wide" stretch label="Wishes" autoGrow maxLength={300} showCounter x-model={() => b.notes} />
                 <FileUploader class="ov-wide" stretch label="Identity document" accept="image/*,.pdf" maxFiles={1} upload={send} />
+                <Rating label="Your last stay" x-model={() => b.rating} />
                 <Signature label="Signature" height={140} x-model={() => b.strokes} />
-                <Calendar x-model={() => b.day} min={today} />
             </div>
             <div class="ov-status">
                 <output class="ov-editors-sum">{() => `${b.guests} guest(s), ${b.budget[0]} to ${b.budget[1]} EUR a night`}</output>

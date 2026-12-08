@@ -5086,9 +5086,10 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
     const header = this.header.cellPart(field);
     if (!header) return null;
     const title = this.header.titlePart(field);
-    const shown = boxOf(header).offsetWidth;
+    const beside = this.header.besideTitle(field);
     const widthOf = (text: string | undefined, part: ComponentBase) => (text === undefined ? contentWidth(part) : (this.fitWidths.get(text) ?? 0));
-    let width = title ? shown - boxOf(title).offsetWidth + widthOf(this.header.titleText(field), title) : shown;
+    // The title whole, with what stands beside it: also while the buttons show.
+    let width = title && beside !== null ? beside + widthOf(this.header.titleText(field), title) : boxOf(header).offsetWidth;
     for (const cell of this.body.renderedCells(field)) {
       const style = styleOf(cell.part, ['padding-left', 'padding-right']);
       const pad = parseFloat(style['padding-left']) + parseFloat(style['padding-right']) || 0;

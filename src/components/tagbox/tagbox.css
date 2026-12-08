@@ -5,6 +5,34 @@
 @layer mx.components {
   .mx-tag-box {
     --_tag-height: calc(var(--_height) - 2 * var(--_tagbox-inset) - 2 * var(--_field-border-width));
+    /* The room above and below the tags in the box. */
+    --_room-start: var(--_tagbox-inset);
+    --_room-end: var(--_tagbox-inset);
+  }
+
+  /* A floating label has its band at the top of the box. Empty, the box is laid out as the other fields' are, the text
+     on their text's line; with tags, the tags stand under the band, the text beside them on their middle, and the box
+     grows to hold them, as it does for more rows. */
+  .mx-tag-box[data-label-mode='floating'] {
+    --_room-start: calc(var(--_field-floating-height) - 2 * var(--_field-border-width) - var(--_field-floating-padding) - 1lh);
+    --_room-end: var(--_field-floating-padding);
+  }
+
+  .mx-tag-box[data-label-mode='floating']:has(.mx-tag-box__tag) {
+    --_room-start: calc(var(--_field-floating-label-height) - 2 * var(--_field-border-width));
+  }
+
+  .mx-tag-box[data-label-mode='floating'] > :where(.mx-field__body) > .mx-field__box {
+    --_lift: 0px;
+    padding-block: var(--_room-start) var(--_room-end);
+  }
+
+  .mx-tag-box[data-label-mode='floating'] > :where(.mx-field__body) > :where(.mx-field__box) > :is(.mx-tag-box__input, .mx-field__prefix, .mx-field__suffix) {
+    align-self: center;
+  }
+
+  .mx-tag-box[data-label-mode='floating'] .mx-tag-box__input {
+    block-size: 1lh;
   }
 
   /* Icons and the prefix stay at the start, before the tags. */
@@ -19,6 +47,12 @@
     flex-wrap: wrap;
     min-inline-size: 0;
     max-inline-size: 100%;
+  }
+
+  /* The icons and the buttons stand in the middle of the box over the room around the tags: taller than a tag, they
+     made the box taller than the other fields. */
+  .mx-tag-box > :where(.mx-field__body) > :where(.mx-field__box) > :is(.mx-field__icon, .mx-field__start, .mx-field__tools, .mx-field__end, .mx-field__actions) {
+    margin-block: calc(-1 * var(--_room-start)) calc(-1 * var(--_room-end));
   }
 
   .mx-tag-box .mx-tag-box__input {
@@ -47,6 +81,13 @@
     flex: none;
     align-items: center;
     justify-content: center;
+  }
+
+  /* No bigger than the inside of its tag: in a compact density the tag is shorter than the button, which stood out of
+     it, its background under the pointer with it. */
+  .mx-tag-box .mx-tag-box__remove {
+    inline-size: min(var(--_tagbox-remove-size), calc(var(--_tag-height) - 2 * var(--_tagbox-tag-border-width, 0px)));
+    block-size: min(var(--_tagbox-remove-size), calc(var(--_tag-height) - 2 * var(--_tagbox-tag-border-width, 0px)));
   }
 
   .mx-tag-box:is([data-readonly], [data-disabled]) .mx-tag-box__remove {

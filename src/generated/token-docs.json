@@ -4067,6 +4067,13 @@
     "value": "rgb(0 0 0 / 0)"
   },
   {
+    "name": "button.face.accent-disabled.border-bottom-width",
+    "cssVar": "--mx-button-face-accent-disabled-border-bottom-width",
+    "type": "dimension",
+    "ref": "border.width.1",
+    "value": "1px"
+  },
+  {
     "name": "button.face.accent-disabled.color",
     "cssVar": "--mx-button-face-accent-disabled-color",
     "type": "color",
@@ -4086,6 +4093,13 @@
     "type": "color",
     "ref": null,
     "value": "rgb(0 0 0 / 0)"
+  },
+  {
+    "name": "button.face.danger-disabled.border-bottom-width",
+    "cssVar": "--mx-button-face-danger-disabled-border-bottom-width",
+    "type": "dimension",
+    "ref": "border.width.1",
+    "value": "1px"
   },
   {
     "name": "button.face.danger-disabled.color",
@@ -21052,13 +21066,6 @@
     "value": "0.6875rem"
   },
   {
-    "name": "list.header.padding-bottom",
-    "cssVar": "--mx-list-header-padding-bottom",
-    "type": "dimension",
-    "ref": "space.1",
-    "value": "0.25rem"
-  },
-  {
     "name": "list.header.color",
     "cssVar": "--mx-list-header-color",
     "type": "color",
@@ -27870,14 +27877,14 @@
     "cssVar": "--mx-ribbon-menu-large-arrow-padding-top",
     "type": "dimension",
     "ref": null,
-    "value": "0px"
+    "value": "0.125rem"
   },
   {
     "name": "ribbon-menu.large-arrow.padding-bottom",
     "cssVar": "--mx-ribbon-menu-large-arrow-padding-bottom",
     "type": "dimension",
-    "ref": "space.1",
-    "value": "0.25rem"
+    "ref": null,
+    "value": "0.125rem"
   },
   {
     "name": "ribbon-menu.compact-size",

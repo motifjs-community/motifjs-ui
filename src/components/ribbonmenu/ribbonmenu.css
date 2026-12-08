@@ -122,8 +122,9 @@
     inset-inline-end: 0;
   }
 
-  .mx-ribbon-menu__scroll:dir(rtl) {
-    rotate: 180deg;
+  /* The arrow is mirrored, not the button: turned, the button had its lower edge and its light at the top. */
+  .mx-ribbon-menu__scroll:dir(rtl) .mx-glyph {
+    scale: -1 1;
   }
 
   .mx-ribbon-menu__panel {
@@ -197,6 +198,17 @@
 
   .mx-ribbon-menu__command[data-ribbon-size='large'] > .mx-button__arrow {
     flex: none;
+  }
+
+  /* Shorter than its icon and text (three rows of a compact density), the icon gives way, not the text: the text
+     ran over the arrow. Where they fit, nothing changes. */
+  :is(.mx-ribbon-menu__command[data-ribbon-size='large'].mx-button__face, .mx-ribbon-menu__command[data-ribbon-size='large'] > .mx-button__main) > .mx-button__icon {
+    flex-shrink: 1;
+    min-block-size: 0;
+  }
+
+  :is(.mx-ribbon-menu__command[data-ribbon-size='large'].mx-button__face, .mx-ribbon-menu__command[data-ribbon-size='large'] > .mx-button__main) > .mx-button__icon > img {
+    object-fit: contain;
   }
 
   /* The name in the middle, the button beside it at the end. */

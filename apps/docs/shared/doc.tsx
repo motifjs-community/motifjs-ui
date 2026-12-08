@@ -135,7 +135,7 @@ export class Example extends Component<HTMLDivElement, { title?: string; files?:
           <h3 class="docs-example__title" x-wait={() => !title}>
             {() => tx(title ?? '')}
           </h3>
-          <div x-wait={() => !code}>
+          <div class="docs-example__tools" x-wait={() => !code}>
             <Button
               text={() => tx(this.state.code ? 'Hide code' : 'Show code')}
               icon={() => <CodeIcon />}

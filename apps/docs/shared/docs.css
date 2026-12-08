@@ -164,7 +164,7 @@
   align-self: start;
   display: flex;
   flex-direction: column;
-  gap: var(--mx-space-1);
+  gap: var(--mx-space-5);
   block-size: calc(100vh - var(--docs-topbar));
   overflow-y: auto;
   padding: var(--mx-space-6) var(--mx-space-5);
@@ -172,8 +172,11 @@
   border-inline-end: var(--mx-border-width-1) solid var(--mx-color-stroke-divider);
 }
 
-.docs-filter {
-  margin-block-end: var(--mx-space-4);
+/* The space under the filter is the menu's gap, not the filter's own margin: the pages are a column of their own. */
+.docs-sidebar__pages {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mx-space-1);
 }
 
 .docs-sidebar__title {
@@ -480,6 +483,11 @@
   margin-inline-start: auto;
 }
 
+/* A flex box, not a line of text: a line box grows around the button and sets it below the bar's middle. */
+.docs-example__tools {
+  display: flex;
+}
+
 /* Bottom edges line up, so a button next to a labelled field sits level with the field's box. */
 .docs-example__stage {
   display: flex;
@@ -618,7 +626,12 @@
 
 /* The foot of a page: an issue for it, and the issues already filed. */
 
+/* The block spaces its parts with its gap: a margin on the tabs would be an outer margin on a component. */
 .docs-feedback {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--mx-space-3);
   margin-block-start: var(--mx-space-8);
   padding: var(--mx-space-5) var(--mx-space-6);
   background: var(--mx-color-bg-surface);
@@ -626,16 +639,17 @@
   border-radius: var(--mx-radius-md);
 }
 
-.docs-feedback h2 {
-  margin-block: 0 var(--mx-space-3);
+/* Under .docs-main, so it outweighs the article's h2 margins. */
+.docs-main .docs-feedback h2 {
+  margin: 0;
 }
 
 .docs-feedback__tabs {
-  margin-block-start: var(--mx-space-4);
+  align-self: stretch;
 }
 
 .docs-feedback__status {
-  margin-block: var(--mx-space-3) 0;
+  margin: 0;
   color: var(--mx-color-fg-secondary);
 }
 
@@ -1063,7 +1077,8 @@ ul.docs-list {
   }
 }
 
-.ov-title {
+/* Under .docs-main, so it outweighs the article's h3 margins and size. */
+.docs-main .ov-title {
   margin: 0;
   font-size: var(--mx-font-size-body-large);
   font-weight: var(--mx-font-weight-semibold);

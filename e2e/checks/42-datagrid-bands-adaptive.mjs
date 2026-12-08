@@ -54,7 +54,8 @@ export default async function ({ page, base, check, axeSource }) {
   await page.waitForTimeout(100);
   const from = await box(bandCell('payment'));
   const before = await box(bandCell('order'));
-  const grab = Math.min(from.left + 30, vpBox.right - 10);
+  // Held by its middle: its menu button stands on the side its title is not, the start in this band aligned to its end.
+  const grab = Math.min((from.left + from.right) / 2, vpBox.right - 10);
   await page.mouse.move(grab, from.top + from.height / 2);
   await page.mouse.down();
   await page.mouse.move(grab - 12, from.top + from.height / 2, { steps: 3 });

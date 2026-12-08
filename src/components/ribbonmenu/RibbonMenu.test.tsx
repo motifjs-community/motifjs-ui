@@ -368,6 +368,63 @@ describe('RibbonMenu', () => {
         expect(menu.customization.order!['home/clipboard']).toEqual(['paste', 'cut']);
     });
 
+    const sales = (): RibbonTab[] => [
+        { key: 'home', text: 'Home', groups: [{ key: 'home', text: 'Home', commands: [{ key: 'x', text: 'X' }] }] },
+        { key: 'sales', text: 'Sales', groups: [{ key: 'sales', text: 'Sales', commands: [{ key: 'a', text: 'A' }, { key: 'b', text: 'B' }, { key: 'c', text: 'C' }] }] }
+    ];
+    const panelCommands = (menu: RibbonMenu) => Array.from(shownPanel(menu)[0].querySelectorAll<HTMLElement>('.mx-ribbon-menu__commands > .mx-ribbon-menu__command:not([hidden])')).map(b => b.textContent);
+
+    it('draws a tab shown after the first with the user’s changes: its hidden commands out of sight, the others in their order', async () => {
+        const menu = await make({ items: sales(), customization: { hidden: ['sales/sales/b'], order: { 'sales/sales': ['c', 'a'] } } });
+        tab(menu, 'sales').click();
+        await settle();
+        expect(panelCommands(menu)).toEqual(['C', 'A']);
+        tab(menu, 'home').click();
+        await settle();
+        tab(menu, 'sales').click();
+        await settle();
+        expect(panelCommands(menu)).toEqual(['C', 'A']);
+    });
+
+    it('undoes all changes back to the layout and the display the app gave, as without a customization', async () => {
+        const told: string[] = [];
+        const menu = await make({
+            items: sales(),
+            customization: { layout: 'simple', display: 'tabs', hidden: ['home/home/x'] },
+            onCustomized: (e: { customization: object }) => told.push(JSON.stringify(e.customization)),
+            onLayoutChanged: (e: { previous: string; layout: string }) => told.push(`${e.previous}>${e.layout}`),
+            onDisplayChanged: (e: { previous: string; display: string }) => told.push(`${e.previous}>${e.display}`)
+        });
+        expect([menu.element.getAttribute('data-layout'), menu.element.getAttribute('data-display')]).toEqual(['simple', 'tabs']);
+        const undo = async (m: RibbonMenu) => {
+            rightClick(tab(m, 'home'));
+            await settle();
+            menuItems(m).find(i => i.textContent === 'Undo all changes')!.click();
+            await settle();
+        };
+        await undo(menu);
+        expect(menu.customization).toEqual({});
+        expect([menu.layout, menu.display]).toEqual(['classic', 'always']);
+        expect([menu.element.getAttribute('data-layout'), menu.element.getAttribute('data-display')]).toEqual(['classic', 'always']);
+        expect(told).toEqual(['simple>classic', 'tabs>always', '{}']);
+        // The app's own layout and display come back, read again from a function.
+        const own = reactive({ layout: 'simple' });
+        const given = await make({ items: sales(), layout: () => own.layout, display: 'auto', customization: { layout: 'classic', display: 'always', hidden: ['home/home/x'] } });
+        expect([given.layout, given.display]).toEqual(['classic', 'always']);
+        await undo(given);
+        expect([given.layout, given.display]).toEqual(['simple', 'auto']);
+        own.layout = 'classic';
+        await settle();
+        expect(given.layout).toBe('classic');
+        // An app that forgets the saved changes gives the layout back too.
+        given.customization = { layout: 'simple' };
+        await settle();
+        expect(given.layout).toBe('simple');
+        given.customization = {};
+        await settle();
+        expect(given.layout).toBe('classic');
+    });
+
     it('shows key hints on Alt: a letter on each tab, then on each command of the tab it presses', async () => {
         ran.length = 0;
         const menu = await make({ items: tabs() });

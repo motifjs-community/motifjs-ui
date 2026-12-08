@@ -591,9 +591,11 @@ Source: `tokens/schema/*.json` for names and types, and `tokens/languages/<langu
 | `button.face.disabled.image` | `--mx-button-face-disabled-image` | `` | `initial` |
 | `button.face.accent-disabled.bg` | `--mx-button-face-accent-disabled-bg` | `color.fill.accent-disabled` | `rgb(0 0 0 / 0.2169)` |
 | `button.face.accent-disabled.border-color` | `--mx-button-face-accent-disabled-border-color` | `` | `rgb(0 0 0 / 0)` |
+| `button.face.accent-disabled.border-bottom-width` | `--mx-button-face-accent-disabled-border-bottom-width` | `border.width.1` | `1px` |
 | `button.face.accent-disabled.color` | `--mx-button-face-accent-disabled-color` | `color.fg.on-accent-disabled` | `#ffffff` |
 | `button.face.danger-disabled.bg` | `--mx-button-face-danger-disabled-bg` | `color.fill.accent-disabled` | `rgb(0 0 0 / 0.2169)` |
 | `button.face.danger-disabled.border-color` | `--mx-button-face-danger-disabled-border-color` | `` | `rgb(0 0 0 / 0)` |
+| `button.face.danger-disabled.border-bottom-width` | `--mx-button-face-danger-disabled-border-bottom-width` | `border.width.1` | `1px` |
 | `button.face.danger-disabled.color` | `--mx-button-face-danger-disabled-color` | `color.fg.on-accent-disabled` | `#ffffff` |
 | `button.face.outline-disabled.bg` | `--mx-button-face-outline-disabled-bg` | `` | `rgb(0 0 0 / 0)` |
 | `button.face.ghost-disabled.bg` | `--mx-button-face-ghost-disabled-bg` | `` | `rgb(0 0 0 / 0)` |
@@ -3016,7 +3018,6 @@ Source: `tokens/schema/*.json` for names and types, and `tokens/languages/<langu
 | `list.mark.icon` | `--mx-list-mark-icon` | `` | `var(--mx-icon-check)` |
 | `list.icon.size` | `--mx-list-icon-size` | `icon.size.md` | `1rem` |
 | `list.header.padding-inline` | `--mx-list-header-padding-inline` | `control.padding.md` | `0.6875rem` |
-| `list.header.padding-bottom` | `--mx-list-header-padding-bottom` | `space.1` | `0.25rem` |
 | `list.header.color` | `--mx-list-header-color` | `color.fg.secondary` | `#5e5c55` |
 | `list.header.font-size` | `--mx-list-header-font-size` | `font.size.caption` | `0.75rem` |
 | `list.header.font-weight` | `--mx-list-header-font-weight` | `font.weight.semibold` | `600` |

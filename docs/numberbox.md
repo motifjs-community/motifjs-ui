@@ -36,7 +36,7 @@ export default function Programmatic() {
 
   return (
     <>
-      <Stack orientation="horizontal" wrap align="center">
+      <Stack orientation="horizontal" wrap align="control">
         <NumberBox label="&Quantity" min={1} max={99} locale="en" x-model={() => s.quantity} />
         <output class="nb-quantity">{() => `value: ${show(s.quantity)}`}</output>
       </Stack>
@@ -56,7 +56,7 @@ Up and Down add `step`, PageUp and PageDown add `largeStep` (10 × `step` by def
 
 ```tsx
 import { reactive } from '@motifx/core';
-import { NumberBox } from '@motifx-community/ui';
+import { NumberBox, Stack } from '@motifx-community/ui';
 
 const show = (value: number | null) => (value === null ? 'null' : String(value));
 
@@ -64,10 +64,10 @@ const show = (value: number | null) => (value === null ? 'null' : String(value))
 export default function Steps() {
   const s = reactive({ rate: 0.1 as number | null });
   return (
-    <>
+    <Stack orientation="horizontal" wrap align="control">
       <NumberBox label="Rate" step={0.1} min={0} max={5} wheel locale="en" x-model={() => s.rate} />
       <output class="nb-rate">{() => `value: ${show(s.rate)}`}</output>
-    </>
+    </Stack>
   );
 }
 ```
@@ -124,15 +124,15 @@ export default function Format() {
   const s = reactive({ price: 1234.5 as number | null, share: 0.125 as number | null, dollars: 99.99 as number | null });
   return (
     <>
-      <Stack orientation="horizontal" wrap align="center">
+      <Stack orientation="horizontal" wrap align="control">
         <NumberBox label="Price" locale="tr-TR" min={0} format={{ style: 'currency', currency: 'TRY' }} x-model={() => s.price} />
         <output class="nb-price">{() => `value: ${show(s.price)}`}</output>
       </Stack>
-      <Stack orientation="horizontal" wrap align="center">
+      <Stack orientation="horizontal" wrap align="control">
         <NumberBox label="Share" locale="en" min={0} max={1} step={0.01} format={{ style: 'percent', maximumFractionDigits: 1 }} x-model={() => s.share} />
         <output class="nb-share">{() => `value: ${show(s.share)}`}</output>
       </Stack>
-      <Stack orientation="horizontal" wrap align="center">
+      <Stack orientation="horizontal" wrap align="control">
         <NumberBox label="Amount" locale="en-US" format={{ style: 'currency', currency: 'USD' }} x-model={() => s.dollars} />
         <output>{() => `value: ${show(s.dollars)}`}</output>
       </Stack>
@@ -176,7 +176,7 @@ export default function DecimalsAndEmpty() {
   const s = reactive({ weight: 72.456 as number | null });
   return (
     <>
-      <Stack orientation="horizontal" wrap align="center">
+      <Stack orientation="horizontal" wrap align="control">
         <NumberBox label="Weight" decimals={1} step={0.1} suffix="kg" locale="en" x-model={() => s.weight} />
         <output class="nb-weight">{() => `value: ${show(s.weight)}`}</output>
       </Stack>
@@ -212,7 +212,7 @@ The spin button names and range messages come from `uiLocale.strings`. Numbers f
 
 ```tsx
 import { reactive } from '@motifx/core';
-import { Button, uiLocale } from '@motifx-community/ui';
+import { Button, Stack, uiLocale } from '@motifx-community/ui';
 import { kitTexts } from '../../../shared/kit-texts';
 
 /** Switches the names of the spin buttons and the range messages. */
@@ -225,12 +225,12 @@ export default function Localization() {
   };
 
   return (
-    <>
+    <Stack orientation="horizontal" wrap align="center">
       <Button text={() => (s.lang === 'en' ? 'Language: English' : 'Dil: Türkçe')} variant="outline" onclick={toggle} />
       <span>
         The up button reads <output class="nb-increase">{() => kitTexts.strings.increase}</output>
       </span>
-    </>
+    </Stack>
   );
 }
 ```
@@ -249,7 +249,7 @@ export default function Localization() {
 | --- | --- |
 | `number-box.spin, number-box.step, number-box.glyph` | Units: the spin button group (`stacked`, `inline`, `disabled`), each step (`up`, `down`, `next`, `hover`, `pressed`, `disabled`) and its glyph. |
 | `number-box.spin-layout, number-box.spin-order` | Where the steps are placed (stacked at the end, or one on each side) and their order. |
-| `number-box.spin-inset` | The space around stacked spin buttons. |
+| `number-box.spin-inset` | The space above and below stacked spin buttons. |
 | `field.*` | Everything else works as in TextBox. |
 
 ## API reference

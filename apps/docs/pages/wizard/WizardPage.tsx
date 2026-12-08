@@ -11,7 +11,7 @@ const PROPS = [
     ['steps', '`readonly WizardStepProps[]`', '`[]`', 'Steps created programmatically, each as `WizardStep` props. JSX `WizardStep` children come first.'],
     ['value', '`Bind<string | number | null>`', '`0`', 'The current step, identified by its `key` or index. `x-model` provides two-way binding.'],
     ['linear', '`Bind<boolean>`', '`true`', 'A step can be reached only after the previous ones, and optional steps can be skipped.'],
-    ['orientation', '`Bind<StepperOrientation>`', "`'horizontal'`", '`horizontal` places the stepper above the pages, and `vertical` places it next to them.'],
+    ['orientation', '`Bind<Responsive<StepperOrientation>>`', "`'horizontal'`", '`horizontal` places the stepper above the pages, and `vertical` places it next to them where the room the wizard is laid out in is as wide as the `sm` breakpoint, above them where it is narrower. Values per breakpoint are taken as they are.'],
     ['labelPosition', '`Bind<StepperLabelPosition>`', "`'bottom'`", 'The position of the stepper text, in the horizontal orientation only.'],
     ['size', '`Bind<ControlSize>`', "`'md'`", 'The size of the stepper.'],
     ['showStepper, showNavigation', '`Bind<boolean>`', '`true`', 'Shows the stepper, and the bar with the Back and Next buttons.'],

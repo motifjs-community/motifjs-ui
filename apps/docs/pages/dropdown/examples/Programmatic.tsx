@@ -17,7 +17,7 @@ export default function Programmatic() {
 
   return (
     <>
-      <Stack orientation="horizontal" wrap align="center">
+      <Stack orientation="horizontal" wrap align="control">
         <DropDown label="&City" items={cities} x-model={() => form.city} />
         <output class="dd-city">{() => `city: ${form.city ?? '—'}`}</output>
       </Stack>

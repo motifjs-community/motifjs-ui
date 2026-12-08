@@ -15,8 +15,8 @@ import { ActionSheet, type ActionSheetProps } from '@motifx-community/ui';
 `choose()` opens the sheet and resolves with the selected item, or `null`. An item with `items` opens its submenu in place, with a Back option.
 
 ```tsx
-import { reactive, type Component } from '@motifx/core';
-import { ActionSheet, Button, type MenuItem } from '@motifx-community/ui';
+import { reactive } from '@motifx/core';
+import { ActionSheet, Button, Stack, type MenuItem } from '@motifx-community/ui';
 
 const ITEMS: MenuItem[] = [
   { text: '&Share…' },
@@ -31,7 +31,7 @@ const ITEMS: MenuItem[] = [
 /** choose() opens the sheet and resolves with the item chosen, or null; a submenu opens in place, with a way back. */
 export default function Choose() {
   const s = reactive({ said: 'Nothing chosen yet.' });
-  let host!: Component<HTMLDivElement>;
+  let host!: Stack;
 
   const ask = async () => {
     const sheet = new ActionSheet({ title: 'report.pdf', message: 'Changed today at 09:41' });
@@ -40,10 +40,10 @@ export default function Choose() {
   };
 
   return (
-    <div ref={(c: Component<HTMLDivElement>) => (host = c)} style="display: contents">
+    <Stack ref={(c: Stack) => (host = c)} orientation="horizontal" wrap align="center">
       <Button text="Actions…" variant="outline" onclick={ask} />
       <output>{() => s.said}</output>
-    </div>
+    </Stack>
   );
 }
 ```

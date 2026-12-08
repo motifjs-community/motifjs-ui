@@ -380,7 +380,8 @@ export interface GridSettings extends ColumnFeatures {
   /**
    * `'full'` shows page buttons and page sizes as buttons, `'compact'` shows a page number box and a
    * drop-down of page sizes, without the text, and `'adaptive'` uses `'full'` while it fits in the
-   * grid's width, otherwise `'compact'`. The default is `'adaptive'`.
+   * grid's width, otherwise `'compact'`; where that does not fit either, without the first and last
+   * page buttons, and then with the page sizes on a line of their own. The default is `'adaptive'`.
    */
   pagerDisplayMode: 'adaptive' | 'compact' | 'full';
   /** The page sizes in the pager, which change how many rows a page shows. The default is `false`. */

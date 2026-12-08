@@ -69,7 +69,12 @@ const RUNS = filters.length ? ALL_RUNS.filter((r) => filters.some((f) => f.split
 function audit({ tol }) {
   const findings = [];
   const census = {};
-  const exceptions = { 'veriyle boyutlanan': new Set(), 'kenara yaslı': new Set(), 'ölçekli tuval': new Set(), 'içerik kabı': new Set() };
+  // Where a filled field stands its label over its value in its box, every one of them, in line or not: the measure
+  // they share in one look is the design language's own.
+  const filled = [];
+  const exceptions = { 'veriyle boyutlanan': new Set(), 'kenara yaslı': new Set(), 'ölçekli tuval': new Set(), 'içerik kabı': new Set(), 'kabul edilen boşluk': new Set(), 'yerleşimin aralığı': new Set(), 'alt kenarda buluşan': new Set(), 'tasarım dilinin ölçüsü': new Set() };
+  // Outer margins kept on purpose, as decided: the wider gap that sets a grid pager's page sizes apart from its steps.
+  const KEPT_MARGINS = '.mx-data-grid__page-sizes, .mx-data-grid__page-size-list';
   const styles = new Map();
   const st = (el) => {
     let s = styles.get(el);
@@ -107,12 +112,21 @@ function audit({ tol }) {
     const s = st(el);
     return s.visibility !== 'hidden' && px(s.opacity) > 0.01;
   };
+  // The element that draws a node's text: its nearest ancestor with a box of its own (one laid out as its children has none).
+  const boxed = (el) => {
+    let e = el;
+    while (e && st(e).display === 'contents') e = e.parentElement;
+    return e;
+  };
   // Text kept for screen readers only: a box of a pixel, or clipped away.
   const readerOnly = (el) => {
-    for (let e = el, i = 0; e && i < 3; e = e.parentElement, i++) {
-      const r = rectOf(e);
+    for (let e = el, i = 0; e && i < 3; e = e.parentElement) {
       const s = st(e);
+      // An element laid out as its children has no box of its own.
+      if (s.display === 'contents') continue;
+      const r = rectOf(e);
       if (r.width <= 1.5 || r.height <= 1.5 || s.clipPath !== 'none' || (s.clip && s.clip !== 'auto')) return true;
+      i++;
     }
     return false;
   };
@@ -320,7 +334,7 @@ function audit({ tol }) {
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     for (let n = walker.nextNode(); n; n = walker.nextNode()) {
       if (!n.textContent.trim()) continue;
-      const p = n.parentElement;
+      const p = boxed(n.parentElement);
       if (!p || !shown(p, R(p)) || readerOnly(p)) continue;
       const rs = textRects(n);
       if (rs.length) return { rect: rs[0], lines: new Set(rs.map((r) => Math.round(r.top))).size, node: p };
@@ -351,6 +365,8 @@ function audit({ tol }) {
     const label = g.closest('.mx-field')?.querySelector(':scope > .mx-field__label');
     if (!g.value && label && shown(label, R(label)) && R(label).top <= gr.top + 0.5 && R(label).bottom >= gr.bottom - 0.5) return null;
     const s = st(g);
+    // A value drawn clear is drawn by a layer over the input (an editor's coloured text): the layer is its line.
+    if (g.value && alpha(s.webkitTextFillColor || s.color) <= 0.05) return null;
     const top = gr.top + px(s.borderTopWidth) + px(s.paddingTop);
     const bottom = gr.bottom - px(s.borderBottomWidth) - px(s.paddingBottom);
     const h = Math.min(fontHeight(s.font), bottom - top);
@@ -400,26 +416,33 @@ function audit({ tol }) {
         const text = anchor ? null : textLine(c);
         return { el: c, rect: R(c), anchor, ar: an ? an.rect : null, label, text: text && text.lines === 1 && R(c).height <= lineMax * 1.5 ? text : null };
       });
+      // A stack on the controls' line that cannot share lines (it wraps onto more of them, or runs from the end) meets
+      // its children's bottom edges, as documented: there the boxes' bottoms are measured, not their middles.
+      const bottoms = el.matches(".mx-stack[data-align='control']:not([data-line])");
+      if (bottoms) exceptions['alt kenarda buluşan'].add(nameOf(el));
+      const at = (r) => (bottoms ? r.bottom : mid(r));
       for (const line of linesOf(items)) {
         const scope = scopeOf(el);
         const container = nameOf(el);
         const singles = line.filter((i) => i.anchor && i.ar.height <= lineMax);
         let ref = null;
         if (singles.length > 1) {
-          ref = singles[refIndex(singles.map((i) => mid(i.ar)))];
+          ref = singles[refIndex(singles.map((i) => at(i.ar)))];
           for (const i of singles) {
             if (i === ref) continue;
-            const d = mid(i.ar) - mid(ref.ar);
+            const d = at(i.ar) - at(ref.ar);
             if (Math.abs(d) > tol) {
               add({ rule: 'A1', sev: 'kesin', scope, sig: `A1|${scope}|${container}|${nameOf(i.anchor)}|${nameOf(ref.anchor)}`, v: r1(d), a: nameOf(i.anchor), b: nameOf(ref.anchor), c: container, path: pathOf(i.anchor), refPath: pathOf(ref.anchor), boxes: [{ ...box(i.ar), role: 'bad' }, { ...box(ref.ar), role: 'ref' }] });
             }
           }
         } else if (singles.length === 1) ref = singles[0];
         const tall = line.filter((i) => i.anchor && i.ar.height > lineMax);
+        // A stack that shares the controls' line sets every box on its middle line, the tall ones too, as documented.
+        const middles = el.matches(".mx-stack[data-align='control'][data-line]");
         if (ref && ref.anchor.matches('.mx-field__box')) {
           for (const i of tall) {
             if (!i.anchor.matches('.mx-field__box')) continue;
-            const d = i.ar.top - ref.ar.top;
+            const d = bottoms ? i.ar.bottom - ref.ar.bottom : middles ? mid(i.ar) - mid(ref.ar) : i.ar.top - ref.ar.top;
             if (Math.abs(d) > tol) add({ rule: 'A2', sev: 'kesin', scope, sig: `A2|${scope}|${container}|${nameOf(i.anchor)}|${nameOf(ref.anchor)}`, v: r1(d), a: nameOf(i.anchor), b: nameOf(ref.anchor), c: container, path: pathOf(i.anchor), refPath: pathOf(ref.anchor), boxes: [{ ...box(i.ar), role: 'bad' }, { ...box(ref.ar), role: 'ref' }] });
           }
         }
@@ -500,7 +523,8 @@ function audit({ tol }) {
     // container, not a single-line part. On a zoomed canvas sizes are scaled and not measured.
     const s1 = st(el);
     const dataSized = !!(el.style.blockSize || el.style.height);
-    const edgeAligned = /^(flex-)?end$/.test(s1.alignItems) && /flex|grid/.test(s1.display);
+    // The browser gives `flex-end` back as `flow-end`.
+    const edgeAligned = /^(flex-|flow-)?end$/.test(s1.alignItems) && /flex|grid/.test(s1.display);
     const centres = /inline/.test(s1.display) || s1.display === 'table-cell' || (/flex/.test(s1.display) && (s1.flexDirection.startsWith('row') ? /center/.test(s1.alignItems) : /center/.test(s1.justifyContent))) || (/grid/.test(s1.display) && /center/.test(`${s1.alignItems} ${s1.alignContent}`));
     const holder = !el.matches(ANCHOR) && !el.matches(ROWS) && !centres;
     const scaled = Math.abs(scaleOf(el) - 1) > 0.01;
@@ -510,15 +534,18 @@ function audit({ tol }) {
       const atoms = [];
       const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
       for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-        if (!n.textContent.trim() || !n.parentElement || !shown(n.parentElement, R(n.parentElement)) || readerOnly(n.parentElement)) continue;
+        const tp = n.parentElement && boxed(n.parentElement);
+        if (!n.textContent.trim() || !tp || !shown(tp, R(tp)) || readerOnly(tp)) continue;
         const owner = isHost(n.parentElement) || isBoundary(n.parentElement) ? n.parentElement : ownerOf(n.parentElement);
         if (owner !== el) continue;
         const rs = textRects(n);
-        if (rs.length && new Set(rs.map((x) => Math.round(x.top))).size === 1) atoms.push({ kind: 'metin', node: n.parentElement, rect: rs[0] });
+        if (rs.length && new Set(rs.map((x) => Math.round(x.top))).size === 1) atoms.push({ kind: 'metin', node: tp, rect: rs[0] });
       }
-      for (const g of el.querySelectorAll('.mx-glyph, svg, img, input[type="checkbox"], input[type="radio"], input[role="switch"], input:not([type]), input[type="text"], input[type="search"], input[type="number"], input[type="email"], input[type="tel"], input[type="url"], input[type="password"]')) {
+      for (const g of el.querySelectorAll('.mx-glyph, svg, img, input[type="checkbox"], input[type="radio"], input[role="switch"], input:not([type]), input[type="text"], input[type="search"], input[type="number"], input[type="email"], input[type="tel"], input[type="url"], input[type="password"], textarea')) {
         if (g.parentElement?.closest('svg') || !shown(g, R(g)) || !inFlow(g) || ownerOf(g) !== el) continue;
-        const kind = g.matches('input[type="checkbox"], input[type="radio"], input[role="switch"]') ? 'işaret' : g.matches('input') ? 'yazı alanı' : 'ikon';
+        // A text area of one line is a line of text as an input is; one of several lines is measured by its first line.
+        if (g.matches('textarea') && R(g).height - px(st(g).paddingTop) - px(st(g).paddingBottom) > 1.5 * (px(st(g).lineHeight) || 1.2 * px(st(g).fontSize))) continue;
+        const kind = g.matches('input[type="checkbox"], input[type="radio"], input[role="switch"]') ? 'işaret' : g.matches('input, textarea') ? 'yazı alanı' : 'ikon';
         // An icon is its slot: a glyph and a mark under it (a text colour's bar) make one icon.
         const slot = kind === 'ikon' ? g.parentElement?.closest('[class*="__icon"]') : null;
         const node = slot && slot !== el && el.contains(slot) && shown(slot, R(slot)) ? slot : g;
@@ -529,7 +556,15 @@ function audit({ tol }) {
         if (n === el || !shown(n, R(n)) || !inFlow(n) || ownerOf(n) !== el || !(isHost(n) || isBoundary(n))) continue;
         if (n.matches('.mx-glyph')) continue;
         const an = isHost(n) ? { rect: R(n) } : anchorOf(n);
-        if (an) atoms.push({ kind: nameOf(n), node: n, rect: an.rect });
+        if (!an) continue;
+        // An inline part is a piece of a line of text (a word marked in an editor): its text stands on the line, and a
+        // border under or over it is a mark outside the line.
+        const sn = st(n);
+        if (sn.display === 'inline') {
+          const top = parseFloat(sn.borderTopWidth) + parseFloat(sn.paddingTop);
+          const bottom = parseFloat(sn.borderBottomWidth) + parseFloat(sn.paddingBottom);
+          atoms.push({ kind: 'metin', node: n, rect: new DOMRect(an.rect.left, an.rect.top + top, an.rect.width, an.rect.height - top - bottom) });
+        } else atoms.push({ kind: nameOf(n), node: n, rect: an.rect });
       }
       // A label drawn inside an editor's box (a filled field's) is part of what the box holds.
       if (el.matches('.mx-field__box')) {
@@ -554,8 +589,42 @@ function audit({ tol }) {
       const stackedText = texts.some((a) => texts.some((c) => a !== c && disjoint(a, c)));
       // Lines of two sizes (a filled field's label over its value) are placed by the design language's own measures.
       const lettered = unique.filter((a) => a.kind === 'metin' || a.kind === 'yazı alanı');
-      const mixed = lettered.some((a) => lettered.some((c) => a !== c && disjoint(a, c))) && new Set(lettered.map((a) => st(a.node).fontSize)).size > 1;
+      // A label moved up over a value that is not text (a tag box's tags) is a label over its value too. The value is
+      // the parts under the label, not its icons and marks; a field whose value is text has it among the lines.
+      const control = el.matches('.mx-field__box') ? el.querySelector('.mx-field__control, input, textarea') : null;
+      const raised = control && lettered.length === 1 && lettered[0].node.matches?.('.mx-field__label') && px(st(lettered[0].node).fontSize) < px(st(control).fontSize) ? lettered[0] : null;
+      const valuePart = (a) => a !== raised && !['metin', 'yazı alanı', 'ikon', 'işaret'].includes(a.kind) && a.rect.top >= raised.rect.bottom - 0.5;
+      const overParts = !!raised && unique.some(valuePart);
+      const mixed = overParts || (lettered.some((a) => lettered.some((c) => a !== c && disjoint(a, c))) && new Set(lettered.map((a) => st(a.node).fontSize)).size > 1);
       let list = stackedText ? [...unique.filter((a) => a.kind !== 'metin'), { kind: 'metin', node: texts[0].node, rect: union(texts) }] : unique;
+      // A label moved up over a value not there yet (a row still on its way) stands where it stands over one, by the
+      // design language's measure, not in the box's middle.
+      const lone = raised && !overParts ? raised : null;
+      if (lone) {
+        exceptions['tasarım dilinin ölçüsü'].add(name);
+        list = list.filter((a) => a !== lone);
+      }
+      // The value under a raised label makes one block with it; the parts beside them (buttons, icons) stand in the box's
+      // middle and are measured on their own.
+      if (overParts) {
+        const below = list.filter(valuePart);
+        list = [{ kind: 'içerik', node: el, rect: union([raised, ...below]) }, ...list.filter((a) => a !== raised && !below.includes(a))];
+      }
+      // A box of several lines (a text area's) stands its label at rest and the parts beside the text on its first
+      // line, not in its middle; a label moved up (smaller than the text) stands in its own band above the lines. A text
+      // area's box is a box of lines while it holds one too (it grows with its text).
+      const area = el.querySelector(':scope > textarea');
+      const areaLine = area ? px(st(area).lineHeight) || 1.2 * px(st(area).fontSize) : 0;
+      if (area && (R(area).height - px(st(area).paddingTop) - px(st(area).paddingBottom) > 1.5 * areaLine || el.closest('.mx-text-area'))) {
+        const sa = st(area);
+        const firstLine = R(area).top + px(sa.borderTopWidth) + px(sa.paddingTop) + areaLine / 2;
+        list = list.filter((a) => !(a.node.matches?.('.mx-field__label') && st(a.node).fontSize !== sa.fontSize));
+        for (const a of list) {
+          const d = mid(a.rect) - firstLine;
+          if (Math.abs(d) > tol) add({ rule: 'D1', sev: 'kesin', scope, sig: `D1|${name}|${a.kind}|ilk satır`, v: r1(d), a: a.kind, c: name, path: pathOf(a.node), refPath: pathOf(area), boxes: [{ ...box(a.rect), role: 'bad' }, { ...box(R(area)), role: 'ref' }] });
+        }
+        list = [];
+      }
       const middle = (r.top + b[0] + r.bottom - b[2]) / 2;
       // Parts under each other (the options of a group, a line of text over a bar): the block they make is in the
       // middle, not each of them.
@@ -568,9 +637,15 @@ function audit({ tol }) {
         // A mark beside text on two lines stands on the first line.
         const line = a.kind === 'işaret' && stackedText ? mid(firstLine.rect) : middle;
         const d = mid(a.rect) - line;
+        const labelOver = mixed && (a.kind === 'metin' || a.kind === 'içerik');
+        // By the field's size first: a box grown to hold its value (a tag box's tags) keeps its size's measure. A size
+        // only one component shows has none of its own, and takes that of the fields as high as its box.
+        const size = el.closest('.mx-field')?.dataset.size;
+        const box1 = labelOver && el.matches('.mx-field__box') ? [...(size ? [`size ${size}`] : []), `${r1(r.height)} px`] : undefined;
+        if (box1 !== undefined) filled.push({ keys: box1, v: r1(d), c: name });
         if (Math.abs(d) > tol) {
-          const sev = mixed && (a.kind === 'metin' || a.kind === 'içerik') ? 'olası' : 'kesin';
-          add({ rule: 'D1', sev, scope, sig: `D1|${name}|${a.kind}|${sev}`, v: r1(d), a: a.kind, c: name, path: pathOf(a.node), refPath: pathOf(el), boxes: [{ ...box(a.rect), role: 'bad' }, { ...box(r), role: 'ref' }] });
+          const sev = labelOver ? 'olası' : 'kesin';
+          add({ rule: 'D1', sev, scope, sig: `D1|${name}|${a.kind}|${sev}`, v: r1(d), a: a.kind, c: name, filled: box1, path: pathOf(a.node), refPath: pathOf(el), boxes: [{ ...box(a.rect), role: 'bad' }, { ...box(r), role: 'ref' }] });
         }
       }
       // An icon alone in a button, in its middle across too: all its glyphs together (a double chevron is two).
@@ -671,9 +746,11 @@ function audit({ tol }) {
           const h = Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top);
           if (w > 0.5 && h > 0.5) {
             const neg = [blocks[i], blocks[j]].some((x) => ['marginTop', 'marginRight', 'marginBottom', 'marginLeft'].some((m) => px(st(x)[m]) < 0));
-            // Parts put in one cell of a grid on purpose (a thumb over its track) stand on each other by design.
+            // Parts put in one cell of a grid on purpose (a thumb over its track) stand on each other by design; so do
+            // the parts over one laid across the whole grid (a splitter's bar under its fold buttons).
             const area = (x) => `${st(x).gridRowStart}/${st(x).gridColumnStart}`;
-            const stackedOnPurpose = grid && area(blocks[i]) === area(blocks[j]) && area(blocks[i]) !== 'auto/auto';
+            const whole = (x) => `${st(x).gridRowStart}/${st(x).gridColumnStart}/${st(x).gridRowEnd}/${st(x).gridColumnEnd}` === '1/1/-1/-1';
+            const stackedOnPurpose = grid && ((area(blocks[i]) === area(blocks[j]) && area(blocks[i]) !== 'auto/auto') || whole(blocks[i]) || whole(blocks[j]));
             if (!neg && !stackedOnPurpose) add({ rule: 'G1', sev: 'kesin', scope, sig: `G1|${name}|${nameOf(blocks[i])}|${nameOf(blocks[j])}`, v: r1(Math.min(w, h)), a: nameOf(blocks[i]), b: nameOf(blocks[j]), c: name, path: pathOf(blocks[i]), refPath: pathOf(blocks[j]), boxes: [{ ...box(a), role: 'bad' }, { ...box(c), role: 'bad' }] });
           }
         }
@@ -688,7 +765,20 @@ function audit({ tol }) {
         clip = clip ? { left: Math.max(clip.left, ar.left), top: Math.max(clip.top, ar.top), right: Math.min(clip.right, ar.right), bottom: Math.min(clip.bottom, ar.bottom) } : { left: ar.left, top: ar.top, right: ar.right, bottom: ar.bottom };
       }
       for (const c of kids) {
-        const full = R(c);
+        // A child that paints nothing of its own and holds only text shows its text: of its line box, what the font's
+        // box covers (a line taller than the font is empty above and below it; a font taller than its line keeps its
+        // letters on the line).
+        const cs = st(c);
+        const paints = cs.backgroundColor !== 'rgba(0, 0, 0, 0)' || cs.backgroundImage !== 'none' || cs.boxShadow !== 'none' || ['Top', 'Right', 'Bottom', 'Left'].some((side) => px(cs[`border${side}Width`]) > 0) || (cs.outlineStyle !== 'none' && px(cs.outlineWidth) > 0);
+        let full = R(c);
+        if (!paints && !c.children.length && c.textContent.trim()) {
+          const range = document.createRange();
+          range.selectNodeContents(c);
+          const t = range.getBoundingClientRect();
+          const top = Math.max(t.top, full.top);
+          const bottom = Math.min(t.bottom, full.bottom);
+          if (bottom > top) full = new DOMRect(full.left, top, full.width, bottom - top);
+        }
         const left = clip ? Math.max(full.left, clip.left) : full.left;
         const top = clip ? Math.max(full.top, clip.top) : full.top;
         const cr = new DOMRect(left, top, (clip ? Math.min(full.right, clip.right) : full.right) - left, (clip ? Math.min(full.bottom, clip.bottom) : full.bottom) - top);
@@ -711,7 +801,12 @@ function audit({ tol }) {
         const v = map?.get(m);
         return v && v.toString() === 'auto' ? 0 : px(st(el).getPropertyValue(m));
       });
-      if (margins.some((m) => Math.abs(m) > 0.01)) {
+      if (margins.some((m) => Math.abs(m) > 0.01) && el.matches(KEPT_MARGINS)) exceptions['kabul edilen boşluk'].add(name);
+      else if (margins.some((m) => Math.abs(m) > 0.01) && el.parentElement?.matches('.mx-dock-panel') && originOf(el, MARGINS).every((o) => o.startsWith('style='))) {
+        // A DockPanel holds its gap in the margin a docked child turns to the rest, written on the child: the space
+        // of the container that places it.
+        exceptions['yerleşimin aralığı'].add(name);
+      } else if (margins.some((m) => Math.abs(m) > 0.01)) {
         const origins = originOf(el, MARGINS);
         const where = scopeOfRule(origins, el);
         // Only negative margins: parts laid over each other on purpose (attached buttons sharing a border, a stack of
@@ -747,7 +842,8 @@ function audit({ tol }) {
   const groups = new Map();
   for (const bx of boxes) {
     const holder = bx.closest('.mx-form-layout, .mx-panel, .mx-card, .docs-example__stage, .mx-window, form') ?? document.body;
-    const key = `${Math.round(R(bx).left)}|${Math.round(R(bx).width)}`;
+    // Only fields of one size are compared: a size sets its own padding, so a small field's text starts nearer the edge.
+    const key = `${Math.round(R(bx).left)}|${Math.round(R(bx).width)}|${bx.closest('.mx-field')?.dataset.size ?? ''}`;
     if (!groups.has(holder)) groups.set(holder, new Map());
     const g = groups.get(holder);
     if (!g.has(key)) g.set(key, []);
@@ -763,6 +859,8 @@ function audit({ tol }) {
       const starts = list.map((bx) => {
         const control = bx.querySelector('.mx-field__control');
         if (!control || !shown(control, R(control))) return null;
+        // Only a control that holds a line of text has a text start: a slider's track or a rating's stars do not.
+        if (!control.matches('.mx-field__input, .mx-drop-down__display')) return null;
         const before = [...bx.children].some((c) => c !== control && !c.contains(control) && inFlow(c) && R(c).width > 0.5 && R(c).height > 0.5 && (rtl ? R(c).left >= R(control).right - 0.5 : R(c).right <= R(control).left + 0.5));
         if (before) return null;
         const s = st(control);
@@ -806,7 +904,7 @@ function audit({ tol }) {
     }
   }
 
-  return { findings, census, exceptions: Object.fromEntries(Object.entries(exceptions).map(([k, v]) => [k, [...v]])), elements: all.length, shown: visible.length };
+  return { findings, census, filled, exceptions: Object.fromEntries(Object.entries(exceptions).map(([k, v]) => [k, [...v]])), elements: all.length, shown: visible.length };
 }
 
 /** In the page: the marks of one finding over the page, at the places its elements stand now. */
@@ -901,6 +999,7 @@ async function measure() {
   const findings = [];
   const census = {};
   const exceptions = {};
+  const filled = {};
   const errors = [];
   const stats = { pages: PAGES.length, runs: RUNS.map((r) => r.name), elements: 0, shown: 0, visits: 0 };
   const started = Date.now();
@@ -925,6 +1024,13 @@ async function measure() {
                 }
               }
               for (const [k, names] of Object.entries(res.exceptions)) for (const n of names) (exceptions[k] ??= new Set()).add(n);
+              for (const m of res.filled) {
+                for (const key of m.keys) {
+                  const e = (((filled[run.name] ??= {})[key] ??= {})[m.v] ??= { n: 0, names: new Set() });
+                  e.n++;
+                  e.names.add(m.c);
+                }
+              }
               stats.elements += res.elements;
               stats.shown += res.shown;
               stats.visits++;
@@ -941,8 +1047,23 @@ async function measure() {
     await browser.close();
   }
   stats.seconds = Math.round((Date.now() - started) / 1000);
+  // A filled field's label over its value stands where its design language puts it, as decided: where most of the
+  // filled fields of that size stand in that look (of that height where the size has no measure), fields of more than
+  // one component. One standing elsewhere is out of that measure, by how far.
+  const measureOf = (run, key) => {
+    const seen = Object.entries(filled[run]?.[key] ?? {}).sort((a, b) => b[1].n - a[1].n);
+    if (!seen.length || (seen.length > 1 && seen[0][1].n === seen[1][1].n) || seen[0][1].names.size < 2) return undefined;
+    return Number(seen[0][0]);
+  };
+  const kept = [];
+  for (const f of findings) {
+    const m = f.filled?.map((key) => measureOf(f.run, key)).find((x) => x !== undefined);
+    if (m === undefined) kept.push(f);
+    else if (Math.abs(f.v - m) <= TOL) (exceptions['tasarım dilinin ölçüsü'] ??= new Set()).add(f.c);
+    else kept.push({ ...f, sev: 'kesin', sig: `D1|${f.c}|${f.a}|ölçüden farklı`, v: Math.round((f.v - m) * 10) / 10, measure: m });
+  }
   stats.exceptions = Object.fromEntries(Object.entries(exceptions).map(([k, v]) => [k, [...v].sort()]));
-  return { findings, census, errors, stats };
+  return { findings: kept, census, errors, stats };
 }
 
 async function loadChromium() {
@@ -1202,7 +1323,7 @@ ${offScale.slice(0, 200).map((c) => `<tr><td>${code(c.k)}</td><td>${c.entries.ma
 <h2 id="yontem">Yöntem ve sınırlar</h2>
 <p>Her sayfa gerçek tarayıcıda açıldı, geçişler ve animasyonlar kapatıldı, saat sabitlendi. Görünümler: ${stats.runs.map(esc).join('; ')}. Ölçülen her öğenin kutusu ve hesaplanmış stili okundu; kurallar bu ölçülere uygulandı. Konumlar 1× piksel yoğunluğunda okundu.</p>
 <p>Sınırlar: yalnızca sayfa açıldığındaki hâl ölçüldü (açılan pencereler, menüler, üzerine gelme ve odak hâlleri bu turda yok). Metnin ortası yazı tipinin kutusundan ölçüldü, mürekkebinden değil. "olası" bulgular bir tasarım dilinin kaynağından gelen bilinçli bir karar olabilir.</p>
-<p>Ortalama kuralının dışında tutulanlar: boyu verisinden gelen parçalar (süresi kadar uzun bir randevu, içeriği üstten akar), içeriğini bilerek bir kenara yaslayan parçalar (öğelerine yakın duran bir grup başlığı), tek kenarı olan şerit ve ayraçlar (iç boşluk sayılmaz), bir sıradaki tek ve daha geniş grup arası. ${Object.entries(stats.exceptions ?? {}).map(([k, v]) => `${esc(k)}: ${v.map(code).join(', ')}`).join(' · ')}</p>
+<p>Ortalama kuralının dışında tutulanlar: boyu verisinden gelen parçalar (süresi kadar uzun bir randevu, içeriği üstten akar), içeriğini bilerek bir kenara yaslayan parçalar, tek kenarı olan şerit ve ayraçlar (iç boşluk sayılmaz), bir sıradaki tek ve daha geniş grup arası. Kontrol çizgisine hizalı olup birden çok satıra kayan ya da sondan akan satırlarda, belgelendiği gibi kontrollerin alt kenarları buluşur: orada orta çizgi yerine alt kenar ölçüldü. Tek çizgiyi paylaşan satırda uzun kutular da orta çizgiye göre ölçüldü. Alt alta kutularda metnin başladığı yer yalnız yazı tutan ve aynı boydaki alanlar arasında karşılaştırıldı; boy, iç boşluğu da belirler.Dolu alanda kutunun içinde değerin üstünde duran etiket ve değer, kararla, tasarım dilinin ölçüsünde durur: her görünümde aynı boydaki bu alanların çoğunun (birden çok bileşenin) durduğu yer ölçü sayıldı, ondan sapan alan "ölçüden farklı" bulgusudur ve değeri ölçüden uzaklığıdır. Değeri henüz gelmemiş (satırı yolda) bir dolu alanda yukarı alınmış etiket de değerin üstünde durduğu yerde durur; kutunun ortasına göre ölçülmedi. Değeri yazı olmayan alanda (TagBox'ın seçilmiş öğeleri) yukarı alınmış etiket değeriyle birlikte ölçüldü; değerini tutmak için büyüyen kutu kendi boyunun ölçüsünde kalır. Dış boşluk kuralının dışında tutulan, kararla kalan boşluklar: grid sayfalayıcısında sayfa boyutlarını adımlardan ayıran geniş ara. DockPanel'in kenara yerleştirdiği parçaya yazdığı boşluk, onu yerleştiren kabın aralığı sayıldı.${Object.entries(stats.exceptions ?? {}).map(([k, v]) => `${esc(k)}: ${v.map(code).join(', ')}`).join(' · ')}</p>
 ${errors.length ? `<h2>Açılamayan sayfalar</h2><ul>${errors.slice(0, 50).map((e) => `<li>${esc(e)}</li>`).join('')}</ul>` : ''}
 </main></body></html>`;
   writeFileSync(join(out, 'index.html'), html);

@@ -253,18 +253,20 @@ A plain box with padding, an optional frame and its own scrolling. A scrolling p
 A child with `flush` sits on the panel's edges over its padding. A panel with a frame keeps it, and the child takes the corners inside it (see [Control](control.md#flush)).
 
 ```tsx
-import { Panel } from '@motifx-community/ui';
+import { Panel, Stack } from '@motifx-community/ui';
 
 /** A named panel that scrolls, a card and an outline. */
 export default function Panels() {
   return (
     <>
       <Panel class="layout-scroll" text="Terms" scrollable="vertical" padding="md" variant="outline" style="block-size: 8rem; inline-size: 18rem">
-        <p>1. The service is offered as it is.</p>
-        <p>2. You keep the rights to what you upload.</p>
-        <p>3. We may change these terms with a notice of 30 days.</p>
-        <p>4. Either side may end the agreement at any time.</p>
-        <p>5. The law of the place you live in applies.</p>
+        <Stack gap="sm">
+          <span>1. The service is offered as it is.</span>
+          <span>2. You keep the rights to what you upload.</span>
+          <span>3. We may change these terms with a notice of 30 days.</span>
+          <span>4. Either side may end the agreement at any time.</span>
+          <span>5. The law of the place you live in applies.</span>
+        </Stack>
       </Panel>
       <Panel variant="card" padding="md">
         A card
@@ -462,7 +464,7 @@ export default function ResponsiveLayout() {
 
   return (
     <>
-      <Stack orientation="horizontal" wrap align="center" gap="md">
+      <Stack orientation="horizontal" wrap align="control" gap="md">
         <Slider label="Width" x-model={() => s.width} min={320} max={1200} step={10} style="inline-size: 16rem" />
         <output class="layout-breakpoint">{() => `${s.width} px, the cards at ${cards.value?.breakpoint ?? '…'}`}</output>
       </Stack>
@@ -477,24 +479,34 @@ export default function ResponsiveLayout() {
             </Stack>
             <Grid columns={{ xs: 1, sm: 2, lg: 3 }} gap={{ xs: 'xs', md: 'sm' }} ref={(grid: Grid) => (cards.value = grid)}>
               <Panel variant="card" padding="sm" columnSpan={{ xs: 1, sm: 2, lg: 1 }}>
-                <strong>Orders</strong>
-                <p>128 this week, 12 waiting to ship.</p>
+                <Stack gap="xs">
+                  <strong>Orders</strong>
+                  <span>128 this week, 12 waiting to ship.</span>
+                </Stack>
               </Panel>
               <Panel variant="card" padding="sm">
-                <strong>Returns</strong>
-                <p>4 open, 2 of them waiting for the parcel.</p>
+                <Stack gap="xs">
+                  <strong>Returns</strong>
+                  <span>4 open, 2 of them waiting for the parcel.</span>
+                </Stack>
               </Panel>
               <Panel variant="card" padding="sm">
-                <strong>Reviews</strong>
-                <p>31 new, the average is 4.6 stars.</p>
+                <Stack gap="xs">
+                  <strong>Reviews</strong>
+                  <span>31 new, the average is 4.6 stars.</span>
+                </Stack>
               </Panel>
               <Panel variant="card" padding="sm">
-                <strong>Stock</strong>
-                <p>6 products are below their reorder level.</p>
+                <Stack gap="xs">
+                  <strong>Stock</strong>
+                  <span>6 products are below their reorder level.</span>
+                </Stack>
               </Panel>
               <Panel variant="card" padding="sm">
-                <strong>Support</strong>
-                <p>9 tickets open, the oldest is 2 days old.</p>
+                <Stack gap="xs">
+                  <strong>Support</strong>
+                  <span>9 tickets open, the oldest is 2 days old.</span>
+                </Stack>
               </Panel>
             </Grid>
           </DockPanel>
@@ -532,7 +544,7 @@ The only string these containers display is the splitter name, `uiLocale.strings
 
 ```tsx
 import { reactive } from '@motifx/core';
-import { Button, uiLocale } from '@motifx-community/ui';
+import { Button, Stack, uiLocale } from '@motifx-community/ui';
 import { kitTexts } from '../../../shared/kit-texts';
 
 /** Switches the texts of the kit; the splitters on the page take the new name at once. */
@@ -543,12 +555,12 @@ export default function Localization() {
     void uiLocale.use(s.lang);
   };
   return (
-    <>
+    <Stack orientation="horizontal" wrap align="center">
       <Button text={() => (s.lang === 'en' ? 'Language: English' : 'Dil: Türkçe')} variant="outline" onclick={toggle} />
       <span>
         The splitter is named <output class="layout-resize">{() => kitTexts.strings.resize}</output>
       </span>
-    </>
+    </Stack>
   );
 }
 ```

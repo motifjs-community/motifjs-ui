@@ -1,4 +1,4 @@
-import { Emitter, untracked, type Bind, type Component, type ComponentBase, type Event as MotifEvent, type IBaseProp } from '@motifx/core';
+import { Emitter, untracked, type Bind, type Component, type ComponentBase, type Event as MotifEvent, type IBaseProp, type IDisposable } from '@motifx/core';
 import { parseAccessKey } from '../../core/access-key';
 import { Control } from '../../core/control';
 import { follow } from '../../core/follow';
@@ -149,6 +149,10 @@ interface Parts {
   registryItems: Map<string, ToolbarItem>;
   customized: Emitter<ToolbarCustomizedEventArgs>;
   customMenuOpening: Emitter<ToolbarCustomMenuOpeningEventArgs>;
+  /** Hears the app's commands change; taken back as soon as the toolbar starts going away. */
+  listening: IDisposable | null;
+  /** The toolbar is going away: core disposes its buttons before its own cleanup runs, so nothing is placed again. */
+  disposing: boolean;
 }
 
 const PARTS = Symbol('mx.toolbar');
@@ -202,11 +206,11 @@ export class Toolbar extends Control<HTMLDivElement, ToolbarProps> {
     this.listen();
     // Items that name commands take their fields from them, and the commands the user added are the app's: read again
     // when the commands change.
-    const listening = commands.onChanged(() => {
+    parts.listening = commands.onChanged(() => {
       if (namesCommands(givenList(this.peekProperty<readonly ToolbarItem[]>('items'))) || parts.custom.added?.length) this.refresh();
     });
     this.motif.setDisposable(() => {
-      listening.dispose();
+      parts.listening?.dispose();
       parts.stopItems?.();
       parts.stopMoreLabel?.();
       parts.itemClick.dispose();
@@ -348,8 +352,19 @@ export class Toolbar extends Control<HTMLDivElement, ToolbarProps> {
    * can be plain or reactive, and the toolbar reads them as they are.
    */
   refresh(): void {
+    if (this.parts.disposing) return;
     for (const made of this.parts.made.values()) this.fill(made);
     this.followItems();
+  }
+
+  override onDisposing(): void {
+    // Core disposes its buttons before its own cleanup runs, and a place going in the same dispose (a document) takes
+    // its commands away meanwhile: from now on the toolbar does not hear them, and its items are neither filled nor
+    // placed again.
+    const parts = this.parts;
+    parts.disposing = true;
+    parts.listening?.dispose();
+    parts.listening = null;
   }
 
   override get focusPart(): Control | null {
@@ -412,6 +427,8 @@ export class Toolbar extends Control<HTMLDivElement, ToolbarProps> {
       registryItems: new Map(),
       customized: new Emitter(),
       customMenuOpening: new Emitter(),
+      listening: null,
+      disposing: false,
     };
   }
 
@@ -421,6 +438,8 @@ export class Toolbar extends Control<HTMLDivElement, ToolbarProps> {
    */
   private followItems(): void {
     const parts = this.parts;
+    // Going away (see `onDisposing`): an item, a command or a customization given now changes nothing.
+    if (parts.disposing) return;
     parts.stopItems?.();
     // The items' own functions are tracked; the list and the fields are not.
     parts.stopItems = follow(
@@ -995,6 +1014,7 @@ export class Toolbar extends Control<HTMLDivElement, ToolbarProps> {
   }
 
   private takeCustomization(): void {
+    if (this.parts.disposing) return;
     const given = this.peekProperty<ToolbarCustomization | null>('customization');
     // The user's own change, kept as the property's value (see `remember`): nothing to take.
     if (given && given === this.parts.custom) return;

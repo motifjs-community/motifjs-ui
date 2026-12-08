@@ -14,12 +14,14 @@ export default function Validation() {
 
   return (
     <>
-      <TagBox label="Reviewers" items={skills} required validationGroup={group} x-model={() => s.reviewers} />
-      <TagBox label="Read-only" items={skills} value={['Go', 'Rust']} readOnly />
-      <TagBox label="Disabled" items={skills} value={['Go', 'Rust']} enabled={false} />
-      <Stack orientation="horizontal" wrap align="center">
+      <Stack orientation="horizontal" wrap align="control">
+        <TagBox label="Reviewers" items={skills} required validationGroup={group} x-model={() => s.reviewers} />
         <Button text="Check" variant="outline" onclick={check} />
         <output class="tg-check">{() => s.result}</output>
+      </Stack>
+      <Stack orientation="horizontal" wrap align="control">
+        <TagBox label="Read-only" items={skills} value={['Go', 'Rust']} readOnly />
+        <TagBox label="Disabled" items={skills} value={['Go', 'Rust']} enabled={false} />
       </Stack>
     </>
   );

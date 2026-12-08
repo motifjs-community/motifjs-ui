@@ -16,12 +16,16 @@ export default function Programmatic() {
   };
 
   return (
-    <>
-      <ComboBox label="&City" items={cities} x-model={() => form.city} clearButton />
-      <output class="cb-city">{() => `city: ${form.city ?? '—'}`}</output>
-      <Button text="Add a combo box programmatically" variant="outline" onclick={addProgrammatic} />
-      <output class="cb-made">{() => form.result}</output>
+    <Stack>
+      <Stack orientation="horizontal" wrap align="control">
+        <ComboBox label="&City" items={cities} x-model={() => form.city} clearButton />
+        <output class="cb-city">{() => `city: ${form.city ?? '—'}`}</output>
+      </Stack>
+      <Stack orientation="horizontal" wrap align="center">
+        <Button text="Add a combo box programmatically" variant="outline" onclick={addProgrammatic} />
+        <output class="cb-made">{() => form.result}</output>
+      </Stack>
       <Stack orientation="horizontal" wrap align="center" ref={(c: Stack) => (host = c)} />
-    </>
+    </Stack>
   );
 }

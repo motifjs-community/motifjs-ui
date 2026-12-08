@@ -18,12 +18,16 @@ export default function Programmatic() {
   };
 
   return (
-    <>
-      <DateBox label="&Delivery" x-model={() => order.delivery} clearButton />
-      <output class="db-day">{() => (order.delivery ? order.delivery.toDateString() : '—')}</output>
-      <Button text="Add a date box programmatically" variant="outline" onclick={addProgrammatic} />
-      <output class="db-made">{() => order.result}</output>
+    <Stack gap="sm">
+      <Stack orientation="horizontal" wrap align="control">
+        <DateBox label="&Delivery" x-model={() => order.delivery} clearButton />
+        <output class="db-day">{() => (order.delivery ? order.delivery.toDateString() : '—')}</output>
+      </Stack>
+      <Stack orientation="horizontal" wrap align="center">
+        <Button text="Add a date box programmatically" variant="outline" onclick={addProgrammatic} />
+        <output class="db-made">{() => order.result}</output>
+      </Stack>
       <Stack orientation="horizontal" wrap align="center" ref={(c: Stack) => (host = c)} />
-    </>
+    </Stack>
   );
 }

@@ -73,9 +73,19 @@
   }
 
   /* A check box or a switch: the line of its control as high as a box of its size, so the control sits in the middle
-     of the boxes beside it. */
+     of the boxes beside it. A caption of more lines than that line holds keeps its first line there, beside the
+     control; centred, the control went down with the caption's middle. */
   .mx-form-layout__item > .mx-toggle-field.mx-field[data-label-mode] {
     grid-template-rows: minmax(var(--_height), auto);
+    align-items: start;
+  }
+
+  .mx-form-layout__item > .mx-toggle-field.mx-field > :where(.mx-field__body) > .mx-field__box {
+    min-block-size: max(var(--_row, 0px), var(--_height));
+  }
+
+  .mx-form-layout__item > .mx-toggle-field.mx-field:not([data-label-mode='hidden']) > .mx-field__label {
+    padding-block-start: calc((max(var(--_row, 0px), var(--_height)) - 1lh) / 2);
   }
 
   .mx-form-layout__group {

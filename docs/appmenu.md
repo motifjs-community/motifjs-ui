@@ -95,8 +95,10 @@ export default function FileMenu() {
 
     return (
         <>
-            <Button text="File" variant="outline" onclick={() => (s.open = true)} />
-            <output class="am-file-told">{() => `Last command: ${s.told}`}</output>
+            <Stack orientation="horizontal" wrap align="center">
+                <Button text="File" variant="outline" onclick={() => (s.open = true)} />
+                <output class="am-file-told">{() => `Last command: ${s.told}`}</output>
+            </Stack>
             <AppMenu class="am-file" label="File" items={items} x-model={() => s.open} />
         </>
     );

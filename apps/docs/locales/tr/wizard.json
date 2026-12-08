@@ -20,7 +20,7 @@
   "Steps created programmatically, each as `WizardStep` props. JSX `WizardStep` children come first.": "Programmatic oluşturulan step'ler; her biri `WizardStep` prop'larıdır. JSX `WizardStep` children'ları önce gelir.",
   "The current step, identified by its `key` or index. `x-model` provides two-way binding.": "Geçerli step; `key`'i ya da index'iyle belirtilir. Two-way binding için `x-model` kullanılır.",
   "A step can be reached only after the previous ones, and optional steps can be skipped.": "Bir step'e ancak öncekilerden sonra ulaşılır; isteğe bağlı step'ler atlanabilir.",
-  "`horizontal` places the stepper above the pages, and `vertical` places it next to them.": "`horizontal` stepper'ı page'lerin üstüne, `vertical` yanına koyar.",
+  "`horizontal` places the stepper above the pages, and `vertical` places it next to them where the room the wizard is laid out in is as wide as the `sm` breakpoint, above them where it is narrower. Values per breakpoint are taken as they are.": "`horizontal` stepper'ı page'lerin üstüne koyar; `vertical` wizard'ın yerleştiği alan `sm` breakpoint'i kadar genişse yanına, daha darsa üstüne koyar. Breakpoint başına verilen değerler olduğu gibi alınır.",
   "The position of the stepper text, in the horizontal orientation only.": "Stepper metninin konumu; yalnızca yatay yönde geçerlidir.",
   "The size of the stepper.": "Stepper'ın boyutu.",
   "Shows the stepper, and the bar with the Back and Next buttons.": "Stepper'ı ve Geri ile İleri button'larının durduğu bar'ı gösterir.",

@@ -31,6 +31,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   border nor in its padding, so its search box and rows line up with what stands beside it (on a container's edges it
   keeps its padding from the container's frame); a `DataGrid`, `PivotGrid`, `Scheduler`, `Diagram` or `DiagramMap`
   drops its border and corners. The control is marked `data-flush`.
+- Glyphs for editing and for laying out objects on a page: `cut` and `paste` (next to `copy`); `bring-to-front`,
+  `send-to-back`, `bring-forward` and `send-backward`; `distribute-horizontal` and `distribute-vertical`; `same-width`,
+  `same-height` and `same-size`; `align-objects-start`, `align-objects-center`, `align-objects-end`,
+  `align-objects-top`, `align-objects-middle` and `align-objects-bottom` (the objects' edges, apart from the text's
+  `align-left`, `align-center`, `align-right` and `align-justify`); `grid`, `snap-to-grid` and `ruler`. Each has its
+  helper in `core/glyphs` (`cutMark`, `pasteMark`, `bringToFrontMark`, … `alignObjectsStartMark`, … `rulerMark`).
+- Glyphs `arrow-up`, `arrow-down`, `sort-ascending`, `sort-descending`, `parameter` (two sliders) and `function` (ƒx),
+  with their helpers in `core/glyphs` (`arrowUpMark`, `arrowDownMark`, `sortAscendingMark`, `sortDescendingMark`,
+  `parameterMark`, `functionMark`).
 
 ### Changed
 
@@ -43,8 +52,43 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   field and them: `.mx-field > .mx-field__body > .mx-field__box` and `.mx-field__foot`. CSS that reached the box or
   the foot as a child of the field (`.mx-field > .mx-field__box`) reaches it through the body now. `FileUploader`'s
   list of files is in the body too, under the help text.
-- The docs examples that put a field with a label beside a button, a check box or a switch in a row use
-  `align="control"`: on one line where the row fits on a phone, with `wrap` where it does not.
+- The docs examples that put a field with a label beside a button, a check box, a switch or an output in a row use
+  `align="control"`: on one line where the row fits on a phone, with `wrap` where it does not. A button beside the
+  text it writes stands in a `Stack` with `align="center"`. The example's stage lines its children up at the bottom,
+  so a button met a field at the foot of its help text, and a text stood up to 10 px off a button's middle.
+- `DataGrid` headers: the filter and menu buttons no longer take room from the title while they are hidden. They
+  stand over the header on the side its text is not (the end, the start in a column aligned to its end), the filter
+  at the edge and the menu inside it, and showing them moves nothing. While they show (under the pointer or the keys,
+  always with `headerButtons: 'always'` and on touch screens) the room they take is kept beside the text, and a title
+  that reaches them is cut with an ellipsis; a column with a filter shows the filter button alone and keeps room for
+  that one. The title and the sort mark stand on the column's edge, as its values do: the title of a column aligned
+  to its end or its centre stood 16 to 54 px away from its values. Under the pointer a centred title keeps the
+  middle, so that nothing moves; where the buttons show all the time, it gives up the middle before it is cut. On
+  the docs pages, in every design language and density, titles were cut at rest 520 times in 166 headers; none are
+  now. Fitting a column to its content counts the title whole, with the room of its buttons. A header cell carries
+  `data-align` (`'center'`, `'end'`), `data-buttons` (how many buttons it has) and `data-filtered`; a band's header
+  the first two. CSS that laid the buttons out in the header's row reaches them as parts placed over it now. In a
+  header aligned to its end the buttons stand at its start, so a press there opens the menu and starts no drag.
+- `DataGrid`: the adaptive pager has two more steps where its compact look does not fit either, as on a phone: it
+  drops the first and last page buttons (the page number box reaches those pages), and then puts the page sizes on
+  a line of their own, at its end, the steps on the next. At 390 px the compact pager was 9 to 92 px wider than the
+  room in the bar, and was cut. A pager whose page sizes stand apart carries `data-sizes-apart`.
+- `Wizard`: a vertical wizard stands its stepper beside the pages where the room it is laid out in is as wide as the
+  `sm` breakpoint, and above them where it is narrower: at 390 px the stepper's column left the pages 68 px and the
+  buttons stood 50 px out of the wizard. `orientation` takes values per breakpoint of that room too
+  (`{ xs: 'vertical' }` stands at every width); its type is `Responsive<StepperOrientation>`.
+- Lists: a group's header stands in the middle of its row, where it sat at the bottom, near its items.
+  `--mx-list-header-padding-bottom` is gone.
+- Floating labels: in a field with an icon at its start, the label rests in the box beside the icon while the field
+  is empty, where the text starts, and moves up when it is focused or filled, as in a field without one; it stood
+  above the icon at all times. In an outlined field with a notch it moves up into the notch at the start.
+- Fields: the arrow of a `DropDown` and a `Lookup`, and the steps of a `NumberBox` stacked at the end of its box,
+  stand where a field button's glyph does: in the middle of a button's room, a button's inset from the edge. In boxes
+  one under another the glyphs at the end now line up. The arrow stood 5 px from the edge and the stacked steps 7 px,
+  where a combo box's or a date box's arrow stands 9 to 23 px from it, as the look, the density and the size have it.
+  The spinner of a drop-down that waits for its item takes the arrow's place. Stacked steps keep their width
+  (`--mx-number-box-step-stacked-min-width`) in the middle of that room; `--mx-number-box-spin-inset` sets only the
+  room above and below them now.
 
 ### Fixed
 
@@ -59,6 +103,35 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   about 0.3 ms a frame on styles instead of about 10 ms, and drops no frames where it dropped one in five. The look
   is unchanged. CSS that gives a row a background of its own no longer reaches its cells; the
   `--mx-datagrid-row-bg` token still does.
+- `DataGrid`: scrolling sideways with virtual columns does less work on each frame. A row draws only the cells that
+  come into view, and no longer goes over the cells it took out before: it went over every cell it had made since the
+  grid opened, so a scroll cost more the farther it went. A group's footer row does the same, and draws itself once
+  when cells come into it, where it drew itself again for each of them. The row of totals writes a cell only when
+  what it shows changed, and the order of the columns shown is worked out again only when something it reads
+  changes, where each part of the grid worked it out again on every frame. On the 200 columns of the docs' example,
+  the script of a sideways scroll takes 30 to 40 % less time, and the grid scrolls at 59 to 60 of 60 frames a second
+  where it dropped 7 to 16 of about 110 frames. `onCellPrepared` runs for the cells that come into view, and
+  `onRowPrepared` with them; the cells that stay are not told again.
+- `DataGrid`: a group's row is no longer 1.5 px higher than it should be. Its content sat on the line's baseline,
+  and its toggle, which has no text, set it low, so the line grew under it and the row with it.
+- `RibbonMenu`: the text of a large command with a menu no longer runs over its arrow where the group is short, as in
+  the compact density: the icon gives way to the text there (16 px in place of 32 in the default look) and keeps its
+  size where both fit. The arrow of a large command stands in the middle of its part, which shows under the pointer;
+  it stood 2 px above it. `--mx-ribbon-menu-large-arrow-padding-top` and `-padding-bottom` are 2 px each, in place of
+  0 and 4 px, in every design language.
+- `RibbonMenu`: a tab shown after the first takes the commands the user hid and moved (`customization`'s `hidden`
+  and `order`). Its groups were made before their keys were known, so their commands showed as given until the tabs
+  were given again.
+- `RibbonMenu`: "Undo all changes" brings back the layout and the display the app gave (`layout`, `display`, a
+  value or a function), and tells `onLayoutChanged` and `onDisplayChanged` when they change. The customization
+  became empty while the menu kept the layout and the display the user had chosen, so a saved customization opened
+  another look on the next visit. A customization given without a layout or a display gives the app's back too.
+- `RibbonMenu` right to left: the scroll buttons stand the right way up. The whole button was turned to point its
+  arrow the other way, so in the tactile look its thick lower edge and its light were at the top; only the arrow is
+  mirrored now.
+- `FormLayout`: a check box or a switch whose caption runs to more lines than its line holds stays in the middle of
+  the boxes beside it, its caption's first line next to it. Centred against the whole caption, it went down with it:
+  4 px for a caption of two lines in the tactile look.
 - `ListBox` on a `Drawer`, a `BottomSheet` (and an `ActionSheet`) or a `Popup` draws no fill or shadow of its own, as
   those surfaces' tokens say (`--mx-drawer-list-box-*`, `--mx-sheet-list-box-*`, `--mx-popup-list-box-*`). The list
   box's own tokens (`--mx-listbox-field-*`) outweighed what the surface gave, so in the tactile, lilac and lounge looks
@@ -67,9 +140,52 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   `--mx-sheet-list-box-border-width`, `--mx-popup-list-box-border-width`, 0 in every look): its box kept a clear border
   as wide as the frame, so its rows stood 1 px in from where its padding puts them. A list box with `flush` does the
   same.
+- `Button` in the tactile look: a disabled accent or danger button is flat, its edge as thin as its other sides
+  (`--mx-button-face-accent-disabled-border-bottom-width`, `-danger-disabled-`), so its caption stands in the middle
+  of what shows. Its fill reaches under the clear frame, and the thicker edge stood the caption 1 px above it.
+- `ExpressionEditor` with `multiline`: a floating label no longer lies over the first line. The label has its own
+  band above the lines and rests on the first line, as in a `TextArea`; the lines started at the top of the box,
+  under the label. In every design language the first line stands where a single line stands in the box, as in a
+  `TextArea`: it stood against the box's top edge.
+- `TagBox`: the box is as high as the other fields of its size. Its buttons, taller than a tag, made it 2 px higher in
+  the tactile, fluent, lilac and lounge looks, and 18 px in the material look; they stand in the middle of the box
+  over the room around the tags. The text stands on the tags' line, where it stood 1 px above them.
+- `TagBox` with a floating label: the tags stand under the label, which stood over their top edge. Empty, the box is
+  laid out as the other fields are, its text on their text's line; with tags, the box grows to hold them under the
+  label, as it does for more rows of tags.
+- `TagBox`: the remove button of a tag is no bigger than the inside of the tag. In the compact density the tag is
+  shorter than the button, which stood 1 px out of it, and its background under the pointer with it.
+- `Toolbar`: a toolbar being disposed no longer reads its items again when the app's commands change. Core disposes
+  its buttons before the toolbar itself, and a place disposed with it (a document whose commands its items name) takes
+  its commands away in between: the toolbar filled buttons that were gone, and threw from their `unfollow`. It stops
+  hearing the commands as soon as its disposal starts, and `items`, `commands`, `customization` and `refresh()` given
+  to a disposed toolbar change nothing.
+- `Badge` in a line of text stands in the middle of the line and no longer makes it taller. It was set on half the
+  height of a small letter (`vertical-align: middle`), up to 2 px under the text's middle, and grew the line by up to
+  1.5 px, which moved the text. An empty piece of the text around it, as tall as its line, now gives the badge its
+  baseline. A badge taller than the line grows it by as much above as below. A badge on a corner (`position`) is
+  unchanged.
+- Docs: the status buttons of the DataGrid filtering example stand in the middle of their filter cell, as the other
+  editors do. The example put them in a box of their own, which stood them off the middle.
+- Docs: the ShortcutEditor's "Programmatic use" example shows its shortcut. The height it gave the editor left its
+  list no room: in nine of the ten looks the shortcut was cut or hidden.
+- Docs: the TextBox and Slider examples of the three sizes put them on one line with `align="control"`, their
+  labels on a line and their boxes on one middle line. Centred as a whole, a small field's label stood lower than a
+  large one's; and three fields of the default width did not fit the page's column, so the large one went to a line
+  of its own.
 - Docs: the Scheduler's big data examples fill the week the scheduler shows, from its own `firstDayOfWeek`. They
   filled the week from Monday, so where the locale starts the week on a Sunday, on a Sunday only its first day had
   appointments. The browser check of the page runs on a Sunday and looks for appointments on every day.
+- Docs: the "Show code" button stands on the middle line of the example's title bar. It stood in a line of text,
+  which grew around it and set it below the title's middle.
+- Docs: the titles of the Choice, Editors and Feedback overviews take their own size and no margins. The page's
+  heading rule outweighed them, and the Feedback title stood 8 px below the middle of its buttons.
+- Docs: the feedback block at the foot of a page has the same room above and below. The page's heading rule gave
+  its title a 40 px margin over the block's padding, and "No open issues" stood 12 px lower in its tab.
+- Docs: the panels of the Layout and Resizable examples have the same room on every side. The paragraphs in them
+  added their margins inside the panel.
+- Docs: the Editors overview pairs fields whose boxes share a line. Side by side, a slider's box stood off a text
+  field's in every look.
 
 ## [0.1.0-beta.26] - 2026-12-05
 

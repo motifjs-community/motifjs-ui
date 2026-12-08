@@ -19,7 +19,7 @@ export default function Programmatic() {
 
   return (
     <>
-      <Stack orientation="horizontal" wrap align="center">
+      <Stack orientation="horizontal" wrap align="control">
         <NumberBox label="&Quantity" min={1} max={99} locale="en" x-model={() => s.quantity} />
         <output class="nb-quantity">{() => `value: ${show(s.quantity)}`}</output>
       </Stack>

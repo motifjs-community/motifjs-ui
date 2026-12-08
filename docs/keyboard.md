@@ -30,7 +30,7 @@ class CustomerEditor extends FocusContainer<HTMLDivElement> {}
 export default function TabOrder() {
   let editor: CustomerEditor | null = null;
   return (
-    <>
+    <Stack orientation="horizontal" wrap align="center">
       <CustomerEditor ref={(c: CustomerEditor) => (editor = c)}>
         <Panel variant="outline" padding="md">
           <Stack orientation="horizontal" wrap align="center">
@@ -44,7 +44,7 @@ export default function TabOrder() {
         activeControl: <output class="active-name">{() => editor?.activeControl?.text ?? '—'}</output>
       </span>
       <Button text="restoreFocus()" onclick={() => editor?.restoreFocus()} />
-    </>
+    </Stack>
   );
 }
 ```
@@ -74,13 +74,13 @@ A `FocusContainer` knows which child control holds focus (`activeControl`, react
 
 ```tsx
 import { reactive } from '@motifx/core';
-import { Button } from '@motifx-community/ui';
+import { Button, Stack } from '@motifx-community/ui';
 
 /** `&` in a button text: Alt+S saves, Alt+O opens, Alt+P exports. */
 export default function AccessKeys() {
   const s = reactive({ saves: 0, opens: 0, exports: 0 });
   return (
-    <>
+    <Stack orientation="horizontal" wrap align="center">
       <Button text="&Save" onclick={() => s.saves++} />
       <Button text="&Open" onclick={() => s.opens++} />
       <Button text="Ex&port" onclick={() => s.exports++} />
@@ -88,7 +88,7 @@ export default function AccessKeys() {
         Saved <output class="saves">{() => s.saves}</output> · opened <output class="opens">{() => s.opens}</output> · exported{' '}
         <output>{() => s.exports}</output>
       </span>
-    </>
+    </Stack>
   );
 }
 ```

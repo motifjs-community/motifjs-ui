@@ -604,6 +604,8 @@
     --_button-face-focus-image: var(--mx-button-face-focus-image);
     --_button-face-disabled-image: var(--mx-button-face-disabled-image);
     --_button-spinner-shape-display: var(--mx-button-spinner-shape-display);
+    --_button-face-accent-disabled-border-bottom-width: var(--mx-button-face-accent-disabled-border-bottom-width);
+    --_button-face-danger-disabled-border-bottom-width: var(--mx-button-face-danger-disabled-border-bottom-width);
     --_button-chevron-display: var(--mx-button-chevron-display);
     --_button-face-toggled-color: var(--mx-button-face-toggled-color);
     --_button-face-outline-toggled-color: var(--mx-button-face-outline-toggled-color);
@@ -2822,7 +2824,6 @@
     --_list-mark-icon: var(--mx-list-mark-icon);
     --_list-icon-size: var(--mx-list-icon-size);
     --_list-header-padding-inline: var(--mx-list-header-padding-inline);
-    --_list-header-padding-bottom: var(--mx-list-header-padding-bottom);
     --_list-header-color: var(--mx-list-header-color);
     --_list-header-font-size: var(--mx-list-header-font-size);
     --_list-header-font-weight: var(--mx-list-header-font-weight);

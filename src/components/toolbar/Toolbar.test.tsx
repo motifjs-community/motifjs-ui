@@ -1,6 +1,7 @@
 import { Component, reactive } from '@motifx/core';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mountHost, tick } from '../../../tests/helpers';
+import { commands } from '../../core/command-registry';
 import { whenMeasured } from '../../core/measure';
 import { kept } from '../../core/part-writes';
 import { uiLocale } from '../../core/ui-locale';
@@ -505,6 +506,49 @@ describe('Toolbar', () => {
     page(built);
     await settle();
     expect(faces(built).map((f) => f.textContent)).toEqual(['Y']);
+  });
+
+  it('does nothing once it goes: not for the commands of a place going with it, nor for items, commands or reState given after', async () => {
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+    // A place as deep as it may be: core disposes the deepest parts first, so it goes before the toolbar or after it.
+    const nested = (depth: number) => {
+      const top = new Component<HTMLDivElement>('div');
+      let at: Component = top;
+      for (let i = 0; i < depth; i++) at.controls.add((at = new Component<HTMLDivElement>('div')));
+      return top;
+    };
+    // Translated texts: the buttons follow them, and a disposed button has nothing left to stop following.
+    const words = reactive({ cut: 'Cut', copy: 'Copy' });
+    try {
+      for (let depth = 0; depth < 7; depth++) {
+        for (const where of ['before', 'after', 'inside'] as const) {
+          const scope = nested(depth);
+          commands.add({ key: 'doc.cut', text: () => words.cut, enabled: () => true, scope });
+          commands.add({ key: 'doc.copy', text: () => words.copy, scope });
+          const t = new Toolbar({ label: 'Edit', items: [{ command: 'doc.cut' }, { command: 'doc.copy' }, { type: 'separator' }, { text: 'Own' }] });
+          const host = page(...(where === 'before' ? [scope, t] : where === 'after' ? [t, scope] : [t]));
+          if (where === 'inside') t.controls.add(scope);
+          await settle();
+          expect(faces(t).map((f) => f.textContent)).toEqual([words.cut, 'Copy', 'Own']);
+          const refresh = vi.spyOn(t, 'refresh');
+          await host.dispose();
+          // The commands of its place were taken away while it went: it no longer heard them.
+          expect(refresh).not.toHaveBeenCalled();
+          expect(commands.has('doc.cut')).toBe(false);
+          commands.add({ key: 'doc.cut', text: 'Cut' })();
+          words.cut = 'Cut out';
+          t.items = [{ text: 'New' }];
+          t.commands = [{ key: 'print', text: 'Print' }];
+          t.customization = { hidden: ['0'] };
+          t.refresh();
+          t.reState();
+          await settle();
+        }
+      }
+      expect(errors.mock.calls.map((call) => call.map(String).join(' '))).toEqual([]);
+    } finally {
+      errors.mockRestore();
+    }
   });
 
   describe.each(dataKinds)('%s data', (_, make) => {

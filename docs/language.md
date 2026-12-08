@@ -171,7 +171,7 @@ export default class OwnTexts extends Component<HTMLDivElement> {
                     <strong class="lang-own-title">{this.s.title}</strong>
                 </p>
                 <p>{this.s.hint}</p>
-                <Stack orientation="horizontal" wrap align="center">
+                <Stack orientation="horizontal" wrap align="control">
                     <NumberBox label="Count" min={0} max={99} x-model={() => this.s.count} onValueChanged={() => this.draw()} />
                     <output class="lang-records">{this.s.records}</output>
                 </Stack>

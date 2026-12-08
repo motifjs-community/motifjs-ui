@@ -25,7 +25,7 @@ export default function Basic() {
         <Stack gap="sm" style="inline-size: 100%">
             <Resizable class="rs-box" width={280} height={140} minWidth={160} minHeight={80} maxWidth={480} maxHeight={240} onResized={e => (s.told = `${e.width} × ${e.height}, from the ${e.edge}`)}>
                 <Panel padding="md" variant="outline" text="A note" style="block-size: 100%">
-                    <p class="rs-note">Drag a side or a corner, or focus the grip and use the arrow keys.</p>
+                    Drag a side or a corner, or focus the grip and use the arrow keys.
                 </Panel>
             </Resizable>
             <output class="rs-box-told">{() => s.told}</output>
@@ -69,7 +69,7 @@ export default function Programmatic() {
         <Stack gap="sm" style="inline-size: 100%">
             <Resizable class="rs-coded" minWidth={120} minHeight={60} x-model={() => s.size}>
                 <Panel padding="md" variant="outline" style="block-size: 100%">
-                    <p class="rs-note">Sized by the model.</p>
+                    Sized by the model.
                 </Panel>
             </Resizable>
             <Stack orientation="horizontal" wrap align="center">

@@ -30,8 +30,10 @@ export default function SlotsSearch() {
 
     return (
         <>
-            <Button text="Settings" variant="outline" onclick={() => (s.open = true)} />
-            <output class="am-slots-told">{() => (s.search ? `Searching for “${s.search}”` : 'Not searching')}</output>
+            <Stack orientation="horizontal" wrap align="center">
+                <Button text="Settings" variant="outline" onclick={() => (s.open = true)} />
+                <output class="am-slots-told">{() => (s.search ? `Searching for “${s.search}”` : 'Not searching')}</output>
+            </Stack>
             <AppMenu
                 class="am-slots"
                 label="Settings"

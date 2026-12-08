@@ -1235,6 +1235,7 @@
 
   .mx-button__face:where([data-variant='solid'][data-tone='accent'], [data-variant='solid'][data-tone='accent'] > *):is(:disabled, [aria-disabled='true']) {
     background-color: var(--_button-face-accent-disabled-bg, var(--_button-face-accent-bg, var(--_button-face-bg, transparent)));
+    border-block-end-width: var(--_button-face-accent-disabled-border-bottom-width, var(--_button-face-border-bottom-width, var(--_button-face-border-width, 0px)));
     border-block-start-color: var(--_button-face-accent-disabled-border-color, var(--_button-face-accent-border-color, var(--_button-face-border-color, currentcolor)));
     border-inline-end-color: var(--_button-face-accent-disabled-border-color, var(--_button-face-accent-border-color, var(--_button-face-border-color, currentcolor)));
     border-block-end-color: var(--_button-face-accent-disabled-border-color, var(--_button-face-accent-border-bottom-color, var(--_button-face-accent-border-color, var(--_button-face-border-bottom-color, var(--_button-face-border-color, currentcolor)))));
@@ -1244,6 +1245,7 @@
 
   .mx-button__face:where([data-variant='solid'][data-tone='danger'], [data-variant='solid'][data-tone='danger'] > *):is(:disabled, [aria-disabled='true']) {
     background-color: var(--_button-face-danger-disabled-bg, var(--_button-face-danger-bg, var(--_button-face-bg, transparent)));
+    border-block-end-width: var(--_button-face-danger-disabled-border-bottom-width, var(--_button-face-border-bottom-width, var(--_button-face-border-width, 0px)));
     border-block-start-color: var(--_button-face-danger-disabled-border-color, var(--_button-face-danger-border-color, var(--_button-face-border-color, currentcolor)));
     border-inline-end-color: var(--_button-face-danger-disabled-border-color, var(--_button-face-danger-border-color, var(--_button-face-border-color, currentcolor)));
     border-block-end-color: var(--_button-face-danger-disabled-border-color, var(--_button-face-danger-border-bottom-color, var(--_button-face-danger-border-color, var(--_button-face-border-bottom-color, var(--_button-face-border-color, currentcolor)))));
@@ -7233,7 +7235,6 @@
 
   .mx-list__header {
     padding-inline-end: var(--_list-header-padding-inline, 0px);
-    padding-block-end: var(--_list-header-padding-bottom, 0px);
     padding-inline-start: var(--_list-header-padding-inline, 0px);
     color: var(--_list-header-color, inherit);
     font-size: var(--_list-header-font-size, inherit);

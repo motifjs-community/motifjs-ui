@@ -1227,7 +1227,8 @@
     --mx-ribbon-menu-large-face-min-width: 3.5rem;
     --mx-ribbon-menu-large-icon-size: 2rem;
     --mx-ribbon-menu-large-arrow-min-height: 0px;
-    --mx-ribbon-menu-large-arrow-padding-top: 0px;
+    --mx-ribbon-menu-large-arrow-padding-top: 0.125rem;
+    --mx-ribbon-menu-large-arrow-padding-bottom: 0.125rem;
     --mx-ribbon-menu-compact-size: 30rem;
     --mx-ribbon-menu-picker-variant: ghost;
     --mx-ribbon-menu-picker-tone: standard;
@@ -2043,7 +2044,9 @@
     --mx-button-face-disabled-border-color: var(--mx-color-stroke-control-default);
     --mx-button-face-disabled-border-bottom-color: var(--mx-color-stroke-control-default);
     --mx-button-face-accent-disabled-bg: var(--mx-color-fill-accent-disabled);
+    --mx-button-face-accent-disabled-border-bottom-width: var(--mx-border-width-1);
     --mx-button-face-danger-disabled-bg: var(--mx-color-fill-accent-disabled);
+    --mx-button-face-danger-disabled-border-bottom-width: var(--mx-border-width-1);
     --mx-button-face-arrow-padding-inline: var(--mx-control-padding-sm);
     --mx-button-face-arrow-border-start-width: var(--mx-border-width-1);
     --mx-button-icon-size: var(--mx-icon-size-md);
@@ -3136,7 +3139,6 @@
     --mx-list-mark-size: var(--mx-icon-size-sm);
     --mx-list-icon-size: var(--mx-icon-size-md);
     --mx-list-header-padding-inline: var(--mx-control-padding-md);
-    --mx-list-header-padding-bottom: var(--mx-space-1);
     --mx-list-header-font-size: var(--mx-font-size-caption);
     --mx-list-header-font-weight: var(--mx-font-weight-semibold);
     --mx-list-select-all-divider-height: var(--mx-border-width-1);
@@ -3565,7 +3567,6 @@
     --mx-ribbon-menu-large-face-padding-block: var(--mx-space-1);
     --mx-ribbon-menu-large-face-padding-inline: var(--mx-space-2);
     --mx-ribbon-menu-large-face-gap: var(--mx-space-1);
-    --mx-ribbon-menu-large-arrow-padding-bottom: var(--mx-space-1);
     --mx-ribbon-menu-reveal-height: var(--mx-space-3);
     --mx-ribbon-menu-reveal-bg: var(--mx-color-fill-subtle-secondary);
     --mx-ribbon-menu-reveal-radius: var(--mx-radius-md);
@@ -5994,6 +5995,8 @@
     --mx-bottom-navigation-icon-host-size: 20px;
     --mx-breadcrumb-height-md: 2rem;
     --mx-breadcrumb-height-lg: 2.5rem;
+    --mx-button-face-accent-disabled-border-bottom-width: initial;
+    --mx-button-face-danger-disabled-border-bottom-width: initial;
     --mx-calendar-day-size: 2.5rem;
     --mx-calendar-cell-selected-shadow: 0 0 #0000;
     --mx-card-footer-align: start;
@@ -6657,6 +6660,8 @@
     --mx-breadcrumb-height-md: 2rem;
     --mx-breadcrumb-height-lg: 2.5rem;
     --mx-button-spinner-duration: 1080ms;
+    --mx-button-face-accent-disabled-border-bottom-width: initial;
+    --mx-button-face-danger-disabled-border-bottom-width: initial;
     --mx-card-padding-sm: 1rem;
     --mx-card-padding-md: 1.25rem;
     --mx-card-padding-lg: 1.5rem;
@@ -6950,7 +6955,6 @@
     --mx-html-editor-image-radius: var(--mx-radius-lg);
     --mx-layout-group-box-gap: var(--mx-space-4);
     --mx-layout-group-padding: var(--mx-space-5);
-    --mx-list-header-padding-bottom: var(--mx-space-2);
     --mx-listbox-field-box-focus-shadow: var(--mx-focus-ring-halo);
     --mx-listbox-field-frame-focus-border-width: var(--mx-border-width-2);
     --mx-listbox-box-padding: var(--mx-space-2);
@@ -7090,6 +7094,8 @@
     --mx-breadcrumb-padding-md: 0.5rem;
     --mx-breadcrumb-padding-lg: 0.625rem;
     --mx-button-spinner-duration: 960ms;
+    --mx-button-face-accent-disabled-border-bottom-width: initial;
+    --mx-button-face-danger-disabled-border-bottom-width: initial;
     --mx-chart-bar-width: 20px;
     --mx-chart-bar-radius: 3px;
     --mx-chart-line-width: 1.5px;
@@ -7388,6 +7394,8 @@
     --mx-button-face-focus-image: linear-gradient(color-mix(in srgb, currentcolor 10%, transparent), color-mix(in srgb, currentcolor 10%, transparent));
     --mx-button-face-toggled-border-bottom-color: rgb(0 0 0 / 0);
     --mx-button-face-disabled-image: linear-gradient(transparent, transparent);
+    --mx-button-face-accent-disabled-border-bottom-width: initial;
+    --mx-button-face-danger-disabled-border-bottom-width: initial;
     --mx-button-spinner-border-width: 0px;
     --mx-button-spinner-shape-display: block;
     --mx-card-padding-lg: 1.5rem;

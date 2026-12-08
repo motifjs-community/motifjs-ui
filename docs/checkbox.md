@@ -50,19 +50,19 @@ export default function Programmatic() {
 
 ```tsx
 import { reactive } from '@motifx/core';
-import { CheckBox } from '@motifx-community/ui';
+import { CheckBox, Stack } from '@motifx-community/ui';
 
 /** Unchecked, checked and indeterminate, and a box the user takes through all three. */
 export default function States() {
   const s = reactive({ mixed: null as boolean | null, three: false as boolean | null });
   return (
-    <>
+    <Stack orientation="horizontal" wrap align="center">
       <CheckBox label="Unchecked" value={false} />
       <CheckBox label="Checked" value={true} />
       <CheckBox label="Indeterminate" x-model={() => s.mixed} />
       <CheckBox label="Three st&ates" threeState x-model={() => s.three} />
       <output class="cb-three">{() => `value: ${String(s.three)}`}</output>
-    </>
+    </Stack>
   );
 }
 ```
@@ -152,18 +152,18 @@ export default function Caption() {
 ## Sizes
 
 ```tsx
-import { CheckBox, type ControlSize } from '@motifx-community/ui';
+import { CheckBox, Stack, type ControlSize } from '@motifx-community/ui';
 
 const SIZES: ControlSize[] = ['sm', 'md', 'lg'];
 
 /** A checkbox in each size. */
 export default function Sizes() {
   return (
-    <>
+    <Stack orientation="horizontal" align="control">
       {SIZES.map((size) => (
         <CheckBox key={size} label={size} size={size} value={size !== 'sm'} />
       ))}
-    </>
+    </Stack>
   );
 }
 ```
@@ -244,7 +244,7 @@ A check box has no strings of its own. The `required` message comes from `uiLoca
 
 ```tsx
 import { reactive } from '@motifx/core';
-import { Button, uiLocale } from '@motifx-community/ui';
+import { Button, Stack, uiLocale } from '@motifx-community/ui';
 import { kitTexts } from '../../../shared/kit-texts';
 
 /** Switches the texts of every field on the page; a required message already shown follows too. */
@@ -255,12 +255,12 @@ export default function Localization() {
     void uiLocale.use(s.lang);
   };
   return (
-    <>
+    <Stack orientation="horizontal" wrap align="center">
       <Button text={() => (s.lang === 'en' ? 'Language: English' : 'Dil: Türkçe')} variant="outline" onclick={toggle} />
       <span>
         Required reads <output>{() => kitTexts.strings.required}</output>
       </span>
-    </>
+    </Stack>
   );
 }
 ```

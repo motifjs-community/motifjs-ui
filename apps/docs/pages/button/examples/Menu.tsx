@@ -1,5 +1,5 @@
 import { reactive } from '@motifx/core';
-import { Button, type MenuItem } from '@motifx-community/ui';
+import { Button, Stack, type MenuItem } from '@motifx-community/ui';
 
 const NewIcon = () => (
   <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -20,11 +20,11 @@ export default function Menu() {
   ];
 
   return (
-    <>
+    <Stack orientation="horizontal" wrap align="center">
       <Button text="&File" menu={fileMenu} variant="outline" />
       <span>
         Last: <output class="menu-log">{() => s.last || '—'}</output>
       </span>
-    </>
+    </Stack>
   );
 }

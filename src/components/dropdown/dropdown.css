@@ -38,7 +38,10 @@
     display: contents;
   }
 
+  /* The arrow, and the spinner in its place, stand where a field button's glyph does: in the middle of a button's
+     room, so the arrow lines up with a combo box's or a date box's in the boxes above and below. */
   .mx-drop-down__chevron {
+    margin-inline: calc((var(--_box-button-room) - var(--_drop-down-chevron-size)) / 2);
     transition: rotate var(--mx-motion-duration-fast) var(--mx-motion-easing-standard);
   }
 
@@ -47,6 +50,7 @@
     display: none;
     position: relative;
     flex: none;
+    margin-inline: calc((var(--_box-button-room) - var(--_drop-down-spinner-size)) / 2);
     animation: mx-drop-down-spin var(--_spinner-duration) linear infinite;
   }
 

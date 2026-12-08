@@ -1,11 +1,11 @@
 import { reactive } from '@motifx/core';
-import { TagBox } from '@motifx-community/ui';
+import { Stack, TagBox } from '@motifx-community/ui';
 
 /** Typed text that matches no item becomes a tag; `customValue` shapes it or turns it down. */
 export default function CustomTags() {
   const issue = reactive({ labels: ['bug'] as string[] });
   return (
-    <>
+    <Stack orientation="horizontal" wrap align="control">
       <TagBox
         label="Labels"
         items={['bug', 'docs', 'feature', 'question']}
@@ -15,6 +15,6 @@ export default function CustomTags() {
         x-model={() => issue.labels}
       />
       <output class="tg-labels">{() => `labels: ${JSON.stringify(issue.labels)}`}</output>
-    </>
+    </Stack>
   );
 }

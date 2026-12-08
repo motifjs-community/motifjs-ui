@@ -12,7 +12,7 @@ export default function ResponsiveLayout() {
 
   return (
     <>
-      <Stack orientation="horizontal" wrap align="center" gap="md">
+      <Stack orientation="horizontal" wrap align="control" gap="md">
         <Slider label="Width" x-model={() => s.width} min={320} max={1200} step={10} style="inline-size: 16rem" />
         <output class="layout-breakpoint">{() => `${s.width} px, the cards at ${cards.value?.breakpoint ?? '…'}`}</output>
       </Stack>
@@ -27,24 +27,34 @@ export default function ResponsiveLayout() {
             </Stack>
             <Grid columns={{ xs: 1, sm: 2, lg: 3 }} gap={{ xs: 'xs', md: 'sm' }} ref={(grid: Grid) => (cards.value = grid)}>
               <Panel variant="card" padding="sm" columnSpan={{ xs: 1, sm: 2, lg: 1 }}>
-                <strong>Orders</strong>
-                <p>128 this week, 12 waiting to ship.</p>
+                <Stack gap="xs">
+                  <strong>Orders</strong>
+                  <span>128 this week, 12 waiting to ship.</span>
+                </Stack>
               </Panel>
               <Panel variant="card" padding="sm">
-                <strong>Returns</strong>
-                <p>4 open, 2 of them waiting for the parcel.</p>
+                <Stack gap="xs">
+                  <strong>Returns</strong>
+                  <span>4 open, 2 of them waiting for the parcel.</span>
+                </Stack>
               </Panel>
               <Panel variant="card" padding="sm">
-                <strong>Reviews</strong>
-                <p>31 new, the average is 4.6 stars.</p>
+                <Stack gap="xs">
+                  <strong>Reviews</strong>
+                  <span>31 new, the average is 4.6 stars.</span>
+                </Stack>
               </Panel>
               <Panel variant="card" padding="sm">
-                <strong>Stock</strong>
-                <p>6 products are below their reorder level.</p>
+                <Stack gap="xs">
+                  <strong>Stock</strong>
+                  <span>6 products are below their reorder level.</span>
+                </Stack>
               </Panel>
               <Panel variant="card" padding="sm">
-                <strong>Support</strong>
-                <p>9 tickets open, the oldest is 2 days old.</p>
+                <Stack gap="xs">
+                  <strong>Support</strong>
+                  <span>9 tickets open, the oldest is 2 days old.</span>
+                </Stack>
               </Panel>
             </Grid>
           </DockPanel>

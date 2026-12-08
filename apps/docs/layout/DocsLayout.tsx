@@ -320,28 +320,30 @@ export class DocsLayout extends Component<HTMLDivElement> {
             stretch
             x-model={() => s.filter}
           />
-          {GROUPS.map((group) => (
-            <div key={group.title} class="docs-sidebar__group" x-wait={() => !group.pages.some((p) => this.matches(p, group.title))}>
-              <button type="button" class="docs-sidebar__title" aria-expanded={() => this.groupOpen(group.title)} onclick={() => this.toggleGroup(group.title)}>
-                <svg viewBox="0 0 16 16" aria-hidden="true">
-                  <path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-                {() => tx(group.title)}
-              </button>
-              <ul x-wait={() => !this.groupOpen(group.title)}>
-                {group.pages.map((p) => (
-                  <li key={p.id} x-wait={() => !this.matches(p, group.title)}>
-                    <a rel="router" href={p.path} aria-current={() => (this.nav.meta.page === p.id ? 'page' : false)}>
-                      {() => tx(p.label)}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-          <p class="docs-sidebar__empty" x-wait={() => PAGES.some((p) => this.matches(p, p.group))}>
-            {() => tx('No page matches.')}
-          </p>
+          <div class="docs-sidebar__pages">
+            {GROUPS.map((group) => (
+              <div key={group.title} class="docs-sidebar__group" x-wait={() => !group.pages.some((p) => this.matches(p, group.title))}>
+                <button type="button" class="docs-sidebar__title" aria-expanded={() => this.groupOpen(group.title)} onclick={() => this.toggleGroup(group.title)}>
+                  <svg viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                  {() => tx(group.title)}
+                </button>
+                <ul x-wait={() => !this.groupOpen(group.title)}>
+                  {group.pages.map((p) => (
+                    <li key={p.id} x-wait={() => !this.matches(p, group.title)}>
+                      <a rel="router" href={p.path} aria-current={() => (this.nav.meta.page === p.id ? 'page' : false)}>
+                        {() => tx(p.label)}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+            <p class="docs-sidebar__empty" x-wait={() => PAGES.some((p) => this.matches(p, p.group))}>
+              {() => tx('No page matches.')}
+            </p>
+          </div>
         </nav>
 
         <main id="content" class="docs-main" tabindex="-1" ref={(c: Component<HTMLElement>) => (this.main = c)}>

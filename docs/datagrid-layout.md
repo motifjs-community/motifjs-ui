@@ -147,7 +147,7 @@ export interface Order {
 | `renderAsync, columnRenderingThreshold, columnRenderingDelay` | `'auto'`, `300`, `300` | Whether virtual columns coming into view are rendered during scrolling, once scrolling stops, or once it stops when rendering took longer than the threshold (ms), and the idle time before they are rendered (ms). |
 | `pagerNeighbors, pagerNavigation, pagerInfo` | `1`, `true`, `true` | The page buttons on each side of the current page, the first, previous, next and last buttons, and “Page 3 of 12 (250 items)”. |
 | `pagerInfoText, pagerLabel` | `uiLocale` strings | The pager's text (`{0}` or `{page}`, `{1}` or `{count}`, `{2}` or `{total}`) and its accessible name. |
-| `pagerDisplayMode` | `'adaptive'` | `full` shows page buttons and page sizes as buttons, `compact` shows a page number box and a drop-down of sizes, and `adaptive` uses `full` while it fits in the bar. |
+| `pagerDisplayMode` | `'adaptive'` | `full` shows page buttons and page sizes as buttons, `compact` shows a page number box and a drop-down of sizes, and `adaptive` uses `full` while it fits in the bar, else `compact`, which drops the first and last buttons where it does not fit either, then puts the sizes on a line of their own. |
 | `pageSizeSelector, allowedPageSizes` | `false`, `'auto'` | The page sizes in the pager, and the sizes it offers (numbers and `all`, where `auto` is half, once and twice the page size). |
 | `pageKeys` | `'page'` | In paged mode, PageUp and PageDown move to the previous and next page, or move a screen of rows (`rows`). |
 | `headerFilterPageSize, headerFilterRows` | `100`, `8` | The values the header filter loads per request, and the height of its list or tree in rows. |

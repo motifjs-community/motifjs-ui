@@ -244,6 +244,8 @@ export class RibbonMenu extends Control<HTMLDivElement, RibbonMenuProps> {
     lookDue: Button[] = [];
     // The user's changes: our own copy, never the object the app gave.
     custom: RibbonMenuCustomization = {};
+    // The layout and the display the app gave, a value or a function: what the user's give way to when undone.
+    given: { layout?: Bind<RibbonMenuLayout>; display?: Bind<RibbonMenuDisplay> } = {};
     hints: RibbonKeyHints;
     customMenu: ContextMenu;
     altDown = false;
@@ -297,6 +299,7 @@ export class RibbonMenu extends Control<HTMLDivElement, RibbonMenuProps> {
         probeLengths(this, [COMPACT]);
 
         for (const name of OWN) if (own[name] !== undefined) this.bindProperty(name, own[name]);
+        this.given = { layout: own.layout, display: own.display };
         if (own.label !== undefined) this.bindProperty('text', own.label);
         if (own.onSelecting) this.onSelecting(own.onSelecting);
         if (own.onSelectionChanged) this.onSelectionChanged(own.onSelectionChanged);
@@ -383,6 +386,7 @@ export class RibbonMenu extends Control<HTMLDivElement, RibbonMenuProps> {
         return this.getProperty<RibbonMenuLayout | undefined>('layout') ?? 'classic';
     }
     set layout(value: Bind<RibbonMenuLayout>) {
+        this.given.layout = value;
         this.assignProperty('layout', value);
     }
     get adaptive(): boolean {
@@ -413,6 +417,7 @@ export class RibbonMenu extends Control<HTMLDivElement, RibbonMenuProps> {
         return this.getProperty<RibbonMenuDisplay | undefined>('display') ?? 'always';
     }
     set display(value: Bind<RibbonMenuDisplay>) {
+        this.given.display = value;
         this.assignProperty('display', value);
     }
     get appButton(): string {
@@ -889,7 +894,7 @@ export class RibbonMenu extends Control<HTMLDivElement, RibbonMenuProps> {
                     this.followCommands(panel, old);
                 }
             }
-            const part = old ?? this.makeGroup(panel, look.group);
+            const part = old ?? this.makeGroup(panel, look);
             used.add(part);
             keep.set(look.group, part);
         }
@@ -916,7 +921,7 @@ export class RibbonMenu extends Control<HTMLDivElement, RibbonMenuProps> {
         this.queueLayout();
     }
 
-    makeGroup(panel: Panel, group: RibbonGroup): GroupPart {
+    makeGroup(panel: Panel, look: GroupLook): GroupPart {
         const divider = part<HTMLDivElement>(panel.host, 'div', 'mx-ribbon-menu__divider');
         divider.attr.add({ 'aria-hidden': 'true' });
         const host = part<HTMLDivElement>(panel.host, 'div', 'mx-ribbon-menu__group');
@@ -928,7 +933,8 @@ export class RibbonMenu extends Control<HTMLDivElement, RibbonMenuProps> {
         const labelId = nextId('mx-ribbon-group');
         label.attr.add({ id: labelId });
         host.attr.add({ 'aria-labelledby': labelId });
-        const made: GroupPart = { group, divider, host, inner, commands, foot, label, more: null, made: new Map(), stop: () => {}, current: null, look: null, wanted: [], level: 0, out: false, folded: false, fold: null, popup: null };
+        // Its look first: its commands are placed by its path, and the user's changes found by it.
+        const made: GroupPart = { group: look.group, divider, host, inner, commands, foot, label, more: null, made: new Map(), stop: () => {}, current: null, look, wanted: [], level: 0, out: false, folded: false, fold: null, popup: null };
         this.followCommands(panel, made);
         return made;
     }
@@ -1790,11 +1796,17 @@ export class RibbonMenu extends Control<HTMLDivElement, RibbonMenuProps> {
     takeCustomization(): void {
         const given = this.peekProperty<RibbonMenuCustomization | null>('customization');
         this.custom = given ? copyOf(given) : {};
-        if (this.custom.layout && this.custom.layout !== this.layout) this.changeProperty('layout', this.custom.layout);
-        if (this.custom.display && this.custom.display !== this.display) this.changeProperty('display', this.custom.display);
+        this.takeChoice('layout', this.custom.layout);
+        this.takeChoice('display', this.custom.display);
         this.drawLayout();
         this.drawDisplay();
         this.redrawCustom();
+    }
+
+    // The layout or the display the user chose, or with none the app's again: the screen shows what the changes say.
+    takeChoice(name: 'layout' | 'display', chosen: RibbonMenuLayout | RibbonMenuDisplay | undefined): void {
+        if (!chosen) this.bindProperty(name, this.given[name]);
+        else if (chosen !== this[name]) this.changeProperty(name, chosen);
     }
 
     remember(change: Partial<RibbonMenuCustomization>): void {
@@ -1848,7 +1860,15 @@ export class RibbonMenu extends Control<HTMLDivElement, RibbonMenuProps> {
     }
 
     resetCustom(): void {
+        const layout = this.layout;
+        const display = this.display;
         this.custom = {};
+        this.takeChoice('layout', undefined);
+        this.takeChoice('display', undefined);
+        this.drawLayout();
+        this.drawDisplay();
+        if (this.layout !== layout) this.layoutChanged.fire({ layout: this.layout, previous: layout, originalEvent: null, source: this });
+        if (this.display !== display) this.displayChanged.fire({ display: this.display, previous: display, originalEvent: null, source: this });
         this.customized.fire({ customization: {}, source: this });
         this.redrawCustom();
     }

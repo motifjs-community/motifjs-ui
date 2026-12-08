@@ -304,12 +304,15 @@
     white-space: nowrap;
   }
 
+  /* As tall as the line and on its top: on the baseline, the toggle (no text) set it low and the line grew below it,
+     the row with it. */
   .mx-data-grid__group-content {
     position: sticky;
     inset-inline-start: 0;
     display: inline-flex;
     align-items: center;
     max-inline-size: 100%;
+    vertical-align: top;
   }
 
   .mx-data-grid__group-text {
@@ -751,15 +754,48 @@
     align-items: stretch;
   }
 
-  /* Headers. */
+  /* Headers. The title and the sort mark stand on the column's edge, as its values do (`data-align`), the title as
+     wide as its text. */
   .mx-data-grid__header-cell {
+    --_tools: 0px;
+
     display: flex;
     align-items: center;
     user-select: none;
   }
 
+  /* Centred, the title and the sort mark stand in the middle of the column, between two tracks as wide as each other
+     while they can be. The room the buttons keep is the last track's least width (`::after`); short of room, the first
+     track gives way, so the title stays whole beside the buttons, unless the same room is kept before it too
+     (`::before`, see below). Narrower than the room on both sides, the tracks go past the column on both sides
+     alike, so the title stays in the middle. */
+  .mx-data-grid__header-cell[data-align='center'] {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, max-content) auto 1fr;
+    justify-content: center;
+    column-gap: 0;
+  }
+
+  .mx-data-grid__header-cell[data-align='center'] > .mx-data-grid__title {
+    grid-area: 1 / 2;
+  }
+
+  .mx-data-grid__header-cell[data-align='center'] > .mx-data-grid__sort {
+    grid-area: 1 / 3;
+    margin-inline-start: var(--_datagrid-header-cell-gap, 0px);
+  }
+
+  .mx-data-grid__header-cell[data-align='center']::after {
+    grid-area: 1 / 4;
+    margin-inline-start: var(--_datagrid-header-cell-gap, 0px);
+  }
+
+  .mx-data-grid__header-cell[data-align='end'] {
+    flex-direction: row-reverse;
+  }
+
   .mx-data-grid__title {
-    flex: 1 1 auto;
+    flex: 0 1 auto;
     min-inline-size: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -769,6 +805,82 @@
     display: inline-flex;
     flex: none;
     align-items: center;
+  }
+
+  /* Unsorted, the mark is not there: no gap is kept for it beside the title. */
+  .mx-data-grid__header-cell:not([data-sort]) > .mx-data-grid__sort {
+    display: none;
+  }
+
+  /* The menu and filter buttons stand over the header on the side its text is not (the end; the start in a column
+     aligned to its end), the filter at the edge and the menu inside it: showing them moves nothing. While they show
+     (under the pointer or the keys, always with `headerButtons: 'always'` and on touch screens; a filter on the column
+     shows its button alone) the room they take is kept beside the text (`::after`, and `::before` too in a centred
+     header under the pointer): a title that reaches them is cut with an ellipsis before them. */
+  .mx-data-grid__header-cell > :is(.mx-data-grid__menu-button, .mx-data-grid__filter-button) {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: var(--_datagrid-header-cell-padding-inline, 0px);
+    margin-block: auto;
+  }
+
+  .mx-data-grid__header-cell[data-buttons='2'] > .mx-data-grid__menu-button {
+    inset-inline-end: calc(var(--_datagrid-header-cell-padding-inline, 0px) + var(--_datagrid-button-size) + var(--_datagrid-header-cell-gap, 0px));
+  }
+
+  .mx-data-grid__header-cell[data-align='end'] > :is(.mx-data-grid__menu-button, .mx-data-grid__filter-button) {
+    inset-inline: var(--_datagrid-header-cell-padding-inline, 0px) auto;
+  }
+
+  .mx-data-grid__header-cell[data-align='end'][data-buttons='2'] > .mx-data-grid__menu-button {
+    inset-inline: calc(var(--_datagrid-header-cell-padding-inline, 0px) + var(--_datagrid-button-size) + var(--_datagrid-header-cell-gap, 0px)) auto;
+  }
+
+  .mx-data-grid__header-cell[data-buttons='1'] {
+    --_tools: var(--_datagrid-button-size);
+  }
+
+  .mx-data-grid__header-cell[data-buttons='2'],
+  .mx-data-grid[data-header-buttons='always'] > :where(.mx-data-grid__main) > :where(.mx-data-grid__viewport) > :where(.mx-data-grid__head) > :where(.mx-data-grid__row) > .mx-data-grid__header-cell[data-buttons='2'] {
+    --_tools: calc(2 * var(--_datagrid-button-size) + var(--_datagrid-header-cell-gap, 0px));
+  }
+
+  /* At rest a column with a filter shows the filter button alone, at the edge: only its room is kept. */
+  @media (hover: hover) {
+    .mx-data-grid__header-cell[data-filtered]:not(:hover, :focus-within) {
+      --_tools: var(--_datagrid-button-size);
+    }
+  }
+
+  .mx-data-grid__header-cell[data-buttons]:is(:hover, :focus-within, [data-filtered])::after,
+  .mx-data-grid[data-header-buttons='always'] > :where(.mx-data-grid__main) > :where(.mx-data-grid__viewport) > :where(.mx-data-grid__head) > :where(.mx-data-grid__row) > .mx-data-grid__header-cell[data-buttons]::after {
+    content: '';
+    flex: none;
+    inline-size: var(--_tools);
+  }
+
+  @media (hover: none) {
+    .mx-data-grid__header-cell[data-buttons]::after {
+      content: '';
+      flex: none;
+      inline-size: var(--_tools);
+    }
+  }
+
+  /* Under the pointer a centred title keeps the middle, so that nothing moves: the same room is kept before it, and a
+     title too wide for that is cut. Where the buttons show all the time nothing moves either way, and the title gives
+     up the middle before it is cut. */
+  @media (hover: hover) {
+    .mx-data-grid__header-cell[data-buttons][data-align='center']:is(:hover, :focus-within, [data-filtered])::before {
+      content: '';
+      grid-area: 1 / 1;
+      inline-size: var(--_tools);
+      margin-inline-end: var(--_datagrid-header-cell-gap, 0px);
+    }
+
+    .mx-data-grid[data-header-buttons='always'] > :where(.mx-data-grid__main) > :where(.mx-data-grid__viewport) > :where(.mx-data-grid__head) > :where(.mx-data-grid__row) > .mx-data-grid__header-cell[data-align='center']::before {
+      content: none;
+    }
   }
 
   .mx-data-grid__sort > .mx-glyph {
@@ -1081,6 +1193,18 @@
   /* Adaptive, it does not shrink: its width is what the full pager needs, and it turns compact once that is more than the room. */
   .mx-data-grid__pager[data-adaptive] {
     flex: none;
+  }
+
+  /* Compact and still short of room: the page sizes take the first line, at its end, and the steps the next. */
+  .mx-data-grid__pager[data-sizes-apart] {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-inline-size: 100%;
+  }
+
+  /* The line parts them from the steps, in place of the space after them. */
+  .mx-data-grid__pager[data-sizes-apart] > .mx-data-grid__page-size-list {
+    margin-inline: calc(100% - var(--_datagrid-page-size-width)) 0;
   }
 
   .mx-data-grid__pages,

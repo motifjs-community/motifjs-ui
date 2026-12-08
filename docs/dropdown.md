@@ -25,7 +25,7 @@ Custom objects are read through `textField` and `valueField`, each a property na
 
 ```tsx
 import { reactive, type ComponentBase } from '@motifx/core';
-import { DropDown } from '@motifx-community/ui';
+import { DropDown, Stack } from '@motifx-community/ui';
 
 interface Country {
   code: string;
@@ -55,7 +55,7 @@ const drawCountry = (c: Country, host: ComponentBase) => {
 export default function Countries() {
   const form = reactive({ country: 'TR' as string | null });
   return (
-    <>
+    <Stack orientation="horizontal" wrap align="control">
       <DropDown
         label="Country"
         items={countries}
@@ -68,7 +68,7 @@ export default function Countries() {
         x-model={() => form.country}
       />
       <output class="dd-country">{() => `code: ${form.country ?? '—'}`}</output>
-    </>
+    </Stack>
   );
 }
 ```
@@ -79,7 +79,7 @@ export default function Countries() {
 
 ```tsx
 import { reactive } from '@motifx/core';
-import { DropDown } from '@motifx-community/ui';
+import { DropDown, Stack } from '@motifx-community/ui';
 
 const orders = Array.from({ length: 5000 }, (_, i) => ({ value: i + 1, text: `Order #${String(i + 1).padStart(5, '0')}` }));
 
@@ -87,10 +87,10 @@ const orders = Array.from({ length: 5000 }, (_, i) => ({ value: i + 1, text: `Or
 export default function LongList() {
   const form = reactive({ order: 1200 as number | null });
   return (
-    <>
+    <Stack orientation="horizontal" wrap align="control">
       <DropDown label="Order" items={orders} searchEnabled x-model={() => form.order} />
       <output class="dd-order">{() => `order: ${form.order ?? '—'}`}</output>
-    </>
+    </Stack>
   );
 }
 ```
@@ -101,7 +101,7 @@ When `items` is a function, it is tracked and a new list appears immediately. Yo
 
 ```tsx
 import { reactive } from '@motifx/core';
-import { Button, DropDown } from '@motifx-community/ui';
+import { Button, DropDown, Stack } from '@motifx-community/ui';
 
 /** Items changed in place: the drop-down reads them again on `refresh()`. */
 export default function LiveItems() {
@@ -112,10 +112,10 @@ export default function LiveItems() {
     field.refresh();
   };
   return (
-    <>
+    <Stack orientation="horizontal" wrap align="control">
       <DropDown ref={(d: DropDown<string, string>) => (field = d)} label="Status" items={() => model.statuses} x-model={() => model.status} />
       <Button text="Add “Published”" variant="outline" enabled={() => !model.statuses.includes('Published')} onclick={add} />
-    </>
+    </Stack>
   );
 }
 ```
@@ -156,7 +156,7 @@ The search box, clear button, empty list text, loading text (`loading`) and miss
 
 ```tsx
 import { reactive } from '@motifx/core';
-import { Button, DropDown, uiLocale } from '@motifx-community/ui';
+import { Button, DropDown, Stack, uiLocale } from '@motifx-community/ui';
 
 /** Switches the texts of every drop-down on the page: the search box, the clear button, the empty list. */
 export default function Localization() {
@@ -166,10 +166,10 @@ export default function Localization() {
     void uiLocale.use(s.lang);
   };
   return (
-    <>
+    <Stack orientation="horizontal" wrap align="control">
       <Button text={() => (s.lang === 'en' ? 'Language: English' : 'Dil: Türkçe')} variant="outline" onclick={toggle} />
       <DropDown label="Empty" items={[]} placeholder="Open me" />
-    </>
+    </Stack>
   );
 }
 ```
@@ -276,7 +276,7 @@ export default function Programmatic() {
 
   return (
     <>
-      <Stack orientation="horizontal" wrap align="center">
+      <Stack orientation="horizontal" wrap align="control">
         <DropDown label="&City" items={cities} x-model={() => form.city} />
         <output class="dd-city">{() => `city: ${form.city ?? '—'}`}</output>
       </Stack>
@@ -302,7 +302,7 @@ export const cities = ['Ankara', 'Antalya', 'Bursa', 'İstanbul', 'İzmir', 'Kon
 
 ```tsx
 import { reactive } from '@motifx/core';
-import { Button, DropDown, ValidationGroup } from '@motifx-community/ui';
+import { Button, DropDown, Stack, ValidationGroup } from '@motifx-community/ui';
 import { cities } from './cities';
 
 /** A required drop-down checked in a group, and the read-only and disabled states. */
@@ -317,11 +317,15 @@ export default function Validation() {
 
   return (
     <>
-      <DropDown label="Priority" items={['low', 'normal', 'high']} required clearButton validationGroup={group} x-model={() => s.priority} />
-      <DropDown label="Read-only" items={cities} value="Bursa" readOnly />
-      <DropDown label="Disabled" items={cities} value="Bursa" enabled={false} />
-      <Button text="Check" variant="outline" onclick={check} />
-      <output class="dd-check">{() => s.result}</output>
+      <Stack orientation="horizontal" wrap align="control">
+        <DropDown label="Priority" items={['low', 'normal', 'high']} required clearButton validationGroup={group} x-model={() => s.priority} />
+        <Button text="Check" variant="outline" onclick={check} />
+        <output class="dd-check">{() => s.result}</output>
+      </Stack>
+      <Stack orientation="horizontal" wrap align="control">
+        <DropDown label="Read-only" items={cities} value="Bursa" readOnly />
+        <DropDown label="Disabled" items={cities} value="Bursa" enabled={false} />
+      </Stack>
     </>
   );
 }

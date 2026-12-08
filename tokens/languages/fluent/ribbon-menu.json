@@ -476,10 +476,11 @@
         "$value": "0px"
       },
       "padding-top": {
-        "$value": "0px"
+        "$value": {"value": 0.125, "unit": "rem"}
       },
       "padding-bottom": {
-        "$value": "{space.1}"
+        "$description": "As much as above, so the arrow stands in the middle of its part (under the pointer its background shows).",
+        "$value": {"value": 0.125, "unit": "rem"}
       }
     },
     "compact-size": {

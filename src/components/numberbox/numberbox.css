@@ -7,15 +7,14 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* Stacked, the pair stands in a field button's room, as far from the edge as a button, its steps in the middle of
+     it: their glyphs line up with a button's in the boxes above and below. */
   .mx-number-box__spin[data-layout='stacked'] {
     flex-direction: column;
     gap: 0;
     align-self: stretch;
     justify-content: center;
-  }
-
-  .mx-field__box > .mx-number-box__spin[data-layout='stacked']:last-child {
-    margin-inline-end: calc(var(--_number-box-spin-inset) - var(--_padding-end));
+    min-inline-size: var(--_box-button-room);
   }
 
   .mx-number-box__spin[data-layout='stacked'] > .mx-number-box__step {

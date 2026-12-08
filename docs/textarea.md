@@ -217,7 +217,7 @@ The name of the clear button and the validation messages come from `uiLocale.str
 
 ```tsx
 import { reactive } from '@motifx/core';
-import { Button, uiLocale } from '@motifx-community/ui';
+import { Button, Stack, uiLocale } from '@motifx-community/ui';
 import { kitTexts } from '../../../shared/kit-texts';
 
 /** Switches the texts of every field on the page, the clear button's name included. */
@@ -228,12 +228,12 @@ export default function Localization() {
     void uiLocale.use(s.lang);
   };
   return (
-    <>
+    <Stack orientation="horizontal" wrap align="center">
       <Button text={() => (s.lang === 'en' ? 'Language: English' : 'Dil: Türkçe')} variant="outline" onclick={toggle} />
       <span>
         The clear button reads <output>{() => kitTexts.strings.clear}</output>
       </span>
-    </>
+    </Stack>
   );
 }
 ```

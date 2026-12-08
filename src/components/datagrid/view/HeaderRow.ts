@@ -1,7 +1,7 @@
 import { Component, ComponentBase, untracked } from '@motifx/core';
 import { glyphPart, loose, part, textPart } from '../../../core/draw-parts';
 import { css, kept, mark, put, text } from '../../../core/part-writes';
-import { isInPage, measure, rectOf, styleOf } from '../../../core/measure';
+import { boxOf, isInPage, measure, rectOf, styleOf } from '../../../core/measure';
 import { followPointer } from '../../../parts/window/follow-pointer';
 import type { GridColumn } from '../grid-column';
 import type { HeaderCellContext } from '../header-cell-context';
@@ -178,6 +178,29 @@ export class HeaderRow<T> extends Component<HTMLDivElement> {
     return drawn && !drawn.col.headerCell && !this.grid.columns.isInternal(field) ? this.titleOf(field) : undefined;
   }
 
+  /**
+   * What a column's header takes beside its title, so that the title is whole: its padding, the sort mark while it
+   * shows, and the room its buttons keep while they show (on both sides in a centred header, as under the pointer);
+   * reads only. `null` while the column has no header with a title.
+   */
+  besideTitle(field: string): number | null {
+    const parts = this.drawn.get(field);
+    const cell = this.cells.get(field);
+    if (!parts || !cell) return null;
+    // A centred header has no gap of its own: the same one stands before the mark and the room as margins.
+    const style = styleOf(cell, ['padding-left', 'padding-right', 'column-gap']);
+    const gap = parseFloat(style['column-gap']) || parseFloat(styleOf(parts.sort, ['margin-inline-start'])['margin-inline-start']) || 0;
+    let width = (parseFloat(style['padding-left']) || 0) + (parseFloat(style['padding-right']) || 0);
+    const sort = boxOf(parts.sort).offsetWidth;
+    if (sort) width += sort + gap;
+    const buttons = [parts.filter, parts.menu].filter((b) => b.parent === cell);
+    if (buttons.length) {
+      const room = buttons.reduce((sum, b) => sum + boxOf(b).offsetWidth, 0) + buttons.length * gap;
+      width += this.grid.columns.align(field) === 'center' ? 2 * room : room;
+    }
+    return width;
+  }
+
   /** A column added at run time gets its header (placed by the next `arrange`). */
   addColumn(field: string) {
     if (this.cells.has(field) || !this.indicator || !this.grid.columnWindow.has(field)) return;
@@ -267,13 +290,23 @@ export class HeaderRow<T> extends Component<HTMLDivElement> {
     if (!col.headerCell) text(parts.title, name);
     text(parts.mark, this.sortMark(field));
     const title = cols.title(field);
+    const filtered = grid.filters.isActive(field);
     put(parts.filter, 'aria-label', grid.text('gridFilterFor', { title }));
-    mark(parts.filter, 'data-active', grid.filters.isActive(field));
+    mark(parts.filter, 'data-active', filtered);
     put(parts.menu, 'aria-label', grid.text('gridColumnMenu', { title }));
     // A column pinned to the end keeps its end at the grid's end edge: it is resized at its start edge.
     put(parts.resize, 'data-edge', cols.sideOf(field) === 'end' ? 'start' : null);
     // A button or handle that does nothing is not there at all; one that comes back takes its place again.
-    present(cell, [parts.title, parts.sort], [parts.filter, parts.menu, parts.resize], [grid.hasHeaderFilter(field), this.host.hasMenu(field), cols.can(field, 'resizable')]);
+    const filter = grid.hasHeaderFilter(field);
+    const menu = this.host.hasMenu(field);
+    present(cell, [parts.title, parts.sort], [parts.filter, parts.menu, parts.resize], [filter, menu, cols.can(field, 'resizable')]);
+    // The text stands on the column's edge, as its values do; the buttons stand over the other side, and the room they
+    // take is kept while they show (a filter shows its button alone).
+    const align = cols.align(field);
+    put(cell, 'data-align', align === 'start' ? null : align);
+    const buttons = Number(filter) + Number(menu);
+    put(cell, 'data-buttons', buttons ? String(buttons) : null);
+    mark(cell, 'data-filtered', filter && filtered);
   }
 
   /** What a header says: a column's title, or the name of one of the grid's own columns. */

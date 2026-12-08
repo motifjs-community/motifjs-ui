@@ -1,5 +1,5 @@
 import { reactive, type ComponentBase } from '@motifx/core';
-import { DropDown } from '@motifx-community/ui';
+import { DropDown, Stack } from '@motifx-community/ui';
 
 interface Country {
   code: string;
@@ -29,7 +29,7 @@ const drawCountry = (c: Country, host: ComponentBase) => {
 export default function Countries() {
   const form = reactive({ country: 'TR' as string | null });
   return (
-    <>
+    <Stack orientation="horizontal" wrap align="control">
       <DropDown
         label="Country"
         items={countries}
@@ -42,6 +42,6 @@ export default function Countries() {
         x-model={() => form.country}
       />
       <output class="dd-country">{() => `code: ${form.country ?? '—'}`}</output>
-    </>
+    </Stack>
   );
 }

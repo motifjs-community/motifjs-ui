@@ -177,19 +177,21 @@ export default function OwnToaster() {
   return (
     <>
       <Toaster ref={(t: Toaster) => (uploads = t)} position="top-start" max={() => s.max} text="Demo notifications" />
-      <Stack orientation="horizontal" wrap align="center" role="group" aria-label="Max">
-        {[1, 2, 3].map((max) => (
-          <Button
-            key={max}
-            text={`max ${max}`}
-            size="sm"
-            variant={() => (s.max === max ? 'solid' : 'ghost')}
-            aria-pressed={() => s.max === max}
-            onclick={() => (s.max = max)}
-          />
-        ))}
+      <Stack orientation="horizontal" wrap align="center">
+        <Stack orientation="horizontal" wrap align="center" role="group" aria-label="Max">
+          {[1, 2, 3].map((max) => (
+            <Button
+              key={max}
+              text={`max ${max}`}
+              size="sm"
+              variant={() => (s.max === max ? 'solid' : 'ghost')}
+              aria-pressed={() => s.max === max}
+              onclick={() => (s.max = max)}
+            />
+          ))}
+        </Stack>
+        <Button text="Add five" variant="outline" onclick={addFive} />
       </Stack>
-      <Button text="Add five" variant="outline" onclick={addFive} />
     </>
   );
 }

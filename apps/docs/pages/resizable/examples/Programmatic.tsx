@@ -8,7 +8,7 @@ export default function Programmatic() {
         <Stack gap="sm" style="inline-size: 100%">
             <Resizable class="rs-coded" minWidth={120} minHeight={60} x-model={() => s.size}>
                 <Panel padding="md" variant="outline" style="block-size: 100%">
-                    <p class="rs-note">Sized by the model.</p>
+                    Sized by the model.
                 </Panel>
             </Resizable>
             <Stack orientation="horizontal" wrap align="center">

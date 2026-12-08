@@ -1210,9 +1210,11 @@ Source: `tokens/schema/*.json` for names and types, and `tokens/languages/<langu
 | `button.face.disabled.image` | `--mx-button-face-disabled-image` | `` | `initial` |
 | `button.face.accent-disabled.bg` | `--mx-button-face-accent-disabled-bg` | `color.fill.accent-disabled` | `rgb(0 0 0 / 0.2169)` |
 | `button.face.accent-disabled.border-color` | `--mx-button-face-accent-disabled-border-color` | `` | `rgb(0 0 0 / 0)` |
+| `button.face.accent-disabled.border-bottom-width` | `--mx-button-face-accent-disabled-border-bottom-width` | `border.width.1` | `1px` |
 | `button.face.accent-disabled.color` | `--mx-button-face-accent-disabled-color` | `color.fg.on-accent-disabled` | `#ffffff` |
 | `button.face.danger-disabled.bg` | `--mx-button-face-danger-disabled-bg` | `color.fill.accent-disabled` | `rgb(0 0 0 / 0.2169)` |
 | `button.face.danger-disabled.border-color` | `--mx-button-face-danger-disabled-border-color` | `` | `rgb(0 0 0 / 0)` |
+| `button.face.danger-disabled.border-bottom-width` | `--mx-button-face-danger-disabled-border-bottom-width` | `border.width.1` | `1px` |
 | `button.face.danger-disabled.color` | `--mx-button-face-danger-disabled-color` | `color.fg.on-accent-disabled` | `#ffffff` |
 | `button.face.outline-disabled.bg` | `--mx-button-face-outline-disabled-bg` | `` | `rgb(0 0 0 / 0)` |
 | `button.face.ghost-disabled.bg` | `--mx-button-face-ghost-disabled-bg` | `` | `rgb(0 0 0 / 0)` |
@@ -3635,7 +3637,6 @@ Source: `tokens/schema/*.json` for names and types, and `tokens/languages/<langu
 | `list.mark.icon` | `--mx-list-mark-icon` | `` | `var(--mx-icon-check)` |
 | `list.icon.size` | `--mx-list-icon-size` | `icon.size.md` | `1rem` |
 | `list.header.padding-inline` | `--mx-list-header-padding-inline` | `control.padding.md` | `0.6875rem` |
-| `list.header.padding-bottom` | `--mx-list-header-padding-bottom` | `space.1` | `0.25rem` |
 | `list.header.color` | `--mx-list-header-color` | `color.fg.secondary` | `#5e5c55` |
 | `list.header.font-size` | `--mx-list-header-font-size` | `font.size.caption` | `0.75rem` |
 | `list.header.font-weight` | `--mx-list-header-font-weight` | `font.weight.semibold` | `600` |
@@ -7362,7 +7363,7 @@ class CustomerEditor extends FocusContainer<HTMLDivElement> {}
 export default function TabOrder() {
   let editor: CustomerEditor | null = null;
   return (
-    <>
+    <Stack orientation="horizontal" wrap align="center">
       <CustomerEditor ref={(c: CustomerEditor) => (editor = c)}>
         <Panel variant="outline" padding="md">
           <Stack orientation="horizontal" wrap align="center">
@@ -7376,7 +7377,7 @@ export default function TabOrder() {
         activeControl: <output class="active-name">{() => editor?.activeControl?.text ?? '—'}</output>
       </span>
       <Button text="restoreFocus()" onclick={() => editor?.restoreFocus()} />
-    </>
+    </Stack>
   );
 }
 ```
@@ -7406,13 +7407,13 @@ A `FocusContainer` knows which child control holds focus (`activeControl`, react
 
 ```tsx
 import { reactive } from '@motifx/core';
-import { Button } from '@motifx-community/ui';
+import { Button, Stack } from '@motifx-community/ui';
 
 /** `&` in a button text: Alt+S saves, Alt+O opens, Alt+P exports. */
 export default function AccessKeys() {
   const s = reactive({ saves: 0, opens: 0, exports: 0 });
   return (
-    <>
+    <Stack orientation="horizontal" wrap align="center">
       <Button text="&Save" onclick={() => s.saves++} />
       <Button text="&Open" onclick={() => s.opens++} />
       <Button text="Ex&port" onclick={() => s.exports++} />
@@ -7420,7 +7421,7 @@ export default function AccessKeys() {
         Saved <output class="saves">{() => s.saves}</output> · opened <output class="opens">{() => s.opens}</output> · exported{' '}
         <output>{() => s.exports}</output>
       </span>
-    </>
+    </Stack>
   );
 }
 ```
@@ -7829,7 +7830,7 @@ export default class OwnTexts extends Component<HTMLDivElement> {
                     <strong class="lang-own-title">{this.s.title}</strong>
                 </p>
                 <p>{this.s.hint}</p>
-                <Stack orientation="horizontal" wrap align="center">
+                <Stack orientation="horizontal" wrap align="control">
                     <NumberBox label="Count" min={0} max={99} x-model={() => this.s.count} onValueChanged={() => this.draw()} />
                     <output class="lang-records">{this.s.records}</output>
                 </Stack>
@@ -8182,18 +8183,18 @@ With `toggle`, a click turns `pressed` on and off. `x-model` provides two-way bi
 
 ```tsx
 import { reactive } from '@motifx/core';
-import { Button } from '@motifx-community/ui';
+import { Button, Stack } from '@motifx-community/ui';
 
 /** A toggle button bound two-way with x-model. */
 export default function Toggle() {
   const s = reactive({ bold: false });
   return (
-    <>
+    <Stack orientation="horizontal" wrap align="center">
       <Button text="Bold" toggle x-model={() => s.bold} />
       <span>
         bold: <output class="bold-state">{() => String(s.bold)}</output>
       </span>
-    </>
+    </Stack>
   );
 }
 ```
@@ -8246,7 +8247,7 @@ With `menu`, the whole button opens a list of commands. Items can have an icon, 
 
 ```tsx
 import { reactive } from '@motifx/core';
-import { Button, type MenuItem } from '@motifx-community/ui';
+import { Button, Stack, type MenuItem } from '@motifx-community/ui';
 
 const NewIcon = () => (
   <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -8267,12 +8268,12 @@ export default function Menu() {
   ];
 
   return (
-    <>
+    <Stack orientation="horizontal" wrap align="center">
       <Button text="&File" menu={fileMenu} variant="outline" />
       <span>
         Last: <output class="menu-log">{() => s.last || '—'}</output>
       </span>
-    </>
+    </Stack>
   );
 }
 ```
@@ -8283,13 +8284,13 @@ With `split`, the button keeps its own action (`onclick`) and an arrow next to i
 
 ```tsx
 import { reactive } from '@motifx/core';
-import { Button } from '@motifx-community/ui';
+import { Button, Stack } from '@motifx-community/ui';
 
 /** A split button: its own action, and an arrow that opens the menu. `split` can be switched off. */
 export default function Split() {
   const s = reactive({ last: '', split: true });
   return (
-    <>
+    <Stack orientation="horizontal" wrap align="center">
       <Button
         text="Sa&ve"
         tone="accent"
@@ -8304,7 +8305,7 @@ export default function Split() {
       <span>
         Last: <output class="split-log">{() => s.last || '—'}</output>
       </span>
-    </>
+    </Stack>
   );
 }
 ```
@@ -8370,7 +8371,7 @@ The only string a button displays on its own is the name of a split button's arr
 
 ```tsx
 import { reactive } from '@motifx/core';
-import { Button, uiLocale } from '@motifx-community/ui';
+import { Button, Stack, uiLocale } from '@motifx-community/ui';
 import { kitTexts } from '../../../shared/kit-texts';
 
 /** The name of a split button's arrow, from uiLocale: an included language or a custom string. */
@@ -8383,13 +8384,13 @@ export default function Localization() {
   };
 
   return (
-    <>
+    <Stack orientation="horizontal" wrap align="center">
       <Button text={() => (s.lang === 'en' ? 'Language: English' : 'Dil: Türkçe')} variant="outline" onclick={toggle} />
       <Button text="Own text" variant="outline" onclick={() => (uiLocale.strings = { ...uiLocale.strings, moreOptions: 'Mehr' })} />
       <span>
         The arrow above is named <output class="arrow-name">{() => kitTexts.strings.moreOptions}</output>
       </span>
-    </>
+    </Stack>
   );
 }
 ```
@@ -9017,13 +9018,13 @@ export default function EditorsDemo() {
                 <DateRangeBox label="&Stay" required min={today} minDays={1} x-model={() => b.stay} validationGroup={group} />
                 <DateBox label="&Arrival time" type="time" timeStep={30} x-model={() => b.arrival} />
                 <Slider label="Budget a night" range min={40} max={300} step={10} x-model={() => b.budget} format={{ style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }} showValue="drag" />
-                <ColorBox label="Room light" x-model={() => b.accent} />
-                <Rating label="Your last stay" x-model={() => b.rating} />
                 <OtpInput label="Member code" length={6} x-model={() => b.code} helpText="Six digits from the member card." />
+                <ColorBox label="Room light" x-model={() => b.accent} />
+                <Calendar x-model={() => b.day} min={today} />
                 <TextArea class="ov-wide" stretch label="Wishes" autoGrow maxLength={300} showCounter x-model={() => b.notes} />
                 <FileUploader class="ov-wide" stretch label="Identity document" accept="image/*,.pdf" maxFiles={1} upload={send} />
+                <Rating label="Your last stay" x-model={() => b.rating} />
                 <Signature label="Signature" height={140} x-model={() => b.strokes} />
-                <Calendar x-model={() => b.day} min={today} />
             </div>
             <div class="ov-status">
                 <output class="ov-editors-sum">{() => `${b.guests} guest(s), ${b.budget[0]} to ${b.budget[1]} EUR a night`}</output>
@@ -9191,10 +9192,10 @@ export default function VariantsAndSizes() {
   return (
     <>
       {VARIANTS.map((variant) => (
-        <Stack key={variant} orientation="horizontal" wrap align="center">
-          <TextBox label={`${variant} sm`} variant={variant} size="sm" placeholder="Small" />
-          <TextBox label={`${variant} md`} variant={variant} placeholder="Medium" />
-          <TextBox label={`${variant} lg`} variant={variant} size="lg" placeholder="Large" />
+        <Stack key={variant} orientation="horizontal" wrap align="control">
+          <TextBox label={`${variant} sm`} variant={variant} size="sm" placeholder="Small" style="inline-size: 12rem" />
+          <TextBox label={`${variant} md`} variant={variant} placeholder="Medium" style="inline-size: 12rem" />
+          <TextBox label={`${variant} lg`} variant={variant} size="lg" placeholder="Large" style="inline-size: 12rem" />
         </Stack>
       ))}
     </>
@@ -9284,12 +9285,12 @@ export default function Masks() {
   const s = reactive({ phone: '', iban: '', plate: '' });
   return (
     <>
-      <Stack orientation="horizontal" wrap align="center">
+      <Stack orientation="horizontal" wrap align="control">
         <TextBox label="Phone" type="tel" mask="(000) 000 00 00" x-model={() => s.phone} />
         <output class="tb-phone">{() => `value: "${s.phone}"`}</output>
       </Stack>
       <TextBox label="IBAN" mask="TR00 0000 0000 0000 0000 0000 00" maskValue="formatted" stretch x-model={() => s.iban} />
-      <Stack orientation="horizontal" wrap align="center">
+      <Stack orientation="horizontal" wrap align="control">
         <TextBox label="Plate" mask="00 LLL 099" maskChars={{ L: { test: /\p{L}/u, transform: 'upper' } }} x-model={() => s.plate} />
         <output>{() => `value: "${s.plate}"`}</output>
       </Stack>
@@ -9378,17 +9379,17 @@ export default function CheckPanel() {
 
 ```tsx
 import { reactive } from '@motifx/core';
-import { Button, TextBox } from '@motifx-community/ui';
+import { Button, Stack, TextBox } from '@motifx-community/ui';
 
 /** Read-only and disabled, both following state. */
 export default function ReadOnly() {
   const s = reactive({ editing: true });
   return (
-    <>
+    <Stack orientation="horizontal" wrap align="control">
       <Button text="Toggle" variant="outline" onclick={() => (s.editing = !s.editing)} />
       <TextBox label="Read-only" value="#1042" readOnly={() => !s.editing} clearButton />
       <TextBox label="Disabled" value="#1042" enabled={() => s.editing} />
-    </>
+    </Stack>
   );
 }
 ```
@@ -9418,7 +9419,7 @@ The names of the clear and password buttons and all validation messages come fro
 
 ```tsx
 import { reactive } from '@motifx/core';
-import { Button, uiLocale } from '@motifx-community/ui';
+import { Button, Stack, uiLocale } from '@motifx-community/ui';
 import { kitTexts } from '../../../shared/kit-texts';
 
 /** Switches the texts of every field on the page; errors already shown follow too. */
@@ -9429,12 +9430,12 @@ export default function Localization() {
     void uiLocale.use(s.lang);
   };
   return (
-    <>
+    <Stack orientation="horizontal" wrap align="center">
       <Button text={() => (s.lang === 'en' ? 'Language: English' : 'Dil: Türkçe')} variant="outline" onclick={toggle} />
       <span>
         Required reads <output class="tb-required">{() => kitTexts.strings.required}</output>
       </span>
-    </>
+    </Stack>
   );
 }
 ```
@@ -9781,7 +9782,7 @@ The name of the clear button and the validation messages come from `uiLocale.str
 
 ```tsx
 import { reactive } from '@motifx/core';
-import { Button, uiLocale } from '@motifx-community/ui';
+import { Button, Stack, uiLocale } from '@motifx-community/ui';
 import { kitTexts } from '../../../shared/kit-texts';
 
 /** Switches the texts of every field on the page, the clear button's name included. */
@@ -9792,12 +9793,12 @@ export default function Localization() {
     void uiLocale.use(s.lang);
   };
   return (
-    <>
+    <Stack orientation="horizontal" wrap align="center">
       <Button text={() => (s.lang === 'en' ? 'Language: English' : 'Dil: Türkçe')} variant="outline" onclick={toggle} />
       <span>
         The clear button reads <output>{() => kitTexts.strings.clear}</output>
       </span>
-    </>
+    </Stack>
   );
 }
 ```
@@ -10952,7 +10953,7 @@ export default function Programmatic() {
 
   return (
     <>
-      <Stack orientation="horizontal" wrap align="center">
+      <Stack orientation="horizontal" wrap align="control">
         <NumberBox label="&Quantity" min={1} max={99} locale="en" x-model={() => s.quantity} />
         <output class="nb-quantity">{() => `value: ${show(s.quantity)}`}</output>
       </Stack>
@@ -10972,7 +10973,7 @@ Up and Down add `step`, PageUp and PageDown add `largeStep` (10 × `step` by def
 
 ```tsx
 import { reactive } from '@motifx/core';
-import { NumberBox } from '@motifx-community/ui';
+import { NumberBox, Stack } from '@motifx-community/ui';
 
 const show = (value: number | null) => (value === null ? 'null' : String(value));
 
@@ -10980,10 +10981,10 @@ const show = (value: number | null) => (value === null ? 'null' : String(value))
 export default function Steps() {
   const s = reactive({ rate: 0.1 as number | null });
   return (
-    <>
+    <Stack orientation="horizontal" wrap align="control">
       <NumberBox label="Rate" step={0.1} min={0} max={5} wheel locale="en" x-model={() => s.rate} />
       <output class="nb-rate">{() => `value: ${show(s.rate)}`}</output>
-    </>
+    </Stack>
   );
 }
 ```
@@ -11040,15 +11041,15 @@ export default function Format() {
   const s = reactive({ price: 1234.5 as number | null, share: 0.125 as number | null, dollars: 99.99 as number | null });
   return (
     <>
-      <Stack orientation="horizontal" wrap align="center">
+      <Stack orientation="horizontal" wrap align="control">
         <NumberBox label="Price" locale="tr-TR" min={0} format={{ style: 'currency', currency: 'TRY' }} x-model={() => s.price} />
         <output class="nb-price">{() => `value: ${show(s.price)}`}</output>
       </Stack>
-      <Stack orientation="horizontal" wrap align="center">
+      <Stack orientation="horizontal" wrap align="control">
         <NumberBox label="Share" locale="en" min={0} max={1} step={0.01} format={{ style: 'percent', maximumFractionDigits: 1 }} x-model={() => s.share} />
         <output class="nb-share">{() => `value: ${show(s.share)}`}</output>
       </Stack>
-      <Stack orientation="horizontal" wrap align="center">
+      <Stack orientation="horizontal" wrap align="control">
         <NumberBox label="Amount" locale="en-US" format={{ style: 'currency', currency: 'USD' }} x-model={() => s.dollars} />
         <output>{() => `value: ${show(s.dollars)}`}</output>
       </Stack>
@@ -11092,7 +11093,7 @@ export default function DecimalsAndEmpty() {
   const s = reactive({ weight: 72.456 as number | null });
   return (
     <>
-      <Stack orientation="horizontal" wrap align="center">
+      <Stack orientation="horizontal" wrap align="control">
         <NumberBox label="Weight" decimals={1} step={0.1} suffix="kg" locale="en" x-model={() => s.weight} />
         <output class="nb-weight">{() => `value: ${show(s.weight)}`}</output>
       </Stack>
@@ -11128,7 +11129,7 @@ The spin button names and range messages come from `uiLocale.strings`. Numbers f
 
 ```tsx
 import { reactive } from '@motifx/core';
-import { Button, uiLocale } from '@motifx-community/ui';
+import { Button, Stack, uiLocale } from '@motifx-community/ui';
 import { kitTexts } from '../../../shared/kit-texts';
 
 /** Switches the names of the spin buttons and the range messages. */
@@ -11141,12 +11142,12 @@ export default function Localization() {
   };
 
   return (
-    <>
+    <Stack orientation="horizontal" wrap align="center">
       <Button text={() => (s.lang === 'en' ? 'Language: English' : 'Dil: Türkçe')} variant="outline" onclick={toggle} />
       <span>
         The up button reads <output class="nb-increase">{() => kitTexts.strings.increase}</output>
       </span>
-    </>
+    </Stack>
   );
 }
 ```
@@ -11165,7 +11166,7 @@ export default function Localization() {
 | --- | --- |
 | `number-box.spin, number-box.step, number-box.glyph` | Units: the spin button group (`stacked`, `inline`, `disabled`), each step (`up`, `down`, `next`, `hover`, `pressed`, `disabled`) and its glyph. |
 | `number-box.spin-layout, number-box.spin-order` | Where the steps are placed (stacked at the end, or one on each side) and their order. |
-| `number-box.spin-inset` | The space around stacked spin buttons. |
+| `number-box.spin-inset` | The space above and below stacked spin buttons. |
 | `field.*` | Everything else works as in TextBox. |
 
 ## API reference
@@ -11267,13 +11268,17 @@ export default function Programmatic() {
   };
 
   return (
-    <>
-      <DateBox label="&Delivery" x-model={() => order.delivery} clearButton />
-      <output class="db-day">{() => (order.delivery ? order.delivery.toDateString() : '—')}</output>
-      <Button text="Add a date box programmatically" variant="outline" onclick={addProgrammatic} />
-      <output class="db-made">{() => order.result}</output>
+    <Stack gap="sm">
+      <Stack orientation="horizontal" wrap align="control">
+        <DateBox label="&Delivery" x-model={() => order.delivery} clearButton />
+        <output class="db-day">{() => (order.delivery ? order.delivery.toDateString() : '—')}</output>
+      </Stack>
+      <Stack orientation="horizontal" wrap align="center">
+        <Button text="Add a date box programmatically" variant="outline" onclick={addProgrammatic} />
+        <output class="db-made">{() => order.result}</output>
+      </Stack>
       <Stack orientation="horizontal" wrap align="center" ref={(c: Stack) => (host = c)} />
-    </>
+    </Stack>
   );
 }
 ```
@@ -11321,7 +11326,7 @@ export default function TimeAndDate() {
 
 ```tsx
 import { reactive } from '@motifx/core';
-import { Button, DateBox, ValidationGroup } from '@motifx-community/ui';
+import { Button, DateBox, Stack, ValidationGroup } from '@motifx-community/ui';
 
 const today = new Date();
 const inDays = (n: number) => new Date(today.getFullYear(), today.getMonth(), today.getDate() + n);
@@ -11337,7 +11342,7 @@ export default function Limits() {
   };
 
   return (
-    <>
+    <Stack orientation="horizontal" wrap align="control">
       <DateBox
         label="Appointment"
         required
@@ -11350,7 +11355,7 @@ export default function Limits() {
       />
       <Button text="Check" variant="outline" onclick={check} />
       <output class="db-check">{() => s.result}</output>
-    </>
+    </Stack>
   );
 }
 ```
@@ -12246,13 +12251,15 @@ export default function Programmatic() {
   };
 
   return (
-    <>
+    <Stack gap="sm" align="start">
       <Calendar x-model={() => form.day} showWeekNumbers showTodayButton />
       <output class="cal-day">{() => (form.day ? form.day.toDateString() : '—')}</output>
-      <Button text="Add a calendar programmatically" variant="outline" onclick={addProgrammatic} />
-      <output class="cal-made">{() => form.result}</output>
+      <Stack orientation="horizontal" wrap align="center">
+        <Button text="Add a calendar programmatically" variant="outline" onclick={addProgrammatic} />
+        <output class="cal-made">{() => form.result}</output>
+      </Stack>
       <Stack orientation="horizontal" wrap align="center" ref={(c: Stack) => (host = c)} />
-    </>
+    </Stack>
   );
 }
 ```
@@ -12565,13 +12572,13 @@ export default function States() {
   const s = reactive({ editable: true, age: 16 });
   return (
     <>
-      <Stack orientation="horizontal" wrap align="center">
-        <Slider label="Small" size="sm" value={30} />
-        <Slider label="Medium" value={50} />
-        <Slider label="Large" size="lg" value={70} />
+      <Stack orientation="horizontal" wrap align="control">
+        <Slider label="Small" size="sm" value={30} style="inline-size: 12rem" />
+        <Slider label="Medium" value={50} style="inline-size: 12rem" />
+        <Slider label="Large" size="lg" value={70} style="inline-size: 12rem" />
       </Stack>
       <Button text="Toggle" variant="outline" onclick={() => (s.editable = !s.editable)} />
-      <Stack orientation="horizontal" wrap align="center">
+      <Stack orientation="horizontal" wrap align="control">
         <Slider label="Read-only" value={30} readOnly={() => !s.editable} />
         <Slider label="Disabled" range value={[20, 60]} enabled={() => s.editable} />
       </Stack>
@@ -12608,7 +12615,7 @@ The names of the two thumbs in a range come from `uiLocale.strings` (`minimum`, 
 
 ```tsx
 import { reactive } from '@motifx/core';
-import { Button, Slider, uiLocale } from '@motifx-community/ui';
+import { Button, Slider, Stack, uiLocale } from '@motifx-community/ui';
 import { kitTexts } from '../../../shared/kit-texts';
 
 /** Switches the names of the thumbs; the price slider writes its numbers in the chosen language. */
@@ -12619,11 +12626,13 @@ export default function Localization() {
     void uiLocale.use(s.lang);
   };
   return (
-    <>
-      <Button text={() => (s.lang === 'en' ? 'Language: English' : 'Dil: Türkçe')} variant="outline" onclick={toggle} />
-      <span>
-        The start thumb is named <output class="sl-minimum">{() => kitTexts.strings.minimum}</output>
-      </span>
+    <Stack gap="sm" align="start">
+      <Stack orientation="horizontal" wrap align="center">
+        <Button text={() => (s.lang === 'en' ? 'Language: English' : 'Dil: Türkçe')} variant="outline" onclick={toggle} />
+        <span>
+          The start thumb is named <output class="sl-minimum">{() => kitTexts.strings.minimum}</output>
+        </span>
+      </Stack>
       <Slider
         label={() => (s.lang === 'en' ? 'Price' : 'Fiyat')}
         range
@@ -12634,7 +12643,7 @@ export default function Localization() {
         locale={() => s.lang}
         format={{ style: 'currency', currency: 'TRY', maximumFractionDigits: 0 }}
       />
-    </>
+    </Stack>
   );
 }
 ```
@@ -13350,7 +13359,7 @@ export default class Programmatic extends Component<HTMLDivElement> {
         const stack = new Stack({ gap: 'md' });
         const stop = addShortcut('Mod+K', () => {}, { scope: stack, name: 'code.palette', text: 'Command palette', category: 'Go' });
         stack.motif.setDisposable(stop);
-        const editor = new ShortcutEditor({ height: '10rem', filter: (info) => info.name === 'code.palette' });
+        const editor = new ShortcutEditor({ filter: (info) => info.name === 'code.palette' });
         const give = new Button({
             text: 'Give it Ctrl+Shift+P',
             variant: 'outline',
@@ -13651,19 +13660,19 @@ export default function Programmatic() {
 
 ```tsx
 import { reactive } from '@motifx/core';
-import { CheckBox } from '@motifx-community/ui';
+import { CheckBox, Stack } from '@motifx-community/ui';
 
 /** Unchecked, checked and indeterminate, and a box the user takes through all three. */
 export default function States() {
   const s = reactive({ mixed: null as boolean | null, three: false as boolean | null });
   return (
-    <>
+    <Stack orientation="horizontal" wrap align="center">
       <CheckBox label="Unchecked" value={false} />
       <CheckBox label="Checked" value={true} />
       <CheckBox label="Indeterminate" x-model={() => s.mixed} />
       <CheckBox label="Three st&ates" threeState x-model={() => s.three} />
       <output class="cb-three">{() => `value: ${String(s.three)}`}</output>
-    </>
+    </Stack>
   );
 }
 ```
@@ -13753,18 +13762,18 @@ export default function Caption() {
 ## Sizes
 
 ```tsx
-import { CheckBox, type ControlSize } from '@motifx-community/ui';
+import { CheckBox, Stack, type ControlSize } from '@motifx-community/ui';
 
 const SIZES: ControlSize[] = ['sm', 'md', 'lg'];
 
 /** A checkbox in each size. */
 export default function Sizes() {
   return (
-    <>
+    <Stack orientation="horizontal" align="control">
       {SIZES.map((size) => (
         <CheckBox key={size} label={size} size={size} value={size !== 'sm'} />
       ))}
-    </>
+    </Stack>
   );
 }
 ```
@@ -13845,7 +13854,7 @@ A check box has no strings of its own. The `required` message comes from `uiLoca
 
 ```tsx
 import { reactive } from '@motifx/core';
-import { Button, uiLocale } from '@motifx-community/ui';
+import { Button, Stack, uiLocale } from '@motifx-community/ui';
 import { kitTexts } from '../../../shared/kit-texts';
 
 /** Switches the texts of every field on the page; a required message already shown follows too. */
@@ -13856,12 +13865,12 @@ export default function Localization() {
     void uiLocale.use(s.lang);
   };
   return (
-    <>
+    <Stack orientation="horizontal" wrap align="center">
       <Button text={() => (s.lang === 'en' ? 'Language: English' : 'Dil: Türkçe')} variant="outline" onclick={toggle} />
       <span>
         Required reads <output>{() => kitTexts.strings.required}</output>
       </span>
-    </>
+    </Stack>
   );
 }
 ```
@@ -14046,18 +14055,18 @@ export default function Caption() {
 ## Sizes
 
 ```tsx
-import { Switch, type ControlSize } from '@motifx-community/ui';
+import { Stack, Switch, type ControlSize } from '@motifx-community/ui';
 
 const SIZES: ControlSize[] = ['sm', 'md', 'lg'];
 
 /** A switch in each size, with its on / off text. */
 export default function Sizes() {
   return (
-    <>
+    <Stack orientation="horizontal" align="control">
       {SIZES.map((size) => (
         <Switch key={size} label={size} size={size} value={size === 'md'} onText="On" offText="Off" />
       ))}
-    </>
+    </Stack>
   );
 }
 ```
@@ -14364,18 +14373,18 @@ export default function Layout() {
 ## Sizes
 
 ```tsx
-import { RadioGroup, type ControlSize } from '@motifx-community/ui';
+import { RadioGroup, Stack, type ControlSize } from '@motifx-community/ui';
 
 const SIZES: ControlSize[] = ['sm', 'md', 'lg'];
 
 /** A group in each size. */
 export default function Sizes() {
   return (
-    <>
+    <Stack orientation="horizontal" align="control">
       {SIZES.map((size) => (
         <RadioGroup key={size} label={size} size={size} items={['One', 'Two']} value="Two" />
       ))}
-    </>
+    </Stack>
   );
 }
 ```
@@ -14552,7 +14561,7 @@ Custom objects are read through `textField` and `valueField`, each a property na
 
 ```tsx
 import { reactive, type ComponentBase } from '@motifx/core';
-import { DropDown } from '@motifx-community/ui';
+import { DropDown, Stack } from '@motifx-community/ui';
 
 interface Country {
   code: string;
@@ -14582,7 +14591,7 @@ const drawCountry = (c: Country, host: ComponentBase) => {
 export default function Countries() {
   const form = reactive({ country: 'TR' as string | null });
   return (
-    <>
+    <Stack orientation="horizontal" wrap align="control">
       <DropDown
         label="Country"
         items={countries}
@@ -14595,7 +14604,7 @@ export default function Countries() {
         x-model={() => form.country}
       />
       <output class="dd-country">{() => `code: ${form.country ?? '—'}`}</output>
-    </>
+    </Stack>
   );
 }
 ```
@@ -14606,7 +14615,7 @@ export default function Countries() {
 
 ```tsx
 import { reactive } from '@motifx/core';
-import { DropDown } from '@motifx-community/ui';
+import { DropDown, Stack } from '@motifx-community/ui';
 
 const orders = Array.from({ length: 5000 }, (_, i) => ({ value: i + 1, text: `Order #${String(i + 1).padStart(5, '0')}` }));
 
@@ -14614,10 +14623,10 @@ const orders = Array.from({ length: 5000 }, (_, i) => ({ value: i + 1, text: `Or
 export default function LongList() {
   const form = reactive({ order: 1200 as number | null });
   return (
-    <>
+    <Stack orientation="horizontal" wrap align="control">
       <DropDown label="Order" items={orders} searchEnabled x-model={() => form.order} />
       <output class="dd-order">{() => `order: ${form.order ?? '—'}`}</output>
-    </>
+    </Stack>
   );
 }
 ```
@@ -14628,7 +14637,7 @@ When `items` is a function, it is tracked and a new list appears immediately. Yo
 
 ```tsx
 import { reactive } from '@motifx/core';
-import { Button, DropDown } from '@motifx-community/ui';
+import { Button, DropDown, Stack } from '@motifx-community/ui';
 
 /** Items changed in place: the drop-down reads them again on `refresh()`. */
 export default function LiveItems() {
@@ -14639,10 +14648,10 @@ export default function LiveItems() {
     field.refresh();
   };
   return (
-    <>
+    <Stack orientation="horizontal" wrap align="control">
       <DropDown ref={(d: DropDown<string, string>) => (field = d)} label="Status" items={() => model.statuses} x-model={() => model.status} />
       <Button text="Add “Published”" variant="outline" enabled={() => !model.statuses.includes('Published')} onclick={add} />
-    </>
+    </Stack>
   );
 }
 ```
@@ -14683,7 +14692,7 @@ The search box, clear button, empty list text, loading text (`loading`) and miss
 
 ```tsx
 import { reactive } from '@motifx/core';
-import { Button, DropDown, uiLocale } from '@motifx-community/ui';
+import { Button, DropDown, Stack, uiLocale } from '@motifx-community/ui';
 
 /** Switches the texts of every drop-down on the page: the search box, the clear button, the empty list. */
 export default function Localization() {
@@ -14693,10 +14702,10 @@ export default function Localization() {
     void uiLocale.use(s.lang);
   };
   return (
-    <>
+    <Stack orientation="horizontal" wrap align="control">
       <Button text={() => (s.lang === 'en' ? 'Language: English' : 'Dil: Türkçe')} variant="outline" onclick={toggle} />
       <DropDown label="Empty" items={[]} placeholder="Open me" />
-    </>
+    </Stack>
   );
 }
 ```
@@ -14803,7 +14812,7 @@ export default function Programmatic() {
 
   return (
     <>
-      <Stack orientation="horizontal" wrap align="center">
+      <Stack orientation="horizontal" wrap align="control">
         <DropDown label="&City" items={cities} x-model={() => form.city} />
         <output class="dd-city">{() => `city: ${form.city ?? '—'}`}</output>
       </Stack>
@@ -14829,7 +14838,7 @@ export const cities = ['Ankara', 'Antalya', 'Bursa', 'İstanbul', 'İzmir', 'Kon
 
 ```tsx
 import { reactive } from '@motifx/core';
-import { Button, DropDown, ValidationGroup } from '@motifx-community/ui';
+import { Button, DropDown, Stack, ValidationGroup } from '@motifx-community/ui';
 import { cities } from './cities';
 
 /** A required drop-down checked in a group, and the read-only and disabled states. */
@@ -14844,11 +14853,15 @@ export default function Validation() {
 
   return (
     <>
-      <DropDown label="Priority" items={['low', 'normal', 'high']} required clearButton validationGroup={group} x-model={() => s.priority} />
-      <DropDown label="Read-only" items={cities} value="Bursa" readOnly />
-      <DropDown label="Disabled" items={cities} value="Bursa" enabled={false} />
-      <Button text="Check" variant="outline" onclick={check} />
-      <output class="dd-check">{() => s.result}</output>
+      <Stack orientation="horizontal" wrap align="control">
+        <DropDown label="Priority" items={['low', 'normal', 'high']} required clearButton validationGroup={group} x-model={() => s.priority} />
+        <Button text="Check" variant="outline" onclick={check} />
+        <output class="dd-check">{() => s.result}</output>
+      </Stack>
+      <Stack orientation="horizontal" wrap align="control">
+        <DropDown label="Read-only" items={cities} value="Bursa" readOnly />
+        <DropDown label="Disabled" items={cities} value="Bursa" enabled={false} />
+      </Stack>
     </>
   );
 }
@@ -14982,13 +14995,17 @@ export default function Programmatic() {
   };
 
   return (
-    <>
-      <ComboBox label="&City" items={cities} x-model={() => form.city} clearButton />
-      <output class="cb-city">{() => `city: ${form.city ?? '—'}`}</output>
-      <Button text="Add a combo box programmatically" variant="outline" onclick={addProgrammatic} />
-      <output class="cb-made">{() => form.result}</output>
+    <Stack>
+      <Stack orientation="horizontal" wrap align="control">
+        <ComboBox label="&City" items={cities} x-model={() => form.city} clearButton />
+        <output class="cb-city">{() => `city: ${form.city ?? '—'}`}</output>
+      </Stack>
+      <Stack orientation="horizontal" wrap align="center">
+        <Button text="Add a combo box programmatically" variant="outline" onclick={addProgrammatic} />
+        <output class="cb-made">{() => form.result}</output>
+      </Stack>
       <Stack orientation="horizontal" wrap align="center" ref={(c: Stack) => (host = c)} />
-    </>
+    </Stack>
   );
 }
 ```
@@ -15061,7 +15078,7 @@ export class SlowAdapter<T extends object, K> extends data.ArrayAdapter<T, K> {
 
 ```tsx
 import { reactive } from '@motifx/core';
-import { Autocomplete, ComboBox } from '@motifx-community/ui';
+import { Autocomplete, ComboBox, Stack } from '@motifx-community/ui';
 import { cities } from './cities';
 
 /** A combo box that takes text matching no item, and an Autocomplete whose value is the text itself. */
@@ -15070,8 +15087,10 @@ export default function CustomValues() {
   return (
     <>
       <ComboBox label="Tag" items={['bug', 'feature', 'docs']} acceptCustomValue x-model={() => form.tag} />
-      <Autocomplete label="Search" items={cities} x-model={() => form.query} />
-      <output class="cb-query">{() => `query: "${form.query}"`}</output>
+      <Stack orientation="horizontal" wrap align="control">
+        <Autocomplete label="Search" items={cities} x-model={() => form.query} />
+        <output class="cb-query">{() => `query: "${form.query}"`}</output>
+      </Stack>
     </>
   );
 }
@@ -15764,7 +15783,7 @@ export default function Localization() {
   return (
     <>
       <Button text={() => (s.lang === 'en' ? 'Language: English' : 'Dil: Türkçe')} variant="outline" onclick={toggle} />
-      <ProgressBar value={40} showValue locale={() => s.lang} />
+      <ProgressBar value={40} showValue locale={() => s.lang} stretch />
       <span>
         Unlabelled ones are named <output class="pr-loading">{() => kitTexts.strings.loading}</output>
       </span>
@@ -16799,19 +16818,21 @@ export default function OwnToaster() {
   return (
     <>
       <Toaster ref={(t: Toaster) => (uploads = t)} position="top-start" max={() => s.max} text="Demo notifications" />
-      <Stack orientation="horizontal" wrap align="center" role="group" aria-label="Max">
-        {[1, 2, 3].map((max) => (
-          <Button
-            key={max}
-            text={`max ${max}`}
-            size="sm"
-            variant={() => (s.max === max ? 'solid' : 'ghost')}
-            aria-pressed={() => s.max === max}
-            onclick={() => (s.max = max)}
-          />
-        ))}
+      <Stack orientation="horizontal" wrap align="center">
+        <Stack orientation="horizontal" wrap align="center" role="group" aria-label="Max">
+          {[1, 2, 3].map((max) => (
+            <Button
+              key={max}
+              text={`max ${max}`}
+              size="sm"
+              variant={() => (s.max === max ? 'solid' : 'ghost')}
+              aria-pressed={() => s.max === max}
+              onclick={() => (s.max = max)}
+            />
+          ))}
+        </Stack>
+        <Button text="Add five" variant="outline" onclick={addFive} />
       </Stack>
-      <Button text="Add five" variant="outline" onclick={addFive} />
     </>
   );
 }
@@ -17491,7 +17512,7 @@ Every prop accepts a value or a function. When you create the component with `ne
 
 ```tsx
 import { reactive } from '@motifx/core';
-import { Badge, Button } from '@motifx-community/ui';
+import { Badge, Button, Stack } from '@motifx-community/ui';
 
 /** A badge in JSX tracks its functions, and one created with `new` accepts the same properties programmatically. */
 export default function Programmatic() {
@@ -17499,14 +17520,14 @@ export default function Programmatic() {
   const coded = new Badge({ text: 'Beta', tone: 'info', variant: 'subtle' });
 
   return (
-    <>
+    <Stack orientation="horizontal" wrap align="center">
       <span>
         Inbox <Badge count={() => s.unread} label={() => `${s.unread} unread`} />
       </span>
       <Button text="Add one" variant="outline" onclick={() => s.unread++} />
       <Button text="Read all" variant="outline" onclick={() => (s.unread = 0)} />
       <span onConfig={(c) => c.controls.add(coded)}>Search </span>
-    </>
+    </Stack>
   );
 }
 ```
@@ -17546,16 +17567,18 @@ export default function Counts() {
   const s = reactive({ count: 120, max: 99, showZero: false });
 
   return (
-    <>
-      <NumberBox label="Count" min={0} x-model={() => s.count} />
-      <NumberBox label="Max" min={1} x-model={() => s.max} />
-      <Switch label="Show zero" x-model={() => s.showZero} />
+    <Stack>
+      <Stack orientation="horizontal" wrap align="control">
+        <NumberBox label="Count" min={0} x-model={() => s.count} style="inline-size: 8rem" />
+        <NumberBox label="Max" min={1} x-model={() => s.max} style="inline-size: 8rem" />
+        <Switch label="Show zero" x-model={() => s.showZero} />
+      </Stack>
       <Stack orientation="horizontal" align="center">
         <Badge count={() => s.count} max={() => s.max} showZero={() => s.showZero} />
         <Badge count={() => s.count} max={() => s.max} showZero={() => s.showZero} variant="subtle" />
         <Badge count={() => s.count} dot label="Something new" />
       </Stack>
-    </>
+    </Stack>
   );
 }
 ```
@@ -22283,7 +22306,7 @@ Tabs have one string of their own, the close button tooltip `uiLocale.strings.cl
 
 ```tsx
 import { reactive } from '@motifx/core';
-import { Button, uiLocale } from '@motifx-community/ui';
+import { Button, Stack, uiLocale } from '@motifx-community/ui';
 import { kitTexts } from '../../../shared/kit-texts';
 
 /** Switches the texts of every component on the page, the tabs' close button included. */
@@ -22294,12 +22317,12 @@ export default function Localization() {
     void uiLocale.use(s.lang);
   };
   return (
-    <>
+    <Stack orientation="horizontal" wrap align="center">
       <Button text={() => (s.lang === 'en' ? 'Language: English' : 'Dil: Türkçe')} variant="outline" onclick={toggle} />
       <span>
         The close button reads <output class="tabs-close-name">{() => kitTexts.strings.close}</output>
       </span>
-    </>
+    </Stack>
   );
 }
 ```
@@ -23101,7 +23124,7 @@ export default function Custom() {
 | `steps` | `readonly WizardStepProps[]` | `[]` | Steps created programmatically, each as `WizardStep` props. JSX `WizardStep` children come first. |
 | `value` | `Bind<string \| number \| null>` | `0` | The current step, identified by its `key` or index. `x-model` provides two-way binding. |
 | `linear` | `Bind<boolean>` | `true` | A step can be reached only after the previous ones, and optional steps can be skipped. |
-| `orientation` | `Bind<StepperOrientation>` | `'horizontal'` | `horizontal` places the stepper above the pages, and `vertical` places it next to them. |
+| `orientation` | `Bind<Responsive<StepperOrientation>>` | `'horizontal'` | `horizontal` places the stepper above the pages, and `vertical` places it next to them where the room the wizard is laid out in is as wide as the `sm` breakpoint, above them where it is narrower. Values per breakpoint are taken as they are. |
 | `labelPosition` | `Bind<StepperLabelPosition>` | `'bottom'` | The position of the stepper text, in the horizontal orientation only. |
 | `size` | `Bind<ControlSize>` | `'md'` | The size of the stepper. |
 | `showStepper, showNavigation` | `Bind<boolean>` | `true` | Shows the stepper, and the bar with the Back and Next buttons. |
@@ -24614,7 +24637,7 @@ Bind it with `x-model`, or open it with `open()` and `show(host)` as with a bott
 
 ```tsx
 import { reactive } from '@motifx/core';
-import { Button, Drawer, ListBox } from '@motifx-community/ui';
+import { Button, Drawer, ListBox, Stack } from '@motifx-community/ui';
 
 const PLACES = [
   { id: 'inbox', text: 'Inbox' },
@@ -24629,8 +24652,10 @@ export default function Navigation() {
 
   return (
     <>
-      <Button text="Menu" variant="outline" onclick={() => (s.open = true)} />
-      <output>{() => `Showing: ${PLACES.find((p) => p.id === s.place)?.text}`}</output>
+      <Stack orientation="horizontal" wrap align="center">
+        <Button text="Menu" variant="outline" onclick={() => (s.open = true)} />
+        <output>{() => `Showing: ${PLACES.find((p) => p.id === s.place)?.text}`}</output>
+      </Stack>
       <Drawer title="Mail" showClose x-model={() => s.open}>
         <ListBox label="Folders" items={PLACES} itemText="text" itemValue="id" x-model={() => s.place} onclick={() => (s.open = false)} />
       </Drawer>
@@ -24850,8 +24875,8 @@ import { ActionSheet, type ActionSheetProps } from '@motifx-community/ui';
 `choose()` opens the sheet and resolves with the selected item, or `null`. An item with `items` opens its submenu in place, with a Back option.
 
 ```tsx
-import { reactive, type Component } from '@motifx/core';
-import { ActionSheet, Button, type MenuItem } from '@motifx-community/ui';
+import { reactive } from '@motifx/core';
+import { ActionSheet, Button, Stack, type MenuItem } from '@motifx-community/ui';
 
 const ITEMS: MenuItem[] = [
   { text: '&Share…' },
@@ -24866,7 +24891,7 @@ const ITEMS: MenuItem[] = [
 /** choose() opens the sheet and resolves with the item chosen, or null; a submenu opens in place, with a way back. */
 export default function Choose() {
   const s = reactive({ said: 'Nothing chosen yet.' });
-  let host!: Component<HTMLDivElement>;
+  let host!: Stack;
 
   const ask = async () => {
     const sheet = new ActionSheet({ title: 'report.pdf', message: 'Changed today at 09:41' });
@@ -24875,10 +24900,10 @@ export default function Choose() {
   };
 
   return (
-    <div ref={(c: Component<HTMLDivElement>) => (host = c)} style="display: contents">
+    <Stack ref={(c: Stack) => (host = c)} orientation="horizontal" wrap align="center">
       <Button text="Actions…" variant="outline" onclick={ask} />
       <output>{() => s.said}</output>
-    </div>
+    </Stack>
   );
 }
 ```
@@ -25306,18 +25331,20 @@ A plain box with padding, an optional frame and its own scrolling. A scrolling p
 A child with `flush` sits on the panel's edges over its padding. A panel with a frame keeps it, and the child takes the corners inside it (see [Control](control.md#flush)).
 
 ```tsx
-import { Panel } from '@motifx-community/ui';
+import { Panel, Stack } from '@motifx-community/ui';
 
 /** A named panel that scrolls, a card and an outline. */
 export default function Panels() {
   return (
     <>
       <Panel class="layout-scroll" text="Terms" scrollable="vertical" padding="md" variant="outline" style="block-size: 8rem; inline-size: 18rem">
-        <p>1. The service is offered as it is.</p>
-        <p>2. You keep the rights to what you upload.</p>
-        <p>3. We may change these terms with a notice of 30 days.</p>
-        <p>4. Either side may end the agreement at any time.</p>
-        <p>5. The law of the place you live in applies.</p>
+        <Stack gap="sm">
+          <span>1. The service is offered as it is.</span>
+          <span>2. You keep the rights to what you upload.</span>
+          <span>3. We may change these terms with a notice of 30 days.</span>
+          <span>4. Either side may end the agreement at any time.</span>
+          <span>5. The law of the place you live in applies.</span>
+        </Stack>
       </Panel>
       <Panel variant="card" padding="md">
         A card
@@ -25515,7 +25542,7 @@ export default function ResponsiveLayout() {
 
   return (
     <>
-      <Stack orientation="horizontal" wrap align="center" gap="md">
+      <Stack orientation="horizontal" wrap align="control" gap="md">
         <Slider label="Width" x-model={() => s.width} min={320} max={1200} step={10} style="inline-size: 16rem" />
         <output class="layout-breakpoint">{() => `${s.width} px, the cards at ${cards.value?.breakpoint ?? '…'}`}</output>
       </Stack>
@@ -25530,24 +25557,34 @@ export default function ResponsiveLayout() {
             </Stack>
             <Grid columns={{ xs: 1, sm: 2, lg: 3 }} gap={{ xs: 'xs', md: 'sm' }} ref={(grid: Grid) => (cards.value = grid)}>
               <Panel variant="card" padding="sm" columnSpan={{ xs: 1, sm: 2, lg: 1 }}>
-                <strong>Orders</strong>
-                <p>128 this week, 12 waiting to ship.</p>
+                <Stack gap="xs">
+                  <strong>Orders</strong>
+                  <span>128 this week, 12 waiting to ship.</span>
+                </Stack>
               </Panel>
               <Panel variant="card" padding="sm">
-                <strong>Returns</strong>
-                <p>4 open, 2 of them waiting for the parcel.</p>
+                <Stack gap="xs">
+                  <strong>Returns</strong>
+                  <span>4 open, 2 of them waiting for the parcel.</span>
+                </Stack>
               </Panel>
               <Panel variant="card" padding="sm">
-                <strong>Reviews</strong>
-                <p>31 new, the average is 4.6 stars.</p>
+                <Stack gap="xs">
+                  <strong>Reviews</strong>
+                  <span>31 new, the average is 4.6 stars.</span>
+                </Stack>
               </Panel>
               <Panel variant="card" padding="sm">
-                <strong>Stock</strong>
-                <p>6 products are below their reorder level.</p>
+                <Stack gap="xs">
+                  <strong>Stock</strong>
+                  <span>6 products are below their reorder level.</span>
+                </Stack>
               </Panel>
               <Panel variant="card" padding="sm">
-                <strong>Support</strong>
-                <p>9 tickets open, the oldest is 2 days old.</p>
+                <Stack gap="xs">
+                  <strong>Support</strong>
+                  <span>9 tickets open, the oldest is 2 days old.</span>
+                </Stack>
               </Panel>
             </Grid>
           </DockPanel>
@@ -25585,7 +25622,7 @@ The only string these containers display is the splitter name, `uiLocale.strings
 
 ```tsx
 import { reactive } from '@motifx/core';
-import { Button, uiLocale } from '@motifx-community/ui';
+import { Button, Stack, uiLocale } from '@motifx-community/ui';
 import { kitTexts } from '../../../shared/kit-texts';
 
 /** Switches the texts of the kit; the splitters on the page take the new name at once. */
@@ -25596,12 +25633,12 @@ export default function Localization() {
     void uiLocale.use(s.lang);
   };
   return (
-    <>
+    <Stack orientation="horizontal" wrap align="center">
       <Button text={() => (s.lang === 'en' ? 'Language: English' : 'Dil: Türkçe')} variant="outline" onclick={toggle} />
       <span>
         The splitter is named <output class="layout-resize">{() => kitTexts.strings.resize}</output>
       </span>
-    </>
+    </Stack>
   );
 }
 ```
@@ -25989,7 +26026,7 @@ export default function Basic() {
         <Stack gap="sm" style="inline-size: 100%">
             <Resizable class="rs-box" width={280} height={140} minWidth={160} minHeight={80} maxWidth={480} maxHeight={240} onResized={e => (s.told = `${e.width} × ${e.height}, from the ${e.edge}`)}>
                 <Panel padding="md" variant="outline" text="A note" style="block-size: 100%">
-                    <p class="rs-note">Drag a side or a corner, or focus the grip and use the arrow keys.</p>
+                    Drag a side or a corner, or focus the grip and use the arrow keys.
                 </Panel>
             </Resizable>
             <output class="rs-box-told">{() => s.told}</output>
@@ -26033,7 +26070,7 @@ export default function Programmatic() {
         <Stack gap="sm" style="inline-size: 100%">
             <Resizable class="rs-coded" minWidth={120} minHeight={60} x-model={() => s.size}>
                 <Panel padding="md" variant="outline" style="block-size: 100%">
-                    <p class="rs-note">Sized by the model.</p>
+                    Sized by the model.
                 </Panel>
             </Resizable>
             <Stack orientation="horizontal" wrap align="center">
@@ -31010,7 +31047,7 @@ The tree has four strings, all from `uiLocale.strings`: `noItems` (empty tree), 
 
 ```tsx
 import { reactive } from '@motifx/core';
-import { Button, uiLocale } from '@motifx-community/ui';
+import { Button, Stack, uiLocale } from '@motifx-community/ui';
 import { kitTexts } from '../../../shared/kit-texts';
 
 /** Switches the texts of the kit; the trees on the page follow at once. */
@@ -31021,12 +31058,12 @@ export default function Localization() {
     void uiLocale.use(s.lang);
   };
   return (
-    <>
+    <Stack orientation="horizontal" wrap align="center">
       <Button text={() => (s.lang === 'en' ? 'Language: English' : 'Dil: Türkçe')} variant="outline" onclick={toggle} />
       <span>
         A failed load reads <output class="tv-failed">{() => `${kitTexts.strings.loadFailed} ${kitTexts.strings.retry}`}</output>
       </span>
-    </>
+    </Stack>
   );
 }
 ```
@@ -31945,20 +31982,22 @@ export default function Validation() {
 
   return (
     <>
-      <ListBox
-        label="Sizes"
-        items={['S', 'M', 'L', 'XL']}
-        selectionMode="multiple"
-        required
-        helpText="Pick one or more."
-        validationGroup={group}
-        x-model={() => s.sizes}
-      />
-      <ListBox label="Read-only" items={cities} value="Bursa" readOnly height={4} />
-      <ListBox label="Disabled" items={cities} value="Bursa" enabled={false} height={4} />
-      <Stack orientation="horizontal" wrap align="center">
+      <Stack orientation="horizontal" wrap align="control">
+        <ListBox
+          label="Sizes"
+          items={['S', 'M', 'L', 'XL']}
+          selectionMode="multiple"
+          required
+          helpText="Pick one or more."
+          validationGroup={group}
+          x-model={() => s.sizes}
+        />
         <Button text="Check" variant="outline" onclick={check} />
         <output class="lb-check">{() => s.result}</output>
+      </Stack>
+      <Stack orientation="horizontal" wrap align="control">
+        <ListBox label="Read-only" items={cities} value="Bursa" readOnly height={4} />
+        <ListBox label="Disabled" items={cities} value="Bursa" enabled={false} height={4} />
       </Stack>
     </>
   );
@@ -32098,13 +32137,13 @@ With `acceptCustomValue`, pressing Enter adds text that matches no item as a tag
 
 ```tsx
 import { reactive } from '@motifx/core';
-import { TagBox } from '@motifx-community/ui';
+import { Stack, TagBox } from '@motifx-community/ui';
 
 /** Typed text that matches no item becomes a tag; `customValue` shapes it or turns it down. */
 export default function CustomTags() {
   const issue = reactive({ labels: ['bug'] as string[] });
   return (
-    <>
+    <Stack orientation="horizontal" wrap align="control">
       <TagBox
         label="Labels"
         items={['bug', 'docs', 'feature', 'question']}
@@ -32114,7 +32153,7 @@ export default function CustomTags() {
         x-model={() => issue.labels}
       />
       <output class="tg-labels">{() => `labels: ${JSON.stringify(issue.labels)}`}</output>
-    </>
+    </Stack>
   );
 }
 ```
@@ -32299,12 +32338,14 @@ export default function Validation() {
 
   return (
     <>
-      <TagBox label="Reviewers" items={skills} required validationGroup={group} x-model={() => s.reviewers} />
-      <TagBox label="Read-only" items={skills} value={['Go', 'Rust']} readOnly />
-      <TagBox label="Disabled" items={skills} value={['Go', 'Rust']} enabled={false} />
-      <Stack orientation="horizontal" wrap align="center">
+      <Stack orientation="horizontal" wrap align="control">
+        <TagBox label="Reviewers" items={skills} required validationGroup={group} x-model={() => s.reviewers} />
         <Button text="Check" variant="outline" onclick={check} />
         <output class="tg-check">{() => s.result}</output>
+      </Stack>
+      <Stack orientation="horizontal" wrap align="control">
+        <TagBox label="Read-only" items={skills} value={['Go', 'Rust']} readOnly />
+        <TagBox label="Disabled" items={skills} value={['Go', 'Rust']} enabled={false} />
       </Stack>
     </>
   );
@@ -35282,7 +35323,7 @@ A toolbar displays on its own the name of its overflow button, from `uiLocale.st
 
 ```tsx
 import { reactive } from '@motifx/core';
-import { Button, uiLocale } from '@motifx-community/ui';
+import { Button, Stack, uiLocale } from '@motifx-community/ui';
 import { kitTexts } from '../../../shared/kit-texts';
 
 /** Switches the texts of the kit; the “more” buttons take the new name at once. */
@@ -35293,12 +35334,12 @@ export default function Localization() {
     void uiLocale.use(s.lang);
   };
   return (
-    <>
+    <Stack orientation="horizontal" wrap align="center">
       <Button text={() => (s.lang === 'en' ? 'Language: English' : 'Dil: Türkçe')} variant="outline" onclick={toggle} />
       <span>
         The “more” button is named <output class="tb-more-name">{() => kitTexts.strings.moreOptions}</output>
       </span>
-    </>
+    </Stack>
   );
 }
 ```
@@ -35980,8 +36021,10 @@ export default function FileMenu() {
 
     return (
         <>
-            <Button text="File" variant="outline" onclick={() => (s.open = true)} />
-            <output class="am-file-told">{() => `Last command: ${s.told}`}</output>
+            <Stack orientation="horizontal" wrap align="center">
+                <Button text="File" variant="outline" onclick={() => (s.open = true)} />
+                <output class="am-file-told">{() => `Last command: ${s.told}`}</output>
+            </Stack>
             <AppMenu class="am-file" label="File" items={items} x-model={() => s.open} />
         </>
     );
@@ -36069,8 +36112,10 @@ export default function SlotsSearch() {
 
     return (
         <>
-            <Button text="Settings" variant="outline" onclick={() => (s.open = true)} />
-            <output class="am-slots-told">{() => (s.search ? `Searching for “${s.search}”` : 'Not searching')}</output>
+            <Stack orientation="horizontal" wrap align="center">
+                <Button text="Settings" variant="outline" onclick={() => (s.open = true)} />
+                <output class="am-slots-told">{() => (s.search ? `Searching for “${s.search}”` : 'Not searching')}</output>
+            </Stack>
             <AppMenu
                 class="am-slots"
                 label="Settings"
@@ -48922,14 +48967,12 @@ export interface Order {
 `FilterEditors.tsx`
 
 ```tsx
-import { Component } from '@motifx/core';
 import { ButtonGroup, DataGrid, NumberBox, type FilterEditorContext, type GridColumn } from '@motifx-community/ui';
 import type { Order } from './order';
 import { columns, makeOrders } from './orders';
 
 /** The status chosen from buttons, written to the filter through the context and redrawn when the filter changes. */
 function statusButtons(ctx: FilterEditorContext<Order>) {
-    const box = new Component<HTMLDivElement>('div');
     const buttons = new ButtonGroup({
         label: 'Status',
         size: 'sm',
@@ -48944,8 +48987,7 @@ function statusButtons(ctx: FilterEditorContext<Order>) {
         onValueChanged: e => e.byUser && ctx.setValue(e.value)
     });
     ctx.onChanged(value => (buttons.value = (value as string) ?? null));
-    box.controls.add(buttons);
-    return box;
+    return buttons;
 }
 
 /** Each column's own filter editor: buttons for the status, a number box that takes no negative amount. */
@@ -52627,7 +52669,7 @@ export interface Order {
 | `renderAsync, columnRenderingThreshold, columnRenderingDelay` | `'auto'`, `300`, `300` | Whether virtual columns coming into view are rendered during scrolling, once scrolling stops, or once it stops when rendering took longer than the threshold (ms), and the idle time before they are rendered (ms). |
 | `pagerNeighbors, pagerNavigation, pagerInfo` | `1`, `true`, `true` | The page buttons on each side of the current page, the first, previous, next and last buttons, and “Page 3 of 12 (250 items)”. |
 | `pagerInfoText, pagerLabel` | `uiLocale` strings | The pager's text (`{0}` or `{page}`, `{1}` or `{count}`, `{2}` or `{total}`) and its accessible name. |
-| `pagerDisplayMode` | `'adaptive'` | `full` shows page buttons and page sizes as buttons, `compact` shows a page number box and a drop-down of sizes, and `adaptive` uses `full` while it fits in the bar. |
+| `pagerDisplayMode` | `'adaptive'` | `full` shows page buttons and page sizes as buttons, `compact` shows a page number box and a drop-down of sizes, and `adaptive` uses `full` while it fits in the bar, else `compact`, which drops the first and last buttons where it does not fit either, then puts the sizes on a line of their own. |
 | `pageSizeSelector, allowedPageSizes` | `false`, `'auto'` | The page sizes in the pager, and the sizes it offers (numbers and `all`, where `auto` is half, once and twice the page size). |
 | `pageKeys` | `'page'` | In paged mode, PageUp and PageDown move to the previous and next page, or move a screen of rows (`rows`). |
 | `headerFilterPageSize, headerFilterRows` | `100`, `8` | The values the header filter loads per request, and the height of its list or tree in rows. |

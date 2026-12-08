@@ -29,6 +29,12 @@
     display: contents;
   }
 
+  /* The room a button takes in the box, its glyph in the middle. A mark at the end that is not a button (a drop-down's
+     arrow, a number box's stacked steps) stands in it too, so the glyphs at the end line up from box to box. */
+  .mx-field {
+    --_box-button-room: max(calc(var(--_height) - 2 * var(--_field-button-inset)), calc(var(--_field-glyph-size, 0px) + 2 * var(--_field-button-padding-inline, 0px)));
+  }
+
   .mx-field[data-size='sm'] {
     --_height: var(--_field-height-sm);
     --_padding: var(--_field-padding-sm);
@@ -131,12 +137,18 @@
     pointer-events: none;
     transition:
       inset-block-start var(--mx-motion-duration-fast) var(--mx-motion-easing-standard),
+      inset-inline-start var(--mx-motion-duration-fast) var(--mx-motion-easing-standard),
       block-size var(--mx-motion-duration-fast) var(--mx-motion-easing-standard),
       font-size var(--mx-motion-duration-fast) var(--mx-motion-easing-standard);
   }
 
+  /* With an icon at the start, the label stands where the text starts, as it does without one: at rest beside the icon. */
+  .mx-field[data-label-mode='floating'][data-icon] > .mx-field__label {
+    inset-inline-start: calc(var(--_padding-start) + var(--_field-border-width) + var(--_field-icon-size) + var(--_field-gap));
+  }
+
   /* Moved up: centred in its own band at the top of the box. */
-  .mx-field[data-label-mode='floating']:is(:focus-within, [data-filled], [data-placeholder], [data-prefix], [data-icon]) > .mx-field__label {
+  .mx-field[data-label-mode='floating']:is(:focus-within, [data-filled], [data-placeholder], [data-prefix]) > .mx-field__label {
     --_label-size: var(--_field-floating-font-size);
     --_label-weight: var(--_field-label-font-weight);
 
@@ -220,7 +232,7 @@
     flex: 1 1 auto;
   }
 
-  .mx-field[data-notch][data-variant='outline'][data-label-mode='floating']:is(:focus-within, [data-filled], [data-placeholder], [data-prefix], [data-icon])
+  .mx-field[data-notch][data-variant='outline'][data-label-mode='floating']:is(:focus-within, [data-filled], [data-placeholder], [data-prefix])
     > :where(.mx-field__body) > :where(.mx-field__box)
     > :where(.mx-field__frame)
     > .mx-field__frame-notch {
@@ -228,14 +240,16 @@
     --_notch-open: transparent;
   }
 
-  .mx-field[data-notch][data-variant='outline'][data-label-mode='floating']:is(:focus-within, [data-filled], [data-placeholder], [data-prefix], [data-icon])
+  .mx-field[data-notch][data-variant='outline'][data-label-mode='floating']:is(:focus-within, [data-filled], [data-placeholder], [data-prefix])
     > :where(.mx-field__body) > :where(.mx-field__box)
     > :where(.mx-field__frame)
     > .mx-field__frame-notch::before {
     max-inline-size: none;
   }
 
-  .mx-field[data-notch][data-variant='outline'][data-label-mode='floating']:is(:focus-within, [data-filled], [data-placeholder], [data-prefix], [data-icon]) > .mx-field__label {
+  /* In the notch, which is cut at the start whatever stands in the box. */
+  .mx-field[data-notch][data-variant='outline'][data-label-mode='floating']:is(:focus-within, [data-filled], [data-placeholder], [data-prefix]) > .mx-field__label {
+    inset-inline-start: calc(var(--_padding-start) + var(--_field-border-width));
     inset-block-start: 0;
     block-size: auto;
     translate: 0 -50%;

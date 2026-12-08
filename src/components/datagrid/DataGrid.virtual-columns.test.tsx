@@ -170,13 +170,64 @@ describe('DataGrid virtual columns', () => {
     expect(sheet.columns).toHaveLength(COLUMNS + 1);
   });
 
+  it('draws only the cells that come into view, and a cell out of view as things are when it comes back', async () => {
+    const prepared: string[] = [];
+    const { grid, scrollTo } = make({
+      settings: { columnRenderingMode: 'virtual', rowStatus: false, editable: true, editMode: 'batch', cellSelection: 'multiple' },
+      onCellPrepared: (e) => e.rowIndex === 0 && prepared.push(e.field),
+    });
+    await settle();
+    const cellOf = (field: string) => firstRow(grid).querySelector<HTMLElement>(`[data-field="${field}"]`);
+    const away = cellOf('c3')!;
+    prepared.length = 0;
+    await scrollTo(2000);
+    // Told for the cells that came in; the id column stayed as it was drawn.
+    expect(prepared.sort()).toEqual(fields.slice(17, 30).sort());
+    // Out of view: the cell is left as it is.
+    grid.cellValue(0, 'c3', 'changed');
+    grid.cellRanges = [{ from: { rowIndex: 0, field: 'c2' }, to: { rowIndex: 1, field: 'c4' } }];
+    await settle();
+    expect([away.isConnected, away.textContent, away.hasAttribute('data-range')]).toEqual([false, '1.3', false]);
+    prepared.length = 0;
+    await scrollTo(0);
+    expect(cellOf('c3')).toBe(away);
+    expect([away.textContent, away.hasAttribute('data-range')]).toEqual(['changed', true]);
+    expect(prepared).not.toContain('id');
+    expect(prepared).toContain('c3');
+  });
+
+  it('writes a total cell only when what it shows changed, and tells the row of totals drawn then', async () => {
+    const told: string[] = [];
+    const { grid, scrollTo } = make({
+      settings: { columnRenderingMode: 'virtual', rowStatus: false, filterRow: true },
+      summary: { totalItems: fields.map((field) => ({ column: field, summaryType: 'count' as const })) },
+      onRowPrepared: (e) => e.rowType === 'totalFooter' && told.push(e.rowType),
+    });
+    await settle();
+    const total = (field: string) => grid.element.querySelector<HTMLElement>(`.mx-data-grid__total-row > [data-field="${field}"]`);
+    told.length = 0;
+    await scrollTo(2000);
+    // The cells that came in were written; coming back, the others show what they showed.
+    await scrollTo(0);
+    expect(told).toEqual(['totalFooter']);
+    expect(total('c3')!.textContent).toBe('Count: 50');
+    await scrollTo(2000);
+    grid.filters = { id: { op: '=', value: 5 } };
+    await settle();
+    expect(total('c20')!.textContent).toBe('Count: 1');
+    await scrollTo(0);
+    expect(total('c3')!.textContent).toBe('Count: 1');
+  });
+
   it('draws the items of the group rows and the group footers under the columns drawn only', async () => {
     const columns = makeColumns();
     columns.push({ field: 'kind', title: 'Kind', width: 100, groupIndex: 0, value: (r: Row) => (Number(r.id) % 2 ? 'odd' : 'even') } as GridColumnItem<Row>);
+    const footersDrawn: number[] = [];
     const { grid, scrollTo } = make({
       columns,
       rows: makeRows(6),
       summary: { groupItems: ['c3', 'c25'].flatMap((column) => [{ column, summaryType: 'count' as const, alignByColumn: true }, { column, summaryType: 'count' as const, showInGroupFooter: true }]) },
+      onRowPrepared: (e) => e.rowType === 'groupFooter' && footersDrawn.push(e.rowIndex),
     });
     await settle();
     const group = () => grid.element.querySelector<HTMLElement>('.mx-data-grid__body > .mx-data-grid__group-row:not([hidden])')!;
@@ -186,7 +237,11 @@ describe('DataGrid virtual columns', () => {
     expect(aligned()).toEqual(['c3']);
     expect(footerFields()).toContain('c3');
     expect(footerFields()).not.toContain('c25');
+    footersDrawn.length = 0;
     await scrollTo(2000);
+    // A footer is drawn once for the cells that came in, not once a cell.
+    expect(footersDrawn.length).toBeGreaterThan(0);
+    expect(footersDrawn.length).toBe(new Set(footersDrawn).size);
     expect(aligned()).toEqual(['c25']);
     expect(footerFields()).toContain('c25');
     expect(footer().querySelector('[data-field="c25"]')!.textContent).toBe('Count: 3');

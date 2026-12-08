@@ -1,5 +1,5 @@
 import { reactive } from '@motifx/core';
-import { Button, DateBox, ValidationGroup } from '@motifx-community/ui';
+import { Button, DateBox, Stack, ValidationGroup } from '@motifx-community/ui';
 
 const today = new Date();
 const inDays = (n: number) => new Date(today.getFullYear(), today.getMonth(), today.getDate() + n);
@@ -15,7 +15,7 @@ export default function Limits() {
   };
 
   return (
-    <>
+    <Stack orientation="horizontal" wrap align="control">
       <DateBox
         label="Appointment"
         required
@@ -28,6 +28,6 @@ export default function Limits() {
       />
       <Button text="Check" variant="outline" onclick={check} />
       <output class="db-check">{() => s.result}</output>
-    </>
+    </Stack>
   );
 }

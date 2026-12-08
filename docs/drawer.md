@@ -16,7 +16,7 @@ Bind it with `x-model`, or open it with `open()` and `show(host)` as with a bott
 
 ```tsx
 import { reactive } from '@motifx/core';
-import { Button, Drawer, ListBox } from '@motifx-community/ui';
+import { Button, Drawer, ListBox, Stack } from '@motifx-community/ui';
 
 const PLACES = [
   { id: 'inbox', text: 'Inbox' },
@@ -31,8 +31,10 @@ export default function Navigation() {
 
   return (
     <>
-      <Button text="Menu" variant="outline" onclick={() => (s.open = true)} />
-      <output>{() => `Showing: ${PLACES.find((p) => p.id === s.place)?.text}`}</output>
+      <Stack orientation="horizontal" wrap align="center">
+        <Button text="Menu" variant="outline" onclick={() => (s.open = true)} />
+        <output>{() => `Showing: ${PLACES.find((p) => p.id === s.place)?.text}`}</output>
+      </Stack>
       <Drawer title="Mail" showClose x-model={() => s.open}>
         <ListBox label="Folders" items={PLACES} itemText="text" itemValue="id" x-model={() => s.place} onclick={() => (s.open = false)} />
       </Drawer>

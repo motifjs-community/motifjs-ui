@@ -182,33 +182,39 @@ export class GridRow<T> {
     clipToRoom(this.part, null);
   }
 
-  /** Puts the cells in display order and numbers the visible ones; while columns are virtual, only the columns drawn have their cells in the row. */
+  /**
+   * Puts the cells in display order and numbers the visible ones; while columns are virtual, only the columns drawn have
+   * their cells in the row. Only the cells that come into the row are drawn: those that stayed are as the row drew them.
+   */
   arrange(visible: string[]) {
     const drawn = this.model.columnWindow;
     const shown = new Set(visible);
     const desired: Component<HTMLDivElement>[] = [];
-    let made = false;
+    // Made now or put back: a cell out of the row is not drawn.
+    const entered = new Set<string>();
     visible.forEach((field, i) => {
       if (!drawn.has(field)) return;
-      let cell = this.cellParts.get(field);
-      if (!cell) {
-        cell = this.makeCell(field);
-        made = true;
-      }
+      const cell = this.cellParts.get(field) ?? this.makeCell(field);
+      if (cell.parent !== this.part) entered.add(field);
       desired.push(cell);
       put(cell, 'aria-colindex', String(i + 1));
     });
     for (const [field, cell] of this.cellParts) {
       if (shown.has(field) && drawn.has(field)) continue;
+      // A cell taken out before stays as it was left: going over every cell the row ever made, on each frame of a
+      // sideways scroll, would cost more the farther the scroll went.
+      if (!drawn.all && cell.parent !== this.part) continue;
       put(cell, 'aria-colindex', null);
-      if (drawn.all) desired.push(cell);
-      else if (cell.parent === this.part) this.part.controls.silentDetach(cell);
+      if (drawn.all) {
+        if (cell.parent !== this.part) entered.add(field);
+        desired.push(cell);
+      } else this.part.controls.silentDetach(cell);
     }
     orderControls(this.part, desired);
-    if (made || !drawn.all)
+    if (entered.size)
       untracked(() => {
-        this.drawCells();
-        this.drawRanges();
+        this.drawCells(entered);
+        this.drawRanges(entered);
       });
   }
 
@@ -395,9 +401,10 @@ export class GridRow<T> {
   /**
    * The cell ranges and the rows a drag selects, on the cells only: `data-range` with the edges of
    * the ranges, `data-run` with the edges of the run, and `aria-selected` while cells can be
-   * selected. Only what changed is written; the cells' text is left alone.
+   * selected. Only what changed is written; the cells' text is left alone. While columns are virtual, the cells in the
+   * row only (`only`: of these columns).
    */
-  drawRanges() {
+  drawRanges(only?: ReadonlySet<string>) {
     const { index } = this;
     const look = this.model.cellRanges.look;
     const loaded = index >= 0 && this.row !== undefined;
@@ -405,7 +412,9 @@ export class GridRow<T> {
     const { run, first, last } = look;
     const inRun = loaded && run !== null && index >= run.top && index <= run.bottom;
     const selectable = look.on ? look.selectable : null;
+    const some = !this.model.columnWindow.all;
     for (const [field, cell] of this.cellParts) {
+      if ((some && cell.parent !== this.part) || (only && !only.has(field))) continue;
       const mark = marks?.get(field);
       setData(cell, 'range', mark);
       let edges: string | undefined;
@@ -458,8 +467,8 @@ export class GridRow<T> {
     return { action, row, state, text, hint: readField(action, 'hint') ?? (showText ? '' : text), disabled, hasIcon, showText, menu: this.model.actionSets.menuOf(action) };
   }
 
-  /** The cells' texts, their search marks, and whether they are changed, busy or in error. */
-  drawCells() {
+  /** The cells' texts, their search marks, and whether they are changed, busy or in error (`only`: of these columns). */
+  drawCells(only?: ReadonlySet<string>) {
     const model = this.model;
     void model.state.edits;
     void model.state.version;
@@ -469,7 +478,7 @@ export class GridRow<T> {
     this.searching = model.search.marking();
     const some = !model.columnWindow.all;
     for (const [field, cell] of this.cellParts) {
-      if (model.columns.isInternal(field) || (some && cell.parent !== this.part)) continue;
+      if (model.columns.isInternal(field) || (some && cell.parent !== this.part) || (only && !only.has(field))) continue;
       const col = model.columns.get(field);
       const text = this.texts.get(field);
       if (text && col.lookup) this.drawLookup(cell, text, col);
@@ -491,18 +500,18 @@ export class GridRow<T> {
       }
     }
     const ev = model.events;
-    if (row !== undefined && this.index >= 0 && (ev.listened(ev.cellPrepared) || ev.listened(ev.rowPrepared))) untracked(() => this.tellPrepared(row));
+    if (row !== undefined && this.index >= 0 && (ev.listened(ev.cellPrepared) || ev.listened(ev.rowPrepared))) untracked(() => this.tellPrepared(row, only));
   }
 
-  /** `onCellPrepared` for each cell of the row (the grid's own columns too), then `onRowPrepared`. */
-  private tellPrepared(row: T) {
+  /** `onCellPrepared` for each cell of the row (the grid's own columns too; `only`: of these columns), then `onRowPrepared`. */
+  private tellPrepared(row: T, only?: ReadonlySet<string>) {
     const { model, index, rowId } = this;
     const ev = model.events;
     const isNew = model.isNew(rowId);
     if (ev.listened(ev.cellPrepared)) {
       const some = !model.columnWindow.all;
       for (const [field, cell] of this.cellParts) {
-        if (some && cell.parent !== this.part) continue;
+        if ((some && cell.parent !== this.part) || (only && !only.has(field))) continue;
         const value = model.columns.isInternal(field) ? undefined : model.value(rowId, row, model.columns.get(field));
         ev.cellPrepared.fire({ field, row, rowIndex: index, value, isNew, part: cell });
       }

@@ -116,18 +116,18 @@ With `toggle`, a click turns `pressed` on and off. `x-model` provides two-way bi
 
 ```tsx
 import { reactive } from '@motifx/core';
-import { Button } from '@motifx-community/ui';
+import { Button, Stack } from '@motifx-community/ui';
 
 /** A toggle button bound two-way with x-model. */
 export default function Toggle() {
   const s = reactive({ bold: false });
   return (
-    <>
+    <Stack orientation="horizontal" wrap align="center">
       <Button text="Bold" toggle x-model={() => s.bold} />
       <span>
         bold: <output class="bold-state">{() => String(s.bold)}</output>
       </span>
-    </>
+    </Stack>
   );
 }
 ```
@@ -180,7 +180,7 @@ With `menu`, the whole button opens a list of commands. Items can have an icon, 
 
 ```tsx
 import { reactive } from '@motifx/core';
-import { Button, type MenuItem } from '@motifx-community/ui';
+import { Button, Stack, type MenuItem } from '@motifx-community/ui';
 
 const NewIcon = () => (
   <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -201,12 +201,12 @@ export default function Menu() {
   ];
 
   return (
-    <>
+    <Stack orientation="horizontal" wrap align="center">
       <Button text="&File" menu={fileMenu} variant="outline" />
       <span>
         Last: <output class="menu-log">{() => s.last || '—'}</output>
       </span>
-    </>
+    </Stack>
   );
 }
 ```
@@ -217,13 +217,13 @@ With `split`, the button keeps its own action (`onclick`) and an arrow next to i
 
 ```tsx
 import { reactive } from '@motifx/core';
-import { Button } from '@motifx-community/ui';
+import { Button, Stack } from '@motifx-community/ui';
 
 /** A split button: its own action, and an arrow that opens the menu. `split` can be switched off. */
 export default function Split() {
   const s = reactive({ last: '', split: true });
   return (
-    <>
+    <Stack orientation="horizontal" wrap align="center">
       <Button
         text="Sa&ve"
         tone="accent"
@@ -238,7 +238,7 @@ export default function Split() {
       <span>
         Last: <output class="split-log">{() => s.last || '—'}</output>
       </span>
-    </>
+    </Stack>
   );
 }
 ```
@@ -304,7 +304,7 @@ The only string a button displays on its own is the name of a split button's arr
 
 ```tsx
 import { reactive } from '@motifx/core';
-import { Button, uiLocale } from '@motifx-community/ui';
+import { Button, Stack, uiLocale } from '@motifx-community/ui';
 import { kitTexts } from '../../../shared/kit-texts';
 
 /** The name of a split button's arrow, from uiLocale: an included language or a custom string. */
@@ -317,13 +317,13 @@ export default function Localization() {
   };
 
   return (
-    <>
+    <Stack orientation="horizontal" wrap align="center">
       <Button text={() => (s.lang === 'en' ? 'Language: English' : 'Dil: Türkçe')} variant="outline" onclick={toggle} />
       <Button text="Own text" variant="outline" onclick={() => (uiLocale.strings = { ...uiLocale.strings, moreOptions: 'Mehr' })} />
       <span>
         The arrow above is named <output class="arrow-name">{() => kitTexts.strings.moreOptions}</output>
       </span>
-    </>
+    </Stack>
   );
 }
 ```

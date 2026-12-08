@@ -87,7 +87,7 @@ function rich(label: string, more: Partial<DataGridProps<Row>> = {}, cell?: () =
     label,
     actions: ['remove'],
     rowDragging: { allowReordering: true },
-    settings: { filterRow: true, selection: 'multiple', editable: true },
+    settings: { filterRow: true, headerFilter: true, selection: 'multiple', editable: true },
     summary: { totalItems: [{ column: 'n', summaryType: 'sum' }], groupItems: [{ column: 'n', summaryType: 'sum', showInGroupFooter: true }] },
     ...more,
   } as DataGridProps<Row>;

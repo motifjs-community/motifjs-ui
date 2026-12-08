@@ -74,6 +74,12 @@ describe('band headers', () => {
     const first = grid.element.querySelector<HTMLElement>('.mx-data-grid__body > .mx-data-grid__row:not([hidden])')!;
     expect(first.getAttribute('aria-rowindex')).toBe('4');
     expect(grid.element.querySelector('.mx-data-grid__viewport')!.getAttribute('aria-rowcount')).toBe(String(12 + 3));
+    // As a column's header, for the look: where its caption stands and the button it keeps room for.
+    expect([person.dataset.align, person.dataset.buttons]).toEqual(['center', '1']);
+    grid.settings.bandAlign = 'start';
+    grid.settings.menu = false;
+    await settle();
+    expect([person.dataset.align, person.dataset.buttons]).toEqual([undefined, undefined]);
   });
 
   it('a band hides with all its columns, and shrinks to those that show; its own `hidden` hides them all', async () => {

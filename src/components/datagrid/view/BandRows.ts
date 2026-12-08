@@ -161,9 +161,13 @@ export class BandRows<T> {
       const text = cols.title(id);
       if (own) put(cellPart, 'aria-label', text);
       else writeText(titlePart, text);
-      css(titlePart, 'text-align', cols.bandAlign(id));
+      const align = cols.bandAlign(id);
+      css(titlePart, 'text-align', align);
       const menu = host.hasMenu(id);
       kept(buttonPart, !!menu);
+      // As a column's header: the caption on its edge, the menu button over the other side, its room kept while it shows.
+      put(cellPart, 'data-align', align === 'start' ? null : align);
+      put(cellPart, 'data-buttons', menu ? '1' : null);
       put(buttonPart, 'aria-label', grid.text('gridColumnMenu', { title: text }));
     };
     this.drawers.set(id, draw);

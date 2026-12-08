@@ -1,16 +1,43 @@
 /* Badge: a pill with a short text or a count, or a dot. Only the layout is here: the badge is a unit of its schema
    (`$units`), painted by units.css per look (solid, subtle, outline) and tone. On a corner (`data-position`) its
    middle sits on the outer corner of its anchor (its border, measured, is stepped over), moved in by `offset`. */
+
+/* The size of the text and the height of the lines of what a badge stands in, resolved there (a length in px). */
+@property --_around-font-size {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --_around-line-height {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
 @layer mx.components {
   .mx-badge {
     display: inline-flex;
     box-sizing: border-box;
     align-items: center;
     justify-content: center;
-    vertical-align: middle;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
     user-select: none;
+  }
+
+  /* In a line of text the badge sits in the middle of the line: an empty piece of that text, as tall as its line, in
+     the middle of the badge gives the badge its baseline, which stands on the text's. The line keeps its height and
+     the text its place; `vertical-align: middle` would set it on half the height of a small letter instead. */
+  :where(:has(> .mx-badge:not([data-position]))) {
+    --_around-font-size: 1em;
+    --_around-line-height: 1lh;
+  }
+
+  .mx-badge:not([data-position])::before {
+    content: '\200b';
+    font-size: var(--_around-font-size);
+    line-height: var(--_around-line-height);
   }
 
   .mx-badge[data-size='sm'] {

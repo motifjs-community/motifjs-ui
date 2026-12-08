@@ -14,12 +14,14 @@ export default function Programmatic() {
   };
 
   return (
-    <>
+    <Stack gap="sm" align="start">
       <Calendar x-model={() => form.day} showWeekNumbers showTodayButton />
       <output class="cal-day">{() => (form.day ? form.day.toDateString() : '—')}</output>
-      <Button text="Add a calendar programmatically" variant="outline" onclick={addProgrammatic} />
-      <output class="cal-made">{() => form.result}</output>
+      <Stack orientation="horizontal" wrap align="center">
+        <Button text="Add a calendar programmatically" variant="outline" onclick={addProgrammatic} />
+        <output class="cal-made">{() => form.result}</output>
+      </Stack>
       <Stack orientation="horizontal" wrap align="center" ref={(c: Stack) => (host = c)} />
-    </>
+    </Stack>
   );
 }

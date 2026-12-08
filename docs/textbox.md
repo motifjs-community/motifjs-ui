@@ -89,10 +89,10 @@ export default function VariantsAndSizes() {
   return (
     <>
       {VARIANTS.map((variant) => (
-        <Stack key={variant} orientation="horizontal" wrap align="center">
-          <TextBox label={`${variant} sm`} variant={variant} size="sm" placeholder="Small" />
-          <TextBox label={`${variant} md`} variant={variant} placeholder="Medium" />
-          <TextBox label={`${variant} lg`} variant={variant} size="lg" placeholder="Large" />
+        <Stack key={variant} orientation="horizontal" wrap align="control">
+          <TextBox label={`${variant} sm`} variant={variant} size="sm" placeholder="Small" style="inline-size: 12rem" />
+          <TextBox label={`${variant} md`} variant={variant} placeholder="Medium" style="inline-size: 12rem" />
+          <TextBox label={`${variant} lg`} variant={variant} size="lg" placeholder="Large" style="inline-size: 12rem" />
         </Stack>
       ))}
     </>
@@ -182,12 +182,12 @@ export default function Masks() {
   const s = reactive({ phone: '', iban: '', plate: '' });
   return (
     <>
-      <Stack orientation="horizontal" wrap align="center">
+      <Stack orientation="horizontal" wrap align="control">
         <TextBox label="Phone" type="tel" mask="(000) 000 00 00" x-model={() => s.phone} />
         <output class="tb-phone">{() => `value: "${s.phone}"`}</output>
       </Stack>
       <TextBox label="IBAN" mask="TR00 0000 0000 0000 0000 0000 00" maskValue="formatted" stretch x-model={() => s.iban} />
-      <Stack orientation="horizontal" wrap align="center">
+      <Stack orientation="horizontal" wrap align="control">
         <TextBox label="Plate" mask="00 LLL 099" maskChars={{ L: { test: /\p{L}/u, transform: 'upper' } }} x-model={() => s.plate} />
         <output>{() => `value: "${s.plate}"`}</output>
       </Stack>
@@ -276,17 +276,17 @@ export default function CheckPanel() {
 
 ```tsx
 import { reactive } from '@motifx/core';
-import { Button, TextBox } from '@motifx-community/ui';
+import { Button, Stack, TextBox } from '@motifx-community/ui';
 
 /** Read-only and disabled, both following state. */
 export default function ReadOnly() {
   const s = reactive({ editing: true });
   return (
-    <>
+    <Stack orientation="horizontal" wrap align="control">
       <Button text="Toggle" variant="outline" onclick={() => (s.editing = !s.editing)} />
       <TextBox label="Read-only" value="#1042" readOnly={() => !s.editing} clearButton />
       <TextBox label="Disabled" value="#1042" enabled={() => s.editing} />
-    </>
+    </Stack>
   );
 }
 ```
@@ -316,7 +316,7 @@ The names of the clear and password buttons and all validation messages come fro
 
 ```tsx
 import { reactive } from '@motifx/core';
-import { Button, uiLocale } from '@motifx-community/ui';
+import { Button, Stack, uiLocale } from '@motifx-community/ui';
 import { kitTexts } from '../../../shared/kit-texts';
 
 /** Switches the texts of every field on the page; errors already shown follow too. */
@@ -327,12 +327,12 @@ export default function Localization() {
     void uiLocale.use(s.lang);
   };
   return (
-    <>
+    <Stack orientation="horizontal" wrap align="center">
       <Button text={() => (s.lang === 'en' ? 'Language: English' : 'Dil: Türkçe')} variant="outline" onclick={toggle} />
       <span>
         Required reads <output class="tb-required">{() => kitTexts.strings.required}</output>
       </span>
-    </>
+    </Stack>
   );
 }
 ```

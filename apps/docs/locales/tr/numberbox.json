@@ -25,7 +25,7 @@
   "One spin button; `data-step=\"up\" | \"down\"`.": "Tek bir spin button; `data-step=\"up\" | \"down\"`.",
   "Units: the spin button group (`stacked`, `inline`, `disabled`), each step (`up`, `down`, `next`, `hover`, `pressed`, `disabled`) and its glyph.": "Unit'ler: spin button group'u (`stacked`, `inline`, `disabled`), her step (`up`, `down`, `next`, `hover`, `pressed`, `disabled`) ve glyph'i.",
   "Where the steps are placed (stacked at the end, or one on each side) and their order.": "Step'lerin yerleşimi (sonda üst üste ya da iki yanda birer tane) ve sıraları.",
-  "The space around stacked spin buttons.": "Üst üste duran spin button'ların çevresindeki boşluk.",
+  "The space above and below stacked spin buttons.": "Üst üste duran spin button'ların üstündeki ve altındaki boşluk.",
   "Everything else works as in TextBox.": "Geri kalan her şey TextBox'taki gibi çalışır.",
   "The number, or `null` when empty. `x-model` provides two-way binding.": "Sayı; boşken `null`. Two-way binding için `x-model` kullanılır.",
   "The limits. Steps stop there, Home and End go there, entered values are kept inside (see `clamp`), and the range is validated.": "Sınırlar. Step'ler burada durur, Home ve End buraya gider, girilen değerler bu aralıkta tutulur (bkz. `clamp`), aralık da doğrulanır.",

@@ -8,7 +8,7 @@ export default class Programmatic extends Component<HTMLDivElement> {
         const stack = new Stack({ gap: 'md' });
         const stop = addShortcut('Mod+K', () => {}, { scope: stack, name: 'code.palette', text: 'Command palette', category: 'Go' });
         stack.motif.setDisposable(stop);
-        const editor = new ShortcutEditor({ height: '10rem', filter: (info) => info.name === 'code.palette' });
+        const editor = new ShortcutEditor({ filter: (info) => info.name === 'code.palette' });
         const give = new Button({
             text: 'Give it Ctrl+Shift+P',
             variant: 'outline',

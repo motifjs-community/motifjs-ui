@@ -42,10 +42,15 @@ export class GroupFooterRow<T> {
   /** A column's cell (one added at run time too; placed by the next `arrange`). */
   addColumn(field: string) {
     if (this.cells.has(field) || !this.model.columnWindow.has(field)) return;
+    this.makeCell(field);
+    this.redraw();
+  }
+
+  private makeCell(field: string): Component<HTMLDivElement> {
     const cell = part<HTMLDivElement>(this.part, 'div', 'mx-data-grid__cell mx-data-grid__summary-cell');
     cell.attr.add({ role: 'gridcell', 'data-field': field });
     this.cells.set(field, cell);
-    this.redraw();
+    return cell;
   }
 
   removeColumn(field: string) {
@@ -78,26 +83,39 @@ export class GroupFooterRow<T> {
     kept(this.part, false);
   }
 
-  /** Puts the cells in display order and numbers the visible ones; while columns are virtual, only the columns drawn have their cell in the row. */
+  /**
+   * Puts the cells in display order and numbers the visible ones; while columns are virtual, only the columns drawn have
+   * their cell in the row. The row is drawn again once, when a cell came into it: the cells that stayed show what they
+   * showed.
+   */
   arrange(visible: string[]) {
     const drawn = this.model.columnWindow;
     const shown = new Set(visible);
     const desired: Component<HTMLDivElement>[] = [];
+    let entered = false;
     visible.forEach((field, i) => {
       if (!drawn.has(field)) return;
-      this.addColumn(field);
-      const cell = this.cells.get(field)!;
+      let cell = this.cells.get(field);
+      if (!cell) {
+        cell = this.makeCell(field);
+        entered = true;
+      } else if (cell.parent !== this.part) entered = true;
       desired.push(cell);
       put(cell, 'aria-colindex', String(i + 1));
     });
     for (const [field, cell] of this.cells) {
       if (shown.has(field) && drawn.has(field)) continue;
+      // A cell taken out before stays as it was left: going over every cell the row ever made, on each frame of a
+      // sideways scroll, would cost more the farther the scroll went.
+      if (!drawn.all && cell.parent !== this.part) continue;
       put(cell, 'aria-colindex', null);
-      if (drawn.all) desired.push(cell);
-      else if (cell.parent === this.part) this.part.controls.silentDetach(cell);
+      if (drawn.all) {
+        if (cell.parent !== this.part) entered = true;
+        desired.push(cell);
+      } else this.part.controls.silentDetach(cell);
     }
     orderControls(this.part, desired);
-    if (!drawn.all) this.redraw();
+    if (entered) this.redraw();
   }
 
   dispose() {

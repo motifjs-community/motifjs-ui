@@ -70,7 +70,7 @@
   .mx-list__header {
     display: flex;
     flex: none;
-    align-items: flex-end;
+    align-items: center;
     block-size: var(--_list-item-height);
   }
 

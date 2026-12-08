@@ -58,7 +58,6 @@
     },
     "header": {
       "padding-inline": { "$value": "{space.4}" },
-      "padding-bottom": { "$value": "{space.1}" },
       "color": { "$value": "{color.fg.secondary}" },
       "font-size": { "$value": "{font.size.body}" },
       "font-weight": { "$value": "{font.weight.medium}" }

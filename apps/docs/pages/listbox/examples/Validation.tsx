@@ -14,20 +14,22 @@ export default function Validation() {
 
   return (
     <>
-      <ListBox
-        label="Sizes"
-        items={['S', 'M', 'L', 'XL']}
-        selectionMode="multiple"
-        required
-        helpText="Pick one or more."
-        validationGroup={group}
-        x-model={() => s.sizes}
-      />
-      <ListBox label="Read-only" items={cities} value="Bursa" readOnly height={4} />
-      <ListBox label="Disabled" items={cities} value="Bursa" enabled={false} height={4} />
-      <Stack orientation="horizontal" wrap align="center">
+      <Stack orientation="horizontal" wrap align="control">
+        <ListBox
+          label="Sizes"
+          items={['S', 'M', 'L', 'XL']}
+          selectionMode="multiple"
+          required
+          helpText="Pick one or more."
+          validationGroup={group}
+          x-model={() => s.sizes}
+        />
         <Button text="Check" variant="outline" onclick={check} />
         <output class="lb-check">{() => s.result}</output>
+      </Stack>
+      <Stack orientation="horizontal" wrap align="control">
+        <ListBox label="Read-only" items={cities} value="Bursa" readOnly height={4} />
+        <ListBox label="Disabled" items={cities} value="Bursa" enabled={false} height={4} />
       </Stack>
     </>
   );

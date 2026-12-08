@@ -1,7 +1,8 @@
+import { reactive } from '@motifx/core';
 import { describe, expect, it } from 'vitest';
 import type { GridColumn } from '../grid-column';
 import type { GridSettings } from '../grid-settings';
-import { ColumnModel } from './ColumnModel';
+import { ColumnModel, STATUS_FIELD } from './ColumnModel';
 import { DEFAULT_SETTINGS } from './default-settings';
 import { Switches } from './Switches';
 
@@ -174,6 +175,38 @@ describe('ColumnModel', () => {
     expect(cols.setHidden('a', true)).toBe(true);
     expect(cols.setHidden('b', true)).toBe(false);
     expect(cols.visible()).toEqual(['b']);
+  });
+
+  it('keeps the display order until what it reads changes, and gives a copy of it', () => {
+    const settings = settingsOf();
+    const cols = new ColumnModel(defs, undefined, settings);
+    let asked = 0;
+    cols.dragWanted = () => {
+      asked++;
+      return false;
+    };
+    const first = cols.visible();
+    first.push('x');
+    expect([cols.visible(), cols.visible(), asked]).toEqual([['id', 'name', 'city', 'amount'], ['id', 'name', 'city', 'amount'], 1]);
+    // The column state, a grid setting, a column's own switch.
+    cols.setHidden('city', true);
+    expect(cols.visible()).toEqual(['id', 'name', 'amount']);
+    settings.view.editable = true;
+    expect(cols.visible()).toEqual([STATUS_FIELD, 'id', 'name', 'amount']);
+    settings.view.editable = false;
+    expect(cols.visible()).toEqual(['id', 'name', 'amount']);
+    cols.features.get('name')!.view.editable = true;
+    expect(cols.visible()).toEqual([STATUS_FIELD, 'id', 'name', 'amount']);
+    // A hook given again, and what it reads.
+    const state = reactive({ grouped: '' });
+    cols.hiddenByGroup = (field) => field === state.grouped;
+    expect(cols.visible()).toEqual([STATUS_FIELD, 'id', 'name', 'amount']);
+    state.grouped = 'name';
+    expect(cols.visible()).toEqual([STATUS_FIELD, 'id', 'amount']);
+    // Once disposed, worked out on each call.
+    cols.dispose();
+    state.grouped = '';
+    expect(cols.visible()).toEqual([STATUS_FIELD, 'id', 'name', 'amount']);
   });
 
   it('round-trips a layout and ignores unknown fields', () => {

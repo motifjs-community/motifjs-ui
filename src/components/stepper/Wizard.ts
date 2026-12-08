@@ -4,6 +4,7 @@ import type { ControlSize } from "../../core/control-size";
 import { part } from "../../core/draw-parts";
 import { onLanguage } from "../../core/on-language";
 import { kept, put } from "../../core/part-writes";
+import { BreakpointFollow, isPerBreakpoint, type Responsive } from "../../core/responsive";
 import { uiLocale } from "../../core/ui-locale";
 import { validateFields } from "../../parts/validation/validate-fields";
 import { Button } from "../button/Button";
@@ -47,6 +48,8 @@ export class Wizard extends Control<HTMLDivElement, WizardProps> {
     done = false;
     shownStep: WizardStep | null = null;
     ready = false;
+    // The room it is laid out in, for an orientation per breakpoint: standing, the stepper needs room beside the pages.
+    breakpoints = new BreakpointFollow(this, () => this.drawOrientation());
 
     constructor(props?: IBaseProp<WizardProps>) {
         super('div', props);
@@ -73,10 +76,7 @@ export class Wizard extends Control<HTMLDivElement, WizardProps> {
 
         this.observeProperty<string | number | null>('value', value => (this.stepper.value = value ?? (value === null ? null : 0)));
         this.observeProperty<boolean>('linear', linear => (this.stepper.linear = linear !== false));
-        this.observeProperty<StepperOrientation>('orientation', o => {
-            this.stepper.orientation = o ?? 'horizontal';
-            put(this, 'data-orientation', o ?? 'horizontal');
-        });
+        this.observeProperty('orientation', () => this.drawOrientation());
         this.observeProperty<StepperLabelPosition>('labelPosition', p => (this.stepper.labelPosition = p ?? 'bottom'));
         this.observeProperty<ControlSize>('size', size => (this.stepper.size = size ?? 'md'));
         this.observeProperty<boolean>('clickable', clickable => (this.stepper.clickable = clickable !== false));
@@ -116,11 +116,24 @@ export class Wizard extends Control<HTMLDivElement, WizardProps> {
     set linear(value: Bind<boolean>) {
         this.assignProperty('linear', value);
     }
-    get orientation(): StepperOrientation {
-        return this.getProperty<StepperOrientation | undefined>('orientation') ?? 'horizontal';
+    get orientation(): Responsive<StepperOrientation> {
+        return this.getProperty<Responsive<StepperOrientation> | undefined>('orientation') ?? 'horizontal';
     }
-    set orientation(value: Bind<StepperOrientation>) {
+    set orientation(value: Bind<Responsive<StepperOrientation>>) {
         this.assignProperty('orientation', value);
+    }
+    /** The orientation drawn now: `orientation` at the breakpoint of the room it is laid out in. */
+    get shownOrientation(): StepperOrientation {
+        const given = this.peekProperty<Responsive<StepperOrientation>>('orientation') ?? 'horizontal';
+        // Standing needs room for the stepper beside the pages: in a room narrower than `sm` it lies above them.
+        const wanted = isPerBreakpoint(given) ? given : given === 'vertical' ? { xs: 'horizontal' as const, sm: 'vertical' as const } : given;
+        return this.breakpoints.pick(wanted) ?? 'horizontal';
+    }
+
+    drawOrientation(): void {
+        const shown = this.shownOrientation;
+        this.stepper.orientation = shown;
+        put(this, 'data-orientation', shown);
     }
     get labelPosition(): StepperLabelPosition {
         return this.getProperty<StepperLabelPosition | undefined>('labelPosition') ?? 'bottom';

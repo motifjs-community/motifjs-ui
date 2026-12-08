@@ -1,6 +1,7 @@
 import type { Bind } from '@motifx/core';
 import type { ControlProps } from '../../core/control';
 import type { ControlSize } from '../../core/control-size';
+import type { Responsive } from '../../core/responsive';
 import type { StepChangedEventArgs } from './step-changed-event-args';
 import type { StepChangingEventArgs } from './step-changing-event-args';
 import type { StepperLabelPosition } from './stepper-label-position';
@@ -20,10 +21,11 @@ export interface WizardProps extends ControlProps {
     /** Steps are taken in order: a step can be reached only after the previous ones. The default is `true`. */
     linear?: Bind<boolean>;
     /**
-     * `horizontal` places the stepper above the pages, and `vertical` places it next to them. The default is
-     * `'horizontal'`.
+     * `horizontal` places the stepper above the pages, and `vertical` places it next to them where the room the
+     * wizard is laid out in is as wide as the `sm` breakpoint, above them where it is narrower. Values per breakpoint
+     * of that room are taken as they are (`{ xs: 'vertical' }` stands everywhere). The default is `'horizontal'`.
      */
-    orientation?: Bind<StepperOrientation>;
+    orientation?: Bind<Responsive<StepperOrientation>>;
     /** The position of the stepper text, in the horizontal orientation only. The default is `'bottom'`. */
     labelPosition?: Bind<StepperLabelPosition>;
     /** The size of the stepper. The default is `'md'`. */

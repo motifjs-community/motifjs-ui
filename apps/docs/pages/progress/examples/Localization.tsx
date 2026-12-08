@@ -12,7 +12,7 @@ export default function Localization() {
   return (
     <>
       <Button text={() => (s.lang === 'en' ? 'Language: English' : 'Dil: Türkçe')} variant="outline" onclick={toggle} />
-      <ProgressBar value={40} showValue locale={() => s.lang} />
+      <ProgressBar value={40} showValue locale={() => s.lang} stretch />
       <span>
         Unlabelled ones are named <output class="pr-loading">{() => kitTexts.strings.loading}</output>
       </span>

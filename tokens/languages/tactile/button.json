@@ -231,11 +231,13 @@
       "accent-disabled": {
         "bg": { "$value": "{color.fill.accent-disabled}" },
         "border-color": { "$value": {"colorSpace": "srgb", "components": [0,0,0], "alpha": 0} },
+        "border-bottom-width": { "$value": "{border.width.1}", "$description": "Flat while it cannot be pressed: its fill reaches under the clear frame, so a thicker edge stood the caption above the middle." },
         "color": { "$value": "{color.fg.on-accent-disabled}" }
       },
       "danger-disabled": {
         "bg": { "$value": "{color.fill.accent-disabled}" },
         "border-color": { "$value": {"colorSpace": "srgb", "components": [0,0,0], "alpha": 0} },
+        "border-bottom-width": { "$value": "{border.width.1}", "$description": "Flat while it cannot be pressed, as accent-disabled." },
         "color": { "$value": "{color.fg.on-accent-disabled}" }
       },
       "outline-disabled": {

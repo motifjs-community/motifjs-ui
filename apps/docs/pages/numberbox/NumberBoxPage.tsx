@@ -82,7 +82,7 @@ const HOOKS = [
 const TOKENS = [
   ['number-box.spin, number-box.step, number-box.glyph', 'Units: the spin button group (`stacked`, `inline`, `disabled`), each step (`up`, `down`, `next`, `hover`, `pressed`, `disabled`) and its glyph.'],
   ['number-box.spin-layout, number-box.spin-order', 'Where the steps are placed (stacked at the end, or one on each side) and their order.'],
-  ['number-box.spin-inset', 'The space around stacked spin buttons.'],
+  ['number-box.spin-inset', 'The space above and below stacked spin buttons.'],
   ['field.*', 'Everything else works as in TextBox.'],
 ];
 

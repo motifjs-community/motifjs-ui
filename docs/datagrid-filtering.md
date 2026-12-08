@@ -260,14 +260,12 @@ export interface Order {
 `FilterEditors.tsx`
 
 ```tsx
-import { Component } from '@motifx/core';
 import { ButtonGroup, DataGrid, NumberBox, type FilterEditorContext, type GridColumn } from '@motifx-community/ui';
 import type { Order } from './order';
 import { columns, makeOrders } from './orders';
 
 /** The status chosen from buttons, written to the filter through the context and redrawn when the filter changes. */
 function statusButtons(ctx: FilterEditorContext<Order>) {
-    const box = new Component<HTMLDivElement>('div');
     const buttons = new ButtonGroup({
         label: 'Status',
         size: 'sm',
@@ -282,8 +280,7 @@ function statusButtons(ctx: FilterEditorContext<Order>) {
         onValueChanged: e => e.byUser && ctx.setValue(e.value)
     });
     ctx.onChanged(value => (buttons.value = (value as string) ?? null));
-    box.controls.add(buttons);
-    return box;
+    return buttons;
 }
 
 /** Each column's own filter editor: buttons for the status, a number box that takes no negative amount. */

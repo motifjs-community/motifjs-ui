@@ -1,6 +1,6 @@
 import { Component } from '@motifx/core';
 import { data } from '@motifx-community/data';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mount, settled } from '../../../tests/helpers';
 import { DataGrid } from './DataGrid';
 import type { DataGridProps } from './data-grid-props';
@@ -193,5 +193,59 @@ describe('DataGrid columns at run time', () => {
     expect(source.filter).toBeNull();
     await grid.dispose();
     source.dispose();
+  });
+
+  it("marks a header's edge, its buttons and a filter on it, for the look", async () => {
+    const grid = await make({ columns: [...columns(), { field: 'city', title: 'City', align: 'center' }], settings: { headerFilter: true } });
+    const header = (field: string) => grid.element.querySelector<HTMLElement>(`[role="columnheader"][data-field="${field}"]`)!;
+    const marks = (field: string) => [header(field).dataset.align ?? null, header(field).dataset.buttons ?? null, header(field).hasAttribute('data-filtered')];
+    expect([marks('id'), marks('name'), marks('city')]).toEqual([
+      ['end', '2', false],
+      [null, '2', false],
+      ['center', '2', false],
+    ]);
+    grid.filters = { city: { values: ['Ankara'] } };
+    grid.settings.menu = false;
+    await settle();
+    expect([marks('name'), marks('city')]).toEqual([
+      [null, '1', false],
+      ['center', '1', true],
+    ]);
+    // No button, no room kept for one, and nothing filtered to show.
+    grid.settings.headerFilter = false;
+    await settle();
+    expect(marks('city')).toEqual(['center', null, false]);
+    await grid.dispose();
+  });
+
+  it('fits a column to its whole title with what stands beside it, the room of its buttons included', async () => {
+    // jsdom lays nothing out: a text is 8 px a letter, a header button 24 px, the sort mark 16 px while it shows.
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      const width = this.classList.contains('mx-measure-text') ? (this.textContent ?? '').length * 8 : 0;
+      return { x: 0, y: 0, left: 0, top: 0, right: width, bottom: 16, width, height: width ? 16 : 0, toJSON: () => ({}) } as DOMRect;
+    });
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(function (this: HTMLElement) {
+      if (this.matches('.mx-data-grid__filter-button, .mx-data-grid__menu-button')) return 24;
+      return this.matches('[data-sort] > .mx-data-grid__sort') ? 16 : 0;
+    });
+    try {
+      const grid = await make({ columns: [...columns(), { field: 'city', title: 'City', align: 'center' }], settings: { headerFilter: true, rowStatus: false } });
+      const width = (field: string) => grid.layout.columns.find((c) => c.field === field)!.width;
+      grid.autoSizeColumns();
+      await settle();
+      // Id: 16 + 2 × 24, wider than its values; Name: 32 + 48; City, centred: 32 + 48 on each side, as under the
+      // pointer. 2 px more for each.
+      expect([width('id'), width('name'), width('city')]).toEqual([66, 82, 130]);
+      // The menu off, the sort mark on: one button and the mark.
+      grid.settings.menu = false;
+      grid.sort = [{ field: 'name', dir: 'asc' }];
+      await settle();
+      grid.autoSizeColumns();
+      await settle();
+      expect(width('name')).toBe(32 + 24 + 16 + 2);
+      await grid.dispose();
+    } finally {
+      vi.restoreAllMocks();
+    }
   });
 });

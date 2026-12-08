@@ -128,13 +128,13 @@ With `acceptCustomValue`, pressing Enter adds text that matches no item as a tag
 
 ```tsx
 import { reactive } from '@motifx/core';
-import { TagBox } from '@motifx-community/ui';
+import { Stack, TagBox } from '@motifx-community/ui';
 
 /** Typed text that matches no item becomes a tag; `customValue` shapes it or turns it down. */
 export default function CustomTags() {
   const issue = reactive({ labels: ['bug'] as string[] });
   return (
-    <>
+    <Stack orientation="horizontal" wrap align="control">
       <TagBox
         label="Labels"
         items={['bug', 'docs', 'feature', 'question']}
@@ -144,7 +144,7 @@ export default function CustomTags() {
         x-model={() => issue.labels}
       />
       <output class="tg-labels">{() => `labels: ${JSON.stringify(issue.labels)}`}</output>
-    </>
+    </Stack>
   );
 }
 ```
@@ -329,12 +329,14 @@ export default function Validation() {
 
   return (
     <>
-      <TagBox label="Reviewers" items={skills} required validationGroup={group} x-model={() => s.reviewers} />
-      <TagBox label="Read-only" items={skills} value={['Go', 'Rust']} readOnly />
-      <TagBox label="Disabled" items={skills} value={['Go', 'Rust']} enabled={false} />
-      <Stack orientation="horizontal" wrap align="center">
+      <Stack orientation="horizontal" wrap align="control">
+        <TagBox label="Reviewers" items={skills} required validationGroup={group} x-model={() => s.reviewers} />
         <Button text="Check" variant="outline" onclick={check} />
         <output class="tg-check">{() => s.result}</output>
+      </Stack>
+      <Stack orientation="horizontal" wrap align="control">
+        <TagBox label="Read-only" items={skills} value={['Go', 'Rust']} readOnly />
+        <TagBox label="Disabled" items={skills} value={['Go', 'Rust']} enabled={false} />
       </Stack>
     </>
   );

@@ -1,4 +1,4 @@
-import { reactive, untracked } from '@motifx/core';
+import { createLazyComputed, reactive, untracked, type LazyComputed } from '@motifx/core';
 import type { BandLayout } from '../band-layout';
 import type { ColumnFeatures } from '../column-features';
 import type { ColumnLayout } from '../column-layout';
@@ -81,6 +81,9 @@ export class ColumnModel<T> {
   private readonly owners = new Map<string, string | null>();
   /** What the last layout applied said of columns the grid did not have; a column added later takes it. */
   private readonly waiting = new Map<string, ColumnLayout>();
+  /** The display order as last worked out, with and without the columns the width hides, and the hooks it was worked out with. */
+  private arrangement: { hooks: readonly unknown[]; shown: LazyComputed<string[]>; listed: LazyComputed<string[]> } | null = null;
+  private disposed = false;
 
   /** Whether something besides editing needs the status column (unsaved changes made in code). */
   statusWanted: () => boolean = () => false;
@@ -790,8 +793,35 @@ export class ColumnModel<T> {
     return shown.filter((f) => hidden.has(f));
   }
 
-  /** Visible fields in display order; `adaptive` leaves out the columns the width hides and adds the "…" column. */
+  /**
+   * Visible fields in display order; `adaptive` leaves out the columns the width hides and adds the "…" column. Worked
+   * out again only when what it reads changed: a sideways scroll asks it many times a frame, and the status column
+   * alone goes over every column.
+   */
   private arranged(adaptive: boolean): string[] {
+    if (this.disposed) return this.arrange(adaptive);
+    // The grid gives the hooks after the layout given was applied, which works the display order out already.
+    const hooks = [this.statusWanted, this.actionsWanted, this.actionsInRow, this.hiddenByGroup, this.expandWanted, this.dragWanted];
+    let made = this.arrangement;
+    if (!made || hooks.some((hook, i) => hook !== made!.hooks[i])) {
+      made?.shown.dispose();
+      made?.listed.dispose();
+      made = { hooks, shown: createLazyComputed(() => this.arrange(true)), listed: createLazyComputed(() => this.arrange(false)) };
+      this.arrangement = made;
+    }
+    // A copy: the callers may change it.
+    return [...(adaptive ? made.shown : made.listed).value];
+  }
+
+  /** Stops keeping the display order (`arranged`); it is worked out on each call after. */
+  dispose() {
+    this.arrangement?.shown.dispose();
+    this.arrangement?.listed.dispose();
+    this.arrangement = null;
+    this.disposed = true;
+  }
+
+  private arrange(adaptive: boolean): string[] {
     const start: string[] = [];
     const free: string[] = [];
     const end: string[] = [];

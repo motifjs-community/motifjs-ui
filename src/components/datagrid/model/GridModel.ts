@@ -180,8 +180,18 @@ export class GridModel<T> {
   ariaRowIndex: (i: number) => number = (i) => i + 1 + this.headRows;
   /** How many rows laid out have their details open (the body tells). */
   openDetailCount: () => number = () => 0;
-  /** The grid's ready actions, by name; the grid fills them in. */
-  builtIns: GridBuiltInActions<T> | null = null;
+  private readyActions: GridBuiltInActions<T> | null = null;
+  /**
+   * The grid's ready actions, by name; the grid fills them in, after the model worked out the columns shown once (the
+   * active column): the actions are asked again then, so the actions column follows the named ones.
+   */
+  get builtIns(): GridBuiltInActions<T> | null {
+    return this.readyActions;
+  }
+  set builtIns(actions: GridBuiltInActions<T> | null) {
+    this.readyActions = actions;
+    this.actionSets.refresh();
+  }
   /** The actions the bars show and the rows they act on. */
   readonly actionSets = new ActionSets<T>(this);
   /** The filter the source had before the grid added its own. */
@@ -1705,6 +1715,7 @@ export class GridModel<T> {
     this.choices.dispose();
     this.selection.dispose();
     this.cellRanges.dispose();
+    this.columns.dispose();
     this.data.dispose();
   }
 

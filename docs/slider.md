@@ -204,13 +204,13 @@ export default function States() {
   const s = reactive({ editable: true, age: 16 });
   return (
     <>
-      <Stack orientation="horizontal" wrap align="center">
-        <Slider label="Small" size="sm" value={30} />
-        <Slider label="Medium" value={50} />
-        <Slider label="Large" size="lg" value={70} />
+      <Stack orientation="horizontal" wrap align="control">
+        <Slider label="Small" size="sm" value={30} style="inline-size: 12rem" />
+        <Slider label="Medium" value={50} style="inline-size: 12rem" />
+        <Slider label="Large" size="lg" value={70} style="inline-size: 12rem" />
       </Stack>
       <Button text="Toggle" variant="outline" onclick={() => (s.editable = !s.editable)} />
-      <Stack orientation="horizontal" wrap align="center">
+      <Stack orientation="horizontal" wrap align="control">
         <Slider label="Read-only" value={30} readOnly={() => !s.editable} />
         <Slider label="Disabled" range value={[20, 60]} enabled={() => s.editable} />
       </Stack>
@@ -247,7 +247,7 @@ The names of the two thumbs in a range come from `uiLocale.strings` (`minimum`, 
 
 ```tsx
 import { reactive } from '@motifx/core';
-import { Button, Slider, uiLocale } from '@motifx-community/ui';
+import { Button, Slider, Stack, uiLocale } from '@motifx-community/ui';
 import { kitTexts } from '../../../shared/kit-texts';
 
 /** Switches the names of the thumbs; the price slider writes its numbers in the chosen language. */
@@ -258,11 +258,13 @@ export default function Localization() {
     void uiLocale.use(s.lang);
   };
   return (
-    <>
-      <Button text={() => (s.lang === 'en' ? 'Language: English' : 'Dil: Türkçe')} variant="outline" onclick={toggle} />
-      <span>
-        The start thumb is named <output class="sl-minimum">{() => kitTexts.strings.minimum}</output>
-      </span>
+    <Stack gap="sm" align="start">
+      <Stack orientation="horizontal" wrap align="center">
+        <Button text={() => (s.lang === 'en' ? 'Language: English' : 'Dil: Türkçe')} variant="outline" onclick={toggle} />
+        <span>
+          The start thumb is named <output class="sl-minimum">{() => kitTexts.strings.minimum}</output>
+        </span>
+      </Stack>
       <Slider
         label={() => (s.lang === 'en' ? 'Price' : 'Fiyat')}
         range
@@ -273,7 +275,7 @@ export default function Localization() {
         locale={() => s.lang}
         format={{ style: 'currency', currency: 'TRY', maximumFractionDigits: 0 }}
       />
-    </>
+    </Stack>
   );
 }
 ```

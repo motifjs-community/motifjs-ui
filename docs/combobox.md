@@ -123,13 +123,17 @@ export default function Programmatic() {
   };
 
   return (
-    <>
-      <ComboBox label="&City" items={cities} x-model={() => form.city} clearButton />
-      <output class="cb-city">{() => `city: ${form.city ?? '—'}`}</output>
-      <Button text="Add a combo box programmatically" variant="outline" onclick={addProgrammatic} />
-      <output class="cb-made">{() => form.result}</output>
+    <Stack>
+      <Stack orientation="horizontal" wrap align="control">
+        <ComboBox label="&City" items={cities} x-model={() => form.city} clearButton />
+        <output class="cb-city">{() => `city: ${form.city ?? '—'}`}</output>
+      </Stack>
+      <Stack orientation="horizontal" wrap align="center">
+        <Button text="Add a combo box programmatically" variant="outline" onclick={addProgrammatic} />
+        <output class="cb-made">{() => form.result}</output>
+      </Stack>
       <Stack orientation="horizontal" wrap align="center" ref={(c: Stack) => (host = c)} />
-    </>
+    </Stack>
   );
 }
 ```
@@ -202,7 +206,7 @@ export class SlowAdapter<T extends object, K> extends data.ArrayAdapter<T, K> {
 
 ```tsx
 import { reactive } from '@motifx/core';
-import { Autocomplete, ComboBox } from '@motifx-community/ui';
+import { Autocomplete, ComboBox, Stack } from '@motifx-community/ui';
 import { cities } from './cities';
 
 /** A combo box that takes text matching no item, and an Autocomplete whose value is the text itself. */
@@ -211,8 +215,10 @@ export default function CustomValues() {
   return (
     <>
       <ComboBox label="Tag" items={['bug', 'feature', 'docs']} acceptCustomValue x-model={() => form.tag} />
-      <Autocomplete label="Search" items={cities} x-model={() => form.query} />
-      <output class="cb-query">{() => `query: "${form.query}"`}</output>
+      <Stack orientation="horizontal" wrap align="control">
+        <Autocomplete label="Search" items={cities} x-model={() => form.query} />
+        <output class="cb-query">{() => `query: "${form.query}"`}</output>
+      </Stack>
     </>
   );
 }
