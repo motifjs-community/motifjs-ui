@@ -15,6 +15,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   that line while its children fit on one line, and wraps when they do not; the stack measures its room and its
   children for it. A row that wraps onto more lines, or runs from the end with `reverse`, cannot share lines: there the
   children's bottom edges meet. `StackAlign` is the new type of `align`.
+- `Toolbox`: a panel of tools in groups, as design surfaces keep beside them. A search box finds a tool by its text,
+  whatever its case and marks; groups open and close (`expandedKeys`, `expand`, `collapse`); a pointer row (`pointer`)
+  stands first in each. A click, Enter or Space arms a tool (`armed`, two-way with `x-model`, `onArmedChanged`) and
+  Escape puts it down; a tool dragged out follows the pointer as an image, and the app decides what a drop does
+  (`onDragStart`, `onDragMove`, `onDrop`, `onDragCancel`, `cancelDrag`). It is one Tab stop, a tree for screen
+  readers. `compact` shows the glyphs in a grid, their texts as tooltips; `'auto'` turns to the grid while a text is
+  cut short. Its tokens are `--mx-toolbox-*`; its texts `toolbox`, `toolboxSearch` and `toolboxNoMatches`.
 
 ### Changed
 

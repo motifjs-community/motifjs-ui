@@ -102,6 +102,7 @@
 @import '../components/diagram/diagram.css';
 @import '../components/scheduler/scheduler.css';
 @import '../components/scheduler/recurrence-editor.css';
+@import '../components/toolbox/toolbox.css';
 /* The units' paint comes after the components: their CSS only places the units. */
 @import '../generated/units.css';
 @import '../generated/places.css';

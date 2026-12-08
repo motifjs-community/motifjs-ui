@@ -13100,6 +13100,158 @@
     margin-inline-start: var(--_toolbar-separator-vertical-margin-inline, 0px);
   }
 
+  .mx-toolbox {
+    gap: var(--_toolbox-container-gap, normal);
+    color: var(--_toolbox-container-color, inherit);
+    font-size: var(--_toolbox-font-size);
+    line-height: var(--_toolbox-line-height);
+  }
+
+  .mx-toolbox__empty {
+    padding-block-start: var(--_toolbox-padding);
+    padding-inline-end: var(--_toolbox-padding);
+    padding-block-end: var(--_toolbox-padding);
+    padding-inline-start: var(--_toolbox-padding);
+    color: var(--_toolbox-empty-color, inherit);
+  }
+
+  .mx-toolbox__header {
+    min-block-size: var(--_toolbox-row-height);
+    padding-inline-end: var(--_toolbox-padding);
+    padding-inline-start: var(--_toolbox-padding);
+    gap: var(--_toolbox-header-gap, normal);
+    border-start-start-radius: var(--_toolbox-header-radius, 0px);
+    border-start-end-radius: var(--_toolbox-header-radius, 0px);
+    border-end-start-radius: var(--_toolbox-header-radius, 0px);
+    border-end-end-radius: var(--_toolbox-header-radius, 0px);
+    outline-style: solid;
+    outline-width: 0px;
+    cursor: default;
+  }
+
+  .mx-toolbox:not([data-searching]) > .mx-toolbox__body > .mx-toolbox__section > .mx-toolbox__header:hover {
+    background-color: var(--_toolbox-header-hover-bg, transparent);
+  }
+
+  .mx-toolbox:not([data-searching]) > .mx-toolbox__body > .mx-toolbox__section > .mx-toolbox__header:active {
+    background-color: var(--_toolbox-header-pressed-bg, var(--_toolbox-header-hover-bg, transparent));
+  }
+
+  .mx-toolbox__section:focus-visible > .mx-toolbox__header {
+    box-shadow: var(--_toolbox-header-focus-glow, 0 0 #0000), 0 0 #0000;
+    outline-width: var(--_toolbox-header-focus-outline-width, 0px);
+    outline-color: var(--_toolbox-header-focus-outline-color, currentcolor);
+    outline-offset: var(--_toolbox-header-focus-outline-offset, 0px);
+  }
+
+  .mx-toolbox__caret {
+    inline-size: var(--_toolbox-caret-plate);
+    block-size: var(--_toolbox-caret-plate);
+    color: var(--_toolbox-caret-color, inherit);
+  }
+
+  .mx-toolbox__caret > .mx-glyph {
+    --_icon: var(--_toolbox-caret-icon-icon, none);
+  }
+
+  .mx-toolbox__header-text {
+    font-weight: var(--_toolbox-header-text-font-weight, inherit);
+  }
+
+  .mx-toolbox__tool {
+    min-block-size: var(--_toolbox-row-height);
+    padding-inline-end: var(--_toolbox-padding);
+    padding-inline-start: calc(var(--_toolbox-padding) + var(--_toolbox-indent));
+    gap: var(--_toolbox-tool-gap, normal);
+    border-start-start-radius: var(--_toolbox-tool-radius, 0px);
+    border-start-end-radius: var(--_toolbox-tool-radius, 0px);
+    border-end-start-radius: var(--_toolbox-tool-radius, 0px);
+    border-end-end-radius: var(--_toolbox-tool-radius, 0px);
+    outline-style: solid;
+    outline-width: 0px;
+    cursor: default;
+  }
+
+  .mx-toolbox__tool:not([data-disabled], [data-armed]):hover {
+    background-color: var(--_toolbox-tool-hover-bg, transparent);
+  }
+
+  .mx-toolbox__tool:not([data-disabled], [data-armed]):active {
+    background-color: var(--_toolbox-tool-pressed-bg, var(--_toolbox-tool-hover-bg, transparent));
+  }
+
+  .mx-toolbox__tool[data-armed] {
+    background-color: var(--_toolbox-tool-armed-bg, transparent);
+    box-shadow: var(--_toolbox-tool-armed-glow, 0 0 #0000), var(--_toolbox-tool-armed-shadow, 0 0 #0000);
+    color: var(--_toolbox-tool-armed-color, inherit);
+  }
+
+  .mx-toolbox__tool[data-armed]:not([data-disabled]):hover {
+    background-color: var(--_toolbox-tool-armed-hover-bg, var(--_toolbox-tool-armed-bg, transparent));
+  }
+
+  .mx-toolbox__tool:focus-visible {
+    box-shadow: var(--_toolbox-tool-focus-glow, 0 0 #0000), 0 0 #0000;
+    outline-width: var(--_toolbox-tool-focus-outline-width, 0px);
+    outline-color: var(--_toolbox-tool-focus-outline-color, currentcolor);
+    outline-offset: var(--_toolbox-tool-focus-outline-offset, 0px);
+  }
+
+  .mx-toolbox__tool[data-dragging] {
+    opacity: var(--_toolbox-tool-dragging-opacity, 1);
+  }
+
+  .mx-toolbox__tool[data-disabled] {
+    color: var(--_toolbox-tool-disabled-color, inherit);
+  }
+
+  .mx-toolbox__tool[data-armed]::before {
+    inline-size: var(--_toolbox-indicator-width, auto);
+    block-size: var(--_toolbox-indicator-height, auto);
+    margin-block-start: auto;
+    margin-inline-end: var(--_toolbox-indicator-margin-end, 0px);
+    margin-block-end: auto;
+    background-color: var(--_toolbox-indicator-bg, transparent);
+    border-start-start-radius: var(--_toolbox-indicator-radius, 0px);
+    border-start-end-radius: var(--_toolbox-indicator-radius, 0px);
+    border-end-start-radius: var(--_toolbox-indicator-radius, 0px);
+    border-end-end-radius: var(--_toolbox-indicator-radius, 0px);
+  }
+
+  .mx-toolbox__icon {
+    inline-size: var(--_toolbox-icon-size, auto);
+    block-size: var(--_toolbox-icon-size, auto);
+  }
+
+  .mx-toolbox__group-empty {
+    padding-block-start: var(--_toolbox-group-empty-padding-block, 0px);
+    padding-inline-end: var(--_toolbox-padding);
+    padding-block-end: var(--_toolbox-group-empty-padding-block, 0px);
+    padding-inline-start: calc(var(--_toolbox-padding) + var(--_toolbox-indent));
+    color: var(--_toolbox-group-empty-color, inherit);
+  }
+
+  .mx-toolbox__drag {
+    min-block-size: var(--_toolbox-row-height);
+    padding-inline-end: var(--_toolbox-padding);
+    padding-inline-start: var(--_toolbox-padding);
+    gap: var(--_toolbox-drag-gap, normal);
+    background-color: var(--_toolbox-drag-bg, transparent);
+    border-start-start-radius: var(--_toolbox-drag-radius, 0px);
+    border-start-end-radius: var(--_toolbox-drag-radius, 0px);
+    border-end-start-radius: var(--_toolbox-drag-radius, 0px);
+    border-end-end-radius: var(--_toolbox-drag-radius, 0px);
+    box-shadow: var(--_toolbox-drag-shadow, none);
+    opacity: var(--_toolbox-drag-opacity, 1);
+    color: var(--_toolbox-drag-color, inherit);
+    font-size: var(--_toolbox-font-size);
+    line-height: var(--_toolbox-line-height);
+  }
+
+  .mx-toolbox__ghost[data-target='none'] > .mx-toolbox__drag {
+    opacity: var(--_toolbox-drag-refused-opacity, var(--_toolbox-drag-opacity, 1));
+  }
+
   :where(.mx-tooltip) {
     max-inline-size: var(--_tooltip-surface-max-width, none);
     padding-block-start: var(--_tooltip-surface-padding-block, 0px);

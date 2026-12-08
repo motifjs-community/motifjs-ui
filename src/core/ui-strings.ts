@@ -573,6 +573,12 @@ export interface UiStrings {
   toolbarCustomize: string;
   toolbarReset: string;
   toolbarUnnamed: string;
+  /** The name a toolbox's list of tools is read with when it is given none. */
+  toolbox: string;
+  /** A toolbox's search box: its label (read, not shown) and its placeholder. */
+  toolboxSearch: string;
+  /** What a toolbox says when no tool matches its search. */
+  toolboxNoMatches: string;
   /** MenuBar, RibbonMenu and ContextMenu: sending a command to a toolbar (`{name}` is the toolbar's). */
   menuBarAddToToolbar: string;
   menuBarRemoveFromToolbar: string;

@@ -5222,6 +5222,62 @@
     --_toolbar-bar-padding-inline: var(--mx-toolbar-bar-padding-inline);
   }
 
+  .mx-toolbox, .mx-toolbox__ghost {
+    --_toolbox-row-height: var(--mx-toolbox-row-height);
+    --_toolbox-padding: var(--mx-toolbox-padding);
+    --_toolbox-indent: var(--mx-toolbox-indent);
+    --_toolbox-font-size: var(--mx-toolbox-font-size);
+    --_toolbox-line-height: var(--mx-toolbox-line-height);
+    --_toolbox-caret-plate: var(--mx-toolbox-caret-plate);
+    --_toolbox-caret-rotate-open: var(--mx-toolbox-caret-rotate-open);
+    --_toolbox-cell-size: var(--mx-toolbox-cell-size);
+    --_toolbox-cell-gap: var(--mx-toolbox-cell-gap);
+    --_toolbox-container-gap: var(--mx-toolbox-container-gap);
+    --_toolbox-container-color: var(--mx-toolbox-container-color);
+    --_toolbox-empty-color: var(--mx-toolbox-empty-color);
+    --_toolbox-header-gap: var(--mx-toolbox-header-gap);
+    --_toolbox-header-radius: var(--mx-toolbox-header-radius);
+    --_toolbox-header-hover-bg: var(--mx-toolbox-header-hover-bg);
+    --_toolbox-header-pressed-bg: var(--mx-toolbox-header-pressed-bg);
+    --_toolbox-header-focus-glow: var(--mx-toolbox-header-focus-glow);
+    --_toolbox-header-focus-outline-width: var(--mx-toolbox-header-focus-outline-width);
+    --_toolbox-header-focus-outline-color: var(--mx-toolbox-header-focus-outline-color);
+    --_toolbox-header-focus-outline-offset: var(--mx-toolbox-header-focus-outline-offset);
+    --_toolbox-caret-color: var(--mx-toolbox-caret-color);
+    --_toolbox-caret-icon-icon: var(--mx-toolbox-caret-icon-icon);
+    --_toolbox-header-text-font-weight: var(--mx-toolbox-header-text-font-weight);
+    --_toolbox-tool-gap: var(--mx-toolbox-tool-gap);
+    --_toolbox-tool-radius: var(--mx-toolbox-tool-radius);
+    --_toolbox-tool-hover-bg: var(--mx-toolbox-tool-hover-bg);
+    --_toolbox-tool-pressed-bg: var(--mx-toolbox-tool-pressed-bg);
+    --_toolbox-tool-armed-bg: var(--mx-toolbox-tool-armed-bg);
+    --_toolbox-tool-armed-shadow: var(--mx-toolbox-tool-armed-shadow);
+    --_toolbox-tool-armed-glow: var(--mx-toolbox-tool-armed-glow);
+    --_toolbox-tool-armed-color: var(--mx-toolbox-tool-armed-color);
+    --_toolbox-tool-armed-hover-bg: var(--mx-toolbox-tool-armed-hover-bg);
+    --_toolbox-tool-focus-glow: var(--mx-toolbox-tool-focus-glow);
+    --_toolbox-tool-focus-outline-width: var(--mx-toolbox-tool-focus-outline-width);
+    --_toolbox-tool-focus-outline-color: var(--mx-toolbox-tool-focus-outline-color);
+    --_toolbox-tool-focus-outline-offset: var(--mx-toolbox-tool-focus-outline-offset);
+    --_toolbox-tool-dragging-opacity: var(--mx-toolbox-tool-dragging-opacity);
+    --_toolbox-tool-disabled-color: var(--mx-toolbox-tool-disabled-color);
+    --_toolbox-indicator-width: var(--mx-toolbox-indicator-width);
+    --_toolbox-indicator-height: var(--mx-toolbox-indicator-height);
+    --_toolbox-indicator-margin-end: var(--mx-toolbox-indicator-margin-end);
+    --_toolbox-indicator-bg: var(--mx-toolbox-indicator-bg);
+    --_toolbox-indicator-radius: var(--mx-toolbox-indicator-radius);
+    --_toolbox-icon-size: var(--mx-toolbox-icon-size);
+    --_toolbox-group-empty-padding-block: var(--mx-toolbox-group-empty-padding-block);
+    --_toolbox-group-empty-color: var(--mx-toolbox-group-empty-color);
+    --_toolbox-drag-gap: var(--mx-toolbox-drag-gap);
+    --_toolbox-drag-bg: var(--mx-toolbox-drag-bg);
+    --_toolbox-drag-color: var(--mx-toolbox-drag-color);
+    --_toolbox-drag-radius: var(--mx-toolbox-drag-radius);
+    --_toolbox-drag-shadow: var(--mx-toolbox-drag-shadow);
+    --_toolbox-drag-opacity: var(--mx-toolbox-drag-opacity);
+    --_toolbox-drag-refused-opacity: var(--mx-toolbox-drag-refused-opacity);
+  }
+
   .mx-tooltip {
     --_tooltip-offset: var(--mx-tooltip-offset);
     --_tooltip-enter-offset: var(--mx-tooltip-enter-offset);

@@ -39864,6 +39864,398 @@
     "value": "0.25rem"
   },
   {
+    "name": "toolbox.row-height",
+    "cssVar": "--mx-toolbox-row-height",
+    "type": "dimension",
+    "ref": "control.height.sm",
+    "value": "1.5rem"
+  },
+  {
+    "name": "toolbox.padding",
+    "cssVar": "--mx-toolbox-padding",
+    "type": "dimension",
+    "ref": "control.padding.sm",
+    "value": "0.5rem"
+  },
+  {
+    "name": "toolbox.indent",
+    "cssVar": "--mx-toolbox-indent",
+    "type": "dimension",
+    "ref": "space.5",
+    "value": "1.25rem"
+  },
+  {
+    "name": "toolbox.font-size",
+    "cssVar": "--mx-toolbox-font-size",
+    "type": "dimension",
+    "ref": "font.size.body",
+    "value": "0.875rem"
+  },
+  {
+    "name": "toolbox.line-height",
+    "cssVar": "--mx-toolbox-line-height",
+    "type": "dimension",
+    "ref": "font.line.body",
+    "value": "1.25rem"
+  },
+  {
+    "name": "toolbox.caret-plate",
+    "cssVar": "--mx-toolbox-caret-plate",
+    "type": "dimension",
+    "ref": "icon.size.md",
+    "value": "1rem"
+  },
+  {
+    "name": "toolbox.caret-rotate-open",
+    "cssVar": "--mx-toolbox-caret-rotate-open",
+    "type": "angle",
+    "ref": null,
+    "value": "90deg"
+  },
+  {
+    "name": "toolbox.cell-size",
+    "cssVar": "--mx-toolbox-cell-size",
+    "type": "dimension",
+    "ref": "control.height.md",
+    "value": "2rem"
+  },
+  {
+    "name": "toolbox.cell-gap",
+    "cssVar": "--mx-toolbox-cell-gap",
+    "type": "dimension",
+    "ref": "space.1",
+    "value": "0.25rem"
+  },
+  {
+    "name": "toolbox.search.variant",
+    "cssVar": "--mx-toolbox-search-variant",
+    "type": "keyword",
+    "ref": null,
+    "value": "outline"
+  },
+  {
+    "name": "toolbox.search.label-mode",
+    "cssVar": "--mx-toolbox-search-label-mode",
+    "type": "keyword",
+    "ref": null,
+    "value": "hidden"
+  },
+  {
+    "name": "toolbox.search.size",
+    "cssVar": "--mx-toolbox-search-size",
+    "type": "keyword",
+    "ref": null,
+    "value": "sm"
+  },
+  {
+    "name": "toolbox.container.gap",
+    "cssVar": "--mx-toolbox-container-gap",
+    "type": "dimension",
+    "ref": "space.2",
+    "value": "0.5rem"
+  },
+  {
+    "name": "toolbox.container.color",
+    "cssVar": "--mx-toolbox-container-color",
+    "type": "color",
+    "ref": "color.fg.primary",
+    "value": "#1d1c1a"
+  },
+  {
+    "name": "toolbox.empty.color",
+    "cssVar": "--mx-toolbox-empty-color",
+    "type": "color",
+    "ref": "color.fg.secondary",
+    "value": "#5e5c55"
+  },
+  {
+    "name": "toolbox.header.gap",
+    "cssVar": "--mx-toolbox-header-gap",
+    "type": "dimension",
+    "ref": "space.1",
+    "value": "0.25rem"
+  },
+  {
+    "name": "toolbox.header.radius",
+    "cssVar": "--mx-toolbox-header-radius",
+    "type": "dimension",
+    "ref": "item.radius",
+    "value": "0.25rem"
+  },
+  {
+    "name": "toolbox.header.hover.bg",
+    "cssVar": "--mx-toolbox-header-hover-bg",
+    "type": "color",
+    "ref": "color.fill.subtle.secondary",
+    "value": "rgb(0 0 0 / 0.0373)"
+  },
+  {
+    "name": "toolbox.header.pressed.bg",
+    "cssVar": "--mx-toolbox-header-pressed-bg",
+    "type": "color",
+    "ref": "color.fill.subtle.secondary",
+    "value": "rgb(0 0 0 / 0.0373)"
+  },
+  {
+    "name": "toolbox.header.focus.glow",
+    "cssVar": "--mx-toolbox-header-focus-glow",
+    "type": "shadow",
+    "ref": "focus.ring.halo-inset",
+    "value": "inset 0px 0px 0px 3px rgb(255 255 255 / 0.7)"
+  },
+  {
+    "name": "toolbox.header.focus.outline-width",
+    "cssVar": "--mx-toolbox-header-focus-outline-width",
+    "type": "dimension",
+    "ref": "focus.ring.width",
+    "value": "2px"
+  },
+  {
+    "name": "toolbox.header.focus.outline-color",
+    "cssVar": "--mx-toolbox-header-focus-outline-color",
+    "type": "color",
+    "ref": "focus.ring.color",
+    "value": "#1d1c1a"
+  },
+  {
+    "name": "toolbox.header.focus.outline-offset",
+    "cssVar": "--mx-toolbox-header-focus-outline-offset",
+    "type": "dimension",
+    "ref": null,
+    "value": "calc(2px * -1)"
+  },
+  {
+    "name": "toolbox.caret.color",
+    "cssVar": "--mx-toolbox-caret-color",
+    "type": "color",
+    "ref": "color.fg.secondary",
+    "value": "#5e5c55"
+  },
+  {
+    "name": "toolbox.caret-icon.icon",
+    "cssVar": "--mx-toolbox-caret-icon-icon",
+    "type": "icon",
+    "ref": null,
+    "value": "var(--mx-icon-chevron-end)"
+  },
+  {
+    "name": "toolbox.header-text.font-weight",
+    "cssVar": "--mx-toolbox-header-text-font-weight",
+    "type": "fontWeight",
+    "ref": "font.weight.semibold",
+    "value": "600"
+  },
+  {
+    "name": "toolbox.tool.gap",
+    "cssVar": "--mx-toolbox-tool-gap",
+    "type": "dimension",
+    "ref": "space.2",
+    "value": "0.5rem"
+  },
+  {
+    "name": "toolbox.tool.radius",
+    "cssVar": "--mx-toolbox-tool-radius",
+    "type": "dimension",
+    "ref": "item.radius",
+    "value": "0.25rem"
+  },
+  {
+    "name": "toolbox.tool.hover.bg",
+    "cssVar": "--mx-toolbox-tool-hover-bg",
+    "type": "color",
+    "ref": "color.fill.subtle.secondary",
+    "value": "rgb(0 0 0 / 0.0373)"
+  },
+  {
+    "name": "toolbox.tool.pressed.bg",
+    "cssVar": "--mx-toolbox-tool-pressed-bg",
+    "type": "color",
+    "ref": "color.fill.subtle.secondary",
+    "value": "rgb(0 0 0 / 0.0373)"
+  },
+  {
+    "name": "toolbox.tool.armed.bg",
+    "cssVar": "--mx-toolbox-tool-armed-bg",
+    "type": "color",
+    "ref": "color.selection.bg",
+    "value": "#f5f4f0"
+  },
+  {
+    "name": "toolbox.tool.armed.shadow",
+    "cssVar": "--mx-toolbox-tool-armed-shadow",
+    "type": "shadow",
+    "ref": "effect.selection",
+    "value": "inset 0px 1px 0px 0px rgb(255 255 255 / 0.7), 0px 1px 0px 0px rgb(0 0 0 / 0.3)"
+  },
+  {
+    "name": "toolbox.tool.armed.glow",
+    "cssVar": "--mx-toolbox-tool-armed-glow",
+    "type": "shadow",
+    "ref": null,
+    "value": "inset 0px 0px 0px 1px rgb(0 0 0 / 0.12)"
+  },
+  {
+    "name": "toolbox.tool.armed.color",
+    "cssVar": "--mx-toolbox-tool-armed-color",
+    "type": "color",
+    "ref": "color.selection.fg",
+    "value": "#1d1c1a"
+  },
+  {
+    "name": "toolbox.tool.armed-hover.bg",
+    "cssVar": "--mx-toolbox-tool-armed-hover-bg",
+    "type": "color",
+    "ref": "color.selection.bg",
+    "value": "#f5f4f0"
+  },
+  {
+    "name": "toolbox.tool.focus.glow",
+    "cssVar": "--mx-toolbox-tool-focus-glow",
+    "type": "shadow",
+    "ref": "focus.ring.halo-inset",
+    "value": "inset 0px 0px 0px 3px rgb(255 255 255 / 0.7)"
+  },
+  {
+    "name": "toolbox.tool.focus.outline-width",
+    "cssVar": "--mx-toolbox-tool-focus-outline-width",
+    "type": "dimension",
+    "ref": "focus.ring.width",
+    "value": "2px"
+  },
+  {
+    "name": "toolbox.tool.focus.outline-color",
+    "cssVar": "--mx-toolbox-tool-focus-outline-color",
+    "type": "color",
+    "ref": "focus.ring.color",
+    "value": "#1d1c1a"
+  },
+  {
+    "name": "toolbox.tool.focus.outline-offset",
+    "cssVar": "--mx-toolbox-tool-focus-outline-offset",
+    "type": "dimension",
+    "ref": null,
+    "value": "calc(2px * -1)"
+  },
+  {
+    "name": "toolbox.tool.dragging.opacity",
+    "cssVar": "--mx-toolbox-tool-dragging-opacity",
+    "type": "number",
+    "ref": null,
+    "value": 0.4
+  },
+  {
+    "name": "toolbox.tool.disabled.color",
+    "cssVar": "--mx-toolbox-tool-disabled-color",
+    "type": "color",
+    "ref": "color.fg.disabled",
+    "value": "#a2a098"
+  },
+  {
+    "name": "toolbox.indicator.width",
+    "cssVar": "--mx-toolbox-indicator-width",
+    "type": "dimension",
+    "ref": "indicator.thickness",
+    "value": "0px"
+  },
+  {
+    "name": "toolbox.indicator.height",
+    "cssVar": "--mx-toolbox-indicator-height",
+    "type": "dimension",
+    "ref": "indicator.length",
+    "value": "0rem"
+  },
+  {
+    "name": "toolbox.indicator.margin-end",
+    "cssVar": "--mx-toolbox-indicator-margin-end",
+    "type": "dimension",
+    "ref": null,
+    "value": "auto"
+  },
+  {
+    "name": "toolbox.indicator.bg",
+    "cssVar": "--mx-toolbox-indicator-bg",
+    "type": "color",
+    "ref": "color.selection.indicator",
+    "value": "rgb(0 0 0 / 0)"
+  },
+  {
+    "name": "toolbox.indicator.radius",
+    "cssVar": "--mx-toolbox-indicator-radius",
+    "type": "dimension",
+    "ref": "indicator.radius",
+    "value": "0px"
+  },
+  {
+    "name": "toolbox.icon.size",
+    "cssVar": "--mx-toolbox-icon-size",
+    "type": "dimension",
+    "ref": "icon.size.md",
+    "value": "1rem"
+  },
+  {
+    "name": "toolbox.group-empty.padding-block",
+    "cssVar": "--mx-toolbox-group-empty-padding-block",
+    "type": "dimension",
+    "ref": "space.1",
+    "value": "0.25rem"
+  },
+  {
+    "name": "toolbox.group-empty.color",
+    "cssVar": "--mx-toolbox-group-empty-color",
+    "type": "color",
+    "ref": "color.fg.secondary",
+    "value": "#5e5c55"
+  },
+  {
+    "name": "toolbox.drag.gap",
+    "cssVar": "--mx-toolbox-drag-gap",
+    "type": "dimension",
+    "ref": "space.2",
+    "value": "0.5rem"
+  },
+  {
+    "name": "toolbox.drag.bg",
+    "cssVar": "--mx-toolbox-drag-bg",
+    "type": "color",
+    "ref": "color.bg.card",
+    "value": "#f5f4f0"
+  },
+  {
+    "name": "toolbox.drag.color",
+    "cssVar": "--mx-toolbox-drag-color",
+    "type": "color",
+    "ref": "color.fg.primary",
+    "value": "#1d1c1a"
+  },
+  {
+    "name": "toolbox.drag.radius",
+    "cssVar": "--mx-toolbox-drag-radius",
+    "type": "dimension",
+    "ref": "radius.md",
+    "value": "0.375rem"
+  },
+  {
+    "name": "toolbox.drag.shadow",
+    "cssVar": "--mx-toolbox-drag-shadow",
+    "type": "shadow",
+    "ref": "elevation.popup",
+    "value": "0px 8px 16px 0px rgb(0 0 0 / 0.14), 0px 0px 2px 0px rgb(0 0 0 / 0.12)"
+  },
+  {
+    "name": "toolbox.drag.opacity",
+    "cssVar": "--mx-toolbox-drag-opacity",
+    "type": "number",
+    "ref": null,
+    "value": 0.9
+  },
+  {
+    "name": "toolbox.drag.refused.opacity",
+    "cssVar": "--mx-toolbox-drag-refused-opacity",
+    "type": "number",
+    "ref": "opacity.disabled",
+    "value": 0.5
+  },
+  {
     "name": "tooltip.offset",
     "cssVar": "--mx-tooltip-offset",
     "type": "dimension",

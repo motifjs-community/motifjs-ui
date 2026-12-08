@@ -1,0 +1,161 @@
+{
+  "toolbox": {
+    "$description": "Toolbox: a search box, groups that open and close, and under each its tools as rows (or glyphs in a grid); the image of a tool dragged out. The sizes and the layout values are plain tokens; every other piece is a unit (`$units`).",
+    "$selector": ".mx-toolbox, .mx-toolbox__ghost",
+    "row-height": { "$type": "dimension", "$description": "A header's and a tool's least height." },
+    "padding": { "$type": "dimension", "$description": "Between a row's sides and what it holds." },
+    "indent": { "$type": "dimension", "$description": "How much further a tool's row starts than its group's header (its caret and the space after it, so the glyph stands under the header's text)." },
+    "font-size": { "$type": "dimension" },
+    "line-height": { "$type": "dimension" },
+    "caret-plate": { "$type": "dimension", "$description": "The caret's plate (the `caret` unit's size)." },
+    "caret-rotate-open": { "$type": "angle", "$description": "The caret's turn while its group is open, left to right (turned the other way right to left)." },
+    "cell-size": { "$type": "dimension", "$description": "Compact: the least width and the height of a glyph's cell; the cells share a row's width." },
+    "cell-gap": { "$type": "dimension", "$description": "Compact: between the cells, and above and below a group's grid." },
+    "$places": {
+      "search": {
+        "$description": "The search box above the groups: its label is read, not shown.",
+        "selector": ".mx-toolbox > .mx-toolbox__search",
+        "part": "field",
+        "tokens": [
+          "variant",
+          "label-mode",
+          "size"
+        ]
+      }
+    },
+    "$units": {
+      "container": {
+        "$description": "The whole toolbox: the space between the search box and the groups, the text.",
+        "selector": ".mx-toolbox",
+        "defaults": {
+          "font-size": "var(--_toolbox-font-size)",
+          "line-height": "var(--_toolbox-line-height)"
+        }
+      },
+      "body": {
+        "$description": "The scrolling area that holds the groups.",
+        "selector": ".mx-toolbox__body"
+      },
+      "empty": {
+        "$description": "What the toolbox says when it shows no tool: none given, or none matches the search.",
+        "selector": ".mx-toolbox__empty",
+        "defaults": {
+          "padding": "var(--_toolbox-padding)"
+        }
+      },
+      "section": {
+        "$description": "A group: its header, then its tools.",
+        "selector": ".mx-toolbox__section"
+      },
+      "header": {
+        "$description": "A group's header row, with its caret and its text: under the pointer, pressed (not while searching: then every group with a match stays open), focused by the keys.",
+        "selector": ".mx-toolbox__header",
+        "defaults": {
+          "min-height": "var(--_toolbox-row-height)",
+          "padding-inline": "var(--_toolbox-padding)",
+          "cursor": "default"
+        },
+        "states": {
+          "hover": ".mx-toolbox:not([data-searching]) > .mx-toolbox__body > .mx-toolbox__section > .mx-toolbox__header:hover",
+          "pressed": {
+            "selector": ".mx-toolbox:not([data-searching]) > .mx-toolbox__body > .mx-toolbox__section > .mx-toolbox__header:active",
+            "from": "hover"
+          },
+          "focus": ".mx-toolbox__section:focus-visible > .mx-toolbox__header"
+        }
+      },
+      "caret": {
+        "$description": "The caret's plate.",
+        "selector": ".mx-toolbox__caret",
+        "defaults": {
+          "size": "var(--_toolbox-caret-plate)"
+        }
+      },
+      "caret-icon": {
+        "$description": "The caret (turned by `caret-rotate-open` while its group is open).",
+        "selector": ".mx-toolbox__caret > .mx-glyph"
+      },
+      "header-text": {
+        "$description": "A group's text.",
+        "selector": ".mx-toolbox__header-text"
+      },
+      "tools": {
+        "$description": "A group's tools: one per row, or the grid of glyphs.",
+        "selector": ".mx-toolbox__tools"
+      },
+      "tool": {
+        "$description": "A tool's row (the pointer's too: `armed` while no tool is): under the pointer, pressed, armed, armed under the pointer, focused by the keys, dragged out (left in its place), disabled. Compact, a cell of the grid.",
+        "selector": ".mx-toolbox__tool",
+        "defaults": {
+          "min-height": "var(--_toolbox-row-height)",
+          "padding-start": "calc(var(--_toolbox-padding) + var(--_toolbox-indent))",
+          "padding-end": "var(--_toolbox-padding)",
+          "cursor": "default"
+        },
+        "states": {
+          "hover": ".mx-toolbox__tool:not([data-disabled], [data-armed]):hover",
+          "pressed": {
+            "selector": ".mx-toolbox__tool:not([data-disabled], [data-armed]):active",
+            "from": "hover"
+          },
+          "armed": ".mx-toolbox__tool[data-armed]",
+          "armed-hover": {
+            "selector": ".mx-toolbox__tool[data-armed]:not([data-disabled]):hover",
+            "from": "armed"
+          },
+          "focus": ".mx-toolbox__tool:focus-visible",
+          "dragging": ".mx-toolbox__tool[data-dragging]",
+          "disabled": ".mx-toolbox__tool[data-disabled]"
+        }
+      },
+      "indicator": {
+        "$description": "The mark on the armed row, centred along it (`margin-start` / `margin-end`: `auto` on one side puts it on the other).",
+        "selector": ".mx-toolbox__tool[data-armed]::before",
+        "defaults": {
+          "margin-block": "auto"
+        }
+      },
+      "icon": {
+        "$description": "A tool's glyph (in the drag image too).",
+        "selector": ".mx-toolbox__icon",
+        "states": {
+          "armed": ".mx-toolbox__tool[data-armed] > .mx-toolbox__icon",
+          "disabled": ".mx-toolbox__tool[data-disabled] > .mx-toolbox__icon"
+        }
+      },
+      "text": {
+        "$description": "A tool's text (read, not shown, in the grid: its tooltip shows it).",
+        "selector": ".mx-toolbox__text",
+        "states": {
+          "armed": ".mx-toolbox__tool[data-armed] > .mx-toolbox__text",
+          "disabled": ".mx-toolbox__tool[data-disabled] > .mx-toolbox__text"
+        }
+      },
+      "group-empty": {
+        "$description": "What a group with no tools says, where it is given.",
+        "selector": ".mx-toolbox__group-empty",
+        "defaults": {
+          "padding-start": "calc(var(--_toolbox-padding) + var(--_toolbox-indent))",
+          "padding-end": "var(--_toolbox-padding)"
+        }
+      },
+      "drag": {
+        "$description": "The image of a tool dragged out, after the pointer: its glyph and its text (`refused`: where the app says a drop would do nothing).",
+        "selector": ".mx-toolbox__drag",
+        "defaults": {
+          "min-height": "var(--_toolbox-row-height)",
+          "padding-inline": "var(--_toolbox-padding)",
+          "font-size": "var(--_toolbox-font-size)",
+          "line-height": "var(--_toolbox-line-height)"
+        },
+        "states": {
+          "refused": ".mx-toolbox__ghost[data-target='none'] > .mx-toolbox__drag"
+        }
+      },
+      "drag-text": {
+        "$description": "The drag image's text.",
+        "selector": ".mx-toolbox__drag-text"
+      }
+    }
+  }
+}

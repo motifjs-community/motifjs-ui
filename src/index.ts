@@ -71,6 +71,7 @@ export * from './components/form';
 export * from './components/layout';
 export * from './components/treeview';
 export * from './components/toolbar';
+export * from './components/toolbox';
 export * from './components/menubar';
 export * from './components/shortcuteditor';
 export * from './components/contextmenu';
