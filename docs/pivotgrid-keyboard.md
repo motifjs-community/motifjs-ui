@@ -1,6 +1,6 @@
 # PivotGrid: Keyboard and accessibility
 
-> PivotGrid · @motifx-community/ui 0.1.0-beta.26
+> PivotGrid · @motifx-community/ui 0.1.0-beta.27
 
 The pivot is one Tab stop; the arrow keys move between its cells and headers, and Enter opens a member. Each cell has a name a screen reader reads in full, and every string comes from the kit's language.
 

@@ -1,6 +1,6 @@
 # Data layer: SOAP and WCF
 
-> Data layer · @motifx-community/data 0.1.0-beta.3
+> Data layer · @motifx-community/data 0.1.0-beta.4
 
 `SoapAdapter` loads and saves rows through a SOAP service, such as a WCF `.svc` endpoint. Each part of the adapter contract calls a service operation, and what the service does not do itself runs in memory.
 

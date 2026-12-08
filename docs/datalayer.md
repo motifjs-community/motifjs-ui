@@ -1,6 +1,6 @@
 # Data layer
 
-> Data layer · @motifx-community/data 0.1.0-beta.3
+> Data layer · @motifx-community/data 0.1.0-beta.4
 
 The data package, `@motifx-community/data`, loads and saves the rows of an application through one contract, whether they are held in memory or served by a REST endpoint, an OData service or a SOAP service. It filters, sorts, groups, summarizes and pivots rows on the backend where the backend supports it, and in memory where it does not.
 

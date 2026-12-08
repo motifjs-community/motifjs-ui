@@ -1,6 +1,6 @@
 # Chart: Candles
 
-> Charts · @motifx-community/ui 0.1.0-beta.26
+> Charts · @motifx-community/ui 0.1.0-beta.27
 
 Candles show the first, highest, lowest and last price for each position.
 

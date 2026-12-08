@@ -1,6 +1,6 @@
 # DataGrid: Master-detail
 
-> DataGrid · @motifx-community/ui 0.1.0-beta.26
+> DataGrid · @motifx-community/ui 0.1.0-beta.27
 
 ## Master-detail
 

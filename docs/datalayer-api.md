@@ -1,6 +1,6 @@
 # Data layer: Custom adapters and API reference
 
-> Data layer · @motifx-community/data 0.1.0-beta.3
+> Data layer · @motifx-community/data 0.1.0-beta.4
 
 Every adapter of the data layer extends `DataAdapter<T, K>` and serves one contract: the same loads, writes, events and errors over any backend. This page shows how to write an adapter of your own and lists the reference of the shared contract: the members of `DataAdapter`, its options, its capabilities, its events, its error codes and the memory helpers behind them. The [`DataSource`](datalayer-source.md#api) and [`ChangeTracker`](datalayer-changes.md#api) references are on their own pages.
 

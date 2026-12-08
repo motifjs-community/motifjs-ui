@@ -1,6 +1,6 @@
 # DataGrid: Grouping and summaries
 
-> DataGrid · @motifx-community/ui 0.1.0-beta.26
+> DataGrid · @motifx-community/ui 0.1.0-beta.27
 
 ## Grouping
 

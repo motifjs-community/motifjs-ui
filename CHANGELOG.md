@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.1.0-beta.27] - 2026-12-09
+
+Needs `@motifx/core` 1.2.0-rc.31, `@motifx-community/data` 0.1.0-beta.4 and `@motifx-community/design-system`
+0.1.0-beta.4.
+
 ### Added
 
 - `Stack`: `align="control"` puts a row of controls on one line, as a form does. The labels above the fields share a
@@ -40,6 +45,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Glyphs `arrow-up`, `arrow-down`, `sort-ascending`, `sort-descending`, `parameter` (two sliders) and `function` (ƒx),
   with their helpers in `core/glyphs` (`arrowUpMark`, `arrowDownMark`, `sortAscendingMark`, `sortDescendingMark`,
   `parameterMark`, `functionMark`).
+- `FormLayout` from a schema: a `writeOnly` field (a password, a key) is edited masked and never shown back. The field
+  starts empty whatever the data holds, and left empty it is not written. Needs `@motifx-community/data` 0.1.0-beta.4.
 
 ### Changed
 

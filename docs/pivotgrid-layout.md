@@ -1,6 +1,6 @@
 # PivotGrid: Totals and layout
 
-> PivotGrid · @motifx-community/ui 0.1.0-beta.26
+> PivotGrid · @motifx-community/ui 0.1.0-beta.27
 
 How the result is laid out: the totals and where they stand, the empty rows and columns, the row headers as a tree or in columns, where several data fields run, which members are open, the menu of the headers and cells, and what a data cell shows. Changing these settings lays the last result out again without loading it.
 

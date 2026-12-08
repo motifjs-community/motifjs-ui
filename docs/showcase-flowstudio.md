@@ -1,6 +1,6 @@
 # Showcase: FlowStudio
 
-> Get started · @motifx-community/ui 0.1.0-beta.26
+> Get started · @motifx-community/ui 0.1.0-beta.27
 
 A studio for workflows, database tables and automations, built with the kit as a standalone MotifJS application: a ribbon whose commands work on the active document, documents with panels docked around them, a solution tree and diagrams. Workflows are checked and run, table diagrams give their SQL, and automations run in the page and give the definition a server runs. What is opened, changed and saved stays in the browser; every workflow, table and automation is made up.
 

@@ -1,6 +1,6 @@
 # Design tokens
 
-> Get started · @motifx-community/ui 0.1.0-beta.26
+> Get started · @motifx-community/ui 0.1.0-beta.27
 
 The token system has five layers. The first four (primitives, design language scales, semantic tokens per theme, and density) come from `@motifx-community/design-system` and are listed here for reference. The fifth layer, component tokens, belongs to this kit: each component has its own tokens, written in `@layer mx.components`, and each one references a design system token. Every design language provides its own value for each component token.
 
@@ -2265,6 +2265,7 @@ Source: `tokens/schema/*.json` for names and types, and `tokens/languages/<langu
 | `drawer.close-button.variant` | `--mx-drawer-close-button-variant` | `` | `ghost` |
 | `drawer.close-button.tone` | `--mx-drawer-close-button-tone` | `` | `standard` |
 | `drawer.close-button.size` | `--mx-drawer-close-button-size` | `` | `sm` |
+| `drawer.list-box.border-width` | `--mx-drawer-list-box-border-width` | `` | `0px` |
 | `drawer.list-box.width` | `--mx-drawer-list-box-width` | `` | `16rem` |
 | `drawer.list-box.box.bg` | `--mx-drawer-list-box-box-bg` | `` | `rgb(0 0 0 / 0)` |
 | `drawer.list-box.box.hover.bg` | `--mx-drawer-list-box-box-hover-bg` | `` | `rgb(0 0 0 / 0)` |
@@ -3581,6 +3582,7 @@ Source: `tokens/schema/*.json` for names and types, and `tokens/languages/<langu
 | `popover.title.color` | `--mx-popover-title-color` | `color.fg.primary` | `#1d1c1a` |
 | `popover.body.padding` | `--mx-popover-body-padding` | `space.3` | `0.75rem` |
 | `popup.offset` | `--mx-popup-offset` | `space.1` | `0.25rem` |
+| `popup.list-box.border-width` | `--mx-popup-list-box-border-width` | `` | `0px` |
 | `popup.list-box.box.bg` | `--mx-popup-list-box-box-bg` | `` | `rgb(0 0 0 / 0)` |
 | `popup.list-box.box.hover.bg` | `--mx-popup-list-box-box-hover-bg` | `` | `rgb(0 0 0 / 0)` |
 | `popup.list-box.box.focus.bg` | `--mx-popup-list-box-box-focus-bg` | `` | `rgb(0 0 0 / 0)` |
@@ -3989,8 +3991,8 @@ Source: `tokens/schema/*.json` for names and types, and `tokens/languages/<langu
 | `ribbon-menu.large-face.gap` | `--mx-ribbon-menu-large-face-gap` | `space.1` | `0.25rem` |
 | `ribbon-menu.large-icon.size` | `--mx-ribbon-menu-large-icon-size` | `` | `2rem` |
 | `ribbon-menu.large-arrow.min-height` | `--mx-ribbon-menu-large-arrow-min-height` | `` | `0px` |
-| `ribbon-menu.large-arrow.padding-top` | `--mx-ribbon-menu-large-arrow-padding-top` | `` | `0px` |
-| `ribbon-menu.large-arrow.padding-bottom` | `--mx-ribbon-menu-large-arrow-padding-bottom` | `space.1` | `0.25rem` |
+| `ribbon-menu.large-arrow.padding-top` | `--mx-ribbon-menu-large-arrow-padding-top` | `` | `0.125rem` |
+| `ribbon-menu.large-arrow.padding-bottom` | `--mx-ribbon-menu-large-arrow-padding-bottom` | `` | `0.125rem` |
 | `ribbon-menu.compact-size` | `--mx-ribbon-menu-compact-size` | `` | `30rem` |
 | `ribbon-menu.picker.variant` | `--mx-ribbon-menu-picker-variant` | `` | `ghost` |
 | `ribbon-menu.picker.tone` | `--mx-ribbon-menu-picker-tone` | `` | `standard` |
@@ -4491,6 +4493,7 @@ Source: `tokens/schema/*.json` for names and types, and `tokens/languages/<langu
 | `sheet.close-button.variant` | `--mx-sheet-close-button-variant` | `` | `ghost` |
 | `sheet.close-button.tone` | `--mx-sheet-close-button-tone` | `` | `standard` |
 | `sheet.close-button.size` | `--mx-sheet-close-button-size` | `` | `sm` |
+| `sheet.list-box.border-width` | `--mx-sheet-list-box-border-width` | `` | `0px` |
 | `sheet.list-box.box.bg` | `--mx-sheet-list-box-box-bg` | `` | `rgb(0 0 0 / 0)` |
 | `sheet.list-box.box.hover.bg` | `--mx-sheet-list-box-box-hover-bg` | `` | `rgb(0 0 0 / 0)` |
 | `sheet.list-box.box.focus.bg` | `--mx-sheet-list-box-box-focus-bg` | `` | `rgb(0 0 0 / 0)` |
@@ -5705,6 +5708,62 @@ Source: `tokens/schema/*.json` for names and types, and `tokens/languages/<langu
 | `toolbar.separator.vertical.height` | `--mx-toolbar-separator-vertical-height` | `border.width.1` | `1px` |
 | `toolbar.separator.vertical.margin-block` | `--mx-toolbar-separator-vertical-margin-block` | `` | `0px` |
 | `toolbar.separator.vertical.margin-inline` | `--mx-toolbar-separator-vertical-margin-inline` | `space.1` | `0.25rem` |
+| `toolbox.row-height` | `--mx-toolbox-row-height` | `control.height.sm` | `1.5rem` |
+| `toolbox.padding` | `--mx-toolbox-padding` | `control.padding.sm` | `0.5rem` |
+| `toolbox.indent` | `--mx-toolbox-indent` | `space.5` | `1.25rem` |
+| `toolbox.font-size` | `--mx-toolbox-font-size` | `font.size.body` | `0.875rem` |
+| `toolbox.line-height` | `--mx-toolbox-line-height` | `font.line.body` | `1.25rem` |
+| `toolbox.caret-plate` | `--mx-toolbox-caret-plate` | `icon.size.md` | `1rem` |
+| `toolbox.caret-rotate-open` | `--mx-toolbox-caret-rotate-open` | `` | `90deg` |
+| `toolbox.cell-size` | `--mx-toolbox-cell-size` | `control.height.md` | `2rem` |
+| `toolbox.cell-gap` | `--mx-toolbox-cell-gap` | `space.1` | `0.25rem` |
+| `toolbox.search.variant` | `--mx-toolbox-search-variant` | `` | `outline` |
+| `toolbox.search.label-mode` | `--mx-toolbox-search-label-mode` | `` | `hidden` |
+| `toolbox.search.size` | `--mx-toolbox-search-size` | `` | `sm` |
+| `toolbox.container.gap` | `--mx-toolbox-container-gap` | `space.2` | `0.5rem` |
+| `toolbox.container.color` | `--mx-toolbox-container-color` | `color.fg.primary` | `#1d1c1a` |
+| `toolbox.empty.color` | `--mx-toolbox-empty-color` | `color.fg.secondary` | `#5e5c55` |
+| `toolbox.header.gap` | `--mx-toolbox-header-gap` | `space.1` | `0.25rem` |
+| `toolbox.header.radius` | `--mx-toolbox-header-radius` | `item.radius` | `0.25rem` |
+| `toolbox.header.hover.bg` | `--mx-toolbox-header-hover-bg` | `color.fill.subtle.secondary` | `rgb(0 0 0 / 0.0373)` |
+| `toolbox.header.pressed.bg` | `--mx-toolbox-header-pressed-bg` | `color.fill.subtle.secondary` | `rgb(0 0 0 / 0.0373)` |
+| `toolbox.header.focus.glow` | `--mx-toolbox-header-focus-glow` | `focus.ring.halo-inset` | `inset 0px 0px 0px 3px rgb(255 255 255 / 0.7)` |
+| `toolbox.header.focus.outline-width` | `--mx-toolbox-header-focus-outline-width` | `focus.ring.width` | `2px` |
+| `toolbox.header.focus.outline-color` | `--mx-toolbox-header-focus-outline-color` | `focus.ring.color` | `#1d1c1a` |
+| `toolbox.header.focus.outline-offset` | `--mx-toolbox-header-focus-outline-offset` | `` | `calc(2px * -1)` |
+| `toolbox.caret.color` | `--mx-toolbox-caret-color` | `color.fg.secondary` | `#5e5c55` |
+| `toolbox.caret-icon.icon` | `--mx-toolbox-caret-icon-icon` | `` | `var(--mx-icon-chevron-end)` |
+| `toolbox.header-text.font-weight` | `--mx-toolbox-header-text-font-weight` | `font.weight.semibold` | `600` |
+| `toolbox.tool.gap` | `--mx-toolbox-tool-gap` | `space.2` | `0.5rem` |
+| `toolbox.tool.radius` | `--mx-toolbox-tool-radius` | `item.radius` | `0.25rem` |
+| `toolbox.tool.hover.bg` | `--mx-toolbox-tool-hover-bg` | `color.fill.subtle.secondary` | `rgb(0 0 0 / 0.0373)` |
+| `toolbox.tool.pressed.bg` | `--mx-toolbox-tool-pressed-bg` | `color.fill.subtle.secondary` | `rgb(0 0 0 / 0.0373)` |
+| `toolbox.tool.armed.bg` | `--mx-toolbox-tool-armed-bg` | `color.selection.bg` | `#f5f4f0` |
+| `toolbox.tool.armed.shadow` | `--mx-toolbox-tool-armed-shadow` | `effect.selection` | `inset 0px 1px 0px 0px rgb(255 255 255 / 0.7), 0px 1px 0px 0px rgb(0 0 0 / 0.3)` |
+| `toolbox.tool.armed.glow` | `--mx-toolbox-tool-armed-glow` | `` | `inset 0px 0px 0px 1px rgb(0 0 0 / 0.12)` |
+| `toolbox.tool.armed.color` | `--mx-toolbox-tool-armed-color` | `color.selection.fg` | `#1d1c1a` |
+| `toolbox.tool.armed-hover.bg` | `--mx-toolbox-tool-armed-hover-bg` | `color.selection.bg` | `#f5f4f0` |
+| `toolbox.tool.focus.glow` | `--mx-toolbox-tool-focus-glow` | `focus.ring.halo-inset` | `inset 0px 0px 0px 3px rgb(255 255 255 / 0.7)` |
+| `toolbox.tool.focus.outline-width` | `--mx-toolbox-tool-focus-outline-width` | `focus.ring.width` | `2px` |
+| `toolbox.tool.focus.outline-color` | `--mx-toolbox-tool-focus-outline-color` | `focus.ring.color` | `#1d1c1a` |
+| `toolbox.tool.focus.outline-offset` | `--mx-toolbox-tool-focus-outline-offset` | `` | `calc(2px * -1)` |
+| `toolbox.tool.dragging.opacity` | `--mx-toolbox-tool-dragging-opacity` | `` | `0.4` |
+| `toolbox.tool.disabled.color` | `--mx-toolbox-tool-disabled-color` | `color.fg.disabled` | `#a2a098` |
+| `toolbox.indicator.width` | `--mx-toolbox-indicator-width` | `indicator.thickness` | `0px` |
+| `toolbox.indicator.height` | `--mx-toolbox-indicator-height` | `indicator.length` | `0rem` |
+| `toolbox.indicator.margin-end` | `--mx-toolbox-indicator-margin-end` | `` | `auto` |
+| `toolbox.indicator.bg` | `--mx-toolbox-indicator-bg` | `color.selection.indicator` | `rgb(0 0 0 / 0)` |
+| `toolbox.indicator.radius` | `--mx-toolbox-indicator-radius` | `indicator.radius` | `0px` |
+| `toolbox.icon.size` | `--mx-toolbox-icon-size` | `icon.size.md` | `1rem` |
+| `toolbox.group-empty.padding-block` | `--mx-toolbox-group-empty-padding-block` | `space.1` | `0.25rem` |
+| `toolbox.group-empty.color` | `--mx-toolbox-group-empty-color` | `color.fg.secondary` | `#5e5c55` |
+| `toolbox.drag.gap` | `--mx-toolbox-drag-gap` | `space.2` | `0.5rem` |
+| `toolbox.drag.bg` | `--mx-toolbox-drag-bg` | `color.bg.card` | `#f5f4f0` |
+| `toolbox.drag.color` | `--mx-toolbox-drag-color` | `color.fg.primary` | `#1d1c1a` |
+| `toolbox.drag.radius` | `--mx-toolbox-drag-radius` | `radius.md` | `0.375rem` |
+| `toolbox.drag.shadow` | `--mx-toolbox-drag-shadow` | `elevation.popup` | `0px 8px 16px 0px rgb(0 0 0 / 0.14), 0px 0px 2px 0px rgb(0 0 0 / 0.12)` |
+| `toolbox.drag.opacity` | `--mx-toolbox-drag-opacity` | `` | `0.9` |
+| `toolbox.drag.refused.opacity` | `--mx-toolbox-drag-refused-opacity` | `opacity.disabled` | `0.5` |
 | `tooltip.offset` | `--mx-tooltip-offset` | `space.1` | `0.25rem` |
 | `tooltip.enter-offset` | `--mx-tooltip-enter-offset` | `` | `0px` |
 | `tooltip.text-align` | `--mx-tooltip-text-align` | `` | `start` |

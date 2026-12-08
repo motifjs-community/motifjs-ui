@@ -1,6 +1,6 @@
 # Data layer: REST
 
-> Data layer · @motifx-community/data 0.1.0-beta.3
+> Data layer · @motifx-community/data 0.1.0-beta.4
 
 `RestAdapter` connects a data source to a REST endpoint: one URL loads, finds, inserts, updates and removes rows over HTTP and JSON. The protocol has a plain default, and every part of it can be replaced to match an existing service.
 

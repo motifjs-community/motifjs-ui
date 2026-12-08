@@ -1,6 +1,6 @@
 # PivotGrid: Field panel and chooser
 
-> PivotGrid · @motifx-community/ui 0.1.0-beta.26
+> PivotGrid · @motifx-community/ui 0.1.0-beta.27
 
 The user arranges the fields: in the field panel over the table, where each kind of field has an area of chips. What the user changes is laid over `fields`; `arrangedFields` reads it, `fieldOption` reads and writes it from code, and `onFieldsChanged` tells every change.
 

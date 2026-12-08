@@ -1,6 +1,6 @@
 # Diagram: Build your own flow designer
 
-> Diagram · @motifx-community/ui 0.1.0-beta.26
+> Diagram · @motifx-community/ui 0.1.0-beta.27
 
 A small flow designer, from a kind of step to a run of the flow: its card, the form of its settings, the data it reads from the steps before it, the checks, the definition a server reads, and the run. The designer is on this page with its code, and each section below takes one piece of it.
 

@@ -1,6 +1,6 @@
 # Showcase: a mail application
 
-> Get started · @motifx-community/ui 0.1.0-beta.26
+> Get started · @motifx-community/ui 0.1.0-beta.27
 
 A mail, calendar, people and tasks application built with the kit as a standalone MotifJS application. The ribbon shows the commands of the active area, the panes are resizable, and messages, events, contacts and tasks can be edited. All data is sample data.
 
