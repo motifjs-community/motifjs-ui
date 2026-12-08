@@ -111,6 +111,50 @@ export default function EnabledPanel() {
 
 `visible` uses the core `hide()` and `show()` methods. A hidden control leaves the page and later returns to the same place with its state intact. If focus was inside, it moves elsewhere first. `tabStop = false` only removes the control from the Tab sequence.
 
+## Content on the edges
+
+`flush` sets a control on the edges of the container it stands in, over the container's padding: on the sides, at the top when it comes first and at the bottom when it comes last. Its own frame and corners give way to the container's, so a list or a grid in a card has no second border.
+
+| Container | Result |
+| --- | --- |
+| `Card` | A control in the content sits on the card's edges, at the top when the card has no header and at the bottom when it has no footer. The card clips it to its corners. See [Card](card.md#flush). |
+| `Panel` | A child sits on the panel's padding. A panel with a frame (`outline`, `card`) keeps its frame, and the child takes the corners inside it. |
+| `GroupBox` | A child sits on the group's padding, under the legend when there is one. |
+| `MxForm` | A control in the content of a window or a dialog sits on the window's edges, under the title bar and over the buttons row. The window clips it. |
+
+Wherever else a control with `flush` stands, what holds it is its frame, and the component that holds it places it. A `ListBox` draws no frame, fill or shadow of its own and keeps no room for one, neither in its border nor in its padding, so its search box and rows line up with what stands beside it (on a container's edges it keeps its padding from the container's frame); a `DataGrid`, `PivotGrid`, `Scheduler`, `Diagram` or `DiagramMap` drops its border and corners. A picker in a `Popover`, for example, gives its list `flush`: the popover is the only frame, and the list lines up with the fields and buttons around it. A container inside the container keeps its own padding: only its own children with `flush` sit on its edges.
+
+```tsx
+import { reactive } from '@motifx/core';
+import { Button, ListBox, Popover, Stack } from '@motifx-community/ui';
+
+const FIELDS = ['Customer', 'Date', 'Amount', 'Status', 'Owner', 'Region'];
+
+/**
+ * A picker in a popover: the popover is the only frame, so its list has `flush`. The list draws no frame of its own
+ * and keeps no room for one, so its search box and rows line up with the buttons under it.
+ */
+export default function FlushPicker() {
+  const s = reactive({ open: false, field: 'Date' as string | null, shown: 'Date' });
+  let button!: Button;
+
+  return (
+    <>
+      <Button ref={(b: Button) => (button = b)} text={() => `Field: ${s.shown}`} variant="outline" />
+      <Popover target={() => button} title="Choose a field" width="18rem" x-model={() => s.open}>
+        <Stack class="ctl-flush-picker">
+          <ListBox flush stretch searchEnabled label="Field" labelMode="hidden" items={FIELDS} x-model={() => s.field} />
+          <Stack orientation="horizontal" justify="end">
+            <Button text="Cancel" variant="outline" onclick={() => (s.open = false)} />
+            <Button text="Apply" tone="accent" onclick={() => ((s.shown = s.field ?? s.shown), (s.open = false))} />
+          </Stack>
+        </Stack>
+      </Popover>
+    </>
+  );
+}
+```
+
 ## Focus
 
 ```tsx
@@ -229,6 +273,7 @@ The base class adds no per-control listeners, and you pay only for what you use.
 | `visible` | `Bind<boolean>` | `true` | `false` hides the control with the core `hide()` method. `true` shows it again with `show()`. |
 | `tabStop` | `Bind<boolean>` | `true` | `false` removes the control from the Tab order. A click or `focus()` still gives it focus. |
 | `tabIndex` | `Bind<number>` | `0` | The order among controls in the same container. Tab visits them in ascending order, and ties follow document order. Leave it unset where you can, because document order is also the reading order for screen readers. See Keyboard and focus. |
+| `flush` | `Bind<boolean>` | `false` | `true`: what holds the control is its frame, so it draws none of its own; a container that knows its edges sets it on them, over its padding. See "Content on the edges". |
 
 ### Properties
 
@@ -241,6 +286,7 @@ The base class adds no per-control listeners, and you pay only for what you use.
 | `disabled` | `boolean` | read/write, reactive | `!enabled`. |
 | `tabIndex` | `number` | read/write, reactive | The position in its container's Tab order. |
 | `tabStop` | `boolean` | read/write, reactive | Writes `tabindex="-1"` on the focus element while `false`, and restores the element's own `tabindex` afterward. |
+| `flush` | `boolean` | read/write, reactive | Writes `data-flush` on the control while `true`. The control gives up its own frame; the container it stands in lays it out. |
 | `parentControl` | `Control \| null` | read-only | The nearest ancestor that is a `Control`, without crossing a window. |
 | `canFocus` | `boolean` | read-only | Indicates that the control is enabled, on the page and focusable right now. |
 | `focused` | `boolean` | read-only | Indicates that the focus element has focus. This is a DOM query and is not reactive. |

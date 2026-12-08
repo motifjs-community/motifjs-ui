@@ -37,5 +37,7 @@
   "Indicates whether the card is selected.": "Card'ın seçili olup olmadığını söyler.",
   "Occurs when the selection changes (`selected`), either by the user or programmatically (`byUser`).": "Seçim değiştiğinde tetiklenir (`selected`); değişiklik kullanıcıdan da programmatic olarak da gelebilir (`byUser`).",
   "The part that holds the content, for adding to it programmatically.": "İçeriği tutan parça; programmatic olarak içerik eklemek için kullanılır.",
-  "The avatar before the titles, if there is one.": "Varsa başlıkların önündeki avatar."
+  "The avatar before the titles, if there is one.": "Varsa başlıkların önündeki avatar.",
+  "A control with `flush` sits on the card's edges over its padding: on the sides, at the top when nothing is above it and at the bottom when nothing is under it. Its own frame and corners give way to the card's, so there is no double border. Every control takes `flush` (see [Control](/control#flush)), and a `Panel`, a `GroupBox` and an `MxForm` window or dialog lay it out the same way.": "`flush` verilmiş control kartın padding'inin üstüne, kenarlarına oturur: yanlarda, üstünde bir şey yoksa üstte, altında bir şey yoksa altta. Kendi çerçevesi ve köşeleri kartınkilere yer bırakır; böylece çift kenarlık olmaz. Her control `flush` alır (bkz. [Control](/control#flush)); `Panel`, `GroupBox` ve bir `MxForm` penceresi ya da dialog'u da onu aynı biçimde yerleştirir.",
+  "Properties shared by all controls. A control in the content with `flush` sits on the card's edges (see [Content on the edges](#flush)).": "Bütün control'lerin ortak property'leri. İçerikte `flush` verilmiş control kartın kenarlarına oturur (bkz. [Kenarlara oturan içerik](#flush))."
 }

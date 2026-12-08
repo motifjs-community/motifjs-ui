@@ -77,5 +77,6 @@
   "Occurs after it closes. `e`: `{ result, reason, source }`, where `reason` is `user` (close button, Escape), `code` or `owner`.": "Kapandıktan sonra tetiklenir. `e`: `{ result, reason, source }`; `reason` değeri `user` (kapatma button'ı, Escape), `code` ya da `owner` olur.",
   "Helper functions": "Yardımcı function'lar",
   "Shows a modal message: `title`, `text`, `buttons` (`ok`, `cancel`, `yes`, `no` or `{ text, result, tone }`), `tone` (`info`, `success`, `caution`, `danger`), `defaultButton` and `host`.": "Modal bir mesaj gösterir: `title`, `text`, `buttons` (`ok`, `cancel`, `yes`, `no` ya da `{ text, result, tone }`), `tone` (`info`, `success`, `caution`, `danger`), `defaultButton` ve `host`.",
-  "Shows OK and Cancel, and resolves to `true` for OK.": "Tamam ve İptal gösterir; Tamam'da `true` ile resolve olur."
+  "Shows OK and Cancel, and resolves to `true` for OK.": "Tamam ve İptal gösterir; Tamam'da `true` ile resolve olur.",
+  "A control with `flush` sits on the window's edges over the padding, under the title bar and over the buttons row (see [Control](/control#flush)).": "`flush` verilmiş control, padding'in üstüne, pencerenin kenarlarına oturur: başlık çubuğunun altında, düğme satırının üstünde (bkz. [Control](/control#flush))."
 }

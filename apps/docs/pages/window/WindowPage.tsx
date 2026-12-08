@@ -160,6 +160,9 @@ import { MxForm, messageBox, confirm, type FormResult } from '@motifx-community/
         <p>
           <Rich text="Content taller than the window scrolls in the content area, its padding scrolling with it. Content that is only a part that scrolls by itself (`DataGrid`, `PivotGrid`, `TreeView`, `ScrollView`, `Scheduler`, `Chat`, `Diagram`, `TabDocumentManager`, `SplitContainer`, `DockPanel`, `TileView` or a scrolling `Panel`) has no padding around it: the part fills the content area, grows with the window, and its scroll bar stands at the window's edge. `padding` sets the space for any content and takes precedence." />
         </p>
+        <p>
+          <Rich text="A control with `flush` sits on the window's edges over the padding, under the title bar and over the buttons row (see [Control](/control#flush))." />
+        </p>
         <Example files={code('GridWindow.tsx')}>
           <GridWindow />
         </Example>

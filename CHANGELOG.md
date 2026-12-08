@@ -22,6 +22,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   (`onDragStart`, `onDragMove`, `onDrop`, `onDragCancel`, `cancelDrag`). It is one Tab stop, a tree for screen
   readers. `compact` shows the glyphs in a grid, their texts as tooltips; `'auto'` turns to the grid while a text is
   cut short. Its tokens are `--mx-toolbox-*`; its texts `toolbox`, `toolboxSearch` and `toolboxNoMatches`.
+- `flush` on every control: `true` sets the control on the edges of the container it stands in, over the container's
+  padding: on the sides, at the top when it comes first and at the bottom when it comes last. Its own frame and corners
+  give way to the container's, so a list or a grid in a card has no second border. A `Card` (its content), a `Panel`, a
+  `GroupBox` and the content of an `MxForm` window or dialog lay it out; a panel or a group with a frame keeps it, and
+  the control takes the corners inside it. Wherever else it stands, what holds it is its frame and the component that
+  holds it places it: a `ListBox` draws no frame, fill or shadow of its own and keeps no room for one, neither in its
+  border nor in its padding, so its search box and rows line up with what stands beside it (on a container's edges it
+  keeps its padding from the container's frame); a `DataGrid`, `PivotGrid`, `Scheduler`, `Diagram` or `DiagramMap`
+  drops its border and corners. The control is marked `data-flush`.
 
 ### Changed
 
@@ -47,6 +56,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   about 0.3 ms a frame on styles instead of about 10 ms, and drops no frames where it dropped one in five. The look
   is unchanged. CSS that gives a row a background of its own no longer reaches its cells; the
   `--mx-datagrid-row-bg` token still does.
+- `ListBox` on a `Drawer`, a `BottomSheet` (and an `ActionSheet`) or a `Popup` draws no fill or shadow of its own, as
+  those surfaces' tokens say (`--mx-drawer-list-box-*`, `--mx-sheet-list-box-*`, `--mx-popup-list-box-*`). The list
+  box's own tokens (`--mx-listbox-field-*`) outweighed what the surface gave, so in the tactile, lilac and lounge looks
+  the list kept its fill and its inset shadow there. Where a surface gives nothing, the list box's own tokens apply as
+  before. Such a list also keeps no room for the frame it does not draw (`--mx-drawer-list-box-border-width`,
+  `--mx-sheet-list-box-border-width`, `--mx-popup-list-box-border-width`, 0 in every look): its box kept a clear border
+  as wide as the frame, so its rows stood 1 px in from where its padding puts them. A list box with `flush` does the
+  same.
 - Docs: the Scheduler's big data examples fill the week the scheduler shows, from its own `firstDayOfWeek`. They
   filled the week from Monday, so where the locale starts the week on a Sunday, on a Sunday only its first day had
   appointments. The browser check of the page runs on a Sunday and looks for appointments on every day.

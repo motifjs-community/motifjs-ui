@@ -30,6 +30,9 @@ describe('Panel', () => {
     expect(el.className).toContain('mx-panel');
     expect(el.dataset.variant).toBe('card');
     expect(el.style.paddingBlockStart).toBe('var(--mx-layout-space-md)');
+    // Handed to a flush child under the panel's own name by the CSS.
+    expect(el.style.getPropertyValue('--_pad-block-start')).toBe('var(--mx-layout-space-md)');
+    expect(el.style.getPropertyValue('--_pad-inline-end')).toBe('var(--mx-layout-space-md)');
     expect(el.hasAttribute('tabindex')).toBe(false);
     expect(el.getAttribute('role')).toBe(null);
 

@@ -15,6 +15,35 @@
     outline: none;
   }
 
+  /* A `flush` list, wherever it stands: what holds it is its frame, so the list draws none of its own (no frame, fill
+     or shadow) and keeps no room for one, neither in its box's border nor in its padding: its search box and rows
+     line up with what stands beside it in the component that holds it and places it. */
+  .mx-list-box[data-flush] {
+    --_ctx-list-box-field-frame-display: none;
+    --_ctx-list-box-field-border-width: 0px;
+    --_ctx-list-box-listbox-box-padding-block: 0px;
+    --_ctx-list-box-listbox-box-padding-inline: 0px;
+    --_ctx-list-box-field-indicator-display: none;
+    --_ctx-list-box-field-box-bg: transparent;
+    --_ctx-list-box-field-box-hover-bg: transparent;
+    --_ctx-list-box-field-box-focus-bg: transparent;
+    --_ctx-list-box-field-box-invalid-hover-bg: transparent;
+    --_ctx-list-box-field-box-invalid-focus-bg: transparent;
+    --_ctx-list-box-field-box-shadow: none;
+    --_ctx-list-box-field-box-focus-shadow: none;
+    --_ctx-list-box-field-box-invalid-focus-shadow: none;
+    --_ctx-list-box-field-box-readonly-focus-shadow: none;
+    --_ctx-list-box-field-box-disabled-shadow: none;
+    --_ctx-list-box-field-box-readonly-invalid-focus-shadow: none;
+  }
+
+  /* On the edges of a Card, a Panel, a GroupBox or an MxForm the container's frame lies right at the list's box, so the
+     list keeps its own padding from it (the list box's tokens). */
+  :is(.mx-card__content, .mx-panel, .mx-group-box, .mx-form__content) > .mx-list-box[data-flush] {
+    --_ctx-list-box-listbox-box-padding-block: initial;
+    --_ctx-list-box-listbox-box-padding-inline: initial;
+  }
+
   /* A disabled list cannot be focused, so it does not scroll either. */
   .mx-list-box[data-disabled] > :where(.mx-field__body) > :where(.mx-field__box) > .mx-list {
     overflow: hidden;

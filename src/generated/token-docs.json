@@ -15774,6 +15774,13 @@
     "value": "sm"
   },
   {
+    "name": "drawer.list-box.border-width",
+    "cssVar": "--mx-drawer-list-box-border-width",
+    "type": "dimension",
+    "ref": null,
+    "value": "0px"
+  },
+  {
     "name": "drawer.list-box.width",
     "cssVar": "--mx-drawer-list-box-width",
     "type": "dimension",
@@ -24993,6 +25000,13 @@
     "value": "0.25rem"
   },
   {
+    "name": "popup.list-box.border-width",
+    "cssVar": "--mx-popup-list-box-border-width",
+    "type": "dimension",
+    "ref": null,
+    "value": "0px"
+  },
+  {
     "name": "popup.list-box.box.bg",
     "cssVar": "--mx-popup-list-box-box-bg",
     "type": "color",
@@ -31364,6 +31378,13 @@
     "type": "keyword",
     "ref": null,
     "value": "sm"
+  },
+  {
+    "name": "sheet.list-box.border-width",
+    "cssVar": "--mx-sheet-list-box-border-width",
+    "type": "dimension",
+    "ref": null,
+    "value": "0px"
   },
   {
     "name": "sheet.list-box.box.bg",

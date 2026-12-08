@@ -7130,6 +7130,50 @@ export default function EnabledPanel() {
 
 `visible` uses the core `hide()` and `show()` methods. A hidden control leaves the page and later returns to the same place with its state intact. If focus was inside, it moves elsewhere first. `tabStop = false` only removes the control from the Tab sequence.
 
+## Content on the edges
+
+`flush` sets a control on the edges of the container it stands in, over the container's padding: on the sides, at the top when it comes first and at the bottom when it comes last. Its own frame and corners give way to the container's, so a list or a grid in a card has no second border.
+
+| Container | Result |
+| --- | --- |
+| `Card` | A control in the content sits on the card's edges, at the top when the card has no header and at the bottom when it has no footer. The card clips it to its corners. See [Card](card.md#flush). |
+| `Panel` | A child sits on the panel's padding. A panel with a frame (`outline`, `card`) keeps its frame, and the child takes the corners inside it. |
+| `GroupBox` | A child sits on the group's padding, under the legend when there is one. |
+| `MxForm` | A control in the content of a window or a dialog sits on the window's edges, under the title bar and over the buttons row. The window clips it. |
+
+Wherever else a control with `flush` stands, what holds it is its frame, and the component that holds it places it. A `ListBox` draws no frame, fill or shadow of its own and keeps no room for one, neither in its border nor in its padding, so its search box and rows line up with what stands beside it (on a container's edges it keeps its padding from the container's frame); a `DataGrid`, `PivotGrid`, `Scheduler`, `Diagram` or `DiagramMap` drops its border and corners. A picker in a `Popover`, for example, gives its list `flush`: the popover is the only frame, and the list lines up with the fields and buttons around it. A container inside the container keeps its own padding: only its own children with `flush` sit on its edges.
+
+```tsx
+import { reactive } from '@motifx/core';
+import { Button, ListBox, Popover, Stack } from '@motifx-community/ui';
+
+const FIELDS = ['Customer', 'Date', 'Amount', 'Status', 'Owner', 'Region'];
+
+/**
+ * A picker in a popover: the popover is the only frame, so its list has `flush`. The list draws no frame of its own
+ * and keeps no room for one, so its search box and rows line up with the buttons under it.
+ */
+export default function FlushPicker() {
+  const s = reactive({ open: false, field: 'Date' as string | null, shown: 'Date' });
+  let button!: Button;
+
+  return (
+    <>
+      <Button ref={(b: Button) => (button = b)} text={() => `Field: ${s.shown}`} variant="outline" />
+      <Popover target={() => button} title="Choose a field" width="18rem" x-model={() => s.open}>
+        <Stack class="ctl-flush-picker">
+          <ListBox flush stretch searchEnabled label="Field" labelMode="hidden" items={FIELDS} x-model={() => s.field} />
+          <Stack orientation="horizontal" justify="end">
+            <Button text="Cancel" variant="outline" onclick={() => (s.open = false)} />
+            <Button text="Apply" tone="accent" onclick={() => ((s.shown = s.field ?? s.shown), (s.open = false))} />
+          </Stack>
+        </Stack>
+      </Popover>
+    </>
+  );
+}
+```
+
 ## Focus
 
 ```tsx
@@ -7248,6 +7292,7 @@ The base class adds no per-control listeners, and you pay only for what you use.
 | `visible` | `Bind<boolean>` | `true` | `false` hides the control with the core `hide()` method. `true` shows it again with `show()`. |
 | `tabStop` | `Bind<boolean>` | `true` | `false` removes the control from the Tab order. A click or `focus()` still gives it focus. |
 | `tabIndex` | `Bind<number>` | `0` | The order among controls in the same container. Tab visits them in ascending order, and ties follow document order. Leave it unset where you can, because document order is also the reading order for screen readers. See Keyboard and focus. |
+| `flush` | `Bind<boolean>` | `false` | `true`: what holds the control is its frame, so it draws none of its own; a container that knows its edges sets it on them, over its padding. See "Content on the edges". |
 
 ### Properties
 
@@ -7260,6 +7305,7 @@ The base class adds no per-control listeners, and you pay only for what you use.
 | `disabled` | `boolean` | read/write, reactive | `!enabled`. |
 | `tabIndex` | `number` | read/write, reactive | The position in its container's Tab order. |
 | `tabStop` | `boolean` | read/write, reactive | Writes `tabindex="-1"` on the focus element while `false`, and restores the element's own `tabindex` afterward. |
+| `flush` | `boolean` | read/write, reactive | Writes `data-flush` on the control while `true`. The control gives up its own frame; the container it stands in lays it out. |
 | `parentControl` | `Control \| null` | read-only | The nearest ancestor that is a `Control`, without crossing a window. |
 | `canFocus` | `boolean` | read-only | Indicates that the control is enabled, on the page and focusable right now. |
 | `focused` | `boolean` | read-only | Indicates that the focus element has focus. This is a DOM query and is not reactive. |
@@ -18361,6 +18407,52 @@ export default function ToolbarAction() {
 }
 ```
 
+## Content on the edges
+
+A control with `flush` sits on the card's edges over its padding: on the sides, at the top when nothing is above it and at the bottom when nothing is under it. Its own frame and corners give way to the card's, so there is no double border. Every control takes `flush` (see [Control](control.md#flush)), and a `Panel`, a `GroupBox` and an `MxForm` window or dialog lay it out the same way.
+
+```tsx
+import { reactive } from '@motifx/core';
+import { Card, DataGrid, ListBox, Stack } from '@motifx-community/ui';
+
+const people = ['Ada Lovelace', 'Grace Hopper', 'Alan Turing', 'Katherine Johnson'];
+
+const rows = [
+  { id: 1, city: 'İzmir', orders: 42 },
+  { id: 2, city: 'Ankara', orders: 37 },
+  { id: 3, city: 'Bursa', orders: 18 }
+];
+
+/**
+ * `flush` sets a control on the card's edges: a list under the header, on the sides and the bottom; a table with
+ * nothing above it, on the top and the sides. Their frames give way to the card's.
+ */
+export default function Flush() {
+  const s = reactive({ person: 'Grace Hopper' as string | null });
+
+  return (
+    <Stack orientation="horizontal" gap="md" align="start" wrap class="card-flush">
+      <Card title="Team" subtitle="4 people" style="inline-size: 18rem">
+        <ListBox flush label="Person" labelMode="hidden" items={people} x-model={() => s.person} />
+      </Card>
+      <Card style="inline-size: 18rem">
+        <DataGrid
+          flush
+          rows={rows}
+          rowKey="id"
+          label="Orders by city"
+          columns={[
+            { field: 'city', title: 'City', flex: 1 },
+            { field: 'orders', title: 'Orders', type: 'number', width: 90 }
+          ]}
+        />
+        <p>Three cities, 97 orders this week.</p>
+      </Card>
+    </Stack>
+  );
+}
+```
+
 ## Sizes
 
 ```tsx
@@ -18435,7 +18527,7 @@ export default function Sizes() {
 | `selectable` | `Bind<boolean>` | `false` | Adds a check box on the top end corner, and clicking the card toggles it. |
 | `selected` | `Bind<boolean>` | `false` | Indicates whether the card is selected. |
 | `onSelectedChanged` | `CardSelectedChangedEventArgs` |  | Occurs when the selection changes (`selected`), either by the user or programmatically (`byUser`). |
-| `enabled, visible, tabStop` | see Control |  | Properties shared by all controls. |
+| `enabled, visible, tabStop, flush` | see Control |  | Properties shared by all controls. A control in the content with `flush` sits on the card's edges (see [Content on the edges](#flush)). |
 
 ### Properties
 
@@ -23780,6 +23872,8 @@ export class RenameForm extends MxForm {
 
 Content taller than the window scrolls in the content area, its padding scrolling with it. Content that is only a part that scrolls by itself (`DataGrid`, `PivotGrid`, `TreeView`, `ScrollView`, `Scheduler`, `Chat`, `Diagram`, `TabDocumentManager`, `SplitContainer`, `DockPanel`, `TileView` or a scrolling `Panel`) has no padding around it: the part fills the content area, grows with the window, and its scroll bar stands at the window's edge. `padding` sets the space for any content and takes precedence.
 
+A control with `flush` sits on the window's edges over the padding, under the title bar and over the buttons row (see [Control](control.md#flush)).
+
 ```tsx
 import type { Component } from '@motifx/core';
 import { Button, DataGrid, MxForm } from '@motifx-community/ui';
@@ -25209,6 +25303,8 @@ export default function GridTracks() {
 
 A plain box with padding, an optional frame and its own scrolling. A scrolling panel is a Tab stop, so it can be scrolled with the keyboard, and `text` provides its name.
 
+A child with `flush` sits on the panel's edges over its padding. A panel with a frame keeps it, and the child takes the corners inside it (see [Control](control.md#flush)).
+
 ```tsx
 import { Panel } from '@motifx-community/ui';
 
@@ -25237,6 +25333,8 @@ export default function Panels() {
 ## GroupBox
 
 A titled frame around related controls. It is a `<fieldset>`, so screen readers announce the group by its title and disabling it disables its content. The `&` key in the title moves focus to the first control, and `collapsible` lets the title show and hide the content.
+
+A child with `flush` sits on the group's edges over its padding, under the title (see [Control](control.md#flush)).
 
 ```tsx
 import { reactive } from '@motifx/core';

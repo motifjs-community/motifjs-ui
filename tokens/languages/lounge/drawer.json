@@ -10,6 +10,7 @@
       "size": { "$value": "sm" }
     },
     "list-box": {
+      "border-width": { "$value": "0px" },
       "width": { "$value": "{field.width}" },
       "box": {
         "bg": { "$value": {"colorSpace": "srgb", "components": [0,0,0], "alpha": 0} },

@@ -103,10 +103,23 @@ describe('component tokens', { timeout: 30_000 }, () => {
 
   it("points a part's slots at a place's tokens inside its selector", () => {
     const css = renderPlaces();
+    const contexts = schema().places.filter((p) => p.context);
+    const read = (selector: string, slot: string) => contexts.some((c) => c.selector === selector && c.tokens.some((t) => `${c.part}.${t}` === slot));
+    let surfaced = 0;
     for (const p of schema().places.filter((p) => !p.context)) {
       expect(css, `${p.component}.${p.place}`).toContain(`  ${p.selector} {\n`);
-      for (const t of p.tokens) expect(css).toContain(`${slotOf(`${p.part}.${t}`)}: var(${varOf(`${p.component}.${p.place}.${t}`)});`);
+      for (const t of p.tokens) {
+        const own = `var(${varOf(`${p.component}.${p.place}.${t}`)})`;
+        // A place on a context's root is the part's own look: what the surface gives comes first.
+        if (read(p.selector, `${p.part}.${t}`)) {
+          surfaced++;
+          expect(css).toContain(`${slotOf(`${p.part}.${t}`)}: var(--_ctx-${p.selector.slice('.mx-'.length)}-${slotOf(`${p.part}.${t}`).slice('--_'.length)}, ${own});`);
+        } else {
+          expect(css).toContain(`${slotOf(`${p.part}.${t}`)}: ${own};`);
+        }
+      }
     }
+    expect(surfaced).toBeGreaterThan(0);
   });
 
   it('gives a context on its component, reads it on the part before its own tokens, and stops it at every other root', () => {
@@ -122,7 +135,8 @@ describe('component tokens', { timeout: 30_000 }, () => {
         expect(css).toContain(`${slotOf(`${p.part}.${t}`)}: var(${name(t)}, var(${varOf(`${p.part}.${t}`)}));`);
         expect(css).toContain(`${name(t)}: initial;`);
       }
-      // The part reads it first: any place of the part comes after and outweighs it.
+      // The part reads it first: a place of the part in another component comes after and outweighs it (one on the
+      // root itself reads the context again first, as the test above checks).
       expect(css.indexOf(`  ${p.selector} {\n`)).toBeLessThan(firstPlace);
       expect(css).toContain(`:not(${p.selector})) {\n`);
     }

@@ -35,4 +35,12 @@
     opacity: 0;
     pointer-events: none;
   }
+
+  /* `flush`, wherever the control stands: what holds it is its frame, so a control that draws its frame on its root
+     drops its border and corners (Card, Panel, GroupBox and MxForm also place it on their edges). A list box's frame
+     is in its box (listbox.css). */
+  :is(.mx-data-grid, .mx-pivot-grid, .mx-scheduler, .mx-diagram, .mx-diagram-map)[data-flush] {
+    border-width: 0;
+    border-radius: 0;
+  }
 }

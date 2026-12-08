@@ -19,12 +19,13 @@
         ]
       },
       "list-box": {
-        "$description": "A list box on a bottom sheet: the surface is its frame, so by default the list draws none of its own (no frame, fill or shadow). A context: a list box inside another component in the sheet stands on that one.",
+        "$description": "A list box on a bottom sheet: the surface is its frame, so by default the list draws none of its own (no frame, fill or shadow) and keeps no room for one in its box's border. A context: a list box inside another component in the sheet stands on that one.",
         "context": ".mx-bottom-sheet",
         "selector": ".mx-list-box",
         "part": "field",
         "tokens": [
           "frame.display",
+          "border-width",
           "indicator.display",
           "box.bg",
           "box.hover.bg",

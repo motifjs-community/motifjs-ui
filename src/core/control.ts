@@ -27,6 +27,13 @@ export interface ControlProps {
    * where you can, because document order is also the reading order for screen readers.
    */
   tabIndex?: Bind<number>;
+  /**
+   * `true`: what holds the control is its frame, so it draws none of its own, wherever it stands (a list box keeps no
+   * room for one either). A `Card`, a `Panel`, a `GroupBox` and an `MxForm` also set it on their edges, over their
+   * padding: on the sides, at the top when it comes first and at the bottom when it comes last; anywhere else the
+   * component that holds it places it. The default is `false`.
+   */
+  flush?: Bind<boolean>;
 }
 
 /** One property's storage. Created on first use, so untouched properties cost nothing. */
@@ -61,7 +68,7 @@ interface ControlState {
 
 const STATE = Symbol('mx.control');
 
-const DEFAULTS: Record<string, unknown> = { text: '', enabled: true, visible: true, tabStop: true, tabIndex: 0 };
+const DEFAULTS: Record<string, unknown> = { text: '', enabled: true, visible: true, tabStop: true, tabIndex: 0, flush: false };
 
 /** Pointer input swallowed inside a control that is itself disabled, before any handler sees it. */
 const BLOCKED_EVENTS = ['pointerdown', 'mousedown', 'click', 'dblclick', 'auxclick', 'contextmenu'];
@@ -115,7 +122,7 @@ export class Control<TElement extends HTMLElement = HTMLElement, TProps extends 
     installFocusGuard();
 
     const props = (this.props ?? {}) as ControlProps;
-    for (const name of ['text', 'enabled', 'visible', 'tabStop', 'tabIndex'] as const) {
+    for (const name of ['text', 'enabled', 'visible', 'tabStop', 'tabIndex', 'flush'] as const) {
       if (props[name] !== undefined) this.bindProperty(name, props[name]);
     }
     const disabled = props.disabled;
@@ -195,6 +202,15 @@ export class Control<TElement extends HTMLElement = HTMLElement, TProps extends 
 
   set tabIndex(value: Bind<number>) {
     this.assignProperty('tabIndex', value, (v) => Number(v) || 0);
+  }
+
+  /** Without a frame of its own; on the edges of a container that knows them (see the prop). Reactive. */
+  get flush(): boolean {
+    return this.getProperty<boolean>('flush');
+  }
+
+  set flush(value: Bind<boolean>) {
+    this.assignProperty('flush', value, Boolean);
   }
 
   /**
@@ -394,6 +410,10 @@ export class Control<TElement extends HTMLElement = HTMLElement, TProps extends 
     else if (name === 'tabStop') this.renderTabStop();
     // Containers ask for a non-default index to know whether Tab needs their help at all.
     else if (name === 'tabIndex') noteTabIndex(this, value as number);
+    else if (name === 'flush') {
+      if (value) this.attr.add({ 'data-flush': '' });
+      else this.attr.remove('data-flush');
+    }
   }
 
   /** A property's current value without tracking it. */

@@ -200,9 +200,59 @@
   /* Panel. */
 
   .mx-panel {
+    --_pad-block-start: 0px;
+    --_pad-inline-end: 0px;
+    --_pad-block-end: 0px;
+    --_pad-inline-start: 0px;
     display: block;
     min-inline-size: 0;
     min-block-size: 0;
+  }
+
+  /* A `flush` control sits on the panel's edges over its padding: on the sides, at the top when it comes first, at
+     the bottom when it comes last. Its own frame and corners give way to the panel's. The padding is handed over under
+     a name of the panel's own, so a container with a padding of its own keeps it. */
+  .mx-panel:has(> [data-flush]) {
+    --_in-panel-block-start: var(--_pad-block-start);
+    --_in-panel-inline-end: var(--_pad-inline-end);
+    --_in-panel-block-end: var(--_pad-block-end);
+    --_in-panel-inline-start: var(--_pad-inline-start);
+    --_in-panel-radius: 0px;
+  }
+
+  /* The panel does not clip what it holds: a control in its corners takes the inside of the panel's corners. */
+  .mx-panel[data-variant='outline']:has(> [data-flush]) {
+    --_in-panel-radius: max(0px, var(--_layout-panel-outline-radius, 0px) - var(--_layout-panel-outline-border-width, 0px));
+  }
+
+  .mx-panel[data-variant='card']:has(> [data-flush]) {
+    --_in-panel-radius: max(0px, var(--_layout-panel-card-radius, 0px) - var(--_layout-panel-card-border-width, 0px));
+  }
+
+  .mx-panel > [data-flush] {
+    box-sizing: border-box;
+    inline-size: calc(100% + var(--_in-panel-inline-start) + var(--_in-panel-inline-end));
+    max-inline-size: none;
+    margin-inline: calc(-1 * var(--_in-panel-inline-start)) calc(-1 * var(--_in-panel-inline-end));
+    border-width: 0;
+    border-radius: 0;
+  }
+
+  .mx-panel > [data-flush]:first-child {
+    margin-block-start: calc(-1 * var(--_in-panel-block-start));
+    border-start-start-radius: var(--_in-panel-radius);
+    border-start-end-radius: var(--_in-panel-radius);
+  }
+
+  .mx-panel > [data-flush]:last-child {
+    margin-block-end: calc(-1 * var(--_in-panel-block-end));
+    border-end-start-radius: var(--_in-panel-radius);
+    border-end-end-radius: var(--_in-panel-radius);
+  }
+
+  /* A field is a block on the edges, as a stretched one is: on a line of its own it took the line's room under it. */
+  .mx-panel > .mx-field[data-flush] {
+    display: flex;
   }
 
   .mx-panel[data-scroll='both'] {
@@ -254,6 +304,56 @@
 
   .mx-group-box[data-collapsed] > :not(legend) {
     display: none;
+  }
+
+  /* A `flush` control sits on the box's frame over its padding, as in a panel; at the top only where the box has no
+     legend. */
+  .mx-group-box {
+    --_pad-block-start: var(--_layout-group-padding, 0px);
+    --_pad-inline-end: var(--_layout-group-padding, 0px);
+    --_pad-block-end: var(--_layout-group-padding, 0px);
+    --_pad-inline-start: var(--_layout-group-padding, 0px);
+  }
+
+  .mx-group-box[data-variant='plain'] {
+    --_pad-block-start: var(--_layout-group-plain-padding, var(--_layout-group-padding, 0px));
+    --_pad-inline-end: var(--_layout-group-plain-padding, var(--_layout-group-padding, 0px));
+    --_pad-block-end: var(--_layout-group-plain-padding, var(--_layout-group-padding, 0px));
+    --_pad-inline-start: var(--_layout-group-plain-padding, var(--_layout-group-padding, 0px));
+  }
+
+  .mx-group-box:has(> [data-flush]) {
+    --_in-group-box-block-start: var(--_pad-block-start);
+    --_in-group-box-inline-end: var(--_pad-inline-end);
+    --_in-group-box-block-end: var(--_pad-block-end);
+    --_in-group-box-inline-start: var(--_pad-inline-start);
+    --_in-group-box-radius: max(0px, var(--_layout-group-radius, 0px) - var(--_layout-group-border-width, 0px));
+  }
+
+  .mx-group-box > [data-flush] {
+    box-sizing: border-box;
+    inline-size: calc(100% + var(--_in-group-box-inline-start) + var(--_in-group-box-inline-end));
+    max-inline-size: none;
+    margin-inline: calc(-1 * var(--_in-group-box-inline-start)) calc(-1 * var(--_in-group-box-inline-end));
+    border-width: 0;
+    border-radius: 0;
+  }
+
+  .mx-group-box > [data-flush]:first-child {
+    margin-block-start: calc(-1 * var(--_in-group-box-block-start));
+    border-start-start-radius: var(--_in-group-box-radius);
+    border-start-end-radius: var(--_in-group-box-radius);
+  }
+
+  .mx-group-box > [data-flush]:last-child {
+    margin-block-end: calc(-1 * var(--_in-group-box-block-end));
+    border-end-start-radius: var(--_in-group-box-radius);
+    border-end-end-radius: var(--_in-group-box-radius);
+  }
+
+  /* A field is a block on the edges, as a stretched one is: on a line of its own it took the line's room under it. */
+  .mx-group-box > .mx-field[data-flush] {
+    display: flex;
   }
 
   /* DockPanel. */

@@ -571,8 +571,9 @@ export function renderSlots() {
 
 /**
  * Inside each place, the part's slots pointing at the place's tokens. A context instead: the part's root reading it
- * before its own tokens (first, so that any place of the part outweighs it), the component giving it, its other
- * places passing it on, and every other root stopping it.
+ * before its own tokens (first, so that a place of the part in another component outweighs it), the component giving
+ * it, its other places passing it on, and every other root stopping it. A place on the root itself is the part's own
+ * look, so a surface outweighs it: its slots read the context first and fall back to the place's tokens.
  */
 export function renderPlaces() {
   const { places, selectors, layouts } = schema();
@@ -596,7 +597,11 @@ export function renderPlaces() {
       rules.push(head(p) + rule(p.context, p.tokens.map((t) => `${contextName(p.selector, p.part, t)}: var(${cssName(`${p.component}.${p.place}.${t}`)});`)));
       continue;
     }
-    const lines = p.tokens.map((t) => `${slotName(`${p.part}.${t}`)}: var(${cssName(`${p.component}.${p.place}.${t}`)});`);
+    const lines = p.tokens.map((t) => {
+      const own = `var(${cssName(`${p.component}.${p.place}.${t}`)})`;
+      const name = contextName(p.selector, p.part, t);
+      return `${slotName(`${p.part}.${t}`)}: ${reads.get(p.selector)?.has(name) ? `var(${name}, ${own})` : own};`;
+    });
     // A part the component holds as its own stands on its surface: what the component gives passes on.
     if (p.part !== p.component) for (const name of given.get(p.component) ?? []) lines.push(`${name}: inherit;`);
     rules.push(head(p) + rule(p.selector, lines));

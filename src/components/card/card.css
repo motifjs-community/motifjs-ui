@@ -160,6 +160,35 @@
     display: none;
   }
 
+  /* A `flush` control in the content sits on the card's edges over its padding: on the sides, at the top with nothing
+     above it, at the bottom with nothing under it. Its own frame and corners give way to the card's, which clips it.
+     The padding is handed over under a name of the card's own, so a control with a `--_padding` of its own keeps it. */
+  .mx-card__body:has(> .mx-card__content > [data-flush]) {
+    --_in-card: var(--_padding);
+  }
+
+  .mx-card__content > [data-flush] {
+    box-sizing: border-box;
+    inline-size: calc(100% + 2 * var(--_in-card));
+    max-inline-size: none;
+    margin-inline: calc(-1 * var(--_in-card));
+    border-width: 0;
+    border-radius: 0;
+  }
+
+  .mx-card__body > .mx-card__content:first-child > [data-flush]:first-child {
+    margin-block-start: calc(-1 * var(--_in-card));
+  }
+
+  .mx-card__body > .mx-card__content:last-child > [data-flush]:last-child {
+    margin-block-end: calc(-1 * var(--_in-card));
+  }
+
+  /* A field is a block on the edges, as a stretched one is: on a line of its own it took the line's room under it. */
+  .mx-card__content > .mx-field[data-flush] {
+    display: flex;
+  }
+
   .mx-card__footer {
     display: flex;
     flex-wrap: wrap;

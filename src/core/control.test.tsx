@@ -223,6 +223,23 @@ describe('Control properties', () => {
     c.tabStop = true;
     expect(c.element.getAttribute('tabindex')).toBe('0');
   });
+
+  it('flush marks the control for its container, from a value, a getter or code', async () => {
+    expect(new Panel().element.hasAttribute('data-flush')).toBe(false);
+    expect(new Panel().flush).toBe(false);
+    expect(new Panel({ flush: true }).element.hasAttribute('data-flush')).toBe(true);
+
+    const s = reactive({ edge: false });
+    const c = new Panel({ flush: () => s.edge });
+    page(c);
+    expect(c.element.hasAttribute('data-flush')).toBe(false);
+    s.edge = true;
+    await tick();
+    expect(c.element.hasAttribute('data-flush')).toBe(true);
+    expect(c.flush).toBe(true);
+    c.flush = false;
+    expect(c.element.hasAttribute('data-flush')).toBe(false);
+  });
 });
 
 describe('Control enabled cascade', () => {

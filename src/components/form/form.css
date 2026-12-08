@@ -139,10 +139,46 @@
   }
 
   .mx-form__content {
+    --_pad-block-start: var(--_window-body-padding, 0px);
+    --_pad-inline-end: var(--_window-body-padding, 0px);
+    --_pad-block-end: var(--_window-body-padding, 0px);
+    --_pad-inline-start: var(--_window-body-padding, 0px);
     flex: 1 1 auto;
     min-block-size: 0;
     overflow: auto;
     overscroll-behavior: contain;
+  }
+
+  /* A `flush` control sits on the window's edges over the content's padding: on the sides, at the top when it comes
+     first, at the bottom when it comes last. Its own frame and corners give way; the window clips it. The padding is
+     handed over under a name of the window's own, so a container with a padding of its own keeps it. */
+  .mx-form__content:has(> [data-flush]) {
+    --_in-form-block-start: var(--_pad-block-start);
+    --_in-form-inline-end: var(--_pad-inline-end);
+    --_in-form-block-end: var(--_pad-block-end);
+    --_in-form-inline-start: var(--_pad-inline-start);
+  }
+
+  .mx-form__content > [data-flush] {
+    box-sizing: border-box;
+    inline-size: calc(100% + var(--_in-form-inline-start) + var(--_in-form-inline-end));
+    max-inline-size: none;
+    margin-inline: calc(-1 * var(--_in-form-inline-start)) calc(-1 * var(--_in-form-inline-end));
+    border-width: 0;
+    border-radius: 0;
+  }
+
+  .mx-form__content > [data-flush]:first-child {
+    margin-block-start: calc(-1 * var(--_in-form-block-start));
+  }
+
+  .mx-form__content > [data-flush]:last-child {
+    margin-block-end: calc(-1 * var(--_in-form-block-end));
+  }
+
+  /* A field is a block on the edges, as a stretched one is: on a line of its own it took the line's room under it. */
+  .mx-form__content > .mx-field[data-flush] {
+    display: flex;
   }
 
   /* Content that is only a part that scrolls by itself (a grid, a tree, a scroll view …) gets all the room: no padding,
@@ -153,6 +189,10 @@
       .mx-split-container, .mx-dock-panel, .mx-tile-view, .mx-panel[data-scroll]
     )
   ) {
+    --_pad-block-start: 0px;
+    --_pad-inline-end: 0px;
+    --_pad-block-end: 0px;
+    --_pad-inline-start: 0px;
     display: flex;
     flex-direction: column;
     padding-block: 0;

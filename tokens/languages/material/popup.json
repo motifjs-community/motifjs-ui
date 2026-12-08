@@ -2,6 +2,7 @@
   "popup": {
     "offset": { "$value": "{space.1}" },
     "list-box": {
+      "border-width": { "$value": "0px" },
       "box": {
         "bg": { "$value": {"colorSpace": "srgb", "components": [0,0,0], "alpha": 0} },
         "hover": {

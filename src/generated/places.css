@@ -10,6 +10,7 @@
   /* .mx-list-box: what the surface it stands on gives it, else its own tokens */
   .mx-list-box {
     --_field-frame-display: var(--_ctx-list-box-field-frame-display, var(--mx-field-frame-display));
+    --_field-border-width: var(--_ctx-list-box-field-border-width, var(--mx-field-border-width));
     --_field-indicator-display: var(--_ctx-list-box-field-indicator-display, var(--mx-field-indicator-display));
     --_field-box-bg: var(--_ctx-list-box-field-box-bg, var(--mx-field-box-bg));
     --_field-box-hover-bg: var(--_ctx-list-box-field-box-hover-bg, var(--mx-field-box-hover-bg));
@@ -505,6 +506,7 @@
     --_button-tone: var(--mx-drawer-close-button-tone);
     --_button-size: var(--mx-drawer-close-button-size);
     --_ctx-list-box-field-frame-display: inherit;
+    --_ctx-list-box-field-border-width: inherit;
     --_ctx-list-box-field-indicator-display: inherit;
     --_ctx-list-box-field-box-bg: inherit;
     --_ctx-list-box-field-box-hover-bg: inherit;
@@ -520,9 +522,10 @@
     --_ctx-list-box-field-box-readonly-invalid-focus-shadow: inherit;
   }
 
-  /* drawer: list-box — A list box on a drawer: the surface is its frame, so by default the list draws none of its own (no frame, fill or shadow); its width there (100% to fill the drawer). A context: a list box inside another component in the drawer stands on that one. */
+  /* drawer: list-box — A list box on a drawer: the surface is its frame, so by default the list draws none of its own (no frame, fill or shadow) and keeps no room for one in its box's border; its width there (100% to fill the drawer). A context: a list box inside another component in the drawer stands on that one. */
   .mx-drawer {
     --_ctx-list-box-field-frame-display: var(--mx-drawer-list-box-frame-display);
+    --_ctx-list-box-field-border-width: var(--mx-drawer-list-box-border-width);
     --_ctx-list-box-field-indicator-display: var(--mx-drawer-list-box-indicator-display);
     --_ctx-list-box-field-box-bg: var(--mx-drawer-list-box-box-bg);
     --_ctx-list-box-field-box-hover-bg: var(--mx-drawer-list-box-box-hover-bg);
@@ -637,9 +640,9 @@
   .mx-list-box {
     --_field-variant: var(--mx-listbox-field-variant);
     --_field-label-mode: var(--mx-listbox-field-label-mode);
-    --_field-box-bg: var(--mx-listbox-field-box-bg);
-    --_field-box-hover-bg: var(--mx-listbox-field-box-hover-bg);
-    --_field-box-focus-bg: var(--mx-listbox-field-box-focus-bg);
+    --_field-box-bg: var(--_ctx-list-box-field-box-bg, var(--mx-listbox-field-box-bg));
+    --_field-box-hover-bg: var(--_ctx-list-box-field-box-hover-bg, var(--mx-listbox-field-box-hover-bg));
+    --_field-box-focus-bg: var(--_ctx-list-box-field-box-focus-bg, var(--mx-listbox-field-box-focus-bg));
     --_field-frame-border-color: var(--mx-listbox-field-frame-border-color);
     --_field-frame-hover-border-color: var(--mx-listbox-field-frame-hover-border-color);
     --_field-frame-focus-border-color: var(--mx-listbox-field-frame-focus-border-color);
@@ -648,11 +651,11 @@
     --_field-frame-hover-border-bottom-color: var(--mx-listbox-field-frame-hover-border-bottom-color);
     --_field-frame-focus-border-bottom-color: var(--mx-listbox-field-frame-focus-border-bottom-color);
     --_field-frame-focus-border-width: var(--mx-listbox-field-frame-focus-border-width);
-    --_field-box-shadow: var(--mx-listbox-field-box-shadow);
-    --_field-box-focus-shadow: var(--mx-listbox-field-box-focus-shadow);
+    --_field-box-shadow: var(--_ctx-list-box-field-box-shadow, var(--mx-listbox-field-box-shadow));
+    --_field-box-focus-shadow: var(--_ctx-list-box-field-box-focus-shadow, var(--mx-listbox-field-box-focus-shadow));
     --_field-box-cursor: var(--mx-listbox-field-box-cursor);
-    --_field-box-invalid-hover-bg: var(--mx-listbox-field-box-invalid-hover-bg);
-    --_field-box-invalid-focus-bg: var(--mx-listbox-field-box-invalid-focus-bg);
+    --_field-box-invalid-hover-bg: var(--_ctx-list-box-field-box-invalid-hover-bg, var(--mx-listbox-field-box-invalid-hover-bg));
+    --_field-box-invalid-focus-bg: var(--_ctx-list-box-field-box-invalid-focus-bg, var(--mx-listbox-field-box-invalid-focus-bg));
     --_field-frame-disabled-border-color: var(--mx-listbox-field-frame-disabled-border-color);
     --_field-indicator-radius: var(--mx-listbox-field-indicator-radius);
     --_field-indicator-focus-shadow: var(--mx-listbox-field-indicator-focus-shadow);
@@ -796,9 +799,10 @@
     --_button-variant: var(--mx-popover-close-variant);
   }
 
-  /* popup: list-box — A list box on a popup: the surface is its frame, so by default the list draws none of its own (no frame, fill or shadow). A context: a list box inside another component in the popup stands on that one. */
+  /* popup: list-box — A list box on a popup: the surface is its frame, so by default the list draws none of its own (no frame, fill or shadow) and keeps no room for one in its box's border. A context: a list box inside another component in the popup stands on that one. */
   .mx-popup {
     --_ctx-list-box-field-frame-display: var(--mx-popup-list-box-frame-display);
+    --_ctx-list-box-field-border-width: var(--mx-popup-list-box-border-width);
     --_ctx-list-box-field-indicator-display: var(--mx-popup-list-box-indicator-display);
     --_ctx-list-box-field-box-bg: var(--mx-popup-list-box-box-bg);
     --_ctx-list-box-field-box-hover-bg: var(--mx-popup-list-box-box-hover-bg);
@@ -827,6 +831,7 @@
     --_list-item-height: var(--mx-popup-list-item-height);
     --_list-item-radius: var(--mx-popup-list-item-radius);
     --_ctx-list-box-field-frame-display: inherit;
+    --_ctx-list-box-field-border-width: inherit;
     --_ctx-list-box-field-indicator-display: inherit;
     --_ctx-list-box-field-box-bg: inherit;
     --_ctx-list-box-field-box-hover-bg: inherit;
@@ -1100,6 +1105,7 @@
     --_button-tone: var(--mx-sheet-close-button-tone);
     --_button-size: var(--mx-sheet-close-button-size);
     --_ctx-list-box-field-frame-display: inherit;
+    --_ctx-list-box-field-border-width: inherit;
     --_ctx-list-box-field-indicator-display: inherit;
     --_ctx-list-box-field-box-bg: inherit;
     --_ctx-list-box-field-box-hover-bg: inherit;
@@ -1114,9 +1120,10 @@
     --_ctx-list-box-field-box-readonly-invalid-focus-shadow: inherit;
   }
 
-  /* sheet: list-box — A list box on a bottom sheet: the surface is its frame, so by default the list draws none of its own (no frame, fill or shadow). A context: a list box inside another component in the sheet stands on that one. */
+  /* sheet: list-box — A list box on a bottom sheet: the surface is its frame, so by default the list draws none of its own (no frame, fill or shadow) and keeps no room for one in its box's border. A context: a list box inside another component in the sheet stands on that one. */
   .mx-bottom-sheet {
     --_ctx-list-box-field-frame-display: var(--mx-sheet-list-box-frame-display);
+    --_ctx-list-box-field-border-width: var(--mx-sheet-list-box-border-width);
     --_ctx-list-box-field-indicator-display: var(--mx-sheet-list-box-indicator-display);
     --_ctx-list-box-field-box-bg: var(--mx-sheet-list-box-box-bg);
     --_ctx-list-box-field-box-hover-bg: var(--mx-sheet-list-box-box-hover-bg);
@@ -1434,6 +1441,7 @@
   /* .mx-list-box: what a surface gives stops at another component's root */
   :where(:is(.mx-access-key, .mx-accordion, .mx-action-sheet, .mx-app-bar, .mx-app-menu, .mx-avatar, .mx-badge, .mx-bar-gauge, .mx-barcode, .mx-bottom-navigation, .mx-breadcrumb, .mx-button, .mx-calendar, .mx-card, .mx-chart, .mx-chat-composer, .mx-chat, .mx-toggle-field, .mx-check-box, .mx-chip, .mx-color-box, .mx-color-picker, .mx-combo-box, .mx-combo-box__popup, .mx-customizer__pages, .mx-data-grid, .mx-data-grid__values, .mx-data-grid__menu, .mx-data-grid__tip, .mx-date-box, .mx-date-box__popup, .mx-date-range-box, .mx-date-range-box__popup, .mx-diagram-map, .mx-diagram, .mx-draggable, .mx-drawer, .mx-drop-down, .mx-drop-down__popup, .mx-drop-target, .mx-expression-editor, .mx-expression-editor__popup, .mx-expression-editor__help, .mx-field, .mx-file-uploader, .mx-filter-builder, .mx-form-layout, .mx-gallery, .mx-gauge, .mx-glyph, .mx-html-editor, .mx-panel, .mx-group-box, .mx-list, .mx-list-box, .mx-load-panel, .mx-lookup, .mx-lookup__popup, .mx-markdown, .mx-menu, .mx-menubar, .mx-multi-view, .mx-number-box, .mx-otp-input, .mx-pagination, .mx-pivot-grid, .mx-pivot-grid__values, .mx-pivot-grid__menu, .mx-pivot-grid__chooser-window, .mx-popover, .mx-popup, .mx-progress, .mx-qr-code, .mx-radio-group, .mx-rating, .mx-recurrence-editor, .mx-resizable, .mx-ribbon-menu, .mx-scheduler, .mx-scroll-view, .mx-bottom-sheet, .mx-shortcut-editor, .mx-signature, .mx-skeleton, .mx-slider, .mx-sortable, .mx-sparkline, .mx-speed-dial, .mx-spinner, .mx-button__spinner, .mx-drop-down__spinner, .mx-splitter, .mx-stepper, .mx-switch, .mx-tabdocs, .mx-tabdocs__popup, .mx-tabs, .mx-tag-box, .mx-tag-box__popup, .mx-text-area, .mx-text-box, .mx-tile-view, .mx-timeline, .mx-toaster__stack, .mx-toast, .mx-toolbar, .mx-toolbox, .mx-toolbox__ghost, .mx-tooltip, .mx-tree-view, .mx-validation-summary, .mx-form, .mx-message-box, .mx-wizard):not(.mx-list-box)) {
     --_ctx-list-box-field-frame-display: initial;
+    --_ctx-list-box-field-border-width: initial;
     --_ctx-list-box-field-indicator-display: initial;
     --_ctx-list-box-field-box-bg: initial;
     --_ctx-list-box-field-box-hover-bg: initial;

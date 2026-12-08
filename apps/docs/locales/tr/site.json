@@ -703,5 +703,6 @@
   "What the Enter key of an on-screen keyboard says: `enter`, `done`, `go`, `next`, `previous`, `search` or `send`. It does not change what Enter does.": "Ekran klavyesinin Enter tuşunun ne söylediği: `enter`, `done`, `go`, `next`, `previous`, `search` ya da `send`. Enter'ın ne yaptığını değiştirmez.",
   "Diagram": "Diagram",
   "None": "Yok",
-  "HtmlEditor": "HtmlEditor"
+  "HtmlEditor": "HtmlEditor",
+  "Content on the edges": "Kenarlara oturan içerik"
 }

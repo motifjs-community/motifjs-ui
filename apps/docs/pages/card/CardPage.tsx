@@ -1,6 +1,7 @@
 import { ApiTable, Code, Example, Rich, Section } from '../../shared/doc';
 import { sources } from '../../shared/sources';
 import Clickable from './examples/Clickable';
+import Flush from './examples/Flush';
 import Programmatic from './examples/Programmatic';
 import Links from './examples/Links';
 import Media from './examples/Media';
@@ -28,7 +29,7 @@ const PROPS = [
   ['selectable', '`Bind<boolean>`', '`false`', 'Adds a check box on the top end corner, and clicking the card toggles it.'],
   ['selected', '`Bind<boolean>`', '`false`', 'Indicates whether the card is selected.'],
   ['onSelectedChanged', '`CardSelectedChangedEventArgs`', '', 'Occurs when the selection changes (`selected`), either by the user or programmatically (`byUser`).'],
-  ['enabled, visible, tabStop', 'see Control', '', 'Properties shared by all controls.'],
+  ['enabled, visible, tabStop, flush', 'see Control', '', 'Properties shared by all controls. A control in the content with `flush` sits on the card\'s edges (see [Content on the edges](#flush)).'],
 ];
 
 const PROPERTIES = [
@@ -115,6 +116,15 @@ import { Card } from '@motifx-community/ui';
         </p>
         <Example files={code('ToolbarAction.tsx')}>
           <ToolbarAction />
+        </Example>
+      </Section>
+
+      <Section anchor="flush" title="Content on the edges">
+        <p>
+          <Rich text="A control with `flush` sits on the card's edges over its padding: on the sides, at the top when nothing is above it and at the bottom when nothing is under it. Its own frame and corners give way to the card's, so there is no double border. Every control takes `flush` (see [Control](/control#flush)), and a `Panel`, a `GroupBox` and an `MxForm` window or dialog lay it out the same way." />
+        </p>
+        <Example files={code('Flush.tsx')}>
+          <Flush />
         </Example>
       </Section>
 

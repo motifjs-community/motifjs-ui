@@ -250,6 +250,8 @@ export default function GridTracks() {
 
 A plain box with padding, an optional frame and its own scrolling. A scrolling panel is a Tab stop, so it can be scrolled with the keyboard, and `text` provides its name.
 
+A child with `flush` sits on the panel's edges over its padding. A panel with a frame keeps it, and the child takes the corners inside it (see [Control](control.md#flush)).
+
 ```tsx
 import { Panel } from '@motifx-community/ui';
 
@@ -278,6 +280,8 @@ export default function Panels() {
 ## GroupBox
 
 A titled frame around related controls. It is a `<fieldset>`, so screen readers announce the group by its title and disabling it disables its content. The `&` key in the title moves focus to the first control, and `collapsible` lets the title show and hide the content.
+
+A child with `flush` sits on the group's edges over its padding, under the title (see [Control](control.md#flush)).
 
 ```tsx
 import { reactive } from '@motifx/core';

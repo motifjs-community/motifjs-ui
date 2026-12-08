@@ -667,6 +667,7 @@
     --mx-drawer-close-button-variant: ghost;
     --mx-drawer-close-button-tone: standard;
     --mx-drawer-close-button-size: sm;
+    --mx-drawer-list-box-border-width: 0px;
     --mx-drawer-list-box-width: 16rem;
     --mx-drawer-list-box-box-bg: rgb(0 0 0 / 0);
     --mx-drawer-list-box-box-hover-bg: rgb(0 0 0 / 0);
@@ -1041,6 +1042,7 @@
     --mx-popover-surface-max-width: 24rem;
     --mx-popover-arrow-display: block;
     --mx-popover-arrow-size: 0.75rem;
+    --mx-popup-list-box-border-width: 0px;
     --mx-popup-list-box-box-bg: rgb(0 0 0 / 0);
     --mx-popup-list-box-box-hover-bg: rgb(0 0 0 / 0);
     --mx-popup-list-box-box-focus-bg: rgb(0 0 0 / 0);
@@ -1390,6 +1392,7 @@
     --mx-sheet-close-button-variant: ghost;
     --mx-sheet-close-button-tone: standard;
     --mx-sheet-close-button-size: sm;
+    --mx-sheet-list-box-border-width: 0px;
     --mx-sheet-list-box-box-bg: rgb(0 0 0 / 0);
     --mx-sheet-list-box-box-hover-bg: rgb(0 0 0 / 0);
     --mx-sheet-list-box-box-focus-bg: rgb(0 0 0 / 0);
