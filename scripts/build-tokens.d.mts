@@ -45,14 +45,18 @@ export const LANGUAGES_DIR: string;
 export const DEFAULT_LANGUAGE: 'tactile';
 export const INCLUDE: string[];
 export const TRANSFORMS: string[];
-/** Every scope where the design system's values can change. */
+/** Every scope where the design system's values can change: where the `$global` tokens are declared. */
 export const SCOPES: string;
 /** A language's scope, and theme and density scopes inside it. */
 export function designLanguageScope(language: string): string;
+/** Empty where `language` is in force (the nearest `data-design-language`, else the default), guaranteed-invalid elsewhere. */
+export function languageSwitch(language: string): string;
+/** The other way round: guaranteed-invalid where `language` is in force, empty elsewhere. */
+export function languageSwitchOff(language: string): string;
 
-/** Every component token (places included) with its type and description, and the places. */
+/** Every component token (places included) with its type, description and whether it is `$global`, and the places. */
 export function schema(): {
-  tokens: Map<string, { type: string; description: string; unit?: boolean }>;
+  tokens: Map<string, { type: string; description: string; global?: boolean; unit?: boolean }>;
   places: Place[];
   units: Unit[];
   descriptions: Map<string, string>;
@@ -71,13 +75,15 @@ export function referenceOf(token: ComponentToken): string | null;
 export function componentTokens(language?: string): Promise<ComponentToken[]>;
 /** Renders one format of the default language ('mx/components-css' | 'mx/components-ts' | 'mx/components-json') in memory. */
 export function render(format: 'mx/components-css' | 'mx/components-ts' | 'mx/components-json'): Promise<string>;
-/** A language's tokens under its scope, the lines the default language writes the same left out. */
+/** A language's `$global` tokens under its scope, the lines the default language writes the same left out. */
 export function renderLanguage(language: string): Promise<string>;
-/** The whole token stylesheet: the default language on every scope, then each other language under its own. */
+/** The language switches on every language's root. */
+export function renderSwitches(): string;
+/** The whole token stylesheet: the `$global` tokens of the default language on every scope, the switches, then each other language's `$global` tokens under its own scope. */
 export function renderCss(): Promise<string>;
-/** On each component's root, every token of the component in its slot. */
-export function renderSlots(): string;
-/** Inside each place, the part's slots pointing at the place's tokens. */
-export function renderPlaces(): string;
+/** On each component's root, every token of the component in its slot, read with the language's value as the fallback. */
+export function renderSlots(): Promise<string>;
+/** Inside each place, the part's slots pointing at the place's tokens, read with the language's value as the fallback. */
+export function renderPlaces(): Promise<string>;
 /** Every unit's paint: at rest, then in each state in the schema's order, from the unit's slots. */
 export function renderUnits(): string;

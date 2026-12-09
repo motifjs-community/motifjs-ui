@@ -19,7 +19,10 @@ import {
   renderLanguage,
   renderPlaces,
   renderSlots,
+  renderSwitches,
   renderUnits,
+  languageSwitch,
+  languageSwitchOff,
   schema,
 } from '../scripts/build-tokens.mjs';
 import { componentTokens as generated } from '../src/generated/tokens';
@@ -30,6 +33,17 @@ const read = (file: string) => readFileSync(join(root, file), 'utf8').replace(/\
 const pathOf = (t: { path: string[] }) => t.path.join('.');
 const varOf = (path: string) => `--mx-${path.replace(/\./g, '-')}`;
 const slotOf = (path: string) => `--_${path.replace(/\./g, '-')}`;
+let unsetCache: Set<string> | undefined;
+/** Whether no language gives `path` a value (each leaves it `initial`): read bare, falling back to the unit's own. */
+const unsetEverywhere = (path: string) => {
+  if (!unsetCache) {
+    const values = languages().map((l) => languageValues(l));
+    unsetCache = new Set([...schema().tokens.keys()].filter((p) => values.every((v) => v.get(p) === 'initial')));
+  }
+  return unsetCache.has(path);
+};
+/** A declaration that starts with `start` (ending in a token's `var(--mx-…`): the token read alone, or with its value. */
+const reading = (start: string) => new RegExp(`${start.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[,)]`);
 
 /** Every hand-written CSS file of the kit: components and base; not the generated one, not the import list. */
 function kitCss(): string[] {
@@ -70,60 +84,112 @@ describe('component tokens', { timeout: 30_000 }, () => {
     }
   });
 
-  it('are written as var() chains inside @layer mx.components', async () => {
+  it('declares the $global tokens only, as var() chains inside @layer mx.components', async () => {
     const css = await render('mx/components-css');
     expect(LAYER).toBe('mx.components');
     expect(css).toMatch(/^\/\*[^\n]*\*\/\n@layer mx\.components \{\n {2}:root, \[data-theme\], \[data-design-language\], \[data-density\] \{\n( {4}--mx-[\w-]+: [^\n]+;\n)+ {2}\}\n\}\n$/);
     expect(SCOPES).toBe(':root, [data-theme], [data-design-language], [data-density]');
     // Only component tokens are written; the design system's layers come from its own stylesheet.
     expect(css).not.toContain('--mx-color-gray-');
+    const declared = [...css.matchAll(/^ {4}(--mx-[\w-]+):/gm)].map((m) => m[1]).sort();
+    const global = [...schema().tokens].filter(([, t]) => t.global).map(([path]) => varOf(path)).sort();
+    expect(global).toContain('--mx-field-label-width');
+    expect(declared).toEqual(global);
   });
 
-  it('writes every other language under its scope, theme and density scopes inside it included', async () => {
+  it('declares no other component token anywhere: every element would inherit it', async () => {
+    const global = new Set([...schema().tokens].filter(([, t]) => t.global).map(([path]) => varOf(path)));
+    for (const css of [await renderCss(), await renderSlots(), await renderPlaces(), renderUnits()]) {
+      for (const [, name] of css.matchAll(/^ {4}(--mx-[\w-]+):/gm)) expect(global.has(name), name).toBe(true);
+    }
+  });
+
+  it("writes every other language's $global tokens under its scope, theme and density scopes inside it included", async () => {
     const css = await renderLanguage('material');
     expect(designLanguageScope('material')).toBe('[data-design-language="material"], :where([data-design-language="material"]) :is([data-theme], [data-density])');
     expect(css).toContain(`  ${designLanguageScope('material')} {\n`);
-    expect(css).toContain('--mx-slider-knob-bg: var(--mx-color-accent-solid);');
+    expect(css).toContain('--mx-field-gap: var(--mx-space-4);');
     // The default block stays first, so a language's block wins by source order at the same weight.
     const whole = await renderCss();
     expect(whole.indexOf(SCOPES)).toBeLessThan(whole.indexOf(designLanguageScope('material')));
   });
 
-  it("takes every token of a component in a slot on the component's root", () => {
-    const css = renderSlots();
+  it('turns each language on at its nearest data-design-language, the default where none is written', async () => {
+    const css = renderSwitches();
+    const block = (selector: string) => css.split(`  ${selector} {\n`)[1]?.split('\n  }')[0] ?? '';
+    expect(languageSwitch('material')).toBe('--_mx-language-material');
+    expect(languageSwitchOff('material')).toBe('--_mx-language-not-material');
+    const roots: [string, string][] = [[':root, [data-design-language]', DEFAULT_LANGUAGE], ...languages().slice(1).map((l): [string, string] => [`[data-design-language="${l}"]`, l])];
+    for (const [selector, on] of roots) {
+      // Every switch on every root, so a language root inside another turns the outer one off.
+      for (const l of languages()) {
+        expect(block(selector), `${selector} ${l}`).toContain(`    ${languageSwitch(l)}:${l === on ? ' ' : ' initial'};`);
+        expect(block(selector), `${selector} ${l}`).toContain(`    ${languageSwitchOff(l)}:${l === on ? ' initial' : ' '};`);
+      }
+    }
+    expect(await renderCss()).toContain(css);
+  });
+
+  it("takes every token of a component in a slot on the component's root, what the app gives first, else the language's value", async () => {
+    const css = await renderSlots();
+    const { tokens } = schema();
     const placeTokens = new Set(schema().places.flatMap((p) => p.tokens.map((t) => `${p.component}.${p.place}.${t}`)));
     for (const [component, selector] of schema().selectors) {
       expect(css, component).toContain(`  ${selector} {\n`);
-      for (const path of schema().tokens.keys()) {
+      for (const path of tokens.keys()) {
         if (path.split('.')[0] !== component || placeTokens.has(path)) continue;
-        expect(css).toContain(`${slotOf(path)}: var(${varOf(path)});`);
+        // Bare only where it is declared ($global) or where no language gives it a value.
+        if (tokens.get(path)!.global || unsetEverywhere(path)) expect(css, path).toContain(`${slotOf(path)}: var(${varOf(path)});`);
+        else expect(css, path).toContain(`${slotOf(path)}: var(${varOf(path)}, `);
+      }
+    }
+    // The same in every language: the value itself.
+    expect(css).toContain('    --_button-variant: var(--mx-button-variant, solid);\n');
+    // A value a language changes waits behind its switch; the default's value stands last.
+    expect(css).toContain('    --_slider-knob-bg--material: var(--_mx-language-material) var(--mx-color-accent-solid);\n');
+    expect(css).toContain(
+      '    --_slider-knob-bg: var(--mx-slider-knob-bg, var(--_slider-knob-bg--fluent, var(--_slider-knob-bg--material, var(--mx-color-fill-control-default))));\n',
+    );
+    // A language that leaves a token out turns the default's value off.
+    expect(css).toContain('    --_accordion-container-list-border-width--tactile: var(--_mx-language-not-material) var(--mx-border-width-1);\n');
+    // A token a value refers to is read the same way inside it.
+    expect(css).toContain('calc(var(--mx-switch-track-height-sm, 1rem) - 2 * var(--mx-switch-thumb-inset, var(--mx-space-1)))');
+  });
+
+  it('reads a component token bare only where it is declared ($global) or where no language gives it a value', async () => {
+    const { tokens } = schema();
+    const byName = new Map([...tokens.keys()].map((p) => [varOf(p), p]));
+    for (const css of [await renderSlots(), await renderPlaces()]) {
+      for (const name of new Set([...css.matchAll(/var\((--mx-[\w-]+)\)/g)].map((m) => m[1]))) {
+        const path = byName.get(name);
+        if (path) expect(tokens.get(path)!.global || unsetEverywhere(path), name).toBe(true);
       }
     }
   });
 
-  it("points a part's slots at a place's tokens inside its selector", () => {
-    const css = renderPlaces();
+  it("points a part's slots at a place's tokens inside its selector", async () => {
+    const css = await renderPlaces();
     const contexts = schema().places.filter((p) => p.context);
     const read = (selector: string, slot: string) => contexts.some((c) => c.selector === selector && c.tokens.some((t) => `${c.part}.${t}` === slot));
     let surfaced = 0;
     for (const p of schema().places.filter((p) => !p.context)) {
       expect(css, `${p.component}.${p.place}`).toContain(`  ${p.selector} {\n`);
       for (const t of p.tokens) {
-        const own = `var(${varOf(`${p.component}.${p.place}.${t}`)})`;
+        const own = `var(${varOf(`${p.component}.${p.place}.${t}`)}`;
         // A place on a context's root is the part's own look: what the surface gives comes first.
         if (read(p.selector, `${p.part}.${t}`)) {
           surfaced++;
-          expect(css).toContain(`${slotOf(`${p.part}.${t}`)}: var(--_ctx-${p.selector.slice('.mx-'.length)}-${slotOf(`${p.part}.${t}`).slice('--_'.length)}, ${own});`);
+          expect(css).toMatch(reading(`${slotOf(`${p.part}.${t}`)}: var(--_ctx-${p.selector.slice('.mx-'.length)}-${slotOf(`${p.part}.${t}`).slice('--_'.length)}, ${own}`));
         } else {
-          expect(css).toContain(`${slotOf(`${p.part}.${t}`)}: ${own};`);
+          expect(css).toMatch(reading(`${slotOf(`${p.part}.${t}`)}: ${own}`));
         }
       }
     }
     expect(surfaced).toBeGreaterThan(0);
   });
 
-  it('gives a context on its component, reads it on the part before its own tokens, and stops it at every other root', () => {
-    const css = renderPlaces();
+  it('gives a context on its component, reads it on the part before its own tokens, and stops it at every other root', async () => {
+    const css = await renderPlaces();
     const contexts = schema().places.filter((p) => p.context);
     expect(contexts.length).toBeGreaterThan(0);
     const firstPlace = Math.min(...schema().places.filter((p) => !p.context).map((p) => css.indexOf(`  /* ${p.component}: ${p.place}`)));
@@ -131,8 +197,8 @@ describe('component tokens', { timeout: 30_000 }, () => {
       const name = (t: string) => `--_ctx-${p.selector.slice('.mx-'.length)}-${slotOf(`${p.part}.${t}`).slice('--_'.length)}`;
       expect(css, `${p.component}.${p.place}`).toContain(`  ${p.context} {\n`);
       for (const t of p.tokens) {
-        expect(css).toContain(`${name(t)}: var(${varOf(`${p.component}.${p.place}.${t}`)});`);
-        expect(css).toContain(`${slotOf(`${p.part}.${t}`)}: var(${name(t)}, var(${varOf(`${p.part}.${t}`)}));`);
+        expect(css).toMatch(reading(`${name(t)}: var(${varOf(`${p.component}.${p.place}.${t}`)}`));
+        expect(css).toMatch(reading(`${slotOf(`${p.part}.${t}`)}: var(${name(t)}, var(${varOf(`${p.part}.${t}`)}`));
         expect(css).toContain(`${name(t)}: initial;`);
       }
       // The part reads it first: a place of the part in another component comes after and outweighs it (one on the
@@ -179,8 +245,8 @@ describe('component tokens', { timeout: 30_000 }, () => {
 
   it('generated files match the source', async () => {
     expect(read('src/generated/components.css')).toBe(await renderCss());
-    expect(read('src/generated/slots.css')).toBe(renderSlots());
-    expect(read('src/generated/places.css')).toBe(renderPlaces());
+    expect(read('src/generated/slots.css')).toBe(await renderSlots());
+    expect(read('src/generated/places.css')).toBe(await renderPlaces());
     expect(read('src/generated/units.css')).toBe(renderUnits());
     expect(read('src/generated/tokens.ts')).toBe(await render('mx/components-ts'));
     expect(Object.keys(generated).sort()).toEqual([...schema().tokens.keys()].sort());

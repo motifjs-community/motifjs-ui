@@ -2,7 +2,7 @@
   "popup": {
     "$description": "Popup: the surface menus and drop-downs open on, above the page.",
     "$selector": ".mx-popup",
-    "offset": { "$type": "dimension" },
+    "offset": { "$type": "dimension", "$global": true, "$description": "Between a popup and the edges of the room; the placement writes it in the popup's style." },
     "$places": {
       "list-box": {
         "$description": "A list box on a popup: the surface is its frame, so by default the list draws none of its own (no frame, fill or shadow) and keeps no room for one in its box's border. A context: a list box inside another component in the popup stands on that one.",

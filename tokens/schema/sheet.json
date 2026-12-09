@@ -4,8 +4,8 @@
     "$selector": ".mx-bottom-sheet",
     "font-family": { "$type": "fontFamily" },
     "inset": { "$type": "dimension", "$description": "Room between the panel and the edges of the room (0: on the bottom edge, as wide as it may be)." },
-    "top-gap": { "$type": "dimension" },
-    "peek-height": { "$type": "dimension" },
+    "top-gap": { "$type": "dimension", "$global": true },
+    "peek-height": { "$type": "dimension", "$global": true },
     "handle-area": { "$type": "dimension" },
     "$places": {
       "close-button": {

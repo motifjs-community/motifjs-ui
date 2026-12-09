@@ -62,7 +62,10 @@ export default function TokensPage() {
 
       <Section anchor="component" title="Component ({componentDocs.length})">
         <p>
-          <Rich text="Source: `tokens/schema/*.json` for names and types, and `tokens/languages/<language>/*.json` for values (Tactile values are listed here). Override a component token after `styles.css` to restyle every instance of that component, or override the design system token it references to restyle everything that uses it." />
+          <Rich text="Source: `tokens/schema/*.json` for names and types, and `tokens/languages/<language>/*.json` for values (Tactile values are listed here). Override a component token after `styles.css`, on `:root` or on any element around the components, to restyle every instance of that component there, or override the design system token it references to restyle everything that uses it." />
+        </p>
+        <p>
+          <Rich text="A component token is not declared on the page: each component reads it on its own root, with its design language's value as the fallback, so the page carries no thousands of values on every element. Read outside its component, a component token is empty, apart from the few the kit reads there itself (`$global` in the schema: the field's label sizes and gaps, the layout steps and breakpoints, `list.item-height`, `popup.offset`, `sheet.top-gap` and `sheet.peek-height`). Writing `initial` does not remove a part: the design language's value stands. To remove one, write the neutral value (`0px`, `transparent`, `none`)." />
         </p>
         <div class="table-scroll" tabindex="0">
           <table class="token-table">
@@ -301,6 +304,7 @@ export default function TokensPage() {
 import { cssVar } from '@motifx-community/ui/tokens';
 
 cssVar('color.accent.solid');  // 'var(--mx-color-accent-solid)' — a design-system token
+cssVar('button.variant');      // 'var(--mx-button-variant, var(--_button-variant))' — inside a button
 // component tokens join as components bring them; names are typo-checked,
 // and apps that need only the design system import cssVar from there
 `}

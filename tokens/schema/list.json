@@ -2,7 +2,7 @@
   "list": {
     "$description": "List: the options of a drop-down, a combo box or a list box.",
     "$selector": ".mx-list",
-    "item-height": { "$type": "dimension" },
+    "item-height": { "$type": "dimension", "$global": true, "$description": "A row; a list box sized in rows writes it in its style." },
     "$units": {
       "container": {
         "$description": "The list: its space around and between the items, its height before it scrolls, and a surface a design may give it.",

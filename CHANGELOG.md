@@ -6,6 +6,26 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Changed
+
+- Component tokens (`--mx-<component>-*`) are no longer declared on `:root` and on every `data-theme`,
+  `data-design-language` and `data-density` element. Every element used to inherit nearly 6,000 of them, and the
+  browser carried them through every style change of the page: in a page of 1,700 elements, opening an empty
+  `<dialog>` took about 75 ms and a change of one inherited value about 66 ms. Each component now reads its tokens on
+  its own root, with its design language's value as the fallback (`slots.css`, `places.css`); where the languages
+  differ, the value of the nearest `data-design-language` is taken through a switch it declares
+  (`--_mx-language-<language>`). An override on `:root`, or on any element around a component, works as before, and
+  now also inside a nested `data-theme`, where the kit used to declare its values again over it. The look in every
+  design language, theme and density is unchanged.
+- A component token written as `initial` no longer removes a part: the design language's value stands. To remove a
+  part, write its neutral value (`0px`, `transparent`, `none`).
+- A component token read outside its component (`var(--mx-button-…)` in an app's own CSS, `getComputedStyle`) is
+  empty unless the app writes it. The few the kit reads outside their component stay declared (`$global` in the
+  schema): `field.gap`, `field.label-gap`, `field.label-width`, `field.label-font-size`, `field.label-font-weight`,
+  `layout.space.*`, `layout.breakpoint.*`, `list.item-height`, `popup.offset`, `sheet.top-gap` and
+  `sheet.peek-height`. `cssVar()` of a component token falls back to the component's slot
+  (`var(--mx-button-variant, var(--_button-variant))`), so it holds the value inside that component.
+
 ## [0.1.0-beta.27] - 2026-12-09
 
 Needs `@motifx/core` 1.2.0-rc.31, `@motifx-community/data` 0.1.0-beta.4 and `@motifx-community/design-system`

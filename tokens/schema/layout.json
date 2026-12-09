@@ -4,21 +4,22 @@
     "$selector": ".mx-stack, .mx-grid, .mx-dock-panel, .mx-panel, .mx-group-box, .mx-split-container",
     "$layout": ".mx-stack, .mx-grid, .mx-dock-panel, .mx-split-container",
     "space": {
-      "xxs": { "$type": "dimension" },
-      "xs": { "$type": "dimension" },
-      "sm": { "$type": "dimension" },
-      "md": { "$type": "dimension" },
-      "lg": { "$type": "dimension" },
-      "xl": { "$type": "dimension" },
-      "xxl": { "$type": "dimension" }
+      "$description": "The steps a prop names (`gap: 'md'`), written in the element's style: read outside the container's own rules, so declared on every scope.",
+      "xxs": { "$type": "dimension", "$global": true },
+      "xs": { "$type": "dimension", "$global": true },
+      "sm": { "$type": "dimension", "$global": true },
+      "md": { "$type": "dimension", "$global": true },
+      "lg": { "$type": "dimension", "$global": true },
+      "xl": { "$type": "dimension", "$global": true },
+      "xxl": { "$type": "dimension", "$global": true }
     },
     "gap": { "$type": "dimension" },
     "breakpoint": {
       "$description": "Where Grid, Stack, FormLayout and the other layout containers change, measured on the room they are laid out in (their parent's content box, not the window): a prop given per breakpoint (`{ xs: 1, md: 2 }`) takes the value of the widest one the container reaches. Narrower than sm is xs.",
-      "sm": { "$type": "dimension" },
-      "md": { "$type": "dimension" },
-      "lg": { "$type": "dimension" },
-      "xl": { "$type": "dimension" }
+      "sm": { "$type": "dimension", "$global": true },
+      "md": { "$type": "dimension", "$global": true },
+      "lg": { "$type": "dimension", "$global": true },
+      "xl": { "$type": "dimension", "$global": true }
     },
     "group-box": {
       "gap": { "$type": "dimension" },

@@ -41,10 +41,11 @@ export default async function ({ page, base, check }) {
         fill: box ? getComputedStyle(box).backgroundColor : null,
         shadow: box ? getComputedStyle(box).boxShadow : null,
         frame: frame ? getComputedStyle(frame).display : null,
-        // The room a frame would take in the box's border, and the list box's own padding (its token) it keeps here.
+        // The room a frame would take in the box's border, and the list box's own padding (its token) it keeps here. A
+        // component token is not declared on the page: its value is the list box's slot.
         boxBorder: box ? getComputedStyle(box).borderLeftWidth : null,
         boxPadding: box ? getComputedStyle(box).paddingLeft : null,
-        listPadding: box ? resolved(part, 'var(--mx-listbox-box-padding-inline, var(--mx-listbox-box-padding))') : null,
+        listPadding: box ? resolved(part, 'var(--mx-listbox-box-padding-inline, var(--_listbox-box-padding))') : null,
         textStart: text ? Math.round(text.getBoundingClientRect().left - c.left) : null,
         padding: parseFloat(getComputedStyle(card.querySelector('.mx-card__body')).paddingInlineStart),
       };

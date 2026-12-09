@@ -14,11 +14,16 @@ export const tokens = { ...designTokens, ...componentTokens } as const;
  * The `var(--mx-…)` expression for a design or component token, checked at
  * compile time. Use it wherever a style is written in TS instead of CSS.
  *
+ * A component token is not declared on the page (only what an app writes, and the few the kit reads outside their
+ * component): its value is the component's slot, so the expression falls back to it (`var(--mx-button-radius,
+ * var(--_button-radius))`) and holds the language's value inside that component's element.
+ *
  * @example
  * <div style={{ background: cssVar('color.accent.solid'), borderRadius: cssVar('radius.md') }} />
  */
 export function cssVar(name: TokenName): `var(${string})` {
-  return `var(${tokens[name].cssVar})`;
+  const token = (tokens as Record<string, { cssVar: string; layer: string }>)[name];
+  return token.layer === 'component' ? `var(${token.cssVar}, var(--_${name.replace(/\./g, '-')}))` : `var(${token.cssVar})`;
 }
 
 let properties: readonly `--${string}`[] | null = null;
