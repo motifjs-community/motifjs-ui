@@ -1128,6 +1128,20 @@ export class GridModel<T> {
     return result;
   }
 
+  /** Sends one row's changes now, whatever the save mode (Save on a row in batch mode); the other rows keep theirs. */
+  async saveRow(rowId: string): Promise<{ saved: number; failed: number }> {
+    const rec = this.edit(rowId);
+    if (!rec) return { saved: 0, failed: 0 };
+    // The rules not checked yet run first and are waited for, as in saveChanges.
+    this.rules.round++;
+    if (!rec.removed) this.validate(rowId, false);
+    const wait = this.settling.get(rowId);
+    if (wait?.size) await Promise.all(wait);
+    const result = await this.data.tracker.saveRows([rec.row]);
+    if (result.saved) this.announce(this.text('gridRowSaved'));
+    return result;
+  }
+
   discardChanges() {
     this.data.tracker.discardChanges();
   }

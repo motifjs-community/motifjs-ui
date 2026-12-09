@@ -141,6 +141,37 @@ describe('DataGrid row actions', () => {
     await grid.dispose();
   });
 
+  it('saves only its own row with the ready save in batch mode, the row being edited or a marked one', async () => {
+    const rows = makeRows(3);
+    const grid = await make({ actions: ['edit', 'save', 'cancel'], saveMode: 'batch', settings: { editable: true } }, rows);
+    const press = async (i: number, id: string) => {
+      buttons(grid, i).find((b) => b.dataset.action === id)!.click();
+      await settle();
+    };
+    const type = async (text: string) => {
+      const input = grid.element.querySelector('.mx-data-grid__editor input') as HTMLInputElement;
+      input.value = text;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      await settle();
+    };
+    grid.cellValue(0, 'name', 'First');
+    await settle();
+    await press(1, 'edit');
+    await type('Second');
+    expect(grid.hasChanges).toBe(true);
+    // The row being edited: it is left and sent; the first row keeps its change.
+    await press(1, 'save');
+    expect(rows.map((r) => r.name)).toEqual(['Name 1', 'Second', 'Name 3']);
+    expect(rowEl(grid, 1).dataset.status).toBeUndefined();
+    expect(rowEl(grid, 0).dataset.status).toBe('changed');
+    expect(grid.hasChanges).toBe(true);
+    // A row that is only marked is sent too.
+    await press(0, 'save');
+    expect(rows.map((r) => r.name)).toEqual(['First', 'Second', 'Name 3']);
+    expect(grid.hasChanges).toBe(false);
+    await grid.dispose();
+  });
+
   it('moves the column to the start or the end, pinned or not, and turns it off, live', async () => {
     const grid = await make({ actions: ['remove'], settings: { editable: true } });
     const cols = (grid as any).model.columns;

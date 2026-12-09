@@ -181,6 +181,82 @@ describe('form mode', () => {
     await grid.dispose();
   });
 
+  it('in batch mode Save and Enter send the form row alone; the other rows keep their changes', async () => {
+    const { grid, adapter } = make({ saveMode: 'batch', settings: { editable: true, addRows: true, editMode: 'form' } });
+    await settle();
+    grid.cellValue(4, 'name', 'Waiting');
+    await settle();
+    grid.editRow(0);
+    await settle();
+    let form = formRow(grid)!;
+    fill(form, 'name', 'Ada');
+    button(form, 'Save').click();
+    await settle();
+    expect(formRow(grid)).toBeNull();
+    expect(adapter.calls).toEqual(['update 1 {"name":"Ada"}']);
+    expect(cellOf(grid, 0, 'name').textContent).toBe('Ada');
+    expect(grid.hasChanges).toBe(true);
+    grid.editRow(2);
+    await settle();
+    form = formRow(grid)!;
+    const amount = input(form, 'amount');
+    amount.focus();
+    amount.value = '77';
+    amount.dispatchEvent(new Event('input', { bubbles: true }));
+    key(amount, 'Enter');
+    await settle();
+    expect(formRow(grid)).toBeNull();
+    expect(adapter.calls).toEqual(['update 1 {"name":"Ada"}', 'update 3 {"amount":77}']);
+    // A new row goes out as an insert.
+    await grid.addRow();
+    await settle();
+    form = formRow(grid)!;
+    fill(form, 'name', 'Hopper');
+    button(form, 'Save').click();
+    await settle();
+    expect(formRow(grid)).toBeNull();
+    expect(adapter.calls.at(-1)).toBe('insert Hopper');
+    // The row changed before is still waiting for saveChanges().
+    expect(grid.hasChanges).toBe(true);
+    expect(await grid.saveChanges()).toEqual({ saved: 1, failed: 0 });
+    expect(adapter.calls.at(-1)).toBe('update 5 {"name":"Waiting"}');
+    await grid.dispose();
+  });
+
+  it('in batch mode a message keeps the form open and nothing is sent; saveChanges() sends an open form row once', async () => {
+    const { grid, adapter } = make({ saveMode: 'batch', settings: { editable: true, editMode: 'form' } });
+    await settle();
+    grid.editRow(0);
+    await settle();
+    const form = formRow(grid)!;
+    fill(form, 'name', '');
+    button(form, 'Save').click();
+    await settle();
+    expect(formRow(grid)).not.toBeNull();
+    expect(adapter.calls).toEqual([]);
+    fill(form, 'name', 'Fixed');
+    expect(await grid.saveChanges()).toEqual({ saved: 1, failed: 0 });
+    await settle();
+    expect(formRow(grid)).toBeNull();
+    expect(adapter.calls).toEqual(['update 1 {"name":"Fixed"}']);
+    await grid.dispose();
+  });
+
+  it('in batch mode the popup Save sends its row', async () => {
+    const { grid, adapter } = make({ saveMode: 'batch', settings: { editable: true, editMode: 'popup' } });
+    await settle();
+    grid.editRow(1);
+    await settle();
+    const win = popup()!;
+    fill(win, 'amount', '5');
+    button(win, 'Save').click();
+    await settle();
+    expect(popup()).toBeNull();
+    expect(adapter.calls).toEqual(['update 2 {"amount":5}']);
+    expect(grid.hasChanges).toBe(false);
+    await grid.dispose();
+  });
+
   it('opens a new row in the form; Cancel takes it away', async () => {
     const { grid, adapter } = make({ settings: { editable: true, addRows: true, editMode: 'form' } });
     await settle();

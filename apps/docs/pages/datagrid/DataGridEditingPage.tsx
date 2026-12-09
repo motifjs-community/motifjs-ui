@@ -22,7 +22,7 @@ export default function DataGridEditingPage() {
 
       <Section anchor="batch" title="Saving all changes at once">
         <p>
-          <Rich text="With `saveMode: 'batch'`, every edit, new row and deletion waits for `saveChanges()`. Deletions, updates and new rows are then sent, each type in one call, and rows the server rejects keep their marks. This example uses a server that loads by page, so changes persist while the pages change, and the page's own buttons follow `hasChanges`." />
+          <Rich text="With `saveMode: 'batch'`, every edit, new row and deletion waits for `saveChanges()`. Deletions, updates and new rows are then sent, each type in one call, and rows the server rejects keep their marks. The built-in `save` row action and the Save of the edit form or popup send their own row at once, and the other rows keep waiting. This example uses a server that loads by page, so changes persist while the pages change, and the page's own buttons follow `hasChanges`." />
         </p>
         <Example files={[...withOrders('BatchSave.tsx', 'order-service.ts'), slowAdapterFile]} stack>
           <BatchSave />

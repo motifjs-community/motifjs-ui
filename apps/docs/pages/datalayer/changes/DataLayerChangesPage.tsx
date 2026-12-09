@@ -118,6 +118,7 @@ const METHODS = [
   ['failedRows()', '`T[]`', 'The rows with a failed save or a message.'],
   ['changes()', '`Change<T, K>[]`', 'The unsaved changes, in the order they would be saved, without sending them.'],
   ['saveChanges()', '`Promise<{ saved, failed }>`', 'Saves every unsaved change at once. Rows with a message are not sent and count as failed.'],
+  ['saveRows(rows)', '`Promise<{ saved, failed }>`', 'Saves the changes of these rows at once, whatever the save mode; the other rows keep theirs. Rows with a message are not sent and count as failed.'],
   ['releaseSaved()', '`void`', 'Takes saved new rows out of `newRows`, whether the source has them yet or not.'],
   ['dispose()', '`void`', 'Stops the tracker: the queue is dropped and the source subscription is removed.'],
 ];
@@ -187,7 +188,7 @@ export default function DataLayerChangesPage() {
       <Section anchor="save-modes" title="Save modes">
         <ApiTable head={['Mode', 'Rows are sent']} rows={SAVE_MODES} />
         <p>
-          <Rich text="`saveChanges()` saves every unsaved change at once and resolves to `{ saved, failed }`. Rows with a message are not sent and count as failed. The changes go out in the order of `saveOrder` (default `['remove', 'update', 'insert']`: deletions first, so unique values are free again), in one request when the adapter saves in batches, else one by one ([the adapter contract](/data-layer/api)). It works in every mode; in `'wait'` and `'background'` it is the way to send failed rows again." />
+          <Rich text="`saveChanges()` saves every unsaved change at once and resolves to `{ saved, failed }`. Rows with a message are not sent and count as failed. The changes go out in the order of `saveOrder` (default `['remove', 'update', 'insert']`: deletions first, so unique values are free again), in one request when the adapter saves in batches, else one by one ([the adapter contract](/data-layer/api)). It works in every mode; in `'wait'` and `'background'` it is the way to send failed rows again. `saveRows(rows)` does the same for the given rows only, and the other rows keep their changes: in `'batch'` it is a Save on one row." />
         </p>
         <p>
           <Rich text="`currentRow` names the row the user is in. A message in it does not count in `failedCount` yet, and `'background'` does not send that row again while it is edited." />

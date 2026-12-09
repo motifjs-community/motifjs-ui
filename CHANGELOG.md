@@ -26,6 +26,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   `sheet.peek-height`. `cssVar()` of a component token falls back to the component's slot
   (`var(--mx-button-variant, var(--_button-variant))`), so it holds the value inside that component.
 
+### Fixed
+
+- `DataGrid`: in `saveMode: 'batch'` the built-in `save` row action and the Save of the edit form and popup (Enter
+  too) send their row (#16). They closed the row and sent nothing, so a Save looked done while its edits waited for
+  `saveChanges()`. They now send that row alone, through the data package's new `ChangeTracker.saveRows`; the other
+  rows keep their changes until `saveChanges()`. Needs `@motifx-community/data` with `saveRows`.
+
 ## [0.1.0-beta.27] - 2026-12-09
 
 Needs `@motifx/core` 1.2.0-rc.31, `@motifx-community/data` 0.1.0-beta.4 and `@motifx-community/design-system`

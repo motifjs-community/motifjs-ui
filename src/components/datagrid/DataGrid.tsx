@@ -3802,7 +3802,7 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
       row,
       this.formSwitches,
       {
-        save: () => void this.saveForm(),
+        save: () => void this.saveForm(true),
         cancel: () => this.cancelForm(true),
         prepare: (f, r, c, n, options) => this.editorPreparing(f, r, c, n, options),
         prepared: (f, r, c, n, editor) => this.editorPrepared(f, r, c, n, editor, 'form'),
@@ -3858,8 +3858,12 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
     void win.showDialog(this);
   }
 
-  /** Save in the edit form: every field is kept, the row checked and saved according to the save mode; the form closes once it is. */
-  private async saveForm(): Promise<boolean> {
+  /**
+   * Save in the edit form: every field is kept, the row checked and saved according to the save mode; the form closes
+   * once it is. `send`: the user's own Save (the form's or the row's), which in batch mode sends this row at once;
+   * `saveChanges()` sends every row itself.
+   */
+  private async saveForm(send = false): Promise<boolean> {
     const fe = this.formEdit;
     const { model } = this;
     const st = model.state;
@@ -3879,11 +3883,13 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
     model.setSession(null);
     if (this.pendingInvalid === rowId) this.pendingInvalid = null;
     const result = model.commit(rowId);
+    const sending = send && model.saveMode === 'batch';
     let ok = true;
-    if (result !== true) {
+    if (result !== true || sending) {
       st.busy = true;
       this.model.stateChanged('busy');
-      ok = await result;
+      ok = result === true || (await result);
+      if (ok && sending && !this.isDisposed) ok = (await model.saveRow(rowId)).failed === 0;
       st.busy = false;
       this.model.stateChanged('busy');
       if (this.isDisposed) return ok;
@@ -5952,26 +5958,37 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
     if (field) this.navigate(target.index, field, { edit: true });
   }
 
-  /** Sends a row's edits now: the row being edited is left (checked, then saved as the mode says). */
+  /**
+   * Sends a row's edits now: the row being edited is left (checked, then saved as the mode says). In
+   * batch mode only this row is sent; the other rows keep their changes until `saveChanges()`.
+   */
   private saveRow(row: T) {
     const { model } = this;
     const target = this.locate(row);
     if (!target) return;
-    if (this.formEdit?.rowId === target.rowId) {
-      void this.saveForm();
+    const { rowId } = target;
+    const send = () => {
+      if (model.saveMode === 'batch' && !this.isDisposed) void model.saveRow(rowId);
+    };
+    if (this.formEdit?.rowId === rowId) {
+      void this.saveForm(true);
       return;
     }
-    if (model.state.session === target.rowId) {
-      this.leaveRowThen(() => this.focusActive(false));
+    if (model.state.session === rowId) {
+      this.leaveRowThen(() => {
+        this.focusActive(false);
+        send();
+      });
       return;
     }
-    if (!model.hasPending(target.rowId)) return;
-    const bad = model.validate(target.rowId);
+    if (!model.hasPending(rowId)) return;
+    const bad = model.validate(rowId);
     if (bad !== null) {
-      this.focusError(target.rowId, bad);
+      this.focusError(rowId, bad);
       return;
     }
-    void model.commit(target.rowId);
+    if (model.saveMode === 'batch') send();
+    else void model.commit(rowId);
   }
 
   /** Drops a row's edits; a new row goes away. */
