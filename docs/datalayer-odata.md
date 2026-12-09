@@ -1,6 +1,6 @@
 # Data layer: OData
 
-> Data layer · @motifx-community/data 0.1.0-beta.4
+> Data layer · @motifx-community/data 0.1.0-beta.5
 
 `ODataAdapter` reads and writes an OData v4 entity set. Filtering, sorting, paging, counting, `$select` and `$expand` run on the service, summaries and pivots too where it supports `$apply`, and writes carry the row's `@odata.etag`, so a change made elsewhere is detected rather than overwritten.
 

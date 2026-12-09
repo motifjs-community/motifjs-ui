@@ -1,6 +1,6 @@
 # Toolbar: API reference
 
-> Toolbar · @motifx-community/ui 0.1.0-beta.27
+> Toolbar · @motifx-community/ui 0.1.0-beta.28
 
 Every prop, property, method and event of `Toolbar`, and the fields of its items.
 

@@ -1,6 +1,6 @@
 # Data layer: DataSource
 
-> Data layer · @motifx-community/data 0.1.0-beta.4
+> Data layer · @motifx-community/data 0.1.0-beta.5
 
 A `DataSource` provides the rows a component shows, loaded through any adapter of the [data layer](datalayer.md), and keeps the query that chose them: the filter, the sort order, the search, the groups and the summaries.
 

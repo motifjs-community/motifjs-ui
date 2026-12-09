@@ -1,6 +1,6 @@
 # DataGrid: Editing
 
-> DataGrid · @motifx-community/ui 0.1.0-beta.27
+> DataGrid · @motifx-community/ui 0.1.0-beta.28
 
 ## Editing and save modes
 
@@ -27,7 +27,7 @@ export class SlowAdapter<T extends object, K> extends data.ArrayAdapter<T, K> {
 
 ## Saving all changes at once
 
-With `saveMode: 'batch'`, every edit, new row and deletion waits for `saveChanges()`. Deletions, updates and new rows are then sent, each type in one call, and rows the server rejects keep their marks. This example uses a server that loads by page, so changes persist while the pages change, and the page's own buttons follow `hasChanges`.
+With `saveMode: 'batch'`, every edit, new row and deletion waits for `saveChanges()`. Deletions, updates and new rows are then sent, each type in one call, and rows the server rejects keep their marks. The built-in `save` row action and the Save of the edit form or popup send their own row at once, and the other rows keep waiting. This example uses a server that loads by page, so changes persist while the pages change, and the page's own buttons follow `hasChanges`.
 
 ```tsx
 import { data } from '@motifx-community/data';

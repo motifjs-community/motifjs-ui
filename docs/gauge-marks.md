@@ -1,6 +1,6 @@
 # Gauge: Marks
 
-> Gauges · @motifx-community/ui 0.1.0-beta.27
+> Gauges · @motifx-community/ui 0.1.0-beta.28
 
 Marks show other values on the scale besides the gauge's own, such as a target, a limit, or the lowest and highest expected.
 

@@ -1,6 +1,6 @@
 # Diagram: Connections
 
-> Diagram · @motifx-community/ui 0.1.0-beta.27
+> Diagram · @motifx-community/ui 0.1.0-beta.28
 
 Connections run from an output of a node to an input of another. The user draws them from the ports and moves their ends, and the diagram holds every connection to its rules.
 

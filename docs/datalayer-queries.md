@@ -1,6 +1,6 @@
 # Data layer: Filtering, sorting and grouping
 
-> Data layer · @motifx-community/data 0.1.0-beta.4
+> Data layer · @motifx-community/data 0.1.0-beta.5
 
 Every adapter takes the same query, `LoadOptions` (a filter, a sort order, a page, the fields to select, grouping levels and summaries), and answers it with a `LoadResult`. This page describes each part of the query, the filter format the whole kit shares, and the memory engine that runs a query over rows in the browser.
 

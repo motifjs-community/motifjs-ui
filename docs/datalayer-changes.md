@@ -1,6 +1,6 @@
 # Data layer: Tracking and saving changes
 
-> Data layer · @motifx-community/data 0.1.0-beta.4
+> Data layer · @motifx-community/data 0.1.0-beta.5
 
 `ChangeTracker` keeps the unsaved edits, new rows and deletions over a [`DataSource`](datalayer-source.md) and saves them through its adapter. Edits are kept by row key, not by position, so they survive paging, sorting and scrolling; the row object changes only when the row is saved.
 
@@ -75,7 +75,7 @@ A saved new row leaves `newRows` once the source has it among its rows, or when 
 | `'background'` | The same, through one queue, without waiting: `commit` returns `true` at once, and rows are sent in the order they were left. A row changed again while it is being saved is sent again, unless it is `currentRow`. |
 | `'batch'` | Only `saveChanges()` sends. Edits, new rows and deletion marks collect until then. |
 
-`saveChanges()` saves every unsaved change at once and resolves to `{ saved, failed }`. Rows with a message are not sent and count as failed. The changes go out in the order of `saveOrder` (default `['remove', 'update', 'insert']`: deletions first, so unique values are free again), in one request when the adapter saves in batches, else one by one ([the adapter contract](datalayer-api.md)). It works in every mode; in `'wait'` and `'background'` it is the way to send failed rows again.
+`saveChanges()` saves every unsaved change at once and resolves to `{ saved, failed }`. Rows with a message are not sent and count as failed. The changes go out in the order of `saveOrder` (default `['remove', 'update', 'insert']`: deletions first, so unique values are free again), in one request when the adapter saves in batches, else one by one ([the adapter contract](datalayer-api.md)). It works in every mode; in `'wait'` and `'background'` it is the way to send failed rows again. `saveRows(rows)` does the same for the given rows only, and the other rows keep their changes: in `'batch'` it is a Save on one row.
 
 `currentRow` names the row the user is in. A message in it does not count in `failedCount` yet, and `'background'` does not send that row again while it is edited.
 
@@ -233,6 +233,7 @@ The properties of a tracker; none of them is reactive, so components follow `onC
 | `failedRows()` | `T[]` | The rows with a failed save or a message. |
 | `changes()` | `Change<T, K>[]` | The unsaved changes, in the order they would be saved, without sending them. |
 | `saveChanges()` | `Promise<{ saved, failed }>` | Saves every unsaved change at once. Rows with a message are not sent and count as failed. |
+| `saveRows(rows)` | `Promise<{ saved, failed }>` | Saves the changes of these rows at once, whatever the save mode; the other rows keep theirs. Rows with a message are not sent and count as failed. |
 | `releaseSaved()` | `void` | Takes saved new rows out of `newRows`, whether the source has them yet or not. |
 | `dispose()` | `void` | Stops the tracker: the queue is dropped and the source subscription is removed. |
 

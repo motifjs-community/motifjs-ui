@@ -1,6 +1,6 @@
 # Data layer: Pivots and loading in parts
 
-> Data layer · @motifx-community/data 0.1.0-beta.4
+> Data layer · @motifx-community/data 0.1.0-beta.5
 
 This page describes how a pivot is loaded through a data adapter, whole or [in parts](#parts) as a view scrolls, and what a server answers for each protocol. The [PivotGrid](pivotgrid.md) component issues these loads by itself ([remote data](pivotgrid-remote.md)); this page is for code that loads pivots directly, and for the backend that answers it.
 
