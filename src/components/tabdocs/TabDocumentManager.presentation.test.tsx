@@ -381,6 +381,29 @@ describe('TabDocumentManager presentations', () => {
     expect(count.getAttribute('aria-label')).toBe('Açık belgeler: 2');
   });
 
+  it('a document that may not close shows a line on its phone close button and its list row, not ×', async () => {
+    const m = layout([['A', 'B']], { presentation: 'phone' });
+    m.findDocument('b')!.closable = false;
+    await settle();
+    const close = () => bar(m).querySelector<HTMLElement>('.mx-tabdocs__phone-close')!;
+    const glyph = (el: Element) => el.querySelector('.mx-glyph')!.getAttribute('data-icon');
+    expect(m.activeDocument?.title).toBe('B');
+    expect(glyph(close())).toBe('minimize');
+    expect(close().querySelector('button')?.getAttribute('aria-label') ?? close().getAttribute('aria-label')).toBe('Hide B');
+    m.activate(m.findDocument('a')!);
+    await settle();
+    expect(glyph(close())).toBe('dismiss');
+    bar(m).querySelector<HTMLElement>('.mx-tabdocs__phone-count button, button.mx-tabdocs__phone-count')!.click();
+    await settle();
+    await whenMeasured(m);
+    const sheet = m.element.querySelector<HTMLElement>('.mx-tabdocs__phone-list')!;
+    const rowGlyphs = () => [...sheet.querySelectorAll('.mx-tabdocs__list-close')].map(glyph);
+    expect(rowGlyphs()).toEqual(['dismiss', 'minimize']);
+    m.findDocument('b')!.closable = true;
+    await settle();
+    expect(rowGlyphs()).toEqual(['dismiss', 'dismiss']);
+  });
+
   it('opens the list of documents from the count: sections, tap, Delete, moving with Alt and the arrows', async () => {
     const m = layout([['A', 'B'], ['C']], { presentation: 'phone' });
     await settle();

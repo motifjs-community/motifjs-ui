@@ -24,6 +24,8 @@ interface Row {
   part: Component<HTMLLIElement>;
   open: Component<HTMLButtonElement>;
   close: Component<HTMLButtonElement>;
+  /** The close button's glyph: × to close, a line to hide. */
+  closeMark: Component<HTMLSpanElement>;
   /** What it was written from, to write it again only when that changes. */
   look: string;
   /** Whether the search shows it. */
@@ -292,6 +294,7 @@ export class PhoneList {
       kept(row.states, states.length > 0);
     }
     put(row.close, 'aria-label', m.textOf(doc.closable ? 'tabDocsCloseActive' : 'tabDocsHideActive', { title: doc.title }));
+    put(row.closeMark, 'data-icon', doc.closable ? 'dismiss' : 'minimize');
     mark(row.close, 'disabled', !m.mayCloseOrHide(doc));
     return row;
   }
@@ -305,11 +308,12 @@ export class PhoneList {
     const title = part<HTMLSpanElement>(text, 'span', 'mx-tabdocs__list-title');
     const closePart = part<HTMLButtonElement>(rowPart, 'button', 'mx-tabdocs__list-close');
     closePart.attr.add({ type: 'button' });
-    glyphPart(closePart, 'dismiss');
+    const closeMark = glyphPart(closePart, 'dismiss');
     const row: Row = {
       part: rowPart,
       open: openPart,
       close: closePart,
+      closeMark,
       look: '',
       shown: true,
       text,

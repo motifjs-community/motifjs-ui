@@ -1,7 +1,7 @@
 import { untracked, type Component } from '@motifx/core';
 import { clearParts, loose, part } from '../../core/draw-parts';
 import { focusOn } from '../../core/focus';
-import { dismissMark } from '../../core/glyphs';
+import { dismissMark, minimizeMark } from '../../core/glyphs';
 import { isRtl } from '../../core/measure';
 import { css, kept, mark, put, text } from '../../core/part-writes';
 import { showIcon } from '../../core/show-icon';
@@ -29,6 +29,8 @@ export class PhoneBar {
   private readonly close: Button;
   private readonly count: Button;
   private shown: TabDocument | null = null;
+  /** Whether the close button hides (a line) rather than closes (×), as drawn last. */
+  private hides = false;
   private swipe: { id: number; x: number; y: number; decided: boolean; taken: boolean; tracker: SwipeTracker } | null = null;
 
   constructor(
@@ -86,6 +88,10 @@ export class PhoneBar {
     if (doc) {
       put(this.close, 'aria-label', m.textOf(doc.closable ? 'tabDocsCloseActive' : 'tabDocsHideActive', { title: doc.title }));
       this.close.enabled = m.mayCloseOrHide(doc);
+      if (this.hides !== !doc.closable) {
+        this.hides = !doc.closable;
+        this.close.icon = this.hides ? minimizeMark() : dismissMark();
+      }
     }
     this.count.text = String(docs.length);
     put(this.count, 'aria-label', m.textOf('tabDocsPhoneCount', { n: docs.length }));

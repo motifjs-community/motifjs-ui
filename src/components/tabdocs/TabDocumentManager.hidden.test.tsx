@@ -68,6 +68,7 @@ const menuItem = (p: HTMLElement, name: string) => Array.from(p.querySelectorAll
 /** The close button of a group's bar, and its name. */
 const barClose = (g: TabGroup) => g.element.querySelector<HTMLElement>('.mx-tabdocs__bar-close')!;
 const isDimmed = (button: HTMLElement) => [button, button.querySelector('.mx-button__main')].some((b) => !!b && (b.hasAttribute('disabled') || b.getAttribute('aria-disabled') === 'true'));
+const glyphOf = (button: HTMLElement) => button.querySelector('.mx-glyph')!.getAttribute('data-icon');
 const nameOf = (button: HTMLElement) => (button.querySelector('.mx-button__main') ?? button).getAttribute('title');
 const click = (button: HTMLElement) => (button.querySelector<HTMLElement>('.mx-button__main') ?? button).click();
 
@@ -92,6 +93,7 @@ describe('TabDocumentManager: the close button of a dock area', () => {
     const close = barClose(left);
     expect(close.previousElementSibling!.classList.contains('mx-tabdocs__auto-hide')).toBe(true);
     expect(nameOf(close)).toBe('Close Notes');
+    expect(glyphOf(close)).toBe('dismiss');
     const closed: string[] = [];
     m.onClosed((e) => closed.push(e.document.title));
     click(close);
@@ -102,6 +104,8 @@ describe('TabDocumentManager: the close button of a dock area', () => {
     m.activate(m.findDocument('outline')!);
     await settle();
     expect(nameOf(close)).toBe('Hide Outline');
+    // Hiding is not closing: a line, not ×.
+    expect(glyphOf(close)).toBe('minimize');
     click(close);
     await settle();
     const outline = m.findDocument('outline')!;

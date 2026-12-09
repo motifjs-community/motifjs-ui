@@ -5,7 +5,7 @@ import { follow } from '../../core/follow';
 import { focusOn, isFocused } from '../../core/focus';
 import { givenField, givenList, givenValue } from '../../core/given-field';
 import { glyphPart, loose, part } from '../../core/draw-parts';
-import { dismissMark, gripMark, lockMark, maximizeMark, moreMark, pinMark, restoreMark, splitMark } from '../../core/glyphs';
+import { dismissMark, gripMark, lockMark, maximizeMark, minimizeMark, moreMark, pinMark, restoreMark, splitMark } from '../../core/glyphs';
 import { boxOf, isRendered, isRtl, keepScroll, measure, mediaOf, onLayout, rectOf, reveal as revealIn, scrollBy, scrollTo } from '../../core/measure';
 import { orderControls } from '../../core/order-controls';
 import { css, kept, mark, put, text } from '../../core/part-writes';
@@ -762,9 +762,10 @@ export class TabGroup extends FocusContainer<HTMLDivElement> {
       click: () => manager.toggleAutoHideByUser(this),
     };
     // In a dock area: the active document closes, or hides when it may not close. It stays in sight next to the pin.
+    // Hiding draws a line, not ×: the document is not gone, it can be shown again.
     const close: ToolbarItem = {
       overflow: 'never',
-      icon: () => dismissMark(),
+      icon: () => (this.activeDocument && !this.activeDocument.closable ? minimizeMark() : dismissMark()),
       hint: () => {
         const doc = this.activeDocument;
         return doc ? manager.textOf(doc.closable ? 'tabDocsCloseActive' : 'tabDocsHideActive', { title: doc.title }) : manager.textOf('close');
