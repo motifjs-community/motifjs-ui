@@ -6,12 +6,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
-### Changed
-
-- `TabDocumentManager`: the button that hides a document which may not close (`closable: false`, `allowHide`) draws
-  a line instead of ×, in a dock area's bar and on a phone's bar and list. It looked like close, so a hidden panel
-  seemed gone for good. Its name (`Hide {title}`) and what it does are unchanged.
-
 ## [0.1.0-beta.28] - 2026-12-09
 
 Needs `@motifx/core` 1.2.0-rc.31, `@motifx-community/data` 0.1.0-beta.5 and `@motifx-community/design-system`
@@ -36,6 +30,9 @@ Needs `@motifx/core` 1.2.0-rc.31, `@motifx-community/data` 0.1.0-beta.5 and `@mo
   `layout.space.*`, `layout.breakpoint.*`, `list.item-height`, `popup.offset`, `sheet.top-gap` and
   `sheet.peek-height`. `cssVar()` of a component token falls back to the component's slot
   (`var(--mx-button-variant, var(--_button-variant))`), so it holds the value inside that component.
+- `TabDocumentManager`: the button that hides a document which may not close (`closable: false`, `allowHide`) draws
+  a line instead of ×, in a dock area's bar and on a phone's bar and list. It looked like close, so a hidden panel
+  seemed gone for good. Its name (`Hide {title}`) and what it does are unchanged.
 
 ### Fixed
 
