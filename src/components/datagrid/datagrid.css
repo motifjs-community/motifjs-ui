@@ -100,10 +100,17 @@
     position: relative;
   }
 
+  /* The rows are placed; only the pinned new row is in the flow: at the start, or at the end (`data-pin`). */
   .mx-data-grid__body {
     position: relative;
+    display: flex;
+    flex-direction: column;
     inline-size: max-content;
     min-inline-size: 100%;
+  }
+
+  .mx-data-grid__body[data-pin='bottom'] {
+    justify-content: flex-end;
   }
 
   .mx-data-grid__body > .mx-data-grid__row {
@@ -112,6 +119,34 @@
     inset-inline-start: 0;
     box-sizing: border-box;
     will-change: transform;
+  }
+
+  /* The pinned new row (`newRow.pinned`): the first or the last row, so in the flow at the start or the end of the
+     body, held in view while the rows scroll under it, under the header (top) or over the totals (bottom); sideways
+     it scrolls with the rows. */
+  .mx-data-grid__body > .mx-data-grid__row[data-pinned] {
+    position: sticky;
+    flex: none;
+    inset-inline-start: auto;
+    z-index: var(--_z-focus);
+  }
+
+  /* Its edge toward the rows is a pinned edge, as a pinned column's. */
+  .mx-data-grid__body > .mx-data-grid__row[data-pinned='top'] {
+    inset-block-start: var(--_head-height, 0px);
+    box-shadow: 0 var(--_datagrid-pinned-edge-width) 0 var(--_datagrid-pinned-edge-color);
+  }
+
+  .mx-data-grid__body > .mx-data-grid__row[data-pinned='bottom'] {
+    inset-block: auto var(--_foot-height, 0px);
+    box-shadow: 0 calc(var(--_datagrid-pinned-edge-width) * -1) 0 var(--_datagrid-pinned-edge-color);
+  }
+
+  /* What the empty pinned row is, muted in its first cell. */
+  .mx-data-grid__row[data-pinned] > .mx-data-grid__cell[data-placeholder]::after {
+    content: attr(data-placeholder);
+    color: var(--_datagrid-cell-missing-color, inherit);
+    pointer-events: none;
   }
 
   .mx-data-grid[data-striped] {

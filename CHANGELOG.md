@@ -6,6 +6,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- DataGrid: `newRow.pinned` keeps an empty row in view at `newRow.position`, under the header (`'top'`) or above the
+  totals (`'bottom'`), while the rows scroll. Typing into it (or Space on a check box, a paste, `cellValue()`) makes
+  it a new row, which stays there while it is edited; once it is left it joins the new rows and the empty row comes
+  back. "New row", `addRow()` and the Tab chain go to it, so rows are entered one after the other in the same place.
+  The empty row has no actions, selection or drag handle, does not count as a change, and Delete, a copy of
+  cell ranges and one value filled over them leave it as it is.
+  It shows while rows can be added (`settings.addRows`), not with `editMode` `'form'` or `'popup'`, and on every
+  page in paged mode. Off by default.
+
 ## [0.1.0-beta.28] - 2026-12-09
 
 Needs `@motifx/core` 1.2.0-rc.31, `@motifx-community/data` 0.1.0-beta.5 and `@motifx-community/design-system`

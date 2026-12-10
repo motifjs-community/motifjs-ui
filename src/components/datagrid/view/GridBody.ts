@@ -688,7 +688,7 @@ export class GridBody<T> extends Component<HTMLDivElement> {
     const local = this.grid.localOf(wanted.index);
     if (local < 0) return;
     const g = this.geometry();
-    const top = g.revealRow(scrollTop, local, wanted.align);
+    const top = this.clearOfPin(g, local, g.revealRow(scrollTop, local, wanted.align));
     if (top === scrollTop) return;
     this.pin(g, local, top);
     scrollTo(vp, { top });
@@ -743,9 +743,28 @@ export class GridBody<T> extends Component<HTMLDivElement> {
     }
     const g = this.geometry();
     this.sizeSpacer(g);
-    const v = g.revealRow(this.virtualTop, index, align);
+    const v = this.clearOfPin(g, index, g.revealRow(this.virtualTop, index, align));
     if (v !== this.virtualTop) this.pin(g, index, v);
     this.setVirtualTop(vp, g, v, true);
+  }
+
+  /**
+   * The view's top `v` (virtual, or the scroll of a page) moved so that the row at `local` is not under the pinned new
+   * row, which stands over the rows at the top or the bottom of the view.
+   */
+  private clearOfPin(g: ScrollGeometry, local: number, v: number): number {
+    const grid = this.grid;
+    const pin = grid.pinIndex();
+    const p = pin < 0 ? -1 : grid.mode !== 'paged' ? pin : grid.localOf(pin);
+    if (p < 0 || p === local) return v;
+    const h = g.rowHeightOf(p);
+    const top = g.offsetOf(local);
+    const bottom = top + g.rowHeightOf(local);
+    let want = v;
+    if (grid.newRowPosition === 'top') {
+      if (top < v + h) want = top - h;
+    } else if (bottom > v + g.viewport - h) want = bottom - g.viewport + h;
+    return Math.max(0, Math.min(g.maxVirtualTop, want));
   }
 
   /** Back to the first row (after a sort change); the rows follow with the next round. */
@@ -1076,7 +1095,11 @@ export class GridBody<T> extends Component<HTMLDivElement> {
     // Focus in a row's details keeps the row and its details drawn.
     const inDetail = this.focusedDetail();
     const detailRow = !inDetail ? -1 : inDetail.index >= 0 ? inDetail.index : inDetail.kind === 'adaptive' ? grid.adaptiveIndex() : grid.indexOfDetailKey(inDetail.key);
-    for (const i of new Set([active, focused, formAt, detailRow])) if (i >= 0 && localOf(i) >= 0 && !inWindow(i)) wanted.push(i);
+    // The pinned new row is always drawn: it stays in view while the rows scroll.
+    const pinAt = grid.pinIndex();
+    const pinEdge = pinAt < 0 ? null : grid.newRowPosition;
+    put(this, 'data-pin', pinEdge);
+    for (const i of new Set([active, focused, formAt, detailRow, pinAt])) if (i >= 0 && localOf(i) >= 0 && !inWindow(i)) wanted.push(i);
     const pinned = formAt >= 0 ? formAt : active;
     data.pin(pinned >= 0 ? grid.dataIndex(pinned) : -1);
 
@@ -1120,7 +1143,7 @@ export class GridBody<T> extends Component<HTMLDivElement> {
       const row = assigned[n] ?? free.pop() ?? this.createRow();
       const l = localOf(i);
       const at = top(l);
-      row.use(i, grid.rowAt(i), idOf[n], at, this.wrapping ? g.rowHeightOf(l) : null);
+      row.use(i, grid.rowAt(i), idOf[n], at, this.wrapping ? g.rowHeightOf(l) : null, i === pinAt ? pinEdge : null);
       this.laidTop.set(row.part, at);
       keep.set(i, row);
     });

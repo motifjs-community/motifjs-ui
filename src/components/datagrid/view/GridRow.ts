@@ -132,7 +132,7 @@ export class GridRow<T> {
    * Shows grid row `index` at `top`. Visibility and position change at once, so a cell can take focus right after. `room`
    * is the height the rows after it were placed for while rows are measured (a column wraps); `null` while they are not.
    */
-  use(index: number, row: T | undefined, rowId: string | undefined, top: number, room: number | null) {
+  use(index: number, row: T | undefined, rowId: string | undefined, top: number, room: number | null, pin: 'top' | 'bottom' | null = null) {
     if (this.index !== index || this.row !== row || this.rowId !== rowId) {
       this.index = index;
       this.row = row;
@@ -141,7 +141,9 @@ export class GridRow<T> {
       this.draw();
     }
     kept(this.part, true);
-    css(this.part, 'transform', `translateY(${top}px)`);
+    // The pinned new row is in the flow (the first or the last row) and held in view by the CSS (sticky); the others are placed.
+    put(this.part, 'data-pinned', pin);
+    css(this.part, 'transform', pin ? '' : `translateY(${top}px)`);
     // A text edited longer: never over the rows after it while they catch up.
     clipToRoom(this.part, room);
   }
@@ -179,6 +181,7 @@ export class GridRow<T> {
       this.draw();
     }
     kept(this.part, false);
+    put(this.part, 'data-pinned', null);
     clipToRoom(this.part, null);
   }
 
@@ -444,8 +447,8 @@ export class GridRow<T> {
     let list: ResolvedAction<T>[] = [];
     let inRow = false;
     let never = false;
-    // With `actions` as a function the rows tell whether an action sits in the row.
-    if ((shows || !model.actionList) && row !== undefined && rowId !== undefined && index >= 0) {
+    // With `actions` as a function the rows tell whether an action sits in the row. The empty pinned row has none.
+    if ((shows || !model.actionList) && row !== undefined && rowId !== undefined && index >= 0 && !model.isPinned(rowId)) {
       const state = model.rowState(row, rowId, index);
       const placed = model.rowActions(row, state).filter((a) => sets.locationOf(a) === 'row');
       inRow = placed.length > 0;
@@ -477,8 +480,11 @@ export class GridRow<T> {
     // Read once per row: while nothing is searched no cell asks for marks.
     this.searching = model.search.marking();
     const some = !model.columnWindow.all;
+    // The empty pinned row says what it is in the first cell a new row can fill.
+    const hinted = model.isPinned(rowId) && row !== undefined ? model.columns.visibleData().find((f) => model.columns.canFill(f, row, true)) : undefined;
     for (const [field, cell] of this.cellParts) {
       if (model.columns.isInternal(field) || (some && cell.parent !== this.part) || (only && !only.has(field))) continue;
+      put(cell, 'data-placeholder', field === hinted ? model.text('gridNewRow') : null);
       const col = model.columns.get(field);
       const text = this.texts.get(field);
       if (text && col.lookup) this.drawLookup(cell, text, col);

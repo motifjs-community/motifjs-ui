@@ -922,7 +922,8 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
   /**
    * Opens a new row, as the "New row" button does: at the bottom (the grid moves to the end, and a
    * virtual list loads only the last block) or at the top, with the first cell a new row can fill in
-   * edit mode. The row being edited is left first, and no row is added if it cannot be left. `values`
+   * edit mode; with `newRow.pinned`, in the empty pinned row. The row being edited is left first, and
+   * no row is added if it cannot be left. `values`
    * fill the new row as if typed. While the rows load (before the first of them arrive, or after the
    * sort changes), it waits for them; `false` if the grid is disposed first.
    */
@@ -941,6 +942,11 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
       this.leaveRowThen(
         () => {
           const top = model.newRowPosition === 'top';
+          // With `newRow.pinned`, the empty row becomes the new row, where it stands.
+          if (model.pinsNewRow) {
+            resolve(this.openPin(values, top ? 'start' : 'end'));
+            return;
+          }
           const i = model.insertAdded(top ? 0 : model.addedRows.length, values);
           if (i >= 0) this.openNewRow(i, top ? 'start' : 'end');
           resolve(i >= 0);
@@ -968,6 +974,8 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
    */
   async deleteRows(rows: readonly T[]): Promise<boolean> {
     const { model } = this;
+    // The empty pinned row is no row to delete.
+    rows = rows.filter((row) => !model.isPinned(this.locate(row)?.rowId));
     const saved = rows.filter((row) => !model.isNew(this.locate(row)!.rowId)).length;
     if (saved && !(await this.askDelete(saved))) return false;
     const targets = rows.map((row) => this.locate(row)!);
@@ -1411,13 +1419,20 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
    */
   cellValue(rowIndex: number, field: string, value?: unknown): unknown {
     const { model } = this;
-    const row = rowIndex >= 0 ? model.rowAt(rowIndex) : undefined;
-    const rowId = rowIndex >= 0 ? model.rowIdAt(rowIndex) : undefined;
+    let row = rowIndex >= 0 ? model.rowAt(rowIndex) : undefined;
+    let rowId = rowIndex >= 0 ? model.rowIdAt(rowIndex) : undefined;
     const col = model.columns.get(field);
     if (row === undefined || rowId === undefined || model.groupAt(rowIndex)) return undefined;
     if (arguments.length < 3) return model.value(rowId, row, col);
+    // Written into the empty pinned row: a new row, among the new rows at once (the row being edited is another).
+    if (model.isPinned(rowId)) {
+      if (!this.fillPin()) return undefined;
+      row = model.rowAt(rowIndex)!;
+      rowId = model.rowIdAt(rowIndex)!;
+    }
     model.writeCell(rowId, row, field, value, model.dataIndex(rowIndex));
     if (model.state.session !== rowId && model.saveMode !== 'batch' && model.hasPending(rowId) && model.validate(rowId) === null) void model.commit(rowId);
+    model.syncPin();
     return value;
   }
 
@@ -2661,7 +2676,7 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
     const { model } = this;
     const st = model.state;
     if (st.busy || !model.settings.get('paste') || st.activeRow < 0 || !this.commitEditor()) return 0;
-    const activeId = model.rowIdAt(st.activeRow);
+    let activeId = model.rowIdAt(st.activeRow);
     if (activeId === undefined || (st.session && st.session !== activeId)) return 0;
     let rowIndex = st.activeRow;
     let field = st.activeField;
@@ -2679,8 +2694,15 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
     }
     const lines = readDelimited(text, '\t');
     const one = !!box && lines.length === 1 && lines[0].length === 1;
+    const pin = model.pinIndex();
+    const blank = pin >= 0 && model.isPinned(model.rowIdAt(pin));
     const result = one ? this.clipboard.fill(lines[0][0]) : this.clipboard.paste(text, rowIndex, field);
+    // Pasted into the empty pinned row, the active row is the new row it became: that one stays in edit.
+    if (model.isPinned(activeId)) activeId = model.rowIdAt(st.activeRow) ?? activeId;
     this.saveWritten(result, activeId);
+    model.syncPin();
+    // A line went into the empty pinned row: it is another row now, drawn again.
+    if (blank && !model.isPinned(model.rowIdAt(pin))) this.body.relayout(true);
     model.announce(result.cells ? model.text('gridPasted', { count: result.cells }) : model.text('gridNothingPasted'));
     return result.cells;
   }
@@ -2874,6 +2896,16 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
         this.body.toStart();
       },
     );
+
+    // The empty pinned row comes, goes or moves with `newRow.pinned`, `newRow.position`, `addRows` and the edit mode.
+    let pinWas: unknown[] | null = null;
+    follow(this, 'pinnedRow', () => [model.pinsNewRow, model.newRowPosition], (now) => {
+      const was = pinWas;
+      pinWas = now;
+      if (!was || now.every((value, i) => Object.is(value, was[i]))) return;
+      model.syncPin();
+      this.body.relayout(true);
+    });
 
     // Rows in memory: a new array loads again, one given while the grid waited to be built (in a part held by `x-wait`)
     // too; the array the source read already does not; a change in place shows after `refresh()`.
@@ -3095,7 +3127,7 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
       put(this, 'data-header-buttons', settings.get('headerButtons'));
       put(this, 'data-selection', settings.get('selection') === 'none' ? null : settings.get('selection'));
       // While there are no rows to show, the body keeps room for the message (`emptyRows`).
-      put(this, 'data-state', status === 'loading' ? 'loading' : status === 'error' ? 'error' : model.count === 0 ? 'empty' : null);
+      put(this, 'data-state', status === 'loading' ? 'loading' : status === 'error' ? 'error' : model.isEmpty ? 'empty' : null);
       css(this, '--_empty-rows', String(Math.max(0, settings.get('emptyRows'))));
     });
   }
@@ -3346,7 +3378,7 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
       put(parts.foot, 'aria-label', t('gridTotalSummary'));
       kept(parts.foot, model.summaries.showsTotal());
 
-      const overlay = st.status === 'loading' ? 'loading' : st.status === 'error' ? 'error' : model.count === 0 ? 'empty' : null;
+      const overlay = st.status === 'loading' ? 'loading' : st.status === 'error' ? 'error' : model.isEmpty ? 'empty' : null;
       kept(parts.overlay, overlay !== null);
       kept(parts.loading, overlay === 'loading');
       kept(parts.empty, overlay === 'empty');
@@ -3459,6 +3491,8 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
     const state = this.model.state;
     const { head, foot } = sizes;
     css(this, '--_head-height', `${head}px`);
+    // The pinned new row stands above the totals.
+    css(this, '--_foot-height', `${foot}px`);
     // The mark of infinite mode sits over the last rows, above the totals and the scroll bar.
     css(this, '--_more-bottom', `${sizes.frame + foot}px`);
     const viewport = Math.max(0, sizes.height - head - foot);
@@ -3715,7 +3749,10 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
     return model.columns.visibleData().filter((f) => model.columns.canFill(f, row, isNew));
   }
 
-  /** Opens the editor of the active cell. `initialText` is the character typed to start editing. */
+  /**
+   * Opens the editor of the active cell. `initialText` is the character typed to start editing. In the empty pinned row
+   * the row becomes a new row first, and is dropped again when no editor opens.
+   */
   private startEdit(initialText?: string): boolean {
     const { model } = this;
     const st = model.state;
@@ -3724,6 +3761,22 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
     // In the form modes a row is edited in its form; typing on a cell does not open it.
     if (model.editsInForm) return initialText === undefined && i >= 0 && this.openForm(i, field);
     if (i < 0 || st.busy || model.columns.isInternal(field)) return false;
+    if (!model.isPinned(model.rowIdAt(i))) return this.openEditor(i, field, initialText);
+    const row = model.rowAt(i);
+    if (row === undefined || !model.columns.canFill(field, row, true) || !this.fillPin()) return false;
+    if (this.openEditor(i, field, initialText)) {
+      model.announce(model.text('gridRowAdded'));
+      return true;
+    }
+    const filled = model.rowIdAt(i);
+    if (filled !== undefined && model.isUntouched(filled)) model.discard(filled);
+    return false;
+  }
+
+  /** Opens the editor of cell `field` of grid row `i`, the active cell. */
+  private openEditor(i: number, field: string, initialText?: string): boolean {
+    const { model } = this;
+    const st = model.state;
     const row = model.rowAt(i);
     const rowId = model.rowIdAt(i);
     if (row === undefined || rowId === undefined) return false;
@@ -4106,14 +4159,21 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
     const { model } = this;
     const st = model.state;
     const i = st.activeRow;
-    const row = i >= 0 ? model.rowAt(i) : undefined;
-    const rowId = i >= 0 ? model.rowIdAt(i) : undefined;
+    let row = i >= 0 ? model.rowAt(i) : undefined;
+    let rowId = i >= 0 ? model.rowIdAt(i) : undefined;
     if (row === undefined || rowId === undefined || model.columns.isInternal(st.activeField)) return false;
     const rec = model.edit(rowId);
-    if (model.editsInForm || rec?.saving || rec?.removed || !model.columns.canFill(st.activeField, row, !!rec?.isNew)) return false;
+    if (model.editsInForm || rec?.saving || rec?.removed || !model.columns.canFill(st.activeField, row, model.isNew(rowId))) return false;
     if (st.session && st.session !== rowId) return false;
     const col = model.columns.get(st.activeField);
-    model.writeCell(rowId, row, st.activeField, value(model.value(rowId, row, col)), model.dataIndex(i));
+    const next = value(model.value(rowId, row, col));
+    // A value written into the empty pinned row makes it a new row; an empty one (Delete) leaves it as it is.
+    if (model.isPinned(rowId)) {
+      if (data.isEmpty(next) || !this.fillPin()) return false;
+      row = model.rowAt(i)!;
+      rowId = model.rowIdAt(i)!;
+    }
+    model.writeCell(rowId, row, st.activeField, next, model.dataIndex(i));
     model.setSession(rowId);
     this.saveCell();
     return true;
@@ -4139,7 +4199,8 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
     const form = dir > 0 && !fromAdaptive ? this.adaptiveFormAt(i) : null;
     if (form && this.commitEditor() && form.focusFirst()) return;
     const rowId = model.rowIdAt(i);
-    if (dir > 0 && rowId && model.isNew(rowId) && model.settings.get('addRows') && model.settings.get('tabChain')) {
+    // The empty pinned row has nothing to finish: Tab goes on as from any row.
+    if (dir > 0 && rowId && model.isNew(rowId) && !model.isPinned(rowId) && model.settings.get('addRows') && model.settings.get('tabChain')) {
       this.openNextNewRow(rowId);
       return;
     }
@@ -4154,15 +4215,39 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
     this.leaveRowThen(() => this.moveFocusOut(dir > 0));
   }
 
-  /** The Tab chain: finish the new row `rowId` and open the next one right below it. */
+  /** The Tab chain: finish the new row `rowId` and open the next one right below it (with `newRow.pinned`, in the empty pinned row). */
   private openNextNewRow(rowId: string) {
     const { model } = this;
     if (!this.commitEditor() || model.isUntouched(rowId)) return;
     this.leaveRowThen(() => {
+      if (model.pinsNewRow) {
+        this.openPin();
+        return;
+      }
       const k = model.addedRows.findIndex((a) => a.rowId === rowId);
       const i = model.insertAdded(k >= 0 ? k + 1 : model.addedRows.length);
       if (i >= 0) this.openNewRow(i);
     });
+  }
+
+  /**
+   * The empty pinned row becomes a new row (`values` as entered) and its first cell a new row can fill opens, as
+   * `openNewRow` does. `false` without an empty row, or when `onInitNewRow` cancelled.
+   */
+  private openPin(values?: Partial<T>, align: 'nearest' | 'start' | 'end' = 'nearest'): boolean {
+    const { model } = this;
+    model.syncPin();
+    const i = model.pinIndex();
+    if (i < 0 || !model.isPinned(model.rowIdAt(i)) || !this.fillPin(values)) return false;
+    this.openNewRow(i, align);
+    return true;
+  }
+
+  /** The empty pinned row becomes a new row in its place (`values` as entered), drawn at once; `false` when `onInitNewRow` cancelled. */
+  private fillPin(values?: Partial<T>): boolean {
+    if (this.model.fillPin(values) === null) return false;
+    this.body.relayout(true);
+    return true;
   }
 
   /** Brings a new row into view (to the very end or start for "New row", nearest for the chain) and opens the editor of its first cell a new row can fill. */
@@ -4293,6 +4378,7 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
     if (row !== HEADER_ROW && cols.isBand(field)) field = cols.leavesIn(field, cols.visible())[0] ?? cols.visibleData()[0] ?? field;
     if (st.busy || !this.canMoveTo(row, field)) return false;
     const target = row >= 0 ? model.rowIdAt(row) : undefined;
+    const targetRow = row >= 0 && !model.groupAt(row) && !model.footerAt(row) ? model.rowAt(row) : undefined;
     if (this.formEdit) {
       if (!opts.edit || target === this.formEdit.rowId) {
         this.goToCell(row, field, opts);
@@ -4307,7 +4393,11 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
       return true;
     }
     return this.leaveRowThen((removedAt) => {
-      if (removedAt >= 0 && row > removedAt) row--;
+      // The row went elsewhere when the one left moved (the empty pinned row came back before it): followed by its id.
+      let moved = target !== undefined ? model.indexOfKey(target, row) : -1;
+      if (moved < 0 && targetRow !== undefined) moved = model.indexOfRow(targetRow);
+      if (moved >= 0) row = moved;
+      else if (removedAt >= 0 && row > removedAt) row--;
       if (row >= 0 && !model.hasRow(row)) row = model.lastRow();
       this.goToCell(row, field, opts);
     });
@@ -5797,7 +5887,8 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
     model.cellRanges.forEachRow((index, fields) => {
       const row = model.rowAt(index);
       const rowId = model.rowIdAt(index);
-      if (row === undefined || rowId === undefined) return;
+      // The empty pinned row has nothing to clear.
+      if (row === undefined || rowId === undefined || model.isPinned(rowId)) return;
       const rec = model.edit(rowId);
       if (rec?.saving || rec?.removed) return;
       const fillable = fields.filter((f) => model.columns.canFill(f, row, !!rec?.isNew));

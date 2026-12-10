@@ -60,6 +60,8 @@ import { readField } from './read-field';
 export const HEADER_ROW = -1;
 /** `activeRow` value of the filter row, between the header and the first row. */
 export const FILTER_ROW = -2;
+/** Id of the empty row of `newRow.pinned`, in the new-row area; no row of the data or the tracker has it. */
+export const PINNED_ROW = '\u0000pinned';
 
 export const DEFAULT_PAGE_SIZE = 100;
 export const DEFAULT_ROW_HEIGHT = 36;
@@ -220,6 +222,8 @@ export class GridModel<T> {
   private lastLayout: GridLayout | null = null;
   /** What a new row starts with while it is being made (`onInitNewRow` may change it). */
   private initialRow: Partial<T> | null = null;
+  /** The new row the empty pinned row became: it keeps that place while it is the row being edited. */
+  private pinFilled: string | null = null;
   /** Listeners on the data and its tracker, recreated with them. */
   private dataSubscriptions: IDisposable[] = [];
   /** The columns' `validationRules` and what they found. */
@@ -244,7 +248,7 @@ export class GridModel<T> {
     const sort = (layout?.sort ?? props.sort ?? []).filter((s) => this.columns.defs.has(s.field) && !this.groups.isGrouped(s.field));
     this.state.sort = sort.map((s) => ({ ...s }));
     this.stateChanged('sort');
-    this.columns.statusWanted = () => this.stats.changed > 0 || this.stats.failed > 0 || this.state.added > 0;
+    this.columns.statusWanted = () => this.stats.changed > 0 || this.stats.failed > 0 || this.state.added > (this.emptyPinAt() >= 0 ? 1 : 0);
     this.columns.actionsWanted = () => props.actions !== undefined;
     this.columns.actionsInRow = () => this.actionSets.inRow();
     this.details = new DetailRows<T>(props.masterDetail);
@@ -319,6 +323,7 @@ export class GridModel<T> {
         if (JSON.stringify(filter) !== JSON.stringify(given.filter)) void given.setFilter(filter);
       } else this.baseFilter = null;
       for (const a of this.addedRows.splice(0)) this.lastSeen.delete(a.rowId);
+      this.pinFilled = null;
       this.adaptive.close();
       this.removing.clear();
       this.rules.forget();
@@ -362,6 +367,7 @@ export class GridModel<T> {
       this.stateChanged('page', 'pageSize', 'connection');
       this.listenToData();
       this.summaries.connect(this.data);
+      this.syncPin();
     });
   }
 
@@ -484,6 +490,11 @@ export class GridModel<T> {
     return read(this.props.newRow?.position) === 'top' ? 'top' : 'bottom';
   }
 
+  /** Whether an empty new row stays in view (`newRow.pinned`): rows can be added, in their cells. Reactive. */
+  get pinsNewRow(): boolean {
+    return !!read(this.props.newRow?.pinned) && this.settings.get('addRows') && !this.editsInForm;
+  }
+
   /** A row height given in the props, or `null` to measure it from the CSS. */
   get fixedRowHeight(): number | null {
     const h = read(this.props.rowHeight);
@@ -528,6 +539,11 @@ export class GridModel<T> {
   /** Rows of the grid: data rows and the new-row area. */
   get count(): number {
     return this.data.total + this.state.added;
+  }
+
+  /** Whether the grid has no rows but the empty pinned row. Reactive. */
+  get isEmpty(): boolean {
+    return this.count === (this.emptyPinAt() >= 0 ? 1 : 0);
   }
 
   /** Position in the new-row area of grid row `i`, or -1 for a data row. */
@@ -634,7 +650,11 @@ export class GridModel<T> {
     }
     const last = Math.min(this.state.page, this.pageCount() - 1) === this.pageCount() - 1;
     const stop = end + (last ? n : 0);
-    return stop > first ? [[first, stop]] : [];
+    const out: RowRun[] = stop > first ? [[first, stop]] : [];
+    // The pinned row is on every page, after its rows.
+    const pin = last ? -1 : this.pinIndex();
+    if (pin >= 0) out.push([pin, pin + 1]);
+    return out;
   }
 
   /** Number of rows the user can reach now (one page, or all). */
@@ -690,7 +710,7 @@ export class GridModel<T> {
   pageOf(i: number): number {
     const d = this.dataIndex(i);
     if (d >= 0) return this.pageSize > 0 ? Math.floor(d / this.pageSize) : 0;
-    return this.newRowPosition === 'top' ? this.state.page : this.pageCount() - 1;
+    return this.newRowPosition === 'top' || i === this.pinIndex() ? this.state.page : this.pageCount() - 1;
   }
 
   /** Goes to a page; the active row moves to its first row unless the caller places it (`moveActive` false). */
@@ -799,12 +819,18 @@ export class GridModel<T> {
 
   /** Opens a new row at position `k` of the new-row area; rows after it move down, the active row with them. `values` count as entered. Returns its grid index. */
   insertAdded(k: number, values?: Partial<T>): number {
+    const made = this.makeNewRow(values);
+    return made ? this.placeAdded(k, made) : -1;
+  }
+
+  /** A new row in the tracker (`onInitNewRow` first), `values` as entered; `null` when the handler cancelled it. */
+  private makeNewRow(values?: Partial<T>): AddedRow<T> | null {
     const create = this.props.newRow?.create;
     const e = { data: (create ? untracked(() => create()) : {}) as Partial<T>, values: { ...(values ?? {}) } as Partial<T>, cancel: false };
     const { events } = this;
     if (events.listened(events.initNewRow)) {
       events.initNewRow.fire(e);
-      if (e.cancel) return -1;
+      if (e.cancel) return null;
     }
     values = e.values;
     this.initialRow = e.data;
@@ -819,10 +845,15 @@ export class GridModel<T> {
       const col = this.columns.defs.get(field);
       if (col?.lookup && !data.isEmpty(value)) this.checkKey(rowId, row, col, value);
     }
+    return { rowId, row };
+  }
+
+  /** Puts a row at position `k` of the new-row area; rows after it move down, the active row with them. Returns its grid index. */
+  private placeAdded(k: number, added: AddedRow<T>): number {
     const at = Math.max(0, Math.min(this.addedRows.length, k));
     const i = this.viewOfAdded(at);
     untracked(() => {
-      this.addedRows.splice(at, 0, { rowId, row });
+      this.addedRows.splice(at, 0, added);
       this.state.added = this.addedRows.length;
       if (this.state.activeRow >= i) this.state.activeRow++;
       this.stateChanged('added', 'activeRow');
@@ -841,7 +872,75 @@ export class GridModel<T> {
       if (this.state.activeRow > i) this.state.activeRow--;
       this.stateChanged('added', 'activeRow');
     });
+    // The new row the empty row became went away (dropped, its deletion saved): the empty row comes back in its place.
+    if (rowId === this.pinFilled) this.syncPin();
     return i;
+  }
+
+  /** Whether the row is the empty pinned row. */
+  isPinned(rowId: string | undefined): boolean {
+    return rowId === PINNED_ROW;
+  }
+
+  /** Position in the new-row area of the empty pinned row, or -1. */
+  private emptyPinAt(): number {
+    return untracked(() => this.addedRows.findIndex((a) => a.rowId === PINNED_ROW));
+  }
+
+  /** Grid index of the pinned place: the empty row, or the new row it became until that is left; -1 without one. */
+  pinIndex(): number {
+    return untracked(() => {
+      const n = this.addedRows.length;
+      if (!n) return -1;
+      const k = this.newRowPosition === 'top' ? 0 : n - 1;
+      const id = this.addedRows[k].rowId;
+      return id === PINNED_ROW || id === this.pinFilled ? this.viewOfAdded(k) : -1;
+    });
+  }
+
+  /**
+   * Makes the empty pinned row a new row in its place, as `insertAdded` opens one (`values` as entered); it stays there
+   * while it is the row being edited. Returns its id, or `null` without an empty row or when `onInitNewRow` cancelled.
+   */
+  fillPin(values?: Partial<T>): string | null {
+    const k = this.emptyPinAt();
+    if (k < 0) return null;
+    const made = this.makeNewRow(values);
+    if (!made) return null;
+    untracked(() => {
+      this.addedRows[k] = made;
+      this.pinFilled = made.rowId;
+      this.stateChanged('added');
+    });
+    return made.rowId;
+  }
+
+  /**
+   * Keeps the empty pinned row at its place (the first or the last of the new-row area) while it is wanted, and takes
+   * it away when it is not. The new row it became keeps the place while it is the row being edited; once it is left it
+   * is one of the new rows, and the empty row comes back before it (top) or after it (bottom).
+   */
+  syncPin() {
+    untracked(() => {
+      const want = this.pinsNewRow;
+      const top = this.newRowPosition === 'top';
+      const filled = this.pinFilled;
+      if (filled) {
+        const k = this.addedRows.findIndex((a) => a.rowId === filled);
+        const place = top ? 0 : this.addedRows.length - 1;
+        if (want && k >= 0 && k === place && this.state.session === filled) return;
+        this.pinFilled = null;
+      }
+      const at = this.emptyPinAt();
+      if (!want) {
+        if (at >= 0) this.removeAdded(PINNED_ROW);
+        return;
+      }
+      const place = top ? 0 : this.addedRows.length - (at >= 0 ? 1 : 0);
+      if (at === place) return;
+      if (at >= 0) this.removeAdded(PINNED_ROW);
+      this.placeAdded(place, { rowId: PINNED_ROW, row: {} as T });
+    });
   }
 
   /**
@@ -868,9 +967,9 @@ export class GridModel<T> {
     return this.data.edit(rowId);
   }
 
-  /** Added in the grid and never saved. */
+  /** Added in the grid and never saved; the empty pinned row too (filled in, it becomes one). */
   isNew(rowId: string | undefined): boolean {
-    return !!this.edit(rowId)?.isNew;
+    return rowId === PINNED_ROW || !!this.edit(rowId)?.isNew;
   }
 
   /** The value a cell shows: the unsaved edit when there is one, else the row's value. */
@@ -907,8 +1006,9 @@ export class GridModel<T> {
     return errors[''] || Object.values(errors).find(Boolean) || '';
   }
 
-  /** A new row nobody typed into: leaving it drops it. */
+  /** A new row nobody typed into: leaving it drops it. The empty pinned row is one. */
   isUntouched(rowId: string): boolean {
+    if (rowId === PINNED_ROW) return true;
     const rec = this.edit(rowId);
     return !!rec && rec.isNew && !rec.saving && !rec.removed && !hasKeys(rec.draft);
   }
@@ -1164,6 +1264,8 @@ export class GridModel<T> {
     this.data.tracker.currentRow = row ?? null;
     untracked(() => this.state.edits++);
     this.stateChanged('session', 'edits');
+    // The new row the empty pinned row became is left: it joins the new rows, the empty row comes back.
+    if (this.pinFilled && rowId !== this.pinFilled) this.syncPin();
   }
 
   // Actions, selection, filters.

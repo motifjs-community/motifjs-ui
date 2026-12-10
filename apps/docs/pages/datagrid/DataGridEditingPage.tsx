@@ -33,6 +33,9 @@ export default function DataGridEditingPage() {
         <p>
           <Rich text="`addRow()` or the toolbar's “New row” opens a row at the bottom (the grid scrolls to the very end, and a virtual list loads only the last block) or at the top, with the first editable cell in edit mode. Tab on the last cell of a new row saves it and opens the next one, Escape discards it, and an untouched row is removed automatically." />
         </p>
+        <p>
+          <Rich text="With `newRow.pinned` an empty row stays in view at that position while the rows scroll. Typing into it makes it a new row, which stays there while it is edited; once it is left it joins the new rows and the empty row comes back. “New row” and the Tab chain go to it. It is not shown with `editMode` `'form'` or `'popup'`." />
+        </p>
         <Example files={withOrders('NewRows.tsx')} stack>
           <NewRows />
         </Example>

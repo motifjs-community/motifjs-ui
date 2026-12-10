@@ -58,7 +58,8 @@ export class GridClipboard<T> {
     let cells = 0;
     model.cellRanges.forEachRow((index, fields) => {
       const taken = fields.filter((f) => copyable.has(f));
-      if (!taken.length) return;
+      // The empty pinned row is not a row of the data.
+      if (!taken.length || model.isPinned(model.rowIdAt(index))) return;
       if (model.rowAt(index) === undefined) unloaded = true;
       rows.push({ index, fields: new Set(taken) });
       for (const f of taken) used.add(f);
@@ -83,7 +84,8 @@ export class GridClipboard<T> {
     model.cellRanges.forEachRow((index, fields) => {
       const row = model.rowAt(index);
       const rowId = model.rowIdAt(index);
-      if (row === undefined || rowId === undefined) return;
+      // One value over the ranges fills the rows there are; the empty pinned row stays empty.
+      if (row === undefined || rowId === undefined || model.isPinned(rowId)) return;
       const rec = model.edit(rowId);
       if (rec?.saving || rec?.removed) return;
       const fillable = fields.filter((f) => cols.canFill(f, row, !!rec?.isNew));
@@ -125,9 +127,17 @@ export class GridClipboard<T> {
         last = r;
       }
       if (r < 0) break;
-      const row = model.rowAt(r);
-      const rowId = model.rowIdAt(r);
+      let row = model.rowAt(r);
+      let rowId = model.rowIdAt(r);
       if (row === undefined || rowId === undefined) break;
+      // A line pasted into the empty pinned row makes it a new row in its place, when it has a cell to fill.
+      if (model.isPinned(rowId)) {
+        const blank = row;
+        if (!line.some((_, j) => fields[start + j] !== undefined && cols.canFill(fields[start + j], blank, true))) continue;
+        if (model.fillPin() === null) break;
+        row = model.rowAt(r)!;
+        rowId = model.rowIdAt(r)!;
+      }
       const rec = model.edit(rowId);
       result.rowIds.push(rowId);
       if (rec?.saving || rec?.removed) continue;
