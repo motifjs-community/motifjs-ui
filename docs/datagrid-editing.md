@@ -1,6 +1,6 @@
 # DataGrid: Editing
 
-> DataGrid · @motifx-community/ui 0.1.0-beta.28
+> DataGrid · @motifx-community/ui 0.1.0-beta.29
 
 ## Editing and save modes
 
@@ -51,6 +51,8 @@ export class SlowAdapter<T extends object, K> extends data.ArrayAdapter<T, K> {
 ## New rows
 
 `addRow()` or the toolbar's “New row” opens a row at the bottom (the grid scrolls to the very end, and a virtual list loads only the last block) or at the top, with the first editable cell in edit mode. Tab on the last cell of a new row saves it and opens the next one, Escape discards it, and an untouched row is removed automatically.
+
+With `newRow.pinned` an empty row stays in view at that position while the rows scroll. Typing into it makes it a new row, which stays there while it is edited; once it is left it joins the new rows and the empty row comes back. “New row” and the Tab chain go to it. It is not shown with `editMode` `'form'` or `'popup'`.
 
 ```tsx
 /** An order, as stored by the sample server. */
@@ -396,20 +398,24 @@ export default function BatchSave() {
 
 ```tsx
 import { reactive } from '@motifx/core';
-import { Button, DataGrid, Stack } from '@motifx-community/ui';
+import { Button, CheckBox, DataGrid, Stack } from '@motifx-community/ui';
 import { columns, makeOrders, newOrder } from './orders';
 
 const POSITIONS = ['bottom', 'top'] as const;
 
-/** New rows open at the bottom or at the top; Tab on the last cell opens the next one. */
+/**
+ * New rows open at the bottom or at the top; Tab on the last cell opens the next one. Pinned, an empty row stays in
+ * view there: typing into it makes a new row.
+ */
 export default function NewRows() {
-  const s = reactive({ position: 'bottom' as 'top' | 'bottom' });
+  const s = reactive({ position: 'bottom' as 'top' | 'bottom', pinned: false });
   return (
     <>
       <Stack orientation="horizontal" wrap align="center" role="group" aria-label="New rows">
         {POSITIONS.map((position) => (
           <Button key={position} text={position} size="sm" variant={() => (s.position === position ? 'solid' : 'ghost')} aria-pressed={() => s.position === position} onclick={() => (s.position = position)} />
         ))}
+        <CheckBox label="Pinned new row" x-model={() => s.pinned} />
       </Stack>
       <DataGrid
         class="dg-new"
@@ -420,7 +426,7 @@ export default function NewRows() {
         label="New rows"
         locale="en"
         settings={{ editable: true, addRows: true }}
-        newRow={{ position: () => s.position, create: newOrder }}
+        newRow={{ position: () => s.position, pinned: () => s.pinned, create: newOrder }}
       />
     </>
   );
