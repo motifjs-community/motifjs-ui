@@ -6,8 +6,8 @@
 ## Install
 
 ```sh
-npm i @motifx/core@next @motifx-community/ui@beta @motifx-community/design-system@beta @motifx-community/data@beta @motifx-community/i18n@beta
-npm i -D @motifx/compiler@next vite typescript
+npm i @motifx/core @motifx-community/ui@beta @motifx-community/design-system@beta @motifx-community/data@beta @motifx-community/i18n@beta
+npm i -D @motifx/compiler vite typescript
 ```
 
 `exceljs` (the grid's Excel export, `@motifx-community/ui/excel`) and `jspdf` (`@motifx-community/ui/pdf`) are optional: install

@@ -19,8 +19,8 @@ Markdown files in `docs/`.
 ## Install
 
 ```sh
-npm i @motifx/core@next @motifx-community/ui@beta @motifx-community/design-system@beta @motifx-community/data@beta @motifx-community/i18n@beta
-npm i -D @motifx/compiler@next
+npm i @motifx/core @motifx-community/ui@beta @motifx-community/design-system@beta @motifx-community/data@beta @motifx-community/i18n@beta
+npm i -D @motifx/compiler
 ```
 
 To set up Vite with the MotifJS compiler and import the styles, see [docs/getting-started.md](docs/getting-started.md).
