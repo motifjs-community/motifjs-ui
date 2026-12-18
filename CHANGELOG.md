@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Changed
+
+- `styles.css`: a rule that ended in a list (`:where(.a, .b)`, `:is(.a, .b)`) was tried on every element of the page,
+  as the browser does not index such a list. The build now writes the list out (`:where(.a), :where(.b)`) wherever
+  the specificity stays the same. A change that restyles the whole page, such as a modal that opens, takes about
+  10–35% less time; the look is unchanged. The time still grows with the page behind the modal: the browser restyles
+  each element there that uses a custom property.
+
 ## [0.1.0-beta.29] - 2026-12-18
 
 Needs `@motifx/core` 2.0.0, `@motifx-community/data` 0.1.0-beta.6, `@motifx-community/i18n` 0.1.0-beta.1 and
