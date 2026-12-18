@@ -1,0 +1,41 @@
+import{er as e,rr as t,tr as n}from"./next-id-DbvtDfrt.js";import{i as r,n as i,o as a,r as o,t as s}from"./docs-DbRScy4v.js";import{t as c}from"./sources-BXVvOiIY.js";import{t as l}from"./Pagination-B49cCih4.js";import{t as u}from"./Stack-DWR3HM66.js";function d(){let n=t({page:3,size:25}),r=new l({label:`Pages made in code`,total:40,pageSize:10,mode:`full`,showInfo:!1});return e(u,{gap:`lg`,runover:{},childs:[e(l,{label:`Orders`,total:1234,pageSizes:[10,25,50,0],pageSize:()=>n.size,onPageChanged:e=>e.byUser&&(n.size=e.pageSize),runover:{initializeComponent:e=>{e.bindings.model(()=>n.page,e=>{let t=n;t!=null&&typeof t.page!=`function`&&(t.page=e)})}},childs:[]}),e(`span`,{initializeComponent:e=>{e.bindings.method(()=>`Page ${n.page}, ${n.size||`all`} per page`)}},1),e(`span`,{onConfig:e=>e.controls.add(r)})]})}function f(){return e(u,{gap:`lg`,runover:{},childs:[e(l,{label:`Compact`,mode:`compact`,total:500,pageSizes:[20,50],pageSize:20,page:4,runover:{},childs:[]}),e(`div`,{initializeComponent:t=>{t.style(`resize: horizontal; overflow: hidden; inline-size: 26rem; min-inline-size: 22rem; max-inline-size: 100%`);let n=e(l,{label:`Adaptive`,total:500,pageSizes:[20,50],pageSize:20,page:4,showInfo:!1,runover:{},childs:[]});t.controls.add(n)}},1),e(l,{label:`Two each side`,mode:`full`,neighbors:2,total:1e3,page:10,showInfo:!1,runover:{},childs:[]}),e(l,{label:`Pages only`,mode:`full`,pageCount:7,page:2,showInfo:!1,showNavigation:!1,runover:{},childs:[]})]})}var p=c(Object.assign({"./examples/Looks.tsx":`import { Pagination, Stack } from '@motifx-community/ui';\r
+\r
+/** The compact layout, adaptive in a narrow box (drag its corner), more neighbors, and page buttons only. */\r
+export default function Looks() {\r
+  return (\r
+    <Stack gap="lg">\r
+      <Pagination label="Compact" mode="compact" total={500} pageSizes={[20, 50]} pageSize={20} page={4} />\r
+      <div style="resize: horizontal; overflow: hidden; inline-size: 26rem; min-inline-size: 22rem; max-inline-size: 100%">\r
+        <Pagination label="Adaptive" total={500} pageSizes={[20, 50]} pageSize={20} page={4} showInfo={false} />\r
+      </div>\r
+      <Pagination label="Two each side" mode="full" neighbors={2} total={1000} page={10} showInfo={false} />\r
+      <Pagination label="Pages only" mode="full" pageCount={7} page={2} showInfo={false} showNavigation={false} />\r
+    </Stack>\r
+  );\r
+}\r
+`,"./examples/Programmatic.tsx":`import { reactive } from '@motifx/core';\r
+import { Pagination, Stack } from '@motifx-community/ui';\r
+\r
+/** The page bound with \`x-model\`, the available sizes, and one created with \`new\` programmatically. */\r
+export default function Programmatic() {\r
+  const s = reactive({ page: 3, size: 25 });\r
+  const coded = new Pagination({ label: 'Pages made in code', total: 40, pageSize: 10, mode: 'full', showInfo: false });\r
+\r
+  return (\r
+    <Stack gap="lg">\r
+      <Pagination\r
+        label="Orders"\r
+        total={1234}\r
+        pageSizes={[10, 25, 50, 0]}\r
+        pageSize={() => s.size}\r
+        x-model={() => s.page}\r
+        onPageChanged={(e) => e.byUser && (s.size = e.pageSize)}\r
+      />\r
+      <span>{() => \`Page \${s.page}, \${s.size || 'all'} per page\`}</span>\r
+      <span onConfig={(c) => c.controls.add(coded)} />\r
+    </Stack>\r
+  );\r
+}\r
+`})),m=[[`page`,"`Bind<number>`","`1`",`The page number, starting from 1.`],[`value`,"`Bind<number>`",``,"Same as `page`. This is what `x-model` binds, with two-way binding."],[`total`,"`Bind<number>`","`0`","The total number of items. The page count is derived from this and `pageSize`."],[`pageSize`,"`Bind<number>`","`10`",`The number of items per page. 0 shows all items on one page.`],[`pageCount`,"`Bind<number | null>`","`null`","The number of pages, when there is no `total`."],[`pageSizes`,"`Bind<readonly number[]>`","`[]`",`The available page sizes (0 means all). Changing the size keeps the first item of the page in view.`],[`showInfo`,"`Bind<boolean>`","`true`",`“Page 3 of 12 (250 items)”.`],[`showNavigation`,"`Bind<boolean>`","`true`",`The first, previous, next and last buttons.`],[`neighbors`,"`Bind<number>`","`1`",`The number of page buttons on each side of the current page.`],[`mode`,"`Bind<PaginationMode>`","`'adaptive'`","`full`, `compact` (a page number box and a drop-down of sizes), or `adaptive`, which is compact when the full layout does not fit."],[`infoText`,"`Bind<string>`","`''`","Custom information text. `{page}`, `{count}` and `{total}` are replaced with their values."],[`label`,"`Bind<string>`",`The kit string “Pages”`,`The accessible name. If a page has several, each one needs its own.`]],h=[[`onPageChanged`,`event`,"Occurs when the page or the page size changes (`page`, `pageSize`), either by the user or programmatically (`byUser`)."],[`goTo(page)`,`method`,`Goes to a page, starting from 1, as a click would.`],[`pageCount`,`Read-only`,`The current number of pages.`],[`compact`,`read-only`,`Indicates whether the compact layout is currently shown.`]],g=[[`Landmark`,"A `nav` named “Pages” in the kit language, or by its label."],[`Paging`,'Each page button is named “Page 5”, and the current one has `aria-current="page"`.'],[`Steps`,`Named First page, Previous page, Next page and Last page, and disabled at the ends.`],[`Compact`,`The page number box is named “Page number”, and the information stays available to screen readers while hidden.`]],_=[[`.mx-pagination`,"The pagination. `data-look`: `full` or `compact`."],[`.mx-pagination__sizes, __size, __size-list`,`The page sizes, as buttons or a drop-down.`],[`.mx-pagination__info, __step, __pages, __page, __gap`,"The information text, a navigation button (`data-step`), the page buttons and the gaps."],[`.mx-pagination__jump, __number`,`The page number box in the compact layout.`]],v=[[`pagination.button-size, .step-variant, .page-variant, .page-tone, .current-variant, .current-tone`,`The appearance of its buttons, which matches the DataGrid pager in each design language.`],[`pagination.info`,`Unit: the information text.`],[`pagination.gap, .step-overlap, .number-width, .size-width`,`The spacing between parts, the double arrows and the boxes in the compact layout.`]];function y(){return n({initializeComponent:t=>{{let n=e(`p`,{initializeComponent:t=>{t.class.add(`lead`);let n=e(o,{text:`Navigates through pages of items, with page size options, the current position, navigation buttons and a button for each nearby page. It switches to a compact layout when it does not fit, and it looks and works like the DataGrid pager.`,runover:{},childs:[]});t.controls.add(n)}},1);t.controls.add(n);let c=e(r,{anchor:`import`,title:`Import`,runover:{},childs:[e(a,{code:`
+import { Pagination } from '@motifx-community/ui';
+`,runover:{},childs:[]})]});t.controls.add(c);let l=e(r,{anchor:`ways`,title:`Declarative and programmatic`,runover:{},childs:[e(`p`,{initializeComponent:t=>{let n=e(o,{text:"`x-model` binds the page, and `onPageChanged` also reports the page size, so data can be loaded for both.",runover:{},childs:[]});t.controls.add(n)}},1),e(i,{files:p(`Programmatic.tsx`),runover:{},childs:[e(d,{runover:{},childs:[]})]})]});t.controls.add(l);let u=e(r,{anchor:`looks`,title:`Appearance`,runover:{},childs:[e(i,{files:p(`Looks.tsx`),runover:{},childs:[e(f,{runover:{},childs:[]})]})]});t.controls.add(u);let y=e(r,{anchor:`a11y`,title:`Accessibility`,runover:{},childs:[e(s,{head:[`Topic`,`Details`],rows:g,runover:{},childs:[]})]});t.controls.add(y);let b=e(r,{anchor:`styling`,title:`Styling`,runover:{},childs:[e(s,{head:[`Hook`,`Description`],rows:_,runover:{},childs:[]}),e(`h3`,{initializeComponent:t=>{let n=e(o,{text:`Component tokens`,runover:{},childs:[]});t.controls.add(n)}},1),e(s,{head:[`Token`,`Description`],rows:v,runover:{},childs:[]})]});t.controls.add(b);let x=e(r,{anchor:`api`,title:`API reference`,runover:{},childs:[e(`h3`,{initializeComponent:t=>{let n=e(o,{text:`Props`,runover:{},childs:[]});t.controls.add(n)}},1),e(s,{head:[`Prop`,`Type`,`Default`,`Description`],rows:m,runover:{},childs:[]}),e(`h3`,{initializeComponent:t=>{let n=e(o,{text:`Events, properties and methods`,runover:{},childs:[]});t.controls.add(n)}},1),e(s,{head:[`Member`,`Type`,`Description`],rows:h,runover:{},childs:[]})]});t.controls.add(x)}}})}export{y as default};

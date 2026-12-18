@@ -1,0 +1,1 @@
+import{I as e,rr as t}from"./next-id-DbvtDfrt.js";var n=t({strings:e.strings,locale:e.locale});e.onChanged(()=>{n.strings=e.strings,n.locale=e.locale});export{n as t};

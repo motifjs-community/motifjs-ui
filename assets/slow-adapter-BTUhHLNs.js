@@ -1,0 +1,1 @@
+import{t as e}from"./dist-Cx78bF5W.js";var t=class extends e.ArrayAdapter{delayMs;constructor(e,t=300){super(e),this.delayMs=t}async load(e={}){return await new Promise(e=>setTimeout(e,this.delayMs)),super.load(e)}};export{t};
