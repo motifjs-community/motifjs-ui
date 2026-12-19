@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Fixed
+
+- `HtmlEditor`: when the theme changes, the text's own colors change with it. They kept the old theme's until the
+  background had faded to the new one, so dark text was hard to read on a dark background for that time.
+
 ## [0.1.0-beta.30] - 2026-12-19
 
 Needs `@motifx/core` 2.0.0, `@motifx-community/data` 0.1.0-beta.6, `@motifx-community/i18n` 0.1.0-beta.1 and

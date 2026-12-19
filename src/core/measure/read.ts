@@ -77,13 +77,16 @@ export function pageOf(component: ComponentBase): Page {
   return page;
 }
 
-/** The background the page of `component`'s window shows behind everything: its body's, else its root's, else the canvas color. */
+/**
+ * The background the page of `component`'s window shows behind everything: its body's, else its root's, else the canvas
+ * color. One changing by a transition reads as the color it comes to.
+ */
 export function pageBackgroundOf(component: ComponentBase): string {
   const view = viewOf(component);
   if (!view) return 'Canvas';
   const doc = view.document;
   for (const el of [doc.body, doc.documentElement]) {
-    const color = el ? view.getComputedStyle(el).backgroundColor : '';
+    const color = el ? endValue(el, view.getComputedStyle(el), 'background-color') : '';
     if (color && !isClear(color)) return color;
   }
   return 'Canvas';
@@ -95,6 +98,13 @@ export function styleOf<K extends string>(component: ComponentBase, names: reado
   const values = {} as Record<K, string>;
   for (const name of names) values[name] = style ? style.getPropertyValue(name).trim() : '';
   return values;
+}
+
+/** The computed value of one CSS property of `component`'s element; while a transition changes it, the value it comes to. */
+export function endStyleOf(component: ComponentBase, name: string): string {
+  const el = elementOf(component);
+  const style = computed(component);
+  return el && style ? endValue(el, style, name) : '';
 }
 
 /** Whether `component` is written right to left (a fragment as what holds it): read once in a run, fresh outside one. */
@@ -282,6 +292,20 @@ function copy(rect: DOMRectReadOnly): Rect {
 
 function within(value: number, most: number): number {
   return Math.max(0, Math.min(Math.max(0, most), value));
+}
+
+/** The value of `name` in `style` (the computed style of `el`), or what a transition running on it ends with. */
+function endValue(el: Element, style: CSSStyleDeclaration, name: string): string {
+  // Read first: it brings the styles up to date, which starts the transitions of what was just written.
+  const now = style.getPropertyValue(name).trim();
+  // A test document runs no animations.
+  for (const animation of el.getAnimations?.() ?? []) {
+    if ((animation as Partial<CSSTransition>).transitionProperty !== name) continue;
+    const frames = (animation.effect as KeyframeEffect | null)?.getKeyframes() ?? [];
+    const end = frames[frames.length - 1]?.[name.replace(/-(\w)/g, (_, letter: string) => letter.toUpperCase())];
+    if (typeof end === 'string' && end) return end;
+  }
+  return now;
 }
 
 /** A color that shows nothing: transparent, or an alpha of 0. */

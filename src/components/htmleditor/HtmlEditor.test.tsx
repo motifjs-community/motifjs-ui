@@ -262,6 +262,24 @@ describe('HtmlEditor', () => {
     }
   });
 
+  it('shows them for the color a background is coming to while its transition runs', async () => {
+    const editor = new HtmlEditor({ value: '<p><span style="color: #5f5f5f">grey</span></p>' });
+    const surface = await place(editor);
+    const grey = surface.querySelector<HTMLElement>('span')!;
+    // The theme turns dark, its background still light at the start of its transition (jsdom runs none: a stand-in).
+    surface.style.backgroundColor = 'rgb(245, 245, 245)';
+    surface.style.color = 'rgb(230, 230, 230)';
+    const transition = (transitionProperty: string, frame: object) => ({ transitionProperty, effect: { getKeyframes: () => [{}, frame] } });
+    surface.getAnimations = () => [transition('opacity', { opacity: '1' }), transition('background-color', { backgroundColor: 'rgb(30, 30, 30)' })] as unknown as Animation[];
+    document.documentElement.setAttribute('data-theme', 'dark');
+    try {
+      await settled();
+      expect(grey.style.color).not.toBe('rgb(95, 95, 95)');
+    } finally {
+      document.documentElement.removeAttribute('data-theme');
+    }
+  });
+
   it('moves between the cells of a table in a cell with Tab, and adds a row to that table after its last cell', async () => {
     const editor = new HtmlEditor({ value: '<table><tbody><tr><td><table><tbody><tr><td>x</td><td>y</td></tr></tbody></table></td><td>b</td></tr></tbody></table>' });
     const surface = await place(editor);

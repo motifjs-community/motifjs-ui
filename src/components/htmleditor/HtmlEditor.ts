@@ -5,7 +5,7 @@ import { focusOn, holdsFocus } from '../../core/focus';
 import { isChord } from '../../core/keyboard';
 import { onLanguage } from '../../core/on-language';
 import { uiLocale } from '../../core/ui-locale';
-import { isRtl, measure, onLayout, pageBackgroundOf, rectOf, styleOf } from '../../core/measure';
+import { endStyleOf, isRtl, measure, onLayout, pageBackgroundOf, rectOf, styleOf } from '../../core/measure';
 import { css, kept, mark, put, text as writeText } from '../../core/part-writes';
 import type { ColorRgba } from '../../parts/color/color-rgba';
 import { parseColor } from '../../parts/color/colors';
@@ -130,8 +130,6 @@ interface Parts {
   toolsQueued: boolean;
   stopSelection: (() => void) | null;
   upload: ((file: File) => Promise<string>) | null;
-  /** The theme's colors read again once a background has come to them. */
-  paletteTimer: ReturnType<typeof setTimeout> | undefined;
 }
 
 /** Whether a document has nothing in it: one empty plain paragraph. */
@@ -157,20 +155,6 @@ function valueOf(doc: Doc, options: WriteOptions): string {
   const before = blocks[blocks.length - 2];
   const kept = blocks.length > 1 && isPlainEmpty(last) && before.kind !== 'text' ? blocks.slice(0, -1) : blocks;
   return writeHtml({ blocks: kept }, options);
-}
-
-/** How long a background changes color for, by its transition of `background-color` (or `background`, `all`), its delay counted, in milliseconds. */
-function backgroundTransition(style: Record<'transition-property' | 'transition-duration' | 'transition-delay', string>): number {
-  const list = (value: string) => value.split(',').map((part) => part.trim());
-  const time = (value: string) => (parseFloat(value) || 0) * (value.endsWith('ms') ? 1 : 1000);
-  const durations = list(style['transition-duration']);
-  const delays = list(style['transition-delay']);
-  let most = 0;
-  list(style['transition-property']).forEach((name, i) => {
-    if (name !== 'background-color' && name !== 'background' && name !== 'all') return;
-    most = Math.max(most, time(durations[i % durations.length] ?? '0s') + time(delays[i % delays.length] ?? '0s'));
-  });
-  return most;
 }
 
 /** The plain text of blocks, for the clipboard: lines between blocks, cells apart by tabs (a table in a cell, its text in a line). */
@@ -224,7 +208,6 @@ export class HtmlEditor extends Field<string, HtmlEditorProps> {
     this.listen();
     // The theme's colors, read when the editor comes into a page and each time the look changes.
     onLayout(this, 'look', () => this.measurePalette());
-    this.motif.setDisposable(() => clearTimeout(this.editor.paletteTimer));
     this.motif.setDisposable(() => this.editor.stopSelection?.());
   }
 
@@ -454,7 +437,6 @@ export class HtmlEditor extends Field<string, HtmlEditorProps> {
       toolsQueued: false,
       stopSelection: null,
       upload: null,
-      paletteTimer: undefined,
     };
     self[PARTS] = parts;
     parts.view.render(parts.state.doc.blocks);
@@ -470,41 +452,31 @@ export class HtmlEditor extends Field<string, HtmlEditorProps> {
     return { dataImages: this.peekProperty('dataImages') !== false, textStyles: this.peekProperty('textStyles') !== false };
   }
 
-  /**
-   * Reads the theme's colors in the next round, and shows the text's own colors as they read on them. A background
-   * still on its way to the theme's color (its transition) is read again once it is there.
-   */
-  private measurePalette(again = true): void {
-    const e = this.editor;
-    clearTimeout(e.paletteTimer);
-    measure(this, this.readPalette, ({ palette, settle }) => {
+  /** Reads the theme's colors in the next round, and shows the text's own colors as they read on them. */
+  private measurePalette(): void {
+    measure(this, this.readPalette, (palette) => {
       const adapt = !!palette && this.peekProperty('adaptColors') !== false && isDark(palette.background);
-      e.view.setPalette(adapt ? palette : null);
-      if (again && settle > 0) e.paletteTimer = setTimeout(() => this.measurePalette(false), settle + 20);
+      this.editor.view.setPalette(adapt ? palette : null);
     });
   }
 
   /**
    * The colors the text stands on and is written with: the text area's color, and its background with the ones it
-   * shows through laid over the first that hides what is under it, else over the page's. `settle`: how long one of
-   * those backgrounds may still be changing color, in milliseconds.
+   * shows through laid over the first that hides what is under it, else over the page's. A color still changing (its
+   * transition) is read as the one it comes to, so the text changes with the theme, not after it.
    */
-  private readonly readPalette = (): { palette: Palette | null; settle: number } => {
-    const ink = parseColor(styleOf(this.controlPart, ['color']).color);
+  private readonly readPalette = (): Palette | null => {
+    const ink = parseColor(endStyleOf(this.controlPart, 'color'));
     const layers: ColorRgba[] = [];
-    let settle = 0;
     for (let at: ComponentBase | null = this.controlPart; at; at = at.parent) {
-      const style = styleOf(at, ['background-color', 'transition-property', 'transition-duration', 'transition-delay']);
-      const color = parseColor(style['background-color']);
+      const color = parseColor(endStyleOf(at, 'background-color'));
       if (!color || color.a === 0) continue;
       layers.push(color);
-      settle = Math.max(settle, backgroundTransition(style));
       if (color.a >= 1) break;
     }
     const base = layers.length && layers[layers.length - 1].a >= 1 ? layers.pop()! : parseColor(pageBackgroundOf(this));
-    if (!ink || !base) return { palette: null, settle };
-    const background = layers.reduceRight((under, layer) => over(layer, under), base);
-    return { palette: { background, ink }, settle };
+    if (!ink || !base) return null;
+    return { background: layers.reduceRight((under, layer) => over(layer, under), base), ink };
   };
 
   /** How the editor writes its HTML: read untracked, wherever HTML goes out. */

@@ -2,8 +2,10 @@
  * Real-browser check of the styles of text in HtmlEditor (color, highlight, font, size) and of an editor that fills
  * its place: what the HTML carries is drawn, the toolbar and the ribbon give and show them, the color dialog works
  * with the pointer and the keys, a paste keeps them, an editor without `textStyles` drops them, and `height="100%"`
- * fits the editor into its box exactly.
+ * fits the editor into its box exactly. The text's own colors change with the theme, not after it.
  */
+import { useTheme } from '../theme.mjs';
+
 export default async function ({ page, base, check }) {
   await page.goto(base + 'htmleditor', { waitUntil: 'load' });
   const section = page.locator('section[aria-labelledby="styles"]');
@@ -211,6 +213,35 @@ export default async function ({ page, base, check }) {
   await page.getByRole('option', { name: '24pt', exact: true }).click();
   await settle();
   check('its size list gives a size', (await ribbonSurface.locator('span[style*="24pt"]').count()) > 0, '');
+
+  // A theme switch: the text's own colors are the new theme's while the background still fades to it. The fade is made
+  // long, so that it still runs when the colors are read, however few frames the machine draws.
+  const turn = (theme) =>
+    surface.evaluate(async (el, theme) => {
+      const words = [...el.querySelectorAll('span')].find((span) => span.style.color);
+      const box = el.closest('.mx-field__box');
+      box.style.transitionDuration = '2s';
+      document.documentElement.dataset.theme = theme;
+      const fade = () => box.getAnimations().find((a) => a.transitionProperty === 'background-color');
+      const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+      const color = () => getComputedStyle(words).color;
+      await wait(500);
+      const during = !!fade();
+      const colors = [color()];
+      await fade()?.finished;
+      await wait(300);
+      colors.push(color());
+      box.style.transitionDuration = '';
+      return { during, colors };
+    }, theme);
+  await useTheme(page, 'light');
+  await settle();
+  const light = await turn('light');
+  const toDark = await turn('dark');
+  const toLight = await turn('light');
+  check('on a dark theme the text\'s colors change with the theme, while its background still fades', toDark.during && new Set(toDark.colors).size === 1 && toDark.colors[0] !== light.colors[0], JSON.stringify(toDark));
+  check('and back on a light one', new Set(toLight.colors).size === 1 && toLight.colors[0] === light.colors[0], JSON.stringify(toLight));
+  await useTheme(page, null);
 
   // An editor that fills its place.
   const fill = page.locator('section[aria-labelledby="height"] .he-fill');
