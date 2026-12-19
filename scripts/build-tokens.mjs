@@ -76,7 +76,7 @@
 // A token read outside its component (by TS, or by another package's CSS) is `$global` in the schema:
 // it is still declared on every theme, language and density scope, where a custom property holding
 // var() is resolved, so a nested scope gets its own value.
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -521,9 +521,14 @@ const scratch = slash(join(tmpdir(), 'mx-component-tokens'));
  */
 function createDictionary(language, files) {
   const dir = `${scratch}/${language}`;
-  rmSync(dir, { recursive: true, force: true });
-  mkdirSync(dir, { recursive: true });
-  writeFileSync(`${dir}/tokens.json`, JSON.stringify(languageTree(language)));
+  const file = `${dir}/tokens.json`;
+  const tree = JSON.stringify(languageTree(language));
+  // Written only when it changed, and never removed: a dictionary made just before may still be reading it, and
+  // Windows does not let go of a file that is open.
+  if (!existsSync(file) || readFileSync(file, 'utf8') !== tree) {
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(file, tree);
+  }
   return new StyleDictionary({
     include: INCLUDE,
     source: [`${dir}/tokens.json`],
