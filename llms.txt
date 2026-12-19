@@ -1,6 +1,6 @@
 # @motifx-community/ui
 
-> UI components for MotifJS (@motifx/core) on the MotifJS design system. Version 0.1.0-beta.29: a preview, its API may still change before 1.0.
+> UI components for MotifJS (@motifx/core) on the MotifJS design system. Version 0.1.0-beta.30: a preview, its API may still change before 1.0.
 
 Built on MotifJS (`@motifx/core`): a component is an object, made in JSX or with `new`, whose every prop takes a value or a function (`Bind<T>`); `x-model` binds a value two-way. The look is the design system’s (`@motifx-community/design-system`): five design languages (`data-design-language`), light and dark themes, density.
 
@@ -61,6 +61,7 @@ Built on MotifJS (`@motifx/core`): a component is an object, made in JSX or with
 - [DropDown](docs/dropdown.md): Selects one item from a list. The field shows the selected item, and the list opens below it on click or from the keyboard. The list can be searched,…
 - [ComboBox and Autocomplete](docs/combobox.md): A text input with a list that filters as the user types. Items can come from memory or from a data layer source that is searched on the server.…
 - [Lookup](docs/lookup.md): Selects one row from a table-style list, typically from a data source searched on the server, such as a customer by company, contact and city. The field…
+- [GridLookup](docs/gridlookup.md): Selects one row of a DataGrid that opens on a popup, for lists that one search box cannot narrow down: the filter row, the header filters and sorting work…
 
 ## Feedback
 

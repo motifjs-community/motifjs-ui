@@ -1,6 +1,6 @@
 # Choice
 
-> Choice · @motifx-community/ui 0.1.0-beta.29
+> Choice · @motifx-community/ui 0.1.0-beta.30
 
 Choice components let the reader pick: on or off, one of a few, several of a list, or one of many with search.
 
@@ -117,6 +117,7 @@ Each component has its own page with its examples and its full API.
 | `[DropDown](dropdown.md)` | One of a list, opened from a field. |
 | `[ComboBox and Autocomplete](combobox.md)` | One of a list found by typing, or a value of your own. |
 | `[Lookup](lookup.md)` | One row of many, picked from a table with columns, from a server too. |
+| `[GridLookup](gridlookup.md)` | One row of many, found by filtering several columns of a grid. |
 
 ## Choosing a component
 
@@ -130,6 +131,7 @@ Several components can do the same job; this table points to the one that reads 
 | `Pick one of a longer list` | [DropDown](dropdown.md) |
 | `Find an item by typing` | [ComboBox](combobox.md) |
 | `Pick a row by several of its columns` | [Lookup](lookup.md) |
+| `Find a row by conditions on several columns` | [GridLookup](gridlookup.md) |
 | `Pick several of a long list` | [TagBox](tagbox.md) |
 
 ## What they share

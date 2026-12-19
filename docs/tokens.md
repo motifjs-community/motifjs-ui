@@ -1,6 +1,6 @@
 # Design tokens
 
-> Get started · @motifx-community/ui 0.1.0-beta.29
+> Get started · @motifx-community/ui 0.1.0-beta.30
 
 The token system has five layers. The first four (primitives, design language scales, semantic tokens per theme, and density) come from `@motifx-community/design-system` and are listed here for reference. The fifth layer, component tokens, belongs to this kit: each component has its own tokens, written in `@layer mx.components`, and each one references a design system token. Every design language provides its own value for each component token.
 
@@ -2824,6 +2824,12 @@ A component token is not declared on the page: each component reads it on its ow
 | `gauge.tip.shadow` | `--mx-gauge-tip-shadow` | `elevation.tooltip` | `0px 4px 8px 0px rgb(0 0 0 / 0.14), 0px 0px 2px 0px rgb(0 0 0 / 0.12)` |
 | `gauge.tip.margin-bottom` | `--mx-gauge-tip-margin-bottom` | `space.1` | `0.25rem` |
 | `glyph.size` | `--mx-glyph-size` | `icon.size.sm` | `0.75rem` |
+| `grid-lookup.popup-width` | `--mx-grid-lookup-popup-width` | `` | `44rem` |
+| `grid-lookup.popup-height` | `--mx-grid-lookup-popup-height` | `` | `22rem` |
+| `grid-lookup.popup.surface.padding-block` | `--mx-grid-lookup-popup-surface-padding-block` | `` | `0px` |
+| `grid-lookup.popup.surface.padding-inline` | `--mx-grid-lookup-popup-surface-padding-inline` | `` | `0px` |
+| `grid-lookup.grid.grid.border-width` | `--mx-grid-lookup-grid-grid-border-width` | `` | `0px` |
+| `grid-lookup.grid.grid.radius` | `--mx-grid-lookup-grid-grid-radius` | `` | `0px` |
 | `html-editor.field.label-mode` | `--mx-html-editor-field-label-mode` | `` | `top` |
 | `html-editor.flow-gap` | `--mx-html-editor-flow-gap` | `space.3` | `0.75rem` |
 | `html-editor.item-gap` | `--mx-html-editor-item-gap` | `space.1` | `0.25rem` |

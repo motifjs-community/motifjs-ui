@@ -1,6 +1,6 @@
 # BarGauge: Data
 
-> Gauges · @motifx-community/ui 0.1.0-beta.29
+> Gauges · @motifx-community/ui 0.1.0-beta.30
 
 A bar gauge reads numbers, or rows through their fields, and follows them as they change.
 

@@ -1,6 +1,6 @@
 # DataGrid: Scrolling
 
-> DataGrid · @motifx-community/ui 0.1.0-beta.29
+> DataGrid · @motifx-community/ui 0.1.0-beta.30
 
 ## Scrolling modes
 

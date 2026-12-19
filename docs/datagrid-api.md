@@ -1,6 +1,6 @@
 # DataGrid: API reference
 
-> DataGrid · @motifx-community/ui 0.1.0-beta.29
+> DataGrid · @motifx-community/ui 0.1.0-beta.30
 
 ## Columns
 
@@ -25,7 +25,7 @@ Up to 0.1.0-beta.8, the root of the content that `cell`, `groupCell`, `headerCel
 | `headerFilterInterval` | `Bind<number \| number[] \| 'year' \| 'quarter' \| 'month' \| 'day' \| 'hour' \| 'minute' \| 'second' \| null>`. How the header filter groups values. A number column uses ranges of that size (“0 – 100”, and several sizes create a tree), and a date column uses a tree of its parts down to that one (by default, the `headerFilterDateInterval` setting, `day`). `null` lists every value. A selected range filters with `>=` its start and `<` its end. See [Ranges, dates and entries](datagrid-filtering.md#intervals). |
 | `headerFilterItems` | `{ text, value, count? }[]` or `(request) => items`. Custom header filter entries in place of the values. A value can be a filter expression. The function receives `{ column, filter, signal, values() }`, and `values()` returns the values it would list. |
 | `filterValues, filterType` | `Bind<unknown[]>`, `Bind<'include' \| 'exclude'>`. The values selected in the header filter, and whether they include or exclude rows. A function is tracked, and `grid.filters` holds them as `values` and `filterType`. |
-| `lookup` | `GridLookup`. The cell holds a key and displays the text of its item from another source (see [Lookup columns](datagrid-lookups.md#lookups)). `type` still determines the alignment. |
+| `lookup` | `GridColumnLookup`. The cell holds a key and displays the text of its item from another source (see [Lookup columns](datagrid-lookups.md#lookups)). `type` still determines the alignment. |
 | `textFrom, sortField` | The text of a lookup cell read from the row (`'customer.name'` or `(row) => text`), so that the source is used only for editing and lists, and the field a server sorts the column by. |
 | `setCellValue` | `(values, value, row, context) => void \| Promise`. Called when the user commits a value (editor, paste or Delete), before it is written. `values` starts as `{ [field]: value }`, and you can add fields to write them too. `row` is the row itself, and `context` holds the values entered so far (`values`, `getValue(field)`). A promise keeps the cell busy until it settles. |
 | `editable, creatable, sortable, resizable, movable, hideable, pinnable, menu, filterRow, headerFilter, filterBuilder, copyable, exportable, syncLookupFilterValues, searchable` | Enables or disables a feature for this column, and takes precedence over `settings`. |

@@ -1,6 +1,6 @@
 # DataGrid: Layout and events
 
-> DataGrid · @motifx-community/ui 0.1.0-beta.29
+> DataGrid · @motifx-community/ui 0.1.0-beta.30
 
 ## Toolbar
 
@@ -101,7 +101,7 @@ export interface Order {
 | `columnChooserButton` | `false` | A toolbar button that opens the column list (while `columnChooser` is on). |
 | `tooltips, striped, rowCount` | `true`, `false`, `true` | The full text of a clipped cell, stripes, and the row count. |
 | `pager` | `true` | The pager in paged mode. `auto` shows it only when there is more than one page. |
-| `actionsColumn, actionsPosition, actionsSticky, actionsWidth` | `true`, `'end'`, `true`, `140` | The actions column, at the start or the end, pinned to its edge or scrolling with the rows, and its width. |
+| `actionsColumn, actionsPosition, actionsSticky, actionsWidth` | `true`, `'end'`, `true`, `'auto'` | The actions column, at the start or the end, pinned to its edge or scrolling with the rows, and its width: `'auto'` is as wide as the buttons of its rows, 140 pixels at most; a number is a width in pixels. |
 | `actionsLocation, actionsTarget, actionsDisplay` | `'row'`, `'auto'`, `'auto'` | Where actions appear (the row, the toolbar or the bottom bar), which rows the bars act on, and whether to use buttons or a menu only. See [Row actions](datagrid-editing.md#actions). |
 | `actionsMultipleEnabled, actionsShowCount, actionsStopOnError` | `'all'`, `true`, `false` | Actions on several rows: enabled for all or any, the count after the text, and whether a failed row stops the rest. |
 | `actionsProgress, actionsStopButton, actionsContextMenu` | `true`, `true`, `true` | The progress panel and its Stop button while an action runs on several rows, and the actions in the row's context menu. |

@@ -1,6 +1,6 @@
 # DataGrid: Editing
 
-> DataGrid · @motifx-community/ui 0.1.0-beta.29
+> DataGrid · @motifx-community/ui 0.1.0-beta.30
 
 ## Editing and save modes
 
@@ -379,7 +379,7 @@ export default function BatchSave() {
         label="Orders saved together"
         locale="en"
         saveMode="batch"
-        settings={{ editable: true, addRows: true, saveButtons: false, actionsWidth: 100 }}
+        settings={{ editable: true, addRows: true, saveButtons: false }}
         newRow={{ create: newOrder }}
         actions={(_row: Order, state) => (state.isRemoved ? ['restore'] : ['remove'])}
         ref={(g: DataGrid<Order>) => (grid = g)}
@@ -520,11 +520,11 @@ import type { Order } from './order';
 import { columns, makeOrders } from './orders';
 
 const PLACES = ['start', 'end'] as const;
-const WIDTHS = [100, 140, 260];
+const WIDTHS = ['auto', 100, 140, 260] as const;
 
 /** Buttons per row from a function of the row and its state; the rest go into "more". */
 export default function RowActions() {
-  const s = reactive({ orders: makeOrders(30), at: 'end' as 'start' | 'end', sticky: true, width: 260, note: '' });
+  const s = reactive({ orders: makeOrders(30), at: 'end' as 'start' | 'end', sticky: true, width: 260 as (typeof WIDTHS)[number], note: '' });
   let grid: DataGrid<Order> | null = null;
 
   const approve: GridAction<Order> = {
@@ -550,7 +550,7 @@ export default function RowActions() {
         ))}
         <CheckBox label="Pinned" x-model={() => s.sticky} />
         {WIDTHS.map((w) => (
-          <Button key={`w${w}`} text={`${w}px`} size="sm" variant={() => (s.width === w ? 'solid' : 'ghost')} aria-pressed={() => s.width === w} onclick={() => (s.width = w)} />
+          <Button key={`w${w}`} text={w === 'auto' ? w : `${w}px`} size="sm" variant={() => (s.width === w ? 'solid' : 'ghost')} aria-pressed={() => s.width === w} onclick={() => (s.width = w)} />
         ))}
       </Stack>
       <DataGrid

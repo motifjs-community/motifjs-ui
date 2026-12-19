@@ -1,6 +1,6 @@
 # Data layer: Tracking and saving changes
 
-> Data layer · @motifx-community/data 0.1.0-beta.5
+> Data layer · @motifx-community/data 0.1.0-beta.6
 
 `ChangeTracker` keeps the unsaved edits, new rows and deletions over a [`DataSource`](datalayer-source.md) and saves them through its adapter. Edits are kept by row key, not by position, so they survive paging, sorting and scrolling; the row object changes only when the row is saved.
 
