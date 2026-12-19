@@ -1,5 +1,5 @@
 import type { Component, ComponentBase } from '@motifx/core';
-import { clearParts, loose, part, partBefore } from '../../../core/draw-parts';
+import { clearParts, glyphPart, loose, part, partBefore } from '../../../core/draw-parts';
 import { kept, put, text } from '../../../core/part-writes';
 import { showIcon } from '../../../core/show-icon';
 import type { ResolvedAction } from './resolved-action';
@@ -35,6 +35,15 @@ export function createActionButton(): Component<HTMLButtonElement> {
   put(button, 'tabindex', '-1');
   button.attr.add({ 'data-variant': 'ghost', 'data-size': 'sm' });
   return button;
+}
+
+/** The "more" button at the end of a row's actions: the same button with its glyph. */
+export function createMoreButton(): Component<HTMLButtonElement> {
+  const more = createActionButton();
+  const icon = part<HTMLSpanElement>(more, 'span', 'mx-button__icon');
+  icon.attr.add({ 'aria-hidden': 'true' });
+  glyphPart(icon, 'more');
+  return more;
 }
 
 /**

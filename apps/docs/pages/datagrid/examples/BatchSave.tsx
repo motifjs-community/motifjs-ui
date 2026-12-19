@@ -27,7 +27,7 @@ export default function BatchSave() {
         label="Orders saved together"
         locale="en"
         saveMode="batch"
-        settings={{ editable: true, addRows: true, saveButtons: false, actionsWidth: 100 }}
+        settings={{ editable: true, addRows: true, saveButtons: false }}
         newRow={{ create: newOrder }}
         actions={(_row: Order, state) => (state.isRemoved ? ['restore'] : ['remove'])}
         ref={(g: DataGrid<Order>) => (grid = g)}

@@ -26,6 +26,8 @@ export const STATUS_FIELD = 'mx:status';
 export const SELECT_FIELD = 'mx:select';
 /** Field of the actions column: at the start or the end, pinned or scrolling, by the settings. */
 export const ACTIONS_FIELD = 'mx:actions';
+/** The widest the actions column is with `actionsWidth: 'auto'` (px). */
+const ACTIONS_MAX = 140;
 /** Field of the expand column of `masterDetail`: after the status and check box columns, pinned to the start. */
 export const EXPAND_FIELD = 'mx:expand';
 /** Field of the "…" column that opens a row's adaptive detail: last of the scrolling columns, while columns hide to fit the width. */
@@ -91,6 +93,8 @@ export class ColumnModel<T> {
   actionsWanted: () => boolean = () => false;
   /** Whether some action sits in the row (not in a bar). */
   actionsInRow: () => boolean = () => true;
+  /** The width the row actions need as buttons (px). */
+  actionsNeed: () => number = () => 0;
   /** The width of the actions column in the `'menu'` display (the "more" button alone), or `null`. */
   actionsMenuWidth: () => number | null = () => null;
   /** Whether a column is out of the columns because the rows are grouped by it. */
@@ -452,9 +456,10 @@ export class ColumnModel<T> {
 
   width(field: string): number {
     if (field === ACTIONS_FIELD) {
-      const width = Math.max(0, Math.round(this.settings.get('actionsWidth')));
       const menu = this.actionsMenuWidth();
-      return menu === null ? width : Math.min(width, Math.round(menu));
+      const given = this.settings.get('actionsWidth');
+      const width = given !== 'auto' ? Math.max(0, Math.round(given)) : Math.min(ACTIONS_MAX, this.actionsNeed());
+      return menu === null ? width : Math.min(given === 'auto' ? ACTIONS_MAX : width, Math.round(menu));
     }
     if (field === STATUS_FIELD) return Math.max(0, Math.round(this.settings.get('rowStatusWidth')));
     if (field === SELECT_FIELD) return Math.max(0, Math.round(this.settings.get('selectionColumnWidth')));

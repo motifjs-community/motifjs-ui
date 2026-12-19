@@ -413,10 +413,12 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
       () => this.measurePart,
       () => model.notices.tell('actions'),
       (on) => mark(this, 'data-measuring-actions', on),
+      () => !this.laidOut,
     );
     // Another design language, theme or density: the action buttons and the sizes are measured again.
     onLayout(this, 'look', () => {
       this.widths.clear();
+      model.actionSets.resize();
       this.measureSizes();
     });
     this.body = new GridBody<T>(model, () => this.viewportPart, this.widths, {
@@ -466,6 +468,8 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
     this.conditionMenu = new MenuPopup(this, 'mx-data-grid__menu', 'bottom-start');
     this.builtIns = this.createActions();
     model.builtIns = this.builtIns;
+    // Room for one button until a row tells what it needs.
+    model.columns.actionsNeed = () => model.actionSets.need || untracked(() => this.widths.needOf([], true).px);
     // In the 'menu' display the column is as wide as the "more" button, unless an action stays a button.
     model.columns.actionsMenuWidth = () => {
       void model.state.rowHeight;
@@ -3316,6 +3320,8 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
     const measuring = div('mx-data-grid__measure', main);
     measuring.attr.add({ 'aria-hidden': 'true' });
     this.measurePart = measuring;
+    // The size of the buttons is read with the grid's own sizes, before the rows show.
+    if (this.model.columns.actionsWanted()) this.widths.frame();
     // The sizes come from the size observers, after the browser laid them out; read in a round, they would lay the
     // page out again there. The viewport's inner box is its client box (it has no padding); its whole height tells
     // the frame around it (a scroll bar). A viewport out of the page has lost its scroll: it is read again.
@@ -3511,7 +3517,9 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
   /** The sizes told, as the drawing takes them: nothing is laid out for them. */
   private readonly readSeen = () => {
     const seen = this.seen!;
-    return { head: seen.head, foot: seen.foot, frame: seen.outer - seen.height, height: seen.height, width: seen.width, row: seen.row };
+    // The first time, the action buttons that wait are read too: the rows show with the column as wide as they need.
+    const buttons = this.laidOut ? null : this.widths.read();
+    return { head: seen.head, foot: seen.foot, frame: seen.outer - seen.height, height: seen.height, width: seen.width, row: seen.row, buttons };
   };
 
   private readonly readSizes = () => {
@@ -3526,7 +3534,7 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
     };
   };
 
-  private readonly drawSizes = (sizes: { head: number; foot: number; frame: number; height: number; width: number; row: number }) => {
+  private readonly drawSizes = (sizes: { head: number; foot: number; frame: number; height: number; width: number; row: number; buttons?: ReturnType<ActionWidths['read']> | null }) => {
     const state = this.model.state;
     const { head, foot } = sizes;
     css(this, '--_head-height', `${head}px`);
@@ -3543,12 +3551,14 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
     if (h > 0 && h !== state.rowHeight) {
       // Another density: the action buttons are measured again.
       this.widths.clear();
+      this.model.actionSets.resize();
       state.rowHeight = h;
       this.model.stateChanged('rowHeight');
     }
     // The rows are laid out for the sizes read: they show from now on.
     mark(this, 'data-settling', false);
     this.laidOut = true;
+    if (sizes.buttons) this.widths.write(sizes.buttons);
     const waiting = this.waitingForLayout;
     this.waitingForLayout = null;
     waiting?.();

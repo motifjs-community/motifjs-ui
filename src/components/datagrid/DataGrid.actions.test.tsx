@@ -113,6 +113,33 @@ describe('DataGrid row actions', () => {
     await grid.dispose();
   });
 
+  it('is as wide as the buttons of its rows, up to 140 pixels', async () => {
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(function (this: HTMLElement) {
+      return this.classList.contains('mx-data-grid__action') ? 40 : 0;
+    });
+    const width = (grid: DataGrid<any>) => (grid as any).model.columns.width('mx:actions');
+    let given: unknown[] = ['remove'];
+    const grid = await make({ actions: (row: Row) => (row.id === 2 ? [...given, print] : given) } as Partial<DataGridProps<Row>>, makeRows(2));
+    // The widest row: two buttons.
+    expect(width(grid)).toBe(80);
+    expect(ids(grid, 1)).toEqual(['remove', 'print']);
+    // More buttons: the column grows to 140, the rest go into "more".
+    given = ['remove', mail, { id: 'copy', text: 'Copy' }];
+    grid.refreshActions();
+    await settle();
+    expect(width(grid)).toBe(140);
+    expect(ids(grid, 1)).toEqual(['remove', 'mail', 'more']);
+    // Asked again, it is taken again; a number is the width itself.
+    given = [];
+    grid.refreshActions();
+    await settle();
+    expect(width(grid)).toBe(40);
+    grid.settings.actionsWidth = 140;
+    await settle();
+    expect(width(grid)).toBe(140);
+    await grid.dispose();
+  });
+
   it('runs the ready actions: delete and restore in batch mode, edit opens the editor, cancel drops edits', async () => {
     const rows = makeRows(3);
     const grid = await make({ actions: (_row, s) => (s.isRemoved ? ['restore'] : ['edit', 'save', 'cancel', 'remove']), saveMode: 'batch', settings: { editable: true } }, rows);

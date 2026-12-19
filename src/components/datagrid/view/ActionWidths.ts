@@ -1,10 +1,14 @@
 import type { Component, ComponentBase } from '@motifx/core';
-import { glyphPart, part, removePart } from '../../../core/draw-parts';
+import { part, removePart } from '../../../core/draw-parts';
 import { boxOf, canMeasure, measure, measureAfterDrawn, styleOf } from '../../../core/measure';
-import { actionKey, createActionButton, fillActionButton } from './action-button';
+import { actionKey, createActionButton, createMoreButton, fillActionButton } from './action-button';
 import type { ResolvedAction } from './resolved-action';
 
 const NO_FRAME = Object.freeze({ padding: 0, gap: 0, more: 0 });
+/** The size of the cell and of an icon button as last measured in any grid: what a grid goes by until it measures its own. */
+let lastFrame = { padding: 16, gap: 4, more: 34 };
+/** About the width of a letter on a button (px), for a button not measured yet. */
+const LETTER = 7;
 
 /**
  * Widths of action buttons, measured once per action (its id, text and look) in a hidden cell and
@@ -31,6 +35,8 @@ export class ActionWidths {
     private readonly measured: () => void = () => {},
     /** Tells whether buttons wait to be measured. */
     private readonly waiting: (on: boolean) => void = () => {},
+    /** Whether the rows are still out of sight, until the grid reads its sizes: it reads the buttons with them (`read`, `write`). */
+    private readonly settling: () => boolean = () => false,
   ) {}
 
   /** Measure again (the density changed). */
@@ -55,14 +61,30 @@ export class ActionWidths {
     return 0;
   }
 
+  /**
+   * The width of a cell with these actions as buttons, and the "more" button when it has one; `sure` once all of it is
+   * measured, until then about that much.
+   */
+  needOf<T>(list: readonly ResolvedAction<T>[], more: boolean): { px: number; sure: boolean } {
+    const own = this.frame();
+    const frame = own.more > 0 ? own : lastFrame;
+    let sure = own.more > 0;
+    let px = frame.padding + frame.gap * Math.max(0, list.length + (more ? 1 : 0) - 1) + (more ? frame.more : 0);
+    for (const a of list) {
+      const w = this.width(a);
+      if (!w) sure = false;
+      px += w || frame.more + (a.showText ? a.text.length * LETTER : 0);
+    }
+    return { px: Math.ceil(px), sure };
+  }
+
   /** The cell's padding (both sides), the gap between buttons and the width of the "more" button; zeros until measured. */
   frame(): { padding: number; gap: number; more: number } {
     if (this.frameSize) return this.frameSize;
     const box = this.cell();
     if (!box) return NO_FRAME;
     if (!this.moreProbe) {
-      const more = createActionButton();
-      glyphPart(more, 'more');
+      const more = createMoreButton();
       box.controls.add(more);
       this.moreProbe = more;
     }
@@ -76,12 +98,13 @@ export class ActionWidths {
       measure(box, this.read, this.write);
       return;
     }
-    if (this.pending) return;
+    if (this.pending || this.settling()) return;
     this.pending = measureAfterDrawn(box, this.read, this.write);
     this.waiting(true);
   }
 
-  private readonly read = () => {
+  /** What waits in the hidden cell, read: the page is laid out when it runs. */
+  readonly read = () => {
     const box = this.box;
     const more = this.moreProbe;
     const style = box && more ? styleOf(box, ['padding-inline-start', 'padding-inline-end', 'column-gap']) : null;
@@ -98,7 +121,8 @@ export class ActionWidths {
     };
   };
 
-  private readonly write = (seen: {
+  /** Keeps what was read, and asks the rows to fit their buttons again. */
+  readonly write = (seen: {
     buttons: { key: string; button: Component<HTMLButtonElement>; width: number }[];
     more: Component<HTMLButtonElement> | null;
     frame: { padding: number; gap: number; more: number } | null;
@@ -121,6 +145,7 @@ export class ActionWidths {
       removePart(seen.more);
       if (seen.frame && seen.frame.more > 0) {
         this.frameSize = seen.frame;
+        lastFrame = seen.frame;
         kept = true;
       }
     }

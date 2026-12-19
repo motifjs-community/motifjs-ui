@@ -68,8 +68,13 @@ export interface GridSettings extends ColumnFeatures {
    * them. The default is `true`.
    */
   actionsSticky: boolean;
-  /** The width of the actions column in pixels. Actions that do not fit go into its "more" menu. The default is `140`. */
-  actionsWidth: number;
+  /**
+   * The width of the actions column: `'auto'`, as wide as the buttons of its rows and 140 pixels at most, or a number of
+   * pixels. Actions that do not fit go into its "more" menu. With `'auto'` the column grows when a row with more buttons
+   * shows and does not shrink again, so the columns stay in place; `refreshActions()` takes the width again. The default
+   * is `'auto'`.
+   */
+  actionsWidth: number | 'auto';
   /**
    * Where actions appear: in each row, in the toolbar (the `rowActions` item) or in the bottom bar, for
    * the rows they act on (`actionsTarget`). An action's `location` takes precedence. The default is

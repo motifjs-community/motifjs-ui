@@ -21,6 +21,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Changed
 
+- DataGrid: the actions column is as wide as the buttons of its rows. It was 140 pixels wide with one button too. The new
+  default of `settings.actionsWidth` is `'auto'`: up to 140 pixels, the buttons that do not fit still go into "more". The
+  column grows when a row with more buttons shows and does not shrink again while the rows scroll. A number sets the
+  width as before (`actionsWidth: 140` for the old look).
 - Types: the `lookup` of a DataGrid column is now `GridColumnLookup` (it was `GridLookup`, the new component's name).
 - `styles.css`: a rule that ended in a list (`:where(.a, .b)`, `:is(.a, .b)`) was tried on every element of the page,
   as the browser does not index such a list. The build now writes the list out (`:where(.a), :where(.b)`) wherever
@@ -33,6 +37,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - DataGrid: with `newRow.pinned`, a new row left with an arrow key, a click or by focus going elsewhere was saved but
   stood under the empty row, as if it had not been added; only Tab scrolled to it. The rows now scroll so that it is
   in view. After a click they do so once a double click is over, and a view that is elsewhere in the rows stays there.
+- DataGrid: the "more" button of the row actions was measured a few pixels too narrow in some design languages, so it
+  could run over the edge of its column.
 
 ## [0.1.0-beta.29] - 2026-12-18
 

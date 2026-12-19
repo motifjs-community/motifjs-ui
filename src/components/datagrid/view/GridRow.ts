@@ -458,6 +458,7 @@ export class GridRow<T> {
     untracked(() => {
       sets.markRow(this, inRow, never);
       this.actions!.draw(list, width, more, display);
+      sets.markNeed(this.actions!.need);
     });
   }
 

@@ -1,8 +1,7 @@
 import type { Component, ComponentBase } from '@motifx/core';
-import { glyphPart, part } from '../../../core/draw-parts';
 import { kept, put } from '../../../core/part-writes';
 import { orderControls } from '../../../core/order-controls';
-import { createActionButton, fillActionButton } from './action-button';
+import { createActionButton, createMoreButton, fillActionButton } from './action-button';
 import type { ActionWidths } from './ActionWidths';
 import type { CellTipTarget } from './cell-tip-target';
 import type { ResolvedAction } from './resolved-action';
@@ -18,6 +17,8 @@ export class RowActions<T> {
   shown: ResolvedAction<T>[] = [];
   /** Actions of the "more" menu. */
   overflow: ResolvedAction<T>[] = [];
+  /** The width the row's buttons need (px), 0 without actions; `sure` once they are measured. */
+  need = { px: 0, sure: true };
   private readonly buttons: Component<HTMLButtonElement>[] = [];
   private more: Component<HTMLButtonElement> | null = null;
   private moreHint = '';
@@ -82,12 +83,9 @@ export class RowActions<T> {
   }
 
   private createMore(): Component<HTMLButtonElement> {
-    const more = createActionButton();
+    const more = createMoreButton();
     more.class.add('mx-data-grid__more');
     more.attr.add({ 'aria-haspopup': 'menu' });
-    const icon = part<HTMLSpanElement>(more, 'span', 'mx-button__icon');
-    icon.attr.add({ 'aria-hidden': 'true' });
-    glyphPart(icon, 'more');
     this.cell.controls.add(more);
     return more;
   }
@@ -95,6 +93,7 @@ export class RowActions<T> {
   /** The actions that show as buttons in `width` pixels: all when they fit, else the ones kept as buttons and, in order, as many others as fit next to the "more" button. */
   private fit(list: ResolvedAction<T>[], width: number, display: 'auto' | 'menu'): Set<ResolvedAction<T>> {
     const kept = list.filter((a) => a.menu === 'never' || (a.menu === 'auto' && display === 'auto'));
+    this.need = list.length ? this.widths.needOf(kept, kept.length < list.length) : { px: 0, sure: true };
     if (!kept.length) return new Set();
     const frame = this.widths.frame();
     const sizes = new Map(kept.map((a) => [a, this.widths.width(a)]));

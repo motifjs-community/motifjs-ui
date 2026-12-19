@@ -24,7 +24,10 @@ export class ActionSets<T> {
   private tell() {
     this.notify?.('actions');
   }
-  private readonly marks = reactive({ inRow: 0, never: 0, version: 0 });
+  private readonly marks = reactive({ inRow: 0, never: 0, version: 0, need: 0 });
+  /** Whether `need` is of measured buttons, and whether the next row drawn starts it again. */
+  private needSure = false;
+  private needAgain = false;
   private readonly drawn = new Map<object, { inRow: boolean; never: boolean }>();
 
   constructor(private readonly model: GridModel<T>) {}
@@ -37,6 +40,35 @@ export class ActionSets<T> {
   /** The rows and the bars ask their actions again: what an action or the `actions` function reads changed. */
   refresh() {
     untracked(() => this.marks.version++);
+    this.needAgain = true;
+    this.tell();
+  }
+
+  /** The width the widest row drawn so far needs for its buttons (px); 0 while no row has any. Reactive. */
+  get need(): number {
+    return this.marks.need;
+  }
+
+  /** The buttons have other sizes now (another look): the width is taken again from the rows. */
+  resize() {
+    this.needAgain = true;
+  }
+
+  /**
+   * A drawn row tells the width its buttons need. The column only grows with it, so the columns stay in place while the
+   * rows scroll; it starts again when the actions are asked again or their sizes change.
+   */
+  markNeed(need: { px: number; sure: boolean }) {
+    if (!need.px) return;
+    const again = need.sure && (this.needAgain || !this.needSure);
+    if (!need.sure && this.needSure) return;
+    if (need.sure) {
+      this.needSure = true;
+      this.needAgain = false;
+    }
+    const px = again ? need.px : Math.max(this.marks.need, need.px);
+    if (px === this.marks.need) return;
+    untracked(() => (this.marks.need = px));
     this.tell();
   }
 

@@ -39,7 +39,7 @@ export const DEFAULT_SETTINGS: GridSettings = {
   actionsColumn: true,
   actionsPosition: 'end',
   actionsSticky: true,
-  actionsWidth: 140,
+  actionsWidth: 'auto',
   actionsLocation: 'row',
   actionsTarget: 'auto',
   actionsDisplay: 'auto',
