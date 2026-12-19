@@ -1,0 +1,18 @@
+{
+  "grid-lookup": {
+    "popup-width": { "$value": {"value": 44, "unit": "rem"} },
+    "popup-height": { "$value": {"value": 22, "unit": "rem"} },
+    "popup": {
+      "surface": {
+        "padding-block": { "$value": "0px" },
+        "padding-inline": { "$value": "0px" }
+      }
+    },
+    "grid": {
+      "grid": {
+        "border-width": { "$value": "0px" },
+        "radius": { "$value": "0px" }
+      }
+    }
+  }
+}

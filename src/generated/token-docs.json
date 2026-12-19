@@ -19687,6 +19687,48 @@
     "value": "0.75rem"
   },
   {
+    "name": "grid-lookup.popup-width",
+    "cssVar": "--mx-grid-lookup-popup-width",
+    "type": "dimension",
+    "ref": null,
+    "value": "44rem"
+  },
+  {
+    "name": "grid-lookup.popup-height",
+    "cssVar": "--mx-grid-lookup-popup-height",
+    "type": "dimension",
+    "ref": null,
+    "value": "22rem"
+  },
+  {
+    "name": "grid-lookup.popup.surface.padding-block",
+    "cssVar": "--mx-grid-lookup-popup-surface-padding-block",
+    "type": "dimension",
+    "ref": null,
+    "value": "0px"
+  },
+  {
+    "name": "grid-lookup.popup.surface.padding-inline",
+    "cssVar": "--mx-grid-lookup-popup-surface-padding-inline",
+    "type": "dimension",
+    "ref": null,
+    "value": "0px"
+  },
+  {
+    "name": "grid-lookup.grid.grid.border-width",
+    "cssVar": "--mx-grid-lookup-grid-grid-border-width",
+    "type": "dimension",
+    "ref": null,
+    "value": "0px"
+  },
+  {
+    "name": "grid-lookup.grid.grid.radius",
+    "cssVar": "--mx-grid-lookup-grid-grid-radius",
+    "type": "dimension",
+    "ref": null,
+    "value": "0px"
+  },
+  {
     "name": "html-editor.field.label-mode",
     "cssVar": "--mx-html-editor-field-label-mode",
     "type": "keyword",

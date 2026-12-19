@@ -43,13 +43,13 @@ export class DataItems<T> implements ItemSource<T>, IDisposable {
     this.changedEmitter.fire();
   }
 
-  /** Sets items from a data source. The search runs on the source (`searchFields`), and it loads when first needed. */
-  setDataSource(source: Source<T>): void {
+  /** Sets items from a data source. The search runs on the source (`searchFields`), and it loads at once unless `load` is `false`. */
+  setDataSource(source: Source<T>, load = true): void {
     if (source === this.source) return;
     this.detach();
     this.source = source;
     this.listening = source.onChanged(() => this.changedEmitter.fire());
-    if (source.status === 'idle') void source.load();
+    if (load && source.status === 'idle') void source.load();
     this.changedEmitter.fire();
   }
 

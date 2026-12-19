@@ -66,7 +66,8 @@ export const GROUPS = [
       { id: 'radiogroup', label: 'RadioGroup', title: 'RadioGroup', path: '/radiogroup', related: ['checkbox', 'dropdown'] },
       { id: 'dropdown', label: 'DropDown', title: 'DropDown', path: '/dropdown', related: ['radiogroup', 'textbox'] },
       { id: 'combobox', label: 'ComboBox and Autocomplete', title: 'ComboBox and Autocomplete', path: '/combobox', related: ['dropdown', 'lookup'] },
-      { id: 'lookup', label: 'Lookup', title: 'Lookup', path: '/lookup', related: ['combobox', 'dropdown'] },
+      { id: 'lookup', label: 'Lookup', title: 'Lookup', path: '/lookup', related: ['gridlookup', 'combobox', 'dropdown'] },
+      { id: 'gridlookup', label: 'GridLookup', title: 'GridLookup', path: '/gridlookup', related: ['lookup', 'datagrid', 'dropdown'] },
     ],
   },
   {

@@ -11,7 +11,7 @@ import type { GridFilterOperator } from './grid-filter-operator';
 import type { GridHeaderFilterInterval } from './grid-header-filter-interval';
 import type { GridHeaderFilterItems } from './grid-header-filter-items';
 import type { GridColumnFormItem } from './grid-column-form-item';
-import type { GridLookup } from './grid-lookup';
+import type { GridColumnLookup } from './grid-lookup';
 import type { GridValidationRule } from './grid-validation-rule';
 import type { ListOption } from './list-option';
 import type { StickySide } from './sticky-side';
@@ -184,7 +184,7 @@ export interface GridColumn<T = any> {
    * The column is displayed, edited, filtered, sorted, copied and exported as a lookup, and `type` still
    * determines the alignment.
    */
-  lookup?: GridLookup<T>;
+  lookup?: GridColumnLookup<T>;
   /**
    * The text of a lookup cell, read from the row itself (`'customer.name'` of an expanded relation), so
    * that the lookup source is used only for editing and lists. The field form is also what a server

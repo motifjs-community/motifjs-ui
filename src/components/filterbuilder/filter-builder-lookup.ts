@@ -11,7 +11,7 @@ export interface FilterBuilderLookup {
    * plain values.
    */
   valueField?: string;
-  /** Keys equal once normalized are one key (`NormalizeKey`); see `GridLookup.normalizeKey`. */
+  /** Keys equal once normalized are one key (`NormalizeKey`); see `GridColumnLookup.normalizeKey`. */
   normalizeKey?: NormalizeKey;
   /** The display text: an item field or a function of the item. The default is the value. */
   textField?: string | ((item: any) => string);

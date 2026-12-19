@@ -83,7 +83,7 @@ async function rowList(grid: DataGrid<any>, field: string) {
   const dropDown = (grid as any).filterRow.filterCells.get(field).editors[0] as DropDown<any, any>;
   dropDown.open();
   await settled(10);
-  const options = () => [...(dropDown as any).dropParts.list.element.querySelectorAll('[role="option"]')] as HTMLElement[];
+  const options = () => [...(dropDown as any).listParts.list.element.querySelectorAll('[role="option"]')] as HTMLElement[];
   return { dropDown, options, texts: () => options().map((o) => o.textContent) };
 }
 
@@ -115,7 +115,7 @@ describe('DataGrid lookup keys a source compares its own way', () => {
     expect(field.element.textContent).toContain('Group A');
     field.open();
     await settled(10);
-    const selected = [...(field as any).dropParts.list.element.querySelectorAll('[role="option"][aria-selected="true"]')].map((o: Element) => o.textContent);
+    const selected = [...(field as any).listParts.list.element.querySelectorAll('[role="option"][aria-selected="true"]')].map((o: Element) => o.textContent);
     expect(selected).toEqual(['Group A']);
     field.close();
     (grid as any).cancelEdit();

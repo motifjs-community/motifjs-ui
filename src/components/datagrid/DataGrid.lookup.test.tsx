@@ -185,7 +185,7 @@ describe('lookup columns: editing', () => {
     dropDown.open();
     await settle();
     const list = dropDown as any;
-    const options = list.dropParts.list.element.querySelectorAll('[role="option"]');
+    const options = list.listParts.list.element.querySelectorAll('[role="option"]');
     (options[3] as HTMLElement).click();
     await settle();
     expect(cell.querySelector('.mx-data-grid__editor')).toBeNull();
@@ -205,7 +205,7 @@ describe('lookup columns: editing', () => {
     key(cell, 'D');
     const dropDown = (grid as any).editor.field as DropDown<Customer, number>;
     expect(dropDown.opened).toBe(true);
-    const search = (dropDown as any).dropParts.search;
+    const search = (dropDown as any).listParts.search;
     expect(search.value).toBe('D');
     // Escape closes the list; Escape again ends the edit without a change.
     key(search.inputPart.element, 'Escape');
@@ -312,7 +312,7 @@ describe('lookup columns: setCellValue and onEditorPreparing', () => {
   const choose = async (dropDown: DropDown<any, any>, label: string) => {
     dropDown.open();
     await settle();
-    const option = [...(dropDown as any).dropParts.list.element.querySelectorAll('[role="option"]')].find((o: HTMLElement) => o.textContent === label) as HTMLElement;
+    const option = [...(dropDown as any).listParts.list.element.querySelectorAll('[role="option"]')].find((o: HTMLElement) => o.textContent === label) as HTMLElement;
     option.click();
     await settle();
   };
@@ -397,7 +397,7 @@ describe('lookup columns: filters', () => {
     const list = (grid as any).headerFilter.listBox;
     return { list, values: () => list.listItems.loaded.map((v: { text: string; count?: number }) => `${v.text}:${v.count ?? ''}`) as string[] };
   }
-  const options = (dropDown: DropDown<any, any>) => [...(dropDown as any).dropParts.list.element.querySelectorAll('[role="option"]')] as HTMLElement[];
+  const options = (dropDown: DropDown<any, any>) => [...(dropDown as any).listParts.list.element.querySelectorAll('[role="option"]')] as HTMLElement[];
   const filterList = async (grid: DataGrid<any>, field: string) => {
     const cell = (grid as any).filterRow.filterCells.get(field);
     const dropDown = cell.editors[0] as DropDown<any, any>;

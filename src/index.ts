@@ -84,6 +84,7 @@ export * from './components/calendar';
 export * from './components/datebox';
 export * from './components/combobox';
 export * from './components/lookup';
+export * from './components/gridlookup';
 export * from './components/formlayout';
 export { Field } from './parts/field/Field';
 export type { FieldProps } from './parts/field/field-props';

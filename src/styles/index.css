@@ -83,6 +83,7 @@
 @import '../components/treeview/treeview.css';
 @import '../components/combobox/combobox.css';
 @import '../components/lookup/lookup.css';
+@import '../components/gridlookup/gridlookup.css';
 @import '../components/formlayout/formlayout.css';
 @import '../components/form/form.css';
 @import '../components/sheet/sheet.css';

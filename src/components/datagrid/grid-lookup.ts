@@ -10,7 +10,7 @@ import type { NormalizeKey } from '../../parts/data/normalize-key';
  * @example
  * { field: 'customerId', title: 'Customer', lookup: { dataSource: customers, valueField: 'id', textField: 'name' } }
  */
-export interface GridLookup<T = any> {
+export interface GridColumnLookup<T = any> {
   /** The items: a data source (searched and resolved on its service) or an in-memory array. */
   dataSource: Bind<data.DataSource<any, any> | readonly unknown[]>;
   /**

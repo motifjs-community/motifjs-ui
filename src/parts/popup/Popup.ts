@@ -86,6 +86,15 @@ export class Popup extends Component<HTMLDivElement> {
     return this.anchor !== null;
   }
 
+  /** Whether a popup opened from something inside this one is open (a date picker, a menu): keys belong to that one first. */
+  get hasOpenPopup(): boolean {
+    for (const popup of openPopups) {
+      if (popup === this) continue;
+      for (let at: ComponentBase | null | undefined = popup.anchor; at; at = at.parent) if (at === this) return true;
+    }
+    return false;
+  }
+
   /** Opens next to `anchor`, or moves there when it is open. */
   open(anchor: ComponentBase, options: PopupOpenOptions = {}): void {
     const opening = !this.anchor;

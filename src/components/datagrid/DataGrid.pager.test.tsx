@@ -214,7 +214,7 @@ describe('DataGrid pager', () => {
     const list = pagerOf(grid).sizeList;
     list.open();
     await settle();
-    const option = [...list.dropParts.list.element.querySelectorAll('[role="option"]')].find((o: HTMLElement) => o.textContent === 'All') as HTMLElement;
+    const option = [...list.listParts.list.element.querySelectorAll('[role="option"]')].find((o: HTMLElement) => o.textContent === 'All') as HTMLElement;
     option.click();
     await settle();
     expect([grid.pageSize(), grid.page]).toEqual([0, 0]);

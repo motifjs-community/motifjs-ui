@@ -14,6 +14,8 @@
   "[DropDown](/dropdown)": "[DropDown](/dropdown)",
   "[ComboBox](/combobox)": "[ComboBox](/combobox)",
   "[Lookup](/lookup)": "[Lookup](/lookup)",
+  "[GridLookup](/gridlookup)": "[GridLookup](/gridlookup)",
+  "One row of many, found by filtering several columns of a grid.": "Çok sayıda row arasından, bir grid'in birkaç column'u filtrelenerek bulunan bir row.",
   "They are fields like the editors: a label, help text, validation and `x-model`.": "Editörler gibi bunlar da birer field'dir: label, yardım metni, validation ve `x-model` hepsinde vardır.",
   "Items are strings or objects read through `textField` and `valueField`; long lists come from a `dataSource` of the data layer and load as the reader scrolls or searches.": "Item'lar string'dir ya da `textField` ve `valueField` üzerinden okunan object'lerdir. Uzun listeler data layer'ın bir `dataSource`'undan gelir; kullanıcı kaydırdıkça ya da aradıkça yüklenir.",
   "Check boxes and switches with their state, radio groups, and list boxes for the lists.": "State'leriyle check box'lar ve switch'ler, radio group'lar, listeler için de list box'lar.",

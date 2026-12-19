@@ -1,0 +1,28 @@
+{
+  "grid-lookup": {
+    "$description": "GridLookup: the popup of a drop-down that holds a data grid.",
+    "$selector": ".mx-grid-lookup, .mx-grid-lookup__popup",
+    "popup-width": { "$type": "dimension" },
+    "popup-height": { "$type": "dimension" },
+    "$places": {
+      "popup": {
+        "$description": "The popup: the grid reaches its edge.",
+        "selector": ".mx-grid-lookup__popup",
+        "part": "popup",
+        "tokens": [
+          "surface.padding-block",
+          "surface.padding-inline"
+        ]
+      },
+      "grid": {
+        "$description": "The grid on the popup: the popup is its frame.",
+        "selector": ".mx-grid-lookup__popup > .mx-data-grid",
+        "part": "datagrid",
+        "tokens": [
+          "grid.border-width",
+          "grid.radius"
+        ]
+      }
+    }
+  }
+}

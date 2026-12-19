@@ -36,6 +36,7 @@ import { FilterModel } from './FilterModel';
 import { FilterValues } from './FilterValues';
 import { GridData } from './GridData';
 import { GridEvents } from './GridEvents';
+import { keepBaseQuery } from './base-query';
 import { GridGroups } from './GridGroups';
 import type { GroupNode } from './group-node';
 import type { LookupCell } from './lookup-cell';
@@ -83,9 +84,6 @@ function settled(done: () => boolean): Promise<void> {
     });
   });
 }
-
-/** The filter a given source had before the grid added its own, by source. */
-const BASE_FILTERS = new WeakMap<object, data.FilterExpression | null>();
 
 /**
  * Everything the grid's views share: columns, the data (a `DataSource` and a `ChangeTracker` over it),
@@ -317,8 +315,7 @@ export class GridModel<T> {
       const own = this.filters.expression();
       this.appliedFilter = JSON.stringify(own);
       if (given) {
-        if (!BASE_FILTERS.has(given)) BASE_FILTERS.set(given, given.filter);
-        this.baseFilter = BASE_FILTERS.get(given) ?? null;
+        this.baseFilter = keepBaseQuery(given).filter;
         const filter = data.and(this.baseFilter, own);
         if (JSON.stringify(filter) !== JSON.stringify(given.filter)) void given.setFilter(filter);
       } else this.baseFilter = null;

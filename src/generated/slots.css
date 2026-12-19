@@ -3575,6 +3575,11 @@
     --_glyph-size: var(--mx-glyph-size, var(--mx-icon-size-sm));
   }
 
+  .mx-grid-lookup, .mx-grid-lookup__popup {
+    --_grid-lookup-popup-width: var(--mx-grid-lookup-popup-width, 44rem);
+    --_grid-lookup-popup-height: var(--mx-grid-lookup-popup-height, 22rem);
+  }
+
   .mx-html-editor {
     --_html-editor-flow-gap: var(--mx-html-editor-flow-gap, var(--mx-space-3));
     --_html-editor-item-gap: var(--mx-html-editor-item-gap, var(--mx-space-1));

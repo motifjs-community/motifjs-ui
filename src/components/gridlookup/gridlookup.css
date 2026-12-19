@@ -1,0 +1,13 @@
+/* GridLookup: a drop-down whose popup is a data grid. Only the layout is here: the field is the drop-down's, the grid
+   its own component, without a frame on this popup (the schema's places). */
+@layer mx.components {
+  .mx-grid-lookup__popup {
+    inline-size: min(var(--_wanted-width, var(--_grid-lookup-popup-width)), 100%);
+    block-size: var(--_wanted-height, var(--_grid-lookup-popup-height));
+  }
+
+  .mx-grid-lookup__popup > .mx-data-grid {
+    flex: 1 1 auto;
+    min-block-size: 0;
+  }
+}

@@ -11,7 +11,7 @@ export type { GridAdaptiveFormOptions } from './grid-adaptive-form-options';
 export type { GridAdaptiveDetailRowPreparingEventArgs } from './grid-adaptive-detail-row-preparing-event-args';
 export type { GridAdaptiveRowExpandingEventArgs } from './grid-adaptive-row-expanding-event-args';
 export type { GridAdaptiveRowExpandedEventArgs } from './grid-adaptive-row-expanded-event-args';
-export type { GridLookup } from './grid-lookup';
+export type { GridColumnLookup } from './grid-lookup';
 export type { GridEditorPreparingEventArgs } from './grid-editor-preparing-event-args';
 export type { GridEditorPreparedEventArgs } from './grid-editor-prepared-event-args';
 export type { GridValidationRule } from './grid-validation-rule';

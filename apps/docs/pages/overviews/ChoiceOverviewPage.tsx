@@ -11,6 +11,7 @@ const MEMBERS = [
     ['[DropDown](/dropdown)', 'One of a list, opened from a field.'],
     ['[ComboBox and Autocomplete](/combobox)', 'One of a list found by typing, or a value of your own.'],
     ['[Lookup](/lookup)', 'One row of many, picked from a table with columns, from a server too.'],
+    ['[GridLookup](/gridlookup)', 'One row of many, found by filtering several columns of a grid.'],
 ];
 
 const CHOOSE = [
@@ -20,6 +21,7 @@ const CHOOSE = [
     ['Pick one of a longer list', '[DropDown](/dropdown)'],
     ['Find an item by typing', '[ComboBox](/combobox)'],
     ['Pick a row by several of its columns', '[Lookup](/lookup)'],
+    ['Find a row by conditions on several columns', '[GridLookup](/gridlookup)'],
     ['Pick several of a long list', '[TagBox](/tagbox)'],
 ];
 

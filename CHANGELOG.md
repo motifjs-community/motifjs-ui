@@ -6,8 +6,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- `GridLookup`: a field that opens a `DataGrid` on a popup to choose one row, for lists one search box cannot narrow
+  down. Typing on the field opens it with the text in the first filter box; Tab goes through the filter boxes, Down to
+  the rows, Enter chooses and Escape closes. The header filters, sorting and the other grid settings are there through
+  `settings`. The grid reads a source of its own over the adapter of `dataSource`, so its filters and sort reach no
+  other grid or list. The field works as in `DropDown`: a value on no loaded page, `valueText`, the clear button,
+  validation.
+- DataGrid: `focusFilter(field?, text?)` sets focus in the filter row and types `text` there; `onceLaidOut(run)` runs
+  something once the rows can take focus.
+- `Popup.hasOpenPopup`: whether a popup opened from inside this one is open. `DataItems.setDataSource(source, false)`
+  takes a source without loading it.
+
 ### Changed
 
+- Types: the `lookup` of a DataGrid column is now `GridColumnLookup` (it was `GridLookup`, the new component's name).
 - `styles.css`: a rule that ended in a list (`:where(.a, .b)`, `:is(.a, .b)`) was tried on every element of the page,
   as the browser does not index such a list. The build now writes the list out (`:where(.a), :where(.b)`) wherever
   the specificity stays the same. A change that restyles the whole page, such as a modal that opens, takes about

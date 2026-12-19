@@ -1,5 +1,5 @@
 import type { GridColumn } from './grid-column';
-import type { GridLookup } from './grid-lookup';
+import type { GridColumnLookup } from './grid-lookup';
 
 /**
  * The context a custom editor receives. An editor that is a `Field` is read through its `value`, and
@@ -16,7 +16,7 @@ export interface EditorContext<T> {
   getValue(field: string): unknown;
   readonly column: GridColumn<T>;
   /** The column's lookup, when it has one. */
-  readonly lookup: GridLookup<T> | undefined;
+  readonly lookup: GridColumnLookup<T> | undefined;
   /** The value when the editor opened. */
   readonly value: unknown;
   /** The character typed to start editing, if editing started by typing. */

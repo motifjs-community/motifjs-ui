@@ -343,6 +343,10 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
   private pendingInvalid: string | null = null;
   /** Stops following a `searchText` function. */
   private stopSearchBinding: (() => void) | null = null;
+  /** The rows have been laid out once, and show. */
+  private laidOut = false;
+  /** What waits for that (`onceLaidOut`). */
+  private waitingForLayout: (() => void) | null = null;
   /** A key `onKeyHandling` canceled: the grid leaves it alone. */
   private skippedKey: KeyboardEvent | null = null;
   /** The row being edited in the edit form (`editMode` `'form'`, `'popup'`), and the window it is in. */
@@ -917,6 +921,34 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
   override focus(): boolean {
     this.focusActive(true);
     return this.focusWithin;
+  }
+
+  /**
+   * Sets focus in the filter row: in the editor of `field`, or of the first column that has one. `text` is typed there
+   * first, in a text or number box. A grid that has not laid its rows out yet takes focus once it has; another call
+   * until then takes the place of this one. Returns `false` when there is no such editor.
+   */
+  focusFilter(field?: string, text?: string): boolean {
+    const { model } = this;
+    if (!model.showsFilterRow()) return false;
+    const to = field ?? model.columns.visibleData().find((f) => model.columns.can(f, 'filterRow'));
+    if (to === undefined || !model.columns.can(to, 'filterRow')) return false;
+    this.onceLaidOut(() => {
+      this.setActive(FILTER_ROW, to);
+      this.syncTabStop();
+      this.revealColumn(to);
+      this.filterCell(to)?.focus(text || undefined);
+    });
+    return true;
+  }
+
+  /**
+   * Runs `run` once the rows are laid out: at once when they are. They are out of sight until then, and what is out of
+   * sight takes no focus. One waits at a time, the last one given; `null` gives it up.
+   */
+  onceLaidOut(run: (() => void) | null): void {
+    this.waitingForLayout = run && !this.laidOut ? run : null;
+    if (run && this.laidOut) run();
   }
 
   /**
@@ -3509,6 +3541,10 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
     }
     // The rows are laid out for the sizes read: they show from now on.
     mark(this, 'data-settling', false);
+    this.laidOut = true;
+    const waiting = this.waitingForLayout;
+    this.waitingForLayout = null;
+    waiting?.();
   };
 
   /**

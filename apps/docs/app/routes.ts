@@ -106,6 +106,7 @@ const LOAD: Record<PageId, () => Promise<unknown>> = {
   dropdown: () => import('../pages/dropdown/DropDownPage'),
   combobox: () => import('../pages/combobox/ComboBoxPage'),
   lookup: () => import('../pages/lookup/LookupPage'),
+  gridlookup: () => import('../pages/gridlookup/GridLookupPage'),
   progress: () => import('../pages/progress/ProgressPage'),
   tooltip: () => import('../pages/tooltip/TooltipPage'),
   popover: () => import('../pages/popover/PopoverPage'),
