@@ -28,6 +28,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   10–35% less time; the look is unchanged. The time still grows with the page behind the modal: the browser restyles
   each element there that uses a custom property.
 
+### Fixed
+
+- DataGrid: with `newRow.pinned`, a new row left with an arrow key, a click or by focus going elsewhere was saved but
+  stood under the empty row, as if it had not been added; only Tab scrolled to it. The rows now scroll so that it is
+  in view. After a click they do so once a double click is over, and a view that is elsewhere in the rows stays there.
+
 ## [0.1.0-beta.29] - 2026-12-18
 
 Needs `@motifx/core` 2.0.0, `@motifx-community/data` 0.1.0-beta.6, `@motifx-community/i18n` 0.1.0-beta.1 and

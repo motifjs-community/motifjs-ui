@@ -749,6 +749,28 @@ export class GridBody<T> extends Component<HTMLDivElement> {
   }
 
   /**
+   * Scrolls to grid row `index` when the row `beside` it is in view (or on its way there): a row that joined the rows
+   * shown is seen, and a view somewhere else stays where it is.
+   */
+  revealBeside(index: number, beside: number) {
+    const grid = this.grid;
+    const paged = grid.mode === 'paged';
+    const localOf = (i: number) => (paged && i >= 0 ? grid.localOf(i) : i);
+    if (localOf(index) < 0) return;
+    const l = localOf(beside);
+    if (l >= 0 && this.revealing?.index !== beside) {
+      const g = this.geometry();
+      const v = paged ? (this.seenScroll ?? this.lastView).top : this.virtualTop;
+      const pin = localOf(grid.pinIndex());
+      const h = pin < 0 ? 0 : g.rowHeightOf(pin);
+      const top = g.offsetOf(l);
+      const atTop = grid.newRowPosition === 'top';
+      if (top + g.rowHeightOf(l) <= v + (atTop ? h : 0) || top >= v + g.viewport - (atTop ? 0 : h)) return;
+    }
+    this.reveal(index);
+  }
+
+  /**
    * The view's top `v` (virtual, or the scroll of a page) moved so that the row at `local` is not under the pinned new
    * row, which stands over the rows at the top or the bottom of the view.
    */

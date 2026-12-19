@@ -879,6 +879,11 @@ export class GridModel<T> {
     return rowId === PINNED_ROW;
   }
 
+  /** Id of the new row the empty pinned row became, while it is the row being edited. */
+  get pinnedEdit(): string | null {
+    return this.pinFilled !== null && this.state.session === this.pinFilled ? this.pinFilled : null;
+  }
+
   /** Position in the new-row area of the empty pinned row, or -1. */
   private emptyPinAt(): number {
     return untracked(() => this.addedRows.findIndex((a) => a.rowId === PINNED_ROW));

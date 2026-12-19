@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mount, settled, tick } from '../../../tests/helpers';
 import { uiLocale } from '../../core/ui-locale';
 import { DataGrid } from './DataGrid';
@@ -281,5 +281,119 @@ describe('pinned new row', () => {
     expect(grid.hasChanges).toBe(false);
     expect(pinned(grid)).toEqual([{ row: 2, edge: 'bottom' }]);
     await grid.dispose();
+  });
+});
+
+/** Where the row with this text stands: its place in the view, between the header's edge and the pinned row's. */
+function inView(grid: DataGrid<any>, i: number): boolean {
+  const { body, model } = grid as any;
+  const g = body.geometry();
+  const top = model.mode === 'paged' ? (grid.element.querySelector('.mx-data-grid__viewport') as HTMLElement).scrollTop : body.virtualTop;
+  const pin = g.rowHeightOf(model.localOf(model.pinIndex()));
+  const at = g.offsetOf(model.localOf(i));
+  const head = model.newRowPosition === 'top' ? pin : 0;
+  return at >= top + head && at + g.rowHeightOf(model.localOf(i)) <= top + g.viewport - (pin - head);
+}
+
+describe('a new row that was typed into the pinned row and left', () => {
+  afterEach(() => void vi.useRealTimers());
+
+  /** A grid of 30 rows scrolled to its end, with a name typed into the pinned row. */
+  async function typed(props: Partial<DataGridProps<Row>> = {}, scroll = true) {
+    const grid = make({ rows: makeRows(30), ...props });
+    await settle();
+    if (scroll) grid.scrollToIndex(29, 'end');
+    await settle();
+    typeInto(grid, (grid as any).model.pinIndex(), 'name', 'N1', 'Enter');
+    await settle();
+    return grid;
+  }
+
+  const press = (cell: HTMLElement) => {
+    cell.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, cancelable: true, button: 0 }));
+    cell.focus();
+    cell.dispatchEvent(new MouseEvent('pointerup', { bubbles: true, button: 0 }));
+    cell.click();
+  };
+
+  for (const saveMode of ['background', 'wait', 'batch'] as const) {
+    it(`is in view after ArrowUp (${saveMode})`, async () => {
+      const grid = await typed({ saveMode });
+      const i = (grid as any).model.pinIndex();
+      key(document.activeElement!, 'ArrowUp');
+      await settle();
+      expect(text(grid, 30, 'name')).toBe('N1');
+      expect(where().row).toBeLessThanOrEqual(i);
+      expect([29, 30].map((k) => inView(grid, k))).toEqual([true, true]);
+      await grid.dispose();
+    });
+  }
+
+  it('is in view after Tab, with the next empty row in edit', async () => {
+    const grid = await typed();
+    key(document.activeElement!, 'Enter');
+    key(document.activeElement!, 'Tab');
+    key(document.activeElement!, 'Tab');
+    await settle();
+    expect(text(grid, 30, 'name')).toBe('N1');
+    expect(inView(grid, 30)).toBe(true);
+    await grid.dispose();
+  });
+
+  it('is in view after focus leaves the grid', async () => {
+    const other = document.body.appendChild(document.createElement('input'));
+    const grid = await typed();
+    other.focus();
+    await settle();
+    expect(text(grid, 30, 'name')).toBe('N1');
+    expect(inView(grid, 30)).toBe(true);
+    await grid.dispose();
+  });
+
+  it('after a press on another row, the rows move only once a double click is over', async () => {
+    const grid = await typed();
+    const top = (grid as any).body.virtualTop;
+    press(cellOf(grid, 28, 'name'));
+    await settle();
+    expect(where().row).toBe(28);
+    expect((grid as any).body.virtualTop).toBe(top);
+    expect(inView(grid, 30)).toBe(false);
+    await new Promise((r) => setTimeout(r, 550));
+    expect(inView(grid, 30)).toBe(true);
+    expect(where().row).toBe(28);
+    await grid.dispose();
+  });
+
+  it('a press on a row far from the end leaves the rows where they are', async () => {
+    const grid = await typed({}, false);
+    press(cellOf(grid, 2, 'name'));
+    await new Promise((r) => setTimeout(r, 550));
+    expect(where().row).toBe(2);
+    expect((grid as any).body.virtualTop).toBe(0);
+    // With the arrow the last row comes into view, and the new one with it.
+    typeInto(grid, (grid as any).model.pinIndex(), 'name', 'N2', 'Enter');
+    key(document.activeElement!, 'ArrowUp');
+    await settle();
+    expect(inView(grid, 31)).toBe(true);
+    await grid.dispose();
+  });
+
+  it('is in view at the top too, and on the last page of a paged grid', async () => {
+    const top = make({ rows: makeRows(30), newRow: { position: 'top' } });
+    await settle();
+    typeInto(top, 0, 'name', 'N1', 'Enter');
+    key(document.activeElement!, 'ArrowDown');
+    await settle();
+    expect(text(top, 1, 'name')).toBe('N1');
+    expect([1, 2].map((i) => inView(top, i))).toEqual([true, true]);
+    await top.dispose();
+    const paged = make({ rows: makeRows(30), mode: 'paged', pageSize: 30 });
+    await settle();
+    typeInto(paged, 30, 'name', 'N1', 'Enter');
+    key(document.activeElement!, 'ArrowUp');
+    await settle();
+    expect(text(paged, 30, 'name')).toBe('N1');
+    expect([29, 30].map((i) => inView(paged, i))).toEqual([true, true]);
+    await paged.dispose();
   });
 });

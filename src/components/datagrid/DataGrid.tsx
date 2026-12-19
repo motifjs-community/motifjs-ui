@@ -194,6 +194,9 @@ interface GoToCellOptions {
 
 const hasKeys = (o: object) => Object.keys(o).length > 0;
 
+/** How long the second click of a double click may take (ms). */
+const DOUBLE_CLICK = 500;
+
 /** Keys that move the active cell; with Shift they extend the cell range. */
 /** The fields of a column that change how it shows, besides its feature switches; followed when given as functions. */
 const COLUMN_LOOK = ['title', 'hidingPriority', 'wrap', 'resizeMode', 'columnRenderingMode', 'headerFilterInterval', 'autoExpandGroup', 'groupExpandMode', 'editOnKeyPress', 'startEditAction'] as const;
@@ -373,6 +376,9 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
   /** While columns are virtual: how long drawing the columns that came into view took last (ms), and the wait for the sideways scrolling to stop. */
   private columnsTook = 0;
   private columnsTimer: ReturnType<typeof setTimeout> | undefined;
+  /** When the pointer was last pressed in the rows, and the wait before they scroll under it (`showJoined`). */
+  private pressedAt = -Infinity;
+  private joinedTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor(props: IBaseProp<DataGridProps<T>>) {
     super(props);
@@ -3199,6 +3205,7 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
 
   override onDisposing() {
     clearTimeout(this.columnsTimer);
+    clearTimeout(this.joinedTimer);
     for (const controller of this.exports) controller.abort();
     this.runner.dispose();
     this.editor = null;
@@ -4312,6 +4319,14 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
     };
     if (st.busy) return fail();
     if (!this.commitEditor()) return fail();
+    const joined = model.pinnedEdit;
+    if (joined) {
+      const go = then;
+      then = (removedAt) => {
+        go(removedAt);
+        this.showJoined(joined);
+      };
+    }
     const rowId = st.session;
     if (!rowId) {
       then(-1);
@@ -4372,6 +4387,9 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
     if (this.editor && !this.commitEditor()) this.closeEditor();
     const rowId = model.state.session;
     if (!rowId || model.state.busy) return;
+    const joined = model.pinnedEdit;
+    // Once what comes with it is done: the rows may be about to change.
+    if (joined) queueMicrotask(() => this.showJoined(joined));
     model.setSession(null);
     if (model.isUntouched(rowId)) {
       model.discard(rowId);
@@ -4383,6 +4401,24 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
       return;
     }
     void model.commit(rowId);
+  }
+
+  /**
+   * A new row left the pinned place and joined the rows, next to it: when the rows there are in view, they scroll so
+   * that it is seen, not under the empty row that came back. After a press in the rows this waits until a double click
+   * is over, so its second click does not come to another row.
+   */
+  private showJoined(rowId: string) {
+    clearTimeout(this.joinedTimer);
+    if (this.isDisposed) return;
+    const left = this.pressedAt + DOUBLE_CLICK - performance.now();
+    if (left > 0) {
+      this.joinedTimer = setTimeout(() => this.showJoined(rowId), left);
+      return;
+    }
+    const { model } = this;
+    const i = model.indexOfKey(rowId);
+    if (i >= 0 && rowId !== model.pinnedEdit) this.body.revealBeside(i, model.newRowPosition === 'top' ? i + 1 : i - 1);
   }
 
   /** The first visible field of a row with a message, or `''` (a message of the whole row). */
@@ -4644,6 +4680,7 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
 
   /** A click on a cell of another row: leave the current row first (it may block or wait). */
   private onPointerDown(e: PointerEvent) {
+    this.pressedAt = performance.now();
     if (e.button !== 0) return;
     const { activeRow, activeField } = this.model.state;
     this.pressFrom = { row: activeRow, field: activeField };
