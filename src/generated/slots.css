@@ -827,6 +827,8 @@
     --_button-face-focus-outline-width: var(--mx-button-face-focus-outline-width, var(--mx-focus-ring-width));
     --_button-face-focus-outline-color: var(--mx-button-face-focus-outline-color, var(--mx-focus-ring-color));
     --_button-face-focus-outline-offset: var(--mx-button-face-focus-outline-offset, var(--mx-focus-ring-offset));
+    --_button-face-accent-focus-glow: var(--mx-button-face-accent-focus-glow, var(--mx-focus-ring-halo));
+    --_button-face-danger-focus-glow: var(--mx-button-face-danger-focus-glow, var(--mx-focus-ring-halo));
     --_button-face-outline-focus-glow: var(--mx-button-face-outline-focus-glow, var(--mx-focus-ring-halo));
     --_button-face-ghost-focus-glow: var(--mx-button-face-ghost-focus-glow, var(--mx-focus-ring-halo));
     --_button-face-toggled-bg--material: var(--_mx-language-material) var(--mx-color-accent-subtle);
@@ -927,6 +929,27 @@
     --_button-face-accent-disabled-border-bottom-width: var(--mx-button-face-accent-disabled-border-bottom-width, var(--_button-face-accent-disabled-border-bottom-width--tactile));
     --_button-face-danger-disabled-border-bottom-width--tactile: var(--_mx-language-not-fluent) var(--_mx-language-not-lilac) var(--_mx-language-not-lounge) var(--_mx-language-not-material) var(--mx-border-width-1);
     --_button-face-danger-disabled-border-bottom-width: var(--mx-button-face-danger-disabled-border-bottom-width, var(--_button-face-danger-disabled-border-bottom-width--tactile));
+    --_button-face-solid-fill-image: var(--mx-button-face-solid-fill-image);
+    --_button-face-solid-hover-fill-image: var(--mx-button-face-solid-hover-fill-image);
+    --_button-face-solid-open-fill-image: var(--mx-button-face-solid-open-fill-image);
+    --_button-face-solid-pressed-fill-image: var(--mx-button-face-solid-pressed-fill-image);
+    --_button-face-solid-toggled-fill-image: var(--mx-button-face-solid-toggled-fill-image);
+    --_button-face-solid-toggled-hover-fill-image: var(--mx-button-face-solid-toggled-hover-fill-image);
+    --_button-face-accent-fill-image: var(--mx-button-face-accent-fill-image);
+    --_button-face-accent-hover-fill-image: var(--mx-button-face-accent-hover-fill-image);
+    --_button-face-accent-open-fill-image: var(--mx-button-face-accent-open-fill-image);
+    --_button-face-accent-pressed-fill-image: var(--mx-button-face-accent-pressed-fill-image);
+    --_button-face-accent-toggled-fill-image: var(--mx-button-face-accent-toggled-fill-image);
+    --_button-face-accent-toggled-hover-fill-image: var(--mx-button-face-accent-toggled-hover-fill-image);
+    --_button-face-danger-fill-image: var(--mx-button-face-danger-fill-image);
+    --_button-face-danger-hover-fill-image: var(--mx-button-face-danger-hover-fill-image);
+    --_button-face-danger-open-fill-image: var(--mx-button-face-danger-open-fill-image);
+    --_button-face-danger-pressed-fill-image: var(--mx-button-face-danger-pressed-fill-image);
+    --_button-face-danger-toggled-fill-image: var(--mx-button-face-danger-toggled-fill-image);
+    --_button-face-danger-toggled-hover-fill-image: var(--mx-button-face-danger-toggled-hover-fill-image);
+    --_button-face-disabled-fill-image: var(--mx-button-face-disabled-fill-image);
+    --_button-face-accent-shadow: var(--mx-button-face-accent-shadow);
+    --_button-face-danger-shadow: var(--mx-button-face-danger-shadow);
     --_button-chevron-display: var(--mx-button-chevron-display);
     --_button-face-toggled-color: var(--mx-button-face-toggled-color);
     --_button-face-outline-toggled-color: var(--mx-button-face-outline-toggled-color);
@@ -4633,6 +4656,17 @@
     --_progress-rest-indeterminate-display: var(--mx-progress-rest-indeterminate-display, var(--_progress-rest-indeterminate-display--material));
     --_progress-stop-display--material: var(--_mx-language-material) block;
     --_progress-stop-display: var(--mx-progress-stop-display, var(--_progress-stop-display--material));
+    --_progress-bar-fill-image: var(--mx-progress-bar-fill-image);
+    --_progress-bar-neutral-fill-image: var(--mx-progress-bar-neutral-fill-image);
+    --_progress-bar-success-fill-image: var(--mx-progress-bar-success-fill-image);
+    --_progress-bar-caution-fill-image: var(--mx-progress-bar-caution-fill-image);
+    --_progress-bar-danger-fill-image: var(--mx-progress-bar-danger-fill-image);
+    --_progress-bar-indeterminate-fill-image: var(--mx-progress-bar-indeterminate-fill-image);
+    --_progress-runner-fill-image: var(--mx-progress-runner-fill-image);
+    --_progress-runner-neutral-fill-image: var(--mx-progress-runner-neutral-fill-image);
+    --_progress-runner-success-fill-image: var(--mx-progress-runner-success-fill-image);
+    --_progress-runner-caution-fill-image: var(--mx-progress-runner-caution-fill-image);
+    --_progress-runner-danger-fill-image: var(--mx-progress-runner-danger-fill-image);
   }
 
   .mx-qr-code {
@@ -6763,6 +6797,11 @@
     --_tabdocs-list-close-focus-outline-offset: var(--mx-tabdocs-list-close-focus-outline-offset, var(--mx-focus-ring-offset));
     --_tabdocs-list-empty-padding: var(--mx-tabdocs-list-empty-padding, var(--mx-space-3));
     --_tabdocs-list-empty-color: var(--mx-tabdocs-list-empty-color, var(--mx-color-fg-secondary));
+    --_tabdocs-tab-fill-image: var(--mx-tabdocs-tab-fill-image);
+    --_tabdocs-tab-hover-fill-image: var(--mx-tabdocs-tab-hover-fill-image);
+    --_tabdocs-tab-selected-fill-image: var(--mx-tabdocs-tab-selected-fill-image);
+    --_tabdocs-tab-title-fill-image: var(--mx-tabdocs-tab-title-fill-image);
+    --_tabdocs-tab-title-active-fill-image: var(--mx-tabdocs-tab-title-active-fill-image);
   }
 
   .mx-tabs {
@@ -6964,6 +7003,14 @@
     --_tabs-tab-pressed-bg--material: var(--_mx-language-material) var(--mx-color-fill-subtle-tertiary);
     --_tabs-tab-pressed-bg--tactile: var(--_mx-language-not-fluent) var(--mx-color-fill-subtle-secondary);
     --_tabs-tab-pressed-bg: var(--mx-tabs-tab-pressed-bg, var(--_tabs-tab-pressed-bg--material, var(--_tabs-tab-pressed-bg--tactile)));
+    --_tabs-tab-fill-image: var(--mx-tabs-tab-fill-image);
+    --_tabs-tab-hover-fill-image: var(--mx-tabs-tab-hover-fill-image);
+    --_tabs-tab-pressed-fill-image: var(--mx-tabs-tab-pressed-fill-image);
+    --_tabs-tab-selected-fill-image: var(--mx-tabs-tab-selected-fill-image);
+    --_tabs-tab-pill-fill-image: var(--mx-tabs-tab-pill-fill-image);
+    --_tabs-tab-pill-hover-fill-image: var(--mx-tabs-tab-pill-hover-fill-image);
+    --_tabs-tab-pill-pressed-fill-image: var(--mx-tabs-tab-pill-pressed-fill-image);
+    --_tabs-tab-pill-selected-fill-image: var(--mx-tabs-tab-pill-selected-fill-image);
   }
 
   .mx-tag-box, .mx-tag-box__popup {
@@ -7603,6 +7650,9 @@
     --_window-footer-padding-inline: var(--mx-window-footer-padding-inline, var(--_window-footer-padding-inline--lilac, var(--_window-footer-padding-inline--tactile)));
     --_window-bar-dialog-color--tactile: var(--_mx-language-not-fluent) var(--_mx-language-not-lilac) var(--_mx-language-not-lounge) var(--_mx-language-not-material) var(--mx-color-fg-primary);
     --_window-bar-dialog-color: var(--mx-window-bar-dialog-color, var(--_window-bar-dialog-color--tactile));
+    --_window-bar-fill-image: var(--mx-window-bar-fill-image);
+    --_window-bar-active-fill-image: var(--mx-window-bar-active-fill-image);
+    --_window-bar-dialog-fill-image: var(--mx-window-bar-dialog-fill-image);
   }
 
   .mx-wizard {

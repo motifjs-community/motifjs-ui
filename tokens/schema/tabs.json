@@ -124,6 +124,16 @@
           "border-width": "0px",
           "padding-block": "0px"
         },
+        "offers": {
+          "fill-image": null,
+          "hover.fill-image": null,
+          "pressed.fill-image": "none",
+          "selected.fill-image": "none",
+          "pill.fill-image": "none",
+          "pill-hover.fill-image": "var(--_tabs-tab-pill-fill-image, none)",
+          "pill-pressed.fill-image": "none",
+          "pill-selected.fill-image": "none"
+        },
         "states": {
           "pill": ":where(.mx-tabs[data-variant='pill'] > .mx-tabs__strip > .mx-tabs__list) > .mx-tabs__tab",
           "hover": ".mx-tabs__tab:hover:not([aria-selected='true'], :disabled, [aria-disabled='true'])",

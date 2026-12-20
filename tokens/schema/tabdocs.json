@@ -243,6 +243,13 @@
           "bg": "transparent",
           "border-width": "0px"
         },
+        "offers": {
+          "fill-image": null,
+          "hover.fill-image": null,
+          "selected.fill-image": "none",
+          "title.fill-image": "none",
+          "title-active.fill-image": null
+        },
         "states": {
           "hover": ".mx-tabdocs__tab:hover:not([aria-selected='true'])",
           "selected": ".mx-tabdocs__tab[aria-selected='true']",

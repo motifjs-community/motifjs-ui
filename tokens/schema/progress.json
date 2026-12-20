@@ -77,6 +77,14 @@
           "height": "var(--_thickness)",
           "bg": "var(--_fill)"
         },
+        "offers": {
+          "fill-image": null,
+          "neutral.fill-image": "none",
+          "success.fill-image": "none",
+          "caution.fill-image": "none",
+          "danger.fill-image": "none",
+          "indeterminate.fill-image": "none"
+        },
         "states": {
           "neutral": ".mx-progress[data-tone='neutral'] .mx-progress__bar",
           "success": ".mx-progress[data-tone='success'] .mx-progress__bar",
@@ -121,6 +129,13 @@
         "defaults": {
           "bg": "var(--_tone)",
           "radius": "inherit"
+        },
+        "offers": {
+          "fill-image": null,
+          "neutral.fill-image": "none",
+          "success.fill-image": "none",
+          "caution.fill-image": "none",
+          "danger.fill-image": "none"
         },
         "states": {
           "neutral": ".mx-progress[data-tone='neutral'] .mx-progress__bar::after",

@@ -180,6 +180,12 @@
         "outline-color": { "$value": "{focus.ring.color}" },
         "outline-offset": { "$value": "{focus.ring.offset}" }
       },
+      "accent-focus": {
+        "glow": { "$value": "{focus.ring.halo}" }
+      },
+      "danger-focus": {
+        "glow": { "$value": "{focus.ring.halo}" }
+      },
       "outline-focus": {
         "glow": { "$value": "{focus.ring.halo}" }
       },

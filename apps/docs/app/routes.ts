@@ -10,6 +10,7 @@ const LOAD: Record<PageId, () => Promise<unknown>> = {
   'showcase-mail': () => import('../pages/showcase/mail/MailShowcasePage'),
   'showcase-flowstudio': () => import('../pages/showcase/flowstudio/FlowStudioShowcasePage'),
   tokens: () => import('../pages/tokens/TokensPage'),
+  theming: () => import('../pages/theming/ThemingPage'),
   control: () => import('../pages/control/ControlPage'),
   keyboard: () => import('../pages/keyboard/KeyboardPage'),
   commands: () => import('../pages/commands/CommandsPage'),

@@ -243,6 +243,35 @@ describe('component tokens', { timeout: 30_000 }, () => {
     }
   });
 
+  it('offers an app tokens no language writes: the value the unit gives, or the state it comes from, stands until the app writes one', () => {
+    const css = renderUnits();
+    const { units, tokens } = schema();
+    const block = (selector: string) => css.split(`  ${selector} {\n`)[1]?.split('\n  }')[0] ?? '';
+    const face = units.find((u) => u.component === 'button' && u.unit === 'face')!;
+    const state = (name: string) => block(face.states.find((s) => s.name === name)!.selector);
+    for (const u of units) for (const t of Object.keys(u.offers)) expect(tokens.has(`${u.component}.${u.unit}.${t}`), t).toBe(true);
+    // Under the pointer a button keeps its gradient; pressed or switched on it shows the language's fill.
+    expect(state('accent-hover')).toContain('--_fill-image: var(--_button-face-accent-hover-fill-image, var(--_button-face-accent-fill-image, none));');
+    expect(state('accent-pressed')).toContain('--_fill-image: var(--_button-face-accent-pressed-fill-image, none);');
+    // Only a solid button takes it, and a disabled one gives it up.
+    for (const name of ['outline', 'ghost']) expect(state(name)).not.toContain('--_fill-image');
+    expect(state('disabled')).toContain('--_fill-image: var(--_button-face-disabled-fill-image, none);');
+    // The accent button's own shadow stays under its focus ring.
+    expect(state('accent-focus')).toContain('box-shadow: var(--_button-face-accent-focus-glow, 0 0 #0000), var(--_button-face-accent-shadow, var(--_button-face-shadow, 0 0 #0000));');
+  });
+
+  it("draws a fill's own image under the image of a state", () => {
+    const css = renderUnits();
+    const { units, tokens } = schema();
+    const filled = units.filter((u) => [...tokens.keys()].some((p) => p.startsWith(`${u.component}.${u.unit}.`) && p.endsWith('.fill-image')));
+    expect(filled.map((u) => `${u.component}.${u.unit}`)).toEqual(expect.arrayContaining(['button.face', 'tabs.tab', 'window.bar', 'progress.bar']));
+    for (const u of filled) {
+      const rest = css.split(`  ${u.selector} {\n`)[1]?.split('\n  }')[0] ?? '';
+      expect(rest, u.unit).toMatch(/ {4}background-image: (.+, )?var\(--_fill-image\);/);
+      expect(rest, u.unit).toContain('    --_fill-image: ');
+    }
+  });
+
   it('generated files match the source', async () => {
     expect(read('src/generated/components.css')).toBe(await renderCss());
     expect(read('src/generated/slots.css')).toBe(await renderSlots());

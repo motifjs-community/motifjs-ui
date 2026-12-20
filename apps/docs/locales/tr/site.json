@@ -706,5 +706,6 @@
   "None": "Yok",
   "HtmlEditor": "HtmlEditor",
   "Content on the edges": "Kenarlara oturan içerik",
-  "A control with `flush` in the content sits on its edges, over the padding and under the title (see [Control](/control#flush)).": "İçerikteki `flush` verilmiş control, padding'in üstüne, kenarlara oturur; başlığın altında kalır (bkz. [Control](/control#flush))."
+  "A control with `flush` in the content sits on its edges, over the padding and under the title (see [Control](/control#flush)).": "İçerikteki `flush` verilmiş control, padding'in üstüne, kenarlara oturur; başlığın altında kalır (bkz. [Control](/control#flush)).",
+  "Your own theme": "Kendi temanız"
 }

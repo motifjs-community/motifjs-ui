@@ -62,6 +62,15 @@
 // a property that is not inherited (`background: inherit`) is styled again on every change of the unit's style (a
 // row given another place), every part of it, every time.
 //
+// A unit's fill can have an image of its own (`fill-image`, a gradient): it lies over the fill's colour and under
+// `image`, which a language draws a state with (Material's state layer), so a state never wipes the gradient away.
+// It goes through a custom property (`--_fill-image`), so a state that says nothing of it keeps the look's.
+//
+// A unit offers (`offers`) the tokens no language draws but an app's own theme may (a button's gradient). What it
+// maps a token to is drawn while nobody writes it: null falls back as any token does (to the state it comes from,
+// then to rest), a CSS value stops there (`none`: a danger bar never takes the plain bar's gradient, and a pressed
+// or chosen part shows the language's own fill until the app gives that state a gradient too).
+//
 // The component tokens are not declared anywhere: every element would inherit thousands of them, and
 // the browser carries them through every style change of the page. A slot reads its token with the
 // language's value as the fallback (`--_button-radius: var(--mx-button-radius, var(--mx-radius-md))`),
@@ -202,6 +211,9 @@ const selectorList = (list) => {
 
 // ---- units ---------------------------------------------------------------------------------
 
+/** The custom property a unit's `fill-image` is drawn from, under its `image`. */
+const FILL_IMAGE = '--_fill-image';
+
 /**
  * A unit's box: each CSS property, the tokens that give it from the most to the least specific, the
  * value where none is written, and the tokens' type.
@@ -226,6 +238,7 @@ const BOX = (() => {
   add('gap', ['gap'], 'normal', 'dimension');
   add('background-color', ['bg'], 'transparent', 'color');
   add('background-image', ['image'], 'none', 'keyword');
+  add(FILL_IMAGE, ['fill-image'], 'none', 'keyword');
   add('border-style', ['border-style'], 'solid', 'keyword');
   for (const [side, logical, axis] of SIDES) add(`border-${logical}-width`, [`border-${side}-width`, `border-${axis}-width`, 'border-width'], '0px', 'dimension');
   for (const [side, logical, axis] of SIDES) add(`border-${logical}-color`, [`border-${side}-color`, `border-${axis}-color`, 'border-color'], 'currentcolor', 'color');
@@ -370,10 +383,10 @@ export function schema() {
       for (const what of turn?.what ?? []) if (!TURN_WHAT.includes(what)) throw new Error(`${name}.$units.${unit}.turn.what: "${what}" is not one of ${TURN_WHAT.join(', ')}`);
       const shares = spec.shares ?? [];
       for (const token of shares) if (!BOX.some((p) => p.chain[0] === token)) throw new Error(`${name}.$units.${unit}.shares: "${token}" names no property of a unit's box (${BOX.map((p) => p.chain[0]).join(', ')})`);
-      units.push({ component: name, unit, selector: spec.selector, states, defaults: spec.defaults ?? {}, turn, shares, $description: spec.$description ?? '' });
+      units.push({ component: name, unit, selector: spec.selector, states, defaults: spec.defaults ?? {}, turn, shares, offers: spec.offers ?? {}, $description: spec.$description ?? '' });
     }
   }
-  // A unit's tokens are the ones some language writes (or a place decides): the others need no slot and no paint.
+  // A unit's tokens are the ones some language writes (or a place decides, or the unit offers): the others need no slot and no paint.
   const unitToken = (path) => {
     const found = unitPath(units, path);
     if (!found) return;
@@ -382,6 +395,13 @@ export function schema() {
   for (const language of existsSync(LANGUAGES_DIR) ? readdirSync(LANGUAGES_DIR) : []) {
     for (const file of jsonFiles(`${LANGUAGES_DIR}/${language}`)) {
       for (const path of leaves(readJson(`${LANGUAGES_DIR}/${language}/${file}`), valueLeaf).keys()) if (!tokens.has(path)) unitToken(path);
+    }
+  }
+  for (const u of units) {
+    for (const t of Object.keys(u.offers)) {
+      const path = `${u.component}.${u.unit}.${t}`;
+      if (!tokens.has(path)) unitToken(path);
+      if (!tokens.has(path)) throw new Error(`${u.component}.$units.${u.unit}.offers: "${t}" is not a token of the unit`);
     }
   }
   for (const p of places) {
@@ -752,14 +772,26 @@ export function renderUnits() {
       return [...out, null];
     };
     const byCss = new Map(BOX.map((p) => [p.css, p]));
+    const filled = [...tokens.keys()].some((p) => p.startsWith(`${base}.`) && p.endsWith('.fill-image'));
     const valueOf = (state, prop) => {
+      // The fill's own image lies under what a state draws over it.
+      if (prop.css === 'background-image' && filled) {
+        const over = valueOf(state, { ...prop, css: 'layer' });
+        return over === prop.neutral ? `var(${FILL_IMAGE})` : `${over}, var(${FILL_IMAGE})`;
+      }
       // The glow is a layer over the shadow, each from its own chain; a unit nobody gives a glow keeps its shadow alone.
       if (prop.css === 'box-shadow' && [...tokens.keys()].some((p) => p.startsWith(`${base}.`) && p.endsWith('.glow'))) {
         const layer = (token) => valueOf(state, { ...prop, css: 'layer', chain: [token], neutral: '0 0 #0000' });
         return `${layer('glow')}, ${layer('shadow')}`;
       }
-      const chain = lineage(state).flatMap((s) => prop.chain.map((t) => at(s, t))).filter((p) => tokens.has(p));
-      const fallback = prop.chain.map((t) => u.defaults[t]).find((v) => v !== undefined) ?? prop.neutral;
+      let chain = lineage(state).flatMap((s) => prop.chain.map((t) => at(s, t))).filter((p) => tokens.has(p));
+      let fallback = prop.chain.map((t) => u.defaults[t]).find((v) => v !== undefined) ?? prop.neutral;
+      // What the unit offers with a value of its own stops there.
+      const offered = chain.findIndex((p) => typeof u.offers[p.slice(base.length + 1)] === 'string');
+      if (offered >= 0) {
+        fallback = u.offers[chain[offered].slice(base.length + 1)];
+        chain = chain.slice(0, offered + 1);
+      }
       if (fallback === null) throw new Error(`${base}: ${prop.chain[0]} is written, so the schema gives its default ($units.${u.unit}.defaults.${prop.chain[0]})`);
       return chain.reduceRight((rest, p) => `var(${slotName(p)}, ${rest})`, String(fallback));
     };
@@ -776,6 +808,7 @@ export function renderUnits() {
       // With its style come its widths, at 0 where nothing is written: a style alone would draw the browser's medium width.
       if (!state && own.some((t) => /^border-.*width$/.test(t))) for (const p of BOX) if (p.css === 'border-style' || /^border-.*-width$/.test(p.css)) written.add(p.css);
       if (!state && own.includes('outline-width')) written.add('outline-style').add('outline-width');
+      if (!state && filled) written.add(FILL_IMAGE).add('background-image');
       const props = BOX.map((p) => p.css).filter((css) => written.has(css));
       if (!props.length) return;
       rule(

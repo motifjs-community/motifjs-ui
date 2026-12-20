@@ -31,7 +31,7 @@
     },
     "$units": {
       "face": {
-        "$description": "What is pressed: the button itself, or a menu button's main part and arrow. Its frame (the bottom side is a key's edge), its fill with a state layer over it (`image`: an empty layer at rest, so text and corners are drawn the same at rest and in every state), its focus ring (outline and glow). Each look is a state (`accent`, `outline`, `outline-accent`, `ghost` …: a solid standard button is the face at rest), and so is each look in each state (`outline-hover`, `accent-pressed` …).",
+        "$description": "What is pressed: the button itself, or a menu button's main part and arrow. Its frame (the bottom side is a key's edge), its fill with a state layer over it (`image`: an empty layer at rest, so text and corners are drawn the same at rest and in every state), its focus ring (outline and glow). Each look is a state (`accent`, `outline`, `outline-accent`, `ghost` …: a solid standard button is the face at rest, `solid` what only that one has), and so is each look in each state (`outline-hover`, `accent-pressed` …).",
         "selector": ".mx-button__face",
         "defaults": {
           "margin": "0px",
@@ -43,7 +43,31 @@
           "cursor": "default",
           "image": "linear-gradient(transparent, transparent)"
         },
+        "offers": {
+          "solid.fill-image": null,
+          "solid-hover.fill-image": null,
+          "solid-open.fill-image": null,
+          "solid-pressed.fill-image": "none",
+          "solid-toggled.fill-image": "none",
+          "solid-toggled-hover.fill-image": null,
+          "accent.fill-image": null,
+          "accent-hover.fill-image": null,
+          "accent-open.fill-image": null,
+          "accent-pressed.fill-image": "none",
+          "accent-toggled.fill-image": "none",
+          "accent-toggled-hover.fill-image": null,
+          "danger.fill-image": null,
+          "danger-hover.fill-image": null,
+          "danger-open.fill-image": null,
+          "danger-pressed.fill-image": "none",
+          "danger-toggled.fill-image": "none",
+          "danger-toggled-hover.fill-image": null,
+          "disabled.fill-image": null,
+          "accent.shadow": null,
+          "danger.shadow": null
+        },
         "states": {
+          "solid": ".mx-button__face:where([data-variant='solid']:not([data-tone='accent'], [data-tone='danger']), [data-variant='solid']:not([data-tone='accent'], [data-tone='danger']) > *)",
           "accent": ".mx-button__face:where([data-variant='solid'][data-tone='accent'], [data-variant='solid'][data-tone='accent'] > *)",
           "danger": ".mx-button__face:where([data-variant='solid'][data-tone='danger'], [data-variant='solid'][data-tone='danger'] > *)",
           "outline": ".mx-button__face:where([data-variant='outline'], [data-variant='outline'] > *)",
@@ -66,6 +90,10 @@
           },
           "icon-only": ".mx-button__face:where([data-icon-only], [data-icon-only] > *)",
           "hover": ".mx-button__face:hover:not(:disabled, [aria-disabled='true'])",
+          "solid-hover": {
+            "selector": ".mx-button__face:where([data-variant='solid']:not([data-tone='accent'], [data-tone='danger']), [data-variant='solid']:not([data-tone='accent'], [data-tone='danger']) > *):hover:not(:disabled, [aria-disabled='true'])",
+            "from": "solid"
+          },
           "accent-hover": {
             "selector": ".mx-button__face:where([data-variant='solid'][data-tone='accent'], [data-variant='solid'][data-tone='accent'] > *):hover:not(:disabled, [aria-disabled='true'])",
             "from": "accent"
@@ -102,6 +130,10 @@
             "selector": ".mx-button__face:hover:not(:disabled, [aria-disabled='true']):where([aria-pressed='true'])",
             "from": "toggled"
           },
+          "solid-toggled-hover": {
+            "selector": ".mx-button__face:where([data-variant='solid']:not([data-tone='accent'], [data-tone='danger']), [data-variant='solid']:not([data-tone='accent'], [data-tone='danger']) > *):hover:not(:disabled, [aria-disabled='true']):where([aria-pressed='true'])",
+            "from": "solid-toggled"
+          },
           "accent-toggled-hover": {
             "selector": ".mx-button__face:where([data-variant='solid'][data-tone='accent'], [data-variant='solid'][data-tone='accent'] > *):hover:not(:disabled, [aria-disabled='true']):where([aria-pressed='true'])",
             "from": "accent-toggled"
@@ -135,6 +167,10 @@
             "from": "ghost-danger-toggled"
           },
           "open": ".mx-button__face[aria-expanded='true']",
+          "solid-open": {
+            "selector": ".mx-button__face:where([data-variant='solid']:not([data-tone='accent'], [data-tone='danger']), [data-variant='solid']:not([data-tone='accent'], [data-tone='danger']) > *)[aria-expanded='true']",
+            "from": "solid"
+          },
           "accent-open": {
             "selector": ".mx-button__face:where([data-variant='solid'][data-tone='accent'], [data-variant='solid'][data-tone='accent'] > *)[aria-expanded='true']",
             "from": "accent"
@@ -168,6 +204,10 @@
             "from": "ghost-danger"
           },
           "pressed": ".mx-button__face:active:not(:disabled, [aria-disabled='true'], [aria-busy='true'])",
+          "solid-pressed": {
+            "selector": ".mx-button__face:where([data-variant='solid']:not([data-tone='accent'], [data-tone='danger']), [data-variant='solid']:not([data-tone='accent'], [data-tone='danger']) > *):active:not(:disabled, [aria-disabled='true'], [aria-busy='true'])",
+            "from": "solid"
+          },
           "accent-pressed": {
             "selector": ".mx-button__face:where([data-variant='solid'][data-tone='accent'], [data-variant='solid'][data-tone='accent'] > *):active:not(:disabled, [aria-disabled='true'], [aria-busy='true'])",
             "from": "accent"
@@ -238,6 +278,10 @@
             "from": "ghost-danger"
           },
           "toggled": ".mx-button__face[aria-pressed='true']",
+          "solid-toggled": {
+            "selector": ".mx-button__face:where([data-variant='solid']:not([data-tone='accent'], [data-tone='danger']), [data-variant='solid']:not([data-tone='accent'], [data-tone='danger']) > *)[aria-pressed='true']",
+            "from": "solid"
+          },
           "accent-toggled": {
             "selector": ".mx-button__face:where([data-variant='solid'][data-tone='accent'], [data-variant='solid'][data-tone='accent'] > *)[aria-pressed='true']",
             "from": "accent"

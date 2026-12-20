@@ -100,6 +100,11 @@
         "defaults": {
           "min-height": "var(--_window-bar-height)"
         },
+        "offers": {
+          "fill-image": null,
+          "active.fill-image": null,
+          "dialog.fill-image": null
+        },
         "states": {
           "active": ".mx-form[data-active] > .mx-form__bar",
           "dialog": {

@@ -928,7 +928,8 @@
     padding-inline-start: var(--_button-face-padding-inline, var(--_pad));
     gap: var(--_button-face-gap, normal);
     background-color: var(--_button-face-bg, transparent);
-    background-image: linear-gradient(transparent, transparent);
+    background-image: linear-gradient(transparent, transparent), var(--_fill-image);
+    --_fill-image: none;
     border-style: solid;
     border-block-start-width: var(--_button-face-border-width, 0px);
     border-inline-end-width: var(--_button-face-border-width, 0px);
@@ -952,21 +953,29 @@
     cursor: default;
   }
 
+  .mx-button__face:where([data-variant='solid']:not([data-tone='accent'], [data-tone='danger']), [data-variant='solid']:not([data-tone='accent'], [data-tone='danger']) > *) {
+    --_fill-image: var(--_button-face-solid-fill-image, none);
+  }
+
   .mx-button__face:where([data-variant='solid'][data-tone='accent'], [data-variant='solid'][data-tone='accent'] > *) {
     background-color: var(--_button-face-accent-bg, var(--_button-face-bg, transparent));
+    --_fill-image: var(--_button-face-accent-fill-image, none);
     border-block-start-color: var(--_button-face-accent-border-color, var(--_button-face-border-color, currentcolor));
     border-inline-end-color: var(--_button-face-accent-border-color, var(--_button-face-border-color, currentcolor));
     border-block-end-color: var(--_button-face-accent-border-bottom-color, var(--_button-face-accent-border-color, var(--_button-face-border-bottom-color, var(--_button-face-border-color, currentcolor))));
     border-inline-start-color: var(--_button-face-accent-border-color, var(--_button-face-border-color, currentcolor));
+    box-shadow: 0 0 #0000, var(--_button-face-accent-shadow, var(--_button-face-shadow, 0 0 #0000));
     color: var(--_button-face-accent-color, var(--_button-face-color, inherit));
   }
 
   .mx-button__face:where([data-variant='solid'][data-tone='danger'], [data-variant='solid'][data-tone='danger'] > *) {
     background-color: var(--_button-face-danger-bg, var(--_button-face-bg, transparent));
+    --_fill-image: var(--_button-face-danger-fill-image, none);
     border-block-start-color: var(--_button-face-danger-border-color, var(--_button-face-border-color, currentcolor));
     border-inline-end-color: var(--_button-face-danger-border-color, var(--_button-face-border-color, currentcolor));
     border-block-end-color: var(--_button-face-danger-border-bottom-color, var(--_button-face-danger-border-color, var(--_button-face-border-bottom-color, var(--_button-face-border-color, currentcolor))));
     border-inline-start-color: var(--_button-face-danger-border-color, var(--_button-face-border-color, currentcolor));
+    box-shadow: 0 0 #0000, var(--_button-face-danger-shadow, var(--_button-face-shadow, 0 0 #0000));
     color: var(--_button-face-danger-color, var(--_button-face-color, inherit));
   }
 
@@ -1010,19 +1019,25 @@
 
   .mx-button__face:hover:not(:disabled, [aria-disabled='true']) {
     background-color: var(--_button-face-hover-bg, var(--_button-face-bg, transparent));
-    background-image: var(--_button-face-hover-image, linear-gradient(transparent, transparent));
+    background-image: var(--_button-face-hover-image, linear-gradient(transparent, transparent)), var(--_fill-image);
     border-block-end-color: var(--_button-face-hover-border-bottom-color, var(--_button-face-border-bottom-color, var(--_button-face-border-color, currentcolor)));
     color: var(--_button-face-hover-color, var(--_button-face-color, inherit));
   }
 
+  .mx-button__face:where([data-variant='solid']:not([data-tone='accent'], [data-tone='danger']), [data-variant='solid']:not([data-tone='accent'], [data-tone='danger']) > *):hover:not(:disabled, [aria-disabled='true']) {
+    --_fill-image: var(--_button-face-solid-hover-fill-image, var(--_button-face-solid-fill-image, none));
+  }
+
   .mx-button__face:where([data-variant='solid'][data-tone='accent'], [data-variant='solid'][data-tone='accent'] > *):hover:not(:disabled, [aria-disabled='true']) {
     background-color: var(--_button-face-accent-hover-bg, var(--_button-face-accent-bg, var(--_button-face-bg, transparent)));
+    --_fill-image: var(--_button-face-accent-hover-fill-image, var(--_button-face-accent-fill-image, none));
     border-block-end-color: var(--_button-face-accent-hover-border-bottom-color, var(--_button-face-accent-border-bottom-color, var(--_button-face-accent-border-color, var(--_button-face-border-bottom-color, var(--_button-face-border-color, currentcolor)))));
     color: var(--_button-face-accent-hover-color, var(--_button-face-accent-color, var(--_button-face-color, inherit)));
   }
 
   .mx-button__face:where([data-variant='solid'][data-tone='danger'], [data-variant='solid'][data-tone='danger'] > *):hover:not(:disabled, [aria-disabled='true']) {
     background-color: var(--_button-face-danger-hover-bg, var(--_button-face-danger-bg, var(--_button-face-bg, transparent)));
+    --_fill-image: var(--_button-face-danger-hover-fill-image, var(--_button-face-danger-fill-image, none));
     border-block-end-color: var(--_button-face-danger-hover-border-bottom-color, var(--_button-face-danger-border-bottom-color, var(--_button-face-danger-border-color, var(--_button-face-border-bottom-color, var(--_button-face-border-color, currentcolor)))));
     color: var(--_button-face-danger-hover-color, var(--_button-face-danger-color, var(--_button-face-color, inherit)));
   }
@@ -1065,12 +1080,18 @@
     background-color: var(--_button-face-toggled-hover-bg, var(--_button-face-toggled-bg, var(--_button-face-bg, transparent)));
   }
 
+  .mx-button__face:where([data-variant='solid']:not([data-tone='accent'], [data-tone='danger']), [data-variant='solid']:not([data-tone='accent'], [data-tone='danger']) > *):hover:not(:disabled, [aria-disabled='true']):where([aria-pressed='true']) {
+    --_fill-image: var(--_button-face-solid-toggled-hover-fill-image, var(--_button-face-solid-toggled-fill-image, none));
+  }
+
   .mx-button__face:where([data-variant='solid'][data-tone='accent'], [data-variant='solid'][data-tone='accent'] > *):hover:not(:disabled, [aria-disabled='true']):where([aria-pressed='true']) {
     background-color: var(--_button-face-accent-toggled-hover-bg, var(--_button-face-accent-toggled-bg, var(--_button-face-accent-bg, var(--_button-face-bg, transparent))));
+    --_fill-image: var(--_button-face-accent-toggled-hover-fill-image, var(--_button-face-accent-toggled-fill-image, none));
   }
 
   .mx-button__face:where([data-variant='solid'][data-tone='danger'], [data-variant='solid'][data-tone='danger'] > *):hover:not(:disabled, [aria-disabled='true']):where([aria-pressed='true']) {
     background-color: var(--_button-face-danger-toggled-hover-bg, var(--_button-face-danger-toggled-bg, var(--_button-face-danger-bg, var(--_button-face-bg, transparent))));
+    --_fill-image: var(--_button-face-danger-toggled-hover-fill-image, var(--_button-face-danger-toggled-fill-image, none));
   }
 
   .mx-button__face:where([data-variant='outline'], [data-variant='outline'] > *):hover:not(:disabled, [aria-disabled='true']):where([aria-pressed='true']) {
@@ -1099,22 +1120,40 @@
     color: var(--_button-face-ghost-danger-toggled-hover-color, var(--_button-face-ghost-danger-toggled-color, var(--_button-face-ghost-danger-color, var(--_button-face-ghost-color, var(--_button-face-color, inherit)))));
   }
 
+  .mx-button__face:where([data-variant='solid']:not([data-tone='accent'], [data-tone='danger']), [data-variant='solid']:not([data-tone='accent'], [data-tone='danger']) > *)[aria-expanded='true'] {
+    --_fill-image: var(--_button-face-solid-open-fill-image, var(--_button-face-solid-fill-image, none));
+  }
+
+  .mx-button__face:where([data-variant='solid'][data-tone='accent'], [data-variant='solid'][data-tone='accent'] > *)[aria-expanded='true'] {
+    --_fill-image: var(--_button-face-accent-open-fill-image, var(--_button-face-accent-fill-image, none));
+  }
+
+  .mx-button__face:where([data-variant='solid'][data-tone='danger'], [data-variant='solid'][data-tone='danger'] > *)[aria-expanded='true'] {
+    --_fill-image: var(--_button-face-danger-open-fill-image, var(--_button-face-danger-fill-image, none));
+  }
+
   .mx-button__face:active:not(:disabled, [aria-disabled='true'], [aria-busy='true']) {
     background-color: var(--_button-face-pressed-bg, var(--_button-face-bg, transparent));
-    background-image: var(--_button-face-pressed-image, linear-gradient(transparent, transparent));
+    background-image: var(--_button-face-pressed-image, linear-gradient(transparent, transparent)), var(--_fill-image);
     border-block-end-color: var(--_button-face-pressed-border-bottom-color, var(--_button-face-border-bottom-color, var(--_button-face-border-color, currentcolor)));
     box-shadow: 0 0 #0000, var(--_button-face-pressed-shadow, var(--_button-face-shadow, 0 0 #0000));
     color: var(--_button-face-pressed-color, var(--_button-face-color, inherit));
   }
 
+  .mx-button__face:where([data-variant='solid']:not([data-tone='accent'], [data-tone='danger']), [data-variant='solid']:not([data-tone='accent'], [data-tone='danger']) > *):active:not(:disabled, [aria-disabled='true'], [aria-busy='true']) {
+    --_fill-image: var(--_button-face-solid-pressed-fill-image, none);
+  }
+
   .mx-button__face:where([data-variant='solid'][data-tone='accent'], [data-variant='solid'][data-tone='accent'] > *):active:not(:disabled, [aria-disabled='true'], [aria-busy='true']) {
     background-color: var(--_button-face-accent-pressed-bg, var(--_button-face-accent-bg, var(--_button-face-bg, transparent)));
+    --_fill-image: var(--_button-face-accent-pressed-fill-image, none);
     border-block-end-color: var(--_button-face-accent-pressed-border-bottom-color, var(--_button-face-accent-border-bottom-color, var(--_button-face-accent-border-color, var(--_button-face-border-bottom-color, var(--_button-face-border-color, currentcolor)))));
     color: var(--_button-face-accent-pressed-color, var(--_button-face-accent-color, var(--_button-face-color, inherit)));
   }
 
   .mx-button__face:where([data-variant='solid'][data-tone='danger'], [data-variant='solid'][data-tone='danger'] > *):active:not(:disabled, [aria-disabled='true'], [aria-busy='true']) {
     background-color: var(--_button-face-danger-pressed-bg, var(--_button-face-danger-bg, var(--_button-face-bg, transparent)));
+    --_fill-image: var(--_button-face-danger-pressed-fill-image, none);
     border-block-end-color: var(--_button-face-danger-pressed-border-bottom-color, var(--_button-face-danger-border-bottom-color, var(--_button-face-danger-border-color, var(--_button-face-border-bottom-color, var(--_button-face-border-color, currentcolor)))));
     color: var(--_button-face-danger-pressed-color, var(--_button-face-danger-color, var(--_button-face-color, inherit)));
   }
@@ -1154,11 +1193,19 @@
   }
 
   .mx-button__face:focus-visible {
-    background-image: var(--_button-face-focus-image, linear-gradient(transparent, transparent));
+    background-image: var(--_button-face-focus-image, linear-gradient(transparent, transparent)), var(--_fill-image);
     box-shadow: var(--_button-face-focus-glow, 0 0 #0000), var(--_button-face-shadow, 0 0 #0000);
     outline-width: var(--_button-face-focus-outline-width, 0px);
     outline-color: var(--_button-face-focus-outline-color, currentcolor);
     outline-offset: var(--_button-face-focus-outline-offset, 0px);
+  }
+
+  .mx-button__face:where([data-variant='solid'][data-tone='accent'], [data-variant='solid'][data-tone='accent'] > *):focus-visible {
+    box-shadow: var(--_button-face-accent-focus-glow, 0 0 #0000), var(--_button-face-accent-shadow, var(--_button-face-shadow, 0 0 #0000));
+  }
+
+  .mx-button__face:where([data-variant='solid'][data-tone='danger'], [data-variant='solid'][data-tone='danger'] > *):focus-visible {
+    box-shadow: var(--_button-face-danger-focus-glow, 0 0 #0000), var(--_button-face-danger-shadow, var(--_button-face-shadow, 0 0 #0000));
   }
 
   .mx-button__face:where([data-variant='outline'], [data-variant='outline'] > *):focus-visible {
@@ -1176,14 +1223,20 @@
     color: var(--_button-face-toggled-color, var(--_button-face-color, inherit));
   }
 
+  .mx-button__face:where([data-variant='solid']:not([data-tone='accent'], [data-tone='danger']), [data-variant='solid']:not([data-tone='accent'], [data-tone='danger']) > *)[aria-pressed='true'] {
+    --_fill-image: var(--_button-face-solid-toggled-fill-image, none);
+  }
+
   .mx-button__face:where([data-variant='solid'][data-tone='accent'], [data-variant='solid'][data-tone='accent'] > *)[aria-pressed='true'] {
     background-color: var(--_button-face-accent-toggled-bg, var(--_button-face-accent-bg, var(--_button-face-bg, transparent)));
+    --_fill-image: var(--_button-face-accent-toggled-fill-image, none);
     border-block-end-color: var(--_button-face-accent-toggled-border-bottom-color, var(--_button-face-accent-border-bottom-color, var(--_button-face-accent-border-color, var(--_button-face-border-bottom-color, var(--_button-face-border-color, currentcolor)))));
     color: var(--_button-face-accent-toggled-color, var(--_button-face-accent-color, var(--_button-face-color, inherit)));
   }
 
   .mx-button__face:where([data-variant='solid'][data-tone='danger'], [data-variant='solid'][data-tone='danger'] > *)[aria-pressed='true'] {
     background-color: var(--_button-face-danger-toggled-bg, var(--_button-face-danger-bg, var(--_button-face-bg, transparent)));
+    --_fill-image: var(--_button-face-danger-toggled-fill-image, none);
     border-block-end-color: var(--_button-face-danger-toggled-border-bottom-color, var(--_button-face-danger-border-bottom-color, var(--_button-face-danger-border-color, var(--_button-face-border-bottom-color, var(--_button-face-border-color, currentcolor)))));
     color: var(--_button-face-danger-toggled-color, var(--_button-face-danger-color, var(--_button-face-color, inherit)));
   }
@@ -1224,7 +1277,8 @@
 
   .mx-button__face:is(:disabled, [aria-disabled='true']) {
     background-color: var(--_button-face-disabled-bg, var(--_button-face-bg, transparent));
-    background-image: var(--_button-face-disabled-image, linear-gradient(transparent, transparent));
+    background-image: var(--_button-face-disabled-image, linear-gradient(transparent, transparent)), var(--_fill-image);
+    --_fill-image: var(--_button-face-disabled-fill-image, none);
     border-block-start-color: var(--_button-face-disabled-border-color, var(--_button-face-border-color, currentcolor));
     border-inline-end-color: var(--_button-face-disabled-border-color, var(--_button-face-border-color, currentcolor));
     border-block-end-color: var(--_button-face-disabled-border-bottom-color, var(--_button-face-disabled-border-color, var(--_button-face-border-bottom-color, var(--_button-face-border-color, currentcolor))));
@@ -8488,10 +8542,32 @@
     inline-size: var(--_bar);
     block-size: var(--_thickness);
     background-color: var(--_fill);
+    background-image: var(--_fill-image);
+    --_fill-image: var(--_progress-bar-fill-image, none);
     border-start-start-radius: var(--_progress-bar-radius, 0px);
     border-start-end-radius: var(--_progress-bar-radius, 0px);
     border-end-start-radius: var(--_progress-bar-radius, 0px);
     border-end-end-radius: var(--_progress-bar-radius, 0px);
+  }
+
+  .mx-progress[data-tone='neutral'] .mx-progress__bar {
+    --_fill-image: var(--_progress-bar-neutral-fill-image, none);
+  }
+
+  .mx-progress[data-tone='success'] .mx-progress__bar {
+    --_fill-image: var(--_progress-bar-success-fill-image, none);
+  }
+
+  .mx-progress[data-tone='caution'] .mx-progress__bar {
+    --_fill-image: var(--_progress-bar-caution-fill-image, none);
+  }
+
+  .mx-progress[data-tone='danger'] .mx-progress__bar {
+    --_fill-image: var(--_progress-bar-danger-fill-image, none);
+  }
+
+  .mx-progress[data-state='indeterminate'] .mx-progress__bar {
+    --_fill-image: var(--_progress-bar-indeterminate-fill-image, none);
   }
 
   .mx-progress__track::before {
@@ -8521,10 +8597,28 @@
 
   .mx-progress__bar::after {
     background-color: var(--_tone);
+    background-image: var(--_fill-image);
+    --_fill-image: var(--_progress-runner-fill-image, none);
     border-start-start-radius: inherit;
     border-start-end-radius: inherit;
     border-end-start-radius: inherit;
     border-end-end-radius: inherit;
+  }
+
+  .mx-progress[data-tone='neutral'] .mx-progress__bar::after {
+    --_fill-image: var(--_progress-runner-neutral-fill-image, none);
+  }
+
+  .mx-progress[data-tone='success'] .mx-progress__bar::after {
+    --_fill-image: var(--_progress-runner-success-fill-image, none);
+  }
+
+  .mx-progress[data-tone='caution'] .mx-progress__bar::after {
+    --_fill-image: var(--_progress-runner-caution-fill-image, none);
+  }
+
+  .mx-progress[data-tone='danger'] .mx-progress__bar::after {
+    --_fill-image: var(--_progress-runner-danger-fill-image, none);
   }
 
   .mx-progress__wave {
@@ -11486,6 +11580,8 @@
     padding-inline-start: var(--_tabdocs-tab-inset);
     gap: var(--_tabdocs-tab-spacing);
     background-color: transparent;
+    background-image: var(--_fill-image);
+    --_fill-image: var(--_tabdocs-tab-fill-image, none);
     border-style: solid;
     border-block-start-width: 0px;
     border-inline-end-width: var(--_tabdocs-tab-border-end-width, 0px);
@@ -11504,11 +11600,13 @@
 
   .mx-tabdocs__tab:hover:not([aria-selected='true']) {
     background-color: var(--_tabdocs-tab-hover-bg, transparent);
+    --_fill-image: var(--_tabdocs-tab-hover-fill-image, var(--_tabdocs-tab-fill-image, none));
     color: var(--_tabdocs-tab-hover-color, var(--_tabdocs-tab-color, inherit));
   }
 
   .mx-tabdocs__tab[aria-selected='true'] {
     background-color: var(--_tabdocs-tab-selected-bg, transparent);
+    --_fill-image: var(--_tabdocs-tab-selected-fill-image, none);
     color: var(--_tabdocs-tab-selected-color, var(--_tabdocs-tab-color, inherit));
   }
 
@@ -11525,12 +11623,14 @@
 
   .mx-tabdocs__group[data-title] > .mx-tabdocs__bar .mx-tabdocs__tab {
     background-color: var(--_tabdocs-tab-title-bg, transparent);
+    --_fill-image: var(--_tabdocs-tab-title-fill-image, none);
     border-inline-end-color: var(--_tabdocs-tab-title-border-end-color, var(--_tabdocs-tab-border-end-color, currentcolor));
     color: var(--_tabdocs-tab-title-color, var(--_tabdocs-tab-color, inherit));
     font-weight: var(--_tabdocs-tab-title-font-weight, var(--_tabdocs-tab-font-weight, inherit));
   }
 
   .mx-tabdocs__group[data-title][data-active] > .mx-tabdocs__bar .mx-tabdocs__tab {
+    --_fill-image: var(--_tabdocs-tab-title-active-fill-image, var(--_tabdocs-tab-title-fill-image, none));
     color: var(--_tabdocs-tab-title-active-color, var(--_tabdocs-tab-title-color, var(--_tabdocs-tab-color, inherit)));
   }
 
@@ -12343,6 +12443,8 @@
     padding-inline-start: var(--_padding);
     gap: var(--_tabs-tab-gap, normal);
     background-color: transparent;
+    background-image: var(--_fill-image);
+    --_fill-image: var(--_tabs-tab-fill-image, none);
     border-block-start-width: 0px;
     border-inline-end-width: 0px;
     border-block-end-width: 0px;
@@ -12362,6 +12464,7 @@
   }
 
   :where(.mx-tabs[data-variant='pill'] > .mx-tabs__strip > .mx-tabs__list) > .mx-tabs__tab {
+    --_fill-image: var(--_tabs-tab-pill-fill-image, none);
     border-start-start-radius: var(--_tabs-tab-pill-radius, var(--_tabs-tab-radius, 0px));
     border-start-end-radius: var(--_tabs-tab-pill-radius, var(--_tabs-tab-radius, 0px));
     border-end-start-radius: var(--_tabs-tab-pill-radius-bottom, var(--_tabs-tab-pill-radius, var(--_tabs-tab-radius, 0px)));
@@ -12370,28 +12473,34 @@
 
   .mx-tabs__tab:hover:not([aria-selected='true'], :disabled, [aria-disabled='true']) {
     background-color: var(--_tabs-tab-hover-bg, transparent);
+    --_fill-image: var(--_tabs-tab-hover-fill-image, var(--_tabs-tab-fill-image, none));
     color: var(--_tabs-tab-hover-color, var(--_tabs-tab-color, inherit));
   }
 
   :where(.mx-tabs[data-variant='pill'] > .mx-tabs__strip > .mx-tabs__list) > .mx-tabs__tab:hover:not([aria-selected='true'], :disabled, [aria-disabled='true']) {
     background-color: var(--_tabs-tab-pill-hover-bg, var(--_tabs-tab-hover-bg, transparent));
+    --_fill-image: var(--_tabs-tab-pill-hover-fill-image, var(--_tabs-tab-pill-fill-image, none));
   }
 
   .mx-tabs__tab:active:not([aria-selected='true'], :disabled, [aria-disabled='true']) {
     background-color: var(--_tabs-tab-pressed-bg, var(--_tabs-tab-hover-bg, transparent));
+    --_fill-image: var(--_tabs-tab-pressed-fill-image, none);
     color: var(--_tabs-tab-pressed-color, var(--_tabs-tab-hover-color, var(--_tabs-tab-color, inherit)));
   }
 
   :where(.mx-tabs[data-variant='pill'] > .mx-tabs__strip > .mx-tabs__list) > .mx-tabs__tab:active:not([aria-selected='true'], :disabled, [aria-disabled='true']) {
     background-color: var(--_tabs-tab-pill-pressed-bg, var(--_tabs-tab-pill-hover-bg, var(--_tabs-tab-hover-bg, transparent)));
+    --_fill-image: var(--_tabs-tab-pill-pressed-fill-image, none);
   }
 
   .mx-tabs__tab[aria-selected='true'] {
+    --_fill-image: var(--_tabs-tab-selected-fill-image, none);
     color: var(--_tabs-tab-selected-color, var(--_tabs-tab-color, inherit));
   }
 
   :where(.mx-tabs[data-variant='pill'] > .mx-tabs__strip > .mx-tabs__list) > .mx-tabs__tab[aria-selected='true'] {
     background-color: var(--_tabs-tab-pill-selected-bg, transparent);
+    --_fill-image: var(--_tabs-tab-pill-selected-fill-image, none);
     box-shadow: var(--_tabs-tab-pill-selected-glow, 0 0 #0000), var(--_tabs-tab-pill-selected-shadow, 0 0 #0000);
   }
 
@@ -13582,6 +13691,8 @@
     padding-inline-start: var(--_window-bar-padding-start, 0px);
     gap: var(--_window-bar-gap, normal);
     background-color: var(--_window-bar-bg, transparent);
+    background-image: var(--_fill-image);
+    --_fill-image: var(--_window-bar-fill-image, none);
     border-style: solid;
     border-block-start-width: 0px;
     border-inline-end-width: 0px;
@@ -13592,10 +13703,12 @@
   }
 
   .mx-form[data-active] > .mx-form__bar {
+    --_fill-image: var(--_window-bar-active-fill-image, var(--_window-bar-fill-image, none));
     color: var(--_window-bar-active-color, var(--_window-bar-color, inherit));
   }
 
   .mx-form[data-modal] > .mx-form__bar {
+    --_fill-image: var(--_window-bar-dialog-fill-image, var(--_window-bar-active-fill-image, var(--_window-bar-fill-image, none)));
     color: var(--_window-bar-dialog-color, var(--_window-bar-active-color, var(--_window-bar-color, inherit)));
   }
 

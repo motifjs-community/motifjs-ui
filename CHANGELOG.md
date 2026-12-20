@@ -14,6 +14,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   `TileView`, the events of a `Timeline` and the panes and pages of `Splitter`, `SplitContainer`, `MultiView`, `Wizard`
   and `ScrollView`. Only a direct child of the container reaches its edges; in a cell of a `Grid`
   or a `FormLayout` a control keeps its place.
+- Gradients by token for your own theme: `--mx-button-face-solid-fill-image`, `-accent-` and `-danger-` (each also per
+  state, such as `--mx-button-face-accent-hover-fill-image`), `--mx-tabs-tab-…`, `--mx-tabdocs-tab-…`,
+  `--mx-window-bar-…`, `--mx-progress-bar-…` and `--mx-progress-runner-…`. The accent and the danger button can have a
+  shadow of their own: `--mx-button-face-accent-shadow`, `--mx-button-face-danger-shadow`. The design languages use none
+  of them, so nothing looks different.
+- Docs: "Your own theme", from a brand color to a whole theme, with a live example.
 - `Popup.open(anchor, { at })` opens at a point of the window, such as the pointer's, and keeps that place on the anchor
   as the page scrolls.
 
@@ -32,6 +38,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - `Scheduler`: a template without parameters (`dateCellTemplate: () => <Header />`), on the scheduler or on a view, is the
   template, and so is a `factory` of `TabDocumentManager`. Both failed with "is not a function". A function that gives the
   template or `null` is still followed, and `functionValue` tells them apart in your own controls too.
+- README and getting started: the example that changes the accent color no longer overrides the high contrast theme, and
+  it has colors for the dark theme.
 - `HtmlEditor`: when the theme changes, the text's own colors change with it. They kept the old theme's until the
   background had faded to the new one, so dark text was hard to read on a dark background for that time.
 

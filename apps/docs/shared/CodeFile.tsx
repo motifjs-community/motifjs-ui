@@ -7,6 +7,7 @@ import type { ExampleFile } from './example-file';
 /** One file of an example's code, with a button that copies it. */
 export function CodeFile(props: { file: ExampleFile }) {
   const s = reactive({ copied: false });
+  const lang = props.file.name.endsWith('.css') ? 'css' : 'tsx';
   const copy = async () => {
     await navigator.clipboard.writeText(props.file.source);
     s.copied = true;
@@ -22,7 +23,7 @@ export function CodeFile(props: { file: ExampleFile }) {
         aria-label={() => (s.copied ? tx('Copied') : `${tx('Copy')} ${props.file.name}`)}
         onclick={copy}
       />
-      <Code code={props.file.source} />
+      <Code code={props.file.source} lang={lang} />
     </div>
   );
 }

@@ -94,17 +94,27 @@ addShortcut('Mod+K', () => palette.open()); // app-wide
   role tokens that the component tokens reference. Design languages are independent interpretations and are not
   affiliated with their owners.
 - Application CSS outside a layer takes precedence over both packages. Override a design system token to restyle
-  everything that uses it:
+  everything that uses it. Each value holds the light and the dark color; the selector leaves the high contrast theme
+  alone, which a plain `:root` would override too:
 
 ```css
 /* after styles.css */
-:root {
-  --mx-color-accent-solid: #8764b8;
-  --mx-color-accent-solid-hover: #9373c0;
-  --mx-color-accent-solid-pressed: #7e5aaf;
-  --mx-color-accent-fg: #5c2e91;
+@media (forced-colors: none) {
+  :root:not([data-theme='high-contrast']),
+  [data-theme='light'],
+  [data-theme='dark'] {
+    --mx-color-accent-solid: light-dark(#0f6b6b, #6fd3cb);
+    --mx-color-accent-solid-hover: light-dark(#0d6060, #83dcd5);
+    --mx-color-accent-solid-pressed: light-dark(#0b5454, #5fc4bc);
+    --mx-color-accent-on-solid: light-dark(#ffffff, #06302e);
+    --mx-color-accent-fg: light-dark(#0b5c5c, #8fe0da);
+    --mx-color-accent-subtle: light-dark(#d3e9e7, #17403e);
+    --mx-color-accent-on-subtle: light-dark(#0b5454, #b5ece8);
+  }
 }
 ```
+
+  The docs page **Your own theme** covers the rest: colors, corners, fonts, single components, gradients and checking.
 
 - `@motifx-community/ui/tokens` exports `cssVar`, `cssProperty` and a `TokenName` type that combines the design system
   names with the component token names, for styles written in TypeScript.

@@ -34,6 +34,8 @@ export interface Unit {
   defaults: Record<string, string>;
   /** The tokens of its box its parts draw too: each in `--_<component>-<unit>--<token>`, which the unit draws from. */
   shares: string[];
+  /** The tokens no language writes but an app's theme may; a string is drawn until the app writes one, null falls back as any token does. */
+  offers: Record<string, string | null>;
   $description?: string;
 }
 

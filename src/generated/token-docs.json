@@ -3325,6 +3325,20 @@
     "value": "#ffffff"
   },
   {
+    "name": "button.face.accent.fill-image",
+    "cssVar": "--mx-button-face-accent-fill-image",
+    "type": "keyword",
+    "ref": null,
+    "value": "initial"
+  },
+  {
+    "name": "button.face.accent.shadow",
+    "cssVar": "--mx-button-face-accent-shadow",
+    "type": "shadow",
+    "ref": null,
+    "value": "initial"
+  },
+  {
     "name": "button.face.danger.bg",
     "cssVar": "--mx-button-face-danger-bg",
     "type": "color",
@@ -3351,6 +3365,20 @@
     "type": "color",
     "ref": "color.danger.on-solid",
     "value": "#ffffff"
+  },
+  {
+    "name": "button.face.danger.fill-image",
+    "cssVar": "--mx-button-face-danger-fill-image",
+    "type": "keyword",
+    "ref": null,
+    "value": "initial"
+  },
+  {
+    "name": "button.face.danger.shadow",
+    "cssVar": "--mx-button-face-danger-shadow",
+    "type": "shadow",
+    "ref": null,
+    "value": "initial"
   },
   {
     "name": "button.face.outline.bg",
@@ -3507,6 +3535,13 @@
     "value": "#ffffff"
   },
   {
+    "name": "button.face.accent-hover.fill-image",
+    "cssVar": "--mx-button-face-accent-hover-fill-image",
+    "type": "keyword",
+    "ref": null,
+    "value": "initial"
+  },
+  {
     "name": "button.face.danger-hover.bg",
     "cssVar": "--mx-button-face-danger-hover-bg",
     "type": "color",
@@ -3526,6 +3561,13 @@
     "type": "color",
     "ref": "color.danger.on-solid",
     "value": "#ffffff"
+  },
+  {
+    "name": "button.face.danger-hover.fill-image",
+    "cssVar": "--mx-button-face-danger-hover-fill-image",
+    "type": "keyword",
+    "ref": null,
+    "value": "initial"
   },
   {
     "name": "button.face.outline-hover.bg",
@@ -3612,11 +3654,25 @@
     "value": "#b43f20"
   },
   {
+    "name": "button.face.accent-toggled-hover.fill-image",
+    "cssVar": "--mx-button-face-accent-toggled-hover-fill-image",
+    "type": "keyword",
+    "ref": null,
+    "value": "initial"
+  },
+  {
     "name": "button.face.danger-toggled-hover.bg",
     "cssVar": "--mx-button-face-danger-toggled-hover-bg",
     "type": "color",
     "ref": "color.danger.solid-hover",
     "value": "#c13b61"
+  },
+  {
+    "name": "button.face.danger-toggled-hover.fill-image",
+    "cssVar": "--mx-button-face-danger-toggled-hover-fill-image",
+    "type": "keyword",
+    "ref": null,
+    "value": "initial"
   },
   {
     "name": "button.face.outline-toggled-hover.bg",
@@ -3731,6 +3787,13 @@
     "value": "#ffffff"
   },
   {
+    "name": "button.face.accent-pressed.fill-image",
+    "cssVar": "--mx-button-face-accent-pressed-fill-image",
+    "type": "keyword",
+    "ref": null,
+    "value": "initial"
+  },
+  {
     "name": "button.face.danger-pressed.bg",
     "cssVar": "--mx-button-face-danger-pressed-bg",
     "type": "color",
@@ -3750,6 +3813,13 @@
     "type": "color",
     "ref": "color.danger.on-solid",
     "value": "#ffffff"
+  },
+  {
+    "name": "button.face.danger-pressed.fill-image",
+    "cssVar": "--mx-button-face-danger-pressed-fill-image",
+    "type": "keyword",
+    "ref": null,
+    "value": "initial"
   },
   {
     "name": "button.face.outline-pressed.bg",
@@ -3857,6 +3927,20 @@
     "value": "initial"
   },
   {
+    "name": "button.face.accent-focus.glow",
+    "cssVar": "--mx-button-face-accent-focus-glow",
+    "type": "shadow",
+    "ref": "focus.ring.halo",
+    "value": "0px 0px 0px 1px rgb(255 255 255 / 0.7)"
+  },
+  {
+    "name": "button.face.danger-focus.glow",
+    "cssVar": "--mx-button-face-danger-focus-glow",
+    "type": "shadow",
+    "ref": "focus.ring.halo",
+    "value": "0px 0px 0px 1px rgb(255 255 255 / 0.7)"
+  },
+  {
     "name": "button.face.outline-focus.glow",
     "cssVar": "--mx-button-face-outline-focus-glow",
     "type": "shadow",
@@ -3920,6 +4004,13 @@
     "value": "#ffffff"
   },
   {
+    "name": "button.face.accent-toggled.fill-image",
+    "cssVar": "--mx-button-face-accent-toggled-fill-image",
+    "type": "keyword",
+    "ref": null,
+    "value": "initial"
+  },
+  {
     "name": "button.face.danger-toggled.bg",
     "cssVar": "--mx-button-face-danger-toggled-bg",
     "type": "color",
@@ -3939,6 +4030,13 @@
     "type": "color",
     "ref": "color.danger.on-solid",
     "value": "#ffffff"
+  },
+  {
+    "name": "button.face.danger-toggled.fill-image",
+    "cssVar": "--mx-button-face-danger-toggled-fill-image",
+    "type": "keyword",
+    "ref": null,
+    "value": "initial"
   },
   {
     "name": "button.face.outline-toggled.bg",
@@ -4048,6 +4146,13 @@
   {
     "name": "button.face.disabled.image",
     "cssVar": "--mx-button-face-disabled-image",
+    "type": "keyword",
+    "ref": null,
+    "value": "initial"
+  },
+  {
+    "name": "button.face.disabled.fill-image",
+    "cssVar": "--mx-button-face-disabled-fill-image",
     "type": "keyword",
     "ref": null,
     "value": "initial"
@@ -4177,6 +4282,62 @@
     "type": "dimension",
     "ref": null,
     "value": "0px"
+  },
+  {
+    "name": "button.face.solid.fill-image",
+    "cssVar": "--mx-button-face-solid-fill-image",
+    "type": "keyword",
+    "ref": null,
+    "value": "initial"
+  },
+  {
+    "name": "button.face.solid-hover.fill-image",
+    "cssVar": "--mx-button-face-solid-hover-fill-image",
+    "type": "keyword",
+    "ref": null,
+    "value": "initial"
+  },
+  {
+    "name": "button.face.solid-open.fill-image",
+    "cssVar": "--mx-button-face-solid-open-fill-image",
+    "type": "keyword",
+    "ref": null,
+    "value": "initial"
+  },
+  {
+    "name": "button.face.solid-pressed.fill-image",
+    "cssVar": "--mx-button-face-solid-pressed-fill-image",
+    "type": "keyword",
+    "ref": null,
+    "value": "initial"
+  },
+  {
+    "name": "button.face.solid-toggled.fill-image",
+    "cssVar": "--mx-button-face-solid-toggled-fill-image",
+    "type": "keyword",
+    "ref": null,
+    "value": "initial"
+  },
+  {
+    "name": "button.face.solid-toggled-hover.fill-image",
+    "cssVar": "--mx-button-face-solid-toggled-hover-fill-image",
+    "type": "keyword",
+    "ref": null,
+    "value": "initial"
+  },
+  {
+    "name": "button.face.accent-open.fill-image",
+    "cssVar": "--mx-button-face-accent-open-fill-image",
+    "type": "keyword",
+    "ref": null,
+    "value": "initial"
+  },
+  {
+    "name": "button.face.danger-open.fill-image",
+    "cssVar": "--mx-button-face-danger-open-fill-image",
+    "type": "keyword",
+    "ref": null,
+    "value": "initial"
   },
   {
     "name": "button.face.radius-start",
@@ -25658,6 +25819,48 @@
     "value": "9999px"
   },
   {
+    "name": "progress.bar.fill-image",
+    "cssVar": "--mx-progress-bar-fill-image",
+    "type": "keyword",
+    "ref": null,
+    "value": "initial"
+  },
+  {
+    "name": "progress.bar.neutral.fill-image",
+    "cssVar": "--mx-progress-bar-neutral-fill-image",
+    "type": "keyword",
+    "ref": null,
+    "value": "initial"
+  },
+  {
+    "name": "progress.bar.success.fill-image",
+    "cssVar": "--mx-progress-bar-success-fill-image",
+    "type": "keyword",
+    "ref": null,
+    "value": "initial"
+  },
+  {
+    "name": "progress.bar.caution.fill-image",
+    "cssVar": "--mx-progress-bar-caution-fill-image",
+    "type": "keyword",
+    "ref": null,
+    "value": "initial"
+  },
+  {
+    "name": "progress.bar.danger.fill-image",
+    "cssVar": "--mx-progress-bar-danger-fill-image",
+    "type": "keyword",
+    "ref": null,
+    "value": "initial"
+  },
+  {
+    "name": "progress.bar.indeterminate.fill-image",
+    "cssVar": "--mx-progress-bar-indeterminate-fill-image",
+    "type": "keyword",
+    "ref": null,
+    "value": "initial"
+  },
+  {
     "name": "progress.ring.color",
     "cssVar": "--mx-progress-ring-color",
     "type": "color",
@@ -25737,6 +25940,41 @@
   {
     "name": "progress.stop.display",
     "cssVar": "--mx-progress-stop-display",
+    "type": "keyword",
+    "ref": null,
+    "value": "initial"
+  },
+  {
+    "name": "progress.runner.fill-image",
+    "cssVar": "--mx-progress-runner-fill-image",
+    "type": "keyword",
+    "ref": null,
+    "value": "initial"
+  },
+  {
+    "name": "progress.runner.neutral.fill-image",
+    "cssVar": "--mx-progress-runner-neutral-fill-image",
+    "type": "keyword",
+    "ref": null,
+    "value": "initial"
+  },
+  {
+    "name": "progress.runner.success.fill-image",
+    "cssVar": "--mx-progress-runner-success-fill-image",
+    "type": "keyword",
+    "ref": null,
+    "value": "initial"
+  },
+  {
+    "name": "progress.runner.caution.fill-image",
+    "cssVar": "--mx-progress-runner-caution-fill-image",
+    "type": "keyword",
+    "ref": null,
+    "value": "initial"
+  },
+  {
+    "name": "progress.runner.danger.fill-image",
+    "cssVar": "--mx-progress-runner-danger-fill-image",
     "type": "keyword",
     "ref": null,
     "value": "initial"
@@ -35741,6 +35979,13 @@
     "value": "#1d1c1a"
   },
   {
+    "name": "tabdocs.tab.hover.fill-image",
+    "cssVar": "--mx-tabdocs-tab-hover-fill-image",
+    "type": "keyword",
+    "ref": null,
+    "value": "initial"
+  },
+  {
     "name": "tabdocs.tab.selected.bg",
     "cssVar": "--mx-tabdocs-tab-selected-bg",
     "type": "color",
@@ -35753,6 +35998,13 @@
     "type": "color",
     "ref": "color.fg.primary",
     "value": "#1d1c1a"
+  },
+  {
+    "name": "tabdocs.tab.selected.fill-image",
+    "cssVar": "--mx-tabdocs-tab-selected-fill-image",
+    "type": "keyword",
+    "ref": null,
+    "value": "initial"
   },
   {
     "name": "tabdocs.tab.focus.glow",
@@ -35818,11 +36070,32 @@
     "value": "initial"
   },
   {
+    "name": "tabdocs.tab.title.fill-image",
+    "cssVar": "--mx-tabdocs-tab-title-fill-image",
+    "type": "keyword",
+    "ref": null,
+    "value": "initial"
+  },
+  {
     "name": "tabdocs.tab.title-active.color",
     "cssVar": "--mx-tabdocs-tab-title-active-color",
     "type": "color",
     "ref": "color.fg.primary",
     "value": "#1d1c1a"
+  },
+  {
+    "name": "tabdocs.tab.title-active.fill-image",
+    "cssVar": "--mx-tabdocs-tab-title-active-fill-image",
+    "type": "keyword",
+    "ref": null,
+    "value": "initial"
+  },
+  {
+    "name": "tabdocs.tab.fill-image",
+    "cssVar": "--mx-tabdocs-tab-fill-image",
+    "type": "keyword",
+    "ref": null,
+    "value": "initial"
   },
   {
     "name": "tabdocs.indicator.height",
@@ -37778,6 +38051,13 @@
     "value": "0.375rem"
   },
   {
+    "name": "tabs.tab.pill.fill-image",
+    "cssVar": "--mx-tabs-tab-pill-fill-image",
+    "type": "keyword",
+    "ref": null,
+    "value": "initial"
+  },
+  {
     "name": "tabs.tab.hover.bg",
     "cssVar": "--mx-tabs-tab-hover-bg",
     "type": "color",
@@ -37792,11 +38072,25 @@
     "value": "#1d1c1a"
   },
   {
+    "name": "tabs.tab.hover.fill-image",
+    "cssVar": "--mx-tabs-tab-hover-fill-image",
+    "type": "keyword",
+    "ref": null,
+    "value": "initial"
+  },
+  {
     "name": "tabs.tab.pill-hover.bg",
     "cssVar": "--mx-tabs-tab-pill-hover-bg",
     "type": "color",
     "ref": "color.fill.subtle.tertiary",
     "value": "rgb(0 0 0 / 0.0241)"
+  },
+  {
+    "name": "tabs.tab.pill-hover.fill-image",
+    "cssVar": "--mx-tabs-tab-pill-hover-fill-image",
+    "type": "keyword",
+    "ref": null,
+    "value": "initial"
   },
   {
     "name": "tabs.tab.pressed.bg",
@@ -37813,6 +38107,13 @@
     "value": "#1d1c1a"
   },
   {
+    "name": "tabs.tab.pressed.fill-image",
+    "cssVar": "--mx-tabs-tab-pressed-fill-image",
+    "type": "keyword",
+    "ref": null,
+    "value": "initial"
+  },
+  {
     "name": "tabs.tab.pill-pressed.bg",
     "cssVar": "--mx-tabs-tab-pill-pressed-bg",
     "type": "color",
@@ -37820,11 +38121,25 @@
     "value": "rgb(0 0 0 / 0.0241)"
   },
   {
+    "name": "tabs.tab.pill-pressed.fill-image",
+    "cssVar": "--mx-tabs-tab-pill-pressed-fill-image",
+    "type": "keyword",
+    "ref": null,
+    "value": "initial"
+  },
+  {
     "name": "tabs.tab.selected.color",
     "cssVar": "--mx-tabs-tab-selected-color",
     "type": "color",
     "ref": "color.fg.primary",
     "value": "#1d1c1a"
+  },
+  {
+    "name": "tabs.tab.selected.fill-image",
+    "cssVar": "--mx-tabs-tab-selected-fill-image",
+    "type": "keyword",
+    "ref": null,
+    "value": "initial"
   },
   {
     "name": "tabs.tab.pill-selected.bg",
@@ -37846,6 +38161,13 @@
     "type": "shadow",
     "ref": null,
     "value": "inset 0px 0px 0px 1px rgb(0 0 0 / 0.12)"
+  },
+  {
+    "name": "tabs.tab.pill-selected.fill-image",
+    "cssVar": "--mx-tabs-tab-pill-selected-fill-image",
+    "type": "keyword",
+    "ref": null,
+    "value": "initial"
   },
   {
     "name": "tabs.tab.disabled.color",
@@ -37886,6 +38208,13 @@
     "name": "tabs.tab.radius",
     "cssVar": "--mx-tabs-tab-radius",
     "type": "dimension",
+    "ref": null,
+    "value": "initial"
+  },
+  {
+    "name": "tabs.tab.fill-image",
+    "cssVar": "--mx-tabs-tab-fill-image",
+    "type": "keyword",
     "ref": null,
     "value": "initial"
   },
@@ -41558,11 +41887,32 @@
     "value": "#1d1c1a"
   },
   {
+    "name": "window.bar.active.fill-image",
+    "cssVar": "--mx-window-bar-active-fill-image",
+    "type": "keyword",
+    "ref": null,
+    "value": "initial"
+  },
+  {
     "name": "window.bar.dialog.color",
     "cssVar": "--mx-window-bar-dialog-color",
     "type": "color",
     "ref": "color.fg.primary",
     "value": "#1d1c1a"
+  },
+  {
+    "name": "window.bar.dialog.fill-image",
+    "cssVar": "--mx-window-bar-dialog-fill-image",
+    "type": "keyword",
+    "ref": null,
+    "value": "initial"
+  },
+  {
+    "name": "window.bar.fill-image",
+    "cssVar": "--mx-window-bar-fill-image",
+    "type": "keyword",
+    "ref": null,
+    "value": "initial"
   },
   {
     "name": "window.icon.size",
