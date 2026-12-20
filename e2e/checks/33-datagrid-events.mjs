@@ -24,8 +24,22 @@ export default async function ({ page, base, check }) {
   // The row menu: a right click opens the items the page adds.
   const cell = page.locator(`${rows} [data-field="customer"]`).first();
   const id = await page.locator(`${rows} [data-field="id"]`).first().textContent();
-  await cell.click({ button: 'right' });
   const item = page.getByRole('menuitem', { name: `Log order ${id}` });
+  const menu = page.locator('.mx-data-grid__menu:popover-open');
+  const width = (await cell.boundingBox()).width;
+  // The menu's corner from the pointer: at it, whatever the cell's width.
+  const gapAt = async (x) => {
+    await cell.click({ button: 'right', position: { x, y: 12 } });
+    await item.waitFor({ timeout: 5000 });
+    const [box, part] = [await menu.boundingBox(), await cell.boundingBox()];
+    return { x: box.x - part.x - x, y: box.y - part.y - 12 };
+  };
+  const gaps = [await gapAt(8), await gapAt(width - 8)];
+  check('datagrid events: the row menu opens at the pointer, anywhere in the cell', gaps.every((g) => Math.abs(g.x) < 2 && g.y >= 0 && g.y < 12), JSON.stringify(gaps));
+  await cell.click({ position: { x: 4, y: 12 } });
+  await page.waitForTimeout(150);
+  check('datagrid events: a click on the same cell closes the row menu', (await menu.count()) === 0);
+  await cell.click({ button: 'right' });
   await item.waitFor({ timeout: 5000 });
   await item.click();
   await page.waitForFunction(() => document.querySelector('.dg-events-log li')?.textContent?.includes('row menu'));

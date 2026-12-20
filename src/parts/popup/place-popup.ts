@@ -1,5 +1,5 @@
 import type { ComponentBase } from '@motifx/core';
-import { isRtl, pageOf, rectOf } from '../../core/measure';
+import { isRtl, pageOf, rectOf, type Point } from '../../core/measure';
 import { css, put } from '../../core/part-writes';
 import type { PopupPlacement } from './popup-placement';
 
@@ -22,9 +22,17 @@ export function placePopup(popup: ComponentBase, anchor: ComponentBase, placemen
   placeBeside(popup, anchor, placement, matchWidth);
 }
 
-/** Places the fixed popup `part` next to `anchorPart` (what `placePopup` does). */
-export function placeBeside(part: ComponentBase, anchorPart: ComponentBase, placement: PopupPlacement, matchWidth: boolean): void {
-  const box = rectOf(anchorPart);
+/** The edges of a point of `part`, from its corner: a box without a size. */
+function pointIn(part: ComponentBase, from: Point) {
+  const box = rectOf(part);
+  const x = box.left + from.x;
+  const y = box.top + from.y;
+  return { left: x, right: x, top: y, bottom: y, width: 0 };
+}
+
+/** Places the fixed popup `part` next to `anchorPart` (what `placePopup` does), or next to the point `from` of it. */
+export function placeBeside(part: ComponentBase, anchorPart: ComponentBase, placement: PopupPlacement, matchWidth: boolean, from: Point | null = null): void {
+  const box = from ? pointIn(anchorPart, from) : rectOf(anchorPart);
   const [side, align = 'center'] = placement.split('-');
   const across = side === 'start' || side === 'end';
   css(part, 'min-inline-size', matchWidth && !across ? `${box.width}px` : '');

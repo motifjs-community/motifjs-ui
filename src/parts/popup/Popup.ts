@@ -2,7 +2,7 @@ import { Component, ComponentBase, Emitter, type Event as MotifEvent } from '@mo
 import { Control } from '../../core/control';
 import { focusGoesInto, focusOn, holdsFocus } from '../../core/focus';
 import type { FocusMark } from '../../core/focus-mark';
-import { isInPage, sameWindow } from '../../core/measure';
+import { isInPage, rectOf, sameWindow, type Point } from '../../core/measure';
 import { windowOf } from '../../core/page-documents';
 import { placeOnPage } from '../../core/page-layer';
 import { onDocument, onWindow } from '../../core/window-events';
@@ -47,6 +47,8 @@ export class Popup extends Component<HTMLDivElement> {
   matchWidth = true;
 
   private anchor: ComponentBase | null = null;
+  /** The point of the anchor it opened at, from the anchor's corner; `null` beside the anchor. */
+  private from: Point | null = null;
   /** The document it follows its anchor in while it is open. */
   private watched: Document | null = null;
   /** Stops listening to the page while it is open. */
@@ -99,6 +101,9 @@ export class Popup extends Component<HTMLDivElement> {
   open(anchor: ComponentBase, options: PopupOpenOptions = {}): void {
     const opening = !this.anchor;
     this.anchor = anchor;
+    const { at } = options;
+    const box = at && rectOf(anchor);
+    this.from = at && box ? { x: at.x - box.left, y: at.y - box.top } : null;
     this.toggle = options.toggle ?? anchor;
     this.returnFocus = options.returnFocus ?? this.toggle;
     const view = windowOf(anchor);
@@ -148,11 +153,11 @@ export class Popup extends Component<HTMLDivElement> {
       this.close('code');
       return;
     }
-    placeBeside(this, this.anchor, this.placement, this.matchWidth);
+    placeBeside(this, this.anchor, this.placement, this.matchWidth, this.from);
   }
 
   private stopFollowing(): void {
-    this.anchor = this.toggle = this.returnFocus = null;
+    this.anchor = this.toggle = this.returnFocus = this.from = null;
     openPopups.delete(this);
     this.stopListening();
   }

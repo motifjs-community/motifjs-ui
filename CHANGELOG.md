@@ -14,6 +14,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   `TileView`, the events of a `Timeline` and the panes and pages of `Splitter`, `SplitContainer`, `MultiView`, `Wizard`
   and `ScrollView`. Only a direct child of the container reaches its edges; in a cell of a `Grid`
   or a `FormLayout` a control keeps its place.
+- `Popup.open(anchor, { at })` opens at a point of the window, such as the pointer's, and keeps that place on the anchor
+  as the page scrolls.
 
 ### Changed
 
@@ -25,6 +27,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - A `Panel` or a `Card` with `flush` gives up its own border, corners and shadow. It kept them.
 - DataGrid: `masterDetail.template` without parameters (`template: () => <Orders />`) is the template. It was taken for a
   getter, so the rows had no details and nothing said why.
+- DataGrid: a right click opens the row menu at the pointer. It opened under the end of the cell, far from the pointer in a
+  wide one. A click on the same cell closes the menu now; the menu key still opens it at the cell.
 - `Scheduler`: a template without parameters (`dateCellTemplate: () => <Header />`), on the scheduler or on a view, is the
   template, and so is a `factory` of `TabDocumentManager`. Both failed with "is not a function". A function that gives the
   template or `null` is still followed, and `functionValue` tells them apart in your own controls too.

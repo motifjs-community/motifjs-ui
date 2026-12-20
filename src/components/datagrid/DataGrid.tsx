@@ -9,7 +9,7 @@ import { uiLocale } from '../../core/ui-locale';
 import { onReState } from '../../core/on-re-state';
 import { focusFirstIn, focusGoesInto, focusOn, focusPast, focusStopIn, holdsFocus, isFocused, releaseFocus, windowHasFocus } from '../../core/focus';
 import { writeClipboard } from '../../core/clipboard';
-import { boxOf, isRendered, isRtl, measure, measureNow, onLayout, rectOf, reveal, scrollOf, styleOf, textWidths } from '../../core/measure';
+import { boxOf, isRendered, isRtl, measure, measureNow, onLayout, rectOf, reveal, scrollOf, styleOf, textWidths, type Point } from '../../core/measure';
 import { checkMark, dismissMark, pencilMark, trashMark, undoMark } from '../../core/glyphs';
 import { fillTemplate } from '../../core/fill-template';
 import { nextId } from '../../core/next-id';
@@ -4771,17 +4771,24 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
     const field = group?.node?.field ?? at?.field ?? '';
     // A data row's menu belongs to that row: it becomes the active one (the selection stays).
     if (!group && !footer && index !== this.model.state.activeRow) this.navigate(index, field, { reveal: false });
-    if (this.openRowMenu(index, field, cell)) e.preventDefault();
+    // Sent by a key, it has no point: the menu opens at the cell.
+    const fromKeys = e.button !== 2 && e.clientX === 0 && e.clientY === 0;
+    if (this.openRowMenu(index, field, cell, fromKeys ? null : { x: e.clientX, y: e.clientY })) e.preventDefault();
   }
 
-  /** A row's menu: the row's actions, and what `onContextMenuPreparing` makes of them. Returns whether it opened. */
-  private openRowMenu(index: number, field: string, anchor: ComponentBase): boolean {
+  /**
+   * A row's menu: the row's actions, and what `onContextMenuPreparing` makes of them. It opens at the pointer (`at`), or
+   * at the cell for a key. Returns whether it opened.
+   */
+  private openRowMenu(index: number, field: string, anchor: ComponentBase, at: Point | null = null): boolean {
     const { model } = this;
     const row = model.groupAt(index) || model.footerAt(index) ? undefined : model.rowAt(index);
     const own = row !== undefined && !model.state.busy ? untracked(() => this.actionMenuItems(row)) : [];
     const items = this.prepareMenu('row', field, index, row, own);
     if (!items?.length) return false;
-    this.moreMenu.open(items, anchor, model.text('gridRowMenu'));
+    const label = model.text('gridRowMenu');
+    if (at) this.moreMenu.openAt(at, items, anchor, label);
+    else this.moreMenu.open(items, anchor, label);
     return true;
   }
 

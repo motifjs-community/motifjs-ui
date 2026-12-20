@@ -36,6 +36,22 @@ describe('Popup', () => {
     popup.close();
   });
 
+  it('opens at a point of its anchor and keeps the point there', () => {
+    const { popup } = openPopup();
+    const anchor = new Component<HTMLDivElement>('div');
+    anchor.build();
+    document.body.append(anchor.element);
+    anchor.element.getBoundingClientRect = () => new DOMRect(100, 50, 300, 30);
+    popup.open(anchor, { at: { x: 340, y: 60 } });
+    expect(vi.mocked(placeBeside).mock.lastCall?.[4]).toEqual({ x: 240, y: 10 });
+    popup.place();
+    expect(vi.mocked(placeBeside).mock.lastCall?.[4]).toEqual({ x: 240, y: 10 });
+    // Opened beside the anchor again, it forgets the point.
+    popup.open(anchor);
+    expect(vi.mocked(placeBeside).mock.lastCall?.[4]).toBe(null);
+    popup.close();
+  });
+
   it('follows its anchor when the page scrolls', async () => {
     const { popup } = openPopup();
     document.dispatchEvent(new Event('scroll'));
