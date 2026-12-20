@@ -55,5 +55,6 @@
   "Sets focus on the item's header.": "Focus'u item'ın header'ına verir.",
   "Occurs before the user opens or closes an item. `e`: `{ item, index, cancel, source, event? }`. Set `e.cancel = true` to keep the current state.": "Kullanıcı bir item'ı açmadan ya da kapatmadan önce tetiklenir. `e`: `{ item, index, cancel, source, event? }`. Mevcut durumu korumak için `e.cancel = true` yapın.",
   "Occurs after an item opens or closes. `e`: `{ item, index, byUser, source }`.": "Bir item açıldıktan ya da kapandıktan sonra tetiklenir. `e`: `{ item, index, byUser, source }`.",
-  "The accordion has no strings of its own, so it adds nothing to `uiLocale`.": "Accordion'un kendine ait string'i yoktur; `uiLocale`'e bir şey eklemez."
+  "The accordion has no strings of its own, so it adds nothing to `uiLocale`.": "Accordion'un kendine ait string'i yoktur; `uiLocale`'e bir şey eklemez.",
+  "A control with `flush` in an item sits on the edges of its section, over the padding (see [Control](/control#flush)).": "Item'daki `flush` verilmiş control, padding'in üstüne, bölümün kenarlarına oturur (bkz. [Control](/control#flush))."
 }

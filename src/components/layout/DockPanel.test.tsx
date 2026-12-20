@@ -96,6 +96,31 @@ describe('DockPanel', () => {
     expect(dock.element.style.gridTemplateColumns).toBe('minmax(0, 1fr)');
   });
 
+  it('tells each child which edges of the panel it reaches', async () => {
+    let dock!: DockPanel;
+    let header!: Panel;
+    let sidebar!: Panel;
+    page(
+      <DockPanel ref={(d: DockPanel) => (dock = d)}>
+        <Panel ref={(p: Panel) => (header = p)} dock="top" text="Header" />
+        <Panel ref={(p: Panel) => (sidebar = p)} dock="start" text="Sidebar" />
+        <Panel dock="bottom" text="Status" />
+        <Panel text="Content" />
+        <Button dock="float" text="Help" right={16} bottom={16} />
+      </DockPanel>,
+    );
+    await tick();
+    const edges = () => Array.from(dock.element.children, (el) => (el as HTMLElement).dataset.mxEdges);
+    // The sidebar is under the header, the status bar beside the sidebar; a child over the others is placed by its anchors.
+    expect(edges()).toEqual(['top end start', 'bottom start', 'end bottom', 'end', undefined]);
+
+    dock.setDock(sidebar, 'end');
+    expect(edges()).toEqual(['top end start', 'end bottom', 'bottom start', 'start', undefined]);
+    await dock.controls.detach(header);
+    expect(header.element.dataset.mxEdges).toBe(undefined);
+    expect(edges()).toEqual(['top end bottom', 'bottom start', 'top start', undefined]);
+  });
+
   it('anchors float children programmatically', async () => {
     const dock = new DockPanel();
     const help = new Button({ text: 'Help', dock: 'float' });

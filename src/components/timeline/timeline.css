@@ -69,6 +69,24 @@
         min-inline-size: 0;
     }
 
+    /* The content is last in an event's card, or in the detail under the line: a `flush` control in it sits on the
+       card's sides and its bottom. */
+    .mx-timeline__card > .mx-timeline__content {
+        --_pad-inline-end: var(--_timeline-card-padding, 0px);
+        --_pad-block-end: var(--_timeline-card-padding, 0px);
+        --_pad-inline-start: var(--_timeline-card-padding, 0px);
+    }
+
+    .mx-timeline__detail > .mx-timeline__content {
+        --_pad-inline-end: var(--_timeline-detail-padding, 0px);
+        --_pad-block-end: var(--_timeline-detail-padding, 0px);
+        --_pad-inline-start: var(--_timeline-detail-padding, 0px);
+    }
+
+    :is(.mx-timeline__card, .mx-timeline__detail):has(> .mx-timeline__content > [data-flush]) {
+        overflow: clip;
+    }
+
     .mx-timeline__date,
     .mx-timeline__title,
     .mx-timeline__description {

@@ -71,6 +71,9 @@ import { Drawer, type DrawerSide, type DrawerMode } from '@motifx-community/ui';
         <p>
           <Rich text="Bind it with `x-model`, or open it with `open()` and `show(host)` as with a bottom sheet. Over the page, it opens in the top layer as a modal with a scrim." />
         </p>
+        <p>
+          <Rich text="A control with `flush` in the content sits on its edges, over the padding and under the title (see [Control](/control#flush))." />
+        </p>
         <Example files={code('Navigation.tsx')}>
           <Navigation />
         </Example>

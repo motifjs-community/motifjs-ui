@@ -29,9 +29,10 @@ export interface ControlProps {
   tabIndex?: Bind<number>;
   /**
    * `true`: what holds the control is its frame, so it draws none of its own, wherever it stands (a list box keeps no
-   * room for one either). A `Card`, a `Panel`, a `GroupBox` and an `MxForm` also set it on their edges, over their
-   * padding: on the sides, at the top when it comes first and at the bottom when it comes last; anywhere else the
-   * component that holds it places it. The default is `false`.
+   * room for one either). A container also sets it on its edges, over its padding: on the sides, at the top when it
+   * comes first and at the bottom when it comes last (`Card`, `Panel`, `GroupBox`, `Stack`, `DockPanel`, `MxForm`,
+   * `Tabs`, `TabDocumentManager`, `Accordion`, `Popover`, `Drawer`, `BottomSheet`, a grid's row details, a tile, an
+   * event of a `Timeline`, a pane or a page); in the cells of a `Grid` or a `FormLayout` it keeps its place. The default is `false`.
    */
   flush?: Bind<boolean>;
 }

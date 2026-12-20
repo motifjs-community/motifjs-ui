@@ -104,7 +104,31 @@
     }
 
     .mx-popover__body {
+        --_pad-block-start: var(--_popover-body-padding, 0px);
+        --_pad-inline-end: var(--_popover-body-padding, 0px);
+        --_pad-block-end: var(--_popover-body-padding, 0px);
+        --_pad-inline-start: var(--_popover-body-padding, 0px);
         min-inline-size: 0;
+    }
+
+    /* The browser gives an element with `popover` a padding of 0.25em: a `flush` control goes over that as well. */
+    .mx-popover:has(> .mx-popover__body > [data-flush]) {
+        padding: 0;
+    }
+
+    /* The popover cannot clip (its arrow stands outside it), so the body does, in the corners inside the frame: the
+       bottom ones, and the top ones where it has no header above it. */
+    .mx-popover__body:has(> [data-flush]) {
+        --_corner: max(0px, var(--_popover-surface-radius, 0px) - var(--_popover-surface-border-width, 0px));
+
+        overflow: clip;
+        border-end-start-radius: var(--_corner);
+        border-end-end-radius: var(--_corner);
+    }
+
+    .mx-popover__arrow + .mx-popover__body:has(> [data-flush]) {
+        border-start-start-radius: var(--_corner);
+        border-start-end-radius: var(--_corner);
     }
 
     @keyframes mx-popover-in {

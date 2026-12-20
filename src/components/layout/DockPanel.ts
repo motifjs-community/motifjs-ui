@@ -134,6 +134,7 @@ export class DockPanel extends Control<HTMLDivElement, DockPanelProps> {
     let [t, b, s, e] = [0, 0, 0, 0];
     children.forEach((child, i) => {
       const dock = docks[i];
+      put(child, 'data-mx-edges', this.edgesOf(dock, dock === 'fill' ? [tops, ends, bottoms, starts] : [t, e, b, s]));
       const across = (from: number, to: number) => `${from + 1} / ${-(to + 1)}`;
       let row = '';
       let column = '';
@@ -150,8 +151,19 @@ export class DockPanel extends Control<HTMLDivElement, DockPanelProps> {
     });
   }
 
+  /**
+   * The edges of the panel a child reaches, for a `flush` one: its own and those beside it (a `fill` child's all four),
+   * but where one docked before it stands between (`taken`: how many do, at the top, the end, the bottom and the start).
+   */
+  private edgesOf(dock: Dock, taken: readonly number[]): string | null {
+    if (dock === 'float') return null;
+    const far = { top: 'bottom', bottom: 'top', start: 'end', end: 'start', fill: '' }[dock];
+    return (['top', 'end', 'bottom', 'start'] as const).filter((side, i) => side !== far && !taken[i]).join(' ') || null;
+  }
+
   private clear(child: ComponentBase): void {
     put(child, 'data-mx-dock', null);
+    put(child, 'data-mx-edges', null);
     for (const name of ['grid-row', 'grid-column', ...Object.values(FACING), ...ANCHORS.map(([, css]) => css)]) this.write(child, name, '');
   }
 

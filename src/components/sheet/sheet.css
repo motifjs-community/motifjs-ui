@@ -90,6 +90,11 @@
     user-select: none;
   }
 
+  /* A `flush` control in the body may lie in the panel's corners. */
+  .mx-bottom-sheet__panel:has(> .mx-bottom-sheet__body > [data-flush]) {
+    overflow: clip;
+  }
+
   /* The handle: a slider for the keys, a grip for the finger and the mouse. */
   .mx-bottom-sheet__handle {
     display: flex;
@@ -131,6 +136,10 @@
   }
 
   .mx-bottom-sheet__body {
+    --_pad-block-start: var(--_sheet-body-padding, 0px);
+    --_pad-inline-end: var(--_sheet-body-padding, 0px);
+    --_pad-block-end: var(--_sheet-body-padding, 0px);
+    --_pad-inline-start: var(--_sheet-body-padding, 0px);
     flex: 1 1 auto;
     min-block-size: 0;
     overflow: auto;

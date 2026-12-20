@@ -307,9 +307,18 @@
   }
 
   :where(.mx-tabs > .mx-tabs__panels) > .mx-tabs__panel {
+    --_pad-block-start: var(--_tabs-panel-padding, 0px);
+    --_pad-inline-end: var(--_tabs-panel-padding, 0px);
+    --_pad-block-end: var(--_tabs-panel-padding, 0px);
+    --_pad-inline-start: var(--_tabs-panel-padding, 0px);
     flex: 1 1 auto;
     min-block-size: 0;
     overflow: auto;
+  }
+
+  .mx-tabs[data-variant='pill']:is([data-placement='top'], [data-placement='bottom']) > .mx-tabs__panels > .mx-tabs__panel {
+    --_pad-inline-end: var(--_tabs-panel-pill-across-padding-inline, var(--_tabs-panel-padding, 0px));
+    --_pad-inline-start: var(--_tabs-panel-pill-across-padding-inline, var(--_tabs-panel-padding, 0px));
   }
 
   /* A panel that holds only a part that scrolls by itself (a grid, a tree, a scroll view …) gives it all its room: no
@@ -321,6 +330,10 @@
       .mx-split-container, .mx-dock-panel, .mx-tile-view, .mx-panel[data-scroll]
     )
   ) {
+    --_pad-block-start: 0px;
+    --_pad-inline-end: 0px;
+    --_pad-block-end: 0px;
+    --_pad-inline-start: 0px;
     display: flex;
     flex-direction: column;
     padding-block: 0;
@@ -334,6 +347,8 @@
       .mx-split-container, .mx-dock-panel, .mx-tile-view, .mx-panel[data-scroll]
     )
   ) {
+    --_pad-inline-end: 0px;
+    --_pad-inline-start: 0px;
     padding-inline: 0;
   }
 

@@ -190,6 +190,9 @@ import { Stack, Grid, Panel, GroupBox, DockPanel, SplitContainer, type LayoutSpa
         <p>
           <Rich text="A row or column with a gap. `align` positions children across the direction, and `justify` positions them along it. `wrap` starts a new line when they do not fit, and a child with `grow` takes the free space." />
         </p>
+        <p>
+          <Rich text="A child with `flush` sits on the edges it reaches, over the padding (see [Control](/control#flush))." />
+        </p>
         <Example files={code('StackOptions.tsx')} stack>
           <StackOptions />
         </Example>
@@ -251,6 +254,9 @@ import { Stack, Grid, Panel, GroupBox, DockPanel, SplitContainer, type LayoutSpa
       <Section anchor="dock" title="DockPanel">
         <p>
           <Rich text="Children dock to the edges in the order they appear: `top`, `bottom`, `start` and `end` (the last two follow the reading direction), and `fill` takes the remaining space. A `float` child sits over the others at its own `left`, `top`, `right` and `bottom`. The layout uses CSS grid, so no code runs when the size changes." />
+        </p>
+        <p>
+          <Rich text="A child with `flush` sits on the edges it reaches, over the padding (see [Control](/control#flush))." />
         </p>
         <Example title="Application shell" files={code('AppShell.tsx')} stack>
           <AppShell />

@@ -38,6 +38,10 @@
     }
 
     .mx-tile-view__tile {
+        --_pad-block-start: var(--_tile-view-tile-padding, 0px);
+        --_pad-inline-end: var(--_tile-view-tile-padding, 0px);
+        --_pad-block-end: var(--_tile-view-tile-padding, 0px);
+        --_pad-inline-start: var(--_tile-view-tile-padding, 0px);
         position: relative;
         display: flex;
         flex-direction: column;

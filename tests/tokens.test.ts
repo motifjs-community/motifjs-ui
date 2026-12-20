@@ -353,8 +353,9 @@ describe('kit CSS', () => {
     expect(imports[0]).toBe('@motifx-community/design-system/styles.css');
     for (const spec of imports.slice(1)) expect(spec.startsWith('.'), spec).toBe(true);
     expect(imports).toContain('../generated/slots.css');
-    // The units' paint after every component (their CSS only places the units), the places last.
-    expect(imports.slice(-2)).toEqual(['../generated/units.css', '../generated/places.css']);
+    // The units' paint after every component (their CSS only places the units), then the places, and last what a
+    // `flush` control gives up of that paint.
+    expect(imports.slice(-3)).toEqual(['../generated/units.css', '../generated/places.css', './flush.css']);
     // Nothing but imports: a rule between them would break postcss-import in the app's bundler.
     const statements = index
       .replace(/\/\*[\s\S]*?\*\//g, '')

@@ -165,6 +165,9 @@ import { TabDocument, TabDocumentManager } from '@motifx-community/ui';
         <p>
           <Rich text="Every behavior is a prop that accepts a value or a tracked function, and a document's own `closable` and `contentLifetime` take precedence over the manager's. In this example, Alpha cannot be closed and Gamma has unsaved changes." />
         </p>
+        <p>
+          <Rich text="The panel of a document has no padding. A control with `flush` fills it from edge to edge without a frame of its own, also when the content is a `Stack` with `padding` (see [Control](/control#flush))." />
+        </p>
         <Example files={code('Options.tsx', 'contents.tsx')} stack>
           <Options />
         </Example>

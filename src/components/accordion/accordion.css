@@ -118,6 +118,10 @@
   /* No block padding here: a closed row of 0 height would keep it. The space above and
      below the content is drawn inside, where the row clips it. */
   :where(.mx-accordion > .mx-accordion__item > .mx-accordion__region) > .mx-accordion__body {
+    --_pad-block-start: var(--_accordion-content-padding, 0px);
+    --_pad-inline-end: var(--_body-padding);
+    --_pad-block-end: var(--_accordion-content-padding, 0px);
+    --_pad-inline-start: var(--_body-padding);
     min-block-size: 0;
     overflow: hidden;
   }

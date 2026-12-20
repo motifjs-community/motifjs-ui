@@ -116,6 +116,11 @@
     translate: var(--_shift-x, 0px) var(--_shift-y, 0px);
   }
 
+  /* A `flush` control in the body may lie in the panel's corners. */
+  .mx-drawer__panel:has(> .mx-drawer__body > [data-flush]) {
+    overflow: clip;
+  }
+
   .mx-drawer__header {
     display: flex;
     flex: none;
@@ -139,6 +144,10 @@
   }
 
   .mx-drawer__body {
+    --_pad-block-start: var(--_drawer-body-padding, 0px);
+    --_pad-inline-end: var(--_drawer-body-padding, 0px);
+    --_pad-block-end: var(--_drawer-body-padding, 0px);
+    --_pad-inline-start: var(--_drawer-body-padding, 0px);
     flex: 1 1 auto;
     min-block-size: 0;
     overflow: auto;

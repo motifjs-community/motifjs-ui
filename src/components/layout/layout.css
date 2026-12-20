@@ -9,6 +9,10 @@
 
   .mx-stack {
     --_gap: var(--_layout-gap);
+    --_pad-block-start: 0px;
+    --_pad-inline-end: 0px;
+    --_pad-block-end: 0px;
+    --_pad-inline-start: 0px;
     display: flex;
     flex-direction: column;
     gap: var(--_gap);
@@ -144,6 +148,54 @@
     min-block-size: 0;
   }
 
+  /* A `flush` control sits on the stack's edges over its padding: in a column on the sides, at the top when it comes
+     first and at the bottom when it comes last; in a row at the top and the bottom, at the start when it comes first and
+     at the end when it comes last. Where the lines of a row are not known (it wraps, or stands on the controls' line)
+     it keeps its place. The padding is handed over under a name of the stack's own. */
+  .mx-stack:has(> [data-flush]) {
+    --_in-stack-block-start: var(--_pad-block-start);
+    --_in-stack-inline-end: var(--_pad-inline-end);
+    --_in-stack-block-end: var(--_pad-block-end);
+    --_in-stack-inline-start: var(--_pad-inline-start);
+  }
+
+  .mx-stack > [data-flush] {
+    border-width: 0;
+    border-radius: 0;
+  }
+
+  .mx-stack[data-orientation='vertical'] > [data-flush] {
+    box-sizing: border-box;
+    inline-size: calc(100% + var(--_in-stack-inline-start) + var(--_in-stack-inline-end));
+    max-inline-size: none;
+    margin-inline: calc(-1 * var(--_in-stack-inline-start)) calc(-1 * var(--_in-stack-inline-end));
+  }
+
+  .mx-stack[data-orientation='vertical']:not([data-reverse]) > [data-flush]:first-child,
+  .mx-stack[data-orientation='vertical'][data-reverse] > [data-flush]:last-child {
+    margin-block-start: calc(-1 * var(--_in-stack-block-start));
+  }
+
+  .mx-stack[data-orientation='vertical']:not([data-reverse]) > [data-flush]:last-child,
+  .mx-stack[data-orientation='vertical'][data-reverse] > [data-flush]:first-child {
+    margin-block-end: calc(-1 * var(--_in-stack-block-end));
+  }
+
+  .mx-stack[data-orientation='horizontal']:not([data-wrap], [data-line]) > [data-flush] {
+    align-self: stretch;
+    margin-block: calc(-1 * var(--_in-stack-block-start)) calc(-1 * var(--_in-stack-block-end));
+  }
+
+  .mx-stack[data-orientation='horizontal']:not([data-wrap], [data-line], [data-reverse]) > [data-flush]:first-child,
+  .mx-stack[data-orientation='horizontal'][data-reverse]:not([data-wrap], [data-line]) > [data-flush]:last-child {
+    margin-inline-start: calc(-1 * var(--_in-stack-inline-start));
+  }
+
+  .mx-stack[data-orientation='horizontal']:not([data-wrap], [data-line], [data-reverse]) > [data-flush]:last-child,
+  .mx-stack[data-orientation='horizontal'][data-reverse]:not([data-wrap], [data-line]) > [data-flush]:first-child {
+    margin-inline-end: calc(-1 * var(--_in-stack-inline-end));
+  }
+
   /* Grid. */
 
   .mx-grid {
@@ -227,6 +279,11 @@
 
   .mx-panel[data-variant='card']:has(> [data-flush]) {
     --_in-panel-radius: max(0px, var(--_layout-panel-card-radius, 0px) - var(--_layout-panel-card-border-width, 0px));
+  }
+
+  /* On another container's edges itself, the panel has no corners. */
+  .mx-panel[data-flush]:has(> [data-flush]) {
+    --_in-panel-radius: 0px;
   }
 
   .mx-panel > [data-flush] {
@@ -359,6 +416,10 @@
   /* DockPanel. */
 
   .mx-dock-panel {
+    --_pad-block-start: 0px;
+    --_pad-inline-end: 0px;
+    --_pad-block-end: 0px;
+    --_pad-inline-start: 0px;
     position: relative;
     display: grid;
     min-inline-size: 0;
@@ -372,6 +433,36 @@
 
   .mx-dock-panel > [data-mx-dock='float'] {
     position: absolute;
+  }
+
+  /* A `flush` control sits on the edges of the panel it reaches (`data-mx-edges`, written by the panel), over its
+     padding. The padding is handed over under a name of the panel's own. */
+  .mx-dock-panel:has(> [data-flush]) {
+    --_in-dock-block-start: var(--_pad-block-start);
+    --_in-dock-inline-end: var(--_pad-inline-end);
+    --_in-dock-block-end: var(--_pad-block-end);
+    --_in-dock-inline-start: var(--_pad-inline-start);
+  }
+
+  .mx-dock-panel > [data-flush] {
+    border-width: 0;
+    border-radius: 0;
+  }
+
+  .mx-dock-panel > [data-flush][data-mx-edges~='top'] {
+    margin-block-start: calc(-1 * var(--_in-dock-block-start));
+  }
+
+  .mx-dock-panel > [data-flush][data-mx-edges~='end'] {
+    margin-inline-end: calc(-1 * var(--_in-dock-inline-end));
+  }
+
+  .mx-dock-panel > [data-flush][data-mx-edges~='bottom'] {
+    margin-block-end: calc(-1 * var(--_in-dock-block-end));
+  }
+
+  .mx-dock-panel > [data-flush][data-mx-edges~='start'] {
+    margin-inline-start: calc(-1 * var(--_in-dock-inline-start));
   }
 
   /* SplitContainer. */

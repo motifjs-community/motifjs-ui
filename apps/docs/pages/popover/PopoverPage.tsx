@@ -79,6 +79,9 @@ import { Popover } from '@motifx-community/ui';
                 <p>
                     <Rich text="JSX children are the content, and `target` specifies the component it opens next to. Programmatically, `content` sets the content, and `open()`, `close()` and `toggle()` control it. `value` and `x-model` report whether it is open." />
                 </p>
+                <p>
+                    <Rich text="A control with `flush` in the content sits on its edges, over the padding and under the title (see [Control](/control#flush))." />
+                </p>
                 <Example files={code('Basic.tsx')}>
                     <Basic />
                 </Example>

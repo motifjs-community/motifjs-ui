@@ -2,6 +2,7 @@ import { ApiTable, Code, Example, Rich, Section } from '../../shared/doc';
 import { sources } from '../../shared/sources';
 import AddProgrammatically from './examples/AddProgrammatically';
 import EnabledPanel from './examples/EnabledPanel';
+import FlushContainers from './examples/FlushContainers';
 import FlushPicker from './examples/FlushPicker';
 
 const code = sources(import.meta.glob('./examples/*', { query: '?raw', import: 'default', eager: true }));
@@ -73,6 +74,12 @@ const FLUSH = [
   ['Panel', 'A child sits on the panel\'s padding. A panel with a frame (`outline`, `card`) keeps its frame, and the child takes the corners inside it.'],
   ['GroupBox', 'A child sits on the group\'s padding, under the legend when there is one.'],
   ['MxForm', 'A control in the content of a window or a dialog sits on the window\'s edges, under the title bar and over the buttons row. The window clips it.'],
+  ['Stack, DockPanel', 'A child of a `Stack` sits on the sides it reaches: in a column both sides, in a row the top and the bottom, the first and the last child their ends too. A child of a `DockPanel` sits on the edges it is docked to. A `Stack` that wraps, or has `align="control"`, leaves the child in its place.'],
+  ['Tabs', 'A control in a tab sits on the edges of its panel, right under the tabs. The panel\'s `padding` still holds for what stands beside it.'],
+  ['Accordion', 'A control in an item sits on the edges of the section, under the header.'],
+  ['Popover, Drawer, BottomSheet', 'A control in the content sits on the edges of the layer, under its title when there is one. The layer clips it to its corners.'],
+  ['DataGrid, TileView, Timeline', 'A control in the details of a row sits on the edges of the details, one in a tile on the edges of the tile, and one in the content of an event on the sides and the bottom of its card.'],
+  ['TabDocumentManager, Splitter, SplitContainer, MultiView, Wizard, ScrollView', 'The panel of a document, a pane, a view or a page has no padding of its own, so a control with `flush` only drops its frame there. When the content is a `Stack` with `padding`, the control sits on the edges of the stack.'],
 ];
 
 const COST = [
@@ -174,8 +181,11 @@ unread.text = () => \`Unread (\${this.mail.count})\`; // a function is followed
           <Rich text="`flush` sets a control on the edges of the container it stands in, over the container's padding: on the sides, at the top when it comes first and at the bottom when it comes last. Its own frame and corners give way to the container's, so a list or a grid in a card has no second border." />
         </p>
         <ApiTable head={['Container', 'Result']} rows={FLUSH} />
+        <Example files={code('FlushContainers.tsx')} stack>
+          <FlushContainers />
+        </Example>
         <p>
-          <Rich text="Wherever else a control with `flush` stands, what holds it is its frame, and the component that holds it places it. A `ListBox` draws no frame, fill or shadow of its own and keeps no room for one, neither in its border nor in its padding, so its search box and rows line up with what stands beside it (on a container's edges it keeps its padding from the container's frame); a `DataGrid`, `PivotGrid`, `Scheduler`, `Diagram` or `DiagramMap` drops its border and corners. A picker in a `Popover`, for example, gives its list `flush`: the popover is the only frame, and the list lines up with the fields and buttons around it. A container inside the container keeps its own padding: only its own children with `flush` sit on its edges." />
+          <Rich text="Only a direct child of the container reaches its edges. One inside a `Stack` in a tab stays in the stack, so give the stack `flush` as well. In the cells of a `Grid` or a `FormLayout`, and inside any other element, the control keeps its place and only drops its frame. A `ListBox` draws no frame, fill or shadow of its own and keeps no room for one, neither in its border nor in its padding, so its search box and rows line up with what stands beside it (on a container's edges it keeps its padding from the container's frame); a `DataGrid`, `PivotGrid`, `Scheduler`, `Diagram`, `DiagramMap`, `Panel` or `Card` drops its border, corners and shadow. A picker in a `Popover`, for example, holds its list and its buttons in a `Stack` and gives the list `flush`: the popover is the only frame, and the list lines up with the buttons under it. A container inside the container keeps its own padding: only its own children with `flush` sit on its edges." />
         </p>
         <Example files={code('FlushPicker.tsx')}>
           <FlushPicker />

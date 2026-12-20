@@ -1,0 +1,97 @@
+/* `flush`: what holds a control is its frame. After the units, whose paint the control gives up here.
+
+   On the edges of the parts that hold an app's content: a window's content area, the panel of a tab or a
+   document, an accordion's section, the body of a popover, a drawer or a sheet, a row's details, a tile, an event, a
+   pane, a page. The part says its padding in `--_pad-<side>` (none unless its own CSS or `setPadding` says so) and the
+   control sits on the part's edges over it: on the sides, at the top when it comes first, at the bottom when it comes
+   last. Its own frame and corners give way to what holds it. Card, Panel, GroupBox, Stack and DockPanel have rules of
+   their own: their padding is on the container itself or beside other parts. */
+@layer mx.components {
+  /* Wherever it stands, a control that draws its frame on its root drops it. A list box's is in its box (listbox.css). */
+  :is(.mx-data-grid, .mx-pivot-grid, .mx-scheduler, .mx-diagram, .mx-diagram-map, .mx-panel, .mx-card)[data-flush] {
+    border-width: 0;
+    border-radius: 0;
+  }
+
+  :is(.mx-panel, .mx-card)[data-flush] {
+    box-shadow: none;
+  }
+
+  :where(
+    .mx-form__content, .mx-tabs__panel, .mx-tabdocs__panel, .mx-accordion__body,
+    .mx-popover__body, .mx-drawer__body, .mx-bottom-sheet__body, .mx-data-grid__detail-content,
+    .mx-tile-view__tile, .mx-timeline__content, .mx-splitter__pane, .mx-split-container__pane,
+    .mx-multi-view__view, .mx-wizard__page, .mx-scroll-view__content
+  ) {
+    --_pad-block-start: 0px;
+    --_pad-inline-end: 0px;
+    --_pad-block-end: 0px;
+    --_pad-inline-start: 0px;
+  }
+
+  /* Handed over under names of their own, so a control with a padding of its own in `--_pad-*` keeps it. */
+  :is(
+    .mx-form__content, .mx-tabs__panel, .mx-tabdocs__panel, .mx-accordion__body,
+    .mx-popover__body, .mx-drawer__body, .mx-bottom-sheet__body, .mx-data-grid__detail-content,
+    .mx-tile-view__tile, .mx-timeline__content, .mx-splitter__pane, .mx-split-container__pane,
+    .mx-multi-view__view, .mx-wizard__page, .mx-scroll-view__content
+  ):has(> [data-flush]) {
+    --_in-block-start: var(--_pad-block-start);
+    --_in-inline-end: var(--_pad-inline-end);
+    --_in-block-end: var(--_pad-block-end);
+    --_in-inline-start: var(--_pad-inline-start);
+  }
+
+  :is(
+    .mx-form__content, .mx-tabs__panel, .mx-tabdocs__panel, .mx-accordion__body,
+    .mx-popover__body, .mx-drawer__body, .mx-bottom-sheet__body, .mx-data-grid__detail-content,
+    .mx-tile-view__tile, .mx-timeline__content, .mx-splitter__pane, .mx-split-container__pane,
+    .mx-multi-view__view, .mx-wizard__page, .mx-scroll-view__content
+  ) > [data-flush] {
+    box-sizing: border-box;
+    inline-size: calc(100% + var(--_in-inline-start) + var(--_in-inline-end));
+    max-inline-size: none;
+    margin-inline: calc(-1 * var(--_in-inline-start)) calc(-1 * var(--_in-inline-end));
+    border-width: 0;
+    border-radius: 0;
+  }
+
+  :is(
+    .mx-form__content, .mx-tabs__panel, .mx-tabdocs__panel, .mx-accordion__body,
+    .mx-popover__body, .mx-drawer__body, .mx-bottom-sheet__body, .mx-data-grid__detail-content,
+    .mx-tile-view__tile, .mx-timeline__content, .mx-splitter__pane, .mx-split-container__pane,
+    .mx-multi-view__view, .mx-wizard__page, .mx-scroll-view__content
+  ) > [data-flush]:first-child {
+    margin-block-start: calc(-1 * var(--_in-block-start));
+  }
+
+  :is(
+    .mx-form__content, .mx-tabs__panel, .mx-tabdocs__panel, .mx-accordion__body,
+    .mx-popover__body, .mx-drawer__body, .mx-bottom-sheet__body, .mx-data-grid__detail-content,
+    .mx-tile-view__tile, .mx-timeline__content, .mx-splitter__pane, .mx-split-container__pane,
+    .mx-multi-view__view, .mx-wizard__page, .mx-scroll-view__content
+  ) > [data-flush]:last-child {
+    margin-block-end: calc(-1 * var(--_in-block-end));
+  }
+
+  /* A field is a block on the edges, as a stretched one is: on a line of its own it took the line's room under it. */
+  :is(
+    .mx-form__content, .mx-tabs__panel, .mx-tabdocs__panel, .mx-accordion__body,
+    .mx-popover__body, .mx-drawer__body, .mx-bottom-sheet__body, .mx-data-grid__detail-content,
+    .mx-tile-view__tile, .mx-timeline__content, .mx-splitter__pane, .mx-split-container__pane,
+    .mx-multi-view__view, .mx-wizard__page, .mx-scroll-view__content
+  ) > .mx-field[data-flush] {
+    display: flex;
+  }
+
+  /* The part's frame lies right at a list's box, so the list keeps its own padding from it, as on a card (listbox.css). */
+  :is(
+    .mx-form__content, .mx-tabs__panel, .mx-tabdocs__panel, .mx-accordion__body,
+    .mx-popover__body, .mx-drawer__body, .mx-bottom-sheet__body, .mx-data-grid__detail-content,
+    .mx-tile-view__tile, .mx-timeline__content, .mx-splitter__pane, .mx-split-container__pane,
+    .mx-multi-view__view, .mx-wizard__page, .mx-scroll-view__content
+  ) > .mx-list-box[data-flush] {
+    --_ctx-list-box-listbox-box-padding-block: initial;
+    --_ctx-list-box-listbox-box-padding-inline: initial;
+  }
+}

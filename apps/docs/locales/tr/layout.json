@@ -136,5 +136,6 @@
   "Occurs when the content is shown or hidden. `e`: `{ collapsed, byUser, source }`.": "İçerik gösterildiğinde ya da gizlendiğinde tetiklenir. `e`: `{ collapsed, byUser, source }`.",
   "`ChildSettings`, which reads a child's settings from its props and tracks children added later, is exported for use in your own containers.": "Bir child'ın ayarlarını prop'larından okuyan ve sonradan eklenen child'ları izleyen `ChildSettings`, kendi container'larınızda kullanabilmeniz için export edilir.",
   "A child with `flush` sits on the panel's edges over its padding. A panel with a frame keeps it, and the child takes the corners inside it (see [Control](/control#flush)).": "`flush` verilmiş child, panel'in padding'inin üstüne, kenarlarına oturur. Çerçeveli panel çerçevesini korur; child onun içindeki köşeleri alır (bkz. [Control](/control#flush)).",
-  "A child with `flush` sits on the group's edges over its padding, under the title (see [Control](/control#flush)).": "`flush` verilmiş child, grubun padding'inin üstüne, kenarlarına oturur; başlığın altında kalır (bkz. [Control](/control#flush))."
+  "A child with `flush` sits on the group's edges over its padding, under the title (see [Control](/control#flush)).": "`flush` verilmiş child, grubun padding'inin üstüne, kenarlarına oturur; başlığın altında kalır (bkz. [Control](/control#flush)).",
+  "A child with `flush` sits on the edges it reaches, over the padding (see [Control](/control#flush)).": "`flush` verilmiş child, padding'in üstüne, değdiği kenarlara oturur (bkz. [Control](/control#flush))."
 }

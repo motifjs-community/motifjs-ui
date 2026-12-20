@@ -6,8 +6,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- `flush` works in every container, as it does in a `Card`: the control sits on the container's edges over its padding
+  and gives up its own frame, and what stands beside it keeps the padding. New are `Tabs`, `TabDocumentManager`,
+  `Accordion`, `Popover`, `Drawer`, `BottomSheet`, `Stack`, `DockPanel`, the details of a `DataGrid` row, the tiles of a
+  `TileView`, the events of a `Timeline` and the panes and pages of `Splitter`, `SplitContainer`, `MultiView`, `Wizard`
+  and `ScrollView`. Only a direct child of the container reaches its edges; in a cell of a `Grid`
+  or a `FormLayout` a control keeps its place.
+
+### Changed
+
+- A control with `flush` that was already directly in one of these containers kept its place inside the padding; it
+  sits on the edges now. To keep it inside, put it in a `Stack`.
+
 ### Fixed
 
+- A `Panel` or a `Card` with `flush` gives up its own border, corners and shadow. It kept them.
 - `HtmlEditor`: when the theme changes, the text's own colors change with it. They kept the old theme's until the
   background had faded to the new one, so dark text was hard to read on a dark background for that time.
 

@@ -151,6 +151,9 @@ import { Tabs, Tab } from '@motifx-community/ui';
         <p>
           <Rich text="In tabs given a height, the shown panel fills the room under the strip, and content longer than the panel scrolls inside it, so the scroll bar stands at the panel's edge. A panel that holds only a part that scrolls by itself (`DataGrid`, `PivotGrid`, `TreeView`, `ScrollView`, `Scheduler`, `Chat`, `Diagram`, `TabDocumentManager`, `SplitContainer`, `DockPanel`, `TileView` or a scrolling `Panel`) drops its padding and gives the part all its room, so the part's own scroll bar is at the edge too. `padding` on the tabs or on a tab sets the space for any content and takes precedence." />
         </p>
+        <p>
+          <Rich text="With other content beside it, or in tabs without a height, a control with `flush` sits on the panel's edges over the padding, right under the tabs, and what stands beside it keeps the padding (see [Control](/control#flush))." />
+        </p>
         <Example files={code('FillingPanels.tsx')} stack>
           <FillingPanels />
         </Example>

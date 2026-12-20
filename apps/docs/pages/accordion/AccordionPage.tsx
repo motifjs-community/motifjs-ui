@@ -104,6 +104,9 @@ import { Accordion, AccordionItem } from '@motifx-community/ui';
         <p>
           <Rich text="The children of an `<AccordionItem>` are its section. `value` lists the keys of the open items, and `x-model` provides two-way binding. When you create the component with `new`, add and remove items programmatically." />
         </p>
+        <p>
+          <Rich text="A control with `flush` in an item sits on the edges of its section, over the padding (see [Control](/control#flush))." />
+        </p>
         <Example files={code('Programmatic.tsx')} stack>
           <Programmatic />
         </Example>

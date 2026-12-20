@@ -107,3 +107,5 @@
 /* The units' paint comes after the components: their CSS only places the units. */
 @import '../generated/units.css';
 @import '../generated/places.css';
+/* A `flush` control gives up what the units paint around it. */
+@import './flush.css';

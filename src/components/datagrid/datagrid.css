@@ -703,6 +703,14 @@
     overflow: auto;
   }
 
+  /* The cell's padding lies around its content: a `flush` control in it sits on the cell's edges (flush.css). */
+  .mx-data-grid__detail-content {
+    --_pad-block-start: var(--_datagrid-detail-cell-padding, 0px);
+    --_pad-inline-end: var(--_datagrid-detail-cell-padding, 0px);
+    --_pad-block-end: var(--_datagrid-detail-cell-padding, 0px);
+    --_pad-inline-start: var(--_datagrid-detail-cell-padding, 0px);
+  }
+
   /* The adaptive detail: the hidden columns' titles and values under the row, on the rows' own
      background; the "…" cell that opens it. */
   .mx-data-grid__adaptive-cell {

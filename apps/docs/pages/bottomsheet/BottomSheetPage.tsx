@@ -105,6 +105,9 @@ import { BottomSheet, type BottomSheetDetent } from '@motifx-community/ui';
         <p>
           <Rich text="In JSX, `x-model` opens and closes it based on state. Programmatically, `show(host)` adds it to a component and disposes it on close, and `open()` and `close()` work on a sheet that stays in place. Without a `container`, it opens over the whole page in the browser's top layer." />
         </p>
+        <p>
+          <Rich text="A control with `flush` in the content sits on its edges, over the padding and under the title (see [Control](/control#flush))." />
+        </p>
         <Example files={code('JsxAndCode.tsx')}>
           <JsxAndCode />
         </Example>
