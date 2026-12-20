@@ -91,7 +91,7 @@ const A11Y = [
   ['Image handles', "For the pointer, and hidden from screen readers: the image dialog's width gives the same from the keyboard."],
   ['Menus', 'The text style, font, size, alignment and table items open menus; the choice that holds is checked.'],
   ['Dialogs', 'The link, image, table and color dialogs are a `role="dialog"` named by their command. Escape closes them, and focus returns to the text.'],
-  ['Colors', 'The color dialog is a [ColorPicker](/colorpicker): its preset colors are buttons named by their color, and its area, strips and inputs work from the keyboard. A color command shows the color of the selection as a line under its glyph, framed so that any color shows.'],
+  ['Colors', 'The color dialog is a [ColorPicker](/colorbox): its preset colors are buttons named by their color, and its area, strips and inputs work from the keyboard. A color command shows the color of the selection as a line under its glyph, framed so that any color shows.'],
   ['Errors', '`aria-invalid="true"`. The message is a polite live region.'],
   ['Required', '`aria-required="true"`. The indicator after the label is hidden from screen readers.'],
 ];
