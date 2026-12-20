@@ -1,6 +1,6 @@
 # Popover
 
-> Feedback · @motifx-community/ui 0.1.0-beta.30
+> Feedback · @motifx-community/ui 0.1.0-beta.31
 
 Displays content next to a related element, such as a title, a close button, a form or a card. It opens on click or on hover, follows its target, and points to it with an arrow where the design language includes one.
 
@@ -13,6 +13,8 @@ import { Popover } from '@motifx-community/ui';
 ## Declarative and programmatic
 
 JSX children are the content, and `target` specifies the component it opens next to. Programmatically, `content` sets the content, and `open()`, `close()` and `toggle()` control it. `value` and `x-model` report whether it is open.
+
+A control with `flush` in the content sits on its edges, over the padding and under the title (see [Control](control.md#flush)).
 
 ```tsx
 import { reactive, type Component } from '@motifx/core';

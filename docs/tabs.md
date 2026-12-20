@@ -1,6 +1,6 @@
 # Tabs
 
-> Navigation · @motifx-community/ui 0.1.0-beta.30
+> Navigation · @motifx-community/ui 0.1.0-beta.31
 
 Tabs display one panel at a time below a tab strip. You can define them in JSX or programmatically, and they support closable tabs, icons and badges, scroll buttons when tabs overflow, four placements, and panels that are created on first display.
 
@@ -137,6 +137,8 @@ export default function ManyTabs() {
 ## Filling the panel
 
 In tabs given a height, the shown panel fills the room under the strip, and content longer than the panel scrolls inside it, so the scroll bar stands at the panel's edge. A panel that holds only a part that scrolls by itself (`DataGrid`, `PivotGrid`, `TreeView`, `ScrollView`, `Scheduler`, `Chat`, `Diagram`, `TabDocumentManager`, `SplitContainer`, `DockPanel`, `TileView` or a scrolling `Panel`) drops its padding and gives the part all its room, so the part's own scroll bar is at the edge too. `padding` on the tabs or on a tab sets the space for any content and takes precedence.
+
+With other content beside it, or in tabs without a height, a control with `flush` sits on the panel's edges over the padding, right under the tabs, and what stands beside it keeps the padding (see [Control](control.md#flush)).
 
 ```tsx
 import { DataGrid, Tab, Tabs } from '@motifx-community/ui';

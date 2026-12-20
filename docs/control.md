@@ -1,6 +1,6 @@
 # Control
 
-> Foundations · @motifx-community/ui 0.1.0-beta.30
+> Foundations · @motifx-community/ui 0.1.0-beta.31
 
 `Control` is the base class of every control in the package. It provides the same `text`, `enabled`, `visible` and `tabStop` properties and the same focus methods, whether a control is declared in JSX and bound to state or created with `new` and changed programmatically.
 
@@ -121,8 +121,73 @@ export default function EnabledPanel() {
 | `Panel` | A child sits on the panel's padding. A panel with a frame (`outline`, `card`) keeps its frame, and the child takes the corners inside it. |
 | `GroupBox` | A child sits on the group's padding, under the legend when there is one. |
 | `MxForm` | A control in the content of a window or a dialog sits on the window's edges, under the title bar and over the buttons row. The window clips it. |
+| `Stack, DockPanel` | A child of a `Stack` sits on the sides it reaches: in a column both sides, in a row the top and the bottom, the first and the last child their ends too. A child of a `DockPanel` sits on the edges it is docked to. A `Stack` that wraps, or has `align="control"`, leaves the child in its place. |
+| `Tabs` | A control in a tab sits on the edges of its panel, right under the tabs. The panel's `padding` still holds for what stands beside it. |
+| `Accordion` | A control in an item sits on the edges of the section, under the header. |
+| `Popover, Drawer, BottomSheet` | A control in the content sits on the edges of the layer, under its title when there is one. The layer clips it to its corners. |
+| `DataGrid, TileView, Timeline` | A control in the details of a row sits on the edges of the details, one in a tile on the edges of the tile, and one in the content of an event on the sides and the bottom of its card. |
+| `TabDocumentManager, Splitter, SplitContainer, MultiView, Wizard, ScrollView` | The panel of a document, a pane, a view or a page has no padding of its own, so a control with `flush` only drops its frame there. When the content is a `Stack` with `padding`, the control sits on the edges of the stack. |
 
-Wherever else a control with `flush` stands, what holds it is its frame, and the component that holds it places it. A `ListBox` draws no frame, fill or shadow of its own and keeps no room for one, neither in its border nor in its padding, so its search box and rows line up with what stands beside it (on a container's edges it keeps its padding from the container's frame); a `DataGrid`, `PivotGrid`, `Scheduler`, `Diagram` or `DiagramMap` drops its border and corners. A picker in a `Popover`, for example, gives its list `flush`: the popover is the only frame, and the list lines up with the fields and buttons around it. A container inside the container keeps its own padding: only its own children with `flush` sit on its edges.
+```tsx
+import { reactive } from '@motifx/core';
+import { Accordion, AccordionItem, Button, DataGrid, ListBox, Popover, Stack, Tab, Tabs } from '@motifx-community/ui';
+
+const people = ['Ada Lovelace', 'Grace Hopper', 'Alan Turing'];
+
+const rows = [
+  { id: 1, city: 'İzmir', orders: 42 },
+  { id: 2, city: 'Ankara', orders: 37 },
+  { id: 3, city: 'Bursa', orders: 18 }
+];
+
+/** The same grid in every container: `flush` sets it on the container's edges, without a frame of its own. */
+function Orders() {
+  return (
+    <DataGrid
+      flush
+      rows={rows}
+      rowKey="id"
+      label="Orders by city"
+      columns={[
+        { field: 'city', title: 'City', flex: 1 },
+        { field: 'orders', title: 'Orders', type: 'number', width: 90 }
+      ]}
+    />
+  );
+}
+
+/** A grid on the edges of a tab, an accordion's section and a popover; the text beside it keeps their padding. */
+export default function FlushContainers() {
+  const s = reactive({ open: false, person: 'Grace Hopper' as string | null });
+  let button!: Button;
+
+  return (
+    <Stack gap="lg" class="ctl-flush-containers">
+      <Tabs label="Sales">
+        <Tab title="Orders">
+          <Orders />
+          <p>Three cities, 97 orders this week.</p>
+        </Tab>
+        <Tab title="Team">
+          <ListBox flush label="Person" labelMode="hidden" items={people} x-model={() => s.person} />
+        </Tab>
+      </Tabs>
+      <Accordion>
+        <AccordionItem title="Orders" expanded>
+          <Orders />
+          <p>Three cities, 97 orders this week.</p>
+        </AccordionItem>
+      </Accordion>
+      <Button ref={(b: Button) => (button = b)} text="Orders in a popover" variant="outline" />
+      <Popover target={() => button} title="Orders" width="18rem" x-model={() => s.open}>
+        <Orders />
+      </Popover>
+    </Stack>
+  );
+}
+```
+
+Only a direct child of the container reaches its edges. One inside a `Stack` in a tab stays in the stack, so give the stack `flush` as well. In the cells of a `Grid` or a `FormLayout`, and inside any other element, the control keeps its place and only drops its frame. A `ListBox` draws no frame, fill or shadow of its own and keeps no room for one, neither in its border nor in its padding, so its search box and rows line up with what stands beside it (on a container's edges it keeps its padding from the container's frame); a `DataGrid`, `PivotGrid`, `Scheduler`, `Diagram`, `DiagramMap`, `Panel` or `Card` drops its border, corners and shadow. A picker in a `Popover`, for example, holds its list and its buttons in a `Stack` and gives the list `flush`: the popover is the only frame, and the list lines up with the buttons under it. A container inside the container keeps its own padding: only its own children with `flush` sit on its edges.
 
 ```tsx
 import { reactive } from '@motifx/core';

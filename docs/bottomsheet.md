@@ -1,6 +1,6 @@
 # BottomSheet
 
-> Navigation · @motifx-community/ui 0.1.0-beta.30
+> Navigation · @motifx-community/ui 0.1.0-beta.31
 
 A panel that slides up from the bottom of the page or a container and stops at set heights: peek, half, full, the height of its content, or custom values. Users can drag it by its handle and title, flick it, and swipe down to close it. It can be modal or non-modal, and the back button closes it on phones.
 
@@ -13,6 +13,8 @@ import { BottomSheet, type BottomSheetDetent } from '@motifx-community/ui';
 ## Declarative and programmatic
 
 In JSX, `x-model` opens and closes it based on state. Programmatically, `show(host)` adds it to a component and disposes it on close, and `open()` and `close()` work on a sheet that stays in place. Without a `container`, it opens over the whole page in the browser's top layer.
+
+A control with `flush` in the content sits on its edges, over the padding and under the title (see [Control](control.md#flush)).
 
 ```tsx
 import { reactive } from '@motifx/core';

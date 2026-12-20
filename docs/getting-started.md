@@ -55,7 +55,27 @@ part of the page):
 - `data-theme`: `light`, `dark`, `high-contrast`; without it the system's preference.
 - `data-density`: `compact`; without it the regular one.
 
-Restyle by overriding design-system tokens (`--mx-*`) after the kit's stylesheet, e.g. `:root { --mx-color-accent-solid: #8764b8; }`.
+Restyle by overriding design-system tokens (`--mx-*`) after the kit's stylesheet. Each value holds the light and the dark
+color; the selector leaves high contrast alone, which a plain `:root` would override too:
+
+```css
+/* after styles.css */
+@media (forced-colors: none) {
+  :root:not([data-theme='high-contrast']),
+  [data-theme='light'],
+  [data-theme='dark'] {
+    --mx-color-accent-solid: light-dark(#0f6b6b, #6fd3cb);
+    --mx-color-accent-solid-hover: light-dark(#0d6060, #83dcd5);
+    --mx-color-accent-solid-pressed: light-dark(#0b5454, #5fc4bc);
+    --mx-color-accent-on-solid: light-dark(#ffffff, #06302e);
+    --mx-color-accent-fg: light-dark(#0b5c5c, #8fe0da);
+    --mx-color-accent-subtle: light-dark(#d3e9e7, #17403e);
+    --mx-color-accent-on-subtle: light-dark(#0b5454, #b5ece8);
+  }
+}
+```
+
+More, with corners, fonts, single components and gradients: the docs page "Your own theme" (`theming.md`).
 
 ## The kit's language
 

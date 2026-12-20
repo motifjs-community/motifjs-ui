@@ -1,6 +1,6 @@
 # @motifx-community/ui
 
-> UI components for MotifJS (@motifx/core) on the MotifJS design system. Version 0.1.0-beta.30: a preview, its API may still change before 1.0.
+> UI components for MotifJS (@motifx/core) on the MotifJS design system. Version 0.1.0-beta.31: a preview, its API may still change before 1.0.
 
 Built on MotifJS (`@motifx/core`): a component is an object, made in JSX or with `new`, whose every prop takes a value or a function (`Bind<T>`); `x-model` binds a value two-way. The look is the design system’s (`@motifx-community/design-system`): five design languages (`data-design-language`), light and dark themes, density.
 
@@ -16,6 +16,7 @@ Built on MotifJS (`@motifx/core`): a component is an object, made in JSX or with
 - [Showcase: a mail application](docs/showcase-mail.md): A mail, calendar, people and tasks application built with the kit as a standalone MotifJS application. The ribbon shows the commands of the active area, the…
 - [Showcase: FlowStudio](docs/showcase-flowstudio.md): A studio for workflows, database tables and automations, built with the kit as a standalone MotifJS application: a ribbon whose commands work on the active…
 - [Design tokens](docs/tokens.md): The token system has five layers. The first four (primitives, design language scales, semantic tokens per theme, and density) come from…
+- [Your own theme](docs/theming.md): An app gives the kit its own look with one CSS file that writes tokens. Seven tokens bring a brand color, about thirty the colors, corners and font of a…
 
 ## Foundations
 

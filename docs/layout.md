@@ -1,6 +1,6 @@
 # Layout
 
-> Navigation · @motifx-community/ui 0.1.0-beta.30
+> Navigation · @motifx-community/ui 0.1.0-beta.31
 
 Container controls for arranging other controls: `Stack` (a row or column), `Grid` (rows and columns), `Panel` (a plain box that can scroll), `GroupBox` (a titled frame), `DockPanel` (children docked to its edges) and `SplitContainer` (two panes with a splitter). All of them are controls, so they can disable and hide their content, and they lay out children added at any time.
 
@@ -50,6 +50,8 @@ export default function Programmatic() {
 ## Stack
 
 A row or column with a gap. `align` positions children across the direction, and `justify` positions them along it. `wrap` starts a new line when they do not fit, and a child with `grow` takes the free space.
+
+A child with `flush` sits on the edges it reaches, over the padding (see [Control](control.md#flush)).
 
 ```tsx
 import { reactive } from '@motifx/core';
@@ -313,6 +315,8 @@ export default function GroupBoxes() {
 ## DockPanel
 
 Children dock to the edges in the order they appear: `top`, `bottom`, `start` and `end` (the last two follow the reading direction), and `fill` takes the remaining space. A `float` child sits over the others at its own `left`, `top`, `right` and `bottom`. The layout uses CSS grid, so no code runs when the size changes.
+
+A child with `flush` sits on the edges it reaches, over the padding (see [Control](control.md#flush)).
 
 ```tsx
 import { reactive } from '@motifx/core';

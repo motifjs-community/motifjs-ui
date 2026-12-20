@@ -1,6 +1,6 @@
 # Drawer
 
-> Navigation · @motifx-community/ui 0.1.0-beta.30
+> Navigation · @motifx-community/ui 0.1.0-beta.31
 
 A panel that slides in from an edge of the page or a container, either over the content or pushing it aside. Users can swipe it in from the edge and back out, and Escape, the scrim and the browser's back action close it.
 
@@ -13,6 +13,8 @@ import { Drawer, type DrawerSide, type DrawerMode } from '@motifx-community/ui';
 ## Page-level drawer
 
 Bind it with `x-model`, or open it with `open()` and `show(host)` as with a bottom sheet. Over the page, it opens in the top layer as a modal with a scrim.
+
+A control with `flush` in the content sits on its edges, over the padding and under the title (see [Control](control.md#flush)).
 
 ```tsx
 import { reactive } from '@motifx/core';

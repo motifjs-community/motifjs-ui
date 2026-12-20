@@ -1,6 +1,6 @@
 # TabDocumentManager
 
-> TabDocumentManager · @motifx-community/ui 0.1.0-beta.30
+> TabDocumentManager · @motifx-community/ui 0.1.0-beta.31
 
 A document manager that arranges content the way code editors arrange files: documents in tabs, tabs in groups, and groups split side by side or one above the other. A document's content can be any component, such as a form, a grid or plain text, and it is moved rather than recreated when its tab goes to another group. Every user action is also a method, with a cancelable event before it and a notification after it, and the whole layout can be saved to JSON and restored. Preview and pinned tabs, sizes and copies are covered in [Tabs](tabdocs-tabs.md), and context menus, lists and keyboard shortcuts in [Menus and keys](tabdocs-menus.md).
 
@@ -40,6 +40,8 @@ export function makeOrders(count: number): Order[] {
 ## Options
 
 Every behavior is a prop that accepts a value or a tracked function, and a document's own `closable` and `contentLifetime` take precedence over the manager's. In this example, Alpha cannot be closed and Gamma has unsaved changes.
+
+The panel of a document has no padding. A control with `flush` fills it from edge to edge without a frame of its own, also when the content is a `Stack` with `padding` (see [Control](control.md#flush)).
 
 ```tsx
 import type { ComponentBase } from '@motifx/core';

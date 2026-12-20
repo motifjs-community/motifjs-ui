@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.1.0-beta.31] - 2026-12-20
+
+Needs `@motifx/core` 2.0.0, `@motifx-community/data` 0.1.0-beta.6, `@motifx-community/i18n` 0.1.0-beta.1 and
+`@motifx-community/design-system` 0.1.0-beta.4.
+
 ### Added
 
 - `flush` works in every container, as it does in a `Card`: the control sits on the container's edges over its padding

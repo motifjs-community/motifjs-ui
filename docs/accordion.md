@@ -1,6 +1,6 @@
 # Accordion
 
-> Navigation · @motifx-community/ui 0.1.0-beta.30
+> Navigation · @motifx-community/ui 0.1.0-beta.31
 
 An accordion expands and collapses sections under their headers. It supports one or several open sections, sections that stay open, icons, three appearances and sections that are created when first opened.
 
@@ -13,6 +13,8 @@ import { Accordion, AccordionItem } from '@motifx-community/ui';
 ## Declarative and programmatic
 
 The children of an `<AccordionItem>` are its section. `value` lists the keys of the open items, and `x-model` provides two-way binding. When you create the component with `new`, add and remove items programmatically.
+
+A control with `flush` in an item sits on the edges of its section, over the padding (see [Control](control.md#flush)).
 
 ```tsx
 import { reactive } from '@motifx/core';

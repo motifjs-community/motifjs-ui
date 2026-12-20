@@ -1,6 +1,6 @@
 # HtmlEditor
 
-> Editors · @motifx-community/ui 0.1.0-beta.30
+> Editors · @motifx-community/ui 0.1.0-beta.31
 
 A field that edits formatted text and gives HTML as its value: paragraphs, headings, lists, quotes, code, links, images and tables, with a toolbar, the usual keys, undo and redo, and the HTML source to edit as text. What it reads keeps only what it can show, and the label, help text and validation common to all fields work the same here.
 
@@ -433,7 +433,7 @@ Ctrl is Cmd on Apple platforms.
 | `Image handles` | For the pointer, and hidden from screen readers: the image dialog's width gives the same from the keyboard. |
 | `Menus` | The text style, font, size, alignment and table items open menus; the choice that holds is checked. |
 | `Dialogs` | The link, image, table and color dialogs are a `role="dialog"` named by their command. Escape closes them, and focus returns to the text. |
-| `Colors` | The color dialog is a [ColorPicker](/colorpicker): its preset colors are buttons named by their color, and its area, strips and inputs work from the keyboard. A color command shows the color of the selection as a line under its glyph, framed so that any color shows. |
+| `Colors` | The color dialog is a [ColorPicker](colorbox.md): its preset colors are buttons named by their color, and its area, strips and inputs work from the keyboard. A color command shows the color of the selection as a line under its glyph, framed so that any color shows. |
 | `Errors` | `aria-invalid="true"`. The message is a polite live region. |
 | `Required` | `aria-required="true"`. The indicator after the label is hidden from screen readers. |
 
