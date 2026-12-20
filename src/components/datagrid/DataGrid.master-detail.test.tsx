@@ -575,6 +575,22 @@ describe('master-detail rows', () => {
     await grid.dispose();
   });
 
+  it('takes a template without parameters, and one that gives the template', async () => {
+    const { grid } = make({ masterDetail: { enabled: true, template: () => 'Same for every row' } });
+    await settle();
+    expect(grid.expandRow(1)).toBe(true);
+    await settle();
+    expect(details(grid)[0].textContent).toBe('Same for every row');
+
+    const named = (ctx: DetailContext<Row>) => `Row ${String(ctx.key)}`;
+    grid.masterDetail.template = () => named;
+    await settle();
+    grid.expandRow(2);
+    await settle();
+    expect(details(grid)[0].textContent).toBe('Row 2');
+    await grid.dispose();
+  });
+
   it('tells masterDetail changes through onOptionChanged', async () => {
     const told: string[] = [];
     const { grid } = make({ onOptionChanged: (e) => told.push(`${e.name}=${String(e.value)}`) });

@@ -6,6 +6,7 @@ import { onDocument, onWindow } from '../../core/window-events';
 import { every } from '../../core/every';
 import { focusFirstIn, focusOn, holdsFocus } from '../../core/focus';
 import { fillText } from '../../core/fill-text';
+import { functionOf, functionValue } from '../../core/function-value';
 import { givenField, givenList, givenValue } from '../../core/given-field';
 import { later } from '../../core/later';
 import { calendarMark, chevronEnd, chevronStart } from '../../core/glyphs';
@@ -1617,10 +1618,10 @@ export class Scheduler<T = Record<string, unknown>> extends Control<HTMLDivEleme
 
   // Inside.
 
-  /** Binds a prop; for the ones whose value is a function, a function with a parameter is the value itself, one without is a getter. */
+  /** Binds a prop; for the ones whose value is a function, see `functionValue`. */
   private bindOwn(name: string, value: unknown): void {
     if (FUNCTION_VALUES.has(name) && typeof value === 'function' && value.length > 0) this.setProperty(name, value);
-    else this.bindProperty(name, value as Bind<unknown>);
+    else this.bindProperty(name, FUNCTION_VALUES.has(name) ? functionValue(value as Bind<unknown>) : (value as Bind<unknown>));
   }
 
   private get parts(): Parts<T> {
@@ -2267,7 +2268,7 @@ export class Scheduler<T = Record<string, unknown>> extends Control<HTMLDivEleme
   private templateOf<K extends keyof SchedulerTemplates<T>>(name: K): Scheduler<T>[K] | null {
     const own = this.currentViewOf()?.[name] as unknown;
     if (own !== undefined) {
-      const value = typeof own === 'function' && own.length > 0 ? own : read(own as Bind<unknown>);
+      const value = functionOf(own as Bind<unknown>);
       if (value !== undefined) return (value ?? null) as Scheduler<T>[K] | null;
     }
     return this[name] ?? null;

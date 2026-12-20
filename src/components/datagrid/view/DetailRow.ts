@@ -137,7 +137,11 @@ export class DetailRow<T> {
     this.built = true;
     const template = this.make ?? this.model.details.options.get('template');
     if (!template) return;
-    const content = untracked(() => template(this.context()));
+    const content = untracked(() => {
+      const made = template(this.context());
+      // `() => (state.compact ? small : large)`: a function that gives the template.
+      return typeof made === 'function' ? made(this.context()) : made;
+    });
     if (content instanceof ComponentBase) {
       this.boxPart.controls.add(content);
       this.content = content;

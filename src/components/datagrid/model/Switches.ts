@@ -3,7 +3,8 @@ import { givenValue } from '../../../core/given-field';
 
 /**
  * Named values that are each a plain value or a tracked function (a function without
- * parameters is a getter; one with parameters is kept as the value). `get` reads one, tracked, and
+ * parameters is a getter; one with parameters is kept as the value, and so is any function of a key in `whole`,
+ * whose value is always a function). `get` reads one, tracked, and
  * falls back to the defaults; `view` is an object whose fields read and assign them, so
  * `grid.settings.striped = () => state.zebra` binds and `grid.settings.striped = true` sets.
  *
@@ -23,6 +24,7 @@ export class Switches<T extends object> {
     private readonly keys: readonly (keyof T & string)[],
     private readonly defaults: Partial<T> = {},
     given: object = {},
+    private readonly whole: readonly (keyof T & string)[] = [],
   ) {
     const versions: Record<string, number> = {};
     for (const key of keys) {
@@ -60,7 +62,11 @@ export class Switches<T extends object> {
   own<K extends keyof T & string>(key: K): T[K] | undefined {
     void this.versions[key];
     const value = this.raw[key];
-    return (typeof value === 'function' && value.length === 0 ? value() : value) as T[K] | undefined;
+    return (this.isGetter(key, value) ? value() : value) as T[K] | undefined;
+  }
+
+  private isGetter(key: keyof T & string, value: unknown): value is () => unknown {
+    return typeof value === 'function' && value.length === 0 && !this.whole.includes(key);
   }
 
   /** What reads `key` reads it again: its value was changed in place. */
@@ -82,7 +88,7 @@ export class Switches<T extends object> {
     const values = new Map<string, unknown>();
     for (const key of this.keys) {
       const value = this.raw[key];
-      if (typeof value === 'function' && value.length === 0) values.set(key, value());
+      if (this.isGetter(key, value)) values.set(key, value());
     }
     return values;
   }

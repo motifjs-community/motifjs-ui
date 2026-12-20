@@ -50,7 +50,7 @@ export class DetailRows<T> {
   private readonly toggled = new Map<string, unknown>();
 
   constructor(given: GridMasterDetail<T> | undefined) {
-    this.options = new Switches<MasterDetailValues<T>>(KEYS as (keyof MasterDetailValues<T>)[], DEFAULTS as Partial<MasterDetailValues<T>>, given ?? {});
+    this.options = new Switches<MasterDetailValues<T>>(KEYS as (keyof MasterDetailValues<T>)[], DEFAULTS as Partial<MasterDetailValues<T>>, given ?? {}, ['template']);
     this.options.notify = () => this.tell();
     this.all = untracked(() => this.options.get('autoExpandAll'));
   }

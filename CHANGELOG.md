@@ -23,6 +23,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Fixed
 
 - A `Panel` or a `Card` with `flush` gives up its own border, corners and shadow. It kept them.
+- DataGrid: `masterDetail.template` without parameters (`template: () => <Orders />`) is the template. It was taken for a
+  getter, so the rows had no details and nothing said why.
+- `Scheduler`: a template without parameters (`dateCellTemplate: () => <Header />`), on the scheduler or on a view, is the
+  template, and so is a `factory` of `TabDocumentManager`. Both failed with "is not a function". A function that gives the
+  template or `null` is still followed, and `functionValue` tells them apart in your own controls too.
 - `HtmlEditor`: when the theme changes, the text's own colors change with it. They kept the old theme's until the
   background had faded to the new one, so dark text was hard to read on a dark background for that time.
 
