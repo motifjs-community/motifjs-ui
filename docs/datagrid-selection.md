@@ -1,10 +1,33 @@
 # DataGrid: Selection and export
 
-> DataGrid · @motifx-community/ui 0.1.0-beta.31
+> DataGrid · @motifx-community/ui 0.1.0-beta.32
 
 ## Selection
 
 `selection` is `single`, where the selection follows the active row, or `multiple`, with a check box column. Clicking selects a row, Ctrl adds or removes one, and Shift selects a range. Shift+Space, Shift+arrow keys and Ctrl+A do the same from the keyboard. The header check box selects every row of the filter, including on a server, where the grid keeps a state of “all except these keys” instead of the rows. `selection` provides that state, and `selectionFilter` provides the same thing as a filter for the server. Selected rows use the selection appearance of the design language, as its lists and trees do, with its fill and text color and any frame, raised effect or start bar it defines. The hover and active row tints sit above it, with the keyboard focus ring on top, and a selected row stays one row high.
+
+```tsx
+import { data } from '@motifx-community/data';
+
+/** Rows in memory that answer a little later, the way a server does; for the examples. */
+export class SlowAdapter<T extends object, K> extends data.ArrayAdapter<T, K> {
+  constructor(
+    options: data.ArrayAdapterOptions<T>,
+    private readonly delayMs = 300,
+  ) {
+    super(options);
+  }
+
+  override async load(options: data.LoadOptions = {}): Promise<data.LoadResult<T>> {
+    await new Promise((done) => setTimeout(done, this.delayMs));
+    return super.load(options);
+  }
+}
+```
+
+## Select all on the page
+
+By default, “select all” means every row of the filter, both with pages and with scrolling. Set `selectAllScope` to `'page'` for users who act on what they see: the header check box and Ctrl+A then select the rows of the current page. Without pages, they select the rows loaded so far, which for in-memory rows is all of them. The rows are selected by key, so `selection.all` stays `false` and `selection.keys` lists them. The check box shows the state of those rows only, and rows selected on other pages stay selected. The setting can change at any time, and `selectAll: false` removes the check box and Ctrl+A in both cases.
 
 ```tsx
 import { data } from '@motifx-community/data';
@@ -301,6 +324,50 @@ export class SlowAdapter<T extends object, K> extends data.ArrayAdapter<T, K> {
     await new Promise((done) => setTimeout(done, this.delayMs));
     return super.load(options);
   }
+}
+```
+
+`SelectPage.tsx`
+
+```tsx
+import { reactive } from '@motifx/core';
+import { data } from '@motifx-community/data';
+import { Button, DataGrid, Stack } from '@motifx-community/ui';
+import { SlowAdapter } from '../../../shared/slow-adapter';
+import type { Order } from './order';
+import { columns, makeOrders } from './orders';
+
+const SCOPES = [
+  { value: 'page', text: 'The page' },
+  { value: 'all', text: 'Every row' },
+] as const;
+
+/** The header check box selects the rows of the page, or every row of the filter. */
+export default function SelectPage() {
+  const s = reactive({ scope: 'page' as 'all' | 'page' });
+  const orders = new data.DataSource<Order, number>({ adapter: new SlowAdapter<Order, number>({ data: makeOrders(1_000), key: 'id' }, 200), loadMode: 'page', pageSize: 10 });
+  let grid: DataGrid<Order> | null = null;
+
+  return (
+    <>
+      <Stack orientation="horizontal" wrap align="center" role="group" aria-label="Select all selects">
+        {SCOPES.map((scope) => (
+          <Button key={scope.value} text={scope.text} size="sm" variant={() => (s.scope === scope.value ? 'solid' : 'ghost')} aria-pressed={() => s.scope === scope.value} onclick={() => (s.scope = scope.value)} />
+        ))}
+      </Stack>
+      <DataGrid
+        class="dg-select-page"
+        style="block-size: 30rem"
+        dataSource={orders}
+        columns={columns}
+        label="Orders to select by page"
+        locale="en"
+        settings={{ selection: 'multiple', selectAllScope: () => s.scope }}
+        ref={(g: DataGrid<Order>) => (grid = g)}
+      />
+      <output class="dg-select-page-state">{() => `${(grid?.selectedCount ?? 0).toLocaleString('en')} selected`}</output>
+    </>
+  );
 }
 ```
 

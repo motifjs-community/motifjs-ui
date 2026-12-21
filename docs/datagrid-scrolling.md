@@ -1,6 +1,6 @@
 # DataGrid: Scrolling
 
-> DataGrid · @motifx-community/ui 0.1.0-beta.31
+> DataGrid · @motifx-community/ui 0.1.0-beta.32
 
 ## Scrolling modes
 
@@ -62,7 +62,7 @@ export class SlowAdapter<T extends object, K> extends data.ArrayAdapter<T, K> {
 | `Failing parts` | A page that fails shows Retry in the indicator (or in the bottom bar with `loadMoreIndicator` off), and scrolling does not request it again until Retry. The displayed rows stay, and a failure of the first page shows the grid's own error. |
 | `Sort, filter, search` | Starts again from the first page, at the top. |
 | `Grouping` | Group rows and data rows appear page by page together. Groups from a server load only the rows of the displayed page, and in memory, every row is already available. |
-| `Selection, export` | “Select all” and Ctrl+A select every matching row, loaded or not, and export writes every row, including pages not yet loaded. |
+| `Selection, export` | “Select all” and Ctrl+A select every matching row, loaded or not (or only the page, with `selectAllScope: 'page'`), and export writes every row, including pages not yet loaded. |
 | `Editing, details` | The row being edited, the focused row, its details and the selection stay as pages arrive, and new rows open after the displayed rows. |
 | `Pager` | Hidden. Rows are reached by scrolling. |
 | `Assistive technology` | `aria-rowcount` is −1 until the last page arrives, and each row keeps its `aria-rowindex`. |

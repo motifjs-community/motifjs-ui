@@ -1,6 +1,6 @@
 # DataGrid: Layout and events
 
-> DataGrid · @motifx-community/ui 0.1.0-beta.31
+> DataGrid · @motifx-community/ui 0.1.0-beta.32
 
 ## Toolbar
 
@@ -106,6 +106,7 @@ export interface Order {
 | `actionsMultipleEnabled, actionsShowCount, actionsStopOnError` | `'all'`, `true`, `false` | Actions on several rows: enabled for all or any, the count after the text, and whether a failed row stops the rest. |
 | `actionsProgress, actionsStopButton, actionsContextMenu` | `true`, `true`, `true` | The progress panel and its Stop button while an action runs on several rows, and the actions in the row's context menu. |
 | `selection, selectionColumn, selectAll, selectedCount` | `'none'`, `true`, `true`, `true` | `single` or `multiple`, the check box column, the header check box and Ctrl+A, and “N selected” in the bar. |
+| `selectAllScope` | `'all'` | The rows that the header check box and Ctrl+A select: every row of the filter, or `'page'` for the rows of the current page (without pages, the rows loaded so far). See [Select all on the page](datagrid-selection.md#select-page). |
 | `filterRow, headerFilter` | `false` | The filter row and the header filter. A column can enable or disable them for itself. |
 | `syncLookupFilterValues` | `true` | A lookup column's filter row and header filter list only the keys of rows that match the other filters. When disabled, they list the lookup source. A column can set its own value. |
 | `filterDelay` | `300` | The delay in milliseconds from the last key typed in the filter row to the filter. |

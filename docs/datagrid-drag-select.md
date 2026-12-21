@@ -1,6 +1,6 @@
 # DataGrid: Selecting by dragging
 
-> DataGrid · @motifx-community/ui 0.1.0-beta.31
+> DataGrid · @motifx-community/ui 0.1.0-beta.32
 
 ## Rows
 
