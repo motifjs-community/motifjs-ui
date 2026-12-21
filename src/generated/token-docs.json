@@ -39857,6 +39857,55 @@
     "value": "initial"
   },
   {
+    "name": "toast.close-all-button.variant",
+    "cssVar": "--mx-toast-close-all-button-variant",
+    "type": "keyword",
+    "ref": null,
+    "value": "ghost"
+  },
+  {
+    "name": "toast.close-all-button.size",
+    "cssVar": "--mx-toast-close-all-button-size",
+    "type": "keyword",
+    "ref": null,
+    "value": "sm"
+  },
+  {
+    "name": "toast.close-all.bg",
+    "cssVar": "--mx-toast-close-all-bg",
+    "type": "color",
+    "ref": "color.bg.surface",
+    "value": "#f8f7f3"
+  },
+  {
+    "name": "toast.close-all.border-width",
+    "cssVar": "--mx-toast-close-all-border-width",
+    "type": "dimension",
+    "ref": "border.width.1",
+    "value": "1px"
+  },
+  {
+    "name": "toast.close-all.border-color",
+    "cssVar": "--mx-toast-close-all-border-color",
+    "type": "color",
+    "ref": "color.stroke.surface",
+    "value": "rgb(117 117 117 / 0.4)"
+  },
+  {
+    "name": "toast.close-all.radius",
+    "cssVar": "--mx-toast-close-all-radius",
+    "type": "dimension",
+    "ref": "radius.md",
+    "value": "0.375rem"
+  },
+  {
+    "name": "toast.close-all.shadow",
+    "cssVar": "--mx-toast-close-all-shadow",
+    "type": "shadow",
+    "ref": "elevation.toast",
+    "value": "0px 8px 16px 0px rgb(0 0 0 / 0.14), 0px 0px 2px 0px rgb(0 0 0 / 0.12)"
+  },
+  {
     "name": "toast.stack.gap",
     "cssVar": "--mx-toast-stack-gap",
     "type": "dimension",

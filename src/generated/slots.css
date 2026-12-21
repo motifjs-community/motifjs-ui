@@ -7243,6 +7243,16 @@
     --_toast-buttons-align: var(--mx-toast-buttons-align, var(--_toast-buttons-align--fluent, center));
     --_toast-slide: var(--mx-toast-slide, var(--mx-space-6));
     --_toast-slide-inline: var(--mx-toast-slide-inline, 0px);
+    --_toast-close-all-bg--fluent: var(--_mx-language-fluent) var(--mx-color-bg-layer);
+    --_toast-close-all-bg: var(--mx-toast-close-all-bg, var(--_toast-close-all-bg--fluent, var(--mx-color-bg-surface)));
+    --_toast-close-all-border-width--tactile: var(--_mx-language-not-material) var(--mx-border-width-1);
+    --_toast-close-all-border-width: var(--mx-toast-close-all-border-width, var(--_toast-close-all-border-width--tactile));
+    --_toast-close-all-border-color--fluent: var(--_mx-language-fluent) var(--mx-color-stroke-card);
+    --_toast-close-all-border-color--tactile: var(--_mx-language-not-material) var(--mx-color-stroke-surface);
+    --_toast-close-all-border-color: var(--mx-toast-close-all-border-color, var(--_toast-close-all-border-color--fluent, var(--_toast-close-all-border-color--tactile)));
+    --_toast-close-all-radius--material: var(--_mx-language-material) var(--mx-radius-full);
+    --_toast-close-all-radius: var(--mx-toast-close-all-radius, var(--_toast-close-all-radius--material, var(--mx-radius-md)));
+    --_toast-close-all-shadow: var(--mx-toast-close-all-shadow, var(--mx-elevation-toast));
     --_toast-stack-gap: var(--mx-toast-stack-gap, var(--mx-space-2));
     --_toast-surface-padding--fluent: var(--_mx-language-fluent) 0.875rem;
     --_toast-surface-padding--lilac: var(--_mx-language-lilac) var(--mx-space-4);

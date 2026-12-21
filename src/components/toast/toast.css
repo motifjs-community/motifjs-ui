@@ -36,6 +36,22 @@
     margin-inline: auto;
   }
 
+  /* The "Close all" plate at the stack's inner end: on the side of its corner, in the middle at the top or
+     the bottom. Only it and the toasts take the pointer; the rest of the stack lets it through. */
+  .mx-toaster__close-all {
+    display: flex;
+    align-self: flex-end;
+    pointer-events: auto;
+  }
+
+  .mx-toaster__stack[data-position$='-start'] > .mx-toaster__close-all {
+    align-self: flex-start;
+  }
+
+  .mx-toaster__stack:is([data-position='top'], [data-position='bottom']) > .mx-toaster__close-all {
+    align-self: center;
+  }
+
   .mx-toast {
     --_slide: var(--_toast-slide);
     --_slide-inline: 0;

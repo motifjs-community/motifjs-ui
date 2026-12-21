@@ -356,3 +356,133 @@ describe('Toast', () => {
     expect(el.isConnected).toBe(false);
   });
 });
+
+describe('Toaster close all', () => {
+  const closeAll = (position: string) => stack(position)?.querySelector<HTMLButtonElement>(':scope > .mx-toaster__close-all > .mx-toaster__close-all-button') ?? null;
+
+  it('is off by default; true shows it once two toasts are at a position, waiting ones counted, at the inner end', async () => {
+    let toaster!: Toaster;
+    page(<Toaster ref={(t: Toaster) => (toaster = t)} max={1} />);
+    await settle();
+    expect(toaster.closeAllButton).toBe(false);
+    toaster.show({ text: 'a', duration: 0 });
+    toaster.show({ text: 'b', duration: 0 });
+    expect(closeAll('bottom-end')).toBeNull();
+    toaster.closeAllButton = true;
+    // One on the screen and one waiting make two.
+    expect(texts('bottom-end')).toEqual(['a']);
+    const button = closeAll('bottom-end')!;
+    expect(button.textContent).toBe('Close all');
+    expect(button.tagName).toBe('BUTTON');
+    // Above the stack at the bottom: away from the edge the toasts come in at.
+    expect(stack('bottom-end')!.firstElementChild!.classList.contains('mx-toaster__close-all')).toBe(true);
+    // Inside the region, so its name and the pause on hover and focus are the toasts'.
+    expect(region().contains(button)).toBe(true);
+    toaster.toasts[1].close();
+    expect(closeAll('bottom-end')).toBeNull();
+  });
+
+  it('a position counts only its own toasts, and at the top the button stands below them', async () => {
+    let toaster!: Toaster;
+    page(<Toaster ref={(t: Toaster) => (toaster = t)} closeAllButton />);
+    await settle();
+    toaster.show({ text: 'a', duration: 0, position: 'top-start' });
+    toaster.show({ text: 'b', duration: 0 });
+    expect(closeAll('top-start')).toBeNull();
+    expect(closeAll('bottom-end')).toBeNull();
+    toaster.show({ text: 'c', duration: 0, position: 'top-start' });
+    expect(closeAll('top-start')).not.toBeNull();
+    expect(closeAll('bottom-end')).toBeNull();
+    expect(stack('top-start')!.lastElementChild!.classList.contains('mx-toaster__close-all')).toBe(true);
+    // A newer toast comes in at the edge, so the button stays last.
+    toaster.show({ text: 'd', duration: 0, position: 'top-start' });
+    expect(stack('top-start')!.lastElementChild!.classList.contains('mx-toaster__close-all')).toBe(true);
+    expect(texts('top-start')).toEqual(['d', 'c', 'a']);
+  });
+
+  it('pressing it closes the toasts of its position, the waiting ones too, with the reason all; focus goes back', async () => {
+    const host = page(new Component<HTMLButtonElement>('button'));
+    const origin = host.element.firstElementChild as HTMLButtonElement;
+    let toaster!: Toaster;
+    page(<Toaster ref={(t: Toaster) => (toaster = t)} max={2} closeAllButton />);
+    await settle();
+    origin.focus();
+    const other = toaster.show({ text: 'other', duration: 0, position: 'top' });
+    const here = ['a', 'b', 'c'].map((text) => toaster.show({ text, duration: 0 }));
+    const reasons = here.map(() => vi.fn());
+    here.forEach((t, i) => void t.closed.then(reasons[i]));
+    key('F8', origin);
+    expect(document.activeElement).toBe(here[1].element);
+    closeAll('bottom-end')!.focus();
+    closeAll('bottom-end')!.click();
+    await settle();
+    for (const reason of reasons) expect(reason).toHaveBeenCalledWith('all');
+    // The waiting one never came on the screen.
+    expect(here[2].isDisposed).toBe(true);
+    expect(other.isClosed).toBe(false);
+    expect(closeAll('bottom-end')).toBeNull();
+    expect(document.activeElement).toBe(origin);
+    measureNow(toaster);
+    expect(texts('bottom-end')).toEqual([]);
+    expect(texts('top')).toEqual(['other']);
+  });
+
+  it('a number sets the count; false or 0 takes it away; a getter is followed', async () => {
+    const s = reactive({ from: 3 as boolean | number });
+    let toaster!: Toaster;
+    page(<Toaster ref={(t: Toaster) => (toaster = t)} closeAllButton={() => s.from} />);
+    await settle();
+    toaster.show({ text: 'a', duration: 0 });
+    toaster.show({ text: 'b', duration: 0 });
+    expect(closeAll('bottom-end')).toBeNull();
+    toaster.show({ text: 'c', duration: 0 });
+    expect(closeAll('bottom-end')).not.toBeNull();
+    s.from = 0;
+    await settle();
+    expect(toaster.closeAllButton).toBe(0);
+    expect(closeAll('bottom-end')).toBeNull();
+    s.from = true;
+    await settle();
+    expect(closeAll('bottom-end')).not.toBeNull();
+    s.from = false;
+    await settle();
+    expect(closeAll('bottom-end')).toBeNull();
+  });
+
+  it('when it goes while focused, focus goes to the newest toast left there', async () => {
+    const host = page(new Component<HTMLButtonElement>('button'));
+    const origin = host.element.firstElementChild as HTMLButtonElement;
+    origin.focus();
+    Toaster.default.closeAllButton = true;
+    const a = toast.info('A', { duration: 0 });
+    const b = toast.info('B', { duration: 1000 });
+    // Without focus on it, it simply goes.
+    vi.advanceTimersByTime(1000);
+    expect(b.isClosed).toBe(true);
+    expect(closeAll('bottom-end')).toBeNull();
+    // With focus on it.
+    const c = toast.info('C', { duration: 0 });
+    closeAll('bottom-end')!.focus();
+    c.close();
+    expect(document.activeElement).toBe(a.element);
+  });
+
+  it('closeAll(position) closes only the toasts there, with the reason code', async () => {
+    const a = toast.info('A', { duration: 0 });
+    const b = toast.info('B', { duration: 0, position: 'top' });
+    Toaster.default.closeAll('top');
+    expect(await b.closed).toBe('code');
+    expect(a.isClosed).toBe(false);
+    Toaster.default.closeAll();
+    expect(await a.closed).toBe('code');
+  });
+
+  it('takes its text from uiLocale', async () => {
+    Toaster.default.closeAllButton = 2;
+    toast.info('A', { duration: 0 });
+    toast.info('B', { duration: 0 });
+    await uiLocale.use('tr');
+    await settle();
+    expect(closeAll('bottom-end')!.textContent).toBe('Tümünü kapat');
+  });
+});

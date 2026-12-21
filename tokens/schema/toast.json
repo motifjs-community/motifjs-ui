@@ -65,6 +65,12 @@
           "face.pressed.image",
           "face.focus.image"
         ]
+      },
+      "close-all-button": {
+        "$description": "The toaster's \"Close all\" button, on its plate (the `close-all` unit): its variant and size.",
+        "selector": ".mx-toaster__close-all > .mx-toaster__close-all-button",
+        "part": "button",
+        "tokens": ["variant", "size"]
       }
     },
     "$units": {
@@ -151,6 +157,10 @@
       "close-room": {
         "$description": "The room around the close button (its look is the `close` place's).",
         "selector": ":where(.mx-toast) > .mx-toast__close.mx-button"
+      },
+      "close-all": {
+        "$description": "The plate of the toaster's \"Close all\" button at the stack's inner end: a surface over the page, so the button reads on anything (its button's look is the `close-all-button` place's).",
+        "selector": ":where(.mx-toaster__stack) > .mx-toaster__close-all"
       }
     }
   }

@@ -848,6 +848,7 @@
   "shortcutsNotifications": "Bildirimler",
   "shortcutsMenuBar": "Menü çubuğu",
   "toasterFocusKey": "Bildirimlere git",
+  "toasterCloseAll": "Tümünü kapat",
   "menuBarFocusKey": "Menü çubuğuna git",
   "tabDocsKeyNextTab": "Sonraki belge",
   "tabDocsKeyPreviousTab": "Önceki belge",

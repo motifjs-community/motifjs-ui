@@ -13180,6 +13180,24 @@
     color: var(--_toast-message-color, inherit);
   }
 
+  :where(.mx-toaster__stack) > .mx-toaster__close-all {
+    background-color: var(--_toast-close-all-bg, transparent);
+    border-style: solid;
+    border-block-start-width: var(--_toast-close-all-border-width, 0px);
+    border-inline-end-width: var(--_toast-close-all-border-width, 0px);
+    border-block-end-width: var(--_toast-close-all-border-width, 0px);
+    border-inline-start-width: var(--_toast-close-all-border-width, 0px);
+    border-block-start-color: var(--_toast-close-all-border-color, currentcolor);
+    border-inline-end-color: var(--_toast-close-all-border-color, currentcolor);
+    border-block-end-color: var(--_toast-close-all-border-color, currentcolor);
+    border-inline-start-color: var(--_toast-close-all-border-color, currentcolor);
+    border-start-start-radius: var(--_toast-close-all-radius, 0px);
+    border-start-end-radius: var(--_toast-close-all-radius, 0px);
+    border-end-start-radius: var(--_toast-close-all-radius, 0px);
+    border-end-end-radius: var(--_toast-close-all-radius, 0px);
+    box-shadow: var(--_toast-close-all-shadow, none);
+  }
+
   :where(.mx-toolbar) {
     min-block-size: var(--_toolbar-height);
     padding-block-start: var(--_toolbar-bar-padding-block, var(--_toolbar-bar-padding, 0px));

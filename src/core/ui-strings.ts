@@ -599,6 +599,7 @@ export interface UiStrings {
   shortcutsNotifications: string;
   shortcutsMenuBar: string;
   toasterFocusKey: string;
+  toasterCloseAll: string;
   menuBarFocusKey: string;
   tabDocsKeyNextTab: string;
   tabDocsKeyPreviousTab: string;

@@ -18,4 +18,10 @@ export interface ToasterProps extends ControlProps {
    * them or the page is hidden.
    */
   pauseOnHover?: Bind<boolean>;
+  /**
+   * Shows a "Close all" button at a position once that many toasts are there, on screen and waiting together: `true`
+   * from 2, a number from that count, `false` or 0 never. It stands at the stack's inner end, away from the edge, and
+   * closes that position's toasts, the waiting ones too. The default is `false`.
+   */
+  closeAllButton?: Bind<boolean | number>;
 }

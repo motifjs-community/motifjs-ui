@@ -1713,6 +1713,12 @@
     --_button-face-focus-image: var(--mx-toast-close-face-focus-image, var(--_toast-close-face-focus-image--material));
   }
 
+  /* toast: close-all-button — The toaster's "Close all" button, on its plate (the `close-all` unit): its variant and size. */
+  .mx-toaster__close-all > .mx-toaster__close-all-button {
+    --_button-variant: var(--mx-toast-close-all-button-variant, ghost);
+    --_button-size: var(--mx-toast-close-all-button-size, sm);
+  }
+
   /* toolbar: button — A button on the toolbar that is given no variant or size (neither its own nor the toolbar's): its variant and size, and the look of a toggle that is on. */
   .mx-toolbar > .mx-button {
     --_button-variant: var(--mx-toolbar-button-variant, ghost);

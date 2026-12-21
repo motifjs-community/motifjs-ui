@@ -6,6 +6,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- Toaster: `closeAllButton` shows a "Close all" button at a position once that many toasts are there, on screen and
+  waiting together (`true`: from 2, or a number). It stands at the stack's inner end, away from the edge, on a plate of
+  its own (the `toast.close-all` unit and the `toast.close-all-button` place), and closes the toasts of its position,
+  the waiting ones too. Its text comes from `uiLocale` (`toasterCloseAll`). Off by default.
+- Toast: the close reason `all`, for a toast closed by that button.
+- Toaster and `toast`: `closeAll(position?)` closes only the toasts at a position when given one.
+
 ## [0.1.0-beta.32] - 2026-12-21
 
 Needs `@motifx/core` 2.0.0, `@motifx-community/data` 0.1.0-beta.6, `@motifx-community/i18n` 0.1.0-beta.1 and

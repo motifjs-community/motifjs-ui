@@ -93,6 +93,15 @@
         }
       }
     },
+    "close-all-button": {
+      "variant": { "$value": "ghost" },
+      "size": { "$value": "sm" }
+    },
+    "close-all": {
+      "bg": { "$value": "{color.bg.surface}" },
+      "radius": { "$value": "{radius.full}" },
+      "shadow": { "$value": "{elevation.toast}" }
+    },
     "stack": {
       "gap": { "$value": "{space.2}" }
     },

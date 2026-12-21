@@ -848,6 +848,7 @@
   "shortcutsNotifications": "Notifications",
   "shortcutsMenuBar": "Menu bar",
   "toasterFocusKey": "Go to notifications",
+  "toasterCloseAll": "Close all",
   "menuBarFocusKey": "Go to the menu bar",
   "tabDocsKeyNextTab": "Next document",
   "tabDocsKeyPreviousTab": "Previous document",

@@ -9,18 +9,21 @@ import { holdsFocus, rememberFocus } from '../../core/focus';
 import type { FocusMark } from '../../core/focus-mark';
 import { addShortcut } from '../../core/keyboard';
 import { uiLocale } from '../../core/ui-locale';
+import { Button } from '../button/Button';
 import { Toast } from './Toast';
 import type { ToastPosition } from './toast-position';
 import type { ToastProps } from './toast-props';
 import type { ToasterProps } from './toaster-props';
 import { onLanguage } from '../../core/on-language';
 
-const OWN = ['position', 'max', 'hotkey', 'pauseOnHover'] as const;
+const OWN = ['position', 'max', 'hotkey', 'pauseOnHover', 'closeAllButton'] as const;
 
 /** The parts of a toaster. On one object made on first use: the base constructor already renders. */
 interface Parts {
   /** A stack per position, a component of the toaster: its toasts are its children. */
   stacks: Map<ToastPosition, Component<HTMLDivElement>>;
+  /** The "Close all" plate of each position that shows one: a surface holding the button. */
+  closeAlls: Map<ToastPosition, Component<HTMLDivElement>>;
   polite: Component<HTMLDivElement>;
   assertive: Component<HTMLDivElement>;
   /** Each shown toast's line in a live area. */
@@ -97,6 +100,8 @@ export class Toaster extends Control<HTMLElement, ToasterProps> {
     this.observeProperty('hotkey', () => this.renderHotkey());
     this.observeProperty('max', () => this.fill());
     this.observeProperty('pauseOnHover', () => this.updatePause());
+    this.observeProperty('closeAllButton', () => this.renderCloseAll());
+    this.observeProperty('position', () => this.renderCloseAll());
 
     this.motif.on('pointerenter', () => {
       parts.hovered = true;
@@ -152,6 +157,12 @@ export class Toaster extends Control<HTMLElement, ToasterProps> {
   set pauseOnHover(value: Bind<boolean>) {
     this.assignProperty('pauseOnHover', value, Boolean);
   }
+  get closeAllButton(): boolean | number {
+    return this.getProperty<boolean | number | undefined>('closeAllButton') ?? false;
+  }
+  set closeAllButton(value: Bind<boolean | number>) {
+    this.assignProperty('closeAllButton', value, (v: unknown) => (typeof v === 'number' ? v : Boolean(v)));
+  }
 
   /** The toasts on screen, followed by the waiting ones. */
   get toasts(): readonly Toast[] {
@@ -173,8 +184,10 @@ export class Toaster extends Control<HTMLElement, ToasterProps> {
     if (t.isClosed || t.toaster) return t;
     t.join(this);
     this.placeInPage();
-    if (this.countAt(this.positionOf(t)) < this.max) this.present(t);
+    const position = this.positionOf(t);
+    if (this.countAt(position) < this.max) this.present(t);
     else this.parts.waiting.push(t);
+    this.renderCloseAll(position);
     return t;
   }
 
@@ -194,11 +207,9 @@ export class Toaster extends Control<HTMLElement, ToasterProps> {
     return this.show({ ...options, text, tone: 'danger' });
   }
 
-  /** Closes every toast, including the waiting ones. */
-  closeAll(): void {
-    const parts = this.parts;
-    for (const t of parts.waiting.splice(0)) t.close('code');
-    for (const t of [...parts.shown]) t.close('code');
+  /** Closes every toast, including the waiting ones; with a position, only the toasts there. */
+  closeAll(position?: ToastPosition): void {
+    this.closeAt(position, 'code');
   }
 
   /** Moves focus to the newest toast. Returns `false` if there is none or it cannot take focus. */
@@ -235,12 +246,15 @@ export class Toaster extends Control<HTMLElement, ToasterProps> {
     const waiting = parts.waiting.indexOf(toast);
     if (waiting >= 0) {
       parts.waiting.splice(waiting, 1);
+      const position = this.positionOf(toast);
       void toast.dispose();
+      this.renderCloseAll(position);
       return;
     }
     const at = parts.shown.indexOf(toast);
     if (at < 0) return;
     parts.shown.splice(at, 1);
+    this.renderCloseAll(this.positionOf(toast));
     removePart(parts.lines.get(toast));
     parts.lines.delete(toast);
     if (holdsFocus(toast)) {
@@ -277,6 +291,7 @@ export class Toaster extends Control<HTMLElement, ToasterProps> {
     assertive.attr.add({ role: 'alert' });
     return {
       stacks: new Map(),
+      closeAlls: new Map(),
       polite,
       assertive,
       lines: new Map(),
@@ -306,6 +321,71 @@ export class Toaster extends Control<HTMLElement, ToasterProps> {
 
   private countAt(position: ToastPosition): number {
     return this.parts.shown.filter((t) => this.positionOf(t) === position).length;
+  }
+
+  /** The toasts at a position, on screen and waiting. */
+  private allAt(position: ToastPosition): number {
+    return this.countAt(position) + this.parts.waiting.filter((t) => this.positionOf(t) === position).length;
+  }
+
+  private closeAt(position: ToastPosition | undefined, reason: 'all' | 'code'): void {
+    const parts = this.parts;
+    const here = (t: Toast) => !position || this.positionOf(t) === position;
+    // The waiting ones first, so none comes on the screen while the others close.
+    for (const t of parts.waiting.filter(here)) t.close(reason);
+    for (const t of parts.shown.filter(here)) t.close(reason);
+  }
+
+  /** The count from which a position shows "Close all", or 0 for never. */
+  private get closeAllFrom(): number {
+    const value = this.peekProperty<boolean | number>('closeAllButton') ?? false;
+    if (value === true) return 2;
+    return typeof value === 'number' && value >= 1 ? Math.floor(value) : 0;
+  }
+
+  /** Shows or takes away the "Close all" button of a position, or of every position in use. */
+  private renderCloseAll(position?: ToastPosition): void {
+    const parts = this.parts;
+    if (!position) {
+      const positions = new Set<ToastPosition>([...parts.stacks.keys(), ...parts.closeAlls.keys()]);
+      for (const at of positions) this.renderCloseAll(at);
+      return;
+    }
+    const from = this.closeAllFrom;
+    const wanted = from > 0 && this.allAt(position) >= from;
+    const own = parts.closeAlls.get(position);
+    if (wanted === !!own) return;
+    if (own) {
+      parts.closeAlls.delete(position);
+      // Focus on it goes to the newest toast left here, else back where it came from.
+      if (holdsFocus(own)) {
+        const newest = parts.shown.filter((t) => this.positionOf(t) === position).sort((a, b) => (presentedAt.get(b) ?? 0) - (presentedAt.get(a) ?? 0))[0];
+        if (!newest?.focus()) parts.returnFocus?.restore();
+      }
+      own.parent?.controls.remove(own);
+      return;
+    }
+    const stack = this.stack(position);
+    const plate = new Component<HTMLDivElement>('div');
+    plate.class.add('mx-toaster__close-all');
+    // Its look is the toast's close-all unit's, and its button's the close-all-button place's.
+    const button = new Button();
+    button.class.add('mx-toaster__close-all-button');
+    onLanguage(button, () => (button.text = uiLocale.strings.toasterCloseAll));
+    button.motif.on('click', () => this.pressCloseAll(position));
+    plate.controls.add(button);
+    // At the stack's inner end, away from the edge: toasts come in at the edge.
+    if (position.startsWith('top')) stack.controls.add(plate);
+    else stack.controls.insert(0, plate);
+    parts.closeAlls.set(position, plate);
+  }
+
+  private pressCloseAll(position: ToastPosition): void {
+    const parts = this.parts;
+    const plate = parts.closeAlls.get(position);
+    // Focus goes back where it came from first: the button goes with the toasts.
+    if (plate && holdsFocus(plate)) parts.returnFocus?.restore();
+    this.closeAt(position, 'all');
   }
 
   private stack(position: ToastPosition): Component<HTMLDivElement> {

@@ -1,3 +1,5 @@
+import { useTheme } from '../theme.mjs';
+
 /** Real-browser checks of the toast page. */
 export default async function ({ page, base, check, axeSource, box }) {
   await page.goto(base + 'toast', { waitUntil: 'load' });
@@ -107,4 +109,39 @@ export default async function ({ page, base, check, axeSource, box }) {
   await own.getByRole('button', { name: 'max 3' }).click();
   await page.waitForTimeout(300);
   check('a larger max lets the waiting ones in', (await ownToasts.count()) === 3);
+
+  const closing = page.locator('section[aria-labelledby="close-all"]');
+  const reports = page.getByRole('region', { name: 'Reports', exact: true });
+  const reportToasts = reports.locator('.mx-toast');
+  const closeAll = reports.getByRole('button', { name: 'Close all' });
+  await closing.getByRole('button', { name: 'Add five' }).click();
+  await page.waitForTimeout(400);
+  check('Close all shows with three on the screen and two waiting', (await reportToasts.count()) === 3 && (await closeAll.count()) === 1);
+  const [plateBox, firstBox] = [await box(reports.locator('.mx-toaster__close-all')), await box(reportToasts.first())];
+  check('it stands above the stack at the bottom, at its start', plateBox.bottom <= firstBox.top && Math.abs(plateBox.left - firstBox.left) < 1, JSON.stringify({ plateBox, firstBox }));
+  const plate = await reports.locator('.mx-toaster__close-all').evaluate((el) => {
+    const s = getComputedStyle(el);
+    return { shadow: s.boxShadow !== 'none', bg: s.backgroundColor, events: s.pointerEvents };
+  });
+  check('its plate is an opaque surface with a shadow', plate.shadow && !/rgba\(.*, 0(\.\d+)?\)$|transparent/.test(plate.bg) && plate.events === 'auto', JSON.stringify(plate));
+  await page.addScriptTag({ content: axeSource });
+  for (const theme of ['dark', 'high-contrast', 'light']) {
+    await useTheme(page, theme);
+    const found = await page.evaluate(async () => (await window.axe.run(document)).violations.map((v) => v.id));
+    check(`axe clean with Close all shown (${theme})`, found.length === 0, found.join(', '));
+  }
+  await closing.getByRole('button', { name: 'Off' }).click();
+  check('Off takes it away', (await closeAll.count()) === 0);
+  await closing.getByRole('button', { name: 'From 4' }).click();
+  check('a count of 4 brings it back with five there', (await closeAll.count()) === 1);
+  const add = closing.getByRole('button', { name: 'Add five' });
+  await add.focus();
+  await page.keyboard.press('F8');
+  // From the newest toast to the button, then Enter: the button is a Tab stop in the region like the toasts' buttons.
+  await closeAll.focus();
+  check('it takes focus', await closeAll.evaluate((el) => document.activeElement === el));
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(400);
+  check('Enter closes every toast there, the waiting ones too', (await reportToasts.count()) === 0 && (await closeAll.count()) === 0);
+  check('…and focus goes back where it came from', await add.evaluate((el) => document.activeElement === el));
 }

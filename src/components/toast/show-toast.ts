@@ -1,5 +1,6 @@
 import type { Bind } from '@motifx/core';
 import type { Toast } from './Toast';
+import type { ToastPosition } from './toast-position';
 import type { ToastProps } from './toast-props';
 import { Toaster } from './Toaster';
 
@@ -18,5 +19,5 @@ export const toast = {
   success: (text: Bind<string>, options?: ToastProps): Toast => Toaster.default.success(text, options),
   caution: (text: Bind<string>, options?: ToastProps): Toast => Toaster.default.caution(text, options),
   danger: (text: Bind<string>, options?: ToastProps): Toast => Toaster.default.danger(text, options),
-  closeAll: (): void => Toaster.default.closeAll(),
+  closeAll: (position?: ToastPosition): void => Toaster.default.closeAll(position),
 };
