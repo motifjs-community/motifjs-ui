@@ -52,6 +52,7 @@ export const DEFAULT_SETTINGS: GridSettings = {
   selection: 'none',
   selectionColumn: true,
   selectAll: true,
+  selectAllScope: 'all',
   selectedCount: true,
   rowDragSelection: true,
   cellSelection: 'none',

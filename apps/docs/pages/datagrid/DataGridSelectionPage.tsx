@@ -6,6 +6,7 @@ import ExcelExport from './examples/ExcelExport';
 import Export from './examples/Export';
 import PdfExport from './examples/PdfExport';
 import Selection from './examples/Selection';
+import SelectPage from './examples/SelectPage';
 
 const EXCEL_OPTIONS = [
   ['component, worksheet', '—', 'The grid, and the ExcelJS worksheet to write to (`workbook.addWorksheet(\'Orders\')`).'],
@@ -49,6 +50,15 @@ export default function DataGridSelectionPage() {
         </p>
         <Example files={[...withOrders('Selection.tsx'), slowAdapterFile]} stack>
           <Selection />
+        </Example>
+      </Section>
+
+      <Section anchor="select-page" title="Select all on the page">
+        <p>
+          <Rich text="By default, “select all” means every row of the filter, both with pages and with scrolling. Set `selectAllScope` to `'page'` for users who act on what they see: the header check box and Ctrl+A then select the rows of the current page. Without pages, they select the rows loaded so far, which for in-memory rows is all of them. The rows are selected by key, so `selection.all` stays `false` and `selection.keys` lists them. The check box shows the state of those rows only, and rows selected on other pages stay selected. The setting can change at any time, and `selectAll: false` removes the check box and Ctrl+A in both cases." />
+        </p>
+        <Example files={[...withOrders('SelectPage.tsx'), slowAdapterFile]} stack>
+          <SelectPage />
         </Example>
       </Section>
 

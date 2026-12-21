@@ -134,7 +134,7 @@ const METHODS = [
   ['scrollToIndex(i, align?)', '`void`', 'Scrolls a row into view (in paged mode, its page).'],
   ['autoSizeColumns() / resetLayout() / focus()', '', 'Fits the columns, returns to the definitions, or sets focus on the active cell.'],
   ['selectRow(row, add?) / deselectRow(row) / isSelected(row)', '', 'Adds one row to or removes it from the selection.'],
-  ['selectAll() / clearSelection()', '', 'Selects every row of the filter, loaded or not, or clears the selection.'],
+  ['selectAll() / clearSelection()', '', 'Selects every row of the filter, loaded or not and whatever `selectAllScope` is, or clears the selection.'],
   ['clearFilters()', '', 'Removes every filter, including the filter value and the search text.'],
   ['openFilterBuilder() / closeFilterBuilder(apply?) / clearFilterValue()', '`boolean` / `boolean` / `void`', 'The filter panel\'s builder window and its Clear action, programmatically.'],
   ['searchByText(text)', '`void`', 'Searches for text immediately, as the search panel does. `\'\'` stops searching.'],

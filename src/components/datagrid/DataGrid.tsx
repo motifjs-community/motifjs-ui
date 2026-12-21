@@ -399,6 +399,7 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
       isRtl: () => isRtl(this),
       openHeaderFilter: (field, anchor) => this.openHeaderFilter(field, anchor),
       toggleAll: () => this.toggleAll(),
+      allText: () => this.allText(),
       allState: () => this.allState(),
       groupTarget: () => (this.groupPanel.accepts ? this.groupPanel : null),
       focusActive: () => this.focusActive(false),
@@ -2137,7 +2138,7 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
     if (id !== undefined) this.model.selection.set(id, this.model.data.source.adapter.keyOf(row), false);
   }
 
-  /** Selects every row of the current filter (multiple selection), loaded or not. */
+  /** Selects every row of the current filter (multiple selection), loaded or not, whatever `settings.selectAllScope` is. */
   selectAll() {
     if (this.model.settings.get('selection') === 'multiple') this.model.selection.selectAll(this.model.filter);
   }
@@ -5496,7 +5497,8 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
     }
     if (ctrl && !e.altKey && e.key.toLowerCase() === 'a' && mode === 'multiple' && model.settings.get('selectAll')) {
       e.preventDefault();
-      this.selectAll();
+      if (this.pageScope) this.selectScope(true);
+      else this.selectAll();
       return;
     }
     if (ctrl && !e.altKey && !e.shiftKey && (e.key.toLowerCase() === 'c' || e.code === 'KeyC')) {
@@ -5601,8 +5603,9 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
       case 'F2':
         if (row === HEADER_ROW) {
           e.preventDefault();
-          if (e.key === 'Enter' && field === SELECT_FIELD) this.toggleAll();
-          else if (e.key === 'Enter') model.toggleSort(field, e.shiftKey);
+          if (e.key === 'Enter' && field === SELECT_FIELD) {
+            if (model.settings.get('selectAll')) this.toggleAll();
+          } else if (e.key === 'Enter') model.toggleSort(field, e.shiftKey);
         } else if (row === FILTER_ROW) {
           e.preventDefault();
           this.filterCell(field)?.focus();
@@ -5699,17 +5702,74 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
     sel.extend(rows);
   }
 
-  /** The header check box: every row of the filter, or none. */
+  /** The header check box: every row of the filter, or none; with `selectAllScope: 'page'`, the rows of the scope only. */
   private toggleAll() {
     if (this.model.settings.get('selection') !== 'multiple') return;
-    if (this.allState() === true) this.clearSelection();
+    const all = this.allState() === true;
+    if (this.pageScope) this.selectScope(!all);
+    else if (all) this.clearSelection();
     else this.selectAll();
+  }
+
+  /** Whether "select all" is for the page (or the loaded rows) rather than every row of the filter. */
+  private get pageScope(): boolean {
+    return this.model.settings.get('selectAllScope') === 'page';
+  }
+
+  /** The rows "select all" is for with `selectAllScope: 'page'`: those of the page, or infinite those shown so far; scrolling, those loaded. */
+  private scopeRows(): T[] {
+    const { model } = this;
+    const out: T[] = [];
+    const add = (i: number) => {
+      const row = model.rowAt(i);
+      if (row !== undefined && !model.isNew(model.rowIdAt(i))) out.push(row);
+    };
+    if (model.mode !== 'virtual' && model.pageSize > 0) {
+      for (const [first, end] of model.runs()) for (let i = first; i < end; i++) add(i);
+      return out;
+    }
+    // Not place by place: a server may have a million places and a few hundred rows here.
+    for (let k = 0; k < model.state.added; k++) add(model.viewOfAdded(k));
+    model.data.forEachLoaded((row) => out.push(row));
+    return out;
+  }
+
+  /** Selects the rows of the scope one by one, or takes them out; rows elsewhere stay as they are. */
+  private selectScope(on: boolean) {
+    const { model } = this;
+    const { adapter } = model.data.source;
+    const entries: [string, unknown][] = [];
+    for (const row of this.scopeRows()) {
+      const id = model.selectId(row);
+      if (id !== undefined) entries.push([id, adapter.keyOf(row)]);
+    }
+    model.selection.setRows(entries, on);
+  }
+
+  /** What the header check box selects, as its name. */
+  private allText(): string {
+    const { model } = this;
+    if (!this.pageScope) return model.text('gridSelectAll');
+    if (model.mode === 'paged') return model.text('gridSelectPage');
+    return model.text(model.mode === 'virtual' && model.data.source.loadMode === 'all' ? 'gridSelectAll' : 'gridSelectLoaded');
   }
 
   /** The header check box state: all, none or some. Rows in memory are counted; elsewhere rows picked one by one are "some". */
   private allState(): boolean | 'mixed' {
     const { model } = this;
     const sel = model.selection;
+    if (this.pageScope) {
+      if (sel.empty) return false;
+      let rows = 0;
+      let on = 0;
+      for (const row of this.scopeRows()) {
+        const id = model.selectId(row);
+        if (id === undefined) continue;
+        rows++;
+        if (sel.isSelected(id)) on++;
+      }
+      return on > 0 && (on === rows || 'mixed');
+    }
     const total = model.dataTotal;
     if (sel.all) return sel.size ? 'mixed' : total > 0;
     if (sel.empty) return false;

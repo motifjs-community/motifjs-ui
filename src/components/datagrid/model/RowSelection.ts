@@ -78,6 +78,19 @@ export class RowSelection {
     return this.changed();
   }
 
+  /** Selects these rows or takes them out, as one change; the others stay as they are. */
+  setRows(rows: readonly [string, unknown][], on: boolean) {
+    this.remember();
+    let any = false;
+    for (const [id, key] of rows) if (this.put(id, key, on)) any = true;
+    if (!any) {
+      this.before = null;
+      return;
+    }
+    this.setAnchor(-1);
+    this.changed();
+  }
+
   toggle(id: string, key: unknown) {
     this.set(id, key, !this.isSelected(id));
   }

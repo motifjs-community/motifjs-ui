@@ -113,8 +113,14 @@ export interface GridSettings extends ColumnFeatures {
   selection: 'none' | 'single' | 'multiple';
   /** The check box column in front of the rows (multiple selection). The default is `true`. */
   selectionColumn: boolean;
-  /** The check box in its header and Ctrl+A select every row of the filter (multiple selection). The default is `true`. */
+  /** The check box in its header and Ctrl+A select the rows of `selectAllScope` (multiple selection). The default is `true`. */
   selectAll: boolean;
+  /**
+   * The rows the header check box and Ctrl+A select. `'all'`, the default: every row of the filter, loaded or
+   * not, in every mode. `'page'`: the rows of the page shown (paged mode) or the rows loaded so far (scrolling),
+   * by their keys. The rows selected on other pages stay selected.
+   */
+  selectAllScope: 'all' | 'page';
   /** "N selected" in the bottom bar. The default is `true`. */
   selectedCount: boolean;
   /**

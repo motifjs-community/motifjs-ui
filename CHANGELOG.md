@@ -6,6 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- DataGrid: `settings.selectAllScope: 'page'` makes the header check box and Ctrl+A select only the rows of the page (without
+  pages, the rows loaded so far), by their keys. The rows selected on other pages stay selected. The default, `'all'`, is
+  every row of the filter as before, with pages and with scrolling.
+
+### Fixed
+
+- DataGrid: with `selectAll: false`, Enter on the header of the check box column no longer selects every row.
+
 ## [0.1.0-beta.31] - 2026-12-20
 
 Needs `@motifx/core` 2.0.0, `@motifx-community/data` 0.1.0-beta.6, `@motifx-community/i18n` 0.1.0-beta.1 and

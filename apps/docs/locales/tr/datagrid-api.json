@@ -209,7 +209,7 @@
   "Scrolls a row into view (in paged mode, its page).": "Bir row'u görünüme kaydırır (sayfalı modda page'ine gider).",
   "Fits the columns, returns to the definitions, or sets focus on the active cell.": "Column'ları sığdırır, tanımlara geri döner ya da focus'u aktif cell'e verir.",
   "Adds one row to or removes it from the selection.": "Bir row'u seçime ekler ya da seçimden çıkarır.",
-  "Selects every row of the filter, loaded or not, or clears the selection.": "Filtrenin her row'unu, yüklenmiş olsun olmasın seçer ya da seçimi temizler.",
+  "Selects every row of the filter, loaded or not and whatever `selectAllScope` is, or clears the selection.": "Yüklenmiş olsun olmasın ve `selectAllScope` ne olursa olsun filter'ın her row'unu seçer ya da seçimi temizler.",
   "Removes every filter, including the filter value and the search text.": "Filter değeri ve arama metni dahil her filtreyi kaldırır.",
   "The filter panel's builder window and its Clear action, programmatically.": "Filter panelinin builder penceresi ve Temizle action'ı, programmatic olarak.",
   "Searches for text immediately, as the search panel does. `''` stops searching.": "Metni, arama panelinin yaptığı gibi hemen arar. `''` aramayı durdurur.",

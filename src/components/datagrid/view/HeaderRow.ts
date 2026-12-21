@@ -323,7 +323,7 @@ export class HeaderRow<T> extends Component<HTMLDivElement> {
   /** The header of the selection column: the "select all" check box, shown while select all is on. */
   private selectCell(): ComponentBase {
     const grid = this.grid;
-    const check = createCheck(grid.text('gridSelectAll'));
+    const check = createCheck(this.host.allText());
     const cell = loose<HTMLDivElement>('div', 'mx-data-grid__header-cell mx-data-grid__select');
     cell.attr.add({ role: 'columnheader', tabindex: '-1', 'data-field': SELECT_FIELD });
     cell.motif.on('click', () => {
@@ -341,8 +341,9 @@ export class HeaderRow<T> extends Component<HTMLDivElement> {
     const grid = this.grid;
     const on = grid.settings.get('selectAll');
     kept(select.check, on);
-    if (on) drawCheck(select.check, this.host.allState(), grid.text('gridSelectAll'));
-    put(select.cell, 'aria-label', grid.text('gridSelectAll'));
+    const label = this.host.allText();
+    if (on) drawCheck(select.check, this.host.allState(), label);
+    put(select.cell, 'aria-label', label);
   }
 
   /** The sort position, shown next to the arrow when more than one column is sorted. */

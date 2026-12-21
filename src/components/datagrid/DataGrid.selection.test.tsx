@@ -254,3 +254,196 @@ describe('DataGrid selection', () => {
     await grid.dispose();
   });
 });
+
+describe('DataGrid select all for the page (selectAllScope)', () => {
+  const header = (grid: DataGrid<any>) => grid.element.querySelector('[role="columnheader"][data-field="mx:select"]') as HTMLElement;
+  const state = (grid: DataGrid<any>) => headerCheck(grid).getAttribute('aria-checked');
+  const page = { selection: 'multiple', selectAllScope: 'page' } as const;
+  const paged = { mode: 'paged', pageSize: 3 } as const;
+
+  it('selects every row of the filter by default, with pages and with scrolling, on a server too', async () => {
+    const server = (loadMode: 'page' | 'blocks') => new data.DataSource<Row, number>({ adapter: new ServerAdapter(5000), loadMode, pageSize: 50 });
+    for (const props of [paged, {}] as Partial<DataGridProps<Row>>[]) {
+      const grid = await make(props, makeRows(8));
+      click(header(grid));
+      expect(grid.selection.all).toBe(true);
+      expect(grid.selectedCount).toBe(8);
+      await grid.dispose();
+    }
+    for (const props of [{ mode: 'paged', rows: undefined, dataSource: server('page') }, { rows: undefined, dataSource: server('blocks') }] as Partial<DataGridProps<Row>>[]) {
+      const grid = await make(props);
+      click(header(grid));
+      expect(grid.selection.all).toBe(true);
+      expect(grid.selectedCount).toBe(5000);
+      await grid.dispose();
+    }
+  });
+
+  it('selects the rows of the page by key and leaves the other pages alone', async () => {
+    const grid = await make({ ...paged, settings: page }, makeRows(8));
+    click(header(grid));
+    await settle();
+    expect(grid.selection).toEqual({ all: false, keys: [1, 2, 3], except: [], filter: null });
+    expect(grid.selectedRows.map((r) => r.id)).toEqual([1, 2, 3]);
+    expect(state(grid)).toBe('true');
+
+    grid.page = 1;
+    await settle();
+    expect(state(grid)).toBe('false');
+    click(cell(grid, 4, 'mx:select'));
+    await settle();
+    expect(state(grid)).toBe('mixed');
+    click(header(grid));
+    await settle();
+    expect(grid.selectedKeys).toEqual([1, 2, 3, 5, 4, 6]);
+    expect(state(grid)).toBe('true');
+    click(header(grid));
+    await settle();
+    expect(grid.selectedKeys).toEqual([1, 2, 3]);
+    expect(state(grid)).toBe('false');
+
+    // The last page is short.
+    grid.page = 2;
+    await settle();
+    cell(grid, 6, 'name').focus();
+    key(cell(grid, 6, 'name'), 'a', { ctrlKey: true });
+    await settle();
+    expect(grid.selectedKeys).toEqual([1, 2, 3, 7, 8]);
+    grid.page = 0;
+    await settle();
+    expect(state(grid)).toBe('true');
+    await grid.dispose();
+  });
+
+  it('selects the page a server loaded, and the blocks loaded while scrolling', async () => {
+    const pages = new data.DataSource<Row, number>({ adapter: new ServerAdapter(5000), loadMode: 'page', pageSize: 4 });
+    const one = await make({ mode: 'paged', rows: undefined, dataSource: pages, settings: page });
+    one.page = 2;
+    await settle();
+    click(header(one));
+    await settle();
+    expect(one.selection.all).toBe(false);
+    expect(one.selectedKeys).toEqual([9, 10, 11, 12]);
+    expect(state(one)).toBe('true');
+    await one.dispose();
+
+    const blocks = new data.DataSource<Row, number>({ adapter: new ServerAdapter(5000), loadMode: 'blocks', pageSize: 50 });
+    const two = await make({ rows: undefined, dataSource: blocks, settings: page });
+    let loaded = 0;
+    blocks.forEachLoaded(() => loaded++);
+    expect(loaded).toBeLessThan(5000);
+    click(header(two));
+    await settle();
+    expect(two.selection.all).toBe(false);
+    expect(two.selectedCount).toBe(loaded);
+    expect(state(two)).toBe('true');
+    // More rows come: they are not selected, so the box is mixed.
+    blocks.ensureRanges([[1000, 1010]], true);
+    await new Promise((done) => setTimeout(done, 100));
+    await settle();
+    expect(blocks.rowAt(1000)).toBeDefined();
+    expect(two.selectedCount).toBe(loaded);
+    expect(state(two)).toBe('mixed');
+    await two.dispose();
+  });
+
+  it('takes the rows shown so far while more load by parts', async () => {
+    const grid = await make({ mode: 'infinite', pageSize: 3, settings: page }, makeRows(400));
+    const shown = grid.element.querySelectorAll('.mx-data-grid__body > .mx-data-grid__row:not([hidden])').length;
+    click(header(grid));
+    await settle();
+    expect(grid.selection.all).toBe(false);
+    expect(grid.selectedCount).toBeGreaterThan(0);
+    expect(grid.selectedCount).toBeLessThan(400);
+    expect(grid.selectedCount).toBeGreaterThanOrEqual(shown);
+    expect(state(grid)).toBe('true');
+    await grid.dispose();
+  });
+
+  it('leaves out new rows and the rows of a collapsed group', async () => {
+    const grid = await make({ mode: 'paged', pageSize: 20, settings: { ...page, editable: true, addRows: true }, columns: columns.map((c) => (c.field === 'city' ? { ...c, groupIndex: 0 } : c)) }, makeRows(6));
+    grid.collapseAll();
+    await settle();
+    click(header(grid));
+    expect(grid.selectedCount).toBe(0);
+    grid.expandAll();
+    await settle();
+    void grid.addRow();
+    await settle();
+    click(header(grid));
+    await settle();
+    expect([...(grid.selectedKeys as number[])].sort()).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(state(grid)).toBe('true');
+    await grid.dispose();
+  });
+
+  it('is one change, which the app can refuse', async () => {
+    const heard: unknown[][] = [];
+    const asked: unknown[][] = [];
+    let refuse = false;
+    const grid = await make(
+      {
+        ...paged,
+        settings: page,
+        onSelectionChanging: (e) => {
+          asked.push(e.selection.keys as unknown[]);
+          e.cancel = refuse;
+        },
+        onSelectionChanged: (e) => void heard.push(e.selection.keys as unknown[]),
+      },
+      makeRows(8),
+    );
+    click(header(grid));
+    expect(asked).toEqual([[1, 2, 3]]);
+    expect(heard).toEqual([[1, 2, 3]]);
+    refuse = true;
+    click(header(grid));
+    await settle();
+    expect(heard).toHaveLength(1);
+    expect(grid.selectedKeys).toEqual([1, 2, 3]);
+    expect(state(grid)).toBe('true');
+    await grid.dispose();
+  });
+
+  it('changes live, and selectAll() still means every row of the filter', async () => {
+    const s = reactive({ scope: 'page' as 'all' | 'page' });
+    const grid = await make({ ...paged, settings: { selection: 'multiple', selectAllScope: () => s.scope } }, makeRows(8));
+    expect(headerCheck(grid).getAttribute('aria-label')).toBe('Select all rows on this page');
+    grid.selectAll();
+    await settle();
+    expect(grid.selection.all).toBe(true);
+    expect(state(grid)).toBe('true');
+    // The page's rows leave "all"; the rest stay.
+    click(header(grid));
+    await settle();
+    expect(grid.selection).toMatchObject({ all: true, except: [1, 2, 3] });
+    expect(grid.selectedCount).toBe(5);
+    expect(state(grid)).toBe('false');
+    s.scope = 'all';
+    await settle();
+    expect(state(grid)).toBe('mixed');
+    expect(headerCheck(grid).getAttribute('aria-label')).toBe('Select all rows');
+    click(header(grid));
+    expect(grid.selection).toMatchObject({ all: true, except: [] });
+    await grid.dispose();
+  });
+
+  it('selects nothing from the header while selectAll is off, by Enter too', async () => {
+    for (const selectAllScope of ['all', 'page'] as const) {
+      const grid = await make({ settings: { selection: 'multiple', selectAll: false, selectAllScope } });
+      cell(grid, 0, 'mx:select').focus();
+      key(document.activeElement!, 'ArrowUp');
+      await settle();
+      expect(document.activeElement).toBe(header(grid));
+      for (const k of ['Enter', ' ']) key(document.activeElement!, k);
+      key(document.activeElement!, 'a', { ctrlKey: true });
+      click(header(grid));
+      expect(grid.selectedCount).toBe(0);
+      grid.settings.selectAll = true;
+      await settle();
+      key(document.activeElement!, 'Enter');
+      expect(grid.selectedCount).toBe(6);
+      await grid.dispose();
+    }
+  });
+});

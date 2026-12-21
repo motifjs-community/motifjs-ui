@@ -571,6 +571,25 @@ async function actionsSelectionFilters({ page, base, check, axeSource }) {
   check('datagrid selection: single, the selection follows the active row', /^1 selected: 1 picked \(2\)/.test(await state()), await state());
   await page.locator('section[aria-labelledby="selection"]').getByRole('button', { name: 'multiple', exact: true }).click();
 
+  const byPage = '.dg-select-page';
+  const pageState = () => page.locator('.dg-select-page-state').textContent();
+  const pageBox = () => page.getAttribute(`${byPage} [role=columnheader][data-field="mx:select"] [role=checkbox]`, 'aria-checked');
+  const pageCheck = `${byPage} [role=columnheader][data-field="mx:select"]`;
+  await page.locator(byPage).scrollIntoViewIfNeeded();
+  await page.waitForSelector(`${row(byPage, 2)}:not([data-loading])`);
+  await page.click(pageCheck);
+  check('datagrid select page: the header box selects the ten rows of the page', /^10 selected/.test(await pageState()) && (await pageBox()) === 'true', `${await pageState()} ${await pageBox()}`);
+  await page.locator(byPage).getByRole('button', { name: 'Next page' }).click();
+  await page.waitForSelector(`${row(byPage, 12)}:not([data-loading])`);
+  check('datagrid select page: the next page is not selected, the box is empty', /^10 selected/.test(await pageState()) && (await pageBox()) === 'false', `${await pageState()} ${await pageBox()}`);
+  await page.click(`${row(byPage, 12)} .mx-data-grid__cell[data-field="customer"]`, { modifiers: ['Control'] });
+  check('datagrid select page: one row of it, the box is mixed', /^11 selected/.test(await pageState()) && (await pageBox()) === 'mixed', `${await pageState()} ${await pageBox()}`);
+  await page.keyboard.press('Control+a');
+  check('datagrid select page: Ctrl+A adds this page to the other', /^20 selected/.test(await pageState()) && (await pageBox()) === 'true', `${await pageState()} ${await pageBox()}`);
+  await page.locator('section[aria-labelledby="select-page"]').getByRole('button', { name: 'Every row', exact: true }).click();
+  await page.click(pageCheck);
+  check('datagrid select page: changed live, the header box selects every row of the server', /^1,000 selected/.test(await pageState()) && (await pageBox()) === 'true', `${await pageState()} ${await pageBox()}`);
+
   const server = '.dg-server-selection';
   const serverState = () => page.locator('.dg-server-selection-state').textContent();
   await page.locator(server).scrollIntoViewIfNeeded();

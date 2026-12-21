@@ -15,6 +15,8 @@ export interface HeaderHost {
   openHeaderFilter(field: string, anchor: ComponentBase): void;
   /** The header check box: select every row, or none. */
   toggleAll(): void;
+  /** What the "select all" check box is called: the rows it selects. */
+  allText(): string;
   /** The state of the header check box. */
   allState(): boolean | 'mixed';
   /** The picture that follows a dragged header. */

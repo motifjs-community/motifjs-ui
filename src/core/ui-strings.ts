@@ -177,6 +177,8 @@ export interface UiStrings {
   gridNewRowTitle: string;
   gridSelectRow: string;
   gridSelectAll: string;
+  gridSelectPage: string;
+  gridSelectLoaded: string;
   gridSelectedCount: string;
   gridFilterFor: string;
   gridFilterFrom: string;

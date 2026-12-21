@@ -165,6 +165,8 @@
   "gridNewRowTitle": "New row",
   "gridSelectRow": "Select row",
   "gridSelectAll": "Select all rows",
+  "gridSelectPage": "Select all rows on this page",
+  "gridSelectLoaded": "Select all loaded rows",
   "gridSelectedCount": "{count, number} selected",
   "gridFilterFor": "{title} filter",
   "gridFilterFrom": "{title} filter, from",

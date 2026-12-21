@@ -165,6 +165,8 @@
   "gridNewRowTitle": "Yeni satır",
   "gridSelectRow": "Satırı seç",
   "gridSelectAll": "Tüm satırları seç",
+  "gridSelectPage": "Bu sayfadaki tüm satırları seç",
+  "gridSelectLoaded": "Yüklenen tüm satırları seç",
   "gridSelectedCount": "{count, number} seçili",
   "gridFilterFor": "{title} filtresi",
   "gridFilterFrom": "{title} filtresi, başlangıç",
