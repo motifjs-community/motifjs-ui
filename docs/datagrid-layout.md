@@ -1,6 +1,6 @@
 # DataGrid: Layout and events
 
-> DataGrid · @motifx-community/ui 0.1.0-beta.32
+> DataGrid · @motifx-community/ui 0.1.0-beta.33
 
 ## Toolbar
 
@@ -48,6 +48,36 @@ export interface Order {
   note: string;
 }
 ```
+
+## Density
+
+`settings.density: 'compact'` fits more rows on the screen: the grid becomes a compact density place of its own, as `data-density='compact'` makes a part of a page, so the rows, the header, the filter row and the controls in them (check boxes, buttons, the editors of the cells) take the design language's compact sizes, whatever the density of the page. The text keeps its size. `'standard'`, the default, follows the page's density. `grid.density` says which one the rows have.
+
+With `densitySelector`, the user chooses: “Compact rows” in a column's menu, and at the end of the column list. The choice is part of the layout (`layout.density`): it comes before `settings.density`, is saved with `layoutKey` and reported by `onLayoutChange`, and “Reset layout” takes it back.
+
+```tsx
+/** An order, as stored by the sample server. */
+export interface Order {
+  id: number;
+  customer: string;
+  city: string;
+  date: string;
+  status: string;
+  paid: boolean;
+  amount: number;
+  note: string;
+}
+```
+
+| Design language | Row (standard) | Row (page compact) | Row (grid compact) |
+| --- | --- | --- | --- |
+| `Fluent` | 44 | 36 | 32 |
+| `Material` | 56 | 48 | 36 |
+| `Lilac` | 40 | 36 | 28 |
+| `Lounge` | 40 | 32 | 28 |
+| `Tactile` | 36 | 28 | 28 |
+
+The heights are in pixels, at the default font size. A grid's compact rows come from the tokens `datagrid.compact-record-height` and `datagrid.compact-row-space`.
 
 ## Persisting the layout
 
@@ -100,6 +130,7 @@ export interface Order {
 | `columnChooser, layoutReset` | `true` | The column list and “Reset layout” in the column menu. |
 | `columnChooserButton` | `false` | A toolbar button that opens the column list (while `columnChooser` is on). |
 | `tooltips, striped, rowCount` | `true`, `false`, `true` | The full text of a clipped cell, stripes, and the row count. |
+| `density, densitySelector` | `'standard'`, `false` | How tight the rows are (`compact`), and “Compact rows” in the column menu and the column list for the user to choose. See [Density](datagrid-layout.md#density). |
 | `pager` | `true` | The pager in paged mode. `auto` shows it only when there is more than one page. |
 | `actionsColumn, actionsPosition, actionsSticky, actionsWidth` | `true`, `'end'`, `true`, `'auto'` | The actions column, at the start or the end, pinned to its edge or scrolling with the rows, and its width: `'auto'` is as wide as the buttons of its rows, 140 pixels at most; a number is a width in pixels. |
 | `actionsLocation, actionsTarget, actionsDisplay` | `'row'`, `'auto'`, `'auto'` | Where actions appear (the row, the toolbar or the bottom bar), which rows the bars act on, and whether to use buttons or a menu only. See [Row actions](datagrid-editing.md#actions). |
@@ -388,6 +419,44 @@ export default function RuntimeColumns() {
         ref={(g: DataGrid<Order>) => (grid = g)}
       />
       <output class="dg-runtime-fields">{() => s.fields}</output>
+    </>
+  );
+}
+```
+
+`Density.tsx`
+
+```tsx
+import { reactive } from '@motifx/core';
+import { CheckBox, DataGrid, Stack } from '@motifx-community/ui';
+import type { Order } from './order';
+import { filterColumns, makeOrders } from './orders';
+
+/**
+ * `settings.density` makes the rows, the header, the filter row and the controls in them tighter, in every design
+ * language, and the editor of a cell (F2, or a double click) with them. With `densitySelector` the user chooses too:
+ * "Compact rows" in a column's menu or in the column list. The choice goes in the layout (`layout.density`) and comes
+ * before the setting; "Reset layout" takes it back.
+ */
+export default function Density() {
+  const s = reactive({ compact: true, chosen: '' });
+
+  return (
+    <>
+      <Stack orientation="horizontal" wrap align="center">
+        <CheckBox label="Compact" x-model={() => s.compact} />
+        <output class="dg-density">{() => (s.chosen ? `The user chose ${s.chosen}` : 'The setting applies')}</output>
+      </Stack>
+      <DataGrid
+        style="block-size: 24rem"
+        rows={makeOrders(60)}
+        rowKey="id"
+        columns={filterColumns}
+        label="Orders"
+        locale="en"
+        settings={{ density: () => (s.compact ? 'compact' : 'standard'), densitySelector: true, selection: 'multiple', filterRow: true, editable: true, columnChooserButton: true }}
+        onLayoutChange={(layout) => (s.chosen = layout.density ?? '')}
+      />
     </>
   );
 }

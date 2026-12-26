@@ -1,6 +1,6 @@
 # Chart: Pie and donut
 
-> Charts · @motifx-community/ui 0.1.0-beta.32
+> Charts · @motifx-community/ui 0.1.0-beta.33
 
 A pie or a donut splits one whole into its parts, for a share seen at a glance.
 

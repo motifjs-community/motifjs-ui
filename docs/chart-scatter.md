@@ -1,6 +1,6 @@
 # Chart: Scatter and bubble
 
-> Charts · @motifx-community/ui 0.1.0-beta.32
+> Charts · @motifx-community/ui 0.1.0-beta.33
 
 Scatter and bubble charts place each row by two numbers, to show how they relate.
 

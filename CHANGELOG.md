@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.1.0-beta.33] - 2026-12-26
+
+Needs `@motifx/core` 2.0.0, `@motifx-community/data` 0.1.0-beta.6, `@motifx-community/i18n` 0.1.0-beta.1 and
+`@motifx-community/design-system` 0.1.0-beta.5.
+
 ### Added
 
 - Toaster: `closeAllButton` shows a "Close all" button at a position once that many toasts are there, on screen and
@@ -47,7 +52,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   thumb (16px, 24px on, 28px pressed), the buttons in a grid's header are 28px, and DateRangeBox is 22.5rem wide.
 - The info tone has a colour of its own in every language (design system `color.info.*`, with the new `info.fg`):
   Badge (subtle and outline), Chip, Avatar, a Toast at rest and a message box's glyph take it, instead of the page's
-  greys or the accent. Needs `@motifx-community/design-system` 0.1.0-beta.5.
+  greys or the accent.
 - Toggle buttons: a pressed outline or ghost button is filled clearly in fluent, tactile and lounge (Fluent's selected
   grey, 8%, and 11% under the pointer); it was lighter than an unpressed one under the pointer.
 - DataGrid: in fluent and material the rows follow the page's density, as the controls do: under a compact page they

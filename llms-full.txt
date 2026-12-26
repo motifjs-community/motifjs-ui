@@ -1,6 +1,6 @@
 # @motifx-community/ui
 
-> UI components for MotifJS (@motifx/core) on the MotifJS design system. Version 0.1.0-beta.32: a preview, its API may still change before 1.0.
+> UI components for MotifJS (@motifx/core) on the MotifJS design system. Version 0.1.0-beta.33: a preview, its API may still change before 1.0.
 
 Built on MotifJS (`@motifx/core`): a component is an object, made in JSX or with `new`, whose every prop takes a value or a function (`Bind<T>`); `x-model` binds a value two-way. The look is the design system’s (`@motifx-community/design-system`): five design languages (`data-design-language`), light and dark themes, density.
 
@@ -90,6 +90,7 @@ Built on MotifJS (`@motifx/core`): a component is an object, made in JSX or with
 ## AI chat
 
 - [Chat](docs/chat.md): A conversation with a model, drawn by turn: the user’s question, then what the model did, in order — its thinking, text, tool calls, to-do list — each with…
+- [ChatComposer](docs/chatcomposer.md): The box a message to a model is written in, in one frame with its tools under it: files to attach, what the app adds by itself, commands after `/`,…
 - [Markdown](docs/markdown.md): Shows markdown, either all at once or as it arrives from a model. Each character appears the moment it is written. A mark whose meaning is not known yet…
 
 ## Navigation
@@ -415,7 +416,7 @@ tokens, with examples.
 
 # @motifx-community/ui
 
-> Get started · @motifx-community/ui 0.1.0-beta.32
+> Get started · @motifx-community/ui 0.1.0-beta.33
 
 Components for MotifJS: objects you create when you need them, show anywhere and dispose when you are done, drawn from the MotifJS design system's tokens.
 
@@ -485,7 +486,7 @@ Loading issues…
 
 # Showcase: an order screen
 
-> Get started · @motifx-community/ui 0.1.0-beta.32
+> Get started · @motifx-community/ui 0.1.0-beta.33
 
 An order entry screen built with the kit, structured the way a MotifJS application is normally built: state and operations live in a model (`OrderModel`), and the page binds to it. The customer list is a data source of 5,000 rows that responds like a server.
 
@@ -498,7 +499,7 @@ Loading issues…
 
 # Showcase: a smart home
 
-> Get started · @motifx-community/ui 0.1.0-beta.32
+> Get started · @motifx-community/ui 0.1.0-beta.33
 
 A smart home panel for a tablet, built with the kit as a MotifJS application of its own: a rail of screens, the day and the home's state at the top, and tiles you can touch. The devices report new values every two seconds.
 
@@ -533,7 +534,7 @@ Loading issues…
 
 # Showcase: a mail application
 
-> Get started · @motifx-community/ui 0.1.0-beta.32
+> Get started · @motifx-community/ui 0.1.0-beta.33
 
 A mail, calendar, people and tasks application built with the kit as a standalone MotifJS application. The ribbon shows the commands of the active area, the panes are resizable, and messages, events, contacts and tasks can be edited. All data is sample data.
 
@@ -576,7 +577,7 @@ Loading issues…
 
 # Showcase: FlowStudio
 
-> Get started · @motifx-community/ui 0.1.0-beta.32
+> Get started · @motifx-community/ui 0.1.0-beta.33
 
 A studio for workflows, database tables and automations, built with the kit as a standalone MotifJS application: a ribbon whose commands work on the active document, documents with panels docked around them, a solution tree and diagrams. Workflows are checked and run, table diagrams give their SQL, and automations run in the page and give the definition a server runs. What is opened, changed and saved stays in the browser; every workflow, table and automation is made up.
 
@@ -641,7 +642,7 @@ Loading issues…
 
 # Design tokens
 
-> Get started · @motifx-community/ui 0.1.0-beta.32
+> Get started · @motifx-community/ui 0.1.0-beta.33
 
 The token system has five layers. The first four (primitives, design language scales, semantic tokens per theme, and density) come from `@motifx-community/design-system` and are listed here for reference. The fifth layer, component tokens, belongs to this kit: each component has its own tokens, written in `@layer mx.components`, and each one references a design system token. Every design language provides its own value for each component token.
 
@@ -895,14 +896,14 @@ A component token is not declared on the page: each component reads it on its ow
 | `avatar.avatar.font-weight` | `--mx-avatar-avatar-font-weight` | `font.weight.semibold` | `600` |
 | `avatar.avatar.accent.bg` | `--mx-avatar-avatar-accent-bg` | `color.accent.subtle` | `#fbe6de` |
 | `avatar.avatar.accent.color` | `--mx-avatar-avatar-accent-color` | `color.accent.on-subtle` | `#983318` |
+| `avatar.avatar.info.bg` | `--mx-avatar-avatar-info-bg` | `color.info.subtle` | `#e7eefd` |
+| `avatar.avatar.info.color` | `--mx-avatar-avatar-info-color` | `color.info.fg` | `#0061a6` |
 | `avatar.avatar.success.bg` | `--mx-avatar-avatar-success-bg` | `color.success.subtle` | `#dff6dd` |
 | `avatar.avatar.success.color` | `--mx-avatar-avatar-success-color` | `color.success.fg` | `#006402` |
 | `avatar.avatar.caution.bg` | `--mx-avatar-avatar-caution-bg` | `color.caution.subtle` | `#fff4ce` |
 | `avatar.avatar.caution.color` | `--mx-avatar-avatar-caution-color` | `color.caution.fg` | `#754702` |
 | `avatar.avatar.danger.bg` | `--mx-avatar-avatar-danger-bg` | `color.danger.subtle` | `#fde7e9` |
 | `avatar.avatar.danger.color` | `--mx-avatar-avatar-danger-color` | `color.danger.fg` | `#b03659` |
-| `avatar.avatar.info.bg` | `--mx-avatar-avatar-info-bg` | `` | `initial` |
-| `avatar.avatar.info.color` | `--mx-avatar-avatar-info-color` | `` | `initial` |
 | `avatar.status.radius` | `--mx-avatar-status-radius` | `radius.full` | `9999px` |
 | `avatar.status.border-width` | `--mx-avatar-status-border-width` | `border.width.2` | `2px` |
 | `avatar.status.border-color` | `--mx-avatar-status-border-color` | `color.bg.surface` | `#f8f7f3` |
@@ -943,8 +944,8 @@ A component token is not declared on the page: each component reads it on its ow
 | `badge.badge.line-height` | `--mx-badge-badge-line-height` | `` | `1rem` |
 | `badge.badge.accent.bg` | `--mx-badge-badge-accent-bg` | `color.accent.solid` | `#c24523` |
 | `badge.badge.accent.color` | `--mx-badge-badge-accent-color` | `color.accent.on-solid` | `#ffffff` |
-| `badge.badge.info.bg` | `--mx-badge-badge-info-bg` | `color.info.solid` | `#5e5c55` |
-| `badge.badge.info.color` | `--mx-badge-badge-info-color` | `color.info.on-solid` | `#e1e0da` |
+| `badge.badge.info.bg` | `--mx-badge-badge-info-bg` | `color.info.solid` | `#0061a6` |
+| `badge.badge.info.color` | `--mx-badge-badge-info-color` | `color.info.on-solid` | `#ffffff` |
 | `badge.badge.success.bg` | `--mx-badge-badge-success-bg` | `color.success.solid` | `#006402` |
 | `badge.badge.success.color` | `--mx-badge-badge-success-color` | `color.success.on-solid` | `#ffffff` |
 | `badge.badge.caution.bg` | `--mx-badge-badge-caution-bg` | `color.caution.solid` | `#754702` |
@@ -955,8 +956,8 @@ A component token is not declared on the page: each component reads it on its ow
 | `badge.badge.subtle.color` | `--mx-badge-badge-subtle-color` | `color.fg.primary` | `#1d1c1a` |
 | `badge.badge.subtle-accent.bg` | `--mx-badge-badge-subtle-accent-bg` | `color.accent.subtle` | `#fbe6de` |
 | `badge.badge.subtle-accent.color` | `--mx-badge-badge-subtle-accent-color` | `color.accent.on-subtle` | `#983318` |
-| `badge.badge.subtle-info.bg` | `--mx-badge-badge-subtle-info-bg` | `color.fill.subtle.secondary` | `rgb(0 0 0 / 0.0373)` |
-| `badge.badge.subtle-info.color` | `--mx-badge-badge-subtle-info-color` | `color.fg.primary` | `#1d1c1a` |
+| `badge.badge.subtle-info.bg` | `--mx-badge-badge-subtle-info-bg` | `color.info.subtle` | `#e7eefd` |
+| `badge.badge.subtle-info.color` | `--mx-badge-badge-subtle-info-color` | `color.info.fg` | `#0061a6` |
 | `badge.badge.subtle-success.bg` | `--mx-badge-badge-subtle-success-bg` | `color.success.subtle` | `#dff6dd` |
 | `badge.badge.subtle-success.color` | `--mx-badge-badge-subtle-success-color` | `color.success.fg` | `#006402` |
 | `badge.badge.subtle-caution.bg` | `--mx-badge-badge-subtle-caution-bg` | `color.caution.subtle` | `#fff4ce` |
@@ -969,8 +970,8 @@ A component token is not declared on the page: each component reads it on its ow
 | `badge.badge.outline.border-color` | `--mx-badge-badge-outline-border-color` | `color.fg.secondary` | `#5e5c55` |
 | `badge.badge.outline-accent.color` | `--mx-badge-badge-outline-accent-color` | `color.accent.fg` | `#983318` |
 | `badge.badge.outline-accent.border-color` | `--mx-badge-badge-outline-accent-border-color` | `color.accent.fg` | `#983318` |
-| `badge.badge.outline-info.color` | `--mx-badge-badge-outline-info-color` | `color.fg.secondary` | `#5e5c55` |
-| `badge.badge.outline-info.border-color` | `--mx-badge-badge-outline-info-border-color` | `color.fg.secondary` | `#5e5c55` |
+| `badge.badge.outline-info.color` | `--mx-badge-badge-outline-info-color` | `color.info.fg` | `#0061a6` |
+| `badge.badge.outline-info.border-color` | `--mx-badge-badge-outline-info-border-color` | `color.info.fg` | `#0061a6` |
 | `badge.badge.outline-success.color` | `--mx-badge-badge-outline-success-color` | `color.success.fg` | `#006402` |
 | `badge.badge.outline-success.border-color` | `--mx-badge-badge-outline-success-border-color` | `color.success.fg` | `#006402` |
 | `badge.badge.outline-caution.color` | `--mx-badge-badge-outline-caution-color` | `color.caution.fg` | `#754702` |
@@ -1099,7 +1100,7 @@ A component token is not declared on the page: each component reads it on its ow
 | `button.tone` | `--mx-button-tone` | `` | `standard` |
 | `button.size` | `--mx-button-size` | `` | `md` |
 | `button.press-offset` | `--mx-button-press-offset` | `control.press.offset` | `1px` |
-| `button.icon-only-square` | `--mx-button-icon-only-square` | `` | `0` |
+| `button.icon-only-square` | `--mx-button-icon-only-square` | `` | `1` |
 | `button.spinner-duration` | `--mx-button-spinner-duration` | `` | `750ms` |
 | `button.font-size.sm` | `--mx-button-font-size-sm` | `font.size.caption` | `0.75rem` |
 | `button.font-size.md` | `--mx-button-font-size-md` | `font.size.body` | `0.875rem` |
@@ -1178,11 +1179,11 @@ A component token is not declared on the page: each component reads it on its ow
 | `button.face.accent-toggled-hover.fill-image` | `--mx-button-face-accent-toggled-hover-fill-image` | `` | `initial` |
 | `button.face.danger-toggled-hover.bg` | `--mx-button-face-danger-toggled-hover-bg` | `color.danger.solid-hover` | `#c13b61` |
 | `button.face.danger-toggled-hover.fill-image` | `--mx-button-face-danger-toggled-hover-fill-image` | `` | `initial` |
-| `button.face.outline-toggled-hover.bg` | `--mx-button-face-outline-toggled-hover-bg` | `color.fill.subtle.secondary` | `rgb(0 0 0 / 0.0373)` |
+| `button.face.outline-toggled-hover.bg` | `--mx-button-face-outline-toggled-hover-bg` | `` | `color-mix(in srgb, #1d1c1a 11%, transparent)` |
 | `button.face.outline-toggled-hover.color` | `--mx-button-face-outline-toggled-hover-color` | `` | `initial` |
 | `button.face.outline-accent-toggled-hover.color` | `--mx-button-face-outline-accent-toggled-hover-color` | `color.accent.fg` | `#983318` |
 | `button.face.outline-danger-toggled-hover.color` | `--mx-button-face-outline-danger-toggled-hover-color` | `color.danger.fg` | `#b03659` |
-| `button.face.ghost-toggled-hover.bg` | `--mx-button-face-ghost-toggled-hover-bg` | `color.fill.subtle.secondary` | `rgb(0 0 0 / 0.0373)` |
+| `button.face.ghost-toggled-hover.bg` | `--mx-button-face-ghost-toggled-hover-bg` | `` | `color-mix(in srgb, #1d1c1a 11%, transparent)` |
 | `button.face.ghost-toggled-hover.color` | `--mx-button-face-ghost-toggled-hover-color` | `` | `initial` |
 | `button.face.ghost-accent-toggled-hover.color` | `--mx-button-face-ghost-accent-toggled-hover-color` | `color.accent.fg` | `#983318` |
 | `button.face.ghost-danger-toggled-hover.color` | `--mx-button-face-ghost-danger-toggled-hover-color` | `color.danger.fg` | `#b03659` |
@@ -1230,12 +1231,12 @@ A component token is not declared on the page: each component reads it on its ow
 | `button.face.danger-toggled.border-bottom-color` | `--mx-button-face-danger-toggled-border-bottom-color` | `color.danger.solid` | `#b03659` |
 | `button.face.danger-toggled.color` | `--mx-button-face-danger-toggled-color` | `color.danger.on-solid` | `#ffffff` |
 | `button.face.danger-toggled.fill-image` | `--mx-button-face-danger-toggled-fill-image` | `` | `initial` |
-| `button.face.outline-toggled.bg` | `--mx-button-face-outline-toggled-bg` | `color.fill.subtle.tertiary` | `rgb(0 0 0 / 0.0241)` |
+| `button.face.outline-toggled.bg` | `--mx-button-face-outline-toggled-bg` | `` | `color-mix(in srgb, #1d1c1a 8%, transparent)` |
 | `button.face.outline-toggled.border-color` | `--mx-button-face-outline-toggled-border-color` | `color.stroke.control.strong` | `rgb(0 0 0 / 0.4458)` |
 | `button.face.outline-toggled.color` | `--mx-button-face-outline-toggled-color` | `` | `initial` |
 | `button.face.outline-accent-toggled.color` | `--mx-button-face-outline-accent-toggled-color` | `color.accent.fg` | `#983318` |
 | `button.face.outline-danger-toggled.color` | `--mx-button-face-outline-danger-toggled-color` | `color.danger.fg` | `#b03659` |
-| `button.face.ghost-toggled.bg` | `--mx-button-face-ghost-toggled-bg` | `color.fill.subtle.tertiary` | `rgb(0 0 0 / 0.0241)` |
+| `button.face.ghost-toggled.bg` | `--mx-button-face-ghost-toggled-bg` | `` | `color-mix(in srgb, #1d1c1a 8%, transparent)` |
 | `button.face.ghost-toggled.border-color` | `--mx-button-face-ghost-toggled-border-color` | `` | `rgb(0 0 0 / 0)` |
 | `button.face.ghost-toggled.color` | `--mx-button-face-ghost-toggled-color` | `` | `initial` |
 | `button.face.ghost-accent-toggled.color` | `--mx-button-face-ghost-accent-toggled-color` | `color.accent.fg` | `#983318` |
@@ -2075,8 +2076,12 @@ A component token is not declared on the page: each component reads it on its ow
 | `chip.chip.accent.color` | `--mx-chip-chip-accent-color` | `color.accent.on-subtle` | `#983318` |
 | `chip.chip.outline-accent.color` | `--mx-chip-chip-outline-accent-color` | `color.accent.fg` | `#983318` |
 | `chip.chip.outline-accent.border-color` | `--mx-chip-chip-outline-accent-border-color` | `color.accent.fg` | `#983318` |
+| `chip.chip.info.bg` | `--mx-chip-chip-info-bg` | `color.info.subtle` | `#e7eefd` |
+| `chip.chip.info.color` | `--mx-chip-chip-info-color` | `color.info.fg` | `#0061a6` |
 | `chip.chip.success.bg` | `--mx-chip-chip-success-bg` | `color.success.subtle` | `#dff6dd` |
 | `chip.chip.success.color` | `--mx-chip-chip-success-color` | `color.success.fg` | `#006402` |
+| `chip.chip.outline-info.color` | `--mx-chip-chip-outline-info-color` | `color.info.fg` | `#0061a6` |
+| `chip.chip.outline-info.border-color` | `--mx-chip-chip-outline-info-border-color` | `color.info.fg` | `#0061a6` |
 | `chip.chip.outline-success.color` | `--mx-chip-chip-outline-success-color` | `color.success.fg` | `#006402` |
 | `chip.chip.outline-success.border-color` | `--mx-chip-chip-outline-success-border-color` | `color.success.fg` | `#006402` |
 | `chip.chip.caution.bg` | `--mx-chip-chip-caution-bg` | `color.caution.subtle` | `#fff4ce` |
@@ -2098,10 +2103,6 @@ A component token is not declared on the page: each component reads it on its ow
 | `chip.chip.focus.outline-offset` | `--mx-chip-chip-focus-outline-offset` | `focus.ring.offset` | `1px` |
 | `chip.chip.focus.image` | `--mx-chip-chip-focus-image` | `` | `initial` |
 | `chip.chip.disabled.opacity` | `--mx-chip-chip-disabled-opacity` | `opacity.disabled` | `0.5` |
-| `chip.chip.info.bg` | `--mx-chip-chip-info-bg` | `` | `initial` |
-| `chip.chip.info.color` | `--mx-chip-chip-info-color` | `` | `initial` |
-| `chip.chip.outline-info.color` | `--mx-chip-chip-outline-info-color` | `` | `initial` |
-| `chip.chip.outline-info.border-color` | `--mx-chip-chip-outline-info-border-color` | `` | `initial` |
 | `chip.avatar.bg` | `--mx-chip-avatar-bg` | `color.bg.surface` | `#f8f7f3` |
 | `chip.remove.radius` | `--mx-chip-remove-radius` | `radius.full` | `9999px` |
 | `chip.remove.color` | `--mx-chip-remove-color` | `color.fg.secondary` | `#5e5c55` |
@@ -2173,6 +2174,8 @@ A component token is not declared on the page: each component reads it on its ow
 | `customizer.footer.gap` | `--mx-customizer-footer-gap` | `space.2` | `0.5rem` |
 | `datagrid.record-height` | `--mx-datagrid-record-height` | `control.height.md` | `2rem` |
 | `datagrid.row-space` | `--mx-datagrid-row-space` | `space.1` | `0.25rem` |
+| `datagrid.compact-record-height` | `--mx-datagrid-compact-record-height` | `` | `1.75rem` |
+| `datagrid.compact-row-space` | `--mx-datagrid-compact-row-space` | `` | `0px` |
 | `datagrid.cell-inset` | `--mx-datagrid-cell-inset` | `control.padding.sm` | `0.5rem` |
 | `datagrid.icon-size` | `--mx-datagrid-icon-size` | `icon.size.sm` | `0.75rem` |
 | `datagrid.button-size` | `--mx-datagrid-button-size` | `control.height.sm` | `1.5rem` |
@@ -2329,7 +2332,7 @@ A component token is not declared on the page: each component reads it on its ow
 | `datagrid.row.group.bg` | `--mx-datagrid-row-group-bg` | `color.fill.subtle.tertiary` | `rgb(0 0 0 / 0.0241)` |
 | `datagrid.row.group-footer.bg` | `--mx-datagrid-row-group-footer-bg` | `color.fill.subtle.tertiary` | `rgb(0 0 0 / 0.0241)` |
 | `datagrid.row.group-footer-focus.shadow` | `--mx-datagrid-row-group-footer-focus-shadow` | `` | `inset 0px 0px 0px 2px #1d1c1a` |
-| `datagrid.row.selected.bg` | `--mx-datagrid-row-selected-bg` | `color.selection.bg` | `#f5f4f0` |
+| `datagrid.row.selected.bg` | `--mx-datagrid-row-selected-bg` | `` | `color-mix(in srgb, #c24523 14%, #f5f4f0)` |
 | `datagrid.row.selected.color` | `--mx-datagrid-row-selected-color` | `color.selection.fg` | `#1d1c1a` |
 | `datagrid.row.drag-indicate.opacity` | `--mx-datagrid-row-drag-indicate-opacity` | `opacity.disabled` | `0.5` |
 | `datagrid.row.drag-push.bg` | `--mx-datagrid-row-drag-push-bg` | `color.fill.subtle.secondary` | `rgb(0 0 0 / 0.0373)` |
@@ -3123,6 +3126,7 @@ A component token is not declared on the page: each component reads it on its ow
 | `field.box.filled-disabled.cursor` | `--mx-field-box-filled-disabled-cursor` | `` | `default` |
 | `field.box.underline.bg` | `--mx-field-box-underline-bg` | `` | `rgb(0 0 0 / 0)` |
 | `field.box.underline.radius` | `--mx-field-box-underline-radius` | `` | `0px` |
+| `field.box.underline.shadow` | `--mx-field-box-underline-shadow` | `` | `0 0 #0000` |
 | `field.box.underline-disabled.bg` | `--mx-field-box-underline-disabled-bg` | `color.fill.control.disabled` | `#ebeae5` |
 | `field.box.underline-disabled.color` | `--mx-field-box-underline-disabled-color` | `color.fg.disabled` | `#a2a098` |
 | `field.box.underline-disabled.cursor` | `--mx-field-box-underline-disabled-cursor` | `` | `default` |
@@ -3140,6 +3144,7 @@ A component token is not declared on the page: each component reads it on its ow
 | `field.box.border-style` | `--mx-field-box-border-style` | `` | `initial` |
 | `field.box.border-color` | `--mx-field-box-border-color` | `` | `initial` |
 | `field.frame.border-color` | `--mx-field-frame-border-color` | `color.stroke.control.default` | `rgb(0 0 0 / 0.12)` |
+| `field.frame.border-bottom-color` | `--mx-field-frame-border-bottom-color` | `color.stroke.control.strong` | `rgb(0 0 0 / 0.4458)` |
 | `field.frame.focus.border-bottom-color` | `--mx-field-frame-focus-border-bottom-color` | `color.accent.solid` | `#c24523` |
 | `field.frame.focus.border-color` | `--mx-field-frame-focus-border-color` | `` | `initial` |
 | `field.frame.focus.border-width` | `--mx-field-frame-focus-border-width` | `` | `initial` |
@@ -3152,11 +3157,12 @@ A component token is not declared on the page: each component reads it on its ow
 | `field.frame.filled-focus.border-color` | `--mx-field-frame-filled-focus-border-color` | `` | `initial` |
 | `field.frame.filled-focus.border-width` | `--mx-field-frame-filled-focus-border-width` | `` | `initial` |
 | `field.frame.filled-invalid.border-color` | `--mx-field-frame-filled-invalid-border-color` | `color.danger.solid` | `#b03659` |
+| `field.frame.filled-invalid.border-bottom-color` | `--mx-field-frame-filled-invalid-border-bottom-color` | `` | `initial` |
 | `field.frame.filled-readonly-focus.border-bottom-color` | `--mx-field-frame-filled-readonly-focus-border-bottom-color` | `color.stroke.control.strong` | `rgb(0 0 0 / 0.4458)` |
 | `field.frame.filled-readonly-focus.border-width` | `--mx-field-frame-filled-readonly-focus-border-width` | `` | `initial` |
 | `field.frame.filled-disabled.border-color` | `--mx-field-frame-filled-disabled-border-color` | `color.stroke.control.default` | `rgb(0 0 0 / 0.12)` |
 | `field.frame.underline.border-color` | `--mx-field-frame-underline-border-color` | `` | `rgb(0 0 0 / 0)` |
-| `field.frame.underline.border-bottom-color` | `--mx-field-frame-underline-border-bottom-color` | `color.stroke.control.default` | `rgb(0 0 0 / 0.12)` |
+| `field.frame.underline.border-bottom-color` | `--mx-field-frame-underline-border-bottom-color` | `color.stroke.control.strong` | `rgb(0 0 0 / 0.4458)` |
 | `field.frame.underline-focus.border-bottom-color` | `--mx-field-frame-underline-focus-border-bottom-color` | `color.accent.solid` | `#c24523` |
 | `field.frame.underline-focus.border-width` | `--mx-field-frame-underline-focus-border-width` | `` | `initial` |
 | `field.frame.underline-invalid.border-bottom-color` | `--mx-field-frame-underline-invalid-border-bottom-color` | `color.danger.solid` | `#b03659` |
@@ -3172,7 +3178,6 @@ A component token is not declared on the page: each component reads it on its ow
 | `field.frame.underline-readonly-invalid.border-bottom-color` | `--mx-field-frame-underline-readonly-invalid-border-bottom-color` | `color.stroke.control.default` | `rgb(0 0 0 / 0.12)` |
 | `field.frame.underline-readonly-invalid-focus.border-bottom-color` | `--mx-field-frame-underline-readonly-invalid-focus-border-bottom-color` | `color.stroke.control.strong` | `rgb(0 0 0 / 0.4458)` |
 | `field.frame.underline-readonly-invalid-focus.border-width` | `--mx-field-frame-underline-readonly-invalid-focus-border-width` | `` | `initial` |
-| `field.frame.border-bottom-color` | `--mx-field-frame-border-bottom-color` | `` | `initial` |
 | `field.frame.readonly.border-bottom-color` | `--mx-field-frame-readonly-border-bottom-color` | `` | `initial` |
 | `field.frame.disabled.border-bottom-color` | `--mx-field-frame-disabled-border-bottom-color` | `` | `initial` |
 | `field.frame.disabled.border-color` | `--mx-field-frame-disabled-border-color` | `` | `initial` |
@@ -3208,8 +3213,10 @@ A component token is not declared on the page: each component reads it on its ow
 | `field.label.floating-disabled.color` | `--mx-field-label-floating-disabled-color` | `color.fg.disabled` | `#a2a098` |
 | `field.label.focus.color` | `--mx-field-label-focus-color` | `` | `initial` |
 | `field.label.invalid.color` | `--mx-field-label-invalid-color` | `` | `initial` |
+| `field.label.invalid-focus.color` | `--mx-field-label-invalid-focus-color` | `` | `initial` |
 | `field.label.floating-focus.color` | `--mx-field-label-floating-focus-color` | `` | `initial` |
 | `field.label.floating-invalid.color` | `--mx-field-label-floating-invalid-color` | `` | `initial` |
+| `field.label.floating-invalid-focus.color` | `--mx-field-label-floating-invalid-focus-color` | `` | `initial` |
 | `field.required.margin-start` | `--mx-field-required-margin-start` | `space.1` | `0.25rem` |
 | `field.required.color` | `--mx-field-required-color` | `color.danger.fg` | `#b03659` |
 | `field.icon.color` | `--mx-field-icon-color` | `color.fg.secondary` | `#5e5c55` |
@@ -3235,6 +3242,7 @@ A component token is not declared on the page: each component reads it on its ow
 | `field.foot.line-height` | `--mx-field-foot-line-height` | `font.line.caption` | `1rem` |
 | `field.foot.color` | `--mx-field-foot-color` | `color.fg.secondary` | `#5e5c55` |
 | `field.foot.shown.padding-top` | `--mx-field-foot-shown-padding-top` | `space.1` | `0.25rem` |
+| `field.foot.floating.padding-inline` | `--mx-field-foot-floating-padding-inline` | `` | `initial` |
 | `field.foot.display` | `--mx-field-foot-display` | `` | `initial` |
 | `field.message.invalid.color` | `--mx-field-message-invalid-color` | `color.danger.fg` | `#b03659` |
 | `field.frame-start.focus.border-block-width` | `--mx-field-frame-start-focus-border-block-width` | `` | `initial` |
@@ -4566,39 +4574,39 @@ A component token is not declared on the page: each component reads it on its ow
 | `ribbon-menu.large.face.toggled.bg` | `--mx-ribbon-menu-large-face-toggled-bg` | `color.fill.control.tertiary` | `#e1e0da` |
 | `ribbon-menu.large.face.toggled.color` | `--mx-ribbon-menu-large-face-toggled-color` | `` | `initial` |
 | `ribbon-menu.large.face.toggled-hover.bg` | `--mx-ribbon-menu-large-face-toggled-hover-bg` | `color.fill.control.secondary` | `#ebeae5` |
-| `ribbon-menu.large.face.outline-toggled.bg` | `--mx-ribbon-menu-large-face-outline-toggled-bg` | `color.fill.subtle.tertiary` | `rgb(0 0 0 / 0.0241)` |
+| `ribbon-menu.large.face.outline-toggled.bg` | `--mx-ribbon-menu-large-face-outline-toggled-bg` | `` | `color-mix(in srgb, #1d1c1a 8%, transparent)` |
 | `ribbon-menu.large.face.outline-toggled.color` | `--mx-ribbon-menu-large-face-outline-toggled-color` | `` | `initial` |
-| `ribbon-menu.large.face.ghost-toggled.bg` | `--mx-ribbon-menu-large-face-ghost-toggled-bg` | `color.fill.subtle.tertiary` | `rgb(0 0 0 / 0.0241)` |
+| `ribbon-menu.large.face.ghost-toggled.bg` | `--mx-ribbon-menu-large-face-ghost-toggled-bg` | `` | `color-mix(in srgb, #1d1c1a 8%, transparent)` |
 | `ribbon-menu.large.face.ghost-toggled.color` | `--mx-ribbon-menu-large-face-ghost-toggled-color` | `` | `initial` |
-| `ribbon-menu.large.face.outline-toggled-hover.bg` | `--mx-ribbon-menu-large-face-outline-toggled-hover-bg` | `color.fill.subtle.secondary` | `rgb(0 0 0 / 0.0373)` |
+| `ribbon-menu.large.face.outline-toggled-hover.bg` | `--mx-ribbon-menu-large-face-outline-toggled-hover-bg` | `` | `color-mix(in srgb, #1d1c1a 11%, transparent)` |
 | `ribbon-menu.large.face.outline-toggled-hover.color` | `--mx-ribbon-menu-large-face-outline-toggled-hover-color` | `` | `initial` |
-| `ribbon-menu.large.face.ghost-toggled-hover.bg` | `--mx-ribbon-menu-large-face-ghost-toggled-hover-bg` | `color.fill.subtle.secondary` | `rgb(0 0 0 / 0.0373)` |
+| `ribbon-menu.large.face.ghost-toggled-hover.bg` | `--mx-ribbon-menu-large-face-ghost-toggled-hover-bg` | `` | `color-mix(in srgb, #1d1c1a 11%, transparent)` |
 | `ribbon-menu.large.face.ghost-toggled-hover.color` | `--mx-ribbon-menu-large-face-ghost-toggled-hover-color` | `` | `initial` |
 | `ribbon-menu.medium.variant` | `--mx-ribbon-menu-medium-variant` | `` | `ghost` |
 | `ribbon-menu.medium.size` | `--mx-ribbon-menu-medium-size` | `` | `sm` |
 | `ribbon-menu.medium.face.toggled.bg` | `--mx-ribbon-menu-medium-face-toggled-bg` | `color.fill.control.tertiary` | `#e1e0da` |
 | `ribbon-menu.medium.face.toggled.color` | `--mx-ribbon-menu-medium-face-toggled-color` | `` | `initial` |
 | `ribbon-menu.medium.face.toggled-hover.bg` | `--mx-ribbon-menu-medium-face-toggled-hover-bg` | `color.fill.control.secondary` | `#ebeae5` |
-| `ribbon-menu.medium.face.outline-toggled.bg` | `--mx-ribbon-menu-medium-face-outline-toggled-bg` | `color.fill.subtle.tertiary` | `rgb(0 0 0 / 0.0241)` |
+| `ribbon-menu.medium.face.outline-toggled.bg` | `--mx-ribbon-menu-medium-face-outline-toggled-bg` | `` | `color-mix(in srgb, #1d1c1a 8%, transparent)` |
 | `ribbon-menu.medium.face.outline-toggled.color` | `--mx-ribbon-menu-medium-face-outline-toggled-color` | `` | `initial` |
-| `ribbon-menu.medium.face.ghost-toggled.bg` | `--mx-ribbon-menu-medium-face-ghost-toggled-bg` | `color.fill.subtle.tertiary` | `rgb(0 0 0 / 0.0241)` |
+| `ribbon-menu.medium.face.ghost-toggled.bg` | `--mx-ribbon-menu-medium-face-ghost-toggled-bg` | `` | `color-mix(in srgb, #1d1c1a 8%, transparent)` |
 | `ribbon-menu.medium.face.ghost-toggled.color` | `--mx-ribbon-menu-medium-face-ghost-toggled-color` | `` | `initial` |
-| `ribbon-menu.medium.face.outline-toggled-hover.bg` | `--mx-ribbon-menu-medium-face-outline-toggled-hover-bg` | `color.fill.subtle.secondary` | `rgb(0 0 0 / 0.0373)` |
+| `ribbon-menu.medium.face.outline-toggled-hover.bg` | `--mx-ribbon-menu-medium-face-outline-toggled-hover-bg` | `` | `color-mix(in srgb, #1d1c1a 11%, transparent)` |
 | `ribbon-menu.medium.face.outline-toggled-hover.color` | `--mx-ribbon-menu-medium-face-outline-toggled-hover-color` | `` | `initial` |
-| `ribbon-menu.medium.face.ghost-toggled-hover.bg` | `--mx-ribbon-menu-medium-face-ghost-toggled-hover-bg` | `color.fill.subtle.secondary` | `rgb(0 0 0 / 0.0373)` |
+| `ribbon-menu.medium.face.ghost-toggled-hover.bg` | `--mx-ribbon-menu-medium-face-ghost-toggled-hover-bg` | `` | `color-mix(in srgb, #1d1c1a 11%, transparent)` |
 | `ribbon-menu.medium.face.ghost-toggled-hover.color` | `--mx-ribbon-menu-medium-face-ghost-toggled-hover-color` | `` | `initial` |
 | `ribbon-menu.small.variant` | `--mx-ribbon-menu-small-variant` | `` | `ghost` |
 | `ribbon-menu.small.size` | `--mx-ribbon-menu-small-size` | `` | `sm` |
 | `ribbon-menu.small.face.toggled.bg` | `--mx-ribbon-menu-small-face-toggled-bg` | `color.fill.control.tertiary` | `#e1e0da` |
 | `ribbon-menu.small.face.toggled.color` | `--mx-ribbon-menu-small-face-toggled-color` | `` | `initial` |
 | `ribbon-menu.small.face.toggled-hover.bg` | `--mx-ribbon-menu-small-face-toggled-hover-bg` | `color.fill.control.secondary` | `#ebeae5` |
-| `ribbon-menu.small.face.outline-toggled.bg` | `--mx-ribbon-menu-small-face-outline-toggled-bg` | `color.fill.subtle.tertiary` | `rgb(0 0 0 / 0.0241)` |
+| `ribbon-menu.small.face.outline-toggled.bg` | `--mx-ribbon-menu-small-face-outline-toggled-bg` | `` | `color-mix(in srgb, #1d1c1a 8%, transparent)` |
 | `ribbon-menu.small.face.outline-toggled.color` | `--mx-ribbon-menu-small-face-outline-toggled-color` | `` | `initial` |
-| `ribbon-menu.small.face.ghost-toggled.bg` | `--mx-ribbon-menu-small-face-ghost-toggled-bg` | `color.fill.subtle.tertiary` | `rgb(0 0 0 / 0.0241)` |
+| `ribbon-menu.small.face.ghost-toggled.bg` | `--mx-ribbon-menu-small-face-ghost-toggled-bg` | `` | `color-mix(in srgb, #1d1c1a 8%, transparent)` |
 | `ribbon-menu.small.face.ghost-toggled.color` | `--mx-ribbon-menu-small-face-ghost-toggled-color` | `` | `initial` |
-| `ribbon-menu.small.face.outline-toggled-hover.bg` | `--mx-ribbon-menu-small-face-outline-toggled-hover-bg` | `color.fill.subtle.secondary` | `rgb(0 0 0 / 0.0373)` |
+| `ribbon-menu.small.face.outline-toggled-hover.bg` | `--mx-ribbon-menu-small-face-outline-toggled-hover-bg` | `` | `color-mix(in srgb, #1d1c1a 11%, transparent)` |
 | `ribbon-menu.small.face.outline-toggled-hover.color` | `--mx-ribbon-menu-small-face-outline-toggled-hover-color` | `` | `initial` |
-| `ribbon-menu.small.face.ghost-toggled-hover.bg` | `--mx-ribbon-menu-small-face-ghost-toggled-hover-bg` | `color.fill.subtle.secondary` | `rgb(0 0 0 / 0.0373)` |
+| `ribbon-menu.small.face.ghost-toggled-hover.bg` | `--mx-ribbon-menu-small-face-ghost-toggled-hover-bg` | `` | `color-mix(in srgb, #1d1c1a 11%, transparent)` |
 | `ribbon-menu.small.face.ghost-toggled-hover.color` | `--mx-ribbon-menu-small-face-ghost-toggled-hover-color` | `` | `initial` |
 | `ribbon-menu.more.variant` | `--mx-ribbon-menu-more-variant` | `` | `ghost` |
 | `ribbon-menu.more.tone` | `--mx-ribbon-menu-more-tone` | `` | `standard` |
@@ -4752,7 +4760,7 @@ A component token is not declared on the page: each component reads it on its ow
 | `scheduler.lane-gap` | `--mx-scheduler-lane-gap` | `` | `0.125rem` |
 | `scheduler.month-date-size` | `--mx-scheduler-month-date-size` | `` | `1.75rem` |
 | `scheduler.month-date-align` | `--mx-scheduler-month-date-align` | `` | `start` |
-| `scheduler.date-number-size` | `--mx-scheduler-date-number-size` | `control.height.sm` | `1.5rem` |
+| `scheduler.date-number-size` | `--mx-scheduler-date-number-size` | `` | `2rem` |
 | `scheduler.resize-size` | `--mx-scheduler-resize-size` | `space.2` | `0.5rem` |
 | `scheduler.resize-size-touch` | `--mx-scheduler-resize-size-touch` | `space.4` | `1rem` |
 | `scheduler.editor-width` | `--mx-scheduler-editor-width` | `` | `34rem` |
@@ -5313,7 +5321,7 @@ A component token is not declared on the page: each component reads it on its ow
 | `slider.tick-offset` | `--mx-slider-tick-offset` | `` | `0px` |
 | `slider.tick-gap` | `--mx-slider-tick-gap` | `space.1` | `0.25rem` |
 | `slider.tick-label-width` | `--mx-slider-tick-label-width` | `` | `3rem` |
-| `slider.tick-label-room` | `--mx-slider-tick-label-room` | `` | `0px` |
+| `slider.tick-label-room` | `--mx-slider-tick-label-room` | `` | `16px` |
 | `slider.tick-line-height` | `--mx-slider-tick-line-height` | `font.line.caption` | `1rem` |
 | `slider.bubble-gap` | `--mx-slider-bubble-gap` | `space.2` | `0.5rem` |
 | `slider.bubble-arrow-size` | `--mx-slider-bubble-arrow-size` | `` | `0px` |
@@ -5617,8 +5625,10 @@ A component token is not declared on the page: each component reads it on its ow
 | `stepper.mark.done.bg` | `--mx-stepper-mark-done-bg` | `color.accent.on-solid` | `#ffffff` |
 | `stepper.mark.error.icon` | `--mx-stepper-mark-error-icon` | `` | `var(--mx-icon-danger)` |
 | `stepper.mark.error.bg` | `--mx-stepper-mark-error-bg` | `color.danger.on-solid` | `#ffffff` |
+| `stepper.mark.disabled.bg` | `--mx-stepper-mark-disabled-bg` | `color.fg.disabled` | `#a2a098` |
 | `stepper.label.current.font-weight` | `--mx-stepper-label-current-font-weight` | `font.weight.semibold` | `600` |
 | `stepper.label.error.color` | `--mx-stepper-label-error-color` | `color.danger.fg` | `#b03659` |
+| `stepper.label.disabled.color` | `--mx-stepper-label-disabled-color` | `color.fg.disabled` | `#a2a098` |
 | `stepper.description.color` | `--mx-stepper-description-color` | `color.fg.secondary` | `#5e5c55` |
 | `stepper.description.disabled.color` | `--mx-stepper-description-disabled-color` | `color.fg.disabled` | `#a2a098` |
 | `stepper.note.color` | `--mx-stepper-note-color` | `color.fg.secondary` | `#5e5c55` |
@@ -6233,15 +6243,15 @@ A component token is not declared on the page: each component reads it on its ow
 | `timeline.dot.caution.border-color` | `--mx-timeline-dot-caution-border-color` | `color.caution.solid` | `#754702` |
 | `timeline.dot.danger.bg` | `--mx-timeline-dot-danger-bg` | `color.danger.solid` | `#b03659` |
 | `timeline.dot.danger.border-color` | `--mx-timeline-dot-danger-border-color` | `color.danger.solid` | `#b03659` |
-| `timeline.dot.info.bg` | `--mx-timeline-dot-info-bg` | `color.info.solid` | `#5e5c55` |
-| `timeline.dot.info.border-color` | `--mx-timeline-dot-info-border-color` | `color.info.solid` | `#5e5c55` |
+| `timeline.dot.info.bg` | `--mx-timeline-dot-info-bg` | `color.info.solid` | `#0061a6` |
+| `timeline.dot.info.border-color` | `--mx-timeline-dot-info-border-color` | `color.info.solid` | `#0061a6` |
 | `timeline.dot-glyph.size` | `--mx-timeline-dot-glyph-size` | `` | `0.625rem` |
 | `timeline.dot-glyph.bg` | `--mx-timeline-dot-glyph-bg` | `color.fg.secondary` | `#5e5c55` |
 | `timeline.dot-glyph.accent.bg` | `--mx-timeline-dot-glyph-accent-bg` | `color.accent.on-solid` | `#ffffff` |
 | `timeline.dot-glyph.success.bg` | `--mx-timeline-dot-glyph-success-bg` | `color.success.on-solid` | `#ffffff` |
 | `timeline.dot-glyph.caution.bg` | `--mx-timeline-dot-glyph-caution-bg` | `color.caution.on-solid` | `#ffffff` |
 | `timeline.dot-glyph.danger.bg` | `--mx-timeline-dot-glyph-danger-bg` | `color.danger.on-solid` | `#ffffff` |
-| `timeline.dot-glyph.info.bg` | `--mx-timeline-dot-glyph-info-bg` | `color.info.on-solid` | `#e1e0da` |
+| `timeline.dot-glyph.info.bg` | `--mx-timeline-dot-glyph-info-bg` | `color.info.on-solid` | `#ffffff` |
 | `timeline.card.radius` | `--mx-timeline-card-radius` | `radius.md` | `0.375rem` |
 | `timeline.card.bg` | `--mx-timeline-card-bg` | `color.bg.card` | `#f5f4f0` |
 | `timeline.card.color` | `--mx-timeline-card-color` | `color.fg.primary` | `#1d1c1a` |
@@ -6346,6 +6356,13 @@ A component token is not declared on the page: each component reads it on its ow
 | `toast.close.face.ghost-pressed.color` | `--mx-toast-close-face-ghost-pressed-color` | `` | `initial` |
 | `toast.close.face.ghost-pressed.bg` | `--mx-toast-close-face-ghost-pressed-bg` | `color.fill.subtle.tertiary` | `rgb(0 0 0 / 0.0241)` |
 | `toast.close.face.focus.image` | `--mx-toast-close-face-focus-image` | `` | `initial` |
+| `toast.close-all-button.variant` | `--mx-toast-close-all-button-variant` | `` | `ghost` |
+| `toast.close-all-button.size` | `--mx-toast-close-all-button-size` | `` | `sm` |
+| `toast.close-all.bg` | `--mx-toast-close-all-bg` | `color.bg.surface` | `#f8f7f3` |
+| `toast.close-all.border-width` | `--mx-toast-close-all-border-width` | `border.width.1` | `1px` |
+| `toast.close-all.border-color` | `--mx-toast-close-all-border-color` | `color.stroke.surface` | `rgb(117 117 117 / 0.4)` |
+| `toast.close-all.radius` | `--mx-toast-close-all-radius` | `radius.md` | `0.375rem` |
+| `toast.close-all.shadow` | `--mx-toast-close-all-shadow` | `elevation.toast` | `0px 8px 16px 0px rgb(0 0 0 / 0.14), 0px 0px 2px 0px rgb(0 0 0 / 0.12)` |
 | `toast.stack.gap` | `--mx-toast-stack-gap` | `space.2` | `0.5rem` |
 | `toast.surface.padding` | `--mx-toast-surface-padding` | `space.3` | `0.75rem` |
 | `toast.surface.gap` | `--mx-toast-surface-gap` | `space.3` | `0.75rem` |
@@ -6364,7 +6381,7 @@ A component token is not declared on the page: each component reads it on its ow
 | `toast.surface.caution.bg` | `--mx-toast-surface-caution-bg` | `` | `initial` |
 | `toast.surface.danger.bg` | `--mx-toast-surface-danger-bg` | `` | `initial` |
 | `toast.icon.size` | `--mx-toast-icon-size` | `icon.size.md` | `1rem` |
-| `toast.icon.color` | `--mx-toast-icon-color` | `color.fg.secondary` | `#5e5c55` |
+| `toast.icon.color` | `--mx-toast-icon-color` | `color.info.fg` | `#0061a6` |
 | `toast.icon.success.color` | `--mx-toast-icon-success-color` | `color.success.fg` | `#006402` |
 | `toast.icon.caution.color` | `--mx-toast-icon-caution-color` | `color.caution.fg` | `#754702` |
 | `toast.icon.danger.color` | `--mx-toast-icon-danger-color` | `color.danger.fg` | `#b03659` |
@@ -6382,13 +6399,13 @@ A component token is not declared on the page: each component reads it on its ow
 | `toolbar.button.face.toggled.bg` | `--mx-toolbar-button-face-toggled-bg` | `color.fill.control.tertiary` | `#e1e0da` |
 | `toolbar.button.face.toggled.color` | `--mx-toolbar-button-face-toggled-color` | `` | `initial` |
 | `toolbar.button.face.toggled-hover.bg` | `--mx-toolbar-button-face-toggled-hover-bg` | `color.fill.control.secondary` | `#ebeae5` |
-| `toolbar.button.face.outline-toggled.bg` | `--mx-toolbar-button-face-outline-toggled-bg` | `color.fill.subtle.tertiary` | `rgb(0 0 0 / 0.0241)` |
+| `toolbar.button.face.outline-toggled.bg` | `--mx-toolbar-button-face-outline-toggled-bg` | `` | `color-mix(in srgb, #1d1c1a 8%, transparent)` |
 | `toolbar.button.face.outline-toggled.color` | `--mx-toolbar-button-face-outline-toggled-color` | `` | `initial` |
-| `toolbar.button.face.ghost-toggled.bg` | `--mx-toolbar-button-face-ghost-toggled-bg` | `color.fill.subtle.tertiary` | `rgb(0 0 0 / 0.0241)` |
+| `toolbar.button.face.ghost-toggled.bg` | `--mx-toolbar-button-face-ghost-toggled-bg` | `` | `color-mix(in srgb, #1d1c1a 8%, transparent)` |
 | `toolbar.button.face.ghost-toggled.color` | `--mx-toolbar-button-face-ghost-toggled-color` | `` | `initial` |
-| `toolbar.button.face.outline-toggled-hover.bg` | `--mx-toolbar-button-face-outline-toggled-hover-bg` | `color.fill.subtle.secondary` | `rgb(0 0 0 / 0.0373)` |
+| `toolbar.button.face.outline-toggled-hover.bg` | `--mx-toolbar-button-face-outline-toggled-hover-bg` | `` | `color-mix(in srgb, #1d1c1a 11%, transparent)` |
 | `toolbar.button.face.outline-toggled-hover.color` | `--mx-toolbar-button-face-outline-toggled-hover-color` | `` | `initial` |
-| `toolbar.button.face.ghost-toggled-hover.bg` | `--mx-toolbar-button-face-ghost-toggled-hover-bg` | `color.fill.subtle.secondary` | `rgb(0 0 0 / 0.0373)` |
+| `toolbar.button.face.ghost-toggled-hover.bg` | `--mx-toolbar-button-face-ghost-toggled-hover-bg` | `` | `color-mix(in srgb, #1d1c1a 11%, transparent)` |
 | `toolbar.button.face.ghost-toggled-hover.color` | `--mx-toolbar-button-face-ghost-toggled-hover-color` | `` | `initial` |
 | `toolbar.more.chevron.display` | `--mx-toolbar-more-chevron-display` | `` | `none` |
 | `toolbar.bar.padding` | `--mx-toolbar-bar-padding` | `space.1` | `0.25rem` |
@@ -6656,7 +6673,7 @@ A component token is not declared on the page: each component reads it on its ow
 | `window.footer.bg` | `--mx-window-footer-bg` | `` | `initial` |
 | `window.message.gap` | `--mx-window-message-gap` | `space.3` | `0.75rem` |
 | `window.message-icon.size` | `--mx-window-message-icon-size` | `icon.size.lg` | `1.25rem` |
-| `window.message-icon.color` | `--mx-window-message-icon-color` | `color.accent.fg` | `#983318` |
+| `window.message-icon.color` | `--mx-window-message-icon-color` | `color.info.fg` | `#0061a6` |
 | `window.message-icon.success.color` | `--mx-window-message-icon-success-color` | `color.success.fg` | `#006402` |
 | `window.message-icon.caution.color` | `--mx-window-message-icon-caution-color` | `color.caution.fg` | `#754702` |
 | `window.message-icon.danger.color` | `--mx-window-message-icon-danger-color` | `color.danger.fg` | `#b03659` |
@@ -6691,6 +6708,10 @@ Semantic tokens are the only layer a theme redefines. Switch the theme at the to
 | `color.caution.subtle` | `--mx-color-caution-subtle` | `#fff4ce` | `#433519` | `#000000` |
 | `color.caution.solid` | `--mx-color-caution-solid` | `#754702` | `#fce100` | `#ffee32` |
 | `color.caution.on-solid` | `--mx-color-caution-on-solid` | `#ffffff` | `#000000` | `#000000` |
+| `color.info.fg` | `--mx-color-info-fg` | `#0061a6` | `#90bff9` | `#c7c7ff` |
+| `color.info.subtle` | `--mx-color-info-subtle` | `#e7eefd` | `#232d3a` | `#000000` |
+| `color.info.solid` | `--mx-color-info-solid` | `#0061a6` | `#90bff9` | `#c7c7ff` |
+| `color.info.on-solid` | `--mx-color-info-on-solid` | `#ffffff` | `#000000` | `#000000` |
 | `color.bg.canvas` | `--mx-color-bg-canvas` | `#e1e0da` | `#232220` | `#000000` |
 | `color.bg.layer` | `--mx-color-bg-layer` | `#ebeae5` | `#2b2a27` | `#000000` |
 | `color.bg.card` | `--mx-color-bg-card` | `#f5f4f0` | `#2e2d2a` | `#000000` |
@@ -6713,8 +6734,8 @@ Semantic tokens are the only layer a theme redefines. Switch the theme at the to
 | `color.fill.control-alt.disabled` | `--mx-color-fill-control-alt-disabled` | `#ebeae5` | `#2e2d2a` | `#000000` |
 | `color.fill.input.focus` | `--mx-color-fill-input-focus` | `#f5f4f0` | `#383733` | `#000000` |
 | `color.fill.input.disabled` | `--mx-color-fill-input-disabled` | `#ebeae5` | `#2e2d2a` | `#000000` |
-| `color.fill.subtle.secondary` | `--mx-color-fill-subtle-secondary` | `rgb(0 0 0 / 0.0373)` | `rgb(255 255 255 / 0.0605)` | `#3a3a3a` |
-| `color.fill.subtle.tertiary` | `--mx-color-fill-subtle-tertiary` | `rgb(0 0 0 / 0.0241)` | `rgb(255 255 255 / 0.0419)` | `#555555` |
+| `color.fill.subtle.secondary` | `--mx-color-fill-subtle-secondary` | `rgb(0 0 0 / 0.0373)` | `rgb(255 255 255 / 0.0605)` | `rgb(255 255 255 / 0.2275)` |
+| `color.fill.subtle.tertiary` | `--mx-color-fill-subtle-tertiary` | `rgb(0 0 0 / 0.0241)` | `rgb(255 255 255 / 0.0419)` | `rgb(255 255 255 / 0.3333)` |
 | `color.fill.accent-disabled` | `--mx-color-fill-accent-disabled` | `rgb(0 0 0 / 0.2169)` | `rgb(255 255 255 / 0.1581)` | `#000000` |
 | `color.fill.neutral` | `--mx-color-fill-neutral` | `#ebeae5` | `#434240` | `#000000` |
 | `color.fg.primary` | `--mx-color-fg-primary` | `#1d1c1a` | `#ffffff` | `#ffffff` |
@@ -6727,7 +6748,7 @@ Semantic tokens are the only layer a theme redefines. Switch the theme at the to
 | `color.stroke.control.strong` | `--mx-color-stroke-control-strong` | `rgb(0 0 0 / 0.4458)` | `rgb(255 255 255 / 0.5442)` | `#ffffff` |
 | `color.stroke.control.edge` | `--mx-color-stroke-control-edge` | `rgb(0 0 0 / 0.3)` | `rgb(0 0 0 / 0.5)` | `#ffffff` |
 | `color.stroke.on-accent-bottom` | `--mx-color-stroke-on-accent-bottom` | `rgb(0 0 0 / 0.4)` | `rgb(0 0 0 / 0.14)` | `#ffffff` |
-| `color.stroke.card` | `--mx-color-stroke-card` | `rgb(0 0 0 / 0.08)` | `rgb(0 0 0 / 0.1)` | `#ffffff` |
+| `color.stroke.card` | `--mx-color-stroke-card` | `rgb(0 0 0 / 0.08)` | `rgb(255 255 255 / 0.08)` | `#ffffff` |
 | `color.stroke.surface` | `--mx-color-stroke-surface` | `rgb(117 117 117 / 0.4)` | `rgb(117 117 117 / 0.4)` | `#ffffff` |
 | `color.stroke.divider` | `--mx-color-stroke-divider` | `rgb(0 0 0 / 0.1)` | `rgb(255 255 255 / 0.0837)` | `#ffffff` |
 | `color.highlight.control` | `--mx-color-highlight-control` | `rgb(255 255 255 / 0.7)` | `rgb(255 255 255 / 0.06)` | `#000000` |
@@ -6736,9 +6757,6 @@ Semantic tokens are the only layer a theme redefines. Switch the theme at the to
 | `color.danger.on-solid` | `--mx-color-danger-on-solid` | `#ffffff` | `#000000` | `#000000` |
 | `color.danger.fg` | `--mx-color-danger-fg` | `#b03659` | `#ff99a4` | `#ffbcbc` |
 | `color.danger.subtle` | `--mx-color-danger-subtle` | `#fde7e9` | `#442726` | `#000000` |
-| `color.info.subtle` | `--mx-color-info-subtle` | `#ebeae5` | `#2b2a27` | `#000000` |
-| `color.info.solid` | `--mx-color-info-solid` | `#5e5c55` | `#d0cfc9` | `#ffffff` |
-| `color.info.on-solid` | `--mx-color-info-on-solid` | `#e1e0da` | `#232220` | `#000000` |
 | `color.selection.bg` | `--mx-color-selection-bg` | `#f5f4f0` | `#383733` | `#d6b4fd` |
 | `color.selection.fg` | `--mx-color-selection-fg` | `#1d1c1a` | `#ffffff` | `#000000` |
 | `color.selection.border` | `--mx-color-selection-border` | `rgb(0 0 0 / 0.12)` | `rgb(255 255 255 / 0.1)` | `rgb(0 0 0 / 0)` |
@@ -7030,6 +7048,23 @@ The shared palette and scales, identical in every design language. Themes and co
 | `color.rose.72` | color | `--mx-color-rose-72` | `#ff909d` |
 | `color.rose.78` | color | `--mx-color-rose-78` | `#ffaab2` |
 | `color.rose.92` | color | `--mx-color-rose-92` | `#ffe1e3` |
+| `color.azure.20` | color | `--mx-color-azure-20` | `#003355` |
+| `color.azure.30` | color | `--mx-color-azure-30` | `#004a78` |
+| `color.azure.40` | color | `--mx-color-azure-40` | `#00629d` |
+| `color.azure.80` | color | `--mx-color-azure-80` | `#99cbff` |
+| `color.azure.90` | color | `--mx-color-azure-90` | `#cfe5ff` |
+| `color.sky.22` | color | `--mx-color-sky-22` | `#053855` |
+| `color.sky.25` | color | `--mx-color-sky-25` | `#113f5d` |
+| `color.sky.38` | color | `--mx-color-sky-38` | `#125e8c` |
+| `color.sky.44` | color | `--mx-color-sky-44` | `#296d9b` |
+| `color.sky.84` | color | `--mx-color-sky-84` | `#aad7ff` |
+| `color.sky.94` | color | `--mx-color-sky-94` | `#e2efff` |
+| `color.steel.dark` | color | `--mx-color-steel-dark` | `#99c0de` |
+| `color.steel.dark-bg` | color | `--mx-color-steel-dark-bg` | `#1e2932` |
+| `color.info.light` | color | `--mx-color-info-light` | `#0061a6` |
+| `color.info.light-bg` | color | `--mx-color-info-light-bg` | `#e7eefd` |
+| `color.info.dark` | color | `--mx-color-info-dark` | `#90bff9` |
+| `color.info.dark-bg` | color | `--mx-color-info-dark-bg` | `#232d3a` |
 | `space.0` | dimension | `--mx-space-0` | `0px` |
 | `space.1` | dimension | `--mx-space-1` | `0.25rem` |
 | `space.2` | dimension | `--mx-space-2` | `0.5rem` |
@@ -7077,7 +7112,7 @@ Loading issues…
 
 # Your own theme
 
-> Get started · @motifx-community/ui 0.1.0-beta.32
+> Get started · @motifx-community/ui 0.1.0-beta.33
 
 An app gives the kit its own look with one CSS file that writes tokens. Seven tokens bring a brand color, about thirty the colors, corners and font of a whole theme, and component tokens change a single component. No component is touched, and updates of the kit keep working.
 
@@ -7365,7 +7400,7 @@ export default function OwnTheme() {
 
 # Foundations
 
-> Foundations · @motifx-community/ui 0.1.0-beta.32
+> Foundations · @motifx-community/ui 0.1.0-beta.33
 
 The foundations are what every control of the kit shares: the Control base with its properties, keyboard and focus, and the language of the texts and formats.
 
@@ -7448,7 +7483,7 @@ Loading issues…
 
 # Control
 
-> Foundations · @motifx-community/ui 0.1.0-beta.32
+> Foundations · @motifx-community/ui 0.1.0-beta.33
 
 `Control` is the base class of every control in the package. It provides the same `text`, `enabled`, `visible` and `tabStop` properties and the same focus methods, whether a control is declared in JSX and bound to state or created with `new` and changed programmatically.
 
@@ -7826,7 +7861,7 @@ Loading issues…
 
 # Keyboard and focus
 
-> Foundations · @motifx-community/ui 0.1.0-beta.32
+> Foundations · @motifx-community/ui 0.1.0-beta.33
 
 Every control follows the same rules for Tab order, the active control of a container, focus handling, `&File` access keys and application-wide shortcuts.
 
@@ -8022,7 +8057,7 @@ Loading issues…
 
 # Commands and shortcuts
 
-> Foundations · @motifx-community/ui 0.1.0-beta.32
+> Foundations · @motifx-community/ui 0.1.0-beta.33
 
 A command of the app is defined once: its text, icon, keys, state and action. Menus, toolbars and ribbons name it, its keys run it, and the user can give it other keys. Every shortcut of the app is in one list, so the ones that get in each other’s way are found.
 
@@ -8152,7 +8187,7 @@ Loading issues…
 
 # Language
 
-> Foundations · @motifx-community/ui 0.1.0-beta.32
+> Foundations · @motifx-community/ui 0.1.0-beta.33
 
 `uiLocale` controls the strings that controls display, the locale used for dates and numbers, and the text direction. The kit has one `uiLocale`, and each language pack is loaded on demand.
 
@@ -8389,7 +8424,7 @@ Loading issues…
 
 # Buttons
 
-> Buttons · @motifx-community/ui 0.1.0-beta.32
+> Buttons · @motifx-community/ui 0.1.0-beta.33
 
 Buttons start commands. The group covers single buttons, groups of them and a floating button for the main action of a screen. Toolbars and menus, which hold the many commands of an application, are in [Navigation](navigation.md).
 
@@ -8560,7 +8595,7 @@ Loading issues…
 
 # Button
 
-> Buttons · @motifx-community/ui 0.1.0-beta.32
+> Buttons · @motifx-community/ui 0.1.0-beta.33
 
 A native `<button>` styled with design tokens. It comes in three variants, three tones and three sizes, and supports an icon and an `&` access key. A button can act as a toggle, indicate that work is in progress, and open a menu or any other content, either from the whole button or from an arrow next to it with `split`, so the button keeps its own action.
 
@@ -8984,7 +9019,7 @@ Loading issues…
 
 # ButtonGroup
 
-> Buttons · @motifx-community/ui 0.1.0-beta.32
+> Buttons · @motifx-community/ui 0.1.0-beta.33
 
 A set of related buttons, used as a segmented selection of one or more options or as a row of actions. The buttons are standard kit buttons and are attached by default.
 
@@ -9133,7 +9168,7 @@ Loading issues…
 
 # SpeedDial
 
-> Buttons · @motifx-community/ui 0.1.0-beta.32
+> Buttons · @motifx-community/ui 0.1.0-beta.33
 
 A floating action button that opens a set of related actions. Place it in a corner, on an edge or inline. Actions appear in a line with labels, or on a full, half or quarter circle around the button with tooltips. If there is only one action, the main button performs it directly.
 
@@ -9431,7 +9466,7 @@ Loading issues…
 
 # Editors
 
-> Editors · @motifx-community/ui 0.1.0-beta.32
+> Editors · @motifx-community/ui 0.1.0-beta.33
 
 Editors take values: text, numbers, dates and times, ranges, colors, ratings, codes, files and signatures. They share one field model, so a label, help text, validation and binding work the same in all of them.
 
@@ -9596,7 +9631,7 @@ Loading issues…
 
 # TextBox
 
-> Editors · @motifx-community/ui 0.1.0-beta.32
+> Editors · @motifx-community/ui 0.1.0-beta.33
 
 A single-line text input with a label, help text and error display. It supports a placeholder, a prefix and suffix, buttons inside the box, a clear button, a password reveal button, a character counter, an input mask and validation, either on its own, in a group, or across all fields in a panel.
 
@@ -10058,7 +10093,7 @@ Loading issues…
 
 # TextArea
 
-> Editors · @motifx-community/ui 0.1.0-beta.32
+> Editors · @motifx-community/ui 0.1.0-beta.33
 
 A multi-line text input. The box can grow with its content or be resized by the user, and it supports a character counter, a clear button and Ctrl+Enter to submit, along with the label, help text and validation common to all fields.
 
@@ -10374,7 +10409,7 @@ Loading issues…
 
 # HtmlEditor
 
-> Editors · @motifx-community/ui 0.1.0-beta.32
+> Editors · @motifx-community/ui 0.1.0-beta.33
 
 A field that edits formatted text and gives HTML as its value: paragraphs, headings, lists, quotes, code, links, images and tables, with a toolbar, the usual keys, undo and redo, and the HTML source to edit as text. What it reads keeps only what it can show, and the label, help text and validation common to all fields work the same here.
 
@@ -10937,7 +10972,7 @@ Loading issues…
 
 # ExpressionEditor
 
-> Editors · @motifx-community/ui 0.1.0-beta.32
+> Editors · @motifx-community/ui 0.1.0-beta.33
 
 A field for an expression of the data layer, or for a template with expressions in it. The text is colored as it is typed, its problems are underlined where they are, the words that may be written at the caret come in a list, and the call the caret is in shows its parameters. It has the label, help text and validation common to all fields.
 
@@ -11410,7 +11445,7 @@ export default function States() {
 
 # NumberBox
 
-> Editors · @motifx-community/ui 0.1.0-beta.32
+> Editors · @motifx-community/ui 0.1.0-beta.33
 
 A numeric input with arrow key support, PageUp and PageDown, spin buttons that repeat while held, min and max limits, exact decimal stepping, display formats such as currency and percent, and locale-aware input.
 
@@ -11728,7 +11763,7 @@ Loading issues…
 
 # DateBox
 
-> Editors · @motifx-community/ui 0.1.0-beta.32
+> Editors · @motifx-community/ui 0.1.0-beta.33
 
 An input for a date, a time or both. Users can type through a mask in the locale's order, or pick from a calendar and a list of times. `min`, `max` and `disabledDates` apply to both methods.
 
@@ -11941,7 +11976,7 @@ Loading issues…
 
 # DateRangeBox
 
-> Editors · @motifx-community/ui 0.1.0-beta.32
+> Editors · @motifx-community/ui 0.1.0-beta.33
 
 A single field for a start date and an end date. Users can type through two masks, or pick from two side-by-side months and a list of presets, within the allowed dates and range length. The value is a `[start, end]` pair.
 
@@ -12141,7 +12176,7 @@ Loading issues…
 
 # Signature
 
-> Editors · @motifx-community/ui 0.1.0-beta.32
+> Editors · @motifx-community/ui 0.1.0-beta.33
 
 A pad to sign on with a pen, a finger or a mouse. The value is the strokes themselves, so a signature can be stored as data, drawn again at any size and exported as an image.
 
@@ -12353,7 +12388,7 @@ Loading issues…
 
 # OtpInput
 
-> Editors · @motifx-community/ui 0.1.0-beta.32
+> Editors · @motifx-community/ui 0.1.0-beta.33
 
 A one-time code in a row of boxes. Typing, pasting a whole code, the code a phone offers from a message and screen readers work as in any text box, because the boxes are drawn over one real input.
 
@@ -12554,7 +12589,7 @@ Loading issues…
 
 # ColorBox and ColorPicker
 
-> Editors · @motifx-community/ui 0.1.0-beta.32
+> Editors · @motifx-community/ui 0.1.0-beta.33
 
 A color field with a popup picker, or the picker on its own. The picker has a saturation and brightness area, a hue slider, an opacity slider, channel inputs and preset colors.
 
@@ -12715,7 +12750,7 @@ Loading issues…
 
 # Calendar
 
-> Editors · @motifx-community/ui 0.1.0-beta.32
+> Editors · @motifx-community/ui 0.1.0-beta.33
 
 A month view for selecting a date, with year and decade views for quick navigation. It serves as the DateBox picker and can also be used on its own.
 
@@ -12861,7 +12896,7 @@ Loading issues…
 
 # Slider
 
-> Editors · @motifx-community/ui 0.1.0-beta.32
+> Editors · @motifx-community/ui 0.1.0-beta.33
 
 Selects a value on a track by dragging a thumb or using the keyboard. It supports a single number or a range with two thumbs, steps, labeled tick marks, a value tooltip, a vertical orientation and number formatting, along with the label, help text and validation common to all fields.
 
@@ -13232,7 +13267,7 @@ Loading issues…
 
 # Rating
 
-> Editors · @motifx-community/ui 0.1.0-beta.32
+> Editors · @motifx-community/ui 0.1.0-beta.33
 
 A row of stars for entering or displaying a score, in whole or half steps. Rating is a field, so the label, help text, rules and `x-model` work the same way as on any other field.
 
@@ -13364,7 +13399,7 @@ Loading issues…
 
 # ValidationSummary
 
-> Editors · @motifx-community/ui 0.1.0-beta.32
+> Editors · @motifx-community/ui 0.1.0-beta.33
 
 Lists the invalid fields of a `ValidationGroup` under a header, with each field's label and message on its own line. Clicking a line moves focus to the field. The summary updates whenever a field in the group is validated or reset, and it is hidden when there are no errors.
 
@@ -13487,7 +13522,7 @@ Loading issues…
 
 # FileUploader
 
-> Editors · @motifx-community/ui 0.1.0-beta.32
+> Editors · @motifx-community/ui 0.1.0-beta.33
 
 Lets users select files with a button or drop them on the box. Files are listed with their size and status, and can upload automatically, on a button click or programmatically, with progress, cancel, retry and remove for each file. Files that exceed the limits are listed with the reason.
 
@@ -13696,7 +13731,7 @@ Loading issues…
 
 # ShortcutEditor
 
-> Editors · @motifx-community/ui 0.1.0-beta.32
+> Editors · @motifx-community/ui 0.1.0-beta.33
 
 A list of the app’s keyboard shortcuts in which the user assigns other keys. It shows the shortcuts of commands, of the app and of the kit’s components, and you can place it anywhere: a settings page, a dialog or a tab.
 
@@ -13948,7 +13983,7 @@ Loading issues…
 
 # Choice
 
-> Choice · @motifx-community/ui 0.1.0-beta.32
+> Choice · @motifx-community/ui 0.1.0-beta.33
 
 Choice components let the reader pick: on or off, one of a few, several of a list, or one of many with search.
 
@@ -14105,7 +14140,7 @@ Loading issues…
 
 # CheckBox
 
-> Choice · @motifx-community/ui 0.1.0-beta.32
+> Choice · @motifx-community/ui 0.1.0-beta.33
 
 A check box with a label that can be checked, unchecked or indeterminate. It supports an optional three-state cycle, read-only and required states, and validation with its group. It is a native check box styled with design tokens.
 
@@ -14449,7 +14484,7 @@ Loading issues…
 
 # Switch
 
-> Choice · @motifx-community/ui 0.1.0-beta.32
+> Choice · @motifx-community/ui 0.1.0-beta.33
 
 An on/off switch with a label. It has a track with a sliding thumb, optional on/off text inside or next to the track, and read-only and required states. It is a native check box with the switch role.
 
@@ -14699,7 +14734,7 @@ Loading issues…
 
 # RadioGroup
 
-> Choice · @motifx-community/ui 0.1.0-beta.32
+> Choice · @motifx-community/ui 0.1.0-beta.33
 
 A set of mutually exclusive options. Options can come from plain values, custom objects or a live list, and can be arranged vertically, horizontally or in columns. Individual options can be disabled, hidden or given help text. The group is a single Tab stop, and the arrow keys move between options.
 
@@ -15031,7 +15066,7 @@ Loading issues…
 
 # DropDown
 
-> Choice · @motifx-community/ui 0.1.0-beta.32
+> Choice · @motifx-community/ui 0.1.0-beta.33
 
 Selects one item from a list. The field shows the selected item, and the list opens below it on click or from the keyboard. The list can be searched, grouped and customized, and it stays fast with thousands of items.
 
@@ -15367,7 +15402,7 @@ export default function Validation() {
 
 # ComboBox and Autocomplete
 
-> Choice · @motifx-community/ui 0.1.0-beta.32
+> Choice · @motifx-community/ui 0.1.0-beta.33
 
 A text input with a list that filters as the user types. Items can come from memory or from a data layer source that is searched on the server. `Autocomplete` is the free-text variant, where the value is the text itself.
 
@@ -15596,7 +15631,7 @@ export default function CustomValues() {
 
 # Lookup
 
-> Choice · @motifx-community/ui 0.1.0-beta.32
+> Choice · @motifx-community/ui 0.1.0-beta.33
 
 Selects one row from a table-style list, typically from a data source searched on the server, such as a customer by company, contact and city. The field shows the text of the selected row, and everything else works as in DropDown.
 
@@ -15816,7 +15851,7 @@ export default function ByKey() {
 
 # GridLookup
 
-> Choice · @motifx-community/ui 0.1.0-beta.32
+> Choice · @motifx-community/ui 0.1.0-beta.33
 
 Selects one row of a DataGrid that opens on a popup, for lists that one search box cannot narrow down: the filter row, the header filters and sorting work on every column. The field shows the text of the selected row and works as in [DropDown](dropdown.md).
 
@@ -15984,7 +16019,7 @@ export class SlowAdapter<T extends object, K> extends data.ArrayAdapter<T, K> {
 
 # Feedback
 
-> Feedback · @motifx-community/ui 0.1.0-beta.32
+> Feedback · @motifx-community/ui 0.1.0-beta.33
 
 Feedback components tell the reader what is happening: how far a task has come, that something is loading, what a control does, and what has just happened.
 
@@ -16126,7 +16161,7 @@ Loading issues…
 
 # ProgressBar and Spinner
 
-> Feedback · @motifx-community/ui 0.1.0-beta.32
+> Feedback · @motifx-community/ui 0.1.0-beta.33
 
 ProgressBar shows how far an operation has progressed, as a line or a circle, or indicates activity when the progress is unknown. Spinner shows that the system is busy. It is a rotating ring that can stand alone or cover a panel while it loads, and it can wait for a delay so that quick operations do not cause a flash.
 
@@ -16535,7 +16570,7 @@ Loading issues…
 
 # Tooltip
 
-> Feedback · @motifx-community/ui 0.1.0-beta.32
+> Feedback · @motifx-community/ui 0.1.0-beta.33
 
 A short description shown next to an element when the pointer rests on it, when it receives keyboard focus, or programmatically. Users can hover over the tooltip, Escape dismisses it, and only one is open at a time on the page.
 
@@ -16882,7 +16917,7 @@ Loading issues…
 
 # Popover
 
-> Feedback · @motifx-community/ui 0.1.0-beta.32
+> Feedback · @motifx-community/ui 0.1.0-beta.33
 
 Displays content next to a related element, such as a title, a close button, a form or a card. It opens on click or on hover, follows its target, and points to it with an arrow where the design language includes one.
 
@@ -17114,7 +17149,7 @@ Loading issues…
 
 # LoadPanel
 
-> Feedback · @motifx-community/ui 0.1.0-beta.32
+> Feedback · @motifx-community/ui 0.1.0-beta.33
 
 A loading overlay for a container or the whole page. It includes a shade, a panel with the kit spinner and a message, and a Cancel button when the operation can be stopped. The content underneath is unavailable while it is shown, and focus returns afterward.
 
@@ -17306,7 +17341,7 @@ Loading issues…
 
 # Toast
 
-> Feedback · @motifx-community/ui 0.1.0-beta.32
+> Feedback · @motifx-community/ui 0.1.0-beta.33
 
 Brief notifications at the edge of the window, with four tones, an optional action such as Undo, a custom duration or none, six positions and a limit on how many appear at once. Show them programmatically, or place a custom region in JSX.
 
@@ -17503,12 +17538,56 @@ export default function OwnToaster() {
 }
 ```
 
+## Close all
+
+`closeAllButton` shows a Close all button once enough toasts are at a position, counting the waiting ones too: `true` from 2, or a number of your choice. It stands at the stack's inner end, away from the edge, and closes the toasts of its position, the waiting ones too, with the reason `all`. `closeAll()` does the same from code.
+
+```tsx
+import { reactive } from '@motifx/core';
+import { Button, Stack, Toaster } from '@motifx-community/ui';
+
+/** A toaster with a "Close all" button once enough toasts are there, on screen and waiting. */
+export default function CloseAll() {
+  const s = reactive({ from: 2 as boolean | number, count: 0 });
+  let reports: Toaster | null = null;
+
+  const addFive = () => {
+    for (let i = 0; i < 5; i++) reports?.info(`Report ${++s.count} is ready.`, { duration: 0 });
+  };
+
+  return (
+    <>
+      <Toaster ref={(t: Toaster) => (reports = t)} position="bottom-start" max={3} closeAllButton={() => s.from} text="Reports" />
+      <Stack orientation="horizontal" wrap align="center">
+        <Stack orientation="horizontal" wrap align="center" role="group" aria-label="Close all button">
+          {[
+            { text: 'Off', from: false },
+            { text: 'From 2', from: 2 },
+            { text: 'From 4', from: 4 },
+          ].map((choice) => (
+            <Button
+              key={choice.text}
+              text={choice.text}
+              size="sm"
+              variant={() => (s.from === choice.from ? 'solid' : 'ghost')}
+              aria-pressed={() => s.from === choice.from}
+              onclick={() => (s.from = choice.from)}
+            />
+          ))}
+        </Stack>
+        <Button text="Add five" variant="outline" onclick={addFive} />
+      </Stack>
+    </>
+  );
+}
+```
+
 ## Keyboard
 
 | Key | Description |
 | --- | --- |
 | `F8 (`hotkey`)` | From anywhere on the page, moves focus to the newest toast. Inside a toast, returns focus to where it was. |
-| `Tab` | Moves through the toasts and their buttons. The default toaster is the last element on the page, so Tab reaches it after the page content. |
+| `Tab` | Moves through the toasts and their buttons, and the Close all button where there is one. The default toaster is the last element on the page, so Tab reaches it after the page content. |
 | `Escape` | With focus in a toast, closes it. Focus moves to the next toast, or back to where it came from. |
 
 ## Accessibility
@@ -17519,11 +17598,12 @@ export default function OwnToaster() {
 | `Read out` | Info and success toasts are announced politely (`role="status"`), and caution and danger toasts immediately (`role="alert"`). `update()` announces the toast again. A live `text` function does not, so a progress number is not read on every change. |
 | `Focus` | A toast never takes focus. Each one is a group named by its title and text, and has its own Tab stop, so toasts without buttons can also be reached. |
 | `Time` | Timers stop while the pointer or focus is on the toasts and while the page is hidden (WCAG 2.2.1). Use `duration: 0` for anything the user must act on. |
+| `Close all` | A button named by its text (`uiLocale`), inside the region, so it is announced with the region's name. Pressing it returns focus to where it came from. When it goes away while focused, because toasts closed, focus moves to the newest toast left at its position. |
 | `Motion` | It slides in and fades out using the motion tokens. When the user prefers reduced motion, it appears without animation. |
 
 ## Localization
 
-The names of the region and the close button come from `uiLocale.strings` (`notifications`, `close`) and update immediately.
+The names of the region and the close button, and the text of the Close all button, come from `uiLocale.strings` (`notifications`, `close`, `toasterCloseAll`) and update immediately.
 
 ```tsx
 import { reactive } from '@motifx/core';
@@ -17556,6 +17636,7 @@ export default function Localization() {
 | `.mx-toast` | A toast. `data-tone`, `data-state` (`entering`, `shown`, `leaving`). |
 | `.mx-toast__icon, .mx-toast__body, .mx-toast__title, .mx-toast__text` | The parts of the component. |
 | `.mx-toast__action, .mx-toast__close` | Its buttons (Button, `sm`). |
+| `.mx-toaster__close-all, .mx-toaster__close-all-button` | The Close all plate at a stack's inner end, and its button (Button, `sm`). |
 
 ### Component tokens
 
@@ -17567,6 +17648,7 @@ export default function Localization() {
 | `toast.stack, toast.surface` | Units: the space between toasts, and the toast with its box per tone (`success`, `caution`, `danger`) and for keyboard focus (`focus`). |
 | `toast.stripe, toast.timer` | Optional units: a stripe along the start edge, and a line that shrinks with the remaining time, per tone. |
 | `toast.icon, toast.plate, toast.mark` | Units: the tone glyph and a plate behind it, per tone, and the tone's own mark. |
+| `toast.close-all, toast.close-all-button` | A unit and a place: the plate of the Close all button, a surface over the page so the button reads on anything, and the button's variant and size. |
 | `toast.title, toast.message, toast.action-room, toast.close-room` | Units: the title, the message and the spacing around the buttons. Their appearance comes from the `action` and `close` places. |
 
 ## API reference
@@ -17591,10 +17673,10 @@ export default function Localization() {
 | --- | --- | --- |
 | `toast.show(options \| Toast)` | `Toast` | Shows a toast on `Toaster.default`. |
 | `toast.info / success / caution / danger(text, options?)` | `Toast` | Same as `show`, with the tone already set. |
-| `toast.closeAll()` | `void` | Closes every toast on `Toaster.default`. |
+| `toast.closeAll(position?)` | `void` | Closes every toast on `Toaster.default`, the waiting ones too, or only those at a position. |
 | `t.close(reason?)` | `void` | Closes the toast. A closed toast is disposed. |
 | `t.update(options)` | `void` | Changes any options, restarts the timer and announces the toast again. |
-| `t.closed` | `Promise<ToastCloseReason>` | Resolves when the toast closes, with `timeout`, `button`, `escape`, `action` or `code`. |
+| `t.closed` | `Promise<ToastCloseReason>` | Resolves when the toast closes, with `timeout`, `button`, `escape`, `action`, `all` (the toaster's Close all button) or `code`. |
 | `t.onClosed(fn)` | event | The same information as an event. |
 | `t.text, t.tone, …` | read/write, reactive | Every option is also a property that accepts a value or a function. |
 
@@ -17606,6 +17688,7 @@ export default function Localization() {
 | `max` | `Bind<number>` | `3` | The number of toasts shown at once in one position. The rest wait their turn. |
 | `hotkey` | `Bind<string>` | `'F8'` | Moves focus to the newest toast and back again. Use `''` for none. |
 | `pauseOnHover` | `Bind<boolean>` | `true` | Pauses timers while the pointer is over the toasts. Timers always stop while focus is inside them or the page is hidden. |
+| `closeAllButton` | `Bind<boolean \| number>` | `false` | Shows a Close all button at a position once that many toasts are there, on screen and waiting together: `true` from 2, a number from that count, `false` or `0` never. See [Close all](toast.md#close-all). |
 | `text` | `Bind<string>` | `uiLocale` strings | The name of the region. |
 
 ### Toaster members
@@ -17613,7 +17696,7 @@ export default function Localization() {
 | Member | Returns | Description |
 | --- | --- | --- |
 | `Toaster.default` | static, read/write | The toaster used by `toast`, created in `document.body` on first use, or the one you assign. |
-| `show, info, success, caution, danger, closeAll` | methods | Same as on `toast`, for this toaster. |
+| `show, info, success, caution, danger, closeAll(position?)` | methods | Same as on `toast`, for this toaster. |
 | `focusNewest()` | `boolean` | Moves focus to the newest toast. |
 | `toasts` | read-only | The toasts on screen, followed by the waiting ones. |
 | `paused` | read-only | Indicates whether the timers are currently paused. |
@@ -17629,7 +17712,7 @@ Loading issues…
 
 # Display
 
-> Display · @motifx-community/ui 0.1.0-beta.32
+> Display · @motifx-community/ui 0.1.0-beta.33
 
 Display components present content: people, counts and labels, cards, pictures, tiles, events in time, codes to scan, and placeholders while content loads.
 
@@ -17781,7 +17864,7 @@ Loading issues…
 
 # QRCode
 
-> Display · @motifx-community/ui 0.1.0-beta.32
+> Display · @motifx-community/ui 0.1.0-beta.33
 
 A QR code, drawn as vectors so that it stays sharp at any size. It has no dependencies, chooses the smallest version that holds the text, and can carry a logo.
 
@@ -17964,7 +18047,7 @@ Loading issues…
 
 # Barcode
 
-> Display · @motifx-community/ui 0.1.0-beta.32
+> Display · @motifx-community/ui 0.1.0-beta.33
 
 A linear barcode, drawn as vectors: Code 128, Code 39, EAN-13, EAN-8, UPC-A or Interleaved 2 of 5. It has no dependencies, works out check digits and refuses a value the format cannot hold.
 
@@ -18161,7 +18244,7 @@ Loading issues…
 
 # Badge
 
-> Display · @motifx-community/ui 0.1.0-beta.32
+> Display · @motifx-community/ui 0.1.0-beta.33
 
 A short text, count or dot, shown inline or on the corner of a button, avatar or icon. A count above its maximum displays as “99+”, and a count of zero is hidden.
 
@@ -18364,7 +18447,7 @@ Loading issues…
 
 # Avatar and AvatarGroup
 
-> Display · @motifx-community/ui 0.1.0-beta.32
+> Display · @motifx-community/ui 0.1.0-beta.33
 
 Represents a person with a picture, initials or an icon, with an optional presence indicator on its corner. A group stacks or spreads avatars and counts the ones it does not show.
 
@@ -18610,7 +18693,7 @@ Loading issues…
 
 # Chip and ChipGroup
 
-> Display · @motifx-community/ui 0.1.0-beta.32
+> Display · @motifx-community/ui 0.1.0-beta.33
 
 A compact element with short text and an optional leading icon or avatar. Use it as a filter, as a choice among a few options, or to represent a selected item that can be removed. A group handles single or multiple selection and arrow key navigation.
 
@@ -18895,7 +18978,7 @@ Loading issues…
 
 # Card
 
-> Display · @motifx-community/ui 0.1.0-beta.32
+> Display · @motifx-community/ui 0.1.0-beta.33
 
 A surface for a single subject, with an optional image, a header with an avatar and titles, content and a row of actions. Empty parts are not rendered.
 
@@ -19234,7 +19317,7 @@ Loading issues…
 
 # Gallery
 
-> Display · @motifx-community/ui 0.1.0-beta.32
+> Display · @motifx-community/ui 0.1.0-beta.33
 
 Displays a horizontal set of slides, one or several at a time. Users navigate with the side buttons, the indicator dots, swipe gestures or the arrow keys, and it can run as an automatic slideshow. A slide can be an image with a caption or any other content.
 
@@ -19486,7 +19569,7 @@ Loading issues…
 
 # TileView
 
-> Display · @motifx-community/ui 0.1.0-beta.32
+> Display · @motifx-community/ui 0.1.0-beta.33
 
 Arranges tiles of different sizes on a grid of base cells, where each tile spans a set number of cells. Tiles fill the height in columns and scroll horizontally, or fill the width in rows. They can be selected and reordered by dragging.
 
@@ -19700,7 +19783,7 @@ Loading issues…
 
 # Timeline
 
-> Display · @motifx-community/ui 0.1.0-beta.32
+> Display · @motifx-community/ui 0.1.0-beta.33
 
 Displays events in chronological order. In the vertical layout, each event is a card next to a line with a marker. In the horizontal layout, events appear along a line of dates, and selecting a date shows that event's card below the line. Dates are formatted in the kit language. For scheduling by the hour, see [Scheduler](scheduler.md).
 
@@ -19882,7 +19965,7 @@ Loading issues…
 
 # Skeleton
 
-> Display · @motifx-community/ui 0.1.0-beta.32
+> Display · @motifx-community/ui 0.1.0-beta.33
 
 A placeholder that matches the shape of content that is loading, so the page keeps its layout while data arrives. If you provide content, it replaces the placeholder in the same place when loading ends.
 
@@ -20021,7 +20104,7 @@ Loading issues…
 
 # Chat
 
-> AI chat · @motifx-community/ui 0.1.0-beta.32
+> AI chat · @motifx-community/ui 0.1.0-beta.33
 
 A conversation with a model, drawn by turn: the user’s question, then what the model did, in order — its thinking, text, tool calls, to-do list — each with a dot at its start. The chat draws everything, and your app talks to the model and writes the reply. There is no built-in provider: any streaming API connects through `reply()`.
 
@@ -20308,7 +20391,7 @@ Start a reply in `onSend` and write each piece with `text()` as it arrives. Each
 | `text(delta)` | Adds markdown text. What it completes takes its form, and the rest shows as text at once (see Markdown). |
 | `thinking(delta?)` | Adds to the thinking being written, or starts one. It shows “Thinking 3s” while it runs and “Thought for 3s” after; a click opens what it wrote. Anything else written ends it. A thinking with nothing written that ended within a second is not drawn. |
 | `note(text)` | A short note on what the thinking is about. The newest stands beside the thinking line while it runs; all of them are inside it. |
-| `tool(init)` | Starts a tool call and returns a `ChatToolCall`: `progress(file?, bytes?)` while its arguments arrive (`status: 'assembling'`), `start(input?, title?)`, `output(delta)`, `done(output?)`, `fail(error?)`. A sub-agent writes its own `text()` and `tool()` into the call, and they are drawn inside it. |
+| `tool(init)` | Starts a tool call and returns a `ChatToolCall` (below). `init` is a `ChatToolInit`: `name`, and optionally `id`, `label`, `title`, `input`, `look` (`text`, `terminal`, `diff`), `density` (`line`, `summary`, `full`) and `status` (`assembling` while its arguments still arrive; by default `running`). |
 | `todo(items)` | The to-do list as it stands (`{ text, status: 'pending' \| 'active' \| 'done' }`). Written again right after, it changes in place. |
 | `notice(tone, text?)` | A line in the flow: `retry`, `info`, `stopped` or `error`. |
 | `retrying(seconds, { attempt?, attempts?, reason? })` | The request failed and is tried again in `seconds`: the line counts down to it, and says which try it is of how many and why (“Overloaded · Trying again in 4s · 3/4”). |
@@ -20327,6 +20410,21 @@ Start a reply in `onSend` and write each piece with `text()` as it arrives. Each
 | `signal` | An `AbortSignal`, aborted when the user stops the reply or the chat is disposed. Pass it to the request. |
 | `message` | The message being written. Its `parts`, `status` and `error` are updated as the reply arrives. |
 | `isOpen` | `true` until the reply is done, stopped or failed. |
+
+### ChatToolCall
+
+| ChatToolCall | Description |
+| --- | --- |
+| `progress(file?, bytes?)` | While the arguments arrive (`status: 'assembling'`): the file they name, and how many bytes came. The line says it. |
+| `start(input?, title?)` | The arguments are complete and the call runs: what went in, and what the call does in a line. |
+| `output(delta)` | Adds to what came out. |
+| `done(output?)` | The call ended; `output`, when given, is all it returned. |
+| `fail(error?)` | The call failed; `error`, when given, is what it says, in place of its output. |
+| `permission({ always? })` | Asks the user whether the call may run (see “Waiting for the user”). |
+| `form(message, schema, { source? })` | A form an MCP server asks for while the call runs; the flow keeps it inside the call (see “Waiting for the user”). |
+| `text(), thinking(), note(), tool(), todo(), notice(), plan(), questions(), sources(), attachment(), chart()` | A sub-agent the call runs writes into it as a reply does, and what it writes is drawn inside the call. |
+| `part` | The `ChatToolPart` in the message: `name`, `status` (`assembling`, `waiting`, `running`, `done`, `error`, `denied`), `input`, `output`, `file` and `bytes` while it is assembled, its `permission`, and the `parts` of a sub-agent. |
+| `isOpen` | `true` while the call can be written: its reply is open and the call has not ended. |
 
 ### ChatMessage
 
@@ -20874,7 +20972,7 @@ With `hasOlder`, older messages are requested when the user goes up near the top
 | `findNext(), findPrevious()` | Goes to the next result, down towards the end, or the one before, up; around the ends. |
 | `focus()` | Focuses where the user writes: the questions or the form waiting, or the message box. |
 
-`ChatComposer` (the message box) can also be used on its own, with the props of “The composer” and `placeholder`, `busy`, `maxRows`, `onSend` and `onStop`. From code: `send()`, `stop()`, `value`, `files`, `attach(files)`, `detach(file)`, `pick()`, `nextMode()`, and every prop as a property. While `busy`, Enter still sends and the button stops.
+`ChatComposer`, the message box, can also be used on its own: its props, events and methods are on the [ChatComposer page](chatcomposer.md).
 
 ## Feedback
 
@@ -21609,9 +21707,308 @@ export function olderPage(): ChatMessage[] {
 
 ---
 
+# ChatComposer
+
+> AI chat · @motifx-community/ui 0.1.0-beta.33
+
+The box a message to a model is written in, in one frame with its tools under it: files to attach, what the app adds by itself, commands after `/`, suggestions after `@`, the mode, the model and its thinking, how full the context is, and the send button. A [Chat](chat.md) has one; on its own it asks a model from anywhere in an app, or feeds a conversation the app draws itself.
+
+## Import
+
+```tsx
+import { ChatComposer } from '@motifx-community/ui';
+```
+
+## Usage
+
+`onSend` gives the text, and the box empties. While the answer is written, `busy` turns the send button into a stop button (`onStop`).
+
+```tsx
+import { reactive } from '@motifx/core';
+import { ChatComposer, Stack } from '@motifx-community/ui';
+
+/**
+ * On its own, without a `Chat`: `onSend` gets the text and `busy` turns the send button into a stop button, which
+ * raises `onStop`, as Escape does. Here an answer takes two seconds. Enter still sends while busy, and the box says it
+ * queues: this app answers what was queued after the answer it is on. Stop also empties the queue.
+ */
+export default function Usage() {
+  const s = reactive({ busy: false, last: '', queue: [] as string[] });
+  let timer = 0;
+
+  const answer = (text: string) => {
+    s.busy = true;
+    s.last = `Answering “${text}”`;
+    timer = window.setTimeout(() => {
+      s.last = `Answered “${text}”`;
+      const next = s.queue.shift();
+      if (next === undefined) s.busy = false;
+      else answer(next);
+    }, 2000);
+  };
+
+  return (
+    <Stack>
+      <ChatComposer
+        placeholder="Ask about this page"
+        busy={() => s.busy}
+        onSend={(e) => (s.busy ? s.queue.push(e.text) : answer(e.text))}
+        onStop={() => {
+          window.clearTimeout(timer);
+          s.queue.splice(0);
+          s.busy = false;
+          s.last = 'Stopped';
+        }}
+      />
+      <output>{() => (s.last || 'Nothing sent yet.') + (s.queue.length ? ` · ${s.queue.length} waiting` : '')}</output>
+    </Stack>
+  );
+}
+```
+
+## Tools
+
+Each tool shows when it is given. Files (`attachments`, `accept`) are picked with the attach button, pasted or dropped, each a chip above the box, and go with the message (`e.attachments`). What the app adds by itself, such as the open file or a selection (`contextItems`), shows as chips the user turns off or takes off; those on go with the message (`e.contextItems`). `/` at the start of the box lists the `commands`, and `@` asks the app what fits the word after it (`onMention`, with `e.items` or `e.promise`). The mode (`modes`, Shift+Tab goes to the next), the model and its thinking (`models`, `thinking`) are menus; `usage` shows how full the context is.
+
+```tsx
+import { reactive } from '@motifx/core';
+import { ChatComposer, Stack, type ChatContextItem, type ChatSendEventArgs } from '@motifx-community/ui';
+
+const COMMANDS = [
+  { name: 'summarize', description: 'Sum up the open file' },
+  { name: 'translate', description: 'Translate the selection' },
+];
+
+const FILES = ['src/orders.ts', 'src/orders.test.ts', 'src/customers.ts', 'README.md'];
+
+const MODES = [
+  { value: 'ask', label: 'Ask before edits' },
+  { value: 'auto', label: 'Edit automatically' },
+  { value: 'plan', label: 'Plan mode', description: 'Reads, then plans' },
+];
+
+const MODELS = [
+  { value: 'large', label: 'Large', description: 'The most capable' },
+  { value: 'small', label: 'Small', description: 'The fastest' },
+];
+
+/**
+ * Every tool: attach files (the button, paste or drop; text and images only), the open file as context (turn it off or
+ * take it off), `/` for commands, `@` for files (the app answers after a short wait), the mode (Shift+Tab), the model
+ * and its thinking, and how full the context is, which grows with each message. What a message carries shows under it.
+ */
+export default function Tools() {
+  const context: ChatContextItem[] = [{ label: 'orders.ts', data: 'src/orders.ts' }];
+  const s = reactive({ usage: 0.2, thinking: true, mode: 'ask', model: 'large', sent: '' });
+
+  const describe = (e: ChatSendEventArgs) => {
+    const files = e.attachments.map((f) => f.name).join(', ') || 'none';
+    const added = e.contextItems.map((c) => c.label).join(', ') || 'none';
+    return `“${e.text}” · files: ${files} · context: ${added} · ${s.mode}, ${s.model}${s.thinking ? ', thinking' : ''}`;
+  };
+
+  return (
+    <Stack>
+      <ChatComposer
+        attachments
+        accept="text/*,image/*,.md,.ts"
+        contextItems={context}
+        commands={COMMANDS}
+        onMention={(e) =>
+          (e.promise = new Promise((done) =>
+            setTimeout(() => done(FILES.filter((f) => f.includes(e.query)).map((f) => ({ label: f.split('/').pop()!, value: f, description: f }))), 300),
+          ))
+        }
+        modes={MODES}
+        mode={() => s.mode}
+        onModeChanged={(e) => (s.mode = e.value)}
+        models={MODELS}
+        model={() => s.model}
+        onModelChanged={(e) => (s.model = e.value)}
+        thinking={() => s.thinking}
+        onThinkingChanged={(e) => (s.thinking = e.value)}
+        usage={() => s.usage}
+        onSend={(e) => {
+          s.sent = describe(e);
+          s.usage = Math.min(1, s.usage + 0.15);
+        }}
+      />
+      <output>{() => s.sent || 'Nothing sent yet.'}</output>
+    </Stack>
+  );
+}
+```
+
+## Declarative and programmatic
+
+Every prop accepts a value or a function. When you create the component with `new`, set the same properties programmatically. `value` is the text in the box, and the methods do what the user does: `send()`, `attach()`, `nextMode()`.
+
+```tsx
+import { reactive } from '@motifx/core';
+import { Button, ChatComposer, Stack } from '@motifx-community/ui';
+
+/** Created with `new`, the composer takes the same props, and its methods do what the user does. */
+export default function Programmatic() {
+  const s = reactive({ last: '' });
+  const composer = new ChatComposer({
+    attachments: true,
+    modes: [
+      { value: 'ask', label: 'Ask before edits' },
+      { value: 'plan', label: 'Plan mode' },
+    ],
+    onSend: (e) => (s.last = `Sent “${e.text}” with ${e.attachments.length} file(s)`),
+  });
+
+  return (
+    <Stack>
+      <div onConfig={(c) => c.controls.add(composer)} />
+      <Stack orientation="horizontal" wrap>
+        <Button text="Write a question" variant="outline" onclick={() => (composer.value = 'Which orders are late?')} />
+        <Button text="Attach a file" variant="outline" onclick={() => composer.attach([new File(['id,due\n1042,2026-12-20\n'], 'orders.csv', { type: 'text/csv' })])} />
+        <Button text="Next mode" variant="outline" onclick={() => composer.nextMode()} />
+        <Button text="Send" variant="outline" onclick={() => composer.send()} />
+        <Button text="Focus" variant="outline" onclick={() => composer.focus()} />
+      </Stack>
+      <output>{() => s.last || 'Nothing sent yet.'}</output>
+    </Stack>
+  );
+}
+```
+
+## In a Chat
+
+A `Chat` makes its own composer and gives it the props of its `composer` prop as they are; `chat.composer` is the composer itself. Its `placeholder`, `onSend` and `onStop` are the chat’s, and the chat sets `busy` while a reply is written, queues what is sent then, and puts a waiting request in the composer’s place (see [The composer](chat.md#composer)).
+
+```tsx
+<Chat composer={{
+  attachments: true,
+  commands: [{ name: 'review', description: 'Review the changes' }],
+  models: this.models,
+  usage: () => this.agent.usage,
+}} onSend={(e) => this.agent.answer(chat.reply(), e.text, e.attachments, e.contextItems)} />
+```
+
+## Keyboard
+
+| Key | Description |
+| --- | --- |
+| `Enter` | Sends. Pressing Enter to finish an input method’s composition never sends. On a touch screen with no pointer that hovers (a phone, a tablet without a mouse), Enter starts a new line and the send button sends, as in a phone’s messages; the keyboard’s Enter key says so. |
+| `Shift+Enter` | Starts a new line. |
+| `Escape` | Closes the menu of commands or mentions; otherwise stops the reply while `busy`. |
+| `/ at the start of the box, @` | Lists the commands, or what the app suggests for the word after `@`. Arrow Up and Down move in the list, Enter or Tab puts the active one in the text. |
+| `Arrow Up, Arrow Down in the box` | At the start of the box, brings back what was sent before; on a text brought back, goes back or forward, down to what was being written. |
+| `Shift+Tab in the box` | Goes to the next mode, when there are modes. |
+| `Delete, Backspace on a chip` | Takes a file or a context item off. |
+
+## Accessibility
+
+| Topic | Details |
+| --- | --- |
+| `Box` | A text area named “Message” in the kit language, or by `placeholder`; its name is for screen readers only. It has `aria-autocomplete="list"` when it suggests, and `aria-activedescendant` points to the active line of the open menu. |
+| `Buttons` | The attach, commands and send buttons show their icon alone and are named (`aria-label`, and a tooltip); the send button says “Send” or “Stop”. The mode and model buttons open menus whose items are checked. |
+| `Context meter` | The role `meter` with its percent, named “18% of the context used” in the kit language. |
+| `Files and context items` | Chips: their remove buttons, Delete and Backspace take them off. A context item’s chip is a toggle button with `aria-pressed`. |
+
+## Localization
+
+The buttons, the hints and the meter say the kit strings, and change with the kit language (`uiLocale`).
+
+| Kit string | Description |
+| --- | --- |
+| `chatSend, chatStop, chatPlaceholder, chatQueuePlaceholder` | The send button, and the hint in the box, at rest and while `busy`. |
+| `chatAttach, chatCommands` | The attach and commands buttons. |
+| `chatModeHint, chatModel, chatThinkingToggle, chatUsage` | The mode and model buttons, the thinking check box, and the context meter’s name. |
+
+## Styling
+
+| Hook | Description |
+| --- | --- |
+| `.mx-chat-composer, __field, __files, __file, __box, __tools` | The composer (`data-busy` while a reply is written): the field (`data-dragover` while files are dragged over it) with the files above the box and the tools under it. |
+| `.mx-chat-composer__attach, __commands, __context, __context-item, __mode, __model, __space, __usage, __usage-ring, __usage-text, __button` | The tools: attach, commands, the context chips, the mode and the model, the context meter (`data-high` when nearly full) and the send button. |
+| `.mx-chat-composer__popup, __menu, __menu-label, __menu-description` | The menu of commands or mentions. |
+
+### Component tokens
+
+| Token | Description |
+| --- | --- |
+| `chat-composer.usage-fill, usage-high, usage-track` | The context meter’s ring: the part used, the part used once nearly full, and the rest. |
+| `chat-composer.frame, field, files, tools, context, usage, usage-ring, menu-label, menu-description` | Units of the composer; `field` has `focus` and `dragover`. |
+| `chat-composer.box, attach, commands, mode, model, send (places)` | The box with no frame of its own, and the variant, tone and size of the buttons. |
+
+## API reference
+
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `placeholder` | `Bind<string>` | The kit string “Message” | The hint in the empty box. While `busy` it says the kit string “Queue another message…”. |
+| `busy` | `Bind<boolean>` | `false` | A reply is being written: the send button becomes a stop button, and Escape stops it too (`onStop`). Enter still sends, and the app decides what a text sent then does: a `Chat` queues it. |
+| `maxRows` | `Bind<number>` | `8` | The most lines the box grows to before it scrolls. |
+| `attachments` | `Bind<boolean>` | `false` | Files can be attached: picked with the attach button, pasted or dropped. Each shows as a chip above the box, and they go with the message (`e.attachments`). |
+| `accept` | `Bind<string>` | Any file | The files taken, as the browser’s file input reads it: `.pdf`, `image/png`, `image/*`, comma-separated. A file it does not take is left out. |
+| `contextItems` | `Bind<ChatContextItem[]>` | `[]` | What the app adds to the next message by itself (the open file, a selection), as chips among the tools. The composer keeps the array and its objects: a chip’s toggle writes `on`, and its remove button takes the item out. |
+| `commands` | `Bind<readonly ChatCommand[]>` | `[]` | The commands `/` lists, typed at the start of the box or from the commands button, which shows when there are commands. |
+| `modes` | `Bind<readonly ChatOption[]>` | `[]` | The ways the model can work, as the app names them (“Ask before edits”, “Plan”). With them a button shows the one in use, and Shift+Tab in the box goes to the next. |
+| `mode` | `Bind<string>` | The first mode | The `value` of the mode in use. The user changes it (`onModeChanged`). |
+| `models` | `Bind<readonly ChatOption[]>` | `[]` | The models the user can pick. With them a button shows the one in use. |
+| `model` | `Bind<string>` | The first model | The `value` of the model in use. The user changes it (`onModelChanged`). |
+| `thinking` | `Bind<boolean>` | Not set | Whether the model thinks first. Set, the model’s menu has a check box for it (`onThinkingChanged`). |
+| `usage` | `Bind<number \| null>` | `null` | How full the model’s context is, from `0` to `1`. Set, a ring shows it with its percent, marked from 80%; `null` hides it. |
+| `history` | `Bind<readonly string[]>` | `[]` | What was sent before, oldest first: Arrow Up at the start of the box brings it back. What is sent is added. |
+| `enabled, visible, tabStop` | see Control |  | Properties shared by all controls. |
+
+### Events
+
+| Event | Arguments | Description |
+| --- | --- | --- |
+| `onSend` | `ChatSendEventArgs` | The user sends (Enter, or the send button): `text`, `attachments`, and the `contextItems` that are on. The box and the files empty unless `e.cancel` is set. Nothing is sent while both the text and the files are empty. |
+| `onStop` | `{ source }` | The user stops the reply: the stop button, or Escape while `busy`. |
+| `onContextChanged` | `ChatContextChangedEventArgs` | The user turns a context item on or off (`item.on`), or takes it off (`removed`: it left the array). |
+| `onMention` | `ChatMentionEventArgs` | The user writes after `@`: give what fits `e.query` in `e.items`, or a promise of them in `e.promise`. The menu shows the answer to the latest query only; with neither, it closes. Give it as a prop: without it `@` is text. |
+| `onModeChanged` | `ChatValueChangedEventArgs<string>` | The user picks another mode, from the menu or with Shift+Tab. |
+| `onModelChanged` | `ChatValueChangedEventArgs<string>` | The user picks another model. |
+| `onThinkingChanged` | `ChatValueChangedEventArgs<boolean>` | The user turns thinking on or off. |
+
+### Properties
+
+| Property | Access | Description |
+| --- | --- | --- |
+| `every prop above` | read/write | Accepts a value or a function, the same as the prop. |
+| `value` | read/write | The text in the box. |
+| `files` | read-only | The files attached, in order. |
+| `box` | read-only | The `TextArea` the text is written in. |
+
+### Methods
+
+| Method | Returns | Description |
+| --- | --- | --- |
+| `send()` | `boolean` | Sends the text and the files, as Enter does. Returns whether it sent: not when both are empty, or when `onSend` set `e.cancel`. |
+| `stop()` | `void` | Stops the reply, as the stop button does (`onStop`), while `busy`. |
+| `attach(files)` | `void` | Attaches files, as picking, pasting or dropping them does; those `accept` does not take are left out. |
+| `detach(file)` | `void` | Takes a file off, as its chip’s remove button does. |
+| `pick()` | `void` | Opens the browser’s file picker, as the attach button does, when `attachments` is on. |
+| `nextMode()` | `void` | Goes to the next mode, as Shift+Tab in the box does (`onModeChanged`). |
+| `focus()` | `boolean` | Focuses the box. |
+
+### Types
+
+| Type | Shape | Description |
+| --- | --- | --- |
+| `ChatContextItem` | `{ label, icon?, on?, data? }` | A chip among the tools: `on` (by default `true`) says whether it goes with the message, `data` is the app’s own (a path, a range). By default it shows a file glyph. |
+| `ChatCommand` | `{ name, description? }` | A command, `name` without the `/`. |
+| `ChatOption` | `{ value, label, description? }` | A mode or a model; `description` is a dimmer line after the label. |
+| `ChatMention` | `{ label, value?, description?, icon? }` | What the app suggests after `@`: a file, a symbol, a person. `value` goes in the text after `@`, by default `label`. |
+
+## Feedback
+
+Loading issues…
+
+
+---
+
 # Markdown
 
-> AI chat · @motifx-community/ui 0.1.0-beta.32
+> AI chat · @motifx-community/ui 0.1.0-beta.33
 
 Shows markdown, either all at once or as it arrives from a model. Each character appears the moment it is written. A mark whose meaning is not known yet shows as text until it is, then its element is made and the text continues inside it. Nothing that has been drawn is drawn again, while the text grows or when it ends.
 
@@ -21958,7 +22355,7 @@ Loading issues…
 
 # Navigation
 
-> Navigation · @motifx-community/ui 0.1.0-beta.32
+> Navigation · @motifx-community/ui 0.1.0-beta.33
 
 Navigation components move the reader around an application and lay out its screens: bars at the top and bottom, menus and toolbars, tabs, paths, steps and pages, panels that slide in, and the containers that arrange everything.
 
@@ -22110,7 +22507,7 @@ Loading issues…
 
 # AppBar
 
-> Navigation · @motifx-community/ui 0.1.0-beta.32
+> Navigation · @motifx-community/ui 0.1.0-beta.33
 
 The top bar of an application, with a navigation button, a logo, a title, a control and commands. The commands are a `Toolbar`, so those that do not fit move into a menu.
 
@@ -22308,7 +22705,7 @@ Loading issues…
 
 # BottomNavigation
 
-> Navigation · @motifx-community/ui 0.1.0-beta.32
+> Navigation · @motifx-community/ui 0.1.0-beta.33
 
 The destinations of an application at the bottom of the screen, each an icon with a label. The bar is one Tab stop, marks the selected item for screen readers and keeps clear of the home indicator of a phone.
 
@@ -22570,7 +22967,7 @@ Loading issues…
 
 # Tabs
 
-> Navigation · @motifx-community/ui 0.1.0-beta.32
+> Navigation · @motifx-community/ui 0.1.0-beta.33
 
 Tabs display one panel at a time below a tab strip. You can define them in JSX or programmatically, and they support closable tabs, icons and badges, scroll buttons when tabs overflow, four placements, and panels that are created on first display.
 
@@ -23093,7 +23490,7 @@ Loading issues…
 
 # Breadcrumb
 
-> Navigation · @motifx-community/ui 0.1.0-beta.32
+> Navigation · @motifx-community/ui 0.1.0-beta.33
 
 Shows the path to the current page. Each step is a link or button, and the current page comes last. Steps that do not fit move into a menu after the first step.
 
@@ -23226,7 +23623,7 @@ Loading issues…
 
 # Pagination
 
-> Navigation · @motifx-community/ui 0.1.0-beta.32
+> Navigation · @motifx-community/ui 0.1.0-beta.33
 
 Navigates through pages of items, with page size options, the current position, navigation buttons and a button for each nearby page. It switches to a compact layout when it does not fit, and it looks and works like the DataGrid pager.
 
@@ -23349,7 +23746,7 @@ Loading issues…
 
 # Stepper
 
-> Navigation · @motifx-community/ui 0.1.0-beta.32
+> Navigation · @motifx-community/ui 0.1.0-beta.33
 
 Shows the steps of a longer task and the user's progress through them. Each step has an indicator and text, with a line between steps, and steps before the current one are marked complete. [Wizard](wizard.md) adds a page and navigation buttons to each step.
 
@@ -23593,7 +23990,7 @@ Loading issues…
 
 # Wizard
 
-> Navigation · @motifx-community/ui 0.1.0-beta.32
+> Navigation · @motifx-community/ui 0.1.0-beta.33
 
 Guides the user through a multi-step task. It combines a [Stepper](stepper.md) above or next to one page per step with Back and Next buttons below. Next validates the page first, and on the last step it finishes the wizard.
 
@@ -23841,7 +24238,7 @@ Loading issues…
 
 # Accordion
 
-> Navigation · @motifx-community/ui 0.1.0-beta.32
+> Navigation · @motifx-community/ui 0.1.0-beta.33
 
 An accordion expands and collapses sections under their headers. It supports one or several open sections, sections that stay open, icons, three appearances and sections that are created when first opened.
 
@@ -24146,7 +24543,7 @@ Loading issues…
 
 # MultiView
 
-> Navigation · @motifx-community/ui 0.1.0-beta.32
+> Navigation · @motifx-community/ui 0.1.0-beta.33
 
 Displays one page at a time from a horizontal set. Users move between pages with a swipe or drag, and you can navigate with `next()`, `previous()` and `goTo()`, or with [Tabs](tabs.md), a [Stepper](stepper.md) or buttons bound to the same value. It works like the panels of a tab control without the tab strip.
 
@@ -24356,7 +24753,7 @@ Loading issues…
 
 # Window and dialog
 
-> Navigation · @motifx-community/ui 0.1.0-beta.32
+> Navigation · @motifx-community/ui 0.1.0-beta.33
 
 A window or dialog built on the native `<dialog>` element. A single form can be shown as modeless or modal, depending on how you open it. It has a title bar, can be moved, resized, minimized and maximized, and Enter and Escape activate its buttons. Forms can open other forms, and `messageBox` and `confirm` cover common prompts.
 
@@ -24966,7 +25363,7 @@ export default function DefaultButtons() {
 
 # BottomSheet
 
-> Navigation · @motifx-community/ui 0.1.0-beta.32
+> Navigation · @motifx-community/ui 0.1.0-beta.33
 
 A panel that slides up from the bottom of the page or a container and stops at set heights: peek, half, full, the height of its content, or custom values. Users can drag it by its handle and title, flick it, and swipe down to close it. It can be modal or non-modal, and the back button closes it on phones.
 
@@ -25292,7 +25689,7 @@ Loading issues…
 
 # Drawer
 
-> Navigation · @motifx-community/ui 0.1.0-beta.32
+> Navigation · @motifx-community/ui 0.1.0-beta.33
 
 A panel that slides in from an edge of the page or a container, either over the content or pushing it aside. Users can swipe it in from the edge and back out, and Escape, the scrim and the browser's back action close it.
 
@@ -25533,7 +25930,7 @@ Loading issues…
 
 # ActionSheet
 
-> Navigation · @motifx-community/ui 0.1.0-beta.32
+> Navigation · @motifx-community/ui 0.1.0-beta.33
 
 A list of commands that slides up from the bottom of the screen, built from the kit's menu items and sized for touch. It supports a title, a message and a separate Cancel button. A context menu uses it on touch screens.
 
@@ -25751,7 +26148,7 @@ Loading issues…
 
 # Layout
 
-> Navigation · @motifx-community/ui 0.1.0-beta.32
+> Navigation · @motifx-community/ui 0.1.0-beta.33
 
 Container controls for arranging other controls: `Stack` (a row or column), `Grid` (rows and columns), `Panel` (a plain box that can scroll), `GroupBox` (a titled frame), `DockPanel` (children docked to its edges) and `SplitContainer` (two panes with a splitter). All of them are controls, so they can disable and hide their content, and they lay out children added at any time.
 
@@ -26466,7 +26863,7 @@ Loading issues…
 
 # Splitter
 
-> Navigation · @motifx-community/ui 0.1.0-beta.32
+> Navigation · @motifx-community/ui 0.1.0-beta.33
 
 Divides space into any number of resizable panes, arranged side by side or stacked. A handle between each pair of panes can be dragged or moved with the keyboard, and it resizes the two panes next to it. Panes can be collapsed from their handle and can contain another splitter. For two panes where one has a fixed size, see [SplitContainer](layout.md).
 
@@ -26678,7 +27075,7 @@ Loading issues…
 
 # Resizable
 
-> Navigation · @motifx-community/ui 0.1.0-beta.32
+> Navigation · @motifx-community/ui 0.1.0-beta.33
 
 A box that users can resize from its edges and corners with the pointer, or with the arrow keys on the grip in its end corner. It respects minimum and maximum sizes, can stay within an area, and can preserve its aspect ratio.
 
@@ -26825,7 +27222,7 @@ Loading issues…
 
 # Draggable and DropTarget
 
-> Navigation · @motifx-community/ui 0.1.0-beta.32
+> Navigation · @motifx-community/ui 0.1.0-beta.33
 
 Makes any content movable with the pointer, touch or the arrow keys, optionally along one axis, inside a boundary, by a handle or as a copy. `DropTarget` defines areas that accept it. To reorder items in a list, see [Sortable](sortable.md).
 
@@ -27027,7 +27424,7 @@ Loading issues…
 
 # ScrollView
 
-> Navigation · @motifx-community/ui 0.1.0-beta.32
+> Navigation · @motifx-community/ui 0.1.0-beta.33
 
 A scrollable container with configurable scrollbars, pull-to-refresh, and load-on-scroll near the end of the content. You can scroll it programmatically to a position or an element.
 
@@ -27221,7 +27618,7 @@ Loading issues…
 
 # Sortable
 
-> Navigation · @motifx-community/ui 0.1.0-beta.32
+> Navigation · @motifx-community/ui 0.1.0-beta.33
 
 Lets users reorder items by dragging them with the pointer or a finger, or with the keyboard. Lists in the same group can exchange items. A drop moves the element and reports the indexes, while your data stays under your control.
 
@@ -27439,7 +27836,7 @@ Loading issues…
 
 # FormLayout
 
-> Navigation · @motifx-community/ui 0.1.0-beta.32
+> Navigation · @motifx-community/ui 0.1.0-beta.33
 
 Arranges the fields of a data object on a grid. Each field gets an editor, chosen by name or by the type of its value, with two-way binding to the object. Groups, column spans and buttons organize the layout, and submitting the form validates every field first.
 
@@ -27625,7 +28022,7 @@ Loading issues…
 
 # FormLayout: From a schema
 
-> Navigation · @motifx-community/ui 0.1.0-beta.32
+> Navigation · @motifx-community/ui 0.1.0-beta.33
 
 A form can be made from a schema of its data object: a field for each property, with the editor its type, values and format call for, its title as the label and its description as the help text. The same schema checks the value in the form, in the application and on a server, with the data layer's `jsonSchema`, a subset of JSON Schema.
 
@@ -27772,7 +28169,7 @@ Loading issues…
 
 # Chart
 
-> Charts · @motifx-community/ui 0.1.0-beta.32
+> Charts · @motifx-community/ui 0.1.0-beta.33
 
 Displays lines, areas, bars, scatter points and bubbles on a shared value axis. The chart has no dependencies, takes its appearance from the design language, and makes every value available through the keyboard and a table view.
 
@@ -28203,7 +28600,7 @@ export default class Programmatic extends Component<HTMLDivElement> {
 
 # Chart: Lines and areas
 
-> Charts · @motifx-community/ui 0.1.0-beta.32
+> Charts · @motifx-community/ui 0.1.0-beta.33
 
 Lines and areas show how values change along an axis: over time, or from one category to the next.
 
@@ -28335,7 +28732,7 @@ Loading issues…
 
 # Chart: Bars
 
-> Charts · @motifx-community/ui 0.1.0-beta.32
+> Charts · @motifx-community/ui 0.1.0-beta.33
 
 Bars compare amounts. They stand on a common baseline, so lengths compare exactly, side by side, stacked, or on their side for long names.
 
@@ -28481,7 +28878,7 @@ export const SALES = [
 
 # Chart: Scatter and bubble
 
-> Charts · @motifx-community/ui 0.1.0-beta.32
+> Charts · @motifx-community/ui 0.1.0-beta.33
 
 Scatter and bubble charts place each row by two numbers, to show how they relate.
 
@@ -28624,7 +29021,7 @@ Loading issues…
 
 # Chart: Pie and donut
 
-> Charts · @motifx-community/ui 0.1.0-beta.32
+> Charts · @motifx-community/ui 0.1.0-beta.33
 
 A pie or a donut splits one whole into its parts, for a share seen at a glance.
 
@@ -28753,7 +29150,7 @@ Loading issues…
 
 # Chart: Funnel
 
-> Charts · @motifx-community/ui 0.1.0-beta.32
+> Charts · @motifx-community/ui 0.1.0-beta.33
 
 A funnel follows a quantity through stages in order, and shows how much of it is left at each one.
 
@@ -28872,7 +29269,7 @@ Loading issues…
 
 # Chart: Radar
 
-> Charts · @motifx-community/ui 0.1.0-beta.32
+> Charts · @motifx-community/ui 0.1.0-beta.33
 
 A radar compares several measures at once, for one or more items.
 
@@ -29000,7 +29397,7 @@ Loading issues…
 
 # Chart: Heat map
 
-> Charts · @motifx-community/ui 0.1.0-beta.32
+> Charts · @motifx-community/ui 0.1.0-beta.33
 
 A heat map shows a value for each pair of two categories as a color.
 
@@ -29097,7 +29494,7 @@ Loading issues…
 
 # Chart: Ranges
 
-> Charts · @motifx-community/ui 0.1.0-beta.32
+> Charts · @motifx-community/ui 0.1.0-beta.33
 
 Ranges show a low and a high value for each position, as a band or as floating bars.
 
@@ -29228,7 +29625,7 @@ Loading issues…
 
 # Chart: Candles
 
-> Charts · @motifx-community/ui 0.1.0-beta.32
+> Charts · @motifx-community/ui 0.1.0-beta.33
 
 Candles show the first, highest, lowest and last price for each position.
 
@@ -29396,7 +29793,7 @@ Loading issues…
 
 # Chart: Waterfall
 
-> Charts · @motifx-community/ui 0.1.0-beta.32
+> Charts · @motifx-community/ui 0.1.0-beta.33
 
 A waterfall shows how a starting value becomes an end value through changes up and down.
 
@@ -29511,7 +29908,7 @@ Loading issues…
 
 # Chart: Zoom and large data
 
-> Charts · @motifx-community/ui 0.1.0-beta.32
+> Charts · @motifx-community/ui 0.1.0-beta.33
 
 Large data stays quick: long lines are thinned to the width with their peaks kept, and the reader zooms in for detail.
 
@@ -29610,7 +30007,7 @@ Loading issues…
 
 # Chart: Live data
 
-> Charts · @motifx-community/ui 0.1.0-beta.32
+> Charts · @motifx-community/ui 0.1.0-beta.33
 
 A chart follows its data: reactive values redraw it, and live data moves along with the latest values.
 
@@ -29676,7 +30073,7 @@ Loading issues…
 
 # Chart: References and selection
 
-> Charts · @motifx-community/ui 0.1.0-beta.32
+> Charts · @motifx-community/ui 0.1.0-beta.33
 
 Reference lines and bands give the values a target, a limit or a period, and the reader can choose values to act on.
 
@@ -29806,7 +30203,7 @@ export default function Selection() {
 
 # Sparkline
 
-> Charts · @motifx-community/ui 0.1.0-beta.32
+> Charts · @motifx-community/ui 0.1.0-beta.33
 
 A chart the size of a word, for a trend beside a number, in a sentence or in a row of a table. It draws a line, an area, bars, or wins and losses, and marks the values that matter.
 
@@ -29929,7 +30326,7 @@ Loading issues…
 
 # Gauge
 
-> Gauges · @motifx-community/ui 0.1.0-beta.32
+> Gauges · @motifx-community/ui 0.1.0-beta.33
 
 Shows a value against its scale, as an arc, a circle or a straight bar. Ranges give stretches of the scale a meaning, markers and marks point at values, and every part takes its look from the design language.
 
@@ -30085,7 +30482,7 @@ Loading issues…
 
 # Gauge: Circular
 
-> Gauges · @motifx-community/ui 0.1.0-beta.32
+> Gauges · @motifx-community/ui 0.1.0-beta.33
 
 A circular gauge shows its value on an arc or a whole circle, with the value written in the middle. It reads best for one value whose scale the reader knows, such as a speed or a share.
 
@@ -30190,7 +30587,7 @@ Loading issues…
 
 # Gauge: Linear
 
-> Gauges · @motifx-community/ui 0.1.0-beta.32
+> Gauges · @motifx-community/ui 0.1.0-beta.33
 
 A linear gauge shows its value on a straight bar, across or upright. Bars fit in narrow places, line up in lists, and compare well side by side.
 
@@ -30278,7 +30675,7 @@ Loading issues…
 
 # Gauge: Scales
 
-> Gauges · @motifx-community/ui 0.1.0-beta.32
+> Gauges · @motifx-community/ui 0.1.0-beta.33
 
 The scale tells the reader how to read the value: its ends, ticks with their values, or nothing at all.
 
@@ -30399,7 +30796,7 @@ Loading issues…
 
 # Gauge: Ranges
 
-> Gauges · @motifx-community/ui 0.1.0-beta.32
+> Gauges · @motifx-community/ui 0.1.0-beta.33
 
 Ranges give stretches of the scale a meaning, such as normal, high and critical. They show as a band beside the track, and the fill takes the color of the range its value is in.
 
@@ -30536,7 +30933,7 @@ Loading issues…
 
 # Gauge: Markers
 
-> Gauges · @motifx-community/ui 0.1.0-beta.32
+> Gauges · @motifx-community/ui 0.1.0-beta.33
 
 A marker points at the value: a needle from the middle of an arc, a shape on or beside the track, or a callout that writes the value.
 
@@ -30675,7 +31072,7 @@ Loading issues…
 
 # Gauge: Marks
 
-> Gauges · @motifx-community/ui 0.1.0-beta.32
+> Gauges · @motifx-community/ui 0.1.0-beta.33
 
 Marks show other values on the scale besides the gauge's own, such as a target, a limit, or the lowest and highest expected.
 
@@ -30787,7 +31184,7 @@ Loading issues…
 
 # Gauge: Base value
 
-> Gauges · @motifx-community/ui 0.1.0-beta.32
+> Gauges · @motifx-community/ui 0.1.0-beta.33
 
 The fill starts at the start of the scale, or at a base value inside it. A scale with values on both sides of a target then fills from the target, either way.
 
@@ -30869,7 +31266,7 @@ Loading issues…
 
 # Gauge: Dashboards
 
-> Gauges · @motifx-community/ui 0.1.0-beta.32
+> Gauges · @motifx-community/ui 0.1.0-beta.33
 
 Gauges of different kinds put together, all following the same values. Each gauge keeps its own scale, so readers compare values by their meaning, not by size alone.
 
@@ -31007,7 +31404,7 @@ Loading issues…
 
 # BarGauge
 
-> Gauges · @motifx-community/ui 0.1.0-beta.32
+> Gauges · @motifx-community/ui 0.1.0-beta.33
 
 Shows several values side by side as bars bent round one middle, each against the same scale. It compares a few values at a glance, in little room.
 
@@ -31109,7 +31506,7 @@ Loading issues…
 
 # BarGauge: Labels and legend
 
-> Gauges · @motifx-community/ui 0.1.0-beta.32
+> Gauges · @motifx-community/ui 0.1.0-beta.33
 
 Each value can be written at the end of its bar, named in a legend, and shown with its name under the pointer.
 
@@ -31191,7 +31588,7 @@ Loading issues…
 
 # BarGauge: Data
 
-> Gauges · @motifx-community/ui 0.1.0-beta.32
+> Gauges · @motifx-community/ui 0.1.0-beta.33
 
 A bar gauge reads numbers, or rows through their fields, and follows them as they change.
 
@@ -31317,7 +31714,7 @@ Loading issues…
 
 # BarGauge: Angles and size
 
-> Gauges · @motifx-community/ui 0.1.0-beta.32
+> Gauges · @motifx-community/ui 0.1.0-beta.33
 
 How far the bars go round and which way they face fit a bar gauge to the room it has.
 
@@ -31408,7 +31805,7 @@ Loading issues…
 
 # Data
 
-> Data · @motifx-community/ui 0.1.0-beta.32
+> Data · @motifx-community/ui 0.1.0-beta.33
 
 Data components show and pick from structured data: hierarchies, lists, sets of tags, and filters that the reader builds. Tables have their own group: see [DataGrid](datagrid.md).
 
@@ -31539,7 +31936,7 @@ Loading issues…
 
 # TreeView
 
-> Data · @motifx-community/ui 0.1.0-beta.32
+> Data · @motifx-community/ui 0.1.0-beta.33
 
 Displays items in a hierarchy. Rows can be expanded and collapsed, selected individually or in groups, and searched. Check boxes can roll up to parent rows, and children can load on demand when a row is first expanded. Large trees render only the visible rows.
 
@@ -32301,7 +32698,7 @@ export default function SizesAndLines() {
 
 # ListBox
 
-> Data · @motifx-community/ui 0.1.0-beta.32
+> Data · @motifx-community/ui 0.1.0-beta.33
 
 A list displayed directly on the page. Users select one or more items with the keyboard or pointer. Items can come from memory or a data source, can be searched and grouped, and long lists render only the visible rows.
 
@@ -32686,7 +33083,7 @@ export default function Validation() {
 
 # TagBox
 
-> Data · @motifx-community/ui 0.1.0-beta.32
+> Data · @motifx-community/ui 0.1.0-beta.33
 
 Selects multiple items. Selected items appear as tags in the field, followed by a text input that searches the list. Items can come from memory or from a data source, and typed text can become a custom tag.
 
@@ -33057,7 +33454,7 @@ export default function Localization() {
 
 # FilterBuilder
 
-> Data · @motifx-community/ui 0.1.0-beta.32
+> Data · @motifx-community/ui 0.1.0-beta.33
 
 Lets users build a filter visually, using groups joined by And, Or, Not And or Not Or, and conditions made of a field, an operation and a value. Its value is a data layer filter expression, so it works directly with in-memory rows and every adapter. DataGrid opens it from the filter panel, and you can also use it on its own for reports or saved searches.
 
@@ -33666,7 +34063,7 @@ export default function Localization() {
 
 # Expression language
 
-> Data · @motifx-community/ui 0.1.0-beta.32
+> Data · @motifx-community/ui 0.1.0-beta.33
 
 The data package carries a small expression language for the conditions, values and texts an application computes from data: the condition of a rule, the value a flow writes into a step, the body of a message. An expression changes nothing and reaches nothing by itself — it reads only the names it is given and their own fields, the moment and the time zone come from the evaluation, and limits stop runaway work — so the same expression with the same values always gives the same result, in the browser and on a server. It is checked against a schema as it is written, and it travels as text with a plain JSON tree.
 
@@ -34101,7 +34498,7 @@ Loading issues…
 
 # RibbonMenu
 
-> RibbonMenu · @motifx-community/ui 0.1.0-beta.32
+> RibbonMenu · @motifx-community/ui 0.1.0-beta.33
 
 The commands of an application in tabs, each tab in named groups of large, medium and small commands. It adapts to the room it has, can show only its tabs or hide itself, and lets users arrange it to their liking. The menu holds nothing of its own: the tabs, the groups and the commands are given by the application.
 
@@ -34340,7 +34737,7 @@ Loading issues…
 
 # RibbonMenu: Commands
 
-> RibbonMenu · @motifx-community/ui 0.1.0-beta.32
+> RibbonMenu · @motifx-community/ui 0.1.0-beta.33
 
 A group holds commands of three sizes and eight types. Every field of a command is a value or a function the menu follows, so the commands change with the application’s state.
 
@@ -34462,7 +34859,7 @@ Loading issues…
 
 # RibbonMenu: Layouts and room
 
-> RibbonMenu · @motifx-community/ui 0.1.0-beta.32
+> RibbonMenu · @motifx-community/ui 0.1.0-beta.33
 
 The menu has two layouts, and gives way step by step when its room shrinks: commands become smaller, groups fold, and what is left scrolls. Narrow enough, it turns compact.
 
@@ -34525,7 +34922,7 @@ Loading issues…
 
 # RibbonMenu: Showing and keys
 
-> RibbonMenu · @motifx-community/ui 0.1.0-beta.32
+> RibbonMenu · @motifx-community/ui 0.1.0-beta.33
 
 The menu can show only its tabs or hide itself to leave the page more room. A button before the tabs opens the app’s main menu, quick commands are at hand from every tab, and key hints let the keyboard reach any command in a few letters.
 
@@ -34625,7 +35022,7 @@ Loading issues…
 
 # RibbonMenu: Customization
 
-> RibbonMenu · @motifx-community/ui 0.1.0-beta.32
+> RibbonMenu · @motifx-community/ui 0.1.0-beta.33
 
 Users arrange the menu from its context menu: they hide what they never use, move what they use most, and add commands to the quick commands. Everything they change is one plain object, to save and give back.
 
@@ -34723,7 +35120,7 @@ Loading issues…
 
 # RibbonMenu: Programmatic changes
 
-> RibbonMenu · @motifx-community/ui 0.1.0-beta.32
+> RibbonMenu · @motifx-community/ui 0.1.0-beta.33
 
 Tabs, groups and commands can be added, removed, moved and changed at any time, by their paths. The menu redraws only what changed: groups and commands that stay keep their buttons, their state and their place.
 
@@ -34818,7 +35215,7 @@ Loading issues…
 
 # RibbonMenu: API reference
 
-> RibbonMenu · @motifx-community/ui 0.1.0-beta.32
+> RibbonMenu · @motifx-community/ui 0.1.0-beta.33
 
 Everything `RibbonMenu` takes, offers and reports. Every prop is also a settable property, and a function is followed.
 
@@ -34953,7 +35350,7 @@ Loading issues…
 
 # MenuBar and ContextMenu
 
-> MenuBar · @motifx-community/ui 0.1.0-beta.32
+> MenuBar · @motifx-community/ui 0.1.0-beta.33
 
 An application menu bar (File, Edit, View) and a context menu that opens on right-click. Both use the same menu items, which support submenus, check and radio items, shortcuts and access keys. The bar can be customized by the user, changed by path and merged with the bars of documents and windows.
 
@@ -35117,7 +35514,7 @@ Loading issues…
 
 # MenuBar: ContextMenu
 
-> MenuBar · @motifx-community/ui 0.1.0-beta.32
+> MenuBar · @motifx-community/ui 0.1.0-beta.33
 
 The menu of an element: it opens on a right-click at the pointer, and with the Menu key or Shift+F10 at the focused element. Its items are the same as those of a menu bar.
 
@@ -35248,7 +35645,7 @@ Loading issues…
 
 # MenuBar: Customization
 
-> MenuBar · @motifx-community/ui 0.1.0-beta.32
+> MenuBar · @motifx-community/ui 0.1.0-beta.33
 
 With `customizable`, the user arranges the bar: hides and moves items, renames them, adds commands and menus, and changes keyboard shortcuts. The items you give stay as they are; what the user changed is one object for the app to save.
 
@@ -35394,7 +35791,7 @@ Loading issues…
 
 # MenuBar: Programmatic changes
 
-> MenuBar · @motifx-community/ui 0.1.0-beta.32
+> MenuBar · @motifx-community/ui 0.1.0-beta.33
 
 The items of a bar can be changed while it runs: by path, without building the whole list again, or in place followed by `refresh()`. Items can also name app commands, which give them their text, keys, state and action.
 
@@ -35472,7 +35869,7 @@ Loading issues…
 
 # MenuBar: Merging menus
 
-> MenuBar · @motifx-community/ui 0.1.0-beta.32
+> MenuBar · @motifx-community/ui 0.1.0-beta.33
 
 A page can have several bars: the app’s bar, and the bars of documents, windows and tabs. The bar of the document in use shows its items in the app’s bar, so the user always finds the commands in one place.
 
@@ -35684,7 +36081,7 @@ Loading issues…
 
 # MenuBar: API reference
 
-> MenuBar · @motifx-community/ui 0.1.0-beta.32
+> MenuBar · @motifx-community/ui 0.1.0-beta.33
 
 Every prop, property, method and event of `MenuBar` and `ContextMenu`, the fields of a menu item, and the styling hooks and tokens.
 
@@ -35832,7 +36229,7 @@ Loading issues…
 
 # Toolbar
 
-> Toolbar · @motifx-community/ui 0.1.0-beta.32
+> Toolbar · @motifx-community/ui 0.1.0-beta.33
 
 A command bar that holds buttons, toggle buttons, menus and fields, organized in groups with separators. The toolbar is a single Tab stop, and the arrow keys move between its controls. Items that do not fit move into an overflow menu at the end. You can define items as data, as JSX children, or both. The user can arrange a toolbar and send commands to it from the menus of the page ([Customization](toolbar-customization.md)); every prop, method and event is in the [API reference](toolbar-api.md).
 
@@ -36254,7 +36651,7 @@ export default function SizeAndOrientation() {
 
 # Toolbar: Customization
 
-> Toolbar · @motifx-community/ui 0.1.0-beta.32
+> Toolbar · @motifx-community/ui 0.1.0-beta.33
 
 With `customizable`, the user arranges a toolbar: hides, moves and renames its items, adds commands and separators, chooses what a button shows, sends commands to it from the menus of the page, and changes keyboard shortcuts. The items you give stay as they are; what the user changed is one object for the app to save.
 
@@ -36519,7 +36916,7 @@ export default function SendToToolbar() {
 
 # Toolbar: API reference
 
-> Toolbar · @motifx-community/ui 0.1.0-beta.32
+> Toolbar · @motifx-community/ui 0.1.0-beta.33
 
 Every prop, property, method and event of `Toolbar`, and the fields of its items.
 
@@ -36603,7 +37000,7 @@ Loading issues…
 
 # AppMenu
 
-> AppMenu · @motifx-community/ui 0.1.0-beta.32
+> AppMenu · @motifx-community/ui 0.1.0-beta.33
 
 The main menu of an application. It slides in from the start edge with a list of items, and each item shows its own page beside the list or runs a command. The menu holds nothing of its own: the items, the pages and the commands are given by the application.
 
@@ -36759,7 +37156,7 @@ Loading issues…
 
 # AppMenu: Slots and search
 
-> AppMenu · @motifx-community/ui 0.1.0-beta.32
+> AppMenu · @motifx-community/ui 0.1.0-beta.33
 
 The list can hold the app’s own content above and under its items, such as the user’s name or the version, and a search that narrows a long list as the user types.
 
@@ -36831,7 +37228,7 @@ Loading issues…
 
 # AppMenu: Programmatic changes
 
-> AppMenu · @motifx-community/ui 0.1.0-beta.32
+> AppMenu · @motifx-community/ui 0.1.0-beta.33
 
 Items can be added, removed, moved and changed at any time, by their keys. Items that stay keep their place, and pages that were opened keep their state.
 
@@ -36911,7 +37308,7 @@ Loading issues…
 
 # AppMenu: API reference
 
-> AppMenu · @motifx-community/ui 0.1.0-beta.32
+> AppMenu · @motifx-community/ui 0.1.0-beta.33
 
 Everything `AppMenu` takes, offers and reports. Every prop is also a settable property, and a function is followed.
 
@@ -36998,7 +37395,7 @@ Loading issues…
 
 # TabDocumentManager
 
-> TabDocumentManager · @motifx-community/ui 0.1.0-beta.32
+> TabDocumentManager · @motifx-community/ui 0.1.0-beta.33
 
 A document manager that arranges content the way code editors arrange files: documents in tabs, tabs in groups, and groups split side by side or one above the other. A document's content can be any component, such as a form, a grid or plain text, and it is moved rather than recreated when its tab goes to another group. Every user action is also a method, with a cancelable event before it and a notification after it, and the whole layout can be saved to JSON and restored. Preview and pinned tabs, sizes and copies are covered in [Tabs](tabdocs-tabs.md), and context menus, lists and keyboard shortcuts in [Menus and keys](tabdocs-menus.md).
 
@@ -37896,7 +38293,7 @@ export default function SaveRestore() {
 
 # TabDocumentManager: Tabs
 
-> TabDocumentManager · @motifx-community/ui 0.1.0-beta.32
+> TabDocumentManager · @motifx-community/ui 0.1.0-beta.33
 
 Tabs that behave as they do in code editors: preview tabs replaced by the next preview, pinned tabs that stay at the start, tabs that shrink, wrap or scroll, counts and colors, and the same document open in two groups.
 
@@ -38734,7 +39131,7 @@ export default function Duplicates() {
 
 # TabDocumentManager: Menus and keys
 
-> TabDocumentManager · @motifx-community/ui 0.1.0-beta.32
+> TabDocumentManager · @motifx-community/ui 0.1.0-beta.33
 
 The commands around tabs: context menus on tabs and on the empty strip, a searchable list of a group's documents, application toolbar buttons, the recently used list, back and forward, reopening closed documents, locked groups, and keyboard shortcuts for all of them.
 
@@ -39432,7 +39829,7 @@ export function customerCard(customer: Customer): ComponentBase {
 
 # TabDocumentManager: Drag and drop
 
-> TabDocumentManager · @motifx-community/ui 0.1.0-beta.32
+> TabDocumentManager · @motifx-community/ui 0.1.0-beta.33
 
 Drag tabs and whole groups as you would in a code editor: along a strip, to another group, beside a group, along an edge of the layout, or between two managers. The same moves are available from the keyboard, and every drop goes through the methods and events of the action it performs.
 
@@ -39994,7 +40391,7 @@ export default function MoveWithKeys() {
 
 # TabDocumentManager: Dock and floating windows
 
-> TabDocumentManager · @motifx-community/ui 0.1.0-beta.32
+> TabDocumentManager · @motifx-community/ui 0.1.0-beta.33
 
 Documents and whole groups can float in their own windows within the page, and dock again into document groups or into dock areas around them, which can collapse to the edge of the manager. The mouse, the keyboard and the API all perform the same actions through the same events.
 
@@ -40879,7 +41276,7 @@ export function customerCard(customer: Customer): ComponentBase {
 
 # TabDocumentManager: New windows
 
-> TabDocumentManager · @motifx-community/ui 0.1.0-beta.32
+> TabDocumentManager · @motifx-community/ui 0.1.0-beta.33
 
 A document, a group or a floating window can move into its own browser window and back. Its content moves with it without being recreated, and the new window is part of the same manager, so its tabs, menus, keys and dragging work the same way.
 
@@ -41543,7 +41940,7 @@ export default function WindowLayout() {
 
 # TabDocumentManager: Tablet and phone
 
-> TabDocumentManager · @motifx-community/ui 0.1.0-beta.32
+> TabDocumentManager · @motifx-community/ui 0.1.0-beta.33
 
 On tablets and phones, a layout of groups, splits and dock areas does not fit as designed. The manager keeps the layout and changes how it is presented: the documents, groups, areas and saved JSON stay the same, and content is moved rather than recreated. The presentation depends on the manager's own width rather than the device, and on touch screens its tabs and buttons are larger.
 
@@ -41828,7 +42225,7 @@ Loading issues…
 
 # TabDocumentManager: A whole workspace
 
-> TabDocumentManager · @motifx-community/ui 0.1.0-beta.32
+> TabDocumentManager · @motifx-community/ui 0.1.0-beta.33
 
 A complete screen built from kit components: a menu bar, the manager, a DataGrid with every feature enabled, forms, and a tool docked at the bottom. Each part is the same component documented on its own page, and the manager simply hosts them.
 
@@ -42245,7 +42642,7 @@ export function customerCard(customer: Customer): ComponentBase {
 
 # Scheduler
 
-> Scheduler · @motifx-community/ui 0.1.0-beta.32
+> Scheduler · @motifx-community/ui 0.1.0-beta.33
 
 A full-featured calendar for appointments across days and hours. It provides day, week, work week and month views, all-day and multi-day bars, side-by-side display of overlapping appointments, and a "+N more" link when a day is full. Appointments can come from an array or a data source, and every setting can change at runtime.
 
@@ -42845,7 +43242,7 @@ export class SlowAdapter<T extends object, K> extends data.ArrayAdapter<T, K> {
 
 # Scheduler: Editing
 
-> Scheduler · @motifx-community/ui 0.1.0-beta.32
+> Scheduler · @motifx-community/ui 0.1.0-beta.33
 
 Users can add, move, resize, copy and delete appointments with the pointer and the keyboard, and you can do the same programmatically. Every change raises its event first, can wait for a server, and is reverted if saving fails.
 
@@ -43398,7 +43795,7 @@ export class SlowAdapter<T extends object, K> extends data.ArrayAdapter<T, K> {
 
 # Scheduler: Recurrence and time zones
 
-> Scheduler · @motifx-community/ui 0.1.0-beta.32
+> Scheduler · @motifx-community/ui 0.1.0-beta.33
 
 Recurring appointments based on RFC 5545 rules, with exceptions and individually edited occurrences, a prompt that asks what a change should apply to, a recurrence editor, and time zone support that handles daylight saving time.
 
@@ -43826,7 +44223,7 @@ export class SlowAdapter<T extends object, K> extends data.ArrayAdapter<T, K> {
 
 # Scheduler: Resources and groups
 
-> Scheduler · @motifx-community/ui 0.1.0-beta.32
+> Scheduler · @motifx-community/ui 0.1.0-beta.33
 
 Resources such as rooms, people and equipment can color appointments, divide columns into groups (nested or under each date), and define when each resource is available and when time is blocked.
 
@@ -44536,7 +44933,7 @@ export class SlowAdapter<T extends object, K> extends data.ArrayAdapter<T, K> {
 
 # Scheduler: The appointment form
 
-> Scheduler · @motifx-community/ui 0.1.0-beta.32
+> Scheduler · @motifx-community/ui 0.1.0-beta.33
 
 Configure the appointment form without handling events. You can choose its fields and their order, arrange them in groups and tabs, use custom editors, add validation per field, and show or lock fields for specific appointments. You can also replace the form with your own.
 
@@ -45175,7 +45572,7 @@ export default function OwnForm() {
 
 # Scheduler: Timeline
 
-> Scheduler · @motifx-community/ui 0.1.0-beta.32
+> Scheduler · @motifx-community/ui 0.1.0-beta.33
 
 Displays one row per resource, with time running along the row, for a day, a week, a work week or a month. Appointments at the same time stack within a row, and the row grows to fit them.
 
@@ -45815,7 +46212,7 @@ export default function TimelineTemplates() {
 
 # Scheduler: Agenda
 
-> Scheduler · @motifx-community/ui 0.1.0-beta.32
+> Scheduler · @motifx-community/ui 0.1.0-beta.33
 
 Displays upcoming days as a list, with each day's appointments in time order. Days without appointments are omitted.
 
@@ -46420,7 +46817,7 @@ export default function AgendaTemplates() {
 
 # Scheduler: Big data
 
-> Scheduler · @motifx-community/ui 0.1.0-beta.32
+> Scheduler · @motifx-community/ui 0.1.0-beta.33
 
 Handles thousands of resources and appointments. The scheduler renders only what is visible, and recalculates the layout only for what has changed.
 
@@ -46684,7 +47081,7 @@ export default function BigWeek() {
 
 # Scheduler: Tablet and phone
 
-> Scheduler · @motifx-community/ui 0.1.0-beta.32
+> Scheduler · @motifx-community/ui 0.1.0-beta.33
 
 On tablets and phones, the scheduler keeps its appointments, views and date, and changes how it presents them. On a phone, it shows the agenda, a compact toolbar and bottom sheets. Touch gestures can lift and resize appointments, swipe between days, and pinch to zoom.
 
@@ -47356,7 +47753,7 @@ export default function Touch() {
 
 # Scheduler: iCalendar and print
 
-> Scheduler · @motifx-community/ui 0.1.0-beta.32
+> Scheduler · @motifx-community/ui 0.1.0-beta.33
 
 Exports appointments to an iCalendar file (RFC 5545) and imports them back, for use with other calendar applications. The scheduler can also be printed.
 
@@ -47955,7 +48352,7 @@ export function sampleAppointments(): Meeting[] {
 
 # DataGrid
 
-> DataGrid · @motifx-community/ui 0.1.0-beta.32
+> DataGrid · @motifx-community/ui 0.1.0-beta.33
 
 A grid for data entry and large data sets. Rows can be in memory or come from any data layer adapter, and can be displayed in a virtual list or in pages. It supports sorting, column layout, editing with kit editors, new rows with Tab navigation, three save modes, row actions, selection, filters, a search panel, grouping, summaries, a toolbar, lookup columns from other services, copy and paste, export, and a persistent layout. Every feature can be disabled for the grid or for a single column.
 
@@ -48325,7 +48722,7 @@ export default function Pager() {
 
 # DataGrid: Editing
 
-> DataGrid · @motifx-community/ui 0.1.0-beta.32
+> DataGrid · @motifx-community/ui 0.1.0-beta.33
 
 ## Editing and save modes
 
@@ -48982,7 +49379,7 @@ export default function BarActions() {
 
 # DataGrid: Edit forms and popups
 
-> DataGrid · @motifx-community/ui 0.1.0-beta.32
+> DataGrid · @motifx-community/ui 0.1.0-beta.33
 
 ## Edit forms and popups
 
@@ -49392,7 +49789,7 @@ export default function ValidationRules() {
 
 # DataGrid: Filtering and search
 
-> DataGrid · @motifx-community/ui 0.1.0-beta.32
+> DataGrid · @motifx-community/ui 0.1.0-beta.33
 
 ## Filters
 
@@ -49965,7 +50362,7 @@ export function makeCustomers(n: number): Customer[] {
 
 # DataGrid: Lookup columns
 
-> DataGrid · @motifx-community/ui 0.1.0-beta.32
+> DataGrid · @motifx-community/ui 0.1.0-beta.33
 
 ## Lookup columns
 
@@ -50339,7 +50736,7 @@ export default function TextFrom() {
 
 # DataGrid: Grouping and summaries
 
-> DataGrid · @motifx-community/ui 0.1.0-beta.32
+> DataGrid · @motifx-community/ui 0.1.0-beta.33
 
 ## Grouping
 
@@ -50826,7 +51223,7 @@ export default function SummariesServer() {
 
 # DataGrid: Master-detail
 
-> DataGrid · @motifx-community/ui 0.1.0-beta.32
+> DataGrid · @motifx-community/ui 0.1.0-beta.33
 
 ## Master-detail
 
@@ -51160,7 +51557,7 @@ export default function DetailTabs() {
 
 # DataGrid: Bands and adaptive columns
 
-> DataGrid · @motifx-community/ui 0.1.0-beta.32
+> DataGrid · @motifx-community/ui 0.1.0-beta.33
 
 ## Band headers
 
@@ -51485,7 +51882,7 @@ export default function AdaptiveColumns() {
 
 # DataGrid: Selection and export
 
-> DataGrid · @motifx-community/ui 0.1.0-beta.32
+> DataGrid · @motifx-community/ui 0.1.0-beta.33
 
 ## Selection
 
@@ -52159,7 +52556,7 @@ export default function PdfExport() {
 
 # DataGrid: Row drag and drop
 
-> DataGrid · @motifx-community/ui 0.1.0-beta.32
+> DataGrid · @motifx-community/ui 0.1.0-beta.33
 
 ## Reorder rows
 
@@ -52508,7 +52905,7 @@ export default function RowDragBetween() {
 
 # DataGrid: Selecting by dragging
 
-> DataGrid · @motifx-community/ui 0.1.0-beta.32
+> DataGrid · @motifx-community/ui 0.1.0-beta.33
 
 ## Rows
 
@@ -52842,7 +53239,7 @@ export default function CellRanges() {
 
 # DataGrid: Scrolling
 
-> DataGrid · @motifx-community/ui 0.1.0-beta.32
+> DataGrid · @motifx-community/ui 0.1.0-beta.33
 
 ## Scrolling modes
 
@@ -53274,7 +53671,7 @@ export default function InfiniteGroups() {
 
 # DataGrid: Layout and events
 
-> DataGrid · @motifx-community/ui 0.1.0-beta.32
+> DataGrid · @motifx-community/ui 0.1.0-beta.33
 
 ## Toolbar
 
@@ -53322,6 +53719,36 @@ export interface Order {
   note: string;
 }
 ```
+
+## Density
+
+`settings.density: 'compact'` fits more rows on the screen: the grid becomes a compact density place of its own, as `data-density='compact'` makes a part of a page, so the rows, the header, the filter row and the controls in them (check boxes, buttons, the editors of the cells) take the design language's compact sizes, whatever the density of the page. The text keeps its size. `'standard'`, the default, follows the page's density. `grid.density` says which one the rows have.
+
+With `densitySelector`, the user chooses: “Compact rows” in a column's menu, and at the end of the column list. The choice is part of the layout (`layout.density`): it comes before `settings.density`, is saved with `layoutKey` and reported by `onLayoutChange`, and “Reset layout” takes it back.
+
+```tsx
+/** An order, as stored by the sample server. */
+export interface Order {
+  id: number;
+  customer: string;
+  city: string;
+  date: string;
+  status: string;
+  paid: boolean;
+  amount: number;
+  note: string;
+}
+```
+
+| Design language | Row (standard) | Row (page compact) | Row (grid compact) |
+| --- | --- | --- | --- |
+| `Fluent` | 44 | 36 | 32 |
+| `Material` | 56 | 48 | 36 |
+| `Lilac` | 40 | 36 | 28 |
+| `Lounge` | 40 | 32 | 28 |
+| `Tactile` | 36 | 28 | 28 |
+
+The heights are in pixels, at the default font size. A grid's compact rows come from the tokens `datagrid.compact-record-height` and `datagrid.compact-row-space`.
 
 ## Persisting the layout
 
@@ -53374,6 +53801,7 @@ export interface Order {
 | `columnChooser, layoutReset` | `true` | The column list and “Reset layout” in the column menu. |
 | `columnChooserButton` | `false` | A toolbar button that opens the column list (while `columnChooser` is on). |
 | `tooltips, striped, rowCount` | `true`, `false`, `true` | The full text of a clipped cell, stripes, and the row count. |
+| `density, densitySelector` | `'standard'`, `false` | How tight the rows are (`compact`), and “Compact rows” in the column menu and the column list for the user to choose. See [Density](datagrid-layout.md#density). |
 | `pager` | `true` | The pager in paged mode. `auto` shows it only when there is more than one page. |
 | `actionsColumn, actionsPosition, actionsSticky, actionsWidth` | `true`, `'end'`, `true`, `'auto'` | The actions column, at the start or the end, pinned to its edge or scrolling with the rows, and its width: `'auto'` is as wide as the buttons of its rows, 140 pixels at most; a number is a width in pixels. |
 | `actionsLocation, actionsTarget, actionsDisplay` | `'row'`, `'auto'`, `'auto'` | Where actions appear (the row, the toolbar or the bottom bar), which rows the bars act on, and whether to use buttons or a menu only. See [Row actions](datagrid-editing.md#actions). |
@@ -53667,6 +54095,44 @@ export default function RuntimeColumns() {
 }
 ```
 
+`Density.tsx`
+
+```tsx
+import { reactive } from '@motifx/core';
+import { CheckBox, DataGrid, Stack } from '@motifx-community/ui';
+import type { Order } from './order';
+import { filterColumns, makeOrders } from './orders';
+
+/**
+ * `settings.density` makes the rows, the header, the filter row and the controls in them tighter, in every design
+ * language, and the editor of a cell (F2, or a double click) with them. With `densitySelector` the user chooses too:
+ * "Compact rows" in a column's menu or in the column list. The choice goes in the layout (`layout.density`) and comes
+ * before the setting; "Reset layout" takes it back.
+ */
+export default function Density() {
+  const s = reactive({ compact: true, chosen: '' });
+
+  return (
+    <>
+      <Stack orientation="horizontal" wrap align="center">
+        <CheckBox label="Compact" x-model={() => s.compact} />
+        <output class="dg-density">{() => (s.chosen ? `The user chose ${s.chosen}` : 'The setting applies')}</output>
+      </Stack>
+      <DataGrid
+        style="block-size: 24rem"
+        rows={makeOrders(60)}
+        rowKey="id"
+        columns={filterColumns}
+        label="Orders"
+        locale="en"
+        settings={{ density: () => (s.compact ? 'compact' : 'standard'), densitySelector: true, selection: 'multiple', filterRow: true, editable: true, columnChooserButton: true }}
+        onLayoutChange={(layout) => (s.chosen = layout.density ?? '')}
+      />
+    </>
+  );
+}
+```
+
 `KeepLayout.tsx`
 
 ```tsx
@@ -53823,7 +54289,7 @@ export default function Events() {
 
 # DataGrid: API reference
 
-> DataGrid · @motifx-community/ui 0.1.0-beta.32
+> DataGrid · @motifx-community/ui 0.1.0-beta.33
 
 ## Columns
 
@@ -53941,7 +54407,7 @@ export interface Order {
 
 | Hook | Description |
 | --- | --- |
-| `.mx-data-grid` | The grid. `data-striped`, `data-header-buttons`, `data-mode`. |
+| `.mx-data-grid` | The grid. `data-striped`, `data-header-buttons`, `data-mode`, `data-density`. |
 | `.mx-data-grid__viewport, __head, __body` | The scrolling area with `role="grid"`, the sticky header, and the rows. |
 | `.mx-data-grid__row` | A row, with `data-active`, `data-selected`, `data-status`, `data-odd` and `data-loading`. |
 | `.mx-data-grid__actions, __action, __more` | The actions cell and its buttons (kit button classes, `data-action`). |
@@ -53972,6 +54438,7 @@ export interface Order {
 | `datagrid.grid, row, selection, indicator, cell, changed, invalid, placeholder, header-cell` | Units: the grid, a row (`header`, `band`, `filter`, `total`, `body`, `group`, `group-footer`, `selected`, drag and drop states), the selection's frame and mark, a cell and a header in their states, and the marks over a cell. |
 | `datagrid.title, sort, head-button, resize, column-drop, filter-cell, filter, condition, group-*, chip*, toolbar, ghost*, status-*, check*, editor, expand*, drag-*, row-drop, detail-*, adaptive-*, form*, values*, state, note, load-more, export-panel, mark, filter-panel, filter-text, bar, pager*, page-*, tip` | Units: every other part, in its states. |
 | `datagrid.record-height, row-space, cell-inset, icon-size, button-size, resize-hit-width, group-indent, chip-spacing` | Sizes used by the layout. |
+| `datagrid.compact-record-height, compact-row-space` | The height of a row and the room around it in a compact grid (`settings.density`). |
 | `datagrid.hover-tint, stripe-tint, active-tint, new-tint` | The tints over a row and its cells: under the pointer, alternate rows, the active row, and a new row. |
 | `datagrid.range-fill, range-fill-opacity, range-selected-fill, range-border-color, range-border-width, range-anchor-fill, row-run-border-color, row-run-border-width` | Selecting by dragging: the fill, frame and anchor cell of cell ranges, and the frame around rows selected by a drag. |
 | `datagrid.pinned-edge-width, pinned-edge-color, search-mark-line, search-mark-thickness, search-mark-offset, status-*-mark` | The edge of the pinned columns, the underline of search matches, and the status symbols. |
@@ -54039,6 +54506,7 @@ export interface Order {
 | `sort, page, layout` | read/write | Assign to change them. |
 | `hasChanges, changes, errorCount` | read-only, reactive | Unsaved changes (`{ added, updated, removed, count }`, where `added` and `updated` are `{ row, changed }`, the row itself and the entered values separately, and `removed` holds the rows), and rows with errors. |
 | `activeRow, activeField` | read-only | The row and the field of the active cell. |
+| `density` | read-only | The density of the rows: the user's choice in the layout, else `settings.density`. See [Density](datagrid-layout.md#density). |
 | `actions` | read-only | The built-in actions: `edit`, `remove`, `restore`, `save`, `cancel`. |
 | `actionTargets, barActions` | read-only, reactive | The rows the toolbar and bottom bar actions act on, and the actions they show. See [Row actions](datagrid-editing.md#actions). |
 | `selection, selectedCount` | read-only, reactive | The selection as a state (`{ all, keys, except, filter }`), and the number of rows it holds. |
@@ -54252,7 +54720,7 @@ export interface Order {
 
 # PivotGrid
 
-> PivotGrid · @motifx-community/ui 0.1.0-beta.32
+> PivotGrid · @motifx-community/ui 0.1.0-beta.33
 
 A pivot table: rows summed up by row fields down the side and column fields across the top, with a value of every data field where they cross and totals for every member. The data layer computes it (`loadPivot`), in the browser for rows in memory or on the server where the adapter can. Members open and close, and the table draws only the rows and columns in view.
 
@@ -54551,7 +55019,7 @@ export default function Large() {
 
 # PivotGrid: Fields and areas
 
-> PivotGrid · @motifx-community/ui 0.1.0-beta.32
+> PivotGrid · @motifx-community/ui 0.1.0-beta.33
 
 A field is a value of the rows placed in an area. Its place, its levels, the order and filter of its members, and how a data field sums up its rows are all set on the field; the summaries and what a data field shows of them are on [Summaries and display](pivotgrid-summaries.md).
 
@@ -54800,7 +55268,7 @@ export default function Computed() {
 
 # PivotGrid: Totals and layout
 
-> PivotGrid · @motifx-community/ui 0.1.0-beta.32
+> PivotGrid · @motifx-community/ui 0.1.0-beta.33
 
 How the result is laid out: the totals and where they stand, the empty rows and columns, the row headers as a tree or in columns, where several data fields run, which members are open, the menu of the headers and cells, and what a data cell shows. Changing these settings lays the last result out again without loading it.
 
@@ -55467,7 +55935,7 @@ export default function Cells() {
 
 # PivotGrid: Summaries and display
 
-> PivotGrid · @motifx-community/ui 0.1.0-beta.32
+> PivotGrid · @motifx-community/ui 0.1.0-beta.33
 
 A data field sums up the rows of each cell. It shows that value as it is, or as a share of a total or of its parent, a change from the member before, a running total, or a calculation of your own.
 
@@ -55801,7 +56269,7 @@ export default function OwnCalculation() {
 
 # PivotGrid: Field panel and chooser
 
-> PivotGrid · @motifx-community/ui 0.1.0-beta.32
+> PivotGrid · @motifx-community/ui 0.1.0-beta.33
 
 The user arranges the fields: in the field panel over the table, where each kind of field has an area of chips. What the user changes is laid over `fields`; `arrangedFields` reads it, `fieldOption` reads and writes it from code, and `onFieldsChanged` tells every change.
 
@@ -56028,7 +56496,7 @@ export default function FieldChooser() {
 
 # PivotGrid: Sorting and filtering
 
-> PivotGrid · @motifx-community/ui 0.1.0-beta.32
+> PivotGrid · @motifx-community/ui 0.1.0-beta.33
 
 Members stand in the order of their values, their texts, a function of the app's or a data field's totals, and a pivot sums up only the rows its fields keep: given from code, or chosen by the user in a field's header filter.
 
@@ -56411,7 +56879,7 @@ export default function FilterItems() {
 
 # PivotGrid: State and selection
 
-> PivotGrid · @motifx-community/ui 0.1.0-beta.32
+> PivotGrid · @motifx-community/ui 0.1.0-beta.33
 
 What the user arranges and opens, kept in the browser or saved and given back from code, and the cells the user selects and copies to a spreadsheet.
 
@@ -56660,7 +57128,7 @@ export default function Selection() {
 
 # PivotGrid: Remote data
 
-> PivotGrid · @motifx-community/ui 0.1.0-beta.32
+> PivotGrid · @motifx-community/ui 0.1.0-beta.33
 
 A pivot a server computes is read from it: the members open, or, where the server computes the parts of pivots too, only what the view reaches as it scrolls, so a large result never comes whole.
 
@@ -57139,7 +57607,7 @@ self.onmessage = (e: MessageEvent<{ id: number; body: string }>) => {
 
 # PivotGrid: Drill-down
 
-> PivotGrid · @motifx-community/ui 0.1.0-beta.32
+> PivotGrid · @motifx-community/ui 0.1.0-beta.33
 
 A cell sums up rows. `drillDown` gives them as a filter and as a data source: for a `DataGrid` in a window, a report, or rows to export.
 
@@ -57285,7 +57753,7 @@ export function makeSales(count: number): Sale[] {
 
 # PivotGrid: Chart
 
-> PivotGrid · @motifx-community/ui 0.1.0-beta.32
+> PivotGrid · @motifx-community/ui 0.1.0-beta.33
 
 `chartData` gives the kit's `Chart` what a pivot shows: its rows and series follow the pivot as it loads, as a member opens or closes, and as it is arranged anew. The chart knows nothing of the pivot.
 
@@ -57421,7 +57889,7 @@ export function makeSales(count: number): Sale[] {
 
 # PivotGrid: Export
 
-> PivotGrid · @motifx-community/ui 0.1.0-beta.32
+> PivotGrid · @motifx-community/ui 0.1.0-beta.33
 
 A pivot exports what it shows, whole: the line of every open member, read in full where the pivot is read in parts. It writes CSV itself; Excel and PDF are written by the kit's `excel` and `pdf` entries, with the ExcelJS and jsPDF your application brings.
 
@@ -57632,7 +58100,7 @@ export function makeSales(count: number): Sale[] {
 
 # PivotGrid: Keyboard and accessibility
 
-> PivotGrid · @motifx-community/ui 0.1.0-beta.32
+> PivotGrid · @motifx-community/ui 0.1.0-beta.33
 
 The pivot is one Tab stop; the arrow keys move between its cells and headers, and Enter opens a member. Each cell has a name a screen reader reads in full, and every string comes from the kit's language.
 
@@ -57859,7 +58327,7 @@ export default function RightToLeft() {
 
 # PivotGrid: API reference
 
-> PivotGrid · @motifx-community/ui 0.1.0-beta.32
+> PivotGrid · @motifx-community/ui 0.1.0-beta.33
 
 ## Props
 
@@ -58043,7 +58511,7 @@ Loading issues…
 
 # Diagram
 
-> Diagram · @motifx-community/ui 0.1.0-beta.32
+> Diagram · @motifx-community/ui 0.1.0-beta.33
 
 Nodes and the connections between them on a surface that the user pans and zooms. The user draws connections between the ports of nodes and moves their ends. The diagram is only the surface: toolbars and menus belong to the app, which uses the diagram’s methods.
 
@@ -58267,7 +58735,7 @@ Loading issues…
 
 # Diagram: Connections
 
-> Diagram · @motifx-community/ui 0.1.0-beta.32
+> Diagram · @motifx-community/ui 0.1.0-beta.33
 
 Connections run from an output of a node to an input of another. The user draws them from the ports and moves their ends, and the diagram holds every connection to its rules.
 
@@ -58430,7 +58898,7 @@ Loading issues…
 
 # Diagram: Nodes and styles
 
-> Diagram · @motifx-community/ui 0.1.0-beta.32
+> Diagram · @motifx-community/ui 0.1.0-beta.33
 
 What a node holds and how it looks: kinds of node of the app’s own with any control of the kit inside, groups, lanes and notes, resizing, and the app’s own classes and styles on top of the design tokens.
 
@@ -58640,7 +59108,7 @@ Loading issues…
 
 # Diagram: Custom nodes
 
-> Diagram · @motifx-community/ui 0.1.0-beta.32
+> Diagram · @motifx-community/ui 0.1.0-beta.33
 
 A node of the app’s own is a node kind: the node names it in `kind`, and the diagram’s `kinds` says what the nodes of that kind hold, which ports they have, how they look and how large they are. These recipes build kinds step by step, from a card that shows data to nodes with controls, ports of their own and content made without JSX.
 
@@ -58969,7 +59437,7 @@ Loading issues…
 
 # Diagram: Tables and classes
 
-> Diagram · @motifx-community/ui 0.1.0-beta.32
+> Diagram · @motifx-community/ui 0.1.0-beta.33
 
 Table (entity relationship) and class diagrams with the built-in `table` and `class` kinds, the marks their connections end with, and texts at the ends of a connection.
 
@@ -59185,7 +59653,7 @@ Loading issues…
 
 # Diagram: Flow nodes
 
-> Diagram · @motifx-community/ui 0.1.0-beta.32
+> Diagram · @motifx-community/ui 0.1.0-beta.33
 
 The pieces of a flow designer: the card, a kind of node to start one’s own from, ports with labels, the status a run shows on each node, and the connections of a node and the nodes at their other ends, for an app that walks the flow.
 
@@ -59363,7 +59831,7 @@ Loading issues…
 
 # Diagram: Build your own flow designer
 
-> Diagram · @motifx-community/ui 0.1.0-beta.32
+> Diagram · @motifx-community/ui 0.1.0-beta.33
 
 A small flow designer, from a kind of step to a run of the flow: its card, the form of its settings, the data it reads from the steps before it, the checks, the definition a server reads, and the run. The designer is on this page with its code, and each section below takes one piece of it.
 
@@ -60183,7 +60651,7 @@ export const STEPS: Record<string, StepKind> = { orders, discount, message };
 
 # Diagram: Layout, map and export
 
-> Diagram · @motifx-community/ui 0.1.0-beta.32
+> Diagram · @motifx-community/ui 0.1.0-beta.33
 
 Placing the nodes automatically, a map of the whole diagram, saving and loading, and images of the diagram.
 
@@ -60541,7 +61009,7 @@ Loading issues…
 
 # Diagram: Moving and selecting
 
-> Diagram · @motifx-community/ui 0.1.0-beta.32
+> Diagram · @motifx-community/ui 0.1.0-beta.33
 
 The user moves, selects and deletes nodes and connections with the pointer and the keys, and the diagram writes every change to the app’s objects.
 
@@ -60734,7 +61202,7 @@ Loading issues…
 
 # Diagram: History and commands
 
-> Diagram · @motifx-community/ui 0.1.0-beta.32
+> Diagram · @motifx-community/ui 0.1.0-beta.33
 
 Undo and redo, the clipboard and alignment, as commands that the app’s toolbars and menus name and the user runs with keys of their choice.
 
@@ -60818,7 +61286,7 @@ Loading issues…
 
 # Diagram: Keyboard and accessibility
 
-> Diagram · @motifx-community/ui 0.1.0-beta.32
+> Diagram · @motifx-community/ui 0.1.0-beta.33
 
 Everything can be done with the keys, and a screen reader hears the diagram, its nodes and what the user does.
 
@@ -60884,7 +61352,7 @@ Loading issues…
 
 # Diagram: API reference
 
-> Diagram · @motifx-community/ui 0.1.0-beta.32
+> Diagram · @motifx-community/ui 0.1.0-beta.33
 
 The props, members, events, styling hooks and design tokens of `Diagram` and `DiagramMap`.
 

@@ -1,6 +1,6 @@
 # Design tokens
 
-> Get started · @motifx-community/ui 0.1.0-beta.32
+> Get started · @motifx-community/ui 0.1.0-beta.33
 
 The token system has five layers. The first four (primitives, design language scales, semantic tokens per theme, and density) come from `@motifx-community/design-system` and are listed here for reference. The fifth layer, component tokens, belongs to this kit: each component has its own tokens, written in `@layer mx.components`, and each one references a design system token. Every design language provides its own value for each component token.
 
@@ -254,14 +254,14 @@ A component token is not declared on the page: each component reads it on its ow
 | `avatar.avatar.font-weight` | `--mx-avatar-avatar-font-weight` | `font.weight.semibold` | `600` |
 | `avatar.avatar.accent.bg` | `--mx-avatar-avatar-accent-bg` | `color.accent.subtle` | `#fbe6de` |
 | `avatar.avatar.accent.color` | `--mx-avatar-avatar-accent-color` | `color.accent.on-subtle` | `#983318` |
+| `avatar.avatar.info.bg` | `--mx-avatar-avatar-info-bg` | `color.info.subtle` | `#e7eefd` |
+| `avatar.avatar.info.color` | `--mx-avatar-avatar-info-color` | `color.info.fg` | `#0061a6` |
 | `avatar.avatar.success.bg` | `--mx-avatar-avatar-success-bg` | `color.success.subtle` | `#dff6dd` |
 | `avatar.avatar.success.color` | `--mx-avatar-avatar-success-color` | `color.success.fg` | `#006402` |
 | `avatar.avatar.caution.bg` | `--mx-avatar-avatar-caution-bg` | `color.caution.subtle` | `#fff4ce` |
 | `avatar.avatar.caution.color` | `--mx-avatar-avatar-caution-color` | `color.caution.fg` | `#754702` |
 | `avatar.avatar.danger.bg` | `--mx-avatar-avatar-danger-bg` | `color.danger.subtle` | `#fde7e9` |
 | `avatar.avatar.danger.color` | `--mx-avatar-avatar-danger-color` | `color.danger.fg` | `#b03659` |
-| `avatar.avatar.info.bg` | `--mx-avatar-avatar-info-bg` | `` | `initial` |
-| `avatar.avatar.info.color` | `--mx-avatar-avatar-info-color` | `` | `initial` |
 | `avatar.status.radius` | `--mx-avatar-status-radius` | `radius.full` | `9999px` |
 | `avatar.status.border-width` | `--mx-avatar-status-border-width` | `border.width.2` | `2px` |
 | `avatar.status.border-color` | `--mx-avatar-status-border-color` | `color.bg.surface` | `#f8f7f3` |
@@ -302,8 +302,8 @@ A component token is not declared on the page: each component reads it on its ow
 | `badge.badge.line-height` | `--mx-badge-badge-line-height` | `` | `1rem` |
 | `badge.badge.accent.bg` | `--mx-badge-badge-accent-bg` | `color.accent.solid` | `#c24523` |
 | `badge.badge.accent.color` | `--mx-badge-badge-accent-color` | `color.accent.on-solid` | `#ffffff` |
-| `badge.badge.info.bg` | `--mx-badge-badge-info-bg` | `color.info.solid` | `#5e5c55` |
-| `badge.badge.info.color` | `--mx-badge-badge-info-color` | `color.info.on-solid` | `#e1e0da` |
+| `badge.badge.info.bg` | `--mx-badge-badge-info-bg` | `color.info.solid` | `#0061a6` |
+| `badge.badge.info.color` | `--mx-badge-badge-info-color` | `color.info.on-solid` | `#ffffff` |
 | `badge.badge.success.bg` | `--mx-badge-badge-success-bg` | `color.success.solid` | `#006402` |
 | `badge.badge.success.color` | `--mx-badge-badge-success-color` | `color.success.on-solid` | `#ffffff` |
 | `badge.badge.caution.bg` | `--mx-badge-badge-caution-bg` | `color.caution.solid` | `#754702` |
@@ -314,8 +314,8 @@ A component token is not declared on the page: each component reads it on its ow
 | `badge.badge.subtle.color` | `--mx-badge-badge-subtle-color` | `color.fg.primary` | `#1d1c1a` |
 | `badge.badge.subtle-accent.bg` | `--mx-badge-badge-subtle-accent-bg` | `color.accent.subtle` | `#fbe6de` |
 | `badge.badge.subtle-accent.color` | `--mx-badge-badge-subtle-accent-color` | `color.accent.on-subtle` | `#983318` |
-| `badge.badge.subtle-info.bg` | `--mx-badge-badge-subtle-info-bg` | `color.fill.subtle.secondary` | `rgb(0 0 0 / 0.0373)` |
-| `badge.badge.subtle-info.color` | `--mx-badge-badge-subtle-info-color` | `color.fg.primary` | `#1d1c1a` |
+| `badge.badge.subtle-info.bg` | `--mx-badge-badge-subtle-info-bg` | `color.info.subtle` | `#e7eefd` |
+| `badge.badge.subtle-info.color` | `--mx-badge-badge-subtle-info-color` | `color.info.fg` | `#0061a6` |
 | `badge.badge.subtle-success.bg` | `--mx-badge-badge-subtle-success-bg` | `color.success.subtle` | `#dff6dd` |
 | `badge.badge.subtle-success.color` | `--mx-badge-badge-subtle-success-color` | `color.success.fg` | `#006402` |
 | `badge.badge.subtle-caution.bg` | `--mx-badge-badge-subtle-caution-bg` | `color.caution.subtle` | `#fff4ce` |
@@ -328,8 +328,8 @@ A component token is not declared on the page: each component reads it on its ow
 | `badge.badge.outline.border-color` | `--mx-badge-badge-outline-border-color` | `color.fg.secondary` | `#5e5c55` |
 | `badge.badge.outline-accent.color` | `--mx-badge-badge-outline-accent-color` | `color.accent.fg` | `#983318` |
 | `badge.badge.outline-accent.border-color` | `--mx-badge-badge-outline-accent-border-color` | `color.accent.fg` | `#983318` |
-| `badge.badge.outline-info.color` | `--mx-badge-badge-outline-info-color` | `color.fg.secondary` | `#5e5c55` |
-| `badge.badge.outline-info.border-color` | `--mx-badge-badge-outline-info-border-color` | `color.fg.secondary` | `#5e5c55` |
+| `badge.badge.outline-info.color` | `--mx-badge-badge-outline-info-color` | `color.info.fg` | `#0061a6` |
+| `badge.badge.outline-info.border-color` | `--mx-badge-badge-outline-info-border-color` | `color.info.fg` | `#0061a6` |
 | `badge.badge.outline-success.color` | `--mx-badge-badge-outline-success-color` | `color.success.fg` | `#006402` |
 | `badge.badge.outline-success.border-color` | `--mx-badge-badge-outline-success-border-color` | `color.success.fg` | `#006402` |
 | `badge.badge.outline-caution.color` | `--mx-badge-badge-outline-caution-color` | `color.caution.fg` | `#754702` |
@@ -458,7 +458,7 @@ A component token is not declared on the page: each component reads it on its ow
 | `button.tone` | `--mx-button-tone` | `` | `standard` |
 | `button.size` | `--mx-button-size` | `` | `md` |
 | `button.press-offset` | `--mx-button-press-offset` | `control.press.offset` | `1px` |
-| `button.icon-only-square` | `--mx-button-icon-only-square` | `` | `0` |
+| `button.icon-only-square` | `--mx-button-icon-only-square` | `` | `1` |
 | `button.spinner-duration` | `--mx-button-spinner-duration` | `` | `750ms` |
 | `button.font-size.sm` | `--mx-button-font-size-sm` | `font.size.caption` | `0.75rem` |
 | `button.font-size.md` | `--mx-button-font-size-md` | `font.size.body` | `0.875rem` |
@@ -537,11 +537,11 @@ A component token is not declared on the page: each component reads it on its ow
 | `button.face.accent-toggled-hover.fill-image` | `--mx-button-face-accent-toggled-hover-fill-image` | `` | `initial` |
 | `button.face.danger-toggled-hover.bg` | `--mx-button-face-danger-toggled-hover-bg` | `color.danger.solid-hover` | `#c13b61` |
 | `button.face.danger-toggled-hover.fill-image` | `--mx-button-face-danger-toggled-hover-fill-image` | `` | `initial` |
-| `button.face.outline-toggled-hover.bg` | `--mx-button-face-outline-toggled-hover-bg` | `color.fill.subtle.secondary` | `rgb(0 0 0 / 0.0373)` |
+| `button.face.outline-toggled-hover.bg` | `--mx-button-face-outline-toggled-hover-bg` | `` | `color-mix(in srgb, #1d1c1a 11%, transparent)` |
 | `button.face.outline-toggled-hover.color` | `--mx-button-face-outline-toggled-hover-color` | `` | `initial` |
 | `button.face.outline-accent-toggled-hover.color` | `--mx-button-face-outline-accent-toggled-hover-color` | `color.accent.fg` | `#983318` |
 | `button.face.outline-danger-toggled-hover.color` | `--mx-button-face-outline-danger-toggled-hover-color` | `color.danger.fg` | `#b03659` |
-| `button.face.ghost-toggled-hover.bg` | `--mx-button-face-ghost-toggled-hover-bg` | `color.fill.subtle.secondary` | `rgb(0 0 0 / 0.0373)` |
+| `button.face.ghost-toggled-hover.bg` | `--mx-button-face-ghost-toggled-hover-bg` | `` | `color-mix(in srgb, #1d1c1a 11%, transparent)` |
 | `button.face.ghost-toggled-hover.color` | `--mx-button-face-ghost-toggled-hover-color` | `` | `initial` |
 | `button.face.ghost-accent-toggled-hover.color` | `--mx-button-face-ghost-accent-toggled-hover-color` | `color.accent.fg` | `#983318` |
 | `button.face.ghost-danger-toggled-hover.color` | `--mx-button-face-ghost-danger-toggled-hover-color` | `color.danger.fg` | `#b03659` |
@@ -589,12 +589,12 @@ A component token is not declared on the page: each component reads it on its ow
 | `button.face.danger-toggled.border-bottom-color` | `--mx-button-face-danger-toggled-border-bottom-color` | `color.danger.solid` | `#b03659` |
 | `button.face.danger-toggled.color` | `--mx-button-face-danger-toggled-color` | `color.danger.on-solid` | `#ffffff` |
 | `button.face.danger-toggled.fill-image` | `--mx-button-face-danger-toggled-fill-image` | `` | `initial` |
-| `button.face.outline-toggled.bg` | `--mx-button-face-outline-toggled-bg` | `color.fill.subtle.tertiary` | `rgb(0 0 0 / 0.0241)` |
+| `button.face.outline-toggled.bg` | `--mx-button-face-outline-toggled-bg` | `` | `color-mix(in srgb, #1d1c1a 8%, transparent)` |
 | `button.face.outline-toggled.border-color` | `--mx-button-face-outline-toggled-border-color` | `color.stroke.control.strong` | `rgb(0 0 0 / 0.4458)` |
 | `button.face.outline-toggled.color` | `--mx-button-face-outline-toggled-color` | `` | `initial` |
 | `button.face.outline-accent-toggled.color` | `--mx-button-face-outline-accent-toggled-color` | `color.accent.fg` | `#983318` |
 | `button.face.outline-danger-toggled.color` | `--mx-button-face-outline-danger-toggled-color` | `color.danger.fg` | `#b03659` |
-| `button.face.ghost-toggled.bg` | `--mx-button-face-ghost-toggled-bg` | `color.fill.subtle.tertiary` | `rgb(0 0 0 / 0.0241)` |
+| `button.face.ghost-toggled.bg` | `--mx-button-face-ghost-toggled-bg` | `` | `color-mix(in srgb, #1d1c1a 8%, transparent)` |
 | `button.face.ghost-toggled.border-color` | `--mx-button-face-ghost-toggled-border-color` | `` | `rgb(0 0 0 / 0)` |
 | `button.face.ghost-toggled.color` | `--mx-button-face-ghost-toggled-color` | `` | `initial` |
 | `button.face.ghost-accent-toggled.color` | `--mx-button-face-ghost-accent-toggled-color` | `color.accent.fg` | `#983318` |
@@ -1434,8 +1434,12 @@ A component token is not declared on the page: each component reads it on its ow
 | `chip.chip.accent.color` | `--mx-chip-chip-accent-color` | `color.accent.on-subtle` | `#983318` |
 | `chip.chip.outline-accent.color` | `--mx-chip-chip-outline-accent-color` | `color.accent.fg` | `#983318` |
 | `chip.chip.outline-accent.border-color` | `--mx-chip-chip-outline-accent-border-color` | `color.accent.fg` | `#983318` |
+| `chip.chip.info.bg` | `--mx-chip-chip-info-bg` | `color.info.subtle` | `#e7eefd` |
+| `chip.chip.info.color` | `--mx-chip-chip-info-color` | `color.info.fg` | `#0061a6` |
 | `chip.chip.success.bg` | `--mx-chip-chip-success-bg` | `color.success.subtle` | `#dff6dd` |
 | `chip.chip.success.color` | `--mx-chip-chip-success-color` | `color.success.fg` | `#006402` |
+| `chip.chip.outline-info.color` | `--mx-chip-chip-outline-info-color` | `color.info.fg` | `#0061a6` |
+| `chip.chip.outline-info.border-color` | `--mx-chip-chip-outline-info-border-color` | `color.info.fg` | `#0061a6` |
 | `chip.chip.outline-success.color` | `--mx-chip-chip-outline-success-color` | `color.success.fg` | `#006402` |
 | `chip.chip.outline-success.border-color` | `--mx-chip-chip-outline-success-border-color` | `color.success.fg` | `#006402` |
 | `chip.chip.caution.bg` | `--mx-chip-chip-caution-bg` | `color.caution.subtle` | `#fff4ce` |
@@ -1457,10 +1461,6 @@ A component token is not declared on the page: each component reads it on its ow
 | `chip.chip.focus.outline-offset` | `--mx-chip-chip-focus-outline-offset` | `focus.ring.offset` | `1px` |
 | `chip.chip.focus.image` | `--mx-chip-chip-focus-image` | `` | `initial` |
 | `chip.chip.disabled.opacity` | `--mx-chip-chip-disabled-opacity` | `opacity.disabled` | `0.5` |
-| `chip.chip.info.bg` | `--mx-chip-chip-info-bg` | `` | `initial` |
-| `chip.chip.info.color` | `--mx-chip-chip-info-color` | `` | `initial` |
-| `chip.chip.outline-info.color` | `--mx-chip-chip-outline-info-color` | `` | `initial` |
-| `chip.chip.outline-info.border-color` | `--mx-chip-chip-outline-info-border-color` | `` | `initial` |
 | `chip.avatar.bg` | `--mx-chip-avatar-bg` | `color.bg.surface` | `#f8f7f3` |
 | `chip.remove.radius` | `--mx-chip-remove-radius` | `radius.full` | `9999px` |
 | `chip.remove.color` | `--mx-chip-remove-color` | `color.fg.secondary` | `#5e5c55` |
@@ -1532,6 +1532,8 @@ A component token is not declared on the page: each component reads it on its ow
 | `customizer.footer.gap` | `--mx-customizer-footer-gap` | `space.2` | `0.5rem` |
 | `datagrid.record-height` | `--mx-datagrid-record-height` | `control.height.md` | `2rem` |
 | `datagrid.row-space` | `--mx-datagrid-row-space` | `space.1` | `0.25rem` |
+| `datagrid.compact-record-height` | `--mx-datagrid-compact-record-height` | `` | `1.75rem` |
+| `datagrid.compact-row-space` | `--mx-datagrid-compact-row-space` | `` | `0px` |
 | `datagrid.cell-inset` | `--mx-datagrid-cell-inset` | `control.padding.sm` | `0.5rem` |
 | `datagrid.icon-size` | `--mx-datagrid-icon-size` | `icon.size.sm` | `0.75rem` |
 | `datagrid.button-size` | `--mx-datagrid-button-size` | `control.height.sm` | `1.5rem` |
@@ -1688,7 +1690,7 @@ A component token is not declared on the page: each component reads it on its ow
 | `datagrid.row.group.bg` | `--mx-datagrid-row-group-bg` | `color.fill.subtle.tertiary` | `rgb(0 0 0 / 0.0241)` |
 | `datagrid.row.group-footer.bg` | `--mx-datagrid-row-group-footer-bg` | `color.fill.subtle.tertiary` | `rgb(0 0 0 / 0.0241)` |
 | `datagrid.row.group-footer-focus.shadow` | `--mx-datagrid-row-group-footer-focus-shadow` | `` | `inset 0px 0px 0px 2px #1d1c1a` |
-| `datagrid.row.selected.bg` | `--mx-datagrid-row-selected-bg` | `color.selection.bg` | `#f5f4f0` |
+| `datagrid.row.selected.bg` | `--mx-datagrid-row-selected-bg` | `` | `color-mix(in srgb, #c24523 14%, #f5f4f0)` |
 | `datagrid.row.selected.color` | `--mx-datagrid-row-selected-color` | `color.selection.fg` | `#1d1c1a` |
 | `datagrid.row.drag-indicate.opacity` | `--mx-datagrid-row-drag-indicate-opacity` | `opacity.disabled` | `0.5` |
 | `datagrid.row.drag-push.bg` | `--mx-datagrid-row-drag-push-bg` | `color.fill.subtle.secondary` | `rgb(0 0 0 / 0.0373)` |
@@ -2482,6 +2484,7 @@ A component token is not declared on the page: each component reads it on its ow
 | `field.box.filled-disabled.cursor` | `--mx-field-box-filled-disabled-cursor` | `` | `default` |
 | `field.box.underline.bg` | `--mx-field-box-underline-bg` | `` | `rgb(0 0 0 / 0)` |
 | `field.box.underline.radius` | `--mx-field-box-underline-radius` | `` | `0px` |
+| `field.box.underline.shadow` | `--mx-field-box-underline-shadow` | `` | `0 0 #0000` |
 | `field.box.underline-disabled.bg` | `--mx-field-box-underline-disabled-bg` | `color.fill.control.disabled` | `#ebeae5` |
 | `field.box.underline-disabled.color` | `--mx-field-box-underline-disabled-color` | `color.fg.disabled` | `#a2a098` |
 | `field.box.underline-disabled.cursor` | `--mx-field-box-underline-disabled-cursor` | `` | `default` |
@@ -2499,6 +2502,7 @@ A component token is not declared on the page: each component reads it on its ow
 | `field.box.border-style` | `--mx-field-box-border-style` | `` | `initial` |
 | `field.box.border-color` | `--mx-field-box-border-color` | `` | `initial` |
 | `field.frame.border-color` | `--mx-field-frame-border-color` | `color.stroke.control.default` | `rgb(0 0 0 / 0.12)` |
+| `field.frame.border-bottom-color` | `--mx-field-frame-border-bottom-color` | `color.stroke.control.strong` | `rgb(0 0 0 / 0.4458)` |
 | `field.frame.focus.border-bottom-color` | `--mx-field-frame-focus-border-bottom-color` | `color.accent.solid` | `#c24523` |
 | `field.frame.focus.border-color` | `--mx-field-frame-focus-border-color` | `` | `initial` |
 | `field.frame.focus.border-width` | `--mx-field-frame-focus-border-width` | `` | `initial` |
@@ -2511,11 +2515,12 @@ A component token is not declared on the page: each component reads it on its ow
 | `field.frame.filled-focus.border-color` | `--mx-field-frame-filled-focus-border-color` | `` | `initial` |
 | `field.frame.filled-focus.border-width` | `--mx-field-frame-filled-focus-border-width` | `` | `initial` |
 | `field.frame.filled-invalid.border-color` | `--mx-field-frame-filled-invalid-border-color` | `color.danger.solid` | `#b03659` |
+| `field.frame.filled-invalid.border-bottom-color` | `--mx-field-frame-filled-invalid-border-bottom-color` | `` | `initial` |
 | `field.frame.filled-readonly-focus.border-bottom-color` | `--mx-field-frame-filled-readonly-focus-border-bottom-color` | `color.stroke.control.strong` | `rgb(0 0 0 / 0.4458)` |
 | `field.frame.filled-readonly-focus.border-width` | `--mx-field-frame-filled-readonly-focus-border-width` | `` | `initial` |
 | `field.frame.filled-disabled.border-color` | `--mx-field-frame-filled-disabled-border-color` | `color.stroke.control.default` | `rgb(0 0 0 / 0.12)` |
 | `field.frame.underline.border-color` | `--mx-field-frame-underline-border-color` | `` | `rgb(0 0 0 / 0)` |
-| `field.frame.underline.border-bottom-color` | `--mx-field-frame-underline-border-bottom-color` | `color.stroke.control.default` | `rgb(0 0 0 / 0.12)` |
+| `field.frame.underline.border-bottom-color` | `--mx-field-frame-underline-border-bottom-color` | `color.stroke.control.strong` | `rgb(0 0 0 / 0.4458)` |
 | `field.frame.underline-focus.border-bottom-color` | `--mx-field-frame-underline-focus-border-bottom-color` | `color.accent.solid` | `#c24523` |
 | `field.frame.underline-focus.border-width` | `--mx-field-frame-underline-focus-border-width` | `` | `initial` |
 | `field.frame.underline-invalid.border-bottom-color` | `--mx-field-frame-underline-invalid-border-bottom-color` | `color.danger.solid` | `#b03659` |
@@ -2531,7 +2536,6 @@ A component token is not declared on the page: each component reads it on its ow
 | `field.frame.underline-readonly-invalid.border-bottom-color` | `--mx-field-frame-underline-readonly-invalid-border-bottom-color` | `color.stroke.control.default` | `rgb(0 0 0 / 0.12)` |
 | `field.frame.underline-readonly-invalid-focus.border-bottom-color` | `--mx-field-frame-underline-readonly-invalid-focus-border-bottom-color` | `color.stroke.control.strong` | `rgb(0 0 0 / 0.4458)` |
 | `field.frame.underline-readonly-invalid-focus.border-width` | `--mx-field-frame-underline-readonly-invalid-focus-border-width` | `` | `initial` |
-| `field.frame.border-bottom-color` | `--mx-field-frame-border-bottom-color` | `` | `initial` |
 | `field.frame.readonly.border-bottom-color` | `--mx-field-frame-readonly-border-bottom-color` | `` | `initial` |
 | `field.frame.disabled.border-bottom-color` | `--mx-field-frame-disabled-border-bottom-color` | `` | `initial` |
 | `field.frame.disabled.border-color` | `--mx-field-frame-disabled-border-color` | `` | `initial` |
@@ -2567,8 +2571,10 @@ A component token is not declared on the page: each component reads it on its ow
 | `field.label.floating-disabled.color` | `--mx-field-label-floating-disabled-color` | `color.fg.disabled` | `#a2a098` |
 | `field.label.focus.color` | `--mx-field-label-focus-color` | `` | `initial` |
 | `field.label.invalid.color` | `--mx-field-label-invalid-color` | `` | `initial` |
+| `field.label.invalid-focus.color` | `--mx-field-label-invalid-focus-color` | `` | `initial` |
 | `field.label.floating-focus.color` | `--mx-field-label-floating-focus-color` | `` | `initial` |
 | `field.label.floating-invalid.color` | `--mx-field-label-floating-invalid-color` | `` | `initial` |
+| `field.label.floating-invalid-focus.color` | `--mx-field-label-floating-invalid-focus-color` | `` | `initial` |
 | `field.required.margin-start` | `--mx-field-required-margin-start` | `space.1` | `0.25rem` |
 | `field.required.color` | `--mx-field-required-color` | `color.danger.fg` | `#b03659` |
 | `field.icon.color` | `--mx-field-icon-color` | `color.fg.secondary` | `#5e5c55` |
@@ -2594,6 +2600,7 @@ A component token is not declared on the page: each component reads it on its ow
 | `field.foot.line-height` | `--mx-field-foot-line-height` | `font.line.caption` | `1rem` |
 | `field.foot.color` | `--mx-field-foot-color` | `color.fg.secondary` | `#5e5c55` |
 | `field.foot.shown.padding-top` | `--mx-field-foot-shown-padding-top` | `space.1` | `0.25rem` |
+| `field.foot.floating.padding-inline` | `--mx-field-foot-floating-padding-inline` | `` | `initial` |
 | `field.foot.display` | `--mx-field-foot-display` | `` | `initial` |
 | `field.message.invalid.color` | `--mx-field-message-invalid-color` | `color.danger.fg` | `#b03659` |
 | `field.frame-start.focus.border-block-width` | `--mx-field-frame-start-focus-border-block-width` | `` | `initial` |
@@ -3925,39 +3932,39 @@ A component token is not declared on the page: each component reads it on its ow
 | `ribbon-menu.large.face.toggled.bg` | `--mx-ribbon-menu-large-face-toggled-bg` | `color.fill.control.tertiary` | `#e1e0da` |
 | `ribbon-menu.large.face.toggled.color` | `--mx-ribbon-menu-large-face-toggled-color` | `` | `initial` |
 | `ribbon-menu.large.face.toggled-hover.bg` | `--mx-ribbon-menu-large-face-toggled-hover-bg` | `color.fill.control.secondary` | `#ebeae5` |
-| `ribbon-menu.large.face.outline-toggled.bg` | `--mx-ribbon-menu-large-face-outline-toggled-bg` | `color.fill.subtle.tertiary` | `rgb(0 0 0 / 0.0241)` |
+| `ribbon-menu.large.face.outline-toggled.bg` | `--mx-ribbon-menu-large-face-outline-toggled-bg` | `` | `color-mix(in srgb, #1d1c1a 8%, transparent)` |
 | `ribbon-menu.large.face.outline-toggled.color` | `--mx-ribbon-menu-large-face-outline-toggled-color` | `` | `initial` |
-| `ribbon-menu.large.face.ghost-toggled.bg` | `--mx-ribbon-menu-large-face-ghost-toggled-bg` | `color.fill.subtle.tertiary` | `rgb(0 0 0 / 0.0241)` |
+| `ribbon-menu.large.face.ghost-toggled.bg` | `--mx-ribbon-menu-large-face-ghost-toggled-bg` | `` | `color-mix(in srgb, #1d1c1a 8%, transparent)` |
 | `ribbon-menu.large.face.ghost-toggled.color` | `--mx-ribbon-menu-large-face-ghost-toggled-color` | `` | `initial` |
-| `ribbon-menu.large.face.outline-toggled-hover.bg` | `--mx-ribbon-menu-large-face-outline-toggled-hover-bg` | `color.fill.subtle.secondary` | `rgb(0 0 0 / 0.0373)` |
+| `ribbon-menu.large.face.outline-toggled-hover.bg` | `--mx-ribbon-menu-large-face-outline-toggled-hover-bg` | `` | `color-mix(in srgb, #1d1c1a 11%, transparent)` |
 | `ribbon-menu.large.face.outline-toggled-hover.color` | `--mx-ribbon-menu-large-face-outline-toggled-hover-color` | `` | `initial` |
-| `ribbon-menu.large.face.ghost-toggled-hover.bg` | `--mx-ribbon-menu-large-face-ghost-toggled-hover-bg` | `color.fill.subtle.secondary` | `rgb(0 0 0 / 0.0373)` |
+| `ribbon-menu.large.face.ghost-toggled-hover.bg` | `--mx-ribbon-menu-large-face-ghost-toggled-hover-bg` | `` | `color-mix(in srgb, #1d1c1a 11%, transparent)` |
 | `ribbon-menu.large.face.ghost-toggled-hover.color` | `--mx-ribbon-menu-large-face-ghost-toggled-hover-color` | `` | `initial` |
 | `ribbon-menu.medium.variant` | `--mx-ribbon-menu-medium-variant` | `` | `ghost` |
 | `ribbon-menu.medium.size` | `--mx-ribbon-menu-medium-size` | `` | `sm` |
 | `ribbon-menu.medium.face.toggled.bg` | `--mx-ribbon-menu-medium-face-toggled-bg` | `color.fill.control.tertiary` | `#e1e0da` |
 | `ribbon-menu.medium.face.toggled.color` | `--mx-ribbon-menu-medium-face-toggled-color` | `` | `initial` |
 | `ribbon-menu.medium.face.toggled-hover.bg` | `--mx-ribbon-menu-medium-face-toggled-hover-bg` | `color.fill.control.secondary` | `#ebeae5` |
-| `ribbon-menu.medium.face.outline-toggled.bg` | `--mx-ribbon-menu-medium-face-outline-toggled-bg` | `color.fill.subtle.tertiary` | `rgb(0 0 0 / 0.0241)` |
+| `ribbon-menu.medium.face.outline-toggled.bg` | `--mx-ribbon-menu-medium-face-outline-toggled-bg` | `` | `color-mix(in srgb, #1d1c1a 8%, transparent)` |
 | `ribbon-menu.medium.face.outline-toggled.color` | `--mx-ribbon-menu-medium-face-outline-toggled-color` | `` | `initial` |
-| `ribbon-menu.medium.face.ghost-toggled.bg` | `--mx-ribbon-menu-medium-face-ghost-toggled-bg` | `color.fill.subtle.tertiary` | `rgb(0 0 0 / 0.0241)` |
+| `ribbon-menu.medium.face.ghost-toggled.bg` | `--mx-ribbon-menu-medium-face-ghost-toggled-bg` | `` | `color-mix(in srgb, #1d1c1a 8%, transparent)` |
 | `ribbon-menu.medium.face.ghost-toggled.color` | `--mx-ribbon-menu-medium-face-ghost-toggled-color` | `` | `initial` |
-| `ribbon-menu.medium.face.outline-toggled-hover.bg` | `--mx-ribbon-menu-medium-face-outline-toggled-hover-bg` | `color.fill.subtle.secondary` | `rgb(0 0 0 / 0.0373)` |
+| `ribbon-menu.medium.face.outline-toggled-hover.bg` | `--mx-ribbon-menu-medium-face-outline-toggled-hover-bg` | `` | `color-mix(in srgb, #1d1c1a 11%, transparent)` |
 | `ribbon-menu.medium.face.outline-toggled-hover.color` | `--mx-ribbon-menu-medium-face-outline-toggled-hover-color` | `` | `initial` |
-| `ribbon-menu.medium.face.ghost-toggled-hover.bg` | `--mx-ribbon-menu-medium-face-ghost-toggled-hover-bg` | `color.fill.subtle.secondary` | `rgb(0 0 0 / 0.0373)` |
+| `ribbon-menu.medium.face.ghost-toggled-hover.bg` | `--mx-ribbon-menu-medium-face-ghost-toggled-hover-bg` | `` | `color-mix(in srgb, #1d1c1a 11%, transparent)` |
 | `ribbon-menu.medium.face.ghost-toggled-hover.color` | `--mx-ribbon-menu-medium-face-ghost-toggled-hover-color` | `` | `initial` |
 | `ribbon-menu.small.variant` | `--mx-ribbon-menu-small-variant` | `` | `ghost` |
 | `ribbon-menu.small.size` | `--mx-ribbon-menu-small-size` | `` | `sm` |
 | `ribbon-menu.small.face.toggled.bg` | `--mx-ribbon-menu-small-face-toggled-bg` | `color.fill.control.tertiary` | `#e1e0da` |
 | `ribbon-menu.small.face.toggled.color` | `--mx-ribbon-menu-small-face-toggled-color` | `` | `initial` |
 | `ribbon-menu.small.face.toggled-hover.bg` | `--mx-ribbon-menu-small-face-toggled-hover-bg` | `color.fill.control.secondary` | `#ebeae5` |
-| `ribbon-menu.small.face.outline-toggled.bg` | `--mx-ribbon-menu-small-face-outline-toggled-bg` | `color.fill.subtle.tertiary` | `rgb(0 0 0 / 0.0241)` |
+| `ribbon-menu.small.face.outline-toggled.bg` | `--mx-ribbon-menu-small-face-outline-toggled-bg` | `` | `color-mix(in srgb, #1d1c1a 8%, transparent)` |
 | `ribbon-menu.small.face.outline-toggled.color` | `--mx-ribbon-menu-small-face-outline-toggled-color` | `` | `initial` |
-| `ribbon-menu.small.face.ghost-toggled.bg` | `--mx-ribbon-menu-small-face-ghost-toggled-bg` | `color.fill.subtle.tertiary` | `rgb(0 0 0 / 0.0241)` |
+| `ribbon-menu.small.face.ghost-toggled.bg` | `--mx-ribbon-menu-small-face-ghost-toggled-bg` | `` | `color-mix(in srgb, #1d1c1a 8%, transparent)` |
 | `ribbon-menu.small.face.ghost-toggled.color` | `--mx-ribbon-menu-small-face-ghost-toggled-color` | `` | `initial` |
-| `ribbon-menu.small.face.outline-toggled-hover.bg` | `--mx-ribbon-menu-small-face-outline-toggled-hover-bg` | `color.fill.subtle.secondary` | `rgb(0 0 0 / 0.0373)` |
+| `ribbon-menu.small.face.outline-toggled-hover.bg` | `--mx-ribbon-menu-small-face-outline-toggled-hover-bg` | `` | `color-mix(in srgb, #1d1c1a 11%, transparent)` |
 | `ribbon-menu.small.face.outline-toggled-hover.color` | `--mx-ribbon-menu-small-face-outline-toggled-hover-color` | `` | `initial` |
-| `ribbon-menu.small.face.ghost-toggled-hover.bg` | `--mx-ribbon-menu-small-face-ghost-toggled-hover-bg` | `color.fill.subtle.secondary` | `rgb(0 0 0 / 0.0373)` |
+| `ribbon-menu.small.face.ghost-toggled-hover.bg` | `--mx-ribbon-menu-small-face-ghost-toggled-hover-bg` | `` | `color-mix(in srgb, #1d1c1a 11%, transparent)` |
 | `ribbon-menu.small.face.ghost-toggled-hover.color` | `--mx-ribbon-menu-small-face-ghost-toggled-hover-color` | `` | `initial` |
 | `ribbon-menu.more.variant` | `--mx-ribbon-menu-more-variant` | `` | `ghost` |
 | `ribbon-menu.more.tone` | `--mx-ribbon-menu-more-tone` | `` | `standard` |
@@ -4111,7 +4118,7 @@ A component token is not declared on the page: each component reads it on its ow
 | `scheduler.lane-gap` | `--mx-scheduler-lane-gap` | `` | `0.125rem` |
 | `scheduler.month-date-size` | `--mx-scheduler-month-date-size` | `` | `1.75rem` |
 | `scheduler.month-date-align` | `--mx-scheduler-month-date-align` | `` | `start` |
-| `scheduler.date-number-size` | `--mx-scheduler-date-number-size` | `control.height.sm` | `1.5rem` |
+| `scheduler.date-number-size` | `--mx-scheduler-date-number-size` | `` | `2rem` |
 | `scheduler.resize-size` | `--mx-scheduler-resize-size` | `space.2` | `0.5rem` |
 | `scheduler.resize-size-touch` | `--mx-scheduler-resize-size-touch` | `space.4` | `1rem` |
 | `scheduler.editor-width` | `--mx-scheduler-editor-width` | `` | `34rem` |
@@ -4672,7 +4679,7 @@ A component token is not declared on the page: each component reads it on its ow
 | `slider.tick-offset` | `--mx-slider-tick-offset` | `` | `0px` |
 | `slider.tick-gap` | `--mx-slider-tick-gap` | `space.1` | `0.25rem` |
 | `slider.tick-label-width` | `--mx-slider-tick-label-width` | `` | `3rem` |
-| `slider.tick-label-room` | `--mx-slider-tick-label-room` | `` | `0px` |
+| `slider.tick-label-room` | `--mx-slider-tick-label-room` | `` | `16px` |
 | `slider.tick-line-height` | `--mx-slider-tick-line-height` | `font.line.caption` | `1rem` |
 | `slider.bubble-gap` | `--mx-slider-bubble-gap` | `space.2` | `0.5rem` |
 | `slider.bubble-arrow-size` | `--mx-slider-bubble-arrow-size` | `` | `0px` |
@@ -4976,8 +4983,10 @@ A component token is not declared on the page: each component reads it on its ow
 | `stepper.mark.done.bg` | `--mx-stepper-mark-done-bg` | `color.accent.on-solid` | `#ffffff` |
 | `stepper.mark.error.icon` | `--mx-stepper-mark-error-icon` | `` | `var(--mx-icon-danger)` |
 | `stepper.mark.error.bg` | `--mx-stepper-mark-error-bg` | `color.danger.on-solid` | `#ffffff` |
+| `stepper.mark.disabled.bg` | `--mx-stepper-mark-disabled-bg` | `color.fg.disabled` | `#a2a098` |
 | `stepper.label.current.font-weight` | `--mx-stepper-label-current-font-weight` | `font.weight.semibold` | `600` |
 | `stepper.label.error.color` | `--mx-stepper-label-error-color` | `color.danger.fg` | `#b03659` |
+| `stepper.label.disabled.color` | `--mx-stepper-label-disabled-color` | `color.fg.disabled` | `#a2a098` |
 | `stepper.description.color` | `--mx-stepper-description-color` | `color.fg.secondary` | `#5e5c55` |
 | `stepper.description.disabled.color` | `--mx-stepper-description-disabled-color` | `color.fg.disabled` | `#a2a098` |
 | `stepper.note.color` | `--mx-stepper-note-color` | `color.fg.secondary` | `#5e5c55` |
@@ -5592,15 +5601,15 @@ A component token is not declared on the page: each component reads it on its ow
 | `timeline.dot.caution.border-color` | `--mx-timeline-dot-caution-border-color` | `color.caution.solid` | `#754702` |
 | `timeline.dot.danger.bg` | `--mx-timeline-dot-danger-bg` | `color.danger.solid` | `#b03659` |
 | `timeline.dot.danger.border-color` | `--mx-timeline-dot-danger-border-color` | `color.danger.solid` | `#b03659` |
-| `timeline.dot.info.bg` | `--mx-timeline-dot-info-bg` | `color.info.solid` | `#5e5c55` |
-| `timeline.dot.info.border-color` | `--mx-timeline-dot-info-border-color` | `color.info.solid` | `#5e5c55` |
+| `timeline.dot.info.bg` | `--mx-timeline-dot-info-bg` | `color.info.solid` | `#0061a6` |
+| `timeline.dot.info.border-color` | `--mx-timeline-dot-info-border-color` | `color.info.solid` | `#0061a6` |
 | `timeline.dot-glyph.size` | `--mx-timeline-dot-glyph-size` | `` | `0.625rem` |
 | `timeline.dot-glyph.bg` | `--mx-timeline-dot-glyph-bg` | `color.fg.secondary` | `#5e5c55` |
 | `timeline.dot-glyph.accent.bg` | `--mx-timeline-dot-glyph-accent-bg` | `color.accent.on-solid` | `#ffffff` |
 | `timeline.dot-glyph.success.bg` | `--mx-timeline-dot-glyph-success-bg` | `color.success.on-solid` | `#ffffff` |
 | `timeline.dot-glyph.caution.bg` | `--mx-timeline-dot-glyph-caution-bg` | `color.caution.on-solid` | `#ffffff` |
 | `timeline.dot-glyph.danger.bg` | `--mx-timeline-dot-glyph-danger-bg` | `color.danger.on-solid` | `#ffffff` |
-| `timeline.dot-glyph.info.bg` | `--mx-timeline-dot-glyph-info-bg` | `color.info.on-solid` | `#e1e0da` |
+| `timeline.dot-glyph.info.bg` | `--mx-timeline-dot-glyph-info-bg` | `color.info.on-solid` | `#ffffff` |
 | `timeline.card.radius` | `--mx-timeline-card-radius` | `radius.md` | `0.375rem` |
 | `timeline.card.bg` | `--mx-timeline-card-bg` | `color.bg.card` | `#f5f4f0` |
 | `timeline.card.color` | `--mx-timeline-card-color` | `color.fg.primary` | `#1d1c1a` |
@@ -5705,6 +5714,13 @@ A component token is not declared on the page: each component reads it on its ow
 | `toast.close.face.ghost-pressed.color` | `--mx-toast-close-face-ghost-pressed-color` | `` | `initial` |
 | `toast.close.face.ghost-pressed.bg` | `--mx-toast-close-face-ghost-pressed-bg` | `color.fill.subtle.tertiary` | `rgb(0 0 0 / 0.0241)` |
 | `toast.close.face.focus.image` | `--mx-toast-close-face-focus-image` | `` | `initial` |
+| `toast.close-all-button.variant` | `--mx-toast-close-all-button-variant` | `` | `ghost` |
+| `toast.close-all-button.size` | `--mx-toast-close-all-button-size` | `` | `sm` |
+| `toast.close-all.bg` | `--mx-toast-close-all-bg` | `color.bg.surface` | `#f8f7f3` |
+| `toast.close-all.border-width` | `--mx-toast-close-all-border-width` | `border.width.1` | `1px` |
+| `toast.close-all.border-color` | `--mx-toast-close-all-border-color` | `color.stroke.surface` | `rgb(117 117 117 / 0.4)` |
+| `toast.close-all.radius` | `--mx-toast-close-all-radius` | `radius.md` | `0.375rem` |
+| `toast.close-all.shadow` | `--mx-toast-close-all-shadow` | `elevation.toast` | `0px 8px 16px 0px rgb(0 0 0 / 0.14), 0px 0px 2px 0px rgb(0 0 0 / 0.12)` |
 | `toast.stack.gap` | `--mx-toast-stack-gap` | `space.2` | `0.5rem` |
 | `toast.surface.padding` | `--mx-toast-surface-padding` | `space.3` | `0.75rem` |
 | `toast.surface.gap` | `--mx-toast-surface-gap` | `space.3` | `0.75rem` |
@@ -5723,7 +5739,7 @@ A component token is not declared on the page: each component reads it on its ow
 | `toast.surface.caution.bg` | `--mx-toast-surface-caution-bg` | `` | `initial` |
 | `toast.surface.danger.bg` | `--mx-toast-surface-danger-bg` | `` | `initial` |
 | `toast.icon.size` | `--mx-toast-icon-size` | `icon.size.md` | `1rem` |
-| `toast.icon.color` | `--mx-toast-icon-color` | `color.fg.secondary` | `#5e5c55` |
+| `toast.icon.color` | `--mx-toast-icon-color` | `color.info.fg` | `#0061a6` |
 | `toast.icon.success.color` | `--mx-toast-icon-success-color` | `color.success.fg` | `#006402` |
 | `toast.icon.caution.color` | `--mx-toast-icon-caution-color` | `color.caution.fg` | `#754702` |
 | `toast.icon.danger.color` | `--mx-toast-icon-danger-color` | `color.danger.fg` | `#b03659` |
@@ -5741,13 +5757,13 @@ A component token is not declared on the page: each component reads it on its ow
 | `toolbar.button.face.toggled.bg` | `--mx-toolbar-button-face-toggled-bg` | `color.fill.control.tertiary` | `#e1e0da` |
 | `toolbar.button.face.toggled.color` | `--mx-toolbar-button-face-toggled-color` | `` | `initial` |
 | `toolbar.button.face.toggled-hover.bg` | `--mx-toolbar-button-face-toggled-hover-bg` | `color.fill.control.secondary` | `#ebeae5` |
-| `toolbar.button.face.outline-toggled.bg` | `--mx-toolbar-button-face-outline-toggled-bg` | `color.fill.subtle.tertiary` | `rgb(0 0 0 / 0.0241)` |
+| `toolbar.button.face.outline-toggled.bg` | `--mx-toolbar-button-face-outline-toggled-bg` | `` | `color-mix(in srgb, #1d1c1a 8%, transparent)` |
 | `toolbar.button.face.outline-toggled.color` | `--mx-toolbar-button-face-outline-toggled-color` | `` | `initial` |
-| `toolbar.button.face.ghost-toggled.bg` | `--mx-toolbar-button-face-ghost-toggled-bg` | `color.fill.subtle.tertiary` | `rgb(0 0 0 / 0.0241)` |
+| `toolbar.button.face.ghost-toggled.bg` | `--mx-toolbar-button-face-ghost-toggled-bg` | `` | `color-mix(in srgb, #1d1c1a 8%, transparent)` |
 | `toolbar.button.face.ghost-toggled.color` | `--mx-toolbar-button-face-ghost-toggled-color` | `` | `initial` |
-| `toolbar.button.face.outline-toggled-hover.bg` | `--mx-toolbar-button-face-outline-toggled-hover-bg` | `color.fill.subtle.secondary` | `rgb(0 0 0 / 0.0373)` |
+| `toolbar.button.face.outline-toggled-hover.bg` | `--mx-toolbar-button-face-outline-toggled-hover-bg` | `` | `color-mix(in srgb, #1d1c1a 11%, transparent)` |
 | `toolbar.button.face.outline-toggled-hover.color` | `--mx-toolbar-button-face-outline-toggled-hover-color` | `` | `initial` |
-| `toolbar.button.face.ghost-toggled-hover.bg` | `--mx-toolbar-button-face-ghost-toggled-hover-bg` | `color.fill.subtle.secondary` | `rgb(0 0 0 / 0.0373)` |
+| `toolbar.button.face.ghost-toggled-hover.bg` | `--mx-toolbar-button-face-ghost-toggled-hover-bg` | `` | `color-mix(in srgb, #1d1c1a 11%, transparent)` |
 | `toolbar.button.face.ghost-toggled-hover.color` | `--mx-toolbar-button-face-ghost-toggled-hover-color` | `` | `initial` |
 | `toolbar.more.chevron.display` | `--mx-toolbar-more-chevron-display` | `` | `none` |
 | `toolbar.bar.padding` | `--mx-toolbar-bar-padding` | `space.1` | `0.25rem` |
@@ -6015,7 +6031,7 @@ A component token is not declared on the page: each component reads it on its ow
 | `window.footer.bg` | `--mx-window-footer-bg` | `` | `initial` |
 | `window.message.gap` | `--mx-window-message-gap` | `space.3` | `0.75rem` |
 | `window.message-icon.size` | `--mx-window-message-icon-size` | `icon.size.lg` | `1.25rem` |
-| `window.message-icon.color` | `--mx-window-message-icon-color` | `color.accent.fg` | `#983318` |
+| `window.message-icon.color` | `--mx-window-message-icon-color` | `color.info.fg` | `#0061a6` |
 | `window.message-icon.success.color` | `--mx-window-message-icon-success-color` | `color.success.fg` | `#006402` |
 | `window.message-icon.caution.color` | `--mx-window-message-icon-caution-color` | `color.caution.fg` | `#754702` |
 | `window.message-icon.danger.color` | `--mx-window-message-icon-danger-color` | `color.danger.fg` | `#b03659` |
@@ -6050,6 +6066,10 @@ Semantic tokens are the only layer a theme redefines. Switch the theme at the to
 | `color.caution.subtle` | `--mx-color-caution-subtle` | `#fff4ce` | `#433519` | `#000000` |
 | `color.caution.solid` | `--mx-color-caution-solid` | `#754702` | `#fce100` | `#ffee32` |
 | `color.caution.on-solid` | `--mx-color-caution-on-solid` | `#ffffff` | `#000000` | `#000000` |
+| `color.info.fg` | `--mx-color-info-fg` | `#0061a6` | `#90bff9` | `#c7c7ff` |
+| `color.info.subtle` | `--mx-color-info-subtle` | `#e7eefd` | `#232d3a` | `#000000` |
+| `color.info.solid` | `--mx-color-info-solid` | `#0061a6` | `#90bff9` | `#c7c7ff` |
+| `color.info.on-solid` | `--mx-color-info-on-solid` | `#ffffff` | `#000000` | `#000000` |
 | `color.bg.canvas` | `--mx-color-bg-canvas` | `#e1e0da` | `#232220` | `#000000` |
 | `color.bg.layer` | `--mx-color-bg-layer` | `#ebeae5` | `#2b2a27` | `#000000` |
 | `color.bg.card` | `--mx-color-bg-card` | `#f5f4f0` | `#2e2d2a` | `#000000` |
@@ -6072,8 +6092,8 @@ Semantic tokens are the only layer a theme redefines. Switch the theme at the to
 | `color.fill.control-alt.disabled` | `--mx-color-fill-control-alt-disabled` | `#ebeae5` | `#2e2d2a` | `#000000` |
 | `color.fill.input.focus` | `--mx-color-fill-input-focus` | `#f5f4f0` | `#383733` | `#000000` |
 | `color.fill.input.disabled` | `--mx-color-fill-input-disabled` | `#ebeae5` | `#2e2d2a` | `#000000` |
-| `color.fill.subtle.secondary` | `--mx-color-fill-subtle-secondary` | `rgb(0 0 0 / 0.0373)` | `rgb(255 255 255 / 0.0605)` | `#3a3a3a` |
-| `color.fill.subtle.tertiary` | `--mx-color-fill-subtle-tertiary` | `rgb(0 0 0 / 0.0241)` | `rgb(255 255 255 / 0.0419)` | `#555555` |
+| `color.fill.subtle.secondary` | `--mx-color-fill-subtle-secondary` | `rgb(0 0 0 / 0.0373)` | `rgb(255 255 255 / 0.0605)` | `rgb(255 255 255 / 0.2275)` |
+| `color.fill.subtle.tertiary` | `--mx-color-fill-subtle-tertiary` | `rgb(0 0 0 / 0.0241)` | `rgb(255 255 255 / 0.0419)` | `rgb(255 255 255 / 0.3333)` |
 | `color.fill.accent-disabled` | `--mx-color-fill-accent-disabled` | `rgb(0 0 0 / 0.2169)` | `rgb(255 255 255 / 0.1581)` | `#000000` |
 | `color.fill.neutral` | `--mx-color-fill-neutral` | `#ebeae5` | `#434240` | `#000000` |
 | `color.fg.primary` | `--mx-color-fg-primary` | `#1d1c1a` | `#ffffff` | `#ffffff` |
@@ -6086,7 +6106,7 @@ Semantic tokens are the only layer a theme redefines. Switch the theme at the to
 | `color.stroke.control.strong` | `--mx-color-stroke-control-strong` | `rgb(0 0 0 / 0.4458)` | `rgb(255 255 255 / 0.5442)` | `#ffffff` |
 | `color.stroke.control.edge` | `--mx-color-stroke-control-edge` | `rgb(0 0 0 / 0.3)` | `rgb(0 0 0 / 0.5)` | `#ffffff` |
 | `color.stroke.on-accent-bottom` | `--mx-color-stroke-on-accent-bottom` | `rgb(0 0 0 / 0.4)` | `rgb(0 0 0 / 0.14)` | `#ffffff` |
-| `color.stroke.card` | `--mx-color-stroke-card` | `rgb(0 0 0 / 0.08)` | `rgb(0 0 0 / 0.1)` | `#ffffff` |
+| `color.stroke.card` | `--mx-color-stroke-card` | `rgb(0 0 0 / 0.08)` | `rgb(255 255 255 / 0.08)` | `#ffffff` |
 | `color.stroke.surface` | `--mx-color-stroke-surface` | `rgb(117 117 117 / 0.4)` | `rgb(117 117 117 / 0.4)` | `#ffffff` |
 | `color.stroke.divider` | `--mx-color-stroke-divider` | `rgb(0 0 0 / 0.1)` | `rgb(255 255 255 / 0.0837)` | `#ffffff` |
 | `color.highlight.control` | `--mx-color-highlight-control` | `rgb(255 255 255 / 0.7)` | `rgb(255 255 255 / 0.06)` | `#000000` |
@@ -6095,9 +6115,6 @@ Semantic tokens are the only layer a theme redefines. Switch the theme at the to
 | `color.danger.on-solid` | `--mx-color-danger-on-solid` | `#ffffff` | `#000000` | `#000000` |
 | `color.danger.fg` | `--mx-color-danger-fg` | `#b03659` | `#ff99a4` | `#ffbcbc` |
 | `color.danger.subtle` | `--mx-color-danger-subtle` | `#fde7e9` | `#442726` | `#000000` |
-| `color.info.subtle` | `--mx-color-info-subtle` | `#ebeae5` | `#2b2a27` | `#000000` |
-| `color.info.solid` | `--mx-color-info-solid` | `#5e5c55` | `#d0cfc9` | `#ffffff` |
-| `color.info.on-solid` | `--mx-color-info-on-solid` | `#e1e0da` | `#232220` | `#000000` |
 | `color.selection.bg` | `--mx-color-selection-bg` | `#f5f4f0` | `#383733` | `#d6b4fd` |
 | `color.selection.fg` | `--mx-color-selection-fg` | `#1d1c1a` | `#ffffff` | `#000000` |
 | `color.selection.border` | `--mx-color-selection-border` | `rgb(0 0 0 / 0.12)` | `rgb(255 255 255 / 0.1)` | `rgb(0 0 0 / 0)` |
@@ -6389,6 +6406,23 @@ The shared palette and scales, identical in every design language. Themes and co
 | `color.rose.72` | color | `--mx-color-rose-72` | `#ff909d` |
 | `color.rose.78` | color | `--mx-color-rose-78` | `#ffaab2` |
 | `color.rose.92` | color | `--mx-color-rose-92` | `#ffe1e3` |
+| `color.azure.20` | color | `--mx-color-azure-20` | `#003355` |
+| `color.azure.30` | color | `--mx-color-azure-30` | `#004a78` |
+| `color.azure.40` | color | `--mx-color-azure-40` | `#00629d` |
+| `color.azure.80` | color | `--mx-color-azure-80` | `#99cbff` |
+| `color.azure.90` | color | `--mx-color-azure-90` | `#cfe5ff` |
+| `color.sky.22` | color | `--mx-color-sky-22` | `#053855` |
+| `color.sky.25` | color | `--mx-color-sky-25` | `#113f5d` |
+| `color.sky.38` | color | `--mx-color-sky-38` | `#125e8c` |
+| `color.sky.44` | color | `--mx-color-sky-44` | `#296d9b` |
+| `color.sky.84` | color | `--mx-color-sky-84` | `#aad7ff` |
+| `color.sky.94` | color | `--mx-color-sky-94` | `#e2efff` |
+| `color.steel.dark` | color | `--mx-color-steel-dark` | `#99c0de` |
+| `color.steel.dark-bg` | color | `--mx-color-steel-dark-bg` | `#1e2932` |
+| `color.info.light` | color | `--mx-color-info-light` | `#0061a6` |
+| `color.info.light-bg` | color | `--mx-color-info-light-bg` | `#e7eefd` |
+| `color.info.dark` | color | `--mx-color-info-dark` | `#90bff9` |
+| `color.info.dark-bg` | color | `--mx-color-info-dark-bg` | `#232d3a` |
 | `space.0` | dimension | `--mx-space-0` | `0px` |
 | `space.1` | dimension | `--mx-space-1` | `0.25rem` |
 | `space.2` | dimension | `--mx-space-2` | `0.5rem` |

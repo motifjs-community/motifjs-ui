@@ -1,6 +1,6 @@
 # Your own theme
 
-> Get started · @motifx-community/ui 0.1.0-beta.32
+> Get started · @motifx-community/ui 0.1.0-beta.33
 
 An app gives the kit its own look with one CSS file that writes tokens. Seven tokens bring a brand color, about thirty the colors, corners and font of a whole theme, and component tokens change a single component. No component is touched, and updates of the kit keep working.
 

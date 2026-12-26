@@ -1,6 +1,6 @@
 # DataGrid: API reference
 
-> DataGrid · @motifx-community/ui 0.1.0-beta.32
+> DataGrid · @motifx-community/ui 0.1.0-beta.33
 
 ## Columns
 
@@ -118,7 +118,7 @@ export interface Order {
 
 | Hook | Description |
 | --- | --- |
-| `.mx-data-grid` | The grid. `data-striped`, `data-header-buttons`, `data-mode`. |
+| `.mx-data-grid` | The grid. `data-striped`, `data-header-buttons`, `data-mode`, `data-density`. |
 | `.mx-data-grid__viewport, __head, __body` | The scrolling area with `role="grid"`, the sticky header, and the rows. |
 | `.mx-data-grid__row` | A row, with `data-active`, `data-selected`, `data-status`, `data-odd` and `data-loading`. |
 | `.mx-data-grid__actions, __action, __more` | The actions cell and its buttons (kit button classes, `data-action`). |
@@ -149,6 +149,7 @@ export interface Order {
 | `datagrid.grid, row, selection, indicator, cell, changed, invalid, placeholder, header-cell` | Units: the grid, a row (`header`, `band`, `filter`, `total`, `body`, `group`, `group-footer`, `selected`, drag and drop states), the selection's frame and mark, a cell and a header in their states, and the marks over a cell. |
 | `datagrid.title, sort, head-button, resize, column-drop, filter-cell, filter, condition, group-*, chip*, toolbar, ghost*, status-*, check*, editor, expand*, drag-*, row-drop, detail-*, adaptive-*, form*, values*, state, note, load-more, export-panel, mark, filter-panel, filter-text, bar, pager*, page-*, tip` | Units: every other part, in its states. |
 | `datagrid.record-height, row-space, cell-inset, icon-size, button-size, resize-hit-width, group-indent, chip-spacing` | Sizes used by the layout. |
+| `datagrid.compact-record-height, compact-row-space` | The height of a row and the room around it in a compact grid (`settings.density`). |
 | `datagrid.hover-tint, stripe-tint, active-tint, new-tint` | The tints over a row and its cells: under the pointer, alternate rows, the active row, and a new row. |
 | `datagrid.range-fill, range-fill-opacity, range-selected-fill, range-border-color, range-border-width, range-anchor-fill, row-run-border-color, row-run-border-width` | Selecting by dragging: the fill, frame and anchor cell of cell ranges, and the frame around rows selected by a drag. |
 | `datagrid.pinned-edge-width, pinned-edge-color, search-mark-line, search-mark-thickness, search-mark-offset, status-*-mark` | The edge of the pinned columns, the underline of search matches, and the status symbols. |
@@ -216,6 +217,7 @@ export interface Order {
 | `sort, page, layout` | read/write | Assign to change them. |
 | `hasChanges, changes, errorCount` | read-only, reactive | Unsaved changes (`{ added, updated, removed, count }`, where `added` and `updated` are `{ row, changed }`, the row itself and the entered values separately, and `removed` holds the rows), and rows with errors. |
 | `activeRow, activeField` | read-only | The row and the field of the active cell. |
+| `density` | read-only | The density of the rows: the user's choice in the layout, else `settings.density`. See [Density](datagrid-layout.md#density). |
 | `actions` | read-only | The built-in actions: `edit`, `remove`, `restore`, `save`, `cancel`. |
 | `actionTargets, barActions` | read-only, reactive | The rows the toolbar and bottom bar actions act on, and the actions they show. See [Row actions](datagrid-editing.md#actions). |
 | `selection, selectedCount` | read-only, reactive | The selection as a state (`{ all, keys, except, filter }`), and the number of rows it holds. |
