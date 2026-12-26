@@ -6,6 +6,34 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- DataGrid: check box columns. `settings.booleanDisplay: 'check'` (or a column's `display`) shows a yes/no column's
+  values as check boxes, and a click on a box or Space on the cell checks and unchecks it without an editor, where the
+  column can be edited, and with `toggleable` also in a grid that is not. `saveOnToggle` sends the row at once, as the
+  save mode says (batch mode still keeps it for "Save changes"), `applyToSelected` gives the value to every loaded
+  selected row, saved together, and `threeState` shows an empty value as indeterminate. The header has a check box for
+  every row (`toggleAll`, on by default), indeterminate while some rows are checked. If a save sent by a toggle fails,
+  the boxes go back to their values before it. A column's `display`, `saveOnToggle`, `applyToSelected`, `toggleAll`
+  and `threeState` take precedence over the settings. `onCellToggling` (cancelable) and `onCellToggled` give the
+  field, the row, the rows that take the value, the value and the one before it; `uiLocale` has `gridValueChecked`,
+  `gridValueUnchecked`, `gridValueMixed` and `gridToggleAll`. The `datagrid.check` unit has a `selected` state, for
+  an unchecked box on a selected row. Off by default: yes/no columns still show text.
+- DataGrid: `settings.mouseScroll` scrolls the rows by dragging them with the mouse, both ways, as a finger does on a
+  touch screen, and let go while moving they glide on and slow down. A press that moves less than
+  `dragSelectionThreshold` is still a click, the middle button drags too, and the pointer is a hand over the rows
+  (`data-mouse-scroll` on the grid, `data-mouse-scrolling` while it drags). Shift+drag then selects rows or cells by
+  dragging, and the mouse moves a row only by its drag icon or `handle`. Touch screens scroll as before. Off by
+  default.
+
+### Fixed
+
+- TreeView, DataGrid, PivotGrid, ToolBox, MxForm, ScrollView and the lists of ListBox and the drop-downs: the mouse
+  wheel and the trackpad scroll the page around them again in Chrome when they are given no height and grow with their
+  content (a tree in a docked panel that scrolls). Their scrolling part keeps a scroll at its edge from passing to the
+  page (`overscroll-behavior: contain`) only while its content overflows it, marked `data-scrolls`; with nothing to
+  scroll, Chrome stopped the wheel there, and it worked only over the outer scroll bar.
+
 ## [0.1.0-beta.33] - 2026-12-26
 
 Needs `@motifx/core` 2.0.0, `@motifx-community/data` 0.1.0-beta.6, `@motifx-community/i18n` 0.1.0-beta.1 and

@@ -3,6 +3,7 @@ import { slowAdapterFile } from '../../shared/slow-adapter-file';
 import { code, withOrders } from './code';
 import BarActions from './examples/BarActions';
 import BatchSave from './examples/BatchSave';
+import CheckColumns from './examples/CheckColumns';
 import MultipleValues from './examples/MultipleValues';
 import NewRows from './examples/NewRows';
 import RowActions from './examples/RowActions';
@@ -51,6 +52,29 @@ export default function DataGridEditingPage() {
         <p>
           <Rich text="A filter condition holds when one of the values passes it, and with `<>` when none of them does. The header filter lists the values one by one, a row counted once for each, and the search finds the text of any value. Rows sort and group by the joined texts, copying and exporting write them, and pasted text is split at the locale's separator. With an `ODataAdapter`, name the fields in its `collections` option so that their conditions are written with `any()`." />
         </p>
+      </Section>
+
+      <Section anchor="check-columns" title="Check box columns">
+        <p>
+          <Rich text="With `booleanDisplay: 'check'` (or a column's `display`), a yes/no column shows its values as check boxes. A click on the box or Space on the cell checks and unchecks it without opening an editor, where the column can be edited, and with `toggleable` also in a grid that is not. `saveOnToggle` sends the row at once, as the save mode says, instead of when it is left; batch mode keeps it for “Save changes”. With `applyToSelected`, a box changed on a selected row gives its value to every selected row, and they are sent together. `threeState` shows an empty value as indeterminate. `onCellToggling` can keep a change, and `onCellToggled` tells which rows took which value." />
+        </p>
+        <p>
+          <Rich text="The header of such a column has a check box for every row (`toggleAll`): checked when all the rows are, indeterminate when some are, and a click or Space gives every row the same value, sent in one save. If a save sent by a toggle fails, the boxes go back to their values before it, and `onDataErrorOccurred` tells why." />
+        </p>
+        <Example files={[...withOrders('CheckColumns.tsx'), slowAdapterFile]} stack>
+          <CheckColumns />
+        </Example>
+        <ApiTable
+          head={['Setting', 'Default', 'Description']}
+          rows={[
+            ['booleanDisplay', "`'text'`", "How yes/no columns show their values: the `yes` and `no` strings (`'text'`) or check boxes (`'check'`). A column's `display` takes precedence."],
+            ['toggleable', '`false`', 'The boxes can be checked where the grid is not editable. A column\'s own `editable` takes precedence.'],
+            ['saveOnToggle', '`false`', 'A toggled box sends its row at once instead of when the row is left. Batch mode still waits for “Save changes”.'],
+            ['applyToSelected', '`false`', 'A box toggled on a selected row gives its value to every loaded selected row, sent together.'],
+            ['toggleAll', '`true`', 'The check box in the header of a column whose boxes can be toggled.'],
+            ['threeState', '`false`', 'An empty value shows as indeterminate, and a click goes unchecked, checked, indeterminate.'],
+          ]}
+        />
       </Section>
 
       <Section anchor="actions" title="Row actions">

@@ -1247,6 +1247,19 @@ export class GridModel<T> {
     return result;
   }
 
+  /** Sends the changes of several rows now, together (one request when the adapter saves in batches), whatever the save mode. */
+  async saveRows(rowIds: readonly string[]): Promise<{ saved: number; failed: number }> {
+    const recs = rowIds.map((id) => this.edit(id)).filter((rec) => rec !== undefined);
+    if (!recs.length) return { saved: 0, failed: 0 };
+    this.rules.round++;
+    for (const rec of recs) if (!rec.removed) this.validate(this.rowIdOf(rec.row), false);
+    const waits = rowIds.flatMap((id) => [...(this.settling.get(id) ?? [])]);
+    if (waits.length) await Promise.all(waits);
+    const result = await this.data.tracker.saveRows(recs.map((rec) => rec.row));
+    if (result.saved) this.announce(result.saved === 1 ? this.text('gridRowSaved') : this.text('gridChangesSaved', { count: this.formatter.count(result.saved) }));
+    return result;
+  }
+
   discardChanges() {
     this.data.tracker.discardChanges();
   }

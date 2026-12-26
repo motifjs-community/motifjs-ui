@@ -79,14 +79,18 @@ export class DragSelect<T> {
     if (!view || view.index < 0 || view.row === undefined || view.rowId === undefined) return false;
     const field = untracked(() => model.columns.visible()).find((f) => view.cellPart(f)?.motif.isEventFrom(e));
     if (field === undefined || field === EXPAND_FIELD || field === ADAPTIVE_FIELD || field === DRAG_FIELD || field === ACTIONS_FIELD) return false;
-    if (this.leftToCell(view, field, e)) return false;
+    if (leftToCell(model, view, field, e)) return false;
     const kind = untracked(() => this.kindAt(view.index, field));
     if (!kind) return false;
     const touch = e.pointerType === 'touch';
     if (touch && untracked(() => model.settings.get('dragSelectionTouch')) !== 'longPress') return false;
     const ctrl = e.ctrlKey || e.metaKey;
     const multiple = untracked(() => model.settings.get('cellSelection')) === 'multiple';
-    const how = kind === 'rows' ? (field === SELECT_FIELD ? 'paint' : e.shiftKey ? 'extend' : ctrl ? 'add' : 'replace') : e.shiftKey ? 'extend' : ctrl && multiple ? 'add' : 'replace';
+    // While a mouse drag scrolls the rows (`mouseScroll`), Shift+drag selects: Shift then starts a selection, not extends one.
+    const scrolls = !touch && untracked(() => model.settings.get('mouseScroll'));
+    if (scrolls && !e.shiftKey) return false;
+    const extend = e.shiftKey && !scrolls;
+    const how = kind === 'rows' ? (field === SELECT_FIELD ? 'paint' : extend ? 'extend' : ctrl ? 'add' : 'replace') : extend ? 'extend' : ctrl && multiple ? 'add' : 'replace';
     const p: Press = { pointerId: e.pointerId, kind, how, startX: e.clientX, startY: e.clientY, x: e.clientX, y: e.clientY, index: view.index, field, touch, started: false, at: null, timer: undefined };
     this.pressed = p;
     // The rows' text is not selectable while the press lasts (`user-select: none` in the grid's styles).
@@ -144,21 +148,6 @@ export class DragSelect<T> {
     }
     const rows = settings.get('selection') === 'multiple' && settings.get('rowDragSelection') && !model.isNew(model.rowIdAt(index));
     return rows && (field === SELECT_FIELD || !cells) ? 'rows' : null;
-  }
-
-  /**
-   * Whether a click inside a cell is left to what the cell holds: the cell being edited is its editor's, and content
-   * that takes focus (a link, a button, a grid inside) or is a kit field (its label included) takes its own clicks.
-   */
-  private leftToCell(view: GridRow<T>, field: string, e: Event): boolean {
-    const editing = untracked(() => this.model.state.editing);
-    if (editing && editing.rowId === view.rowId && editing.field === field) return true;
-    let at: ComponentBase | undefined = view.cellPart(field);
-    while (at) {
-      at = at.controls.items.find((c) => c.motif.isEventFrom(e));
-      if (at && (canTakeFocus(at) || at instanceof Field)) return true;
-    }
-    return false;
   }
 
   private listen() {
@@ -374,4 +363,19 @@ export class DragSelect<T> {
   private headerRow(): HeaderRow<T> | undefined {
     return this.body.siblings.prev()?.controls.items.find((c): c is HeaderRow<T> => c instanceof HeaderRow);
   }
+}
+
+/**
+ * Whether a click inside a cell is left to what the cell holds: the cell being edited is its editor's, and content
+ * that takes focus (a link, a button, a grid inside) or is a kit field (its label included) takes its own clicks.
+ */
+export function leftToCell<T>(model: GridModel<T>, view: GridRow<T>, field: string, e: Event): boolean {
+  const editing = untracked(() => model.state.editing);
+  if (editing && editing.rowId === view.rowId && editing.field === field) return true;
+  let at: ComponentBase | undefined = view.cellPart(field);
+  while (at) {
+    at = at.controls.items.find((c) => c.motif.isEventFrom(e));
+    if (at && (canTakeFocus(at) || at instanceof Field)) return true;
+  }
+  return false;
 }

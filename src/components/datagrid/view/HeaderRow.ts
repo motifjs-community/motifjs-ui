@@ -63,6 +63,8 @@ export class HeaderRow<T> extends Component<HTMLDivElement> {
   private suppressClick = false;
   /** The parts of each header that show what changes, by field. */
   private readonly drawn = new Map<string, HeaderParts>();
+  /** The check boxes in the headers of yes/no columns, by field. */
+  private readonly headerChecks = new Map<string, Component<HTMLSpanElement>>();
   /** The "select all" check box and its header, while the grid has a selection column. */
   private select: { cell: Component<HTMLDivElement>; check: Component<HTMLSpanElement> } | null = null;
 
@@ -221,6 +223,7 @@ export class HeaderRow<T> extends Component<HTMLDivElement> {
     if (drawn) dropTakenOut(drawn);
     this.drawn.delete(field);
     if (field === SELECT_FIELD) this.select = null;
+    this.headerChecks.delete(field);
     this.titles.delete(field);
     this.titleParts.delete(field);
     // Its own header content goes with it.
@@ -299,7 +302,9 @@ export class HeaderRow<T> extends Component<HTMLDivElement> {
     // A button or handle that does nothing is not there at all; one that comes back takes its place again.
     const filter = grid.hasHeaderFilter(field);
     const menu = this.host.hasMenu(field);
-    present(cell, [parts.title, parts.sort], [parts.filter, parts.menu, parts.resize], [filter, menu, cols.can(field, 'resizable')]);
+    const check = this.headerCheck(field, title);
+    mark(cell, 'data-check', !!check);
+    present(cell, check ? [check, parts.title, parts.sort] : [parts.title, parts.sort], [parts.filter, parts.menu, parts.resize], [filter, menu, cols.can(field, 'resizable')]);
     // The text stands on the column's edge, as its values do; the buttons stand over the other side, and the room they
     // take is kept while they show (a filter shows its button alone).
     const align = cols.align(field);
@@ -307,6 +312,35 @@ export class HeaderRow<T> extends Component<HTMLDivElement> {
     const buttons = Number(filter) + Number(menu);
     put(cell, 'data-buttons', buttons ? String(buttons) : null);
     mark(cell, 'data-filtered', filter && filtered);
+  }
+
+  /**
+   * The check box in the header of a yes/no column, for every row: made when the column gets one, and gone when it has
+   * none (`null`). A click on it toggles the rows, not the sort.
+   */
+  private headerCheck(field: string, title: string): Component<HTMLSpanElement> | null {
+    const state = this.host.columnCheck(field);
+    let box = this.headerChecks.get(field) ?? null;
+    if (state === null) {
+      if (box) {
+        this.headerChecks.delete(field);
+        if (box.parent) box.parent.controls.remove(box);
+        else if (!box.isDisposed) void box.dispose();
+      }
+      return null;
+    }
+    const label = this.grid.text('gridToggleAll', { title });
+    if (!box) {
+      box = createCheck(label);
+      box.class.add('mx-data-grid__header-check');
+      box.motif.on('click', (_, e) => {
+        e.stopPropagation();
+        this.host.toggleColumn(field);
+      });
+      this.headerChecks.set(field, box);
+    }
+    drawCheck(box, state, label);
+    return box;
   }
 
   /** What a header says: a column's title, or the name of one of the grid's own columns. */
@@ -364,7 +398,8 @@ export class HeaderRow<T> extends Component<HTMLDivElement> {
   /** Whether an event started on a header's filter or menu button, or on its resize handle. */
   private fromButton(field: string, e: Event): boolean {
     const parts = this.drawn.get(field);
-    return !!parts && [parts.filter, parts.menu, parts.resize].some((part) => part.motif.isEventFrom(e));
+    const check = this.headerChecks.get(field);
+    return (!!parts && [parts.filter, parts.menu, parts.resize].some((part) => part.motif.isEventFrom(e))) || !!check?.motif.isEventFrom(e);
   }
 
   /**

@@ -146,6 +146,10 @@
     flex: 1 1 auto;
     min-block-size: 0;
     overflow: auto;
+  }
+
+  /* A scroll at the edge stays in the content only while it scrolls (`data-scrolls`; see TreeView). */
+  .mx-form__content[data-scrolls] {
     overscroll-behavior: contain;
   }
 

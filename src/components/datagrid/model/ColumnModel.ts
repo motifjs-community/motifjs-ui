@@ -303,6 +303,45 @@ export class ColumnModel<T> {
     return isNew ? this.canCreate(field, row) : this.canEdit(field, row);
   }
 
+  /** Whether a yes/no column shows its values as check boxes: its own `display`, else the grid's `booleanDisplay`. */
+  showsCheck(field: string): boolean {
+    if (this.isInternal(field)) return false;
+    const col = this.get(field);
+    if (col.type !== 'boolean' || col.cell || col.lookup) return false;
+    return (readField(col, 'display') ?? this.settings.get('booleanDisplay')) === 'check';
+  }
+
+  /** Whether a yes/no column's empty value is indeterminate: its own `threeState`, else the grid's. */
+  isThreeState(field: string): boolean {
+    return !this.isInternal(field) && (readField(this.get(field), 'threeState') ?? this.settings.get('threeState'));
+  }
+
+  /** A switch of a yes/no column (`saveOnToggle`, `applyToSelected`): its own value, else the grid's. */
+  toggleSetting(field: string, name: 'saveOnToggle' | 'applyToSelected' | 'toggleAll'): boolean {
+    return !this.isInternal(field) && (readField(this.get(field), name) ?? this.settings.get(name));
+  }
+
+  /**
+   * Whether a click or Space checks and unchecks a yes/no cell in `row`: where it can be filled, and on a
+   * check box column with `toggleable` unless the column says for itself whether it is editable.
+   */
+  canToggle(field: string, row: T, isNew: boolean): boolean {
+    if (this.isInternal(field) || this.get(field).type !== 'boolean') return false;
+    if (this.canFill(field, row, isNew)) return true;
+    return this.togglesOnItsOwn(field, isNew);
+  }
+
+  /** Whether the header of a check box column has a check box for every row: it can be toggled in some rows, and `toggleAll` is on. */
+  showsHeaderCheck(field: string): boolean {
+    return this.showsCheck(field) && (this.isEditable(field) || this.togglesOnItsOwn(field, false)) && this.toggleSetting(field, 'toggleAll');
+  }
+
+  /** `toggleable` makes a check box column toggleable: one that does not say for itself whether it is editable, nor reads its value. */
+  private togglesOnItsOwn(field: string, isNew: boolean): boolean {
+    if (!this.showsCheck(field) || !this.settings.get('toggleable') || this.get(field).value) return false;
+    return this.ownRule(field, 'editable') === undefined && !(isNew && this.ownRule(field, 'creatable') !== undefined);
+  }
+
   /** Whether the column is editable in some rows. */
   isEditable(field: string): boolean {
     const own = this.ownRule(field, 'editable');
@@ -316,7 +355,7 @@ export class ColumnModel<T> {
     if (!this.settings.get('rowStatus')) return false;
     if (this.settings.get('addRows') || this.statusWanted()) return true;
     let editable = false;
-    for (const field of this.state.order) if (!this.isInternal(field)) editable = this.isEditable(field) || editable;
+    for (const field of this.state.order) if (!this.isInternal(field)) editable = this.isEditable(field) || this.togglesOnItsOwn(field, false) || editable;
     return editable;
   }
 

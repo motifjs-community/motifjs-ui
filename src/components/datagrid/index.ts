@@ -123,6 +123,8 @@ export type { GridSavingEventArgs } from './grid-saving-event-args';
 export type { GridSavedEventArgs } from './grid-saved-event-args';
 export type { GridEditCancelingEventArgs } from './grid-edit-canceling-event-args';
 export type { GridEditCanceledEventArgs } from './grid-edit-canceled-event-args';
+export type { GridCellTogglingEventArgs } from './grid-cell-toggling-event-args';
+export type { GridCellToggledEventArgs } from './grid-cell-toggled-event-args';
 export type { GridFocusedCellChangingEventArgs } from './grid-focused-cell-changing-event-args';
 export type { GridFocusedCellChangedEventArgs } from './grid-focused-cell-changed-event-args';
 export type { GridFocusedRowChangingEventArgs } from './grid-focused-row-changing-event-args';

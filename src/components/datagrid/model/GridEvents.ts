@@ -12,6 +12,8 @@ import type { GridContentReadyEventArgs } from '../grid-content-ready-event-args
 import type { GridContextMenuPreparingEventArgs } from '../grid-context-menu-preparing-event-args';
 import type { GridCopyingEventArgs } from '../grid-copying-event-args';
 import type { GridDataErrorEventArgs } from '../grid-data-error-event-args';
+import type { GridCellTogglingEventArgs } from '../grid-cell-toggling-event-args';
+import type { GridCellToggledEventArgs } from '../grid-cell-toggled-event-args';
 import type { GridEditCanceledEventArgs } from '../grid-edit-canceled-event-args';
 import type { GridEditCancelingEventArgs } from '../grid-edit-canceling-event-args';
 import type { GridEditingStartEventArgs } from '../grid-editing-start-event-args';
@@ -108,6 +110,8 @@ export class GridEvents<T> {
   readonly saved = new Emitter<GridSavedEventArgs<T>>();
   readonly editCanceling = new Emitter<GridEditCancelingEventArgs<T>>();
   readonly editCanceled = new Emitter<GridEditCanceledEventArgs<T>>();
+  readonly cellToggling = new Emitter<GridCellTogglingEventArgs<T>>();
+  readonly cellToggled = new Emitter<GridCellToggledEventArgs<T>>();
   readonly focusedCellChanging = new Emitter<GridFocusedCellChangingEventArgs<T>>();
   readonly focusedCellChanged = new Emitter<GridFocusedCellChangedEventArgs<T>>();
   readonly focusedRowChanging = new Emitter<GridFocusedRowChangingEventArgs<T>>();

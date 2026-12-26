@@ -13,6 +13,13 @@ export function createCheck(label: string): Component<HTMLSpanElement> {
   return box;
 }
 
+/** Shows a yes/no value on the check box of a cell: read only (not dimmed) where it cannot be changed. */
+export function drawValueCheck(box: ComponentBase, state: boolean | 'mixed', label: string, readOnly: boolean): void {
+  put(box, 'aria-checked', state === 'mixed' ? 'mixed' : String(state));
+  put(box, 'aria-label', label);
+  flag(box, 'aria-readonly', readOnly);
+}
+
 /** Shows a state on a check box; only what changed is written. */
 export function drawCheck(box: ComponentBase, state: boolean | 'mixed', label: string, enabled = true): void {
   put(box, 'aria-checked', state === 'mixed' ? 'mixed' : String(state));

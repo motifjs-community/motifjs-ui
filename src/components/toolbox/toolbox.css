@@ -19,6 +19,10 @@
     flex: 1 1 auto;
     min-block-size: 0;
     overflow: auto;
+  }
+
+  /* A scroll at the edge stays in the body only while it scrolls (`data-scrolls`; see TreeView). */
+  .mx-toolbox__body[data-scrolls] {
     overscroll-behavior: contain;
   }
 

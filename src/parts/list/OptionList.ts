@@ -3,6 +3,7 @@ import { Component, createSignal, Emitter, untracked, type ComponentBase, type E
 import { glyphPart, loose, part, partBefore, removePart } from '../../core/draw-parts';
 import { boxOf, measure, onLayout, reveal, styleOf } from '../../core/measure';
 import { css, flag, mark, put, text as writeText } from '../../core/part-writes';
+import { scrollContain } from '../../core/scroll-contain';
 import { showIcon } from '../../core/show-icon';
 import type { IconSource } from '../../core/icon-source';
 import { nextId } from '../../core/next-id';
@@ -110,6 +111,7 @@ export class OptionList<T = unknown> extends Component<HTMLDivElement> {
   override onConfigured(): void {
     this.class.add('mx-list');
     this.attr.add({ id: this.baseId, role: 'listbox' });
+    scrollContain(this);
     // Pressing an option keeps focus where it is (the field that owns the list).
     this.motif.on('mousedown', (_, e) => e.preventDefault());
     this.motif.on('click', (_, e) => this.clicked(e));

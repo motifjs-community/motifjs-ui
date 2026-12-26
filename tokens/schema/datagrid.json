@@ -542,15 +542,16 @@
         }
       },
       "check": {
-        "$description": "A selection check box (`checked`: checked or mixed; `disabled`).",
+        "$description": "A check box of the selection column or of a yes/no cell (`checked`: checked or mixed; `disabled`; `selected`: unchecked in a selected row).",
         "selector": ".mx-data-grid__check",
         "states": {
           "checked": ".mx-data-grid__check:is([aria-checked='true'], [aria-checked='mixed'])",
-          "disabled": ".mx-data-grid__check[aria-disabled='true']"
+          "disabled": ".mx-data-grid__check[aria-disabled='true']",
+          "selected": ".mx-data-grid__row[data-selected] > .mx-data-grid__cell > .mx-data-grid__check:not([aria-checked='true'], [aria-checked='mixed'])"
         }
       },
       "check-mark": {
-        "$description": "The check mark and the dash of a selection check box.",
+        "$description": "The check mark and the dash of a check box.",
         "selector": ".mx-data-grid__check > .mx-glyph"
       },
       "editor": {

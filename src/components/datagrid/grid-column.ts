@@ -109,6 +109,16 @@ export interface GridColumn<T = any> {
   editOnKeyPress?: Bind<boolean>;
   /** A double-click, or one click, opens a cell's editor. Overrides the grid's `startEditAction`. */
   startEditAction?: Bind<'click' | 'dblClick'>;
+  /** For a yes/no column, its cells show the value as text or as a check box. Overrides the grid's `booleanDisplay`. */
+  display?: Bind<'text' | 'check'>;
+  /** For a yes/no column, a check box checked or unchecked sends its row at once. Overrides the grid's `saveOnToggle`. */
+  saveOnToggle?: Bind<boolean>;
+  /** For a yes/no column, a check box changed on a selected row changes every selected row. Overrides the grid's `applyToSelected`. */
+  applyToSelected?: Bind<boolean>;
+  /** For a yes/no column that can be toggled, a check box in its header for every row. Overrides the grid's `toggleAll`. */
+  toggleAll?: Bind<boolean>;
+  /** For a yes/no column, an empty value is indeterminate and a click can make one. Overrides the grid's `threeState`. */
+  threeState?: Bind<boolean>;
   /** For a yes/no column, the pasted text read as yes. Overrides the grid's `trueTexts`. */
   trueTexts?: readonly string[];
   /** For a yes/no column, the pasted text read as no. Overrides the grid's `falseTexts`. */

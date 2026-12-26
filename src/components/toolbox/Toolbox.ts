@@ -13,6 +13,7 @@ import { onLanguage } from '../../core/on-language';
 import { orderControls } from '../../core/order-controls';
 import { windowOf } from '../../core/page-documents';
 import { callNow, kept, mark, put, text as writeText } from '../../core/part-writes';
+import { scrollContain } from '../../core/scroll-contain';
 import { showIcon } from '../../core/show-icon';
 import { uiLocale } from '../../core/ui-locale';
 import { onWindow } from '../../core/window-events';
@@ -460,6 +461,7 @@ export class Toolbox extends Control<HTMLDivElement, ToolboxProps> {
     if (!self[PARTS]) {
       const body = loose<HTMLDivElement>('div', 'mx-toolbox__body');
       body.attr.add({ role: 'tree' });
+      scrollContain(body);
       const status = loose<HTMLDivElement>('div', 'mx-toolbox__empty');
       status.attr.add({ role: 'status' });
       this.controls.add(body, status);

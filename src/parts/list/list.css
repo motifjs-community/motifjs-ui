@@ -7,6 +7,11 @@
     display: flex;
     flex-direction: column;
     overflow: auto;
+  }
+
+  /* A scroll at the edge stays in the list only while it scrolls (`data-scrolls`): a list given no height grows with
+     its options, and a box with `contain` and nothing to scroll would stop the wheel in Chrome. */
+  .mx-list[data-scrolls] {
     overscroll-behavior: contain;
   }
 

@@ -19,6 +19,10 @@ export interface HeaderHost {
   allText(): string;
   /** The state of the header check box. */
   allState(): boolean | 'mixed';
+  /** The state of the check box in the header of a yes/no column; `null` when it has none. */
+  columnCheck(field: string): boolean | 'mixed' | null;
+  /** The check box in the header of a yes/no column: check every row, or uncheck them. */
+  toggleColumn(field: string): void;
   /** The picture that follows a dragged header. */
   readonly ghost: DragGhost;
   /** The group panel while headers can be dropped on it, else `null`. */

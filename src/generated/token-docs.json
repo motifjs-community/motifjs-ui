@@ -12785,6 +12785,20 @@
     "value": 0.5
   },
   {
+    "name": "datagrid.check.selected.bg",
+    "cssVar": "--mx-datagrid-check-selected-bg",
+    "type": "color",
+    "ref": null,
+    "value": "transparent"
+  },
+  {
+    "name": "datagrid.check.selected.border-color",
+    "cssVar": "--mx-datagrid-check-selected-border-color",
+    "type": "color",
+    "ref": "color.selection.fg",
+    "value": "#1d1c1a"
+  },
+  {
     "name": "datagrid.check-mark.size",
     "cssVar": "--mx-datagrid-check-mark-size",
     "type": "dimension",

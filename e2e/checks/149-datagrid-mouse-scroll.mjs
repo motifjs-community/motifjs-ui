@@ -1,0 +1,88 @@
+/**
+ * Real-browser checks of scrolling a DataGrid with the mouse (`settings.mouseScroll`): a drag takes the rows along both
+ * ways with a hand for the pointer, a flick glides on, a click is still a click, Shift+drag selects, the middle button
+ * drags too, and axe is clean.
+ */
+
+export default async function ({ page, base, check, axeSource }) {
+  await page.goto(base + 'datagrid/drag-select', { waitUntil: 'load' });
+  const grid = page.locator('.dg-mouse-scroll');
+  await grid.locator('.mx-data-grid__body .mx-data-grid__row').first().waitFor();
+  await grid.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(400);
+  const vp = grid.locator('.mx-data-grid__viewport');
+  const at = () => vp.evaluate((v) => [Math.round(v.scrollTop), Math.round(v.scrollLeft)]);
+  const r = await vp.boundingBox();
+  const x = r.x + 300;
+  const y = r.y + 200;
+
+  const cursor = await page.evaluate(([px, py]) => getComputedStyle(document.elementFromPoint(px, py)).cursor, [x, y]);
+  check('the pointer is a hand over the rows', cursor === 'grab', cursor);
+
+  // A slow drag up and to the left: the rows follow it, nothing is selected.
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  for (let i = 1; i <= 20; i++) {
+    await page.mouse.move(x - i * 10, y - i * 8);
+    await page.waitForTimeout(30);
+  }
+  const dragging = await grid.evaluate((g) => g.hasAttribute('data-mouse-scrolling') && getComputedStyle(g.querySelector('.mx-data-grid__viewport')).cursor);
+  await page.waitForTimeout(150);
+  await page.mouse.up();
+  await page.waitForTimeout(400);
+  const slow = await at();
+  check('a drag takes the rows along both ways, with a closed hand', dragging === 'grabbing' && slow[0] === 160 && slow[1] === 200, `${dragging} ${slow}`);
+  check('…and selects nothing', (await grid.locator('.mx-data-grid__row[data-selected]').count()) === 0);
+
+  // A flick: the rows glide on after the mouse is let go.
+  await page.mouse.move(x, y + 50);
+  await page.mouse.down();
+  for (let i = 1; i <= 6; i++) {
+    await page.mouse.move(x, y + 50 - i * 30);
+    await page.waitForTimeout(8);
+  }
+  await page.mouse.up();
+  const released = await at();
+  await page.waitForTimeout(1500);
+  const glided = await at();
+  check('a flick glides on', glided[0] > released[0] + 50, `${released} → ${glided}`);
+
+  // A click is still a click.
+  await page.mouse.click(x, y);
+  await page.waitForTimeout(200);
+  const active = await grid.evaluate((g) => document.activeElement?.closest('.mx-data-grid') === g);
+  check('a click still takes the cell', active);
+
+  // Shift+drag selects.
+  const before = await at();
+  await page.keyboard.down('Shift');
+  await page.mouse.move(x, y - 100);
+  await page.mouse.down();
+  for (let i = 1; i <= 4; i++) {
+    await page.mouse.move(x, y - 100 + i * 20);
+    await page.waitForTimeout(30);
+  }
+  await page.mouse.up();
+  await page.keyboard.up('Shift');
+  await page.waitForTimeout(300);
+  const selected = await grid.locator('.mx-data-grid__row[data-selected]').count();
+  check('Shift+drag selects rows instead', selected >= 3 && (await at())[0] === before[0], `${selected}`);
+
+  // The middle button.
+  const mid0 = await at();
+  await page.mouse.move(x, y);
+  await page.mouse.down({ button: 'middle' });
+  for (let i = 1; i <= 10; i++) {
+    await page.mouse.move(x, y - i * 10);
+    await page.waitForTimeout(30);
+  }
+  await page.waitForTimeout(150);
+  await page.mouse.up({ button: 'middle' });
+  await page.waitForTimeout(300);
+  const mid = await at();
+  check('the middle button drags the rows too', mid[0] === mid0[0] + 100, `${mid0} → ${mid}`);
+
+  await page.addScriptTag({ content: axeSource });
+  const v = await page.evaluate(async () => (await window.axe.run(document.querySelector('section[aria-labelledby="mouse-scroll"]'))).violations.map((x) => x.id));
+  check('axe clean on the mouse scroll example', v.length === 0, v.join(', '));
+}

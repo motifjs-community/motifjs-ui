@@ -147,6 +147,10 @@ export interface UiStrings {
   gridQuarter: string;
   gridRowAdded: string;
   gridRowSaved: string;
+  gridValueChecked: string;
+  gridValueUnchecked: string;
+  gridValueMixed: string;
+  gridToggleAll: string;
   gridRowRemoved: string;
   gridChangesSaved: string;
   gridFixErrors: string;

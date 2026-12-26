@@ -7,6 +7,7 @@ import { focusFirstIn, focusInLineField, focusOn, focusedWindow, holdsFocus, isF
 import type { FocusMark } from '../../core/focus-mark';
 import { clearParts, loose, part } from '../../core/draw-parts';
 import { css, flag, kept, mark, put, text } from '../../core/part-writes';
+import { scrollContain } from '../../core/scroll-contain';
 import { isInPage, isRtl, measure, onLayout, pageOf, rectOf, styleOf, whenMeasured, type Page } from '../../core/measure';
 import { dismissMark, maximizeMark, minimizeMark, restoreMark } from '../../core/glyphs';
 import { showIcon } from '../../core/show-icon';
@@ -545,6 +546,7 @@ export class MxForm extends FocusContainer<HTMLDialogElement, FormProps> {
     const toolsPart = part<HTMLDivElement>(barPart, 'div', 'mx-form__tools');
 
     const contentPart = loose<HTMLDivElement>('div', 'mx-form__content');
+    scrollContain(contentPart);
     const footerPart = loose<HTMLDivElement>('div', 'mx-form__footer');
     kept(footerPart, false);
     const { frame: framePart, handles } = resizeFrame('mx-form__frame', 'mx-form__resize');

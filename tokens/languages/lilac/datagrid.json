@@ -574,6 +574,10 @@
       },
       "disabled": {
         "opacity": { "$value": "{opacity.disabled}" }
+      },
+      "selected": {
+        "bg": { "$value": "transparent" },
+        "border-color": { "$value": "{color.selection.fg}" }
       }
     },
     "check-mark": {

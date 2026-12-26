@@ -2393,6 +2393,10 @@
     --_datagrid-page-info-margin-end: var(--mx-datagrid-page-info-margin-end, var(--mx-space-2));
     --_datagrid-tip-error-border-color: var(--mx-datagrid-tip-error-border-color, var(--mx-color-danger-solid));
     --_datagrid-tip-error-color: var(--mx-datagrid-tip-error-color, var(--mx-color-danger-fg));
+    --_datagrid-check-selected-bg--tactile: var(--_mx-language-not-fluent) var(--_mx-language-not-material) transparent;
+    --_datagrid-check-selected-bg: var(--mx-datagrid-check-selected-bg, var(--_datagrid-check-selected-bg--tactile));
+    --_datagrid-check-selected-border-color--tactile: var(--_mx-language-not-fluent) var(--_mx-language-not-material) var(--mx-color-selection-fg);
+    --_datagrid-check-selected-border-color: var(--mx-datagrid-check-selected-border-color, var(--_datagrid-check-selected-border-color--tactile));
   }
 
   .mx-date-box, .mx-date-box__popup {

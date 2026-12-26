@@ -11,6 +11,8 @@ import type { GridContentReadyEventArgs } from './grid-content-ready-event-args'
 import type { GridContextMenuPreparingEventArgs } from './grid-context-menu-preparing-event-args';
 import type { GridCopyingEventArgs } from './grid-copying-event-args';
 import type { GridDataErrorEventArgs } from './grid-data-error-event-args';
+import type { GridCellTogglingEventArgs } from './grid-cell-toggling-event-args';
+import type { GridCellToggledEventArgs } from './grid-cell-toggled-event-args';
 import type { GridEditCanceledEventArgs } from './grid-edit-canceled-event-args';
 import type { GridEditCancelingEventArgs } from './grid-edit-canceling-event-args';
 import type { GridEditingStartEventArgs } from './grid-editing-start-event-args';
@@ -366,6 +368,12 @@ export interface DataGridProps<T> extends ControlProps {
    */
   onEditCanceling?: (e: GridEditCancelingEventArgs<T>) => void;
   onEditCanceled?: (e: GridEditCanceledEventArgs<T>) => void;
+  /**
+   * Occurs before the check box of a yes/no cell is checked or unchecked by a click or Space: `{ field, row, rows,
+   * value, previous }`. Set `e.cancel = true` to leave the rows as they are.
+   */
+  onCellToggling?: (e: GridCellTogglingEventArgs<T>) => void;
+  onCellToggled?: (e: GridCellToggledEventArgs<T>) => void;
   /** Occurs before the active cell moves. Set `e.cancel = true` to keep it in place. */
   onFocusedCellChanging?: (e: GridFocusedCellChangingEventArgs<T>) => void;
   onFocusedCellChanged?: (e: GridFocusedCellChangedEventArgs<T>) => void;

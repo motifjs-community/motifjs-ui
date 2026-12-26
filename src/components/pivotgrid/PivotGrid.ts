@@ -7,6 +7,7 @@ import { fillText } from '../../core/fill-text';
 import { boxOf, isRtl, lengthOf, measure, onLayout, probeLengths } from '../../core/measure';
 import { onLanguage } from '../../core/on-language';
 import { kept, mark, put, text } from '../../core/part-writes';
+import { scrollContain } from '../../core/scroll-contain';
 import { saveText } from '../../core/save-text';
 import { uiLocale } from '../../core/ui-locale';
 import type { UiStrings } from '../../core/ui-strings';
@@ -263,6 +264,7 @@ export class PivotGrid<T = any> extends Control<HTMLDivElement, PivotGridProps<T
     // The table takes its roles and its name when it is first drawn (`PivotView.draw`, `writeLabel`).
     this.viewport = part<HTMLDivElement>(this, 'div', 'mx-pivot-grid__viewport');
     this.viewport.attr.add({ tabindex: '0' });
+    scrollContain(this.viewport);
     this.head = part<HTMLDivElement>(this.viewport, 'div', 'mx-pivot-grid__head');
     this.body = part<HTMLDivElement>(this.viewport, 'div', 'mx-pivot-grid__body');
     this.note = part<HTMLDivElement>(this, 'div', 'mx-pivot-grid__note');

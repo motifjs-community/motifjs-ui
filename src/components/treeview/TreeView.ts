@@ -9,6 +9,7 @@ import { focusOn, holdsFocus, isFocused } from '../../core/focus';
 import { functionValue } from '../../core/function-value';
 import { orderControls } from '../../core/order-controls';
 import { css, kept, mark, put, text as writeText } from '../../core/part-writes';
+import { scrollContain } from '../../core/scroll-contain';
 import { showIcon } from '../../core/show-icon';
 import type { IconSource } from '../../core/icon-source';
 import { nextId } from '../../core/next-id';
@@ -645,6 +646,7 @@ export class TreeView<T = unknown> extends Control<HTMLDivElement, TreeViewProps
       const bodyPart = new Component<HTMLDivElement>('div');
       bodyPart.class.add('mx-tree-view__body');
       bodyPart.attr.add({ role: 'tree' });
+      scrollContain(bodyPart);
       const emptyPart = new Component<HTMLDivElement>('div');
       emptyPart.class.add('mx-tree-view__empty');
       kept(emptyPart, false);

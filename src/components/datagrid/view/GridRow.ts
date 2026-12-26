@@ -11,7 +11,7 @@ import type { KeyedItems } from '../../../parts/data/KeyedItems';
 import type { GridModel } from '../model/GridModel';
 import type { RowState } from '../row-state';
 import type { ActionWidths } from './ActionWidths';
-import { createCheck, drawCheck } from './check-mark';
+import { createCheck, drawCheck, drawValueCheck } from './check-mark';
 import { createDragHandle } from './drag-handle';
 import { createExpandButton, drawExpandButton } from './expand-button';
 import type { ResolvedAction } from './resolved-action';
@@ -64,6 +64,8 @@ export class GridRow<T> {
   /** The message of a row that failed to save, on its status cell. */
   private statusMessage = '';
   private readonly check: Component<HTMLSpanElement>;
+  /** The check boxes of the yes/no cells that show one, by field; they take the place of the text. */
+  private readonly checks = new Map<string, Component<HTMLSpanElement>>();
   private readonly expand: Component<HTMLSpanElement>;
   /** The "…" of the adaptive detail. */
   private readonly more: Component<HTMLSpanElement>;
@@ -103,6 +105,11 @@ export class GridRow<T> {
     const message = (): string => (field === STATUS_FIELD ? this.statusMessage : model.columns.isInternal(field) ? '' : model.error(this.rowId, field));
     const hint = (): string => this.hints.get(field) ?? '';
     return this.shownTexts.has(field) ? { part, message, hint, text: () => this.shownTexts.get(field) ?? '' } : { part, message, hint };
+  }
+
+  /** The check box of a yes/no cell, while the cell shows one. */
+  valueCheck(field: string): Component<HTMLSpanElement> | undefined {
+    return this.checks.get(field);
   }
 
   /** The text the cell of `field` shows; `undefined` for a cell that holds buttons or content of its own. */
@@ -252,6 +259,7 @@ export class GridRow<T> {
     this.texts.delete(field);
     this.marked.delete(field);
     this.shownTexts.delete(field);
+    this.checks.delete(field);
     this.hints.delete(field);
     // Its own content goes with it.
     if (cell?.parent) cell.parent.controls.remove(cell);
@@ -492,7 +500,11 @@ export class GridRow<T> {
       else {
         if (text) {
           const value = model.value(rowId, row, col);
-          this.write(field, text, formatter.text(col, row, value), value);
+          if (model.columns.showsCheck(field)) this.drawValueCheck(cell, text, col, value);
+          else {
+            this.dropValueCheck(cell, field);
+            this.write(field, text, formatter.text(col, row, value), value);
+          }
         }
         busy(cell, model.isBusy(rowId, field));
       }
@@ -525,6 +537,41 @@ export class GridRow<T> {
     }
     const isSelected = !isNew && model.selection.isSelected(model.selectId(row));
     ev.tell(ev.rowPrepared, () => ({ row, rowIndex: index, rowType: isNew ? ('new' as const) : ('data' as const), isSelected, part: this.part }));
+  }
+
+  /**
+   * A yes/no cell shown as a check box: the box takes the place of the text (the cell tip has none to show), empty
+   * is indeterminate with `threeState`, and a cell that cannot be toggled shows it read only.
+   */
+  private drawValueCheck(cell: Component<HTMLDivElement>, text: ComponentBase, col: GridColumn<T>, value: unknown) {
+    const { model, row, rowId } = this;
+    const field = col.field;
+    const label = model.columns.title(field);
+    let box = this.checks.get(field);
+    if (!box) {
+      const marked = this.marked.get(field);
+      if (marked) for (const c of marked.parts) removePart(c);
+      this.marked.delete(field);
+      writeText(text, '');
+      this.shownTexts.delete(field);
+      box = createCheck(label);
+      box.class.add('mx-data-grid__value-check');
+      cell.controls.add(box);
+      this.checks.set(field, box);
+      put(cell, 'data-display', 'check');
+    }
+    const state = value === null || value === undefined ? (model.columns.isThreeState(field) ? 'mixed' : false) : !!value;
+    const canToggle = row !== undefined && rowId !== undefined && !model.isPinned(rowId) && model.columns.canToggle(field, row, model.isNew(rowId));
+    drawValueCheck(box, state, label, !canToggle);
+  }
+
+  /** A yes/no cell back to text (`display` changed): its check box goes. */
+  private dropValueCheck(cell: Component<HTMLDivElement>, field: string) {
+    const box = this.checks.get(field);
+    if (!box) return;
+    this.checks.delete(field);
+    cell.controls.remove(box);
+    put(cell, 'data-display', null);
   }
 
   /** Writes a cell's text, with what the search found in it marked (`<mark>`). */

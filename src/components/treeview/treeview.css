@@ -59,6 +59,11 @@
     flex: 1 1 auto;
     min-block-size: 0;
     overflow: auto;
+  }
+
+  /* A scroll at the edge stays in the rows only while they scroll (`data-scrolls`): a box with `contain` and nothing
+     to scroll would stop the wheel in Chrome, where the tree has no height and the box around it scrolls. */
+  .mx-tree-view__body[data-scrolls] {
     overscroll-behavior: contain;
   }
 

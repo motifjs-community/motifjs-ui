@@ -1,9 +1,9 @@
 /* DataGrid. The look binds to data-striped, data-density, data-header-buttons and data-selection on the root; to
    data-active, data-selected, data-status (new | changed | removed | saving | failed | invalid),
    data-odd, data-loading and data-expanded (master-detail) on each body row (a group row: data-expanded, data-expand, data-locked, --_level); to data-changed, aria-invalid and data-lookup
-   (loading | missing) on cells; to
-   data-sort, data-sortable, data-dragging and data-resizing on headers, data-edge (start) on a header's resize handle; to aria-checked on the
-   selection check boxes and data-active on header filter buttons. Action buttons and the filter
+   (loading | missing) and data-display (check: a yes/no cell's check box) on cells; to
+   data-sort, data-sortable, data-dragging, data-resizing and data-check (a box for every row) on headers, data-edge (start) on a header's resize handle; to aria-checked on the
+   check boxes and data-active on header filter buttons. Action buttons and the filter
    row's condition buttons are plain elements with the kit button's classes. Column widths come
    from --_columns on the viewport; hidden columns, alignment and sticky offsets from the grid's own
    per-grid sheet. The toolbar is the kit's; text the search found is a <mark>; the group panel's
@@ -73,8 +73,13 @@
     flex: 1 1 auto;
     min-inline-size: 0;
     overflow: auto;
-    overscroll-behavior: contain;
     outline: none;
+  }
+
+  /* A scroll at the edge stays in the rows only while they scroll (`data-scrolls`): a box with `contain` and nothing
+     to scroll would stop the wheel in Chrome, where the grid has no height and the box around it scrolls. */
+  .mx-data-grid__viewport[data-scrolls] {
+    overscroll-behavior: contain;
   }
 
   /* Rows share one template, so the header and the body line up. The tint is a layer over the row's fill (the
@@ -302,6 +307,25 @@
 
   .mx-data-grid[data-drag-selecting='cells'] > :where(.mx-data-grid__main) > :where(.mx-data-grid__viewport) > .mx-data-grid__body {
     cursor: cell;
+  }
+
+  /* A mouse drag scrolls the rows (`mouseScroll`): the pointer is a hand over them, closed while it drags, and no
+     text is selected from a press that may scroll. */
+  .mx-data-grid[data-mouse-scroll] > :where(.mx-data-grid__main) > :where(.mx-data-grid__viewport) > .mx-data-grid__body {
+    cursor: grab;
+  }
+
+  .mx-data-grid[data-mouse-scrolling] > :where(.mx-data-grid__main) > :where(.mx-data-grid__viewport) {
+    cursor: grabbing;
+    user-select: none;
+  }
+
+  .mx-data-grid[data-mouse-scrolling] > :where(.mx-data-grid__main) > :where(.mx-data-grid__viewport) > .mx-data-grid__body {
+    cursor: grabbing;
+  }
+
+  .mx-data-grid__body[data-drag-scroll] {
+    user-select: none;
   }
 
   /* An unsaved value: a corner mark (the `changed` unit). A message: a frame (`invalid`); the text shows on
@@ -549,6 +573,42 @@
 
   .mx-data-grid__header-cell.mx-data-grid__select {
     justify-content: center;
+  }
+
+  /* A yes/no cell shown as a check box: the box stands in the middle of the row, where the column aligns its values. */
+  .mx-data-grid__value-check {
+    vertical-align: middle;
+  }
+
+  /* The check box for every row in the header of a yes/no column: before the title, on the side its values stand. */
+  .mx-data-grid__header-check {
+    flex: none;
+    margin-inline-end: var(--_datagrid-header-cell-gap, 0px);
+  }
+
+  .mx-data-grid__header-cell[data-align='end'] > .mx-data-grid__header-check {
+    margin-inline: var(--_datagrid-header-cell-gap, 0px) 0;
+  }
+
+  /* Centred, the box has a track of its own before the title's: the room kept for the buttons stays in the first. */
+  .mx-data-grid__header-cell[data-align='center'][data-check] {
+    grid-template-columns: 1fr auto minmax(0, max-content) auto 1fr;
+  }
+
+  .mx-data-grid__header-cell[data-align='center'][data-check] > .mx-data-grid__header-check {
+    grid-area: 1 / 2;
+  }
+
+  .mx-data-grid__header-cell[data-align='center'][data-check] > .mx-data-grid__title {
+    grid-area: 1 / 3;
+  }
+
+  .mx-data-grid__header-cell[data-align='center'][data-check] > .mx-data-grid__sort {
+    grid-area: 1 / 4;
+  }
+
+  .mx-data-grid__header-cell[data-align='center'][data-check]::after {
+    grid-area: 1 / 5;
   }
 
   /* The actions column: kit buttons side by side, the "more" button last. */

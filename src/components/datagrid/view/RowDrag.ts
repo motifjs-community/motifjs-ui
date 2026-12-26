@@ -161,6 +161,9 @@ export class RowDrag<T> {
       if (!view.part.$(handle).fromComponent().some((by) => by.motif.isEventFrom(e))) return false;
     } else if (untracked(() => options.showsIcons)) {
       if (!onIcon) return false;
+    } else if (e.pointerType !== 'touch' && untracked(() => model.settings.get('mouseScroll'))) {
+      // A mouse drag over the row scrolls the rows: without an icon or a handle, the mouse does not move it.
+      return false;
     } else if (this.fromControl(view, e)) return false;
     const viewport = this.viewport;
     const rect = rectOf(view.part);

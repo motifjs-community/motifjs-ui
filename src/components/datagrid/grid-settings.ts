@@ -174,6 +174,13 @@ export interface GridSettings extends ColumnFeatures {
   /** A drag selection may start on a cell the user can edit (a click on it still edits it). The default is `true`. */
   dragSelectionOnEditableCells: boolean;
   /**
+   * A drag with the mouse over the rows scrolls them, both ways, as a finger does on a touch screen, and when it is
+   * let go they glide on and slow down. A press that moves less than `dragSelectionThreshold` is still a click, and
+   * the middle button drags them too. Shift+drag then selects rows or cells by dragging, and rows are moved only by
+   * their drag icon or `rowDragging.handle`. Touch screens scroll as before. The default is `false`.
+   */
+  mouseScroll: boolean;
+  /**
    * Keys that select every cell (with `cellSelection`): the rows the user can reach, in every selectable
    * column. The default is `['Mod+A']`.
    */
@@ -448,6 +455,39 @@ export interface GridSettings extends ColumnFeatures {
   editOnKeyPress: boolean;
   /** What opens a cell's editor with the pointer: a double-click, or one click on the cell. The default is `'dblClick'`. */
   startEditAction: 'click' | 'dblClick';
+  /**
+   * How the cells of a yes/no column show their value: `'text'`, the `yes` and `no` texts of `uiLocale`, or
+   * `'check'`, a check box. A column's `display` takes precedence. The default is `'text'`.
+   */
+  booleanDisplay: 'text' | 'check';
+  /**
+   * The check boxes of yes/no columns can be checked and unchecked with a click or Space, even where the grid
+   * is not editable. A column's own `editable` takes precedence. The default is `false`.
+   */
+  toggleable: boolean;
+  /**
+   * A check box checked or unchecked in a cell sends its row at once, as the save mode says, instead of when
+   * the row is left. In batch mode it waits for `saveChanges()` all the same. A column's `saveOnToggle` takes
+   * precedence. The default is `false`.
+   */
+  saveOnToggle: boolean;
+  /**
+   * A check box checked or unchecked on a selected row gives the same value to every selected row (the loaded
+   * ones), saved together. A column's `applyToSelected` takes precedence. The default is `false`.
+   */
+  applyToSelected: boolean;
+  /**
+   * A check box in the header of a yes/no column that can be toggled: checked while every row of the page (scrolling,
+   * every row loaded) is, it checks them all, or unchecks them when they all are. A column's `toggleAll` takes
+   * precedence. The default is `true`.
+   */
+  toggleAll: boolean;
+  /**
+   * The check box of a yes/no column shows an empty value (`null`) as indeterminate, and a click goes from
+   * unchecked to checked to indeterminate, as CheckBox's `threeState` does. Without it, an empty value is
+   * unchecked. A column's `threeState` takes precedence. The default is `false`.
+   */
+  threeState: boolean;
   /**
    * How a row is edited and when it is saved. `'row'` edits in the cells and saves on leaving the row.
    * `'cell'` edits in the cells and saves on leaving each cell (a new row, on leaving it). `'batch'` edits

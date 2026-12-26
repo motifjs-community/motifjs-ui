@@ -29,8 +29,12 @@
     flex: 1 1 auto;
     min-block-size: 0;
     overflow: auto;
-    overscroll-behavior: contain;
     outline: none;
+  }
+
+  /* A scroll at the edge stays in the table only while it scrolls (`data-scrolls`; see DataGrid). */
+  .mx-pivot-grid__viewport[data-scrolls] {
+    overscroll-behavior: contain;
   }
 
   /* The header rows: one grid on the columns of the body, so a header spans rows and columns. */

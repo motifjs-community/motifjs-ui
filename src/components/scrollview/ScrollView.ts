@@ -5,6 +5,7 @@ import { boxOf, isRtl, measure, measureNow, onLayout, rectOf, scrollBy as scroll
 import { onWindow } from "../../core/window-events";
 import { onLanguage } from "../../core/on-language";
 import { css, kept, mark, put, text } from "../../core/part-writes";
+import { scrollContain } from "../../core/scroll-contain";
 import { uiLocale } from "../../core/ui-locale";
 import { Spinner } from "../progress/Spinner";
 import type { PullDownEventArgs } from "./pull-down-event-args";
@@ -74,6 +75,7 @@ export class ScrollView extends Control<HTMLDivElement, ScrollViewProps> {
         super('div', props);
         const own = (this.props ?? {}) as ScrollViewProps;
         this.class.add('mx-scroll-view');
+        scrollContain(this);
         put(this, 'tabindex', '0');
         this.content = part<HTMLDivElement>(this, 'div', 'mx-scroll-view__content');
         this.pullPanel = part<HTMLDivElement>(this.content, 'div', 'mx-scroll-view__pull');

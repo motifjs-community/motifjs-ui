@@ -3966,6 +3966,14 @@
     opacity: var(--_datagrid-check-disabled-opacity, 1);
   }
 
+  .mx-data-grid__row[data-selected] > .mx-data-grid__cell > .mx-data-grid__check:not([aria-checked='true'], [aria-checked='mixed']) {
+    background-color: var(--_datagrid-check-selected-bg, var(--_datagrid-check-bg, transparent));
+    border-block-start-color: var(--_datagrid-check-selected-border-color, var(--_datagrid-check-border-color, currentcolor));
+    border-inline-end-color: var(--_datagrid-check-selected-border-color, var(--_datagrid-check-border-color, currentcolor));
+    border-block-end-color: var(--_datagrid-check-selected-border-color, var(--_datagrid-check-border-color, currentcolor));
+    border-inline-start-color: var(--_datagrid-check-selected-border-color, var(--_datagrid-check-border-color, currentcolor));
+  }
+
   .mx-data-grid__check > .mx-glyph {
     inline-size: var(--_datagrid-check-mark-size, auto);
     block-size: var(--_datagrid-check-mark-size, auto);

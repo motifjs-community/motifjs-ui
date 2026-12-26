@@ -9,6 +9,11 @@
         min-inline-size: 0;
         min-block-size: 0;
         overflow: auto;
+    }
+
+    /* A scroll at the edge stays in the view only while it scrolls (`data-scrolls`): a view given no height grows with
+       its content, and a box with `contain` and nothing to scroll would stop the wheel in Chrome. */
+    .mx-scroll-view[data-scrolls] {
         overscroll-behavior: contain;
     }
 

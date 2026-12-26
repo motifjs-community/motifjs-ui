@@ -1,6 +1,7 @@
 import { Component, Emitter, motifFragment, reactive, read, safeCall, untracked, type Bind, type ComponentBase, type Event as MotifEvent, type IBaseProp, errorHandler } from '@motifx/core';
 import { loose, part, textPart } from '../../core/draw-parts';
 import { css, kept, mark, put, text } from '../../core/part-writes';
+import { scrollContain } from '../../core/scroll-contain';
 import { onDocument } from '../../core/window-events';
 import { data } from '@motifx-community/data';
 import { Control } from '../../core/control';
@@ -31,6 +32,8 @@ import type { GridContentReadyEventArgs } from './grid-content-ready-event-args'
 import type { GridContextMenuPreparingEventArgs } from './grid-context-menu-preparing-event-args';
 import type { GridCopyingEventArgs } from './grid-copying-event-args';
 import type { GridDataErrorEventArgs } from './grid-data-error-event-args';
+import type { GridCellTogglingEventArgs } from './grid-cell-toggling-event-args';
+import type { GridCellToggledEventArgs } from './grid-cell-toggled-event-args';
 import type { GridEditCanceledEventArgs } from './grid-edit-canceled-event-args';
 import type { GridEditCancelingEventArgs } from './grid-edit-canceling-event-args';
 import type { GridEditingCell } from './grid-editing-cell';
@@ -121,6 +124,7 @@ import type { ExportTable } from './model/export-table';
 import { ACTIONS_FIELD, ADAPTIVE_FIELD, EXPAND_FIELD, SELECT_FIELD, STATUS_FIELD } from './model/ColumnModel';
 import { RowDrag } from './view/RowDrag';
 import { DragSelect } from './view/DragSelect';
+import { MouseScroll } from './view/MouseScroll';
 import type { GridRowDragging } from './grid-row-dragging';
 import type { GridCellPoint } from './grid-cell-point';
 import type { GridCellRange } from './grid-cell-range';
@@ -277,6 +281,7 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
   private readonly rowDrag: RowDrag<T>;
   /** Rows and cell ranges selected by dragging over them. */
   private readonly dragSelect: DragSelect<T>;
+  private readonly mouseScroll: MouseScroll<T>;
   /** The active cell when the last press in the rows came, before it moved there: a Shift+click range starts from it. */
   private pressFrom: { row: number; field: string } | null = null;
   /** A row drag selection: the selection before it (Escape puts it back), and whether its rows are selected or removed. */
@@ -402,6 +407,8 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
       toggleAll: () => this.toggleAll(),
       allText: () => this.allText(),
       allState: () => this.allState(),
+      columnCheck: (field) => this.columnCheck(field),
+      toggleColumn: (field) => this.toggleColumn(field),
       groupTarget: () => (this.groupPanel.accepts ? this.groupPanel : null),
       focusActive: () => this.focusActive(false),
     };
@@ -455,6 +462,8 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
       finish: (kind, kept) => (kind === 'rows' ? this.finishRowDrag(kept) : this.finishCellDrag(kept)),
     });
     this.motif.setDisposable(() => this.dragSelect.dispose());
+    this.mouseScroll = new MouseScroll<T>(model, this.body, () => (this.isDisposed ? null : this));
+    this.motif.setDisposable(() => this.mouseScroll.dispose());
     model.rowDrag.changed =(name, value, previous) => model.events.tell(model.events.optionChanged, () => ({ name: `rowDragging.${name}`, value, previous }));
     this.totalRow = new TotalRow<T>(model);
     this.pager = new GridPager<T>(model, {
@@ -1227,6 +1236,16 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
   /** Occurs when unsaved changes are discarded. */
   get onEditCanceled(): MotifEvent<GridEditCanceledEventArgs<T>> {
     return this.on(this.model.events.editCanceled);
+  }
+
+  /** Occurs before the check box of a yes/no cell is checked or unchecked. Set `e.cancel = true` to leave it. */
+  get onCellToggling(): MotifEvent<GridCellTogglingEventArgs<T>> {
+    return this.on(this.model.events.cellToggling);
+  }
+
+  /** Occurs when the check box of a yes/no cell was checked or unchecked. */
+  get onCellToggled(): MotifEvent<GridCellToggledEventArgs<T>> {
+    return this.on(this.model.events.cellToggled);
   }
 
   /** Occurs before the active cell moves. Set `e.cancel = true` to keep it in place. */
@@ -3173,6 +3192,7 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
       const status = model.state.status;
       put(this, 'data-mode', model.mode);
       mark(this, 'data-striped', settings.get('striped'));
+      mark(this, 'data-mouse-scroll', settings.get('mouseScroll'));
       // Compact, the grid is a compact density place of its own; standard, it follows the page's.
       put(this, 'data-density', model.density === 'compact' ? 'compact' : null);
       put(this, 'data-header-buttons', settings.get('headerButtons'));
@@ -3239,6 +3259,7 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
     const main = div('mx-data-grid__main');
     const viewport = div('mx-data-grid__viewport', main);
     this.viewportPart = viewport;
+    scrollContain(viewport);
     // The columns from the first frame: rows drawn before the template would stack in one column.
     css(viewport, '--_columns', this.model.columns.template(this.model.columns.visible()));
     // Out of sight until the grid's own sheet (hidden and sticky columns, alignment) is in the page and the rows are laid out for the sizes read.
@@ -3255,7 +3276,10 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
       this.syncTabStop();
     });
     // The wheel scrolls the rows by the grid's own steps; an open editor sees the keys first.
-    viewport.motif.on('wheel', (_, e) => this.body.onWheel(e));
+    viewport.motif.on('wheel', (_, e) => {
+      this.mouseScroll.interrupt();
+      this.body.onWheel(e);
+    });
     viewport.motif.on('keydown:capture', (_, e) => this.onEditorCapture(e));
     viewport.motif.on('keydown', (_, e) => this.onKey(e));
     viewport.motif.on('focusin', (_, e) => this.onFocusIn(e));
@@ -4700,11 +4724,13 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
   /** A click on a cell of another row: leave the current row first (it may block or wait). */
   private onPointerDown(e: PointerEvent) {
     this.pressedAt = performance.now();
+    // The middle button scrolls the rows by dragging (`mouseScroll`), and does nothing else in them.
+    if (e.button === 1) this.mouseScroll.press(e);
     if (e.button !== 0) return;
     const { activeRow, activeField } = this.model.state;
     this.pressFrom = { row: activeRow, field: activeField };
-    // A row taken to be moved is not selected by dragging.
-    if (!this.rowDrag.press(e)) this.dragSelect.press(e);
+    // A row taken to be moved is not selected by dragging, and a drag that scrolls the rows selects nothing.
+    if (!this.rowDrag.press(e) && !this.mouseScroll.press(e)) this.dragSelect.press(e);
     if (this.fromRowContent(e)) return;
     const group = this.body.groupRowFrom(e) ?? this.body.footerRowFrom(e);
     if (group && group.index >= 0) {
@@ -4859,6 +4885,8 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
       this.toggleAdaptive(view.index, !this.model.adaptive.isOpen(view.rowId));
       return;
     }
+    // The check box of a yes/no cell changes its value, and leaves the selection as it is.
+    if (view.valueCheck(field)?.motif.isEventFrom(e) && this.toggleCell(view.index, field)) return;
     // With cell ranges, clicks on the cells draw them; rows are selected from the check box column.
     if (this.cellMode() && field !== SELECT_FIELD) this.clickCells(e, view.index, field);
     else this.clickSelect(e, view, field);
@@ -5645,10 +5673,13 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
       case ' ':
         e.preventDefault();
         if (row === HEADER_ROW && field === SELECT_FIELD && model.settings.get('selectAll')) this.toggleAll();
+        else if (row === HEADER_ROW && model.columns.showsHeaderCheck(field)) this.toggleColumn(field);
         if (row === FILTER_ROW) this.filterCell(field)?.focus();
         if (!onRow) return;
-        if (mode !== 'none' && !e.shiftKey && (field === SELECT_FIELD || !this.canFillActive())) this.toggleSelected(row);
-        else if (model.columns.get(field).type === 'boolean') this.writeActiveCell((v) => !v);
+        if (mode !== 'none' && !e.shiftKey && (field === SELECT_FIELD || (!this.canFillActive() && !this.canToggleAt(row, field)))) this.toggleSelected(row);
+        else if (model.columns.get(field).type === 'boolean') {
+          if (!this.toggleCell(row, field)) this.writeActiveCell((v) => !v);
+        }
         else if (this.columnSetting(field, 'editOnKeyPress')) this.startEdit(' ');
         return;
       default:
@@ -5792,6 +5823,154 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
     const rows: T[] = [];
     this.model.data.forEachLoaded((row) => rows.push(row));
     return rows;
+  }
+
+  /** Whether a click or Space changes the yes/no cell of grid row `i` now. */
+  private canToggleAt(i: number, field: string): boolean {
+    const { model } = this;
+    const row = i >= 0 ? model.rowAt(i) : undefined;
+    const rowId = i >= 0 ? model.rowIdAt(i) : undefined;
+    if (row === undefined || rowId === undefined || model.isPinned(rowId) || model.editsInForm) return false;
+    const rec = model.edit(rowId);
+    if (rec?.saving || rec?.removed) return false;
+    return model.columns.canToggle(field, row, model.isNew(rowId));
+  }
+
+  /**
+   * A click or Space on a yes/no cell: its value goes to the next one (unchecked, checked, and with `threeState`
+   * indeterminate), on every selected row with `applyToSelected`. `onCellToggling` may keep it. The row being edited
+   * is left first. One row is then edited as by its editor; with `saveOnToggle`, or for several rows, they are sent
+   * together at once, except in batch mode, where they wait for `saveChanges()`. `false` when the cell cannot change.
+   */
+  private toggleCell(i: number, field: string): boolean {
+    const { model } = this;
+    const st = model.state;
+    if (st.busy || !this.canToggleAt(i, field)) return false;
+    const row = model.rowAt(i)!;
+    const rowId = model.rowIdAt(i)!;
+    if ((st.session && st.session !== rowId) || this.editTarget) {
+      // Leaving the row being edited may block or wait: the click is then on a row of its own.
+      this.leaveRowThen(() => {
+        const at = model.indexOfKey(rowId);
+        if (at >= 0) this.toggleCell(at, field);
+      });
+      return true;
+    }
+    const col = model.columns.get(field);
+    const toBool = (v: unknown): boolean | null => (v === null || v === undefined ? null : !!v);
+    const previous = toBool(model.value(rowId, row, col));
+    const three = model.columns.isThreeState(field);
+    const value = three ? (previous === false ? true : previous === true ? null : false) : !previous;
+    const targets = this.toggleTargets(i, rowId, row, field);
+    const before = this.applyToggle(field, row, targets, value, previous);
+    // Batch mode keeps the changes for saveChanges(), with no row to leave.
+    if (!before || model.saveMode === 'batch') return true;
+    if (targets.length > 1 || model.columns.toggleSetting(field, 'saveOnToggle')) void this.sendToggled(field, targets, before);
+    else {
+      // One row is edited as by its editor: sent when it is left.
+      model.setSession(rowId);
+      this.saveCell();
+    }
+    return true;
+  }
+
+  /**
+   * Gives `value` to the rows of a toggle, asking `onCellToggling` first and telling `onCellToggled` after. Returns the
+   * values they had, to take back if their save fails; `null` when the toggle was canceled.
+   */
+  private applyToggle(field: string, row: T | null, targets: readonly { rowId: string; obj: T; index: number }[], value: boolean | null, previous: boolean | null): unknown[] | null {
+    const { model } = this;
+    const col = model.columns.get(field);
+    const rows = targets.map((t) => t.obj);
+    const ev = model.events;
+    if (!ev.ask(ev.cellToggling, () => ({ field, row, rows, value, previous, cancel: false }))) return null;
+    const before = targets.map((t) => model.value(t.rowId, t.obj, col));
+    for (const t of targets) model.writeCell(t.rowId, t.obj, field, value, t.index >= 0 ? model.dataIndex(t.index) : -1);
+    ev.tell(ev.cellToggled, () => ({ field, row, rows, value, previous }));
+    model.announce(model.text(value === null ? 'gridValueMixed' : value ? 'gridValueChecked' : 'gridValueUnchecked'));
+    return before;
+  }
+
+  /** The rows the header box of a yes/no column reads: those of the page, or infinite those shown so far; scrolling, those loaded. */
+  private columnRows(): { rowId: string; obj: T; index: number }[] {
+    const { model } = this;
+    const out: { rowId: string; obj: T; index: number }[] = [];
+    for (const row of this.scopeRows()) {
+      const t = this.locate(row);
+      if (t && !model.isPinned(t.rowId) && !model.edit(t.rowId)?.removed) out.push(t);
+    }
+    return out;
+  }
+
+  /** The state of the header box of a yes/no column: checked while all its rows are, unchecked while none is; `null` without one. */
+  private columnCheck(field: string): boolean | 'mixed' | null {
+    const { model } = this;
+    if (!model.columns.showsHeaderCheck(field)) return null;
+    void model.state.edits;
+    void model.state.version;
+    const col = model.columns.get(field);
+    let on = 0;
+    const rows = this.columnRows();
+    for (const t of rows) if (model.value(t.rowId, t.obj, col)) on++;
+    return on === 0 ? false : on === rows.length ? true : 'mixed';
+  }
+
+  /**
+   * The header box of a yes/no column: every row it reads that can change is checked, or unchecked when they all are,
+   * and they are sent together (batch mode keeps them). The row being edited is left first.
+   */
+  private toggleColumn(field: string) {
+    const { model } = this;
+    const st = model.state;
+    if (st.busy || model.editsInForm || !model.columns.showsHeaderCheck(field)) return;
+    if (st.session || this.editTarget) {
+      this.leaveRowThen(() => this.toggleColumn(field));
+      return;
+    }
+    const all = this.columnCheck(field) === true;
+    const targets = this.columnRows().filter((t) => {
+      const rec = model.edit(t.rowId);
+      return !rec?.saving && model.columns.canToggle(field, t.obj, model.isNew(t.rowId));
+    });
+    if (!targets.length) return;
+    const before = this.applyToggle(field, null, targets, !all, all);
+    if (before && model.saveMode !== 'batch') void this.sendToggled(field, targets, before);
+  }
+
+  /**
+   * Sends the rows a toggle changed, together. A row whose save fails takes its former value back: the toggle alone is
+   * undone (the row's other changes stay, with the message), `onDataErrorOccurred` tells it and the message is read out.
+   */
+  private async sendToggled(field: string, targets: readonly { rowId: string; obj: T }[], before: readonly unknown[]) {
+    const { model } = this;
+    const result = await model.saveRows(targets.map((t) => t.rowId));
+    if (!result.failed || this.isDisposed) return;
+    let message = '';
+    targets.forEach((t, k) => {
+      const rec = model.edit(t.rowId);
+      if (!rec?.failed) return;
+      message ||= rec.errors[''] ?? '';
+      const fields = Object.keys(rec.draft);
+      if (fields.length === 1 && fields[0] === field) model.discard(t.rowId);
+      else model.writeCell(t.rowId, rec.row, field, before[k]);
+    });
+    if (message) model.announce(message);
+  }
+
+  /** The rows a toggle on row `i` changes: with `applyToSelected` on a selected row, every loaded selected row that can change, else that row. */
+  private toggleTargets(i: number, rowId: string, row: T, field: string): { rowId: string; obj: T; index: number }[] {
+    const { model } = this;
+    const own = [{ rowId, obj: row, index: i }];
+    if (!model.columns.toggleSetting(field, 'applyToSelected') || model.isNew(rowId) || !model.selection.isSelected(model.selectId(row))) return own;
+    const out: { rowId: string; obj: T; index: number }[] = [];
+    for (const selected of this.selectedRows) {
+      const t = this.locate(selected);
+      if (!t || model.isPinned(t.rowId)) continue;
+      const rec = model.edit(t.rowId);
+      if (rec?.saving || rec?.removed || !model.columns.canToggle(field, t.obj, model.isNew(t.rowId))) continue;
+      out.push(t);
+    }
+    return out.some((t) => t.rowId === rowId) ? out : own;
   }
 
   /** Whether the active cell can take a value (so Space edits it rather than selecting). */

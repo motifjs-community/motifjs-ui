@@ -1828,6 +1828,8 @@ export const componentTokens = {
   'datagrid.check.checked.border-color': { cssVar: '--mx-datagrid-check-checked-border-color', type: 'color', layer: 'component' },
   'datagrid.check.checked.shadow': { cssVar: '--mx-datagrid-check-checked-shadow', type: 'shadow', layer: 'component' },
   'datagrid.check.disabled.opacity': { cssVar: '--mx-datagrid-check-disabled-opacity', type: 'number', layer: 'component' },
+  'datagrid.check.selected.bg': { cssVar: '--mx-datagrid-check-selected-bg', type: 'color', layer: 'component' },
+  'datagrid.check.selected.border-color': { cssVar: '--mx-datagrid-check-selected-border-color', type: 'color', layer: 'component' },
   'datagrid.check-mark.size': { cssVar: '--mx-datagrid-check-mark-size', type: 'dimension', layer: 'component' },
   'datagrid.editor.bg': { cssVar: '--mx-datagrid-editor-bg', type: 'color', layer: 'component' },
   'datagrid.editor.shadow': { cssVar: '--mx-datagrid-editor-shadow', type: 'shadow', layer: 'component' },
