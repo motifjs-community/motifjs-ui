@@ -559,6 +559,17 @@ describe('ChatComposer', () => {
     expect(chat.composer.mode).toBe('ask');
   });
 
+  it('names its box by the placeholder, and keeps the name while a reply is written', () => {
+    const chat = chatOf({ placeholder: 'Ask the docs' });
+    const name = () => $(chat, '.mx-chat-composer__box > .mx-field__label')?.textContent;
+    expect(name()).toBe('Ask the docs');
+    chat.reply();
+    expect(area(chat).placeholder).toBe(enStrings.chatQueuePlaceholder);
+    expect(name()).toBe('Ask the docs');
+    chat.placeholder = '';
+    expect(name()).toBe(enStrings.chatPlaceholder);
+  });
+
   it('hides the mode and the model buttons and the meter until they are given', () => {
     const chat = chatOf();
     expect(shown($(chat, '.mx-chat-composer__mode'))).toBe(false);

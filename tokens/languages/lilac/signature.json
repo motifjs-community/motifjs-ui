@@ -339,7 +339,7 @@
         "$value": "{color.selection.bg}"
       },
       "color": {
-        "$value": "{color.fg.primary}"
+        "$value": "{color.selection.fg}"
       },
       "radius": {
         "$value": "{radius.lg}"

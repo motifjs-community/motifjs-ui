@@ -1,4 +1,4 @@
-/* DataGrid. The look binds to data-striped, data-header-buttons and data-selection on the root; to
+/* DataGrid. The look binds to data-striped, data-density, data-header-buttons and data-selection on the root; to
    data-active, data-selected, data-status (new | changed | removed | saving | failed | invalid),
    data-odd, data-loading and data-expanded (master-detail) on each body row (a group row: data-expanded, data-expand, data-locked, --_level); to data-changed, aria-invalid and data-lookup
    (loading | missing) on cells; to
@@ -48,6 +48,12 @@
     min-block-size: 0;
     min-inline-size: 0;
     overflow: hidden;
+  }
+
+  /* Compact (`settings.density`): the grid is a compact density place of its own, so the controls in it are the
+     design language's compact ones, and its rows are as tight as the language has them. */
+  .mx-data-grid[data-density='compact'] {
+    --_row-height: calc(var(--_datagrid-compact-record-height) + var(--_datagrid-compact-row-space));
   }
 
   /* Until the grid's own sheet is in the page, its rows are not shown half laid out. */
@@ -408,6 +414,11 @@
     rotate: var(--_datagrid-group-toggle-rotate-open);
   }
 
+  /* Mirrored, it turns the other way to point the same way: down. */
+  .mx-data-grid__group-row[data-expanded] > :where(.mx-data-grid__group-cell) > :where(.mx-data-grid__group-content) > .mx-data-grid__group-toggle:dir(rtl) > .mx-glyph {
+    rotate: calc(-1 * var(--_datagrid-group-toggle-rotate-open));
+  }
+
   .mx-data-grid__group-row[data-expand='rowClick']:not([data-locked]) {
     cursor: pointer;
   }
@@ -601,6 +612,11 @@
     min-block-size: 0;
   }
 
+  /* Its text is the cell's size, so it does not change size when editing starts. */
+  .mx-field[data-in-cell][data-size] {
+    --_font-size: 1em;
+  }
+
   /* The expand column of master-detail rows: an arrow that turns when the row's details are open. */
   .mx-data-grid__expand {
     display: grid;
@@ -619,6 +635,10 @@
 
   .mx-data-grid__expand-button[aria-expanded='true'] > .mx-glyph {
     rotate: var(--_datagrid-expand-rotate-open);
+  }
+
+  .mx-data-grid__expand-button[aria-expanded='true']:dir(rtl) > .mx-glyph {
+    rotate: calc(-1 * var(--_datagrid-expand-rotate-open));
   }
 
   /* Row drag and drop: the drag icon of a row that can be dragged, the row dragged (dimmed, or a gap

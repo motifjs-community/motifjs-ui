@@ -11,6 +11,11 @@
         calc(2 * var(--_color-box-checker-size)) calc(2 * var(--_color-box-checker-size));
   }
 
+  /* A floating label stands where the hex starts, after the swatch that sits at the start like a button. */
+  .mx-color-box.mx-field[data-label-mode='floating'] > .mx-field__label {
+    inset-inline-start: calc(var(--_field-border-width) + var(--_field-button-inset) + var(--_color-box-swatch-size) + var(--_field-gap));
+  }
+
   .mx-color-box__popup {
     display: grid;
     grid-template-columns: 1fr auto auto;

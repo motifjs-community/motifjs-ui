@@ -38,6 +38,7 @@ export type { ColumnLayout } from './column-layout';
 export type { StickySide } from './sticky-side';
 export type { ColumnResizeMode } from './column-resize-mode';
 export type { GridMode } from './grid-mode';
+export type { GridDensity } from './grid-density';
 export type { GridChanges } from './grid-changes';
 export type { RowChange } from './row-change';
 export type { NewRowOptions } from './new-row-options';

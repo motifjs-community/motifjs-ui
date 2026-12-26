@@ -64,9 +64,10 @@ export default async function ({ page, base, check, axeSource, box }) {
     const at = Number(now?.style.getPropertyValue('--_at'));
     const track = el.querySelector('.mx-scheduler__line-track').getBoundingClientRect();
     const line = now?.getBoundingClientRect();
-    return { left: el.scrollLeft, lines: el.querySelectorAll('.mx-scheduler__now:not([hidden])').length, off: line ? Math.abs(line.left + line.width / 2 - (track.left + at * tick)) : -1, at };
+    return { left: el.scrollLeft, lines: el.querySelectorAll('.mx-scheduler__now:not([hidden])').length, off: line ? Math.abs(line.left + line.width / 2 - (track.left + at * tick)) : -1, at, width: line?.width ?? 0 };
   });
   check('it opens scrolled to today; the now line stands in each row at its time', opened.left > 0 && opened.lines === 7 && opened.off >= 0 && opened.off <= 0.5 && Math.abs(opened.at - (3 * 13 + 3)) < 0.01, JSON.stringify(opened));
+  check('…and it is drawn: as thick as the unit says, not zero wide', opened.width >= 1, JSON.stringify(opened));
 
   // Scrolled down and along: the scale stays at the top, the resource column at the start.
   await scroller.evaluate((el) => {

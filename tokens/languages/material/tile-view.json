@@ -5,7 +5,7 @@
     },
     "tile": {
       "radius": {
-        "$value": "{radius.lg}"
+        "$value": "{radius.md}"
       },
       "bg": {
         "$value": "{color.bg.card}"
@@ -84,7 +84,7 @@
     },
     "ghost": {
       "radius": {
-        "$value": "{radius.lg}"
+        "$value": "{radius.md}"
       },
       "shadow": {
         "$value": "{elevation.popup}"

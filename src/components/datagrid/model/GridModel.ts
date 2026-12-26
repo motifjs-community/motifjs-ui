@@ -11,6 +11,7 @@ import type { GridBuiltInActions } from '../grid-built-in-actions';
 import type { GridColumn } from '../grid-column';
 import type { GridColumnItem } from '../grid-column-item';
 import type { GridFilters } from '../grid-filters';
+import type { GridDensity } from '../grid-density';
 import type { GridLayout } from '../grid-layout';
 import type { GridMode } from '../grid-mode';
 import type { GridRowValidatingEventArgs } from '../grid-row-validating-event-args';
@@ -111,6 +112,7 @@ export class GridModel<T> {
     sort: [],
     page: 0,
     pageSize: DEFAULT_PAGE_SIZE,
+    density: null,
     rowHeight: DEFAULT_ROW_HEIGHT,
     viewport: 0,
     width: 0,
@@ -237,6 +239,7 @@ export class GridModel<T> {
     this.store = props.layoutKey ? new LayoutStore(props.layoutKey, props.layoutStorage) : null;
     const stored = this.settings.get('saveLayout') ? this.store?.read() : null;
     const layout = stored ?? props.layout;
+    this.state.density = layout?.density ?? null;
     this.columns = new ColumnModel(props.columns, layout, this.settings);
     this.columnWindow = new ColumnWindow(this.columns, this.settings);
     for (const field of this.columns.features.keys()) this.tellFeatures(field);
@@ -1496,6 +1499,7 @@ export class GridModel<T> {
   get layout(): GridLayout {
     const layout: GridLayout = { columns: this.columns.toLayout(), sort: this.state.sort.map((s) => ({ ...s })), group: this.groups.items.map((g) => ({ ...g })) };
     if (this.columns.hasBands) layout.bands = this.columns.bandLayout();
+    if (this.state.density) layout.density = this.state.density;
     return layout;
   }
 
@@ -1503,6 +1507,7 @@ export class GridModel<T> {
     this.columns.applyLayout(layout);
     this.setGroup(layout.group ?? this.columnGroups());
     this.setSort(layout.sort ?? []);
+    this.chooseDensity(layout.density ?? null);
     this.keepActiveFieldVisible();
     this.keepLayout();
   }
@@ -1511,8 +1516,23 @@ export class GridModel<T> {
     this.columns.reset();
     this.setGroup(this.columnGroups());
     this.setSort(this.props.sort ?? []);
+    this.chooseDensity(null);
     this.keepActiveFieldVisible();
     this.layoutChanged();
+  }
+
+  /** The density the rows have: the user's choice, else `settings.density`. Reactive. */
+  get density(): GridDensity {
+    return this.state.density ?? this.settings.get('density');
+  }
+
+  /** The user's choice of density (`null`: `settings.density` applies); `byUser` tells it as a change of the layout. */
+  chooseDensity(density: GridDensity | null, byUser = false) {
+    const next = density === 'standard' || density === 'compact' ? density : null;
+    if (next === this.state.density) return;
+    this.state.density = next;
+    this.stateChanged('density');
+    if (byUser) this.layoutChanged();
   }
 
   // Grouping.

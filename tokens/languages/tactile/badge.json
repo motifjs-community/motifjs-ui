@@ -157,10 +157,10 @@
       },
       "subtle-info": {
         "bg": {
-          "$value": "{color.fill.subtle.secondary}"
+          "$value": "{color.info.subtle}"
         },
         "color": {
-          "$value": "{color.fg.primary}"
+          "$value": "{color.info.fg}"
         }
       },
       "subtle-success": {
@@ -219,10 +219,10 @@
       },
       "outline-info": {
         "color": {
-          "$value": "{color.fg.secondary}"
+          "$value": "{color.info.fg}"
         },
         "border-color": {
-          "$value": "{color.fg.secondary}"
+          "$value": "{color.info.fg}"
         }
       },
       "outline-success": {

@@ -14,6 +14,93 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   the waiting ones too. Its text comes from `uiLocale` (`toasterCloseAll`). Off by default.
 - Toast: the close reason `all`, for a toast closed by that button.
 - Toaster and `toast`: `closeAll(position?)` closes only the toasts at a position when given one.
+- Field tokens: the label has `invalid-focus` and `floating-invalid-focus` states (an invalid field with focus; a
+  language that leaves them out keeps the focus colour), and the foot a `floating` state, under a box that holds its
+  label.
+- Docs: a ChatComposer page under AI chat, with the composer on its own, its tools and its whole API, and on the Chat
+  page the members of `ChatToolCall`.
+- DataGrid: `settings.density: 'compact'` fits more rows on the screen in any design language: the grid is a compact
+  density place of its own, so its rows, header, filter row and the controls in them take the language's compact sizes
+  (rows of 32px in fluent, 36px in material, 28px in lilac, lounge and tactile), the text keeping its size. With
+  `densitySelector` the user chooses it, by "Compact rows" in the column menu and at the end of the column list; the
+  choice is part of the layout (`layout.density`, kept by `layoutKey`, taken back by "Reset layout") and comes before
+  the setting. `grid.density` reads it, `GridDensity` is its type, the tokens `datagrid.compact-record-height` and
+  `datagrid.compact-row-space` size the rows, and `uiLocale` has the string `gridCompactRows`.
+
+### Changed
+
+- Fields: two groups of buttons side by side in the box (the clear button, then the arrow of a drop-down or a date box)
+  sit `field.slot.gap` apart, as the buttons of one group do, instead of the box's `field.gap`.
+- NumberBox: the fluent language stacks the spin buttons too, as the other languages do (`spinLayout: 'inline'` still
+  puts them side by side).
+- Close buttons and icon-only buttons take the shape of their design language: square in fluent, round in material, the
+  language's own corner in lilac, lounge and tactile (`button.icon-only-square` is on in every language). The close
+  buttons of Window, Drawer, Sheet and Toast are the language's medium size in fluent (32px) and material (40px), and
+  material's toast close button is a ghost button in the toast's own colours instead of a filled one.
+- Corners and row heights follow the design languages: in material, list rows are 56px with small corners, drop-down
+  rows are menu rows, tiles and timeline cards have medium corners, and the calendar's title, arrows, ranges and today
+  button are round; in fluent, cards have medium corners, a drawer's panel none, list rows are 40px and drop-down rows
+  the medium control height.
+- Material: a field is as tall as a button of its size, 40px at md and 32px at sm; a floating label still makes the box
+  56px, as M3 asks. The glyphs of a field's buttons are 18px (they were 12px), NumberBox's stacked steps sit closer,
+  the help text under a box that holds its label starts where the text does, a switch that is off has the smaller
+  thumb (16px, 24px on, 28px pressed), the buttons in a grid's header are 28px, and DateRangeBox is 22.5rem wide.
+- The info tone has a colour of its own in every language (design system `color.info.*`, with the new `info.fg`):
+  Badge (subtle and outline), Chip, Avatar, a Toast at rest and a message box's glyph take it, instead of the page's
+  greys or the accent. Needs `@motifx-community/design-system` 0.1.0-beta.5.
+- Toggle buttons: a pressed outline or ghost button is filled clearly in fluent, tactile and lounge (Fluent's selected
+  grey, 8%, and 11% under the pointer); it was lighter than an unpressed one under the pointer.
+- DataGrid: in fluent and material the rows follow the page's density, as the controls do: under a compact page they
+  are 36px in fluent (44px otherwise) and 48px in material (56px otherwise).
+- DataGrid: a selected row takes the selection colours in material, and a tint of the accent over them in tactile and
+  lounge, where the selection fill alone was hardly apart from the row.
+- Lounge and tactile fields: the underline look is a line in the strong stroke, without the sunken shadow, and the
+  outline look has a strong bottom edge.
+- Gallery: the dots of the other pictures are the secondary text colour at 40% in fluent, material, lilac and lounge.
+- Lounge: the speed dial's actions have the shadow of their labels.
+- The scheduler's today badge is 32px in fluent, lilac, lounge and tactile (two-digit dates filled it), slider tick
+  labels have room in lilac, lounge and tactile, fluent's code cells are 8px apart, and the large accordion header is
+  56px in fluent (it was smaller than the medium one) and 64px in material.
+
+### Fixed
+
+- ChatComposer: its box is named by the placeholder, or the kit's “Message”, and keeps that name while a reply is
+  written; it had no name of its own, and screen readers read its hint, which then says it queues.
+- ComboBox, TagBox and the other fields with a drop-down list: opened the first time near the bottom of the window, the
+  list opened downward, squeezed into the little room there, and only from the second time on the side with room. The
+  popup was measured before its options were drawn; it is now placed again once they are, before the page is painted,
+  and whenever its content changes size while it is open (items that load, a picture). A popup that scrolls keeps its
+  scroll when it is placed again.
+- Submenus (and any popup opened beside its anchor, lined up at an edge): the first row stands level with the item that
+  opened it, not the popup's frame; it sat the popup's padding and border lower.
+- Toolbar: the "more" menu draws a line between the moved buttons of two groups also when the separator between them
+  stays on the bar.
+- Pagination: `showInfo: false` is kept in the full look (the info showed there anyway). Given only `pageCount`, the info
+  says "Page 2 of 7" instead of counting 0 items (`uiLocale` string `pagerPageOf`).
+- ComboBox and the other drop-down lists: a long list opens with the chosen item in view in a design that leaves room
+  between the rows (fluent); the room was left out of a row's height.
+- Scheduler: the current-time line of the timeline views was drawn 0 pixels wide.
+- Right to left: the open group and detail arrows of DataGrid point down (they pointed up), PivotGrid's expand arrows
+  are mirrored, and so are the arrows of Gallery, Timeline and the Splitter's fold buttons.
+- Stepper: a done step that is disabled shows its check (`stepper.mark` has a `disabled` state) and a disabled label.
+- ChatComposer: its text area keeps no room for a floating label it does not have (material).
+- FileUploader: the select button is as wide as its content, not stretched over the box.
+- Material: an invalid filled field is marked by its bottom line only, as M3 does, instead of a red frame, and its label
+  keeps the error colour while it has focus.
+- TextArea: under a floating label, its first line stands where a one-line field's text does, resizable or not; it
+  sat 16px lower. Empty, its label rests on that line; it stood 11px below it.
+- FormLayout: a check box or a switch beside fields whose label floats stands in the middle of their taller box;
+  in material it stood 8px high.
+- ColorBox: a floating label stands where the hex starts, after the swatch.
+- DataGrid: an editor in a cell writes at the cell's size; in material the text grew from 14px to 16px when editing
+  started.
+- High contrast: lilac's filled fields have a frame, lilac's code cells and signature pad write in the selection's text
+  colour, material's pressed toggle buttons too, and a selected grid row under the pointer keeps its fill.
+- Lilac: the split button draws its divider on accent and danger.
+- Right to left: a field's prefix and suffix keep their own order ("https://" stayed "//:https").
+- DateRangeBox: under a floating label, the end date and the separator stand on the start date's line.
+- DateRangeBox: the two dates share the box alike, and the clear button stands after the end date; the end date was cut
+  short by the separator and the clear button.
 
 ## [0.1.0-beta.32] - 2026-12-21
 

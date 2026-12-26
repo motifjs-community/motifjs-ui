@@ -145,4 +145,9 @@
     .mx-splitter__bar[data-dragging] {
         --_line: var(--_splitter-active-width);
     }
+
+    /* Right to left, the first pane is on the right: a fold arrow points the way its pane goes. */
+    .mx-splitter__fold-glyph:dir(rtl) {
+        scale: -1 1;
+    }
 }

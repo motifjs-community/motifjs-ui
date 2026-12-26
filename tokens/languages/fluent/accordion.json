@@ -13,7 +13,7 @@
     "height": {
       "sm": { "$value": "{control.height.sm}" },
       "md": { "$value": {"value": 3, "unit": "rem"} },
-      "lg": { "$value": "{control.height.lg}" }
+      "lg": { "$value": {"value": 3.5, "unit": "rem"} }
     },
     "padding": {
       "sm": { "$value": "{control.padding.sm}" },

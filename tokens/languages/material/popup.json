@@ -44,14 +44,14 @@
       }
     },
     "list": {
-      "item-height": { "$value": "{list.item-height}" },
+      "item-height": { "$value": "{menu.item-height}" },
       "container": {
         "margin": { "$value": "{list.container.margin}" },
         "padding-block": { "$value": "0px" },
         "padding-inline": { "$value": "{space.1}" }
       },
       "item": {
-        "radius": { "$value": "{list.item.radius}" }
+        "radius": { "$value": "{menu.item.radius}" }
       }
     },
     "list-box-space": {

@@ -54,12 +54,13 @@
         }
       },
       "mark": {
-        "$description": "The glyph in the indicator of a completed step (`done`) or of one with an error (`error`): `icon` its shape, `bg` its colour.",
+        "$description": "The glyph in the indicator of a completed step (`done`) or of one with an error (`error`): `icon` its shape, `bg` its colour; `disabled` on a step that cannot be reached.",
         "selector": ".mx-stepper__mark",
         "defaults": { "size": "calc(var(--_size) * 0.6)" },
         "states": {
           "done": ".mx-stepper__mark[data-status='done']",
-          "error": ".mx-stepper__mark[data-status='error']"
+          "error": ".mx-stepper__mark[data-status='error']",
+          "disabled": ".mx-stepper__step[aria-disabled='true'] .mx-stepper__mark"
         }
       },
       "label": {

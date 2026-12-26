@@ -51,7 +51,7 @@
     },
     "close": {
       "variant": { "$value": "ghost" },
-      "size": { "$value": "sm" },
+      "size": { "$value": "md" },
       "face": {
         "bg": { "$value": "{button.face.bg}" },
         "hover": {
@@ -135,7 +135,7 @@
     },
     "icon": {
       "size": { "$value": "{icon.size.md}" },
-      "color": { "$value": "{color.accent.solid}" },
+      "color": { "$value": "{color.info.solid}" },
       "success": {
         "color": { "$value": "{color.success.fg}" }
       },

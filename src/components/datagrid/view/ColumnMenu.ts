@@ -84,7 +84,7 @@ export class ColumnMenu<T> {
     }
     this.anchor = anchor;
     put(this.list, 'aria-label', this.grid.text('gridColumnChooser'));
-    this.list.setItems(this.columnItems());
+    this.list.setItems([...this.columnItems(), { ...this.densityItem(), beginGroup: true, data: KEEP_OPEN }]);
     this.popup.open(anchor, { toggle: anchor, returnFocus: anchor });
     this.list.focusItem('first');
   }
@@ -206,6 +206,17 @@ export class ColumnMenu<T> {
     if (changed) grid.layoutChanged();
   }
 
+  /** "Compact rows": the user's choice of density, kept in the layout (`densitySelector`). */
+  private densityItem(): MenuItem {
+    const { grid } = this;
+    return {
+      text: () => grid.text('gridCompactRows'),
+      visible: () => grid.settings.get('densitySelector'),
+      checked: () => grid.density === 'compact',
+      click: () => grid.chooseDensity(grid.density === 'compact' ? 'standard' : 'compact', true),
+    };
+  }
+
   /** The header filter of the column, under the header the menu was opened for. */
   private openHeaderFilter(field: string) {
     if (this.anchor) this.host.openHeaderFilter(field, this.anchor);
@@ -274,7 +285,8 @@ export class ColumnMenu<T> {
       click: done(() => this.hide(field, true)),
     };
     const reset: MenuItem[] = [{ text: t('gridResetLayout'), visible: () => grid.settings.get('layoutReset'), click: () => grid.resetLayout() }];
-    if (band) return this.grouped([pins, [moveItem, hideItem], [columns], reset]);
+    const density = this.densityItem();
+    if (band) return this.grouped([pins, [moveItem, hideItem], [columns, density], reset]);
     return this.grouped([
       [
         { text: t('gridSortAscending'), visible: can('sortable'), enabled: () => (grouped() ? grid.groups.dirOf(field) !== 'asc' : !(sorted()?.dir === 'asc' && only())), click: sort('asc') },
@@ -313,7 +325,7 @@ export class ColumnMenu<T> {
         { text: t('gridResizeColumn'), visible: can('resizable'), click: () => this.host.startAdjust('resize', field) },
         hideItem,
       ],
-      [columns],
+      [columns, density],
       reset,
     ]);
   }

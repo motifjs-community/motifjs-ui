@@ -93,7 +93,7 @@
 
 @layer mx.components {
   [data-design-language="fluent"], :where([data-design-language="fluent"]) :is([data-theme], [data-density]) {
-    --mx-list-item-height: 2.25rem;
+    --mx-list-item-height: 2.5rem;
     --mx-field-label-gap: var(--mx-space-2);
     --mx-field-label-font-weight: var(--mx-font-weight-regular);
   }
@@ -108,9 +108,9 @@
 
 @layer mx.components {
   [data-design-language="material"], :where([data-design-language="material"]) :is([data-theme], [data-density]) {
+    --mx-list-item-height: 3.5rem;
     --mx-sheet-peek-height: 3.5rem;
     --mx-field-gap: var(--mx-space-4);
     --mx-field-label-font-weight: var(--mx-font-weight-regular);
-    --mx-list-item-height: var(--mx-space-12);
   }
 }

@@ -34,6 +34,8 @@ export const DEFAULT_SETTINGS: GridSettings = {
   layoutReset: true,
   tooltips: true,
   striped: false,
+  density: 'standard',
+  densitySelector: false,
   rowCount: true,
   pager: true,
   actionsColumn: true,

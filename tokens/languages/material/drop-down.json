@@ -48,7 +48,7 @@
       }
     },
     "chevron": {
-      "size": { "$value": "{glyph.size}" },
+      "size": { "$value": "{field.glyph.size}" },
       "color": { "$value": "{color.fg.secondary}" },
       "icon": { "$value": "chevron-down" },
       "open": {
@@ -59,7 +59,7 @@
       }
     },
     "spinner": {
-      "size": { "$value": "{glyph.size}" },
+      "size": { "$value": "{field.glyph.size}" },
       "color": { "$value": "{color.fg.secondary}" }
     },
     "spinner-shape": {

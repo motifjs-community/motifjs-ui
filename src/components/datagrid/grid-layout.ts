@@ -1,6 +1,7 @@
 import type { data } from '@motifx-community/data';
 import type { BandLayout } from './band-layout';
 import type { ColumnLayout } from './column-layout';
+import type { GridDensity } from './grid-density';
 
 /**
  * The column order, widths, visibility, sticky sides, sort order and grouping. Read it from
@@ -17,4 +18,6 @@ export interface GridLayout {
   sort: data.SortItem[];
   /** The grouped columns in order, with the order of their groups. When omitted, the columns' `groupIndex` applies. */
   group?: data.GroupItem[];
+  /** The density the user chose (`densitySelector`). When omitted, `settings.density` applies. */
+  density?: GridDensity;
 }

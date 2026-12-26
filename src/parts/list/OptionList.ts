@@ -1,7 +1,7 @@
 import { onLookChanged } from '../../core/look-watch';
 import { Component, createSignal, Emitter, untracked, type ComponentBase, type Event as MotifEvent, type Signal } from '@motifx/core';
 import { glyphPart, loose, part, partBefore, removePart } from '../../core/draw-parts';
-import { boxOf, measure, onLayout, reveal } from '../../core/measure';
+import { boxOf, measure, onLayout, reveal, styleOf } from '../../core/measure';
 import { css, flag, mark, put, text as writeText } from '../../core/part-writes';
 import { showIcon } from '../../core/show-icon';
 import type { IconSource } from '../../core/icon-source';
@@ -416,11 +416,13 @@ export class OptionList<T = unknown> extends Component<HTMLDivElement> {
     measure(this, this.readView, this.layOut);
   }
 
+  // A row's height is the step from one row to the next: with the room a design leaves between them (`list.container.gap`).
   private readonly readView = () => {
     const box = boxOf(this);
     const first = this.shown[0];
     const option = first && this.partsOf.get(first);
-    return { top: box.scrollTop, view: box.clientHeight, row: option ? boxOf(option.row).height : 0 };
+    const gap = option ? parseFloat(styleOf(this, ['row-gap'])['row-gap']) || 0 : 0;
+    return { top: box.scrollTop, view: box.clientHeight, row: option ? boxOf(option.row).height + gap : 0 };
   };
 
   private readonly layOut = (read: { top: number; view: number; row: number }) => {

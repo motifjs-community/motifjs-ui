@@ -1021,10 +1021,10 @@
     white-space: nowrap;
   }
 
+  /* Its thickness is the unit's (`scheduler.now`, turned on a timeline). */
   .mx-scheduler__line-layer > .mx-scheduler__now {
     inset-block: 0;
     inset-inline-start: calc(var(--_tick) * var(--_at, 0));
-    inline-size: auto;
     translate: -50% 0;
   }
 

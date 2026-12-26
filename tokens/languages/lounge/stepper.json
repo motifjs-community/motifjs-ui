@@ -190,6 +190,11 @@
         "bg": {
           "$value": "{color.danger.fg}"
         }
+      },
+      "disabled": {
+        "bg": {
+          "$value": "{color.fg.disabled}"
+        }
       }
     },
     "label": {
@@ -201,6 +206,11 @@
       "error": {
         "color": {
           "$value": "{color.danger.fg}"
+        }
+      },
+      "disabled": {
+        "color": {
+          "$value": "{color.fg.disabled}"
         }
       }
     },

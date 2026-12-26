@@ -115,7 +115,8 @@ describe('DataGrid selection', () => {
       'indicator-color': tokens.indicator.bg.$value,
     };
     expect(roles).toEqual({
-      selected: '{color.selection.bg}',
+      // A touch of the accent over the selection fill, so a selected row reads against the surface around it.
+      selected: 'color-mix(in srgb, {color.accent.solid} 14%, {color.selection.bg})',
       'selected-text': '{color.selection.fg}',
       'selected-border': '{color.selection.border}',
       'selected-border-width': '{selection.border-width}',

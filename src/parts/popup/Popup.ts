@@ -2,7 +2,7 @@ import { Component, ComponentBase, Emitter, type Event as MotifEvent } from '@mo
 import { Control } from '../../core/control';
 import { focusGoesInto, focusOn, holdsFocus } from '../../core/focus';
 import type { FocusMark } from '../../core/focus-mark';
-import { isInPage, rectOf, sameWindow, type Point } from '../../core/measure';
+import { isInPage, onLayout, rectOf, sameWindow, scrollOf, scrollTo, type Point } from '../../core/measure';
 import { windowOf } from '../../core/page-documents';
 import { placeOnPage } from '../../core/page-layer';
 import { onDocument, onWindow } from '../../core/window-events';
@@ -78,6 +78,11 @@ export class Popup extends Component<HTMLDivElement> {
     this.motif.on('keydown', (_, e) => this.onKeyDown(e));
     this.motif.on('focusout', (_, e) => this.onFocusOut(e));
     this.motif.on('click', (_, e) => e.stopPropagation());
+    // Content drawn after it opened (its first options, items that loaded, a picture) gives it another size: placed
+    // again, it opens on the side with room for what it shows now.
+    onLayout(this, 'size', () => {
+      if (this.anchor) this.schedule();
+    });
     this.motif.setDisposable(() => {
       this.stopFollowing();
       this.closedEmitter.dispose();
@@ -132,6 +137,9 @@ export class Popup extends Component<HTMLDivElement> {
       ];
     }
     this.place();
+    // What its owner wrote into it just before opening (the options of a list opened the first time) is drawn with
+    // the next reactive update, before the page is painted: placed again then, it opens on the side with room for it.
+    queueMicrotask(() => this.place());
   }
 
   close(reason: PopupCloseReason = 'code'): void {
@@ -153,7 +161,11 @@ export class Popup extends Component<HTMLDivElement> {
       this.close('code');
       return;
     }
+    // Placing measures it at its full height for a moment, which takes a popup that scrolls back to its top: it keeps
+    // where it was scrolled (a long menu placed again after it opened, or when its content changes size).
+    const scrolled = scrollOf(this);
     placeBeside(this, this.anchor, this.placement, this.matchWidth, this.from);
+    if (scrolled.top || scrolled.start) scrollTo(this, scrolled);
   }
 
   private stopFollowing(): void {

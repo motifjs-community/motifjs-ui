@@ -7,7 +7,7 @@
     "close-button": {
       "variant": { "$value": "ghost" },
       "tone": { "$value": "standard" },
-      "size": { "$value": "sm" }
+      "size": { "$value": "md" }
     },
     "list-box": {
       "border-width": { "$value": "0px" },
@@ -61,19 +61,19 @@
       },
       "start": {
         "border-end-width": { "$value": "{border.width.1}" },
-        "radius-end": { "$value": "{radius.lg}" }
+        "radius-end": { "$value": "{radius.none}" }
       },
       "end": {
         "border-start-width": { "$value": "{border.width.1}" },
-        "radius-start": { "$value": "{radius.lg}" }
+        "radius-start": { "$value": "{radius.none}" }
       },
       "top": {
         "border-bottom-width": { "$value": "{border.width.1}" },
-        "radius-bottom": { "$value": "{radius.lg}" }
+        "radius-bottom": { "$value": "{radius.none}" }
       },
       "bottom": {
         "border-top-width": { "$value": "{border.width.1}" },
-        "radius-top": { "$value": "{radius.lg}" }
+        "radius-top": { "$value": "{radius.none}" }
       }
     },
     "header": {

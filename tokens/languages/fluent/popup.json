@@ -44,7 +44,7 @@
       }
     },
     "list": {
-      "item-height": { "$value": "{list.item-height}" },
+      "item-height": { "$value": "{control.height.md}" },
       "container": {
         "margin": { "$value": "{list.container.margin}" },
         "padding-block": { "$value": "{list.container.padding-block}" },

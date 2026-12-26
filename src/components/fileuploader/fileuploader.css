@@ -14,6 +14,11 @@
         padding: var(--_file-uploader-zone-padding);
     }
 
+    /* The select button is the field's control, but a button: as wide as its text, not stretched over the box. */
+    .mx-file-uploader > :where(.mx-field__body) > :where(.mx-field__box) > .mx-file-uploader__select {
+        flex: none;
+    }
+
     .mx-file-uploader__select,
     .mx-file-uploader__upload {
         display: inline-flex;

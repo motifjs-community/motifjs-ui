@@ -1,7 +1,9 @@
 {
   "datagrid": {
-    "record-height": { "$value": {"value": 2.5, "unit": "rem"} },
+    "record-height": { "$value": "{control.height.lg}" },
     "row-space": { "$value": "{space.1}" },
+    "compact-record-height": { "$value": {"value": 2, "unit": "rem"} },
+    "compact-row-space": { "$value": "0px" },
     "cell-inset": { "$value": "{control.padding.sm}" },
     "icon-size": { "$value": "{icon.size.sm}" },
     "button-size": { "$value": "{control.height.sm}" },

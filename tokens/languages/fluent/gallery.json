@@ -163,7 +163,7 @@
         "$value": "{radius.full}"
       },
       "bg": {
-        "$value": "{color.fill.control.tertiary}"
+        "$value": "color-mix(in srgb, {color.fg.secondary} 40%, transparent)"
       },
       "color": {
         "$value": "{color.fg.primary}"

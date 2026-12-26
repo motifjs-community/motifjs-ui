@@ -104,7 +104,8 @@ export const GROUPS = [
     title: 'AI chat',
     section: 'Components',
     pages: [
-      { id: 'chat', label: 'Chat', title: 'Chat', path: '/chat', related: ['markdown', 'scrollview', 'textarea'] },
+      { id: 'chat', label: 'Chat', title: 'Chat', path: '/chat', related: ['chatcomposer', 'markdown', 'scrollview'] },
+      { id: 'chatcomposer', label: 'ChatComposer', title: 'ChatComposer', path: '/chatcomposer', related: ['chat', 'textarea', 'chip'] },
       { id: 'markdown', label: 'Markdown', title: 'Markdown', path: '/markdown', related: ['chat', 'card', 'scrollview'] },
     ],
   },

@@ -50,8 +50,8 @@
       }
     },
     "close": {
-      "variant": { "$value": "solid" },
-      "size": { "$value": "sm" },
+      "variant": { "$value": "ghost" },
+      "size": { "$value": "md" },
       "face": {
         "bg": { "$value": "{button.face.bg}" },
         "hover": {
@@ -70,23 +70,23 @@
           "border-color": { "$value": "{button.face.outline.border-color}" }
         },
         "ghost": {
-          "color": { "$value": "{button.face.ghost.color}" }
+          "color": { "$value": "{color.bg.canvas}" }
         },
         "outline-hover": {
           "color": { "$value": "{button.face.outline-hover.color}" },
           "bg": { "$value": "{button.face.outline-hover.bg}" }
         },
         "ghost-hover": {
-          "color": { "$value": "{button.face.ghost-hover.color}" },
-          "bg": { "$value": "{button.face.ghost-hover.bg}" }
+          "color": { "$value": "{color.bg.canvas}" },
+          "bg": { "$value": "color-mix(in srgb, {color.bg.canvas} 8%, transparent)" }
         },
         "outline-pressed": {
           "color": { "$value": "{button.face.outline-pressed.color}" },
           "bg": { "$value": "{button.face.outline-pressed.bg}" }
         },
         "ghost-pressed": {
-          "color": { "$value": "{button.face.ghost-pressed.color}" },
-          "bg": { "$value": "{button.face.ghost-pressed.bg}" }
+          "color": { "$value": "{color.bg.canvas}" },
+          "bg": { "$value": "color-mix(in srgb, {color.bg.canvas} 10%, transparent)" }
         },
         "focus": {
           "image": { "$value": "{button.face.focus.image}" }
@@ -122,7 +122,7 @@
     },
     "icon": {
       "size": { "$value": "{icon.size.md}" },
-      "color": { "$value": "{color.bg.canvas}" },
+      "color": { "$value": "{color.info.subtle}" },
       "success": {
         "color": { "$value": "{color.success.subtle}" }
       },

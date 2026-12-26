@@ -255,6 +255,24 @@ describe('Toolbar', () => {
     expect(moreFace(t).getAttribute('aria-label')).toBe('Diğer seçenekler');
   });
 
+  it('parts the moved groups in the "more" menu with a line, also where their separator stays on the bar', async () => {
+    const items: ToolbarItem[] = [
+      { text: 'Bold' },
+      { text: 'Underline', overflow: 'always' },
+      { type: 'separator' },
+      { text: 'Align left', overflow: 'always' },
+      { text: 'Publish', overflow: 'never' },
+    ];
+    const t = new Toolbar({ items });
+    page(t);
+    await settle();
+    // The separator stays between Bold and Publish.
+    expect(t.controlOf(items[2])!.element.hasAttribute('data-overflowed')).toBe(false);
+    moreFace(t).click();
+    const menu = more(t)!.querySelector('.mx-menu')!;
+    expect(Array.from(menu.children).map((el) => (el.classList.contains('mx-menu__separator') ? '|' : name(el)))).toEqual(['Underline', '|', 'Align left']);
+  });
+
   it('keeps a button\'s tone on its item in the "more" menu', async () => {
     let t!: Toolbar;
     page(

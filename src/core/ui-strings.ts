@@ -55,6 +55,8 @@ export interface UiStrings {
   ratingNone: string;
   /** A pagination's page sizes. The grid's pager uses rows (`gridPageSize`). */
   pagerPageSize: string;
+  /** A pagination's place when only its pages are given, not its items. */
+  pagerPageOf: string;
   breadcrumb: string;
   /** The button of a breadcrumb's pages that do not fit. */
   breadcrumbMore: string;
@@ -118,6 +120,7 @@ export interface UiStrings {
   gridHideColumn: string;
   gridColumns: string;
   gridResetLayout: string;
+  gridCompactRows: string;
   gridSortedAscending: string;
   gridSortedDescending: string;
   gridSortCleared: string;

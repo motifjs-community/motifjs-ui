@@ -103,6 +103,7 @@ const LOAD: Record<PageId, () => Promise<unknown>> = {
   skeleton: () => import('../pages/skeleton/SkeletonPage'),
   markdown: () => import('../pages/markdown/MarkdownPage'),
   chat: () => import('../pages/chat/ChatPage'),
+  chatcomposer: () => import('../pages/chatcomposer/ChatComposerPage'),
   radiogroup: () => import('../pages/radiogroup/RadioGroupPage'),
   dropdown: () => import('../pages/dropdown/DropDownPage'),
   combobox: () => import('../pages/combobox/ComboBoxPage'),

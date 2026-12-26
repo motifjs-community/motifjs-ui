@@ -169,6 +169,14 @@
           "$value": "{color.accent.on-subtle}"
         }
       },
+      "info": {
+        "bg": {
+          "$value": "{color.info.subtle}"
+        },
+        "color": {
+          "$value": "{color.info.fg}"
+        }
+      },
       "success": {
         "bg": {
           "$value": "{color.success.subtle}"

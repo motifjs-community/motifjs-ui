@@ -33,6 +33,7 @@ export class LayoutStore {
       const kept: StoredLayout = { columns, sort, group, filters: isObject(value.filters) ? (value.filters as StoredLayout['filters']) : {}, searchText: typeof value.searchText === 'string' ? value.searchText : '' };
       if (Array.isArray(value.bands)) kept.bands = value.bands.filter((b): b is NonNullable<StoredLayout['bands']>[number] => isObject(b) && typeof b.name === 'string');
       if (typeof value.pageSize === 'number' && value.pageSize >= 0) kept.pageSize = value.pageSize;
+      if (value.density === 'standard' || value.density === 'compact') kept.density = value.density;
       if (isObject(value.filterValue) && data.isFilterExpression(value.filterValue)) kept.filterValue = value.filterValue;
       if (typeof value.filterEnabled === 'boolean') kept.filterEnabled = value.filterEnabled;
       return kept;

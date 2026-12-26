@@ -386,7 +386,7 @@
         "$value": "{radius.lg}"
       },
       "color": {
-        "$value": "{color.fg.primary}"
+        "$value": "{color.selection.fg}"
       },
       "border-width": {
         "$value": {

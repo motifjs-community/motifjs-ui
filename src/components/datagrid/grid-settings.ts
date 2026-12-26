@@ -5,6 +5,7 @@ import type { GridCellExtendKeys } from './grid-cell-extend-keys';
 import type { GridCellSummaryItem } from './grid-cell-summary-item';
 import type { GridRowExtendKeys } from './grid-row-extend-keys';
 import type { GridDateInterval } from './grid-date-interval';
+import type { GridDensity } from './grid-density';
 
 /**
  * Every grid feature that can be enabled or disabled. Set them through the `settings` prop, each as a
@@ -52,6 +53,14 @@ export interface GridSettings extends ColumnFeatures {
   tooltips: boolean;
   /** Alternate row background. The default is `false`. */
   striped: boolean;
+  /**
+   * How tight the rows are: `'standard'` follows the page's density, `'compact'` makes the rows, the header and the
+   * controls in them as tight as the design language has them, for more rows on the screen. The user's own choice
+   * (`densitySelector`) is kept in the layout and comes first. The default is `'standard'`.
+   */
+  density: GridDensity;
+  /** "Compact rows" in the column menu and the column list, for the user to choose the density. The default is `false`. */
+  densitySelector: boolean;
   /** Row count in the bottom bar. The default is `true`. */
   rowCount: boolean;
   /**

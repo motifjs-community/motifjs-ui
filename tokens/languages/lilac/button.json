@@ -4,7 +4,7 @@
     "tone": { "$value": "standard" },
     "size": { "$value": "md" },
     "press-offset": { "$value": "{control.press.offset}" },
-    "icon-only-square": { "$value": 0 },
+    "icon-only-square": { "$value": 1 },
     "spinner-duration": { "$value": {"value": 1080, "unit": "ms"} },
     "font-size": {
       "sm": { "$value": "{font.size.caption}" },
@@ -306,10 +306,10 @@
       "width": { "$value": "{border.width.1}" },
       "bg": { "$value": "{color.stroke.control.default}" },
       "accent": {
-        "bg": { "$value": "{color.stroke.on-accent-bottom}" }
+        "bg": { "$value": "color-mix(in srgb, {color.accent.on-solid} 35%, transparent)" }
       },
       "danger": {
-        "bg": { "$value": "{color.stroke.on-accent-bottom}" }
+        "bg": { "$value": "color-mix(in srgb, {color.danger.on-solid} 35%, transparent)" }
       },
       "outline": {
         "bg": { "$value": "{color.stroke.control.strong}" }

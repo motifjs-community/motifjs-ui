@@ -340,13 +340,15 @@ export class Pagination extends Control<HTMLElement, PaginationProps> {
     if (this.sizeList.items.length !== items.length || this.sizeList.items.some((item, i) => item !== items[i])) this.sizeList.items = items;
     handOver(this.sizeList, this.size as number | null);
 
-    kept(this.info, this.peekProperty('showInfo') !== false);
-    // Hidden, not taken away, in the compact look: its text stays readable.
-    kept(this.info, !compact);
-    const total = Number(this.peekProperty('total')) || 0;
+    // Hidden, not taken away, in the compact look and when it is not asked for: its text stays readable.
+    kept(this.info, this.peekProperty('showInfo') !== false && !compact);
+    const given = this.peekProperty('total');
+    const total = Number(given) || 0;
     const own = this.peekProperty<string>('infoText');
     const values = { page: n(page), count: n(count), total: n(total) };
-    text(this.info, own ? fillTemplate(own, values) : uiLocale.text('gridPageOf', { page: n(page), count: n(count), total }));
+    // Only pages given (`pageCount`): no count of items to tell.
+    const told = given === undefined || given === null ? uiLocale.text('pagerPageOf', { page: n(page), count: n(count) }) : uiLocale.text('gridPageOf', { page: n(page), count: n(count), total });
+    text(this.info, own ? fillTemplate(own, values) : told);
 
     const navigation = this.peekProperty('showNavigation') !== false;
     const stepLook = (b: Button, hint: string, enabled: boolean) => {

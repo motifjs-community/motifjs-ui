@@ -144,7 +144,7 @@
         "border-color": { "$value": "{color.stroke.control.default}" }
       },
       "filled": {
-        "border-color": { "$value": {"colorSpace": "srgb", "components": [0,0,0], "alpha": 0} }
+        "border-color": { "$value": "{color.stroke.control.edge}" }
       },
       "filled-focus": {
         "border-color": { "$value": "{color.accent.solid}" },

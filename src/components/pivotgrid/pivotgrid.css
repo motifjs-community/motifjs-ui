@@ -188,6 +188,15 @@
     rotate: var(--_pivotgrid-expand-rotate-open);
   }
 
+  /* Right to left the closed arrow points to the start, and turns the other way to point down. */
+  .mx-pivot-grid__expand-icon:dir(rtl) {
+    scale: -1 1;
+  }
+
+  .mx-pivot-grid__header[aria-expanded='true'] > .mx-pivot-grid__expand > .mx-pivot-grid__expand-icon:dir(rtl) {
+    rotate: calc(-1 * var(--_pivotgrid-expand-rotate-open));
+  }
+
   /* While the pointer draws a cell range, no text is selected. */
   .mx-pivot-grid__viewport[data-selecting] {
     user-select: none;

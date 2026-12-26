@@ -126,4 +126,9 @@
         align-items: center;
         gap: var(--_gallery-indicator-gap);
     }
+
+    /* Right to left, previous is on the right: the arrows point the way they go. */
+    .mx-gallery__arrow:dir(rtl) {
+        scale: -1 1;
+    }
 }

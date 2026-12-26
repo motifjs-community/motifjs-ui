@@ -1,5 +1,6 @@
 import { ApiTable, Example, Rich, Section } from '../../shared/doc';
 import { withOrders } from './code';
+import Density from './examples/Density';
 import Events from './examples/Events';
 import KeepLayout from './examples/KeepLayout';
 import RuntimeColumns from './examples/RuntimeColumns';
@@ -20,6 +21,7 @@ const SETTINGS = [
   ['columnChooser, layoutReset', '`true`', 'The column list and “Reset layout” in the column menu.'],
   ['columnChooserButton', '`false`', 'A toolbar button that opens the column list (while `columnChooser` is on).'],
   ['tooltips, striped, rowCount', '`true`, `false`, `true`', 'The full text of a clipped cell, stripes, and the row count.'],
+  ['density, densitySelector', "`'standard'`, `false`", 'How tight the rows are (`compact`), and “Compact rows” in the column menu and the column list for the user to choose. See [Density](/datagrid/layout#density).'],
   ['pager', '`true`', 'The pager in paged mode. `auto` shows it only when there is more than one page.'],
   ['actionsColumn, actionsPosition, actionsSticky, actionsWidth', "`true`, `'end'`, `true`, `'auto'`", "The actions column, at the start or the end, pinned to its edge or scrolling with the rows, and its width: `'auto'` is as wide as the buttons of its rows, 140 pixels at most; a number is a width in pixels."],
   ['actionsLocation, actionsTarget, actionsDisplay', "`'row'`, `'auto'`, `'auto'`", 'Where actions appear (the row, the toolbar or the bottom bar), which rows the bars act on, and whether to use buttons or a menu only. See [Row actions](/datagrid/editing#actions).'],
@@ -152,6 +154,31 @@ export default function DataGridLayoutPage() {
         <Example files={withOrders('RuntimeColumns.tsx')} stack>
           <RuntimeColumns />
         </Example>
+      </Section>
+
+      <Section anchor="density" title="Density">
+        <p>
+          <Rich text="`settings.density: 'compact'` fits more rows on the screen: the grid becomes a compact density place of its own, as `data-density='compact'` makes a part of a page, so the rows, the header, the filter row and the controls in them (check boxes, buttons, the editors of the cells) take the design language's compact sizes, whatever the density of the page. The text keeps its size. `'standard'`, the default, follows the page's density. `grid.density` says which one the rows have." />
+        </p>
+        <p>
+          <Rich text="With `densitySelector`, the user chooses: “Compact rows” in a column's menu, and at the end of the column list. The choice is part of the layout (`layout.density`): it comes before `settings.density`, is saved with `layoutKey` and reported by `onLayoutChange`, and “Reset layout” takes it back." />
+        </p>
+        <Example files={withOrders('Density.tsx')} stack>
+          <Density />
+        </Example>
+        <ApiTable
+          head={['Design language', 'Row (standard)', 'Row (page compact)', 'Row (grid compact)']}
+          rows={[
+            ['Fluent', '44', '36', '32'],
+            ['Material', '56', '48', '36'],
+            ['Lilac', '40', '36', '28'],
+            ['Lounge', '40', '32', '28'],
+            ['Tactile', '36', '28', '28'],
+          ]}
+        />
+        <p>
+          <Rich text="The heights are in pixels, at the default font size. A grid's compact rows come from the tokens `datagrid.compact-record-height` and `datagrid.compact-row-space`." />
+        </p>
       </Section>
 
       <Section anchor="layout" title="Persisting the layout">

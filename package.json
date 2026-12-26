@@ -77,7 +77,7 @@
   },
   "peerDependencies": {
     "@motifx-community/data": "^0.1.0-beta.6",
-    "@motifx-community/design-system": "^0.1.0-beta.4",
+    "@motifx-community/design-system": "^0.1.0-beta.5",
     "@motifx-community/i18n": "^0.1.0-beta.1",
     "@motifx/core": "^2.0.0",
     "exceljs": "^4.4.0",

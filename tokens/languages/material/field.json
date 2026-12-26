@@ -14,7 +14,7 @@
     "label-font-size": { "$value": "1em" },
     "icon-size": { "$value": {"value": 1.5, "unit": "rem"} },
     "button-inset": { "$value": "{space.1}" },
-    "floating-height": { "$value": "{control.height.lg}" },
+    "floating-height": { "$value": {"value": 3.5, "unit": "rem"} },
     "floating-font-size": { "$value": "{font.size.caption}" },
     "floating-label-inset": { "$value": "0px" },
     "floating-label-height": { "$value": "calc({field.floating-height} / 2)" },
@@ -27,8 +27,8 @@
       "lg": { "$value": "{font.size.body-large}" }
     },
     "height": {
-      "sm": { "$value": "{control.height.md}" },
-      "md": { "$value": "{control.height.lg}" },
+      "sm": { "$value": "{control.height.sm}" },
+      "md": { "$value": "{control.height.md}" },
       "lg": { "$value": "{control.height.lg}" }
     },
     "padding": {
@@ -116,7 +116,7 @@
         "border-bottom-color": { "$value": "{color.accent.solid}" }
       },
       "filled-invalid": {
-        "border-color": { "$value": "{color.danger.solid}" }
+        "border-bottom-color": { "$value": "{color.danger.solid}" }
       },
       "filled-readonly": {
         "border-bottom-color": { "$value": "{color.stroke.control.default}" }
@@ -254,6 +254,9 @@
       "invalid": {
         "color": { "$value": "{color.danger.solid}" }
       },
+      "invalid-focus": {
+        "color": { "$value": "{color.danger.solid}" }
+      },
       "disabled": {
         "color": { "$value": "{color.fg.on-accent-disabled}" }
       },
@@ -261,6 +264,9 @@
         "color": { "$value": "{color.accent.solid}" }
       },
       "floating-invalid": {
+        "color": { "$value": "{color.danger.solid}" }
+      },
+      "floating-invalid-focus": {
         "color": { "$value": "{color.danger.solid}" }
       },
       "floating-disabled": {
@@ -308,12 +314,15 @@
       }
     },
     "glyph": {
-      "size": { "$value": "{glyph.size}" }
+      "size": { "$value": {"value": 1.125, "unit": "rem"} }
     },
     "foot": {
       "font-size": { "$value": "{font.size.caption}" },
       "line-height": { "$value": "{font.line.caption}" },
       "color": { "$value": "{color.fg.secondary}" },
+      "floating": {
+        "padding-inline": { "$value": "{space.4}" }
+      },
       "shown": {
         "padding-top": { "$value": "{space.1}" }
       }

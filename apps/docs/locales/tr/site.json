@@ -695,6 +695,7 @@
   "New versions are released often, and parts of the API may change before the stable release. [See what changed](https://github.com/motifjs-community/motifjs-data/blob/main/CHANGELOG.md)": "Sık sık yeni sürüm çıkıyor; API'nin bazı kısımları stable sürümden önce değişebilir. [Değişikliklere bakın](https://github.com/motifjs-community/motifjs-data/blob/main/CHANGELOG.md)",
   "AI chat": "AI chat",
   "Chat": "Chat",
+  "ChatComposer": "ChatComposer",
   "Markdown": "Markdown",
   "String": "String",
   "Toolbar: API reference": "Toolbar: API referansı",

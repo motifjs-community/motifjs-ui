@@ -9,7 +9,7 @@
     "lane-gap": { "$value": {"value": 0.125, "unit": "rem"} },
     "month-date-size": { "$value": {"value": 1.75, "unit": "rem"} },
     "month-date-align": { "$value": "start" },
-    "date-number-size": { "$value": "{control.height.sm}" },
+    "date-number-size": { "$value": {"value": 2, "unit": "rem"} },
     "resize-size": { "$value": "{space.2}" },
     "resize-size-touch": { "$value": "{space.4}" },
     "editor-width": { "$value": "34rem" },

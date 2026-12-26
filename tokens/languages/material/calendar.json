@@ -18,7 +18,7 @@
     },
     "title": {
       "padding-inline": { "$value": "{space.2}" },
-      "radius": { "$value": "{radius.lg}" },
+      "radius": { "$value": "{radius.full}" },
       "font-weight": { "$value": "{font.weight.medium}" },
       "hover": {
         "bg": { "$value": "{color.fill.subtle.secondary}" }
@@ -34,7 +34,7 @@
       }
     },
     "nav": {
-      "radius": { "$value": "{radius.lg}" },
+      "radius": { "$value": "{radius.full}" },
       "color": { "$value": "{color.fg.secondary}" },
       "hover": {
         "bg": { "$value": "{color.fill.subtle.secondary}" }
@@ -63,7 +63,7 @@
     "cell": {
       "radius": { "$value": "{radius.full}" },
       "block": {
-        "radius": { "$value": "{radius.lg}" }
+        "radius": { "$value": "{radius.full}" }
       },
       "hover": {
         "bg": { "$value": "{color.fill.subtle.secondary}" }
@@ -134,7 +134,7 @@
     "today": {
       "padding-block": { "$value": "{space.1}" },
       "padding-inline": { "$value": "{space.3}" },
-      "radius": { "$value": "{radius.lg}" },
+      "radius": { "$value": "{radius.full}" },
       "color": { "$value": "{color.accent.fg}" },
       "hover": {
         "bg": { "$value": "{color.fill.subtle.secondary}" }

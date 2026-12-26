@@ -1,13 +1,13 @@
 {
   "list": {
-    "item-height": { "$value": "{space.12}" },
+    "item-height": { "$value": {"value": 3.5, "unit": "rem"} },
     "container": {
       "max-height": { "$value": {"value": 20, "unit": "rem"} }
     },
     "item": {
       "padding-inline": { "$value": "{space.4}" },
       "gap": { "$value": "{space.3}" },
-      "radius": { "$value": "{radius.md}" },
+      "radius": { "$value": "{radius.xs}" },
       "font-size": { "$value": "1em" },
       "hover": {
         "bg": { "$value": "{color.fill.subtle.secondary}" }

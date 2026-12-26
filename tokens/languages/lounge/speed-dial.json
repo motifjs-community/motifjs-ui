@@ -135,6 +135,9 @@
         "opacity": {
           "$value": "{opacity.disabled}"
         }
+      },
+      "shadow": {
+        "$value": "{elevation.card}"
       }
     },
     "action-icon": {

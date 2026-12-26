@@ -10,7 +10,7 @@
     "tick-offset": { "$value": "0px" },
     "tick-gap": { "$value": "{space.1}" },
     "tick-label-width": { "$value": {"value": 3, "unit": "rem"} },
-    "tick-label-room": { "$value": "0px" },
+    "tick-label-room": { "$value": {"value": 16, "unit": "px"} },
     "tick-line-height": { "$value": "{font.line.caption}" },
     "bubble-gap": { "$value": "{space.2}" },
     "bubble-arrow-size": { "$value": "0px" },

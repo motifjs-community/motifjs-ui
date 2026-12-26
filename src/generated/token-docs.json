@@ -1694,6 +1694,20 @@
     "value": "#983318"
   },
   {
+    "name": "avatar.avatar.info.bg",
+    "cssVar": "--mx-avatar-avatar-info-bg",
+    "type": "color",
+    "ref": "color.info.subtle",
+    "value": "#e7eefd"
+  },
+  {
+    "name": "avatar.avatar.info.color",
+    "cssVar": "--mx-avatar-avatar-info-color",
+    "type": "color",
+    "ref": "color.info.fg",
+    "value": "#0061a6"
+  },
+  {
     "name": "avatar.avatar.success.bg",
     "cssVar": "--mx-avatar-avatar-success-bg",
     "type": "color",
@@ -1734,20 +1748,6 @@
     "type": "color",
     "ref": "color.danger.fg",
     "value": "#b03659"
-  },
-  {
-    "name": "avatar.avatar.info.bg",
-    "cssVar": "--mx-avatar-avatar-info-bg",
-    "type": "color",
-    "ref": null,
-    "value": "initial"
-  },
-  {
-    "name": "avatar.avatar.info.color",
-    "cssVar": "--mx-avatar-avatar-info-color",
-    "type": "color",
-    "ref": null,
-    "value": "initial"
   },
   {
     "name": "avatar.status.radius",
@@ -2034,14 +2034,14 @@
     "cssVar": "--mx-badge-badge-info-bg",
     "type": "color",
     "ref": "color.info.solid",
-    "value": "#5e5c55"
+    "value": "#0061a6"
   },
   {
     "name": "badge.badge.info.color",
     "cssVar": "--mx-badge-badge-info-color",
     "type": "color",
     "ref": "color.info.on-solid",
-    "value": "#e1e0da"
+    "value": "#ffffff"
   },
   {
     "name": "badge.badge.success.bg",
@@ -2117,15 +2117,15 @@
     "name": "badge.badge.subtle-info.bg",
     "cssVar": "--mx-badge-badge-subtle-info-bg",
     "type": "color",
-    "ref": "color.fill.subtle.secondary",
-    "value": "rgb(0 0 0 / 0.0373)"
+    "ref": "color.info.subtle",
+    "value": "#e7eefd"
   },
   {
     "name": "badge.badge.subtle-info.color",
     "cssVar": "--mx-badge-badge-subtle-info-color",
     "type": "color",
-    "ref": "color.fg.primary",
-    "value": "#1d1c1a"
+    "ref": "color.info.fg",
+    "value": "#0061a6"
   },
   {
     "name": "badge.badge.subtle-success.bg",
@@ -2215,15 +2215,15 @@
     "name": "badge.badge.outline-info.color",
     "cssVar": "--mx-badge-badge-outline-info-color",
     "type": "color",
-    "ref": "color.fg.secondary",
-    "value": "#5e5c55"
+    "ref": "color.info.fg",
+    "value": "#0061a6"
   },
   {
     "name": "badge.badge.outline-info.border-color",
     "cssVar": "--mx-badge-badge-outline-info-border-color",
     "type": "color",
-    "ref": "color.fg.secondary",
-    "value": "#5e5c55"
+    "ref": "color.info.fg",
+    "value": "#0061a6"
   },
   {
     "name": "badge.badge.outline-success.color",
@@ -3126,7 +3126,7 @@
     "cssVar": "--mx-button-icon-only-square",
     "type": "number",
     "ref": null,
-    "value": 0
+    "value": 1
   },
   {
     "name": "button.spinner-duration",
@@ -3678,8 +3678,8 @@
     "name": "button.face.outline-toggled-hover.bg",
     "cssVar": "--mx-button-face-outline-toggled-hover-bg",
     "type": "color",
-    "ref": "color.fill.subtle.secondary",
-    "value": "rgb(0 0 0 / 0.0373)"
+    "ref": null,
+    "value": "color-mix(in srgb, #1d1c1a 11%, transparent)"
   },
   {
     "name": "button.face.outline-toggled-hover.color",
@@ -3706,8 +3706,8 @@
     "name": "button.face.ghost-toggled-hover.bg",
     "cssVar": "--mx-button-face-ghost-toggled-hover-bg",
     "type": "color",
-    "ref": "color.fill.subtle.secondary",
-    "value": "rgb(0 0 0 / 0.0373)"
+    "ref": null,
+    "value": "color-mix(in srgb, #1d1c1a 11%, transparent)"
   },
   {
     "name": "button.face.ghost-toggled-hover.color",
@@ -4042,8 +4042,8 @@
     "name": "button.face.outline-toggled.bg",
     "cssVar": "--mx-button-face-outline-toggled-bg",
     "type": "color",
-    "ref": "color.fill.subtle.tertiary",
-    "value": "rgb(0 0 0 / 0.0241)"
+    "ref": null,
+    "value": "color-mix(in srgb, #1d1c1a 8%, transparent)"
   },
   {
     "name": "button.face.outline-toggled.border-color",
@@ -4077,8 +4077,8 @@
     "name": "button.face.ghost-toggled.bg",
     "cssVar": "--mx-button-face-ghost-toggled-bg",
     "type": "color",
-    "ref": "color.fill.subtle.tertiary",
-    "value": "rgb(0 0 0 / 0.0241)"
+    "ref": null,
+    "value": "color-mix(in srgb, #1d1c1a 8%, transparent)"
   },
   {
     "name": "button.face.ghost-toggled.border-color",
@@ -9954,6 +9954,20 @@
     "value": "#983318"
   },
   {
+    "name": "chip.chip.info.bg",
+    "cssVar": "--mx-chip-chip-info-bg",
+    "type": "color",
+    "ref": "color.info.subtle",
+    "value": "#e7eefd"
+  },
+  {
+    "name": "chip.chip.info.color",
+    "cssVar": "--mx-chip-chip-info-color",
+    "type": "color",
+    "ref": "color.info.fg",
+    "value": "#0061a6"
+  },
+  {
     "name": "chip.chip.success.bg",
     "cssVar": "--mx-chip-chip-success-bg",
     "type": "color",
@@ -9966,6 +9980,20 @@
     "type": "color",
     "ref": "color.success.fg",
     "value": "#006402"
+  },
+  {
+    "name": "chip.chip.outline-info.color",
+    "cssVar": "--mx-chip-chip-outline-info-color",
+    "type": "color",
+    "ref": "color.info.fg",
+    "value": "#0061a6"
+  },
+  {
+    "name": "chip.chip.outline-info.border-color",
+    "cssVar": "--mx-chip-chip-outline-info-border-color",
+    "type": "color",
+    "ref": "color.info.fg",
+    "value": "#0061a6"
   },
   {
     "name": "chip.chip.outline-success.color",
@@ -10113,34 +10141,6 @@
     "type": "number",
     "ref": "opacity.disabled",
     "value": 0.5
-  },
-  {
-    "name": "chip.chip.info.bg",
-    "cssVar": "--mx-chip-chip-info-bg",
-    "type": "color",
-    "ref": null,
-    "value": "initial"
-  },
-  {
-    "name": "chip.chip.info.color",
-    "cssVar": "--mx-chip-chip-info-color",
-    "type": "color",
-    "ref": null,
-    "value": "initial"
-  },
-  {
-    "name": "chip.chip.outline-info.color",
-    "cssVar": "--mx-chip-chip-outline-info-color",
-    "type": "color",
-    "ref": null,
-    "value": "initial"
-  },
-  {
-    "name": "chip.chip.outline-info.border-color",
-    "cssVar": "--mx-chip-chip-outline-info-border-color",
-    "type": "color",
-    "ref": null,
-    "value": "initial"
   },
   {
     "name": "chip.avatar.bg",
@@ -10641,6 +10641,20 @@
     "type": "dimension",
     "ref": "space.1",
     "value": "0.25rem"
+  },
+  {
+    "name": "datagrid.compact-record-height",
+    "cssVar": "--mx-datagrid-compact-record-height",
+    "type": "dimension",
+    "ref": null,
+    "value": "1.75rem"
+  },
+  {
+    "name": "datagrid.compact-row-space",
+    "cssVar": "--mx-datagrid-compact-row-space",
+    "type": "dimension",
+    "ref": null,
+    "value": "0px"
   },
   {
     "name": "datagrid.cell-inset",
@@ -11738,8 +11752,8 @@
     "name": "datagrid.row.selected.bg",
     "cssVar": "--mx-datagrid-row-selected-bg",
     "type": "color",
-    "ref": "color.selection.bg",
-    "value": "#f5f4f0"
+    "ref": null,
+    "value": "color-mix(in srgb, #c24523 14%, #f5f4f0)"
   },
   {
     "name": "datagrid.row.selected.color",
@@ -17293,6 +17307,13 @@
     "value": "0px"
   },
   {
+    "name": "field.box.underline.shadow",
+    "cssVar": "--mx-field-box-underline-shadow",
+    "type": "shadow",
+    "ref": null,
+    "value": "0 0 #0000"
+  },
+  {
     "name": "field.box.underline-disabled.bg",
     "cssVar": "--mx-field-box-underline-disabled-bg",
     "type": "color",
@@ -17412,6 +17433,13 @@
     "value": "rgb(0 0 0 / 0.12)"
   },
   {
+    "name": "field.frame.border-bottom-color",
+    "cssVar": "--mx-field-frame-border-bottom-color",
+    "type": "color",
+    "ref": "color.stroke.control.strong",
+    "value": "rgb(0 0 0 / 0.4458)"
+  },
+  {
     "name": "field.frame.focus.border-bottom-color",
     "cssVar": "--mx-field-frame-focus-border-bottom-color",
     "type": "color",
@@ -17496,6 +17524,13 @@
     "value": "#b03659"
   },
   {
+    "name": "field.frame.filled-invalid.border-bottom-color",
+    "cssVar": "--mx-field-frame-filled-invalid-border-bottom-color",
+    "type": "color",
+    "ref": null,
+    "value": "initial"
+  },
+  {
     "name": "field.frame.filled-readonly-focus.border-bottom-color",
     "cssVar": "--mx-field-frame-filled-readonly-focus-border-bottom-color",
     "type": "color",
@@ -17527,8 +17562,8 @@
     "name": "field.frame.underline.border-bottom-color",
     "cssVar": "--mx-field-frame-underline-border-bottom-color",
     "type": "color",
-    "ref": "color.stroke.control.default",
-    "value": "rgb(0 0 0 / 0.12)"
+    "ref": "color.stroke.control.strong",
+    "value": "rgb(0 0 0 / 0.4458)"
   },
   {
     "name": "field.frame.underline-focus.border-bottom-color",
@@ -17632,13 +17667,6 @@
     "name": "field.frame.underline-readonly-invalid-focus.border-width",
     "cssVar": "--mx-field-frame-underline-readonly-invalid-focus-border-width",
     "type": "dimension",
-    "ref": null,
-    "value": "initial"
-  },
-  {
-    "name": "field.frame.border-bottom-color",
-    "cssVar": "--mx-field-frame-border-bottom-color",
-    "type": "color",
     "ref": null,
     "value": "initial"
   },
@@ -17888,6 +17916,13 @@
     "value": "initial"
   },
   {
+    "name": "field.label.invalid-focus.color",
+    "cssVar": "--mx-field-label-invalid-focus-color",
+    "type": "color",
+    "ref": null,
+    "value": "initial"
+  },
+  {
     "name": "field.label.floating-focus.color",
     "cssVar": "--mx-field-label-floating-focus-color",
     "type": "color",
@@ -17897,6 +17932,13 @@
   {
     "name": "field.label.floating-invalid.color",
     "cssVar": "--mx-field-label-floating-invalid-color",
+    "type": "color",
+    "ref": null,
+    "value": "initial"
+  },
+  {
+    "name": "field.label.floating-invalid-focus.color",
+    "cssVar": "--mx-field-label-floating-invalid-focus-color",
     "type": "color",
     "ref": null,
     "value": "initial"
@@ -18075,6 +18117,13 @@
     "type": "dimension",
     "ref": "space.1",
     "value": "0.25rem"
+  },
+  {
+    "name": "field.foot.floating.padding-inline",
+    "cssVar": "--mx-field-foot-floating-padding-inline",
+    "type": "dimension",
+    "ref": null,
+    "value": "initial"
   },
   {
     "name": "field.foot.display",
@@ -27400,8 +27449,8 @@
     "name": "ribbon-menu.large.face.outline-toggled.bg",
     "cssVar": "--mx-ribbon-menu-large-face-outline-toggled-bg",
     "type": "color",
-    "ref": "color.fill.subtle.tertiary",
-    "value": "rgb(0 0 0 / 0.0241)"
+    "ref": null,
+    "value": "color-mix(in srgb, #1d1c1a 8%, transparent)"
   },
   {
     "name": "ribbon-menu.large.face.outline-toggled.color",
@@ -27414,8 +27463,8 @@
     "name": "ribbon-menu.large.face.ghost-toggled.bg",
     "cssVar": "--mx-ribbon-menu-large-face-ghost-toggled-bg",
     "type": "color",
-    "ref": "color.fill.subtle.tertiary",
-    "value": "rgb(0 0 0 / 0.0241)"
+    "ref": null,
+    "value": "color-mix(in srgb, #1d1c1a 8%, transparent)"
   },
   {
     "name": "ribbon-menu.large.face.ghost-toggled.color",
@@ -27428,8 +27477,8 @@
     "name": "ribbon-menu.large.face.outline-toggled-hover.bg",
     "cssVar": "--mx-ribbon-menu-large-face-outline-toggled-hover-bg",
     "type": "color",
-    "ref": "color.fill.subtle.secondary",
-    "value": "rgb(0 0 0 / 0.0373)"
+    "ref": null,
+    "value": "color-mix(in srgb, #1d1c1a 11%, transparent)"
   },
   {
     "name": "ribbon-menu.large.face.outline-toggled-hover.color",
@@ -27442,8 +27491,8 @@
     "name": "ribbon-menu.large.face.ghost-toggled-hover.bg",
     "cssVar": "--mx-ribbon-menu-large-face-ghost-toggled-hover-bg",
     "type": "color",
-    "ref": "color.fill.subtle.secondary",
-    "value": "rgb(0 0 0 / 0.0373)"
+    "ref": null,
+    "value": "color-mix(in srgb, #1d1c1a 11%, transparent)"
   },
   {
     "name": "ribbon-menu.large.face.ghost-toggled-hover.color",
@@ -27491,8 +27540,8 @@
     "name": "ribbon-menu.medium.face.outline-toggled.bg",
     "cssVar": "--mx-ribbon-menu-medium-face-outline-toggled-bg",
     "type": "color",
-    "ref": "color.fill.subtle.tertiary",
-    "value": "rgb(0 0 0 / 0.0241)"
+    "ref": null,
+    "value": "color-mix(in srgb, #1d1c1a 8%, transparent)"
   },
   {
     "name": "ribbon-menu.medium.face.outline-toggled.color",
@@ -27505,8 +27554,8 @@
     "name": "ribbon-menu.medium.face.ghost-toggled.bg",
     "cssVar": "--mx-ribbon-menu-medium-face-ghost-toggled-bg",
     "type": "color",
-    "ref": "color.fill.subtle.tertiary",
-    "value": "rgb(0 0 0 / 0.0241)"
+    "ref": null,
+    "value": "color-mix(in srgb, #1d1c1a 8%, transparent)"
   },
   {
     "name": "ribbon-menu.medium.face.ghost-toggled.color",
@@ -27519,8 +27568,8 @@
     "name": "ribbon-menu.medium.face.outline-toggled-hover.bg",
     "cssVar": "--mx-ribbon-menu-medium-face-outline-toggled-hover-bg",
     "type": "color",
-    "ref": "color.fill.subtle.secondary",
-    "value": "rgb(0 0 0 / 0.0373)"
+    "ref": null,
+    "value": "color-mix(in srgb, #1d1c1a 11%, transparent)"
   },
   {
     "name": "ribbon-menu.medium.face.outline-toggled-hover.color",
@@ -27533,8 +27582,8 @@
     "name": "ribbon-menu.medium.face.ghost-toggled-hover.bg",
     "cssVar": "--mx-ribbon-menu-medium-face-ghost-toggled-hover-bg",
     "type": "color",
-    "ref": "color.fill.subtle.secondary",
-    "value": "rgb(0 0 0 / 0.0373)"
+    "ref": null,
+    "value": "color-mix(in srgb, #1d1c1a 11%, transparent)"
   },
   {
     "name": "ribbon-menu.medium.face.ghost-toggled-hover.color",
@@ -27582,8 +27631,8 @@
     "name": "ribbon-menu.small.face.outline-toggled.bg",
     "cssVar": "--mx-ribbon-menu-small-face-outline-toggled-bg",
     "type": "color",
-    "ref": "color.fill.subtle.tertiary",
-    "value": "rgb(0 0 0 / 0.0241)"
+    "ref": null,
+    "value": "color-mix(in srgb, #1d1c1a 8%, transparent)"
   },
   {
     "name": "ribbon-menu.small.face.outline-toggled.color",
@@ -27596,8 +27645,8 @@
     "name": "ribbon-menu.small.face.ghost-toggled.bg",
     "cssVar": "--mx-ribbon-menu-small-face-ghost-toggled-bg",
     "type": "color",
-    "ref": "color.fill.subtle.tertiary",
-    "value": "rgb(0 0 0 / 0.0241)"
+    "ref": null,
+    "value": "color-mix(in srgb, #1d1c1a 8%, transparent)"
   },
   {
     "name": "ribbon-menu.small.face.ghost-toggled.color",
@@ -27610,8 +27659,8 @@
     "name": "ribbon-menu.small.face.outline-toggled-hover.bg",
     "cssVar": "--mx-ribbon-menu-small-face-outline-toggled-hover-bg",
     "type": "color",
-    "ref": "color.fill.subtle.secondary",
-    "value": "rgb(0 0 0 / 0.0373)"
+    "ref": null,
+    "value": "color-mix(in srgb, #1d1c1a 11%, transparent)"
   },
   {
     "name": "ribbon-menu.small.face.outline-toggled-hover.color",
@@ -27624,8 +27673,8 @@
     "name": "ribbon-menu.small.face.ghost-toggled-hover.bg",
     "cssVar": "--mx-ribbon-menu-small-face-ghost-toggled-hover-bg",
     "type": "color",
-    "ref": "color.fill.subtle.secondary",
-    "value": "rgb(0 0 0 / 0.0373)"
+    "ref": null,
+    "value": "color-mix(in srgb, #1d1c1a 11%, transparent)"
   },
   {
     "name": "ribbon-menu.small.face.ghost-toggled-hover.color",
@@ -28702,8 +28751,8 @@
     "name": "scheduler.date-number-size",
     "cssVar": "--mx-scheduler-date-number-size",
     "type": "dimension",
-    "ref": "control.height.sm",
-    "value": "1.5rem"
+    "ref": null,
+    "value": "2rem"
   },
   {
     "name": "scheduler.resize-size",
@@ -32630,7 +32679,7 @@
     "cssVar": "--mx-slider-tick-label-room",
     "type": "dimension",
     "ref": null,
-    "value": "0px"
+    "value": "16px"
   },
   {
     "name": "slider.tick-line-height",
@@ -34754,6 +34803,13 @@
     "value": "#ffffff"
   },
   {
+    "name": "stepper.mark.disabled.bg",
+    "cssVar": "--mx-stepper-mark-disabled-bg",
+    "type": "color",
+    "ref": "color.fg.disabled",
+    "value": "#a2a098"
+  },
+  {
     "name": "stepper.label.current.font-weight",
     "cssVar": "--mx-stepper-label-current-font-weight",
     "type": "fontWeight",
@@ -34766,6 +34822,13 @@
     "type": "color",
     "ref": "color.danger.fg",
     "value": "#b03659"
+  },
+  {
+    "name": "stepper.label.disabled.color",
+    "cssVar": "--mx-stepper-label-disabled-color",
+    "type": "color",
+    "ref": "color.fg.disabled",
+    "value": "#a2a098"
   },
   {
     "name": "stepper.description.color",
@@ -39070,14 +39133,14 @@
     "cssVar": "--mx-timeline-dot-info-bg",
     "type": "color",
     "ref": "color.info.solid",
-    "value": "#5e5c55"
+    "value": "#0061a6"
   },
   {
     "name": "timeline.dot.info.border-color",
     "cssVar": "--mx-timeline-dot-info-border-color",
     "type": "color",
     "ref": "color.info.solid",
-    "value": "#5e5c55"
+    "value": "#0061a6"
   },
   {
     "name": "timeline.dot-glyph.size",
@@ -39126,7 +39189,7 @@
     "cssVar": "--mx-timeline-dot-glyph-info-bg",
     "type": "color",
     "ref": "color.info.on-solid",
-    "value": "#e1e0da"
+    "value": "#ffffff"
   },
   {
     "name": "timeline.card.radius",
@@ -40035,8 +40098,8 @@
     "name": "toast.icon.color",
     "cssVar": "--mx-toast-icon-color",
     "type": "color",
-    "ref": "color.fg.secondary",
-    "value": "#5e5c55"
+    "ref": "color.info.fg",
+    "value": "#0061a6"
   },
   {
     "name": "toast.icon.success.color",
@@ -40161,8 +40224,8 @@
     "name": "toolbar.button.face.outline-toggled.bg",
     "cssVar": "--mx-toolbar-button-face-outline-toggled-bg",
     "type": "color",
-    "ref": "color.fill.subtle.tertiary",
-    "value": "rgb(0 0 0 / 0.0241)"
+    "ref": null,
+    "value": "color-mix(in srgb, #1d1c1a 8%, transparent)"
   },
   {
     "name": "toolbar.button.face.outline-toggled.color",
@@ -40175,8 +40238,8 @@
     "name": "toolbar.button.face.ghost-toggled.bg",
     "cssVar": "--mx-toolbar-button-face-ghost-toggled-bg",
     "type": "color",
-    "ref": "color.fill.subtle.tertiary",
-    "value": "rgb(0 0 0 / 0.0241)"
+    "ref": null,
+    "value": "color-mix(in srgb, #1d1c1a 8%, transparent)"
   },
   {
     "name": "toolbar.button.face.ghost-toggled.color",
@@ -40189,8 +40252,8 @@
     "name": "toolbar.button.face.outline-toggled-hover.bg",
     "cssVar": "--mx-toolbar-button-face-outline-toggled-hover-bg",
     "type": "color",
-    "ref": "color.fill.subtle.secondary",
-    "value": "rgb(0 0 0 / 0.0373)"
+    "ref": null,
+    "value": "color-mix(in srgb, #1d1c1a 11%, transparent)"
   },
   {
     "name": "toolbar.button.face.outline-toggled-hover.color",
@@ -40203,8 +40266,8 @@
     "name": "toolbar.button.face.ghost-toggled-hover.bg",
     "cssVar": "--mx-toolbar-button-face-ghost-toggled-hover-bg",
     "type": "color",
-    "ref": "color.fill.subtle.secondary",
-    "value": "rgb(0 0 0 / 0.0373)"
+    "ref": null,
+    "value": "color-mix(in srgb, #1d1c1a 11%, transparent)"
   },
   {
     "name": "toolbar.button.face.ghost-toggled-hover.color",
@@ -42079,8 +42142,8 @@
     "name": "window.message-icon.color",
     "cssVar": "--mx-window-message-icon-color",
     "type": "color",
-    "ref": "color.accent.fg",
-    "value": "#983318"
+    "ref": "color.info.fg",
+    "value": "#0061a6"
   },
   {
     "name": "window.message-icon.success.color",

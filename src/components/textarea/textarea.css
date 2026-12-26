@@ -81,10 +81,19 @@
     margin-block-start: calc((var(--_height) - 2 * var(--_field-border-width) - var(--_field-icon-size)) / 2);
   }
 
-  /* Floating label: it rests on the first line and moves up above the text. */
+  /* Floating label: it rests on the first line and moves up above the text, and the first line stands where a
+     one-line field's text does. */
+  .mx-text-area[data-label-mode='floating'] {
+    --_area-lead: calc(var(--_field-floating-height) - var(--_field-floating-padding) - var(--_line));
+  }
+
   .mx-text-area[data-label-mode='floating'] > :where(.mx-field__body) > .mx-field__box {
     align-items: flex-start;
-    padding-block: calc(var(--_field-floating-height) / 2) 0;
+    padding-block: var(--_area-lead) 0;
+  }
+
+  .mx-text-area[data-label-mode='floating'] > :where(.mx-field__body) > :where(.mx-field__box) > .mx-text-area__input {
+    padding-block-start: 0;
   }
 
   /* Its lines fill the box from the top; the parts beside them stay on the first line. */
@@ -106,15 +115,16 @@
   }
 
   .mx-text-area:is([data-resize='vertical'], [data-resize='both'])[data-label-mode='floating'] > :where(.mx-field__body) > .mx-field__box {
-    padding-block: calc(var(--_field-floating-height) / 2 + var(--_field-border-width)) var(--_field-border-width);
+    padding-block: calc(var(--_area-lead) + var(--_field-border-width)) var(--_field-border-width);
   }
 
   .mx-text-area:is([data-resize='vertical'], [data-resize='both']) > :where(.mx-field__body) > :where(.mx-field__box) > .mx-field__frame {
     inset: 0;
   }
 
+  /* At rest the label stands centred on the first line. */
   .mx-text-area[data-label-mode='floating'] > .mx-field__label {
-    block-size: calc(var(--_field-floating-height) + var(--_height));
+    block-size: calc(2 * (var(--_field-border-width) + var(--_area-lead)) + var(--_line));
   }
 
   /* The grip a design may draw in the box's end corner, over the browser's own (which stays what is dragged). */

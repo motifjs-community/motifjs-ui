@@ -81,11 +81,16 @@
   }
 
   .mx-form-layout__item > .mx-toggle-field.mx-field > :where(.mx-field__body) > .mx-field__box {
-    min-block-size: max(var(--_row, 0px), var(--_height));
+    min-block-size: max(var(--_row, 0px), var(--_height), var(--_form-box, 0px));
   }
 
   .mx-form-layout__item > .mx-toggle-field.mx-field:not([data-label-mode='hidden']) > .mx-field__label {
-    padding-block-start: calc((max(var(--_row, 0px), var(--_height)) - 1lh) / 2);
+    padding-block-start: calc((max(var(--_row, 0px), var(--_height), var(--_form-box, 0px)) - 1lh) / 2);
+  }
+
+  /* Beside fields whose label floats inside a taller box, that line is as high as their box. */
+  .mx-form-layout__grid:has(> .mx-form-layout__item > .mx-field[data-label-mode='floating']) > .mx-form-layout__item > .mx-toggle-field.mx-field {
+    --_form-box: var(--_field-floating-height);
   }
 
   .mx-form-layout__group {

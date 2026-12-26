@@ -126,7 +126,7 @@
     },
     "icon": {
       "size": { "$value": "{icon.size.md}" },
-      "color": { "$value": "{color.fg.secondary}" },
+      "color": { "$value": "{color.info.fg}" },
       "success": {
         "color": { "$value": "{color.success.fg}" }
       },

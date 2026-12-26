@@ -171,10 +171,10 @@
       },
       "info": {
         "bg": {
-          "$value": "{color.accent.subtle}"
+          "$value": "{color.info.subtle}"
         },
         "color": {
-          "$value": "{color.accent.on-subtle}"
+          "$value": "{color.info.fg}"
         }
       },
       "success": {

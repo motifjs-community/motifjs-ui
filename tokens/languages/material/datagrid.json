@@ -1,10 +1,12 @@
 {
   "datagrid": {
-    "record-height": { "$value": {"value": 3.25, "unit": "rem"} },
+    "record-height": { "$value": "calc({control.height.lg} - 0.25rem)" },
     "row-space": { "$value": "{space.1}" },
+    "compact-record-height": { "$value": {"value": 2.25, "unit": "rem"} },
+    "compact-row-space": { "$value": "0px" },
     "cell-inset": { "$value": "{space.4}" },
     "icon-size": { "$value": "{icon.size.sm}" },
-    "button-size": { "$value": "{control.height.sm}" },
+    "button-size": { "$value": {"value": 1.75, "unit": "rem"} },
     "resize-hit-width": { "$value": "{space.2}" },
     "group-indent": { "$value": "{space.5}" },
     "chip-spacing": { "$value": "{space.1}" },
@@ -282,8 +284,8 @@
         "shadow": { "$value": {"color": "{focus.ring.color}", "offsetX": "0px", "offsetY": "0px", "blur": "0px", "spread": "{focus.ring.width}", "inset": true} }
       },
       "selected": {
-        "bg": { "$value": "{color.fill.control.default}" },
-        "color": { "$value": "{color.fg.primary}" }
+        "bg": { "$value": "{color.selection.bg}" },
+        "color": { "$value": "{color.selection.fg}" }
       },
       "drag-indicate": {
         "opacity": { "$value": "{opacity.disabled}" }

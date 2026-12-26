@@ -1,6 +1,6 @@
 {
   "number-box": {
-    "spin-layout": { "$value": "inline" },
+    "spin-layout": { "$value": "stacked" },
     "spin-order": { "$value": "down-up" },
     "spin-inset": { "$value": "{border.width.2}" },
     "step": {

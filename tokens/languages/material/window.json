@@ -18,7 +18,7 @@
     "close-button": {
       "variant": { "$value": "ghost" },
       "tone": { "$value": "standard" },
-      "size": { "$value": "sm" },
+      "size": { "$value": "md" },
       "face": {
         "outline-hover": {
           "color": { "$value": "{button.face.outline-hover.color}" },
@@ -125,7 +125,7 @@
     },
     "message-icon": {
       "size": { "$value": {"value": 1.5, "unit": "rem"} },
-      "color": { "$value": "{focus.ring.color}" },
+      "color": { "$value": "{color.info.fg}" },
       "success": {
         "color": { "$value": "{color.success.fg}" }
       },

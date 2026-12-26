@@ -1,5 +1,5 @@
 import type { ComponentBase } from '@motifx/core';
-import { isRtl, pageOf, rectOf, type Point } from '../../core/measure';
+import { isRtl, pageOf, rectOf, styleOf, type Point } from '../../core/measure';
 import { css, put } from '../../core/part-writes';
 import type { PopupPlacement } from './popup-placement';
 
@@ -66,5 +66,15 @@ export function placeBeside(part: ComponentBase, anchorPart: ComponentBase, plac
   if (toRight) css(part, 'left', `${box.right}px`);
   else css(part, 'right', `${viewWidth - box.left}px`);
   css(part, 'max-block-size', `calc(${viewHeight}px - 2 * var(--mx-popup-offset))`);
-  css(part, 'top', `${within(line(align, box.top, box.bottom, size.height, false), Math.min(size.height, viewHeight), viewHeight)}px`);
+  // Lined up at an edge (a submenu beside its item), its first or last row stands level with the anchor, not its frame.
+  const inset = align === 'center' ? 0 : edgeInset(part, align === 'start');
+  css(part, 'top', `${within(line(align, box.top, box.bottom, size.height, false) + inset, Math.min(size.height, viewHeight), viewHeight)}px`);
+}
+
+/** How far the content of `part` starts inside its frame at the top (negative, to move it up) or ends at the bottom. */
+function edgeInset(part: ComponentBase, top: boolean): number {
+  const names = top ? (['padding-top', 'border-top-width'] as const) : (['padding-bottom', 'border-bottom-width'] as const);
+  const style = styleOf(part, names);
+  const inset = (parseFloat(style[names[0]]) || 0) + (parseFloat(style[names[1]]) || 0);
+  return top ? -inset : inset;
 }

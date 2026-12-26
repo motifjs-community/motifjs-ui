@@ -1,20 +1,43 @@
 /* DateRangeBox: a field with two masked inputs, a separator between them, the calendars and the presets on a popup.
    Only the layout is here: the separator and the list of presets are units of the schema, the calendars a place. */
 @layer mx.components {
+    /* The two dates share the room alike: the separator and the clear button between and after them are the box's own
+       items (their group draws no box), so neither date gives room to them alone. */
     .mx-date-range-box .mx-field__input {
         flex: 1 1 0;
         min-inline-size: 0;
     }
 
-    .mx-date-range-box__tools {
-        display: flex;
-        flex: 1 1 0;
-        align-items: center;
-        min-inline-size: 0;
+    .mx-date-range-box .mx-date-range-box__tools {
+        display: contents;
+    }
+
+    /* The clear button comes after the end date, beside the calendar button. */
+    .mx-date-range-box .mx-date-range-box__clear {
+        order: 1;
+    }
+
+    .mx-date-range-box :where(.mx-field__box) > .mx-field__actions {
+        order: 2;
+    }
+
+    /* With no clear button shown, the calendar button stands after the end date at the box's own gap. */
+    .mx-date-range-box:is(:not([data-filled]), [data-readonly], [data-disabled]) :where(.mx-field__box) > .mx-field__actions {
+        --_slot-start: initial;
     }
 
     .mx-date-range-box__separator {
         flex: none;
+    }
+
+    /* Once the label moved up, the end date and the separator stand on the start date's line. */
+    .mx-date-range-box[data-label-mode='floating']:is(:focus-within, [data-filled], [data-placeholder], [data-prefix]) .mx-date-range-box__tools > :is(.mx-date-range-box__end, .mx-date-range-box__separator) {
+        align-self: flex-end;
+        margin-block-end: var(--_lift);
+    }
+
+    .mx-date-range-box[data-label-mode='floating']:is(:focus-within, [data-filled], [data-placeholder], [data-prefix]) .mx-date-range-box__tools > .mx-date-range-box__separator {
+        margin-block-end: calc(var(--_lift) + (1lh - var(--_date-range-box-separator-size, 1lh)) / 2);
     }
 
     .mx-date-range-box__popup {

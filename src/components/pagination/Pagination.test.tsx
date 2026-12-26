@@ -88,6 +88,21 @@ describe('Pagination', () => {
     expect(p.page).toBe(1);
   });
 
+  it('hides its place when showInfo is false, and tells no items when only its pages are given', async () => {
+    const off = new Pagination({ mode: 'full', total: 1000, page: 10, showInfo: false });
+    const pages = new Pagination({ mode: 'full', pageCount: 7, page: 2 });
+    page(off, pages);
+    await settle();
+    const info = (p: Pagination) => p.element.querySelector<HTMLElement>('.mx-pagination__info');
+    const shown = (p: Pagination) => !!info(p) && getComputedStyle(info(p)!).display !== 'none';
+    expect(shown(off)).toBe(false);
+    expect(info(pages)?.textContent).toBe('Page 2 of 7');
+    off.showInfo = true;
+    await settle();
+    expect(shown(off)).toBe(true);
+    expect(info(off)?.textContent).toBe('Page 10 of 100 (1,000 items)');
+  });
+
   it('in the compact look has a page box instead of page buttons, and writes numbers in the kit language', async () => {
     const p = new Pagination({ mode: 'compact', total: 12000, pageSize: 10, page: 1 });
     page(p);

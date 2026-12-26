@@ -582,6 +582,10 @@
         "states": {
           "focus": ".mx-field:where(:not([data-label-mode='floating'], [data-disabled])):focus-within:not(:has(.mx-field :focus)) > .mx-field__label",
           "invalid": ".mx-field[data-invalid]:where(:not([data-label-mode='floating'], [data-disabled]):not(:focus-within:not(:has(.mx-field :focus)))) > .mx-field__label",
+          "invalid-focus": {
+            "selector": ".mx-field[data-invalid]:where(:not([data-label-mode='floating'], [data-disabled])):focus-within:not(:has(.mx-field :focus)) > .mx-field__label",
+            "from": "focus"
+          },
           "disabled": ".mx-field[data-disabled]:where(:not([data-label-mode='floating'])) > .mx-field__label",
           "floating": ".mx-field[data-label-mode='floating'] > .mx-field__label",
           "floating-focus": {
@@ -591,6 +595,10 @@
           "floating-invalid": {
             "selector": ".mx-field[data-label-mode='floating']:where([data-invalid]:not(:focus-within:not(:has(.mx-field :focus)))) > .mx-field__label",
             "from": "floating"
+          },
+          "floating-invalid-focus": {
+            "selector": ".mx-field[data-label-mode='floating'][data-invalid]:where(:not([data-disabled])):focus-within:not(:has(.mx-field :focus)) > .mx-field__label",
+            "from": "floating-focus"
           },
           "floating-disabled": {
             "selector": ".mx-field[data-label-mode='floating']:where([data-disabled]:not([data-invalid])) > .mx-field__label",
@@ -692,7 +700,7 @@
         }
       },
       "foot": {
-        "$description": "The line under the box (help, error, counter); `shown` while it holds something.",
+        "$description": "The line under the box (help, error, counter); `shown` while it holds something, `floating` under a box that holds its label (where the text starts inside the box).",
         "selector": ":where(.mx-field) > :where(.mx-field__body) > .mx-field__foot",
         "defaults": {
           "display": "flex",
@@ -700,6 +708,7 @@
         },
         "states": {
           "shown": ".mx-field[data-message] > :where(.mx-field__body) > .mx-field__foot",
+          "floating": ".mx-field[data-label-mode='floating'] > :where(.mx-field__body) > .mx-field__foot",
           "invalid": {
             "selector": ".mx-field[data-message][data-invalid] > :where(.mx-field__body) > .mx-field__foot",
             "from": "shown"

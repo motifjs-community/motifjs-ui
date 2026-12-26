@@ -118,7 +118,7 @@
     },
     "card": {
       "radius": {
-        "$value": "{radius.lg}"
+        "$value": "{radius.md}"
       },
       "bg": {
         "$value": "{color.bg.card}"
@@ -167,7 +167,7 @@
     },
     "flag": {
       "radius": {
-        "$value": "{radius.lg}"
+        "$value": "{radius.md}"
       },
       "padding": {
         "$value": "{space.2}"
@@ -239,7 +239,7 @@
     },
     "detail": {
       "radius": {
-        "$value": "{radius.lg}"
+        "$value": "{radius.md}"
       },
       "bg": {
         "$value": "{color.bg.card}"

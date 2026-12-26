@@ -219,12 +219,28 @@
           "$value": "{color.accent.fg}"
         }
       },
+      "info": {
+        "bg": {
+          "$value": "{color.info.subtle}"
+        },
+        "color": {
+          "$value": "{color.info.fg}"
+        }
+      },
       "success": {
         "bg": {
           "$value": "{color.success.subtle}"
         },
         "color": {
           "$value": "{color.success.fg}"
+        }
+      },
+      "outline-info": {
+        "color": {
+          "$value": "{color.info.fg}"
+        },
+        "border-color": {
+          "$value": "{color.info.fg}"
         }
       },
       "outline-success": {

@@ -101,7 +101,8 @@ export class ChatComposer extends Control<HTMLDivElement, ChatComposerProps> {
     this.field = part<HTMLDivElement>(this, 'div', 'mx-chat-composer__field');
     this.filesRow = part<HTMLDivElement>(this.field, 'div', 'mx-chat-composer__files');
     kept(this.filesRow, false);
-    this.box = new TextArea({ rows: 1, autoGrow: true, stretch: true, submitOnEnter: true, onEnter: () => this.send() });
+    // Its name is for screen readers only: a design that floats a label keeps no room for one here.
+    this.box = new TextArea({ rows: 1, autoGrow: true, stretch: true, labelMode: 'hidden', submitOnEnter: true, onEnter: () => this.send() });
     this.box.class.add('mx-chat-composer__box');
     this.field.controls.add(this.box);
     const tools = part<HTMLDivElement>(this.field, 'div', 'mx-chat-composer__tools');
@@ -666,9 +667,12 @@ export class ChatComposer extends Control<HTMLDivElement, ChatComposerProps> {
     mark(this, 'data-busy', busy);
   }
 
+  /** The hint in the box, which says it queues while busy; the box's name stays what it is for. */
   private drawPlaceholder(): void {
     const strings = uiLocale.strings;
-    this.box.placeholder = this.busy ? strings.chatQueuePlaceholder : this.peekProperty<string>('placeholder') || strings.chatPlaceholder;
+    const own = this.peekProperty<string>('placeholder') || strings.chatPlaceholder;
+    this.box.placeholder = this.busy ? strings.chatQueuePlaceholder : own;
+    this.box.label = own;
   }
 
   /** The mode in use on its button, the modes in its menu. */

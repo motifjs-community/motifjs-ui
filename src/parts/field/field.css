@@ -326,9 +326,11 @@
     block-size: 100%;
   }
 
+  /* Its text keeps its own order in any reading direction ("https://" stays so right to left). */
   :where(.mx-field > .mx-field__body > .mx-field__box) > :is(.mx-field__prefix, .mx-field__suffix) {
     flex: none;
     white-space: nowrap;
+    unicode-bidi: plaintext;
   }
 
   :where(.mx-field > .mx-field__body > .mx-field__box) > :is(.mx-field__start, .mx-field__tools, .mx-field__end, .mx-field__actions) {
@@ -344,6 +346,11 @@
 
   :where(.mx-field) > :where(.mx-field__body) > .mx-field__box > :last-child:is(.mx-field__tools, .mx-field__end, .mx-field__actions) {
     --_slot-end: calc(var(--_field-button-inset) - var(--_padding-end));
+  }
+
+  /* Two groups of buttons side by side (clear, then the arrow) sit as close as the buttons of one group. */
+  :where(.mx-field > .mx-field__body > .mx-field__box) > :is(.mx-field__tools, .mx-field__end, .mx-field__actions) + :is(.mx-field__tools, .mx-field__end, .mx-field__actions) {
+    --_slot-start: calc(var(--_field-slot-gap, 0px) - var(--_field-gap));
   }
 
   /* Buttons in the box. */

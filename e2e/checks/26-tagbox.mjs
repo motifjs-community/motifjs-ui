@@ -1,3 +1,5 @@
+import { firstOpenNearBottom, opensAbove } from '../popup-edge.mjs';
+
 /** Real-browser checks of the tagbox page. */
 export default async function ({ page, base, check, axeSource }) {
   await page.goto(base + 'tagbox', { waitUntil: 'load' });
@@ -7,6 +9,11 @@ export default async function ({ page, base, check, axeSource }) {
   const ways = page.locator('section[aria-labelledby="ways"]');
   const skills = ways.getByRole('combobox', { name: 'Skills' });
   const output = page.locator('.tg-skills');
+  // The list's options are drawn just after it opens the first time: it still opens on the side with room.
+  const firstOpen = await firstOpenNearBottom(page, skills, '.mx-tag-box__popup:popover-open', () => skills.click());
+  check('opened the first time near the bottom, the list opens above, whole, from its first frame', opensAbove(firstOpen), JSON.stringify(firstOpen));
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => window.scrollTo(0, 0));
   await skills.click();
   check('a press on the field opens the list', (await skills.getAttribute('aria-expanded')) === 'true');
   await page.keyboard.type('java');

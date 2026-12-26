@@ -25,14 +25,14 @@
     },
     "thumb-stretch": { "$value": "{switch.thumb-inset}" },
     "thumb-size": {
+      "sm": { "$value": "calc({switch.track-height.sm} / 2)" },
+      "md": { "$value": "calc({switch.track-height.md} / 2)" },
+      "lg": { "$value": "calc({switch.track-height.lg} / 2)" }
+    },
+    "thumb-size-checked": {
       "sm": { "$value": "calc({switch.track-height.sm} - 2 * {switch.thumb-inset})" },
       "md": { "$value": "calc({switch.track-height.md} - 2 * {switch.thumb-inset})" },
       "lg": { "$value": "calc({switch.track-height.lg} - 2 * {switch.thumb-inset})" }
-    },
-    "thumb-size-checked": {
-      "sm": { "$value": "{switch.thumb-size.sm}" },
-      "md": { "$value": "{switch.thumb-size.md}" },
-      "lg": { "$value": "{switch.thumb-size.lg}" }
     },
     "thumb-size-hover": {
       "sm": { "$value": "{switch.thumb-size.sm}" },
@@ -40,9 +40,9 @@
       "lg": { "$value": "{switch.thumb-size.lg}" }
     },
     "thumb-size-pressed": {
-      "sm": { "$value": "{switch.thumb-size.sm}" },
-      "md": { "$value": "{switch.thumb-size.md}" },
-      "lg": { "$value": "{switch.thumb-size.lg}" }
+      "sm": { "$value": "calc({switch.track-height.sm} - {switch.thumb-inset})" },
+      "md": { "$value": "calc({switch.track-height.md} - {switch.thumb-inset})" },
+      "lg": { "$value": "calc({switch.track-height.lg} - {switch.thumb-inset})" }
     },
     "track": {
       "bg": { "$value": "{color.fill.control.default}" },

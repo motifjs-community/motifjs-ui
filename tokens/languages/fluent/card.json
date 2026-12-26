@@ -69,7 +69,7 @@
         "$value": "{color.fg.primary}"
       },
       "radius": {
-        "$value": "{radius.lg}"
+        "$value": "{radius.md}"
       },
       "border-width": {
         "$value": "{border.width.1}"

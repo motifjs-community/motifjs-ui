@@ -860,7 +860,7 @@ export class Toolbar extends Control<HTMLDivElement, ToolbarProps> {
       // A fit from the sizes known puts back what fits now.
       for (const kid of bar.kids) if (!out.includes(kid)) mark(kid.part, 'data-overflowed', false);
       this.parts.out = new Set(out.map((kid) => kid.part));
-      this.showOverflow(out);
+      this.showOverflow(out, bar.kids);
       this.keepRoom(bar, out);
     });
   };
@@ -903,7 +903,7 @@ export class Toolbar extends Control<HTMLDivElement, ToolbarProps> {
     return reserve;
   }
 
-  private showOverflow(out: readonly Kid[]): void {
+  private showOverflow(out: readonly Kid[], kids: readonly Kid[] = out): void {
     const parts = this.parts;
     const focused = rememberFocus();
     for (const kid of out) mark(kid.part, 'data-overflowed', true);
@@ -911,7 +911,7 @@ export class Toolbar extends Control<HTMLDivElement, ToolbarProps> {
     if (moved.length) {
       const more = this.moreButton();
       mark(more, 'data-idle', false);
-      more.menu = this.moreItems(out);
+      more.menu = this.moreItems(out, kids);
     } else if (parts.more) {
       // Nothing out: the button goes too. A fit from the sizes known puts no part back first, so it is hidden here.
       mark(parts.more, 'data-idle', true);
@@ -980,16 +980,20 @@ export class Toolbar extends Control<HTMLDivElement, ToolbarProps> {
     return more;
   }
 
-  /** The "more" menu: each moved button as a menu item, the separators as group lines. */
-  private moreItems(out: readonly Kid[]): MenuItem[] {
+  /**
+   * The "more" menu: each moved button as a menu item, the separators as group lines. A separator that stays on the bar
+   * (between two groups that stay) still parts the moved buttons on its two sides.
+   */
+  private moreItems(out: readonly Kid[], kids: readonly Kid[]): MenuItem[] {
+    const moved = new Set(out);
     const items: MenuItem[] = [];
     let group = false;
-    for (const kid of out) {
+    for (const kid of kids) {
       if (kid.separator) {
         group = items.length > 0;
         continue;
       }
-      if (!(kid.control instanceof Button)) continue;
+      if (!moved.has(kid) || !(kid.control instanceof Button)) continue;
       items.push({ ...menuItemOf(kid.control), beginGroup: group });
       group = false;
     }

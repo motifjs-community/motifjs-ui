@@ -7,6 +7,12 @@ export default async function ({ page, base, check, axeSource, box }) {
   const focused = () => page.evaluate(() => document.activeElement?.querySelector('[class$="__label"]')?.textContent ?? document.activeElement?.textContent);
   const openMenus = () => page.locator('.mx-popup:popover-open').count();
   const log = page.locator('.mb-log');
+  // Focus moved to a row below the fold scrolls the page smoothly, and the menus follow it: measured once it stops.
+  const still = () => page.evaluate(() => new Promise((done) => {
+    let last = scrollY, calm = 0;
+    const look = () => { calm = scrollY === last ? calm + 1 : 0; last = scrollY; calm >= 3 ? done() : requestAnimationFrame(look); };
+    requestAnimationFrame(look);
+  }));
 
   await top('Edit').focus();
   await page.keyboard.press('Shift+Tab');
@@ -22,9 +28,14 @@ export default async function ({ page, base, check, axeSource, box }) {
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('End');
   await page.keyboard.press('ArrowRight');
+  await still();
   const theme = page.getByRole('menuitem', { name: 'Theme' });
   const [parent, sub] = [await box(theme), await box(page.locator('.mx-popup:popover-open').last())];
   check('Right opens a submenu beside its item, focus inside', (await focused()) === 'Light' && sub.left >= parent.right - 1 && (await openMenus()) === 2);
+  const firstRow = await box(page.locator('.mx-popup:popover-open').last().locator('[role^="menuitem"]').first());
+  // Level with the item, unless the window's bottom pushed it up.
+  const pushedUp = sub.bottom >= page.viewportSize().height - 1;
+  check('…its first row level with the item, not its frame', pushedUp || Math.abs(firstRow.top - parent.top) <= 0.5, `${firstRow.top} vs ${parent.top}, bottom ${sub.bottom}`);
   await page.addScriptTag({ content: axeSource });
   const violations = await page.evaluate(async () => (await window.axe.run(document)).violations.map((v) => v.id));
   check('axe clean with a menu and its submenu open', violations.length === 0, violations.join(', '));
@@ -50,6 +61,8 @@ export default async function ({ page, base, check, axeSource, box }) {
   await page.getByRole('menuitem', { name: 'Open recent' }).hover();
   await page.waitForTimeout(450);
   check('resting on an item with a submenu opens it', (await openMenus()) === 2);
+  const [recentRow, recentFirst] = [await box(page.getByRole('menuitem', { name: 'Open recent' })), await box(page.locator('.mx-popup:popover-open').last().locator('[role^="menuitem"]').first())];
+  check('…with its first row level with the item, not its frame', Math.abs(recentFirst.top - recentRow.top) <= 0.5, `${recentFirst.top} vs ${recentRow.top}`);
   await page.getByRole('menuitem', { name: 'notes.md' }).click();
   check('a click in the submenu runs it and closes everything', (await log.textContent()) === 'Open notes.md' && (await openMenus()) === 0);
 

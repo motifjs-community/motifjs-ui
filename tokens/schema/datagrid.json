@@ -4,6 +4,8 @@
     "$selector": ".mx-data-grid, .mx-data-grid__values, .mx-data-grid__menu, .mx-data-grid__tip",
     "record-height": { "$type": "dimension", "$description": "A row's height without its space (`row-space`); rows of one height are counted." },
     "row-space": { "$type": "dimension", "$description": "Space added to a row's height." },
+    "compact-record-height": { "$type": "dimension", "$description": "`record-height` in a compact grid (`settings.density`)." },
+    "compact-row-space": { "$type": "dimension", "$description": "`row-space` in a compact grid." },
     "cell-inset": { "$type": "dimension", "$description": "The space at the start and the end of a cell (and of the group content, the cell editor, the chips)." },
     "icon-size": { "$type": "dimension" },
     "button-size": { "$type": "dimension" },

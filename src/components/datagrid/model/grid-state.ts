@@ -1,4 +1,5 @@
 import type { data } from '@motifx-community/data';
+import type { GridDensity } from '../grid-density';
 import type { Adjustment } from './adjustment';
 import type { DataState } from './data-state';
 
@@ -9,6 +10,8 @@ export interface GridState extends DataState {
   page: number;
   /** Rows per page (paged mode); 0: every row on one page. */
   pageSize: number;
+  /** The density the user chose (the column menu, a layout); `null` while `settings.density` applies. */
+  density: GridDensity | null;
   rowHeight: number;
   /** Visible height of the body (viewport minus header). */
   viewport: number;

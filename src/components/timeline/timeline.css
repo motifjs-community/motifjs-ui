@@ -236,4 +236,9 @@
         flex: none;
         padding: 0;
     }
+
+    /* Right to left, earlier is on the right: the arrows point the way they move. */
+    .mx-timeline__nav-glyph:dir(rtl) {
+        scale: -1 1;
+    }
 }

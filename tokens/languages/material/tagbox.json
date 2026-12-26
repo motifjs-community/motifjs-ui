@@ -1,6 +1,6 @@
 {
   "tagbox": {
-    "inset": { "$value": "{space.3}" },
+    "inset": { "$value": "{space.1}" },
     "input-min-width": { "$value": {"value": 4, "unit": "rem"} },
     "tags": {
       "gap": { "$value": "{space.2}" }
@@ -8,7 +8,7 @@
     "tag": {
       "max-width": { "$value": {"value": 12, "unit": "rem"} },
       "padding-start": { "$value": "{space.3}" },
-      "padding-end": { "$value": "{tagbox.inset}" },
+      "padding-end": { "$value": "{space.2}" },
       "gap": { "$value": "{space.2}" },
       "font-size": { "$value": "{font.size.body}" },
       "color": { "$value": "{color.fg.secondary}" },

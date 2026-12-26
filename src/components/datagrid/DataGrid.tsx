@@ -104,6 +104,7 @@ import type { GridFilters } from './grid-filters';
 import type { GridGroupDroppingEventArgs } from './grid-group-dropping-event-args';
 import type { GridGroupingChangedEventArgs } from './grid-grouping-changed-event-args';
 import type { GridGroupingChangingEventArgs } from './grid-grouping-changing-event-args';
+import type { GridDensity } from './grid-density';
 import type { GridLayout } from './grid-layout';
 import type { GridRowExpandedEventArgs } from './grid-row-expanded-event-args';
 import type { GridRowExpandingEventArgs } from './grid-row-expanding-event-args';
@@ -848,6 +849,11 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
   }
   set layout(layout: GridLayout) {
     this.model.layout = layout;
+  }
+
+  /** How tight the rows are now: the user's choice (`layout.density`), else `settings.density`. Reactive. */
+  get density(): GridDensity {
+    return this.model.density;
   }
 
   /** The row of the active cell, or `undefined` on the header or while the row loads. */
@@ -3167,6 +3173,8 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
       const status = model.state.status;
       put(this, 'data-mode', model.mode);
       mark(this, 'data-striped', settings.get('striped'));
+      // Compact, the grid is a compact density place of its own; standard, it follows the page's.
+      put(this, 'data-density', model.density === 'compact' ? 'compact' : null);
       put(this, 'data-header-buttons', settings.get('headerButtons'));
       put(this, 'data-selection', settings.get('selection') === 'none' ? null : settings.get('selection'));
       // While there are no rows to show, the body keeps room for the message (`emptyRows`).

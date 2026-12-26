@@ -1,8 +1,16 @@
+import { firstOpenNearBottom, opensAbove } from '../popup-edge.mjs';
+
 /** Real-browser checks of the ComboBox and Lookup pages. */
 export default async function ({ page, base, check, axeSource }) {
   await page.goto(base + 'combobox', { waitUntil: 'load' });
   const ways = page.locator('section[aria-labelledby="ways"]');
   const city = ways.getByRole('combobox', { name: 'City' });
+  // The list's options are drawn just after it opens the first time: it still opens on the side with room.
+  const arrow = ways.locator('.mx-combo-box').first().locator('.mx-combo-box__arrow');
+  const firstOpen = await firstOpenNearBottom(page, city, '.mx-combo-box__popup:popover-open', () => arrow.click());
+  check('opened the first time near the bottom, the list opens above, whole, from its first frame', opensAbove(firstOpen), JSON.stringify(firstOpen));
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => window.scrollTo(0, 0));
   await city.click();
   await city.fill('');
   await page.keyboard.type('an');

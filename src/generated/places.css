@@ -617,7 +617,8 @@
 
   /* date-range-box: field — The field under a range box: two dates wide. */
   .mx-date-range-box {
-    --_field-width: var(--mx-date-range-box-field-width, 20rem);
+    --_date-range-box-field-width--material: var(--_mx-language-material) 22.5rem;
+    --_field-width: var(--mx-date-range-box-field-width, var(--_date-range-box-field-width--material, 20rem));
   }
 
   /* date-range-box: calendar — A calendar on the popup. */
@@ -630,7 +631,9 @@
   .mx-drawer__tools > .mx-drawer__close {
     --_button-variant: var(--mx-drawer-close-button-variant, ghost);
     --_button-tone: var(--mx-drawer-close-button-tone, standard);
-    --_button-size: var(--mx-drawer-close-button-size, sm);
+    --_drawer-close-button-size--fluent: var(--_mx-language-fluent) md;
+    --_drawer-close-button-size--material: var(--_mx-language-material) md;
+    --_button-size: var(--mx-drawer-close-button-size, var(--_drawer-close-button-size--fluent, var(--_drawer-close-button-size--material, sm)));
     --_ctx-list-box-field-frame-display: inherit;
     --_ctx-list-box-field-border-width: inherit;
     --_ctx-list-box-field-indicator-display: inherit;
@@ -913,7 +916,7 @@
     --_listbox-list-item-height--fluent: var(--_mx-language-fluent) 40px;
     --_listbox-list-item-height--material: var(--_mx-language-material) 56px;
     --_list-item-height: var(--mx-listbox-list-item-height, var(--_listbox-list-item-height--fluent, var(--_listbox-list-item-height--material, var(--mx-control-height-md))));
-    --_listbox-list-item-radius--material: var(--_mx-language-material) var(--mx-radius-md);
+    --_listbox-list-item-radius--material: var(--_mx-language-material) var(--mx-radius-xs);
     --_list-item-radius: var(--mx-listbox-list-item-radius, var(--_listbox-list-item-radius--material, var(--mx-item-radius)));
   }
 
@@ -1102,10 +1105,9 @@
     --_list-container-padding-block: var(--mx-popup-list-container-padding-block, var(--_popup-list-container-padding-block--material));
     --_popup-list-container-padding-inline--material: var(--_mx-language-material) var(--mx-space-1);
     --_list-container-padding-inline: var(--mx-popup-list-container-padding-inline, var(--_popup-list-container-padding-inline--material));
-    --_popup-list-item-height--fluent: var(--_mx-language-fluent) 2.25rem;
-    --_popup-list-item-height--material: var(--_mx-language-material) var(--mx-space-12);
-    --_list-item-height: var(--mx-popup-list-item-height, var(--_popup-list-item-height--fluent, var(--_popup-list-item-height--material, var(--mx-control-height-md))));
-    --_popup-list-item-radius--material: var(--_mx-language-material) var(--mx-radius-md);
+    --_popup-list-item-height--material: var(--_mx-language-material) 2.75rem;
+    --_list-item-height: var(--mx-popup-list-item-height, var(--_popup-list-item-height--material, var(--mx-control-height-md)));
+    --_popup-list-item-radius--material: var(--_mx-language-material) var(--mx-radius-xs);
     --_list-item-radius: var(--mx-popup-list-item-radius, var(--_popup-list-item-radius--material, var(--mx-item-radius)));
     --_ctx-list-box-field-frame-display: inherit;
     --_ctx-list-box-field-border-width: inherit;
@@ -1255,16 +1257,22 @@
     --_ribbon-menu-large-face-toggled-hover-bg--material: var(--_mx-language-material) var(--mx-color-selection-bg);
     --_button-face-toggled-hover-bg: var(--mx-ribbon-menu-large-face-toggled-hover-bg, var(--_ribbon-menu-large-face-toggled-hover-bg--material, var(--mx-color-fill-control-secondary)));
     --_button-face-toggled-color: var(--mx-ribbon-menu-large-face-toggled-color);
+    --_ribbon-menu-large-face-outline-toggled-bg--lilac: var(--_mx-language-lilac) var(--mx-color-fill-subtle-tertiary);
     --_ribbon-menu-large-face-outline-toggled-bg--material: var(--_mx-language-material) var(--mx-color-selection-bg);
-    --_button-face-outline-toggled-bg: var(--mx-ribbon-menu-large-face-outline-toggled-bg, var(--_ribbon-menu-large-face-outline-toggled-bg--material, var(--mx-color-fill-subtle-tertiary)));
+    --_button-face-outline-toggled-bg: var(--mx-ribbon-menu-large-face-outline-toggled-bg, var(--_ribbon-menu-large-face-outline-toggled-bg--lilac, var(--_ribbon-menu-large-face-outline-toggled-bg--material, color-mix(in srgb, var(--mx-color-fg-primary) 8%, transparent))));
+    --_ribbon-menu-large-face-ghost-toggled-bg--lilac: var(--_mx-language-lilac) var(--mx-color-fill-subtle-tertiary);
     --_ribbon-menu-large-face-ghost-toggled-bg--material: var(--_mx-language-material) var(--mx-color-selection-bg);
-    --_button-face-ghost-toggled-bg: var(--mx-ribbon-menu-large-face-ghost-toggled-bg, var(--_ribbon-menu-large-face-ghost-toggled-bg--material, var(--mx-color-fill-subtle-tertiary)));
+    --_button-face-ghost-toggled-bg: var(--mx-ribbon-menu-large-face-ghost-toggled-bg, var(--_ribbon-menu-large-face-ghost-toggled-bg--lilac, var(--_ribbon-menu-large-face-ghost-toggled-bg--material, color-mix(in srgb, var(--mx-color-fg-primary) 8%, transparent))));
+    --_ribbon-menu-large-face-outline-toggled-hover-bg--lilac: var(--_mx-language-lilac) var(--mx-color-fill-subtle-secondary);
     --_ribbon-menu-large-face-outline-toggled-hover-bg--material: var(--_mx-language-material) rgb(0 0 0 / 0);
-    --_button-face-outline-toggled-hover-bg: var(--mx-ribbon-menu-large-face-outline-toggled-hover-bg, var(--_ribbon-menu-large-face-outline-toggled-hover-bg--material, var(--mx-color-fill-subtle-secondary)));
+    --_button-face-outline-toggled-hover-bg: var(--mx-ribbon-menu-large-face-outline-toggled-hover-bg, var(--_ribbon-menu-large-face-outline-toggled-hover-bg--lilac, var(--_ribbon-menu-large-face-outline-toggled-hover-bg--material, color-mix(in srgb, var(--mx-color-fg-primary) 11%, transparent))));
+    --_ribbon-menu-large-face-ghost-toggled-hover-bg--lilac: var(--_mx-language-lilac) var(--mx-color-fill-subtle-secondary);
     --_ribbon-menu-large-face-ghost-toggled-hover-bg--material: var(--_mx-language-material) rgb(0 0 0 / 0);
-    --_button-face-ghost-toggled-hover-bg: var(--mx-ribbon-menu-large-face-ghost-toggled-hover-bg, var(--_ribbon-menu-large-face-ghost-toggled-hover-bg--material, var(--mx-color-fill-subtle-secondary)));
-    --_button-face-outline-toggled-color: var(--mx-ribbon-menu-large-face-outline-toggled-color);
-    --_button-face-ghost-toggled-color: var(--mx-ribbon-menu-large-face-ghost-toggled-color);
+    --_button-face-ghost-toggled-hover-bg: var(--mx-ribbon-menu-large-face-ghost-toggled-hover-bg, var(--_ribbon-menu-large-face-ghost-toggled-hover-bg--lilac, var(--_ribbon-menu-large-face-ghost-toggled-hover-bg--material, color-mix(in srgb, var(--mx-color-fg-primary) 11%, transparent))));
+    --_ribbon-menu-large-face-outline-toggled-color--material: var(--_mx-language-material) var(--mx-color-selection-fg);
+    --_button-face-outline-toggled-color: var(--mx-ribbon-menu-large-face-outline-toggled-color, var(--_ribbon-menu-large-face-outline-toggled-color--material));
+    --_ribbon-menu-large-face-ghost-toggled-color--material: var(--_mx-language-material) var(--mx-color-selection-fg);
+    --_button-face-ghost-toggled-color: var(--mx-ribbon-menu-large-face-ghost-toggled-color, var(--_ribbon-menu-large-face-ghost-toggled-color--material));
     --_button-face-outline-toggled-hover-color: var(--mx-ribbon-menu-large-face-outline-toggled-hover-color);
     --_button-face-ghost-toggled-hover-color: var(--mx-ribbon-menu-large-face-ghost-toggled-hover-color);
   }
@@ -1278,16 +1286,22 @@
     --_ribbon-menu-medium-face-toggled-hover-bg--material: var(--_mx-language-material) var(--mx-color-selection-bg);
     --_button-face-toggled-hover-bg: var(--mx-ribbon-menu-medium-face-toggled-hover-bg, var(--_ribbon-menu-medium-face-toggled-hover-bg--material, var(--mx-color-fill-control-secondary)));
     --_button-face-toggled-color: var(--mx-ribbon-menu-medium-face-toggled-color);
+    --_ribbon-menu-medium-face-outline-toggled-bg--lilac: var(--_mx-language-lilac) var(--mx-color-fill-subtle-tertiary);
     --_ribbon-menu-medium-face-outline-toggled-bg--material: var(--_mx-language-material) var(--mx-color-selection-bg);
-    --_button-face-outline-toggled-bg: var(--mx-ribbon-menu-medium-face-outline-toggled-bg, var(--_ribbon-menu-medium-face-outline-toggled-bg--material, var(--mx-color-fill-subtle-tertiary)));
+    --_button-face-outline-toggled-bg: var(--mx-ribbon-menu-medium-face-outline-toggled-bg, var(--_ribbon-menu-medium-face-outline-toggled-bg--lilac, var(--_ribbon-menu-medium-face-outline-toggled-bg--material, color-mix(in srgb, var(--mx-color-fg-primary) 8%, transparent))));
+    --_ribbon-menu-medium-face-ghost-toggled-bg--lilac: var(--_mx-language-lilac) var(--mx-color-fill-subtle-tertiary);
     --_ribbon-menu-medium-face-ghost-toggled-bg--material: var(--_mx-language-material) var(--mx-color-selection-bg);
-    --_button-face-ghost-toggled-bg: var(--mx-ribbon-menu-medium-face-ghost-toggled-bg, var(--_ribbon-menu-medium-face-ghost-toggled-bg--material, var(--mx-color-fill-subtle-tertiary)));
+    --_button-face-ghost-toggled-bg: var(--mx-ribbon-menu-medium-face-ghost-toggled-bg, var(--_ribbon-menu-medium-face-ghost-toggled-bg--lilac, var(--_ribbon-menu-medium-face-ghost-toggled-bg--material, color-mix(in srgb, var(--mx-color-fg-primary) 8%, transparent))));
+    --_ribbon-menu-medium-face-outline-toggled-hover-bg--lilac: var(--_mx-language-lilac) var(--mx-color-fill-subtle-secondary);
     --_ribbon-menu-medium-face-outline-toggled-hover-bg--material: var(--_mx-language-material) rgb(0 0 0 / 0);
-    --_button-face-outline-toggled-hover-bg: var(--mx-ribbon-menu-medium-face-outline-toggled-hover-bg, var(--_ribbon-menu-medium-face-outline-toggled-hover-bg--material, var(--mx-color-fill-subtle-secondary)));
+    --_button-face-outline-toggled-hover-bg: var(--mx-ribbon-menu-medium-face-outline-toggled-hover-bg, var(--_ribbon-menu-medium-face-outline-toggled-hover-bg--lilac, var(--_ribbon-menu-medium-face-outline-toggled-hover-bg--material, color-mix(in srgb, var(--mx-color-fg-primary) 11%, transparent))));
+    --_ribbon-menu-medium-face-ghost-toggled-hover-bg--lilac: var(--_mx-language-lilac) var(--mx-color-fill-subtle-secondary);
     --_ribbon-menu-medium-face-ghost-toggled-hover-bg--material: var(--_mx-language-material) rgb(0 0 0 / 0);
-    --_button-face-ghost-toggled-hover-bg: var(--mx-ribbon-menu-medium-face-ghost-toggled-hover-bg, var(--_ribbon-menu-medium-face-ghost-toggled-hover-bg--material, var(--mx-color-fill-subtle-secondary)));
-    --_button-face-outline-toggled-color: var(--mx-ribbon-menu-medium-face-outline-toggled-color);
-    --_button-face-ghost-toggled-color: var(--mx-ribbon-menu-medium-face-ghost-toggled-color);
+    --_button-face-ghost-toggled-hover-bg: var(--mx-ribbon-menu-medium-face-ghost-toggled-hover-bg, var(--_ribbon-menu-medium-face-ghost-toggled-hover-bg--lilac, var(--_ribbon-menu-medium-face-ghost-toggled-hover-bg--material, color-mix(in srgb, var(--mx-color-fg-primary) 11%, transparent))));
+    --_ribbon-menu-medium-face-outline-toggled-color--material: var(--_mx-language-material) var(--mx-color-selection-fg);
+    --_button-face-outline-toggled-color: var(--mx-ribbon-menu-medium-face-outline-toggled-color, var(--_ribbon-menu-medium-face-outline-toggled-color--material));
+    --_ribbon-menu-medium-face-ghost-toggled-color--material: var(--_mx-language-material) var(--mx-color-selection-fg);
+    --_button-face-ghost-toggled-color: var(--mx-ribbon-menu-medium-face-ghost-toggled-color, var(--_ribbon-menu-medium-face-ghost-toggled-color--material));
     --_button-face-outline-toggled-hover-color: var(--mx-ribbon-menu-medium-face-outline-toggled-hover-color);
     --_button-face-ghost-toggled-hover-color: var(--mx-ribbon-menu-medium-face-ghost-toggled-hover-color);
   }
@@ -1301,16 +1315,22 @@
     --_ribbon-menu-small-face-toggled-hover-bg--material: var(--_mx-language-material) var(--mx-color-selection-bg);
     --_button-face-toggled-hover-bg: var(--mx-ribbon-menu-small-face-toggled-hover-bg, var(--_ribbon-menu-small-face-toggled-hover-bg--material, var(--mx-color-fill-control-secondary)));
     --_button-face-toggled-color: var(--mx-ribbon-menu-small-face-toggled-color);
+    --_ribbon-menu-small-face-outline-toggled-bg--lilac: var(--_mx-language-lilac) var(--mx-color-fill-subtle-tertiary);
     --_ribbon-menu-small-face-outline-toggled-bg--material: var(--_mx-language-material) var(--mx-color-selection-bg);
-    --_button-face-outline-toggled-bg: var(--mx-ribbon-menu-small-face-outline-toggled-bg, var(--_ribbon-menu-small-face-outline-toggled-bg--material, var(--mx-color-fill-subtle-tertiary)));
+    --_button-face-outline-toggled-bg: var(--mx-ribbon-menu-small-face-outline-toggled-bg, var(--_ribbon-menu-small-face-outline-toggled-bg--lilac, var(--_ribbon-menu-small-face-outline-toggled-bg--material, color-mix(in srgb, var(--mx-color-fg-primary) 8%, transparent))));
+    --_ribbon-menu-small-face-ghost-toggled-bg--lilac: var(--_mx-language-lilac) var(--mx-color-fill-subtle-tertiary);
     --_ribbon-menu-small-face-ghost-toggled-bg--material: var(--_mx-language-material) var(--mx-color-selection-bg);
-    --_button-face-ghost-toggled-bg: var(--mx-ribbon-menu-small-face-ghost-toggled-bg, var(--_ribbon-menu-small-face-ghost-toggled-bg--material, var(--mx-color-fill-subtle-tertiary)));
+    --_button-face-ghost-toggled-bg: var(--mx-ribbon-menu-small-face-ghost-toggled-bg, var(--_ribbon-menu-small-face-ghost-toggled-bg--lilac, var(--_ribbon-menu-small-face-ghost-toggled-bg--material, color-mix(in srgb, var(--mx-color-fg-primary) 8%, transparent))));
+    --_ribbon-menu-small-face-outline-toggled-hover-bg--lilac: var(--_mx-language-lilac) var(--mx-color-fill-subtle-secondary);
     --_ribbon-menu-small-face-outline-toggled-hover-bg--material: var(--_mx-language-material) rgb(0 0 0 / 0);
-    --_button-face-outline-toggled-hover-bg: var(--mx-ribbon-menu-small-face-outline-toggled-hover-bg, var(--_ribbon-menu-small-face-outline-toggled-hover-bg--material, var(--mx-color-fill-subtle-secondary)));
+    --_button-face-outline-toggled-hover-bg: var(--mx-ribbon-menu-small-face-outline-toggled-hover-bg, var(--_ribbon-menu-small-face-outline-toggled-hover-bg--lilac, var(--_ribbon-menu-small-face-outline-toggled-hover-bg--material, color-mix(in srgb, var(--mx-color-fg-primary) 11%, transparent))));
+    --_ribbon-menu-small-face-ghost-toggled-hover-bg--lilac: var(--_mx-language-lilac) var(--mx-color-fill-subtle-secondary);
     --_ribbon-menu-small-face-ghost-toggled-hover-bg--material: var(--_mx-language-material) rgb(0 0 0 / 0);
-    --_button-face-ghost-toggled-hover-bg: var(--mx-ribbon-menu-small-face-ghost-toggled-hover-bg, var(--_ribbon-menu-small-face-ghost-toggled-hover-bg--material, var(--mx-color-fill-subtle-secondary)));
-    --_button-face-outline-toggled-color: var(--mx-ribbon-menu-small-face-outline-toggled-color);
-    --_button-face-ghost-toggled-color: var(--mx-ribbon-menu-small-face-ghost-toggled-color);
+    --_button-face-ghost-toggled-hover-bg: var(--mx-ribbon-menu-small-face-ghost-toggled-hover-bg, var(--_ribbon-menu-small-face-ghost-toggled-hover-bg--lilac, var(--_ribbon-menu-small-face-ghost-toggled-hover-bg--material, color-mix(in srgb, var(--mx-color-fg-primary) 11%, transparent))));
+    --_ribbon-menu-small-face-outline-toggled-color--material: var(--_mx-language-material) var(--mx-color-selection-fg);
+    --_button-face-outline-toggled-color: var(--mx-ribbon-menu-small-face-outline-toggled-color, var(--_ribbon-menu-small-face-outline-toggled-color--material));
+    --_ribbon-menu-small-face-ghost-toggled-color--material: var(--_mx-language-material) var(--mx-color-selection-fg);
+    --_button-face-ghost-toggled-color: var(--mx-ribbon-menu-small-face-ghost-toggled-color, var(--_ribbon-menu-small-face-ghost-toggled-color--material));
     --_button-face-outline-toggled-hover-color: var(--mx-ribbon-menu-small-face-outline-toggled-hover-color);
     --_button-face-ghost-toggled-hover-color: var(--mx-ribbon-menu-small-face-ghost-toggled-hover-color);
   }
@@ -1437,7 +1457,9 @@
   .mx-bottom-sheet__tools > .mx-bottom-sheet__close {
     --_button-variant: var(--mx-sheet-close-button-variant, ghost);
     --_button-tone: var(--mx-sheet-close-button-tone, standard);
-    --_button-size: var(--mx-sheet-close-button-size, sm);
+    --_sheet-close-button-size--fluent: var(--_mx-language-fluent) md;
+    --_sheet-close-button-size--material: var(--_mx-language-material) md;
+    --_button-size: var(--mx-sheet-close-button-size, var(--_sheet-close-button-size--fluent, var(--_sheet-close-button-size--material, sm)));
     --_ctx-list-box-field-frame-display: inherit;
     --_ctx-list-box-field-border-width: inherit;
     --_ctx-list-box-field-indicator-display: inherit;
@@ -1672,9 +1694,10 @@
 
   /* toast: close — The button that closes a toast: its variant, size and colours. */
   .mx-toast > .mx-toast__close {
-    --_toast-close-variant--material: var(--_mx-language-material) solid;
-    --_button-variant: var(--mx-toast-close-variant, var(--_toast-close-variant--material, ghost));
-    --_button-size: var(--mx-toast-close-size, sm);
+    --_button-variant: var(--mx-toast-close-variant, ghost);
+    --_toast-close-size--fluent: var(--_mx-language-fluent) md;
+    --_toast-close-size--material: var(--_mx-language-material) md;
+    --_button-size: var(--mx-toast-close-size, var(--_toast-close-size--fluent, var(--_toast-close-size--material, sm)));
     --_toast-close-face-bg--material: var(--_mx-language-material) var(--mx-color-selection-bg);
     --_button-face-bg: var(--mx-toast-close-face-bg, var(--_toast-close-face-bg--material, var(--mx-color-fill-control-default)));
     --_toast-close-face-hover-bg--material: var(--_mx-language-material) var(--mx-color-selection-bg);
@@ -1689,19 +1712,21 @@
     --_button-face-pressed-color: var(--mx-toast-close-face-pressed-color, var(--_toast-close-face-pressed-color--fluent, var(--_toast-close-face-pressed-color--material, var(--mx-color-fg-primary))));
     --_toast-close-face-outline-color--material: var(--_mx-language-material) var(--mx-color-fg-secondary);
     --_button-face-outline-color: var(--mx-toast-close-face-outline-color, var(--_toast-close-face-outline-color--material, var(--mx-color-fg-primary)));
-    --_toast-close-face-ghost-color--material: var(--_mx-language-material) var(--mx-color-fg-secondary);
+    --_toast-close-face-ghost-color--material: var(--_mx-language-material) var(--mx-color-bg-canvas);
     --_button-face-ghost-color: var(--mx-toast-close-face-ghost-color, var(--_toast-close-face-ghost-color--material, var(--mx-color-fg-primary)));
     --_button-face-outline-hover-color: var(--mx-toast-close-face-outline-hover-color);
-    --_button-face-ghost-hover-color: var(--mx-toast-close-face-ghost-hover-color);
+    --_toast-close-face-ghost-hover-color--material: var(--_mx-language-material) var(--mx-color-bg-canvas);
+    --_button-face-ghost-hover-color: var(--mx-toast-close-face-ghost-hover-color, var(--_toast-close-face-ghost-hover-color--material));
     --_button-face-outline-pressed-color: var(--mx-toast-close-face-outline-pressed-color);
-    --_button-face-ghost-pressed-color: var(--mx-toast-close-face-ghost-pressed-color);
+    --_toast-close-face-ghost-pressed-color--material: var(--_mx-language-material) var(--mx-color-bg-canvas);
+    --_button-face-ghost-pressed-color: var(--mx-toast-close-face-ghost-pressed-color, var(--_toast-close-face-ghost-pressed-color--material));
     --_toast-close-face-outline-hover-bg--material: var(--_mx-language-material) rgb(0 0 0 / 0);
     --_button-face-outline-hover-bg: var(--mx-toast-close-face-outline-hover-bg, var(--_toast-close-face-outline-hover-bg--material, var(--mx-color-fill-subtle-secondary)));
-    --_toast-close-face-ghost-hover-bg--material: var(--_mx-language-material) rgb(0 0 0 / 0);
+    --_toast-close-face-ghost-hover-bg--material: var(--_mx-language-material) color-mix(in srgb, var(--mx-color-bg-canvas) 8%, transparent);
     --_button-face-ghost-hover-bg: var(--mx-toast-close-face-ghost-hover-bg, var(--_toast-close-face-ghost-hover-bg--material, var(--mx-color-fill-subtle-secondary)));
     --_toast-close-face-outline-pressed-bg--material: var(--_mx-language-material) var(--mx-color-selection-bg);
     --_button-face-outline-pressed-bg: var(--mx-toast-close-face-outline-pressed-bg, var(--_toast-close-face-outline-pressed-bg--material, var(--mx-color-fill-subtle-tertiary)));
-    --_toast-close-face-ghost-pressed-bg--material: var(--_mx-language-material) var(--mx-color-selection-bg);
+    --_toast-close-face-ghost-pressed-bg--material: var(--_mx-language-material) color-mix(in srgb, var(--mx-color-bg-canvas) 10%, transparent);
     --_button-face-ghost-pressed-bg: var(--mx-toast-close-face-ghost-pressed-bg, var(--_toast-close-face-ghost-pressed-bg--material, var(--mx-color-fill-subtle-tertiary)));
     --_toast-close-face-outline-border-color--material: var(--_mx-language-material) var(--mx-color-stroke-control-default);
     --_button-face-outline-border-color: var(--mx-toast-close-face-outline-border-color, var(--_toast-close-face-outline-border-color--material, var(--mx-color-stroke-control-strong)));
@@ -1728,16 +1753,22 @@
     --_toolbar-button-face-toggled-hover-bg--material: var(--_mx-language-material) var(--mx-color-selection-bg);
     --_button-face-toggled-hover-bg: var(--mx-toolbar-button-face-toggled-hover-bg, var(--_toolbar-button-face-toggled-hover-bg--material, var(--mx-color-fill-control-secondary)));
     --_button-face-toggled-color: var(--mx-toolbar-button-face-toggled-color);
+    --_toolbar-button-face-outline-toggled-bg--lilac: var(--_mx-language-lilac) var(--mx-color-fill-subtle-tertiary);
     --_toolbar-button-face-outline-toggled-bg--material: var(--_mx-language-material) var(--mx-color-selection-bg);
-    --_button-face-outline-toggled-bg: var(--mx-toolbar-button-face-outline-toggled-bg, var(--_toolbar-button-face-outline-toggled-bg--material, var(--mx-color-fill-subtle-tertiary)));
+    --_button-face-outline-toggled-bg: var(--mx-toolbar-button-face-outline-toggled-bg, var(--_toolbar-button-face-outline-toggled-bg--lilac, var(--_toolbar-button-face-outline-toggled-bg--material, color-mix(in srgb, var(--mx-color-fg-primary) 8%, transparent))));
+    --_toolbar-button-face-ghost-toggled-bg--lilac: var(--_mx-language-lilac) var(--mx-color-fill-subtle-tertiary);
     --_toolbar-button-face-ghost-toggled-bg--material: var(--_mx-language-material) var(--mx-color-selection-bg);
-    --_button-face-ghost-toggled-bg: var(--mx-toolbar-button-face-ghost-toggled-bg, var(--_toolbar-button-face-ghost-toggled-bg--material, var(--mx-color-fill-subtle-tertiary)));
+    --_button-face-ghost-toggled-bg: var(--mx-toolbar-button-face-ghost-toggled-bg, var(--_toolbar-button-face-ghost-toggled-bg--lilac, var(--_toolbar-button-face-ghost-toggled-bg--material, color-mix(in srgb, var(--mx-color-fg-primary) 8%, transparent))));
+    --_toolbar-button-face-outline-toggled-hover-bg--lilac: var(--_mx-language-lilac) var(--mx-color-fill-subtle-secondary);
     --_toolbar-button-face-outline-toggled-hover-bg--material: var(--_mx-language-material) rgb(0 0 0 / 0);
-    --_button-face-outline-toggled-hover-bg: var(--mx-toolbar-button-face-outline-toggled-hover-bg, var(--_toolbar-button-face-outline-toggled-hover-bg--material, var(--mx-color-fill-subtle-secondary)));
+    --_button-face-outline-toggled-hover-bg: var(--mx-toolbar-button-face-outline-toggled-hover-bg, var(--_toolbar-button-face-outline-toggled-hover-bg--lilac, var(--_toolbar-button-face-outline-toggled-hover-bg--material, color-mix(in srgb, var(--mx-color-fg-primary) 11%, transparent))));
+    --_toolbar-button-face-ghost-toggled-hover-bg--lilac: var(--_mx-language-lilac) var(--mx-color-fill-subtle-secondary);
     --_toolbar-button-face-ghost-toggled-hover-bg--material: var(--_mx-language-material) rgb(0 0 0 / 0);
-    --_button-face-ghost-toggled-hover-bg: var(--mx-toolbar-button-face-ghost-toggled-hover-bg, var(--_toolbar-button-face-ghost-toggled-hover-bg--material, var(--mx-color-fill-subtle-secondary)));
-    --_button-face-outline-toggled-color: var(--mx-toolbar-button-face-outline-toggled-color);
-    --_button-face-ghost-toggled-color: var(--mx-toolbar-button-face-ghost-toggled-color);
+    --_button-face-ghost-toggled-hover-bg: var(--mx-toolbar-button-face-ghost-toggled-hover-bg, var(--_toolbar-button-face-ghost-toggled-hover-bg--lilac, var(--_toolbar-button-face-ghost-toggled-hover-bg--material, color-mix(in srgb, var(--mx-color-fg-primary) 11%, transparent))));
+    --_toolbar-button-face-outline-toggled-color--material: var(--_mx-language-material) var(--mx-color-selection-fg);
+    --_button-face-outline-toggled-color: var(--mx-toolbar-button-face-outline-toggled-color, var(--_toolbar-button-face-outline-toggled-color--material));
+    --_toolbar-button-face-ghost-toggled-color--material: var(--_mx-language-material) var(--mx-color-selection-fg);
+    --_button-face-ghost-toggled-color: var(--mx-toolbar-button-face-ghost-toggled-color, var(--_toolbar-button-face-ghost-toggled-color--material));
     --_button-face-outline-toggled-hover-color: var(--mx-toolbar-button-face-outline-toggled-hover-color);
     --_button-face-ghost-toggled-hover-color: var(--mx-toolbar-button-face-ghost-toggled-hover-color);
   }
@@ -1776,7 +1807,9 @@
   .mx-form__tools > .mx-form__tool.mx-form__close {
     --_button-variant: var(--mx-window-close-button-variant, ghost);
     --_button-tone: var(--mx-window-close-button-tone, standard);
-    --_button-size: var(--mx-window-close-button-size, sm);
+    --_window-close-button-size--fluent: var(--_mx-language-fluent) md;
+    --_window-close-button-size--material: var(--_mx-language-material) md;
+    --_button-size: var(--mx-window-close-button-size, var(--_window-close-button-size--fluent, var(--_window-close-button-size--material, sm)));
     --_window-close-button-face-outline-hover-bg--fluent: var(--_mx-language-fluent) var(--mx-color-danger-solid);
     --_window-close-button-face-outline-hover-bg--material: var(--_mx-language-material) rgb(0 0 0 / 0);
     --_button-face-outline-hover-bg: var(--mx-window-close-button-face-outline-hover-bg, var(--_window-close-button-face-outline-hover-bg--fluent, var(--_window-close-button-face-outline-hover-bg--material, var(--mx-color-fill-subtle-secondary))));

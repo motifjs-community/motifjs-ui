@@ -1,6 +1,6 @@
 {
   "list": {
-    "item-height": { "$value": {"value": 2.25, "unit": "rem"} },
+    "item-height": { "$value": {"value": 2.5, "unit": "rem"} },
     "container": {
       "max-height": { "$value": {"value": 20, "unit": "rem"} },
       "gap": { "$value": "{space.1}" }

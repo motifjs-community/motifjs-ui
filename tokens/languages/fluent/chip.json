@@ -221,18 +221,18 @@
       },
       "info": {
         "bg": {
-          "$value": "{color.accent.subtle}"
+          "$value": "{color.info.subtle}"
         },
         "color": {
-          "$value": "{color.accent.on-subtle}"
+          "$value": "{color.info.fg}"
         }
       },
       "outline-info": {
         "color": {
-          "$value": "{color.accent.fg}"
+          "$value": "{color.info.fg}"
         },
         "border-color": {
-          "$value": "{color.accent.fg}"
+          "$value": "{color.info.fg}"
         }
       },
       "success": {

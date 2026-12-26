@@ -9,7 +9,7 @@ const REPLY = [
   ['text(delta)', 'Adds markdown text. What it completes takes its form, and the rest shows as text at once (see Markdown).'],
   ['thinking(delta?)', 'Adds to the thinking being written, or starts one. It shows “Thinking 3s” while it runs and “Thought for 3s” after; a click opens what it wrote. Anything else written ends it. A thinking with nothing written that ended within a second is not drawn.'],
   ['note(text)', 'A short note on what the thinking is about. The newest stands beside the thinking line while it runs; all of them are inside it.'],
-  ['tool(init)', 'Starts a tool call and returns a `ChatToolCall`: `progress(file?, bytes?)` while its arguments arrive (`status: \'assembling\'`), `start(input?, title?)`, `output(delta)`, `done(output?)`, `fail(error?)`. A sub-agent writes its own `text()` and `tool()` into the call, and they are drawn inside it.'],
+  ['tool(init)', 'Starts a tool call and returns a `ChatToolCall` (below). `init` is a `ChatToolInit`: `name`, and optionally `id`, `label`, `title`, `input`, `look` (`text`, `terminal`, `diff`), `density` (`line`, `summary`, `full`) and `status` (`assembling` while its arguments still arrive; by default `running`).'],
   ['todo(items)', 'The to-do list as it stands (`{ text, status: \'pending\' | \'active\' | \'done\' }`). Written again right after, it changes in place.'],
   ['notice(tone, text?)', 'A line in the flow: `retry`, `info`, `stopped` or `error`.'],
   ['retrying(seconds, { attempt?, attempts?, reason? })', 'The request failed and is tried again in `seconds`: the line counts down to it, and says which try it is of how many and why (“Overloaded · Trying again in 4s · 3/4”).'],
@@ -28,6 +28,19 @@ const REPLY = [
   ['signal', 'An `AbortSignal`, aborted when the user stops the reply or the chat is disposed. Pass it to the request.'],
   ['message', 'The message being written. Its `parts`, `status` and `error` are updated as the reply arrives.'],
   ['isOpen', '`true` until the reply is done, stopped or failed.'],
+];
+
+const TOOL_CALL = [
+  ['progress(file?, bytes?)', 'While the arguments arrive (`status: \'assembling\'`): the file they name, and how many bytes came. The line says it.'],
+  ['start(input?, title?)', 'The arguments are complete and the call runs: what went in, and what the call does in a line.'],
+  ['output(delta)', 'Adds to what came out.'],
+  ['done(output?)', 'The call ended; `output`, when given, is all it returned.'],
+  ['fail(error?)', 'The call failed; `error`, when given, is what it says, in place of its output.'],
+  ['permission({ always? })', 'Asks the user whether the call may run (see “Waiting for the user”).'],
+  ['form(message, schema, { source? })', 'A form an MCP server asks for while the call runs; the flow keeps it inside the call (see “Waiting for the user”).'],
+  ['text(), thinking(), note(), tool(), todo(), notice(), plan(), questions(), sources(), attachment(), chart()', 'A sub-agent the call runs writes into it as a reply does, and what it writes is drawn inside the call.'],
+  ['part', 'The `ChatToolPart` in the message: `name`, `status` (`assembling`, `waiting`, `running`, `done`, `error`, `denied`), `input`, `output`, `file` and `bytes` while it is assembled, its `permission`, and the `parts` of a sub-agent.'],
+  ['isOpen', '`true` while the call can be written: its reply is open and the call has not ended.'],
 ];
 
 const MESSAGE = [
@@ -239,6 +252,10 @@ import { Chat } from '@motifx-community/ui';
         />
         <ApiTable head={['ChatReply', 'Description']} rows={REPLY} />
         <h3>
+          <Rich text="ChatToolCall" />
+        </h3>
+        <ApiTable head={['ChatToolCall', 'Description']} rows={TOOL_CALL} />
+        <h3>
           <Rich text="ChatMessage" />
         </h3>
         <ApiTable head={['Field', 'Type', 'Description']} rows={MESSAGE} />
@@ -443,7 +460,7 @@ reply.attachment({ name: 'report.xlsx', size: 48_213, url: '/exports/report.xlsx
         </h3>
         <ApiTable head={['Method', 'Description']} rows={METHODS} />
         <p>
-          <Rich text="`ChatComposer` (the message box) can also be used on its own, with the props of “The composer” and `placeholder`, `busy`, `maxRows`, `onSend` and `onStop`. From code: `send()`, `stop()`, `value`, `files`, `attach(files)`, `detach(file)`, `pick()`, `nextMode()`, and every prop as a property. While `busy`, Enter still sends and the button stops." />
+          <Rich text="`ChatComposer`, the message box, can also be used on its own: its props, events and methods are on the [ChatComposer page](/chatcomposer)." />
         </p>
       </Section>
     </>
