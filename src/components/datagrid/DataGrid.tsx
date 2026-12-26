@@ -141,6 +141,8 @@ import { GridClipboard } from './model/GridClipboard';
 import { GridExport } from './model/GridExport';
 import { FILTER_ROW, GridModel, HEADER_ROW } from './model/GridModel';
 import type { GroupNode } from './model/group-node';
+import type { GridTreeSetup } from './model/grid-tree-setup';
+import type { TreeNode } from './model/tree-node';
 import { LiveOptions } from './model/LiveOptions';
 import { Switches } from './model/Switches';
 import { ActionWidths } from './view/ActionWidths';
@@ -390,7 +392,8 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
     super(props);
     const own = (this.props ?? {}) as DataGridProps<T>;
     if (own.label !== undefined) this.bindProperty('text', own.label);
-    const model = new GridModel<T>(own);
+    // A subclass whose rows are a tree (`TreeList`) says how to read them before anything is built.
+    const model = new GridModel<T>(own, this.treeSetup(own));
     this.model = model;
     model.errorId = `${this.gridId}-error`;
     const ghost = new DragGhost(() => this, () => model.settings.get('dragGhost'), 'mx-data-grid__ghost');
@@ -2484,6 +2487,108 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
   }
 
   /**
+   * How a subclass whose rows are a tree reads them (`TreeList`); `null` for plain rows. Called once, from the
+   * constructor, before the subclass's own fields exist: it reads only the props.
+   */
+  protected treeSetup(_props: DataGridProps<T>): GridTreeSetup<T> | null {
+    return null;
+  }
+
+  /** A tree: the node of the row with this key, among the rows held; `null` when it is not there. */
+  protected treeNodeOfKey(key: unknown): TreeNode | null {
+    return this.model.treeNodeOfKey(key);
+  }
+
+  /** A tree: the row of a node. */
+  protected rowOfTreeNode(node: TreeNode): T | undefined {
+    return this.model.rowOfTreeNode(node);
+  }
+
+  /** A tree: the key of a row, as the data names it. */
+  protected treeRowKey(row: T): unknown {
+    return this.model.data.source.adapter.keyOf(row);
+  }
+
+  /** A tree: whether the rows below the row with this key show. */
+  protected isTreeRowOpen(key: unknown): boolean {
+    const node = this.model.treeNodeOfKey(key);
+    return !!node && node.children.length > 0 && this.model.tree!.isOpen(node.id);
+  }
+
+  /** A tree: opens or closes the rows below the row with this key, telling it before and after. Returns whether it changed. */
+  protected setTreeRowOpen(key: unknown, open: boolean): boolean {
+    const node = this.model.treeNodeOfKey(key);
+    return !!node && this.toggleTreeNode(node, open);
+  }
+
+  /** A tree: opens or closes every row. */
+  protected setTreeAllOpen(open: boolean) {
+    if (!this.model.tree) return;
+    this.model.setTreeAll(open);
+    this.treeToggled();
+  }
+
+  /** A tree: the keys of the open rows that have rows below them. */
+  protected treeOpenKeys(): unknown[] {
+    return this.model.treeOpenKeys();
+  }
+
+  /** A tree: opens the rows with these keys, and closes every other one. */
+  protected setTreeOpenKeys(keys: readonly unknown[]) {
+    if (!this.model.tree) return;
+    this.model.setTreeOpenKeys(keys);
+  }
+
+  /** A tree: rows were opened or closed by the user or by code (`TreeList` keeps `expandedKeys` in step). */
+  protected treeToggled(): void {}
+
+  /** A tree: opens or closes the rows below a row, telling it before (it can be canceled) and after. */
+  private toggleTreeNode(node: TreeNode, open: boolean): boolean {
+    const { model } = this;
+    const row = model.rowOfTreeNode(node);
+    if (row === undefined || !node.children.length || model.tree!.isOpen(node.id) === open) return false;
+    const key = model.data.source.adapter.keyOf(row);
+    const ev = model.events;
+    const e: GridRowExpandingEventArgs = { kind: 'node', key, row, cancel: false };
+    (open ? ev.rowExpanding : ev.rowCollapsing).fire(e);
+    if (e.cancel || !model.setTreeOpen(node, open)) return false;
+    this.treeToggled();
+    (open ? ev.rowExpanded : ev.rowCollapsed).fire({ kind: 'node', key, row });
+    return true;
+  }
+
+  /**
+   * Keys on a tree's row. In the tree column, Right opens a closed row, or goes to the first row below it when it is
+   * open, and Left closes an open row, or goes to the row above it; anywhere else (and on a row with nothing to open)
+   * they move as on any cell. `*` opens the row and every row beside it.
+   */
+  private onTreeKey(e: KeyboardEvent, row: number, field: string): boolean {
+    const { model } = this;
+    if (e.ctrlKey || e.metaKey || e.altKey) return false;
+    const node = model.treeNodeAt(row);
+    if (!node) return false;
+    if (e.key === '*') {
+      e.preventDefault();
+      const siblings = node.parent ? node.parent.children : (model.data.treeView()?.roots ?? []);
+      for (const sibling of siblings) if (sibling.children.length) this.toggleTreeNode(sibling, true);
+      return true;
+    }
+    if (e.shiftKey || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') || field !== model.treeField()) return false;
+    const forward = (e.key === 'ArrowRight') !== isRtl(this);
+    const can = node.children.length > 0;
+    const open = can && model.tree!.isOpen(node.id);
+    if (forward && can && !open) this.toggleTreeNode(node, true);
+    else if (forward && open) this.navigate(model.stepRow(row, 1), field);
+    else if (!forward && open) this.toggleTreeNode(node, false);
+    else if (!forward && node.parent) {
+      const above = model.indexOfTreeNode(node.parent);
+      if (above >= 0) this.navigate(above, field);
+    } else return false;
+    e.preventDefault();
+    return true;
+  }
+
+  /**
    * Expands a group by its key: the group values from the top level down (`['Ankara']`,
    * `['Ankara', 'Draft']`). Returns whether it expanded. A group that is still loading does not.
    */
@@ -3446,7 +3551,7 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
       const t = (key: Parameters<typeof model.text>[0], values?: Record<string, unknown>) => model.text(key, values);
       const count = (n: number) => model.formatter.count(n);
       const vp = parts.vp;
-      put(vp, 'role', model.groups.any ? 'treegrid' : 'grid');
+      put(vp, 'role', model.groups.any || model.tree ? 'treegrid' : 'grid');
       put(vp, 'aria-label', this.text || t('gridLabel'));
       // Infinite: unknown until the last part came.
       put(vp, 'aria-rowcount', String(st.status === 'loading' || !model.data.ended ? -1 : model.count + model.headRows + (model.summaries.showsTotal() ? 1 : 0) + model.openDetailCount()));
@@ -4876,6 +4981,12 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
     if (!at || at.view.index < 0) return;
     const { view, field } = at;
     if (!this.askClick(e, false, at.cell, view.part, view.index, field, null)) return;
+    // A tree's arrow opens and closes the rows below its row, and leaves the selection as it is.
+    if (view.toggle?.motif.isEventFrom(e)) {
+      const node = this.model.treeNodeAt(view.index);
+      if (node) this.toggleTreeNode(node, !this.model.tree!.isOpen(node.id));
+      return;
+    }
     // The expand cell opens and closes the row's details, and leaves the selection as it is; so does the "…" cell with the adaptive detail.
     if (field === EXPAND_FIELD) {
       if (this.model.details.enabled) this.toggleDetail(view.index, !this.model.isDetailOpen(view.index));
@@ -5505,6 +5616,7 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
     const group = onRow ? model.groupAt(row) : null;
     if (group && this.onGroupKey(e, row, group)) return;
     if (onRow && !group && this.rowDrag.onKey(e, row)) return;
+    if (onRow && !group && model.tree && this.onTreeKey(e, row, field)) return;
     if (onRow && !group && field === EXPAND_FIELD && this.onExpandKey(e, row)) return;
     if (onRow && !group && field === ADAPTIVE_FIELD && this.onAdaptiveKey(e, row)) return;
     // With details in the body, Tab goes into the row's own details or out of the grid, not into another row's.

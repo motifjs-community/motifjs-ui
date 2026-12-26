@@ -39,6 +39,9 @@ import { GridData } from './GridData';
 import { GridEvents } from './GridEvents';
 import { keepBaseQuery } from './base-query';
 import { GridGroups } from './GridGroups';
+import { GridTree } from './GridTree';
+import type { GridTreeSetup } from './grid-tree-setup';
+import type { TreeNode } from './tree-node';
 import type { GroupNode } from './group-node';
 import type { LookupCell } from './lookup-cell';
 import { groupId } from './group-nodes';
@@ -170,6 +173,9 @@ export class GridModel<T> {
   readonly choices = new ListChoices<T>();
   /** What the rows are grouped by, and which groups are open. */
   readonly groups: GridGroups<T>;
+  /** A tree (`TreeList`): which of its rows are open; `null` for plain rows. */
+  readonly tree: GridTree | null;
+  private readonly treeSetup: GridTreeSetup<T> | null;
   /** The summary items, their values and texts. */
   readonly summaries: GridSummaries<T>;
   /** Which rows have their details open (`masterDetail`), and its options. */
@@ -233,7 +239,12 @@ export class GridModel<T> {
   /** What `onRowValidating` made of a row in a round, kept for the checks of the same round. */
   private readonly rowChecks = new Map<string, { round: number; errors: Record<string, string> }>();
 
-  constructor(private readonly props: DataGridProps<T>) {
+  constructor(
+    private readonly props: DataGridProps<T>,
+    treeSetup: GridTreeSetup<T> | null = null,
+  ) {
+    this.treeSetup = treeSetup;
+    this.tree = treeSetup ? new GridTree(treeSetup.autoExpandAll) : null;
     this.settings = new Switches<GridSettings>(Object.keys(DEFAULT_SETTINGS) as (keyof GridSettings)[], DEFAULT_SETTINGS, props.settings ?? {});
     this.settings.changed = (name, value, previous) => this.events.tell(this.events.optionChanged, () => ({ name, value, previous }));
     this.store = props.layoutKey ? new LayoutStore(props.layoutKey, props.layoutStorage) : null;
@@ -244,6 +255,7 @@ export class GridModel<T> {
     this.columnWindow = new ColumnWindow(this.columns, this.settings);
     for (const field of this.columns.features.keys()) this.tellFeatures(field);
     this.groups = new GridGroups<T>(this.columns, this.settings, (col) => this.listCompare(col));
+    this.groups.off = treeSetup !== null;
     this.groups.set(layout?.group ?? this.columnGroups());
     this.columns.hiddenByGroup = (field) => this.groups.isGrouped(field) && !this.columns.can(field, 'showWhenGrouped');
     const sort = (layout?.sort ?? props.sort ?? []).filter((s) => this.columns.defs.has(s.field) && !this.groups.isGrouped(s.field));
@@ -294,6 +306,7 @@ export class GridModel<T> {
     // Every part tells its changes here; the views hear them once a turn.
     const tell = (name: string) => this.notices.tell(name);
     for (const part of [this.columns, this.settings, this.selection, this.cellRanges, this.filters, this.search, this.groups, this.summaries, this.details, this.adaptive, this.actionSets, this.rowDrag]) part.notify = tell;
+    if (this.tree) this.tree.notify = tell;
     const searchText = stored ? stored.searchText : read(props.searchText);
     if (searchText) this.search.start(searchText);
     if (stored?.pageSize !== undefined) this.chosenPageSize = stored.pageSize;
@@ -351,6 +364,7 @@ export class GridModel<T> {
         remoteGrouping: this.settings.get('remoteGrouping'),
         groupLoadPageSize: this.settings.get('groupLoadPageSize'),
         expanded: (node) => this.groups.isExpanded(node),
+        tree: this.treeSetup ? { parentKey: this.treeSetup.parentKey, expanded: (node) => untracked(() => this.tree!.isOpen(node.id)) } : undefined,
         footers: () => this.summaries.hasFooters(),
         groupSummary: () => this.summaries.serverItems(this.summaries.groupItems(), source.adapter),
         locale: () => this.formatter.locale,
@@ -1745,6 +1759,74 @@ export class GridModel<T> {
     this.cellRanges.reset();
   }
 
+  /** A tree: the column that shows it, the given one while it shows, else the first visible column; `null` for none. */
+  treeField(): string | null {
+    if (!this.treeSetup) return null;
+    const shown = this.columns.visibleData();
+    const own = this.treeSetup.treeColumn;
+    return own && shown.includes(own) ? own : (shown[0] ?? null);
+  }
+
+  /** A tree: the node of grid row `i`; `null` for a new row, a row still loading, or plain rows. */
+  treeNodeAt(i: number): TreeNode | null {
+    if (!this.tree || this.addedIndex(i) >= 0) return null;
+    const row = this.rowAt(i);
+    return row === undefined ? null : this.data.treeNodeOf(row);
+  }
+
+  /** A tree: the node of the row with this key, among the rows held; `null` when it is not there. */
+  treeNodeOfKey(key: unknown): TreeNode | null {
+    if (!this.tree) return null;
+    const row = this.data.rowByKey(key);
+    return row === undefined ? null : this.data.treeNodeOf(row);
+  }
+
+  /** A tree: the row of a node. */
+  rowOfTreeNode(node: TreeNode): T | undefined {
+    return this.data.rowOfData(node.data);
+  }
+
+  /** A tree: the grid row of a node, or -1 while a closed row above hides it. */
+  indexOfTreeNode(node: TreeNode): number {
+    const place = this.data.treeView()?.placeOfRow(node.data) ?? -1;
+    return place < 0 ? -1 : this.viewOfData(place);
+  }
+
+  /** A tree: opens or closes the rows below a row, keeping the active row where it is. Returns whether it changed. */
+  setTreeOpen(node: TreeNode, open: boolean): boolean {
+    let changed = false;
+    this.keepActiveRow(() => (changed = this.tree!.setOpen(node.id, open)));
+    if (changed) this.cellRanges.reset();
+    return changed;
+  }
+
+  /** A tree: opens or closes every row. */
+  setTreeAll(open: boolean) {
+    this.keepActiveRow(() => this.tree!.setAll(open));
+    this.cellRanges.reset();
+  }
+
+  /** A tree: opens the rows with these keys, and closes every other one. */
+  setTreeOpenKeys(keys: readonly unknown[]) {
+    const adapter = this.data.source.adapter;
+    this.keepActiveRow(() => this.tree!.setOpenIds(keys.map((key) => adapter.keyString(key))));
+    this.cellRanges.reset();
+  }
+
+  /** A tree: the keys of the open rows that have rows below them, in tree order. */
+  treeOpenKeys(): unknown[] {
+    const view = this.data.treeView();
+    if (!view || !this.tree) return [];
+    const adapter = this.data.source.adapter;
+    const out: unknown[] = [];
+    for (const node of view.nodes) {
+      if (!node.children.length || !this.tree.isOpen(node.id)) continue;
+      const row = this.data.rowOfData(node.data);
+      if (row !== undefined) out.push(adapter.keyOf(row));
+    }
+    return out;
+  }
+
   /** The group with these keys from the top level down, among the groups known now. */
   findGroup(key: readonly unknown[]): GroupNode | null {
     const view = this.data.groupView();
@@ -1789,11 +1871,12 @@ export class GridModel<T> {
     const d = row !== undefined ? this.data.dataIndexOf(row) : -1;
     change();
     this.data.regroupView();
-    const view = this.data.groupView();
-    if (!view || i < 0 || (!group && d < 0)) return;
+    const places = this.data.places();
+    if (!places || i < 0 || (!group && d < 0)) return;
     // A footer that no longer shows leaves the active row on its group.
-    const own = footer ? view.placeOfFooter(footer.id) : -1;
-    const place = own >= 0 ? own : group ? view.placeOfGroup(group.id) : view.shownPlaceOfRow(d);
+    const view = this.data.groupView();
+    const own = footer && view ? view.placeOfFooter(footer.id) : -1;
+    const place = own >= 0 ? own : group && view ? view.placeOfGroup(group.id) : places.shownPlaceOfRow(d);
     if (place >= 0 && this.viewOfData(place) !== i) st.activeRow = this.viewOfData(place);
     this.stateChanged('activeRow');
   }
@@ -1935,7 +2018,9 @@ export class GridModel<T> {
         data: () => {
           const rows = read(props.rows);
           this.rowsRead = { rows };
-          return (rows ?? []) as (T & object)[];
+          const given = (rows ?? []) as (T & object)[];
+          // Nested rows of a tree are held as one list of every row.
+          return (this.treeSetup?.rows ? this.treeSetup.rows(given) : given) as (T & object)[];
         },
         // Rows taken as they are need no key of their own: without `rowKey` a row is known by itself.
         key: (props.rowKey ?? ((row: T & object) => row)) as data.KeyExpr<T & object>,

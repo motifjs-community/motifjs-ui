@@ -9,6 +9,8 @@
     "button-size": { "$value": "{control.height.sm}" },
     "resize-hit-width": { "$value": "{space.2}" },
     "group-indent": { "$value": "{space.4}" },
+    "tree-indent": { "$value": "{space.4}" },
+    "tree-gap": { "$value": "{space.1}" },
     "chip-spacing": { "$value": "{space.1}" },
     "adaptive-gap": { "$value": "{space.2}" },
     "adaptive-label-column": { "$value": {"value": 8, "unit": "rem"} },

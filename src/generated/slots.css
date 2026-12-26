@@ -1994,6 +1994,9 @@
     --_datagrid-resize-hit-width: var(--mx-datagrid-resize-hit-width, var(--mx-space-2));
     --_datagrid-group-indent--fluent: var(--_mx-language-fluent) var(--mx-space-4);
     --_datagrid-group-indent: var(--mx-datagrid-group-indent, var(--_datagrid-group-indent--fluent, var(--mx-space-5)));
+    --_datagrid-tree-indent--fluent: var(--_mx-language-fluent) var(--mx-space-4);
+    --_datagrid-tree-indent: var(--mx-datagrid-tree-indent, var(--_datagrid-tree-indent--fluent, var(--mx-space-5)));
+    --_datagrid-tree-gap: var(--mx-datagrid-tree-gap, var(--mx-space-1));
     --_datagrid-chip-spacing: var(--mx-datagrid-chip-spacing, var(--mx-space-1));
     --_datagrid-adaptive-gap: var(--mx-datagrid-adaptive-gap, var(--mx-space-2));
     --_datagrid-adaptive-label-column: var(--mx-datagrid-adaptive-label-column, 8rem);

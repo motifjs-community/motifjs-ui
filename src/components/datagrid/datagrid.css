@@ -677,6 +677,18 @@
     --_font-size: 1em;
   }
 
+  /* A tree's row (TreeList): the indent and the arrow before the text of the tree column's cell; a row with nothing
+     below it keeps the room of the arrow, so the texts of a level line up. */
+  .mx-data-grid__tree {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+  }
+
+  .mx-data-grid__tree-toggle[data-leaf] {
+    visibility: hidden;
+  }
+
   /* The expand column of master-detail rows: an arrow that turns when the row's details are open. */
   .mx-data-grid__expand {
     display: grid;

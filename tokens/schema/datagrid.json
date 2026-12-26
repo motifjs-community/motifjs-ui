@@ -11,6 +11,8 @@
     "button-size": { "$type": "dimension" },
     "resize-hit-width": { "$type": "dimension", "$description": "How wide the place to resize a header is, for the pointer." },
     "group-indent": { "$type": "dimension" },
+    "tree-indent": { "$type": "dimension", "$description": "A tree's row (`TreeList`): how far each level moves in, and the room after the arrow." },
+    "tree-gap": { "$type": "dimension" },
     "chip-spacing": { "$type": "dimension", "$description": "The space between the group panel's chips, inside a chip, and round the panel." },
     "adaptive-gap": { "$type": "dimension" },
     "adaptive-label-column": { "$type": "dimension", "$description": "The width of the titles in the adaptive details." },
@@ -437,6 +439,14 @@
       "group-summary": {
         "$description": "A group's summary items on its row.",
         "selector": ".mx-data-grid__group-summary"
+      },
+      "tree": {
+        "$description": "A tree's row (`TreeList`): the indent and the arrow at the start of the tree column's cell, moved in by the row's level (`tree-indent`). The arrow is the `expand` unit.",
+        "selector": ".mx-data-grid__tree",
+        "defaults": {
+          "padding-start": "calc(var(--_level, 0) * var(--_datagrid-tree-indent))",
+          "padding-end": "var(--_datagrid-tree-gap)"
+        }
       },
       "group-toggle": {
         "$description": "A group row's toggle (`hover`; `locked`: a group that cannot be closed).",

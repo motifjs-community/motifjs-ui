@@ -137,6 +137,7 @@ const LOAD: Record<PageId, () => Promise<unknown>> = {
   formlayout: () => import('../pages/formlayout/FormLayoutPage'),
   'formlayout-schema': () => import('../pages/formlayout/FormLayoutSchemaPage'),
   treeview: () => import('../pages/treeview/TreeViewPage'),
+  treelist: () => import('../pages/treelist/TreeListPage'),
   listbox: () => import('../pages/listbox/ListBoxPage'),
   tagbox: () => import('../pages/tagbox/TagBoxPage'),
   filterbuilder: () => import('../pages/filterbuilder/FilterBuilderPage'),

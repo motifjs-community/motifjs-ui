@@ -3740,6 +3740,11 @@
     font-weight: var(--_datagrid-group-summary-font-weight, inherit);
   }
 
+  .mx-data-grid__tree {
+    padding-inline-end: var(--_datagrid-tree-gap);
+    padding-inline-start: calc(var(--_level, 0) * var(--_datagrid-tree-indent));
+  }
+
   .mx-data-grid__group-toggle {
     inline-size: var(--_datagrid-button-size);
     block-size: var(--_datagrid-button-size);

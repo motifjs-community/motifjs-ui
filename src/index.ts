@@ -70,6 +70,7 @@ export * from './components/tagbox';
 export * from './components/form';
 export * from './components/layout';
 export * from './components/treeview';
+export * from './components/treelist';
 export * from './components/toolbar';
 export * from './components/toolbox';
 export * from './components/menubar';

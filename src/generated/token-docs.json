@@ -10692,6 +10692,20 @@
     "value": "1.25rem"
   },
   {
+    "name": "datagrid.tree-indent",
+    "cssVar": "--mx-datagrid-tree-indent",
+    "type": "dimension",
+    "ref": "space.5",
+    "value": "1.25rem"
+  },
+  {
+    "name": "datagrid.tree-gap",
+    "cssVar": "--mx-datagrid-tree-gap",
+    "type": "dimension",
+    "ref": "space.1",
+    "value": "0.25rem"
+  },
+  {
     "name": "datagrid.chip-spacing",
     "cssVar": "--mx-datagrid-chip-spacing",
     "type": "dimension",

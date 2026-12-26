@@ -1529,6 +1529,8 @@ export const componentTokens = {
   'datagrid.button-size': { cssVar: '--mx-datagrid-button-size', type: 'dimension', layer: 'component' },
   'datagrid.resize-hit-width': { cssVar: '--mx-datagrid-resize-hit-width', type: 'dimension', layer: 'component' },
   'datagrid.group-indent': { cssVar: '--mx-datagrid-group-indent', type: 'dimension', layer: 'component' },
+  'datagrid.tree-indent': { cssVar: '--mx-datagrid-tree-indent', type: 'dimension', layer: 'component' },
+  'datagrid.tree-gap': { cssVar: '--mx-datagrid-tree-gap', type: 'dimension', layer: 'component' },
   'datagrid.chip-spacing': { cssVar: '--mx-datagrid-chip-spacing', type: 'dimension', layer: 'component' },
   'datagrid.adaptive-gap': { cssVar: '--mx-datagrid-adaptive-gap', type: 'dimension', layer: 'component' },
   'datagrid.adaptive-label-column': { cssVar: '--mx-datagrid-adaptive-label-column', type: 'dimension', layer: 'component' },

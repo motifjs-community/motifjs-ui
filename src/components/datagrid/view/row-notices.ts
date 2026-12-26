@@ -4,7 +4,7 @@
  * for every set of switches read, each told by its owner's name (`rowDrag`, `details`, `adaptive`, `columns`).
  */
 export const ROW_LOOK: ReadonlySet<string> = new Set([
-  'actions', 'adaptive', 'columns', 'groups', 'selection', 'settings', 'rowDrag', 'details', 'adaptive', 'summaries', 'texts',
+  'actions', 'adaptive', 'columns', 'groups', 'selection', 'settings', 'rowDrag', 'details', 'adaptive', 'summaries', 'texts', 'tree',
   'grid.activeField', 'grid.activeRow', 'grid.added', 'grid.connection', 'grid.edits', 'grid.page', 'grid.pageSize', 'grid.version',
 ]);
 

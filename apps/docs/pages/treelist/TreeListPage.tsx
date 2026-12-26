@@ -1,0 +1,133 @@
+import { ApiTable, Code, Example, Rich, Section } from '../../shared/doc';
+import { sources } from '../../shared/sources';
+import Folders from './examples/Folders';
+import LargeTree from './examples/LargeTree';
+import OrgChart from './examples/OrgChart';
+
+const code = sources(import.meta.glob('./examples/*', { query: '?raw', import: 'default', eager: true }));
+
+const PROPS = [
+  ['rows, dataSource', 'see DataGrid', '—', 'Flat rows with a `parentId`, or nested rows with a `children` array. A source is read whole (`loadMode: \'all\'`).'],
+  ['rowKey', '`string | (row) => unknown`', "`'id'`", 'The key of a row. Parents are named by it.'],
+  ['parentField', '`ItemField<T>`', "`'parentId'`", 'Flat rows: the key of a row\'s parent. Setting it, or rows with a `parentId`, makes the rows flat. A row whose parent is empty, `rootValue` or not among the rows is a root.'],
+  ['childrenField', '`ItemField<T>`', "`'children'`", 'Nested rows: the rows right below a row.'],
+  ['rootValue', '`unknown`', '—', 'Flat rows: the parent key of the roots, besides `null` and `undefined`.'],
+  ['autoExpandAll', '`boolean`', '`false`', 'Opens every row at the start.'],
+  ['expandedKeys', '`Bind<unknown[]>`', '`[]`', 'The open rows. `onRowExpanded` and `onRowCollapsed` report the rows the user opens and closes.'],
+  ['treeColumn', '`string`', 'the first visible column', 'The column that shows the indent and the arrow.'],
+  ['every other DataGrid prop', 'see DataGrid', '', 'Columns, editing, selection, filters, search, summaries, export and scrolling work as in a DataGrid. Grouping is off.'],
+];
+
+const METHODS = [
+  ['expandRow(key), collapseRow(key)', '`boolean`', 'Opens or closes a row. Returns whether it changed: a row with nothing below it does not open. The cancelable events run.'],
+  ['isRowExpanded(key)', '`boolean`', 'Whether the rows below the row show. Reactive.'],
+  ['expandAll(), collapseAll()', '`void`', 'Opens or closes every row, with no event per row.'],
+  ['getNode(key)', '`TreeListNode | null`', 'The row and where it stands: `{ key, row, level, parentKey, childKeys, hasChildren, expanded }`.'],
+  ['every other DataGrid method', 'see DataGrid', 'Editing, selection, focus, export and the rest.'],
+];
+
+const EVENTS = [
+  ['onRowExpanding(e), onRowCollapsing(e)', 'Occurs before a row opens or closes. `e`: `{ kind: \'node\', key, row, cancel }`. Set `e.cancel = true` to keep it as it is.'],
+  ['onRowExpanded(e), onRowCollapsed(e)', 'Occurs after a row opens or closes. `e`: `{ kind: \'node\', key, row }`.'],
+];
+
+const KEYS = [
+  ['Right', 'In the tree column: opens a closed row, or moves to the first row below an open one. On right-to-left pages, use Left.'],
+  ['Left', 'In the tree column: closes an open row, or moves to the row above. On right-to-left pages, use Right.'],
+  ['*', 'Opens the row and every row beside it.'],
+  ['Other keys', 'As in a DataGrid. In the other columns the arrows move between cells.'],
+];
+
+const A11Y = [
+  ['Table', '`role="treegrid"`, named by `label`.'],
+  ['Rows', '`aria-level`, `aria-setsize`, `aria-posinset`, and `aria-expanded` on a row with rows below it.'],
+  ['Arrow', 'Hidden from assistive technology: the row\'s `aria-expanded` and the keys do its work.'],
+];
+
+const HOOKS = [
+  ['.mx-tree-list', 'The root, together with `.mx-data-grid`.'],
+  ['.mx-data-grid__tree', 'The indent and the arrow, at the start of the tree column\'s cell, with `--_level`.'],
+  ['.mx-data-grid__tree-toggle', 'The arrow. `data-leaf` on a row with nothing below it (the arrow keeps its room).'],
+];
+
+const TOKENS = [
+  ['datagrid.tree-indent', 'The indent of each level.'],
+  ['datagrid.tree-gap', 'The space between the arrow and the cell\'s text.'],
+  ['datagrid.tree', 'Unit: the indent and the arrow.'],
+];
+
+export default function TreeListPage() {
+  return (
+    <>
+      <p class="lead">
+        <Rich text="A table whose rows make a tree. Every row has the columns of a DataGrid, and the rows below a row show while it is open. Editing, selection, filters, search, export and virtual scrolling work as in a DataGrid." />
+      </p>
+
+      <Section anchor="import" title="Import">
+        <Code
+          code={`
+import { TreeList } from '@motifx-community/ui';
+`}
+        />
+      </Section>
+
+      <Section anchor="flat" title="Flat rows: an organization chart">
+        <p>
+          <Rich text="Flat rows name their parent's key in `parentField` (`parentId` by default). A row whose parent is not among the rows is a root. `autoExpandAll` opens every row at the start. Saved edits go into the given rows." />
+        </p>
+        <Example files={code('OrgChart.tsx', 'staff.ts')} stack>
+          <OrgChart />
+        </Example>
+      </Section>
+
+      <Section anchor="nested" title="Nested rows: folders">
+        <p>
+          <Rich text="Nested rows hold the rows below them in `childrenField` (`children` by default). `expandedKeys` sets the open rows, and `onRowExpanded` and `onRowCollapsed` report the rows the user opens and closes. `expandAll()` and `collapseAll()` open and close every row." />
+        </p>
+        <Example files={code('Folders.tsx')} stack>
+          <Folders />
+        </Example>
+      </Section>
+
+      <Section anchor="large" title="Large trees">
+        <p>
+          <Rich text="Only the rows on screen are drawn, however many rows are open. This example has 11,100 rows, all open. Give the list a height so that it scrolls inside." />
+        </p>
+        <Example files={code('LargeTree.tsx')} stack>
+          <LargeTree />
+        </Example>
+      </Section>
+
+      <Section anchor="keyboard" title="Keyboard">
+        <ApiTable head={['Key', 'Description']} rows={KEYS} />
+      </Section>
+
+      <Section anchor="a11y" title="Accessibility">
+        <ApiTable head={['Topic', 'Details']} rows={A11Y} />
+      </Section>
+
+      <Section anchor="styling" title="Styling">
+        <ApiTable head={['Hook', 'Description']} rows={HOOKS} />
+        <h3>
+          <Rich text="Component tokens" />
+        </h3>
+        <ApiTable head={['Token', 'Description']} rows={TOKENS} />
+      </Section>
+
+      <Section anchor="api" title="API reference">
+        <h3>
+          <Rich text="Props" />
+        </h3>
+        <ApiTable head={['Prop', 'Type', 'Default', 'Description']} rows={PROPS} />
+        <h3>
+          <Rich text="Methods" />
+        </h3>
+        <ApiTable head={['Method', 'Returns', 'Description']} rows={METHODS} />
+        <h3>
+          <Rich text="Events" />
+        </h3>
+        <ApiTable head={['Event', 'When']} rows={EVENTS} />
+      </Section>
+    </>
+  );
+}

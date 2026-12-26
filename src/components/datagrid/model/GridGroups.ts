@@ -23,6 +23,8 @@ export class GridGroups<T> {
     this.notify?.('groups');
   }
   readonly state = reactive({ items: [] as data.GroupItem[], version: 0 });
+  /** The rows are a tree: nothing groups them, and no column offers to. */
+  off = false;
   /** Groups opened or closed against their level's default, by id, with their level. */
   private readonly toggled = new Map<string, number>();
   /** A level's default set by `expandAll` / `collapseAll`. */
@@ -62,13 +64,14 @@ export class GridGroups<T> {
 
   /** Whether the user may group by a column, and drag it to the group panel. */
   canGroup(field: string): boolean {
-    return !this.columns.isInternal(field) && this.columns.can(field, 'groupable');
+    return !this.off && !this.columns.isInternal(field) && this.columns.can(field, 'groupable');
   }
 
   /** Levels as they are kept: known data columns only, each once, with a direction. */
   normalize(items: readonly data.GroupItem[]): data.GroupItem[] {
     const seen = new Set<string>();
     const next: data.GroupItem[] = [];
+    if (this.off) return next;
     for (const g of items) {
       if (!g || !this.columns.defs.has(g.field) || this.columns.isInternal(g.field) || seen.has(g.field)) continue;
       seen.add(g.field);

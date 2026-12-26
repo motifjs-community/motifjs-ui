@@ -184,6 +184,7 @@ export const GROUPS = [
     pages: [
       { id: 'data', label: 'Overview', title: 'Data', path: '/data', related: ['treeview', 'listbox', 'filterbuilder'] },
       { id: 'treeview', label: 'TreeView', title: 'TreeView', path: '/treeview', related: ['dropdown', 'checkbox'] },
+      { id: 'treelist', label: 'TreeList', title: 'TreeList', path: '/treelist', related: ['treeview', 'datagrid', 'datagrid-editing'] },
       { id: 'listbox', label: 'ListBox', title: 'ListBox', path: '/listbox', related: ['tagbox', 'combobox'] },
       { id: 'tagbox', label: 'TagBox', title: 'TagBox', path: '/tagbox', related: ['listbox', 'combobox'] },
       { id: 'filterbuilder', label: 'FilterBuilder', title: 'FilterBuilder', path: '/filterbuilder', related: ['datagrid-filtering', 'tagbox', 'treeview'] },

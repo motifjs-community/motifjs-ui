@@ -4,7 +4,7 @@ import type { CellContext } from '../cell-context';
 import type { CellTipTarget } from './cell-tip-target';
 import type { GridAction } from '../grid-action';
 import type { GridColumn } from '../grid-column';
-import { part, removePart, textPart } from '../../../core/draw-parts';
+import { glyphPart, loose, part, removePart, textPart } from '../../../core/draw-parts';
 import { css, kept, mark, put, text as writeText } from '../../../core/part-writes';
 import { ACTIONS_FIELD, ADAPTIVE_FIELD, DRAG_FIELD, EXPAND_FIELD, SELECT_FIELD, STATUS_FIELD } from '../model/ColumnModel';
 import type { KeyedItems } from '../../../parts/data/KeyedItems';
@@ -69,6 +69,9 @@ export class GridRow<T> {
   private readonly expand: Component<HTMLSpanElement>;
   /** The "…" of the adaptive detail. */
   private readonly more: Component<HTMLSpanElement>;
+  /** A tree's row: the indent and the arrow at the start of its tree column's cell, made when first drawn. */
+  private treePart: Component<HTMLSpanElement> | null = null;
+  private treeToggle: Component<HTMLSpanElement> | null = null;
 
   constructor(
     private readonly model: GridModel<T>,
@@ -105,6 +108,11 @@ export class GridRow<T> {
     const message = (): string => (field === STATUS_FIELD ? this.statusMessage : model.columns.isInternal(field) ? '' : model.error(this.rowId, field));
     const hint = (): string => this.hints.get(field) ?? '';
     return this.shownTexts.has(field) ? { part, message, hint, text: () => this.shownTexts.get(field) ?? '' } : { part, message, hint };
+  }
+
+  /** A tree's row: the arrow that opens and closes the rows below it, once drawn. */
+  get toggle(): Component<HTMLSpanElement> | null {
+    return this.treeToggle;
   }
 
   /** The check box of a yes/no cell, while the cell shows one. */
@@ -163,7 +171,8 @@ export class GridRow<T> {
   drawExpand(can: boolean, open: boolean, controls: string | null) {
     drawExpandButton(this.expand, can, open, this.model.text('gridDetails'), controls);
     if (can && this.model.groups.any) put(this.part, 'aria-expanded', String(open));
-    else put(this.part, 'aria-expanded', null);
+    // A tree's row says whether the rows below it are open.
+    else if (!this.model.tree) put(this.part, 'aria-expanded', null);
     mark(this.part, 'data-expanded', can && open);
   }
 
@@ -356,6 +365,7 @@ export class GridRow<T> {
     // Grouped, the grid is a tree: data rows sit below every level (new rows outside the groups).
     const levels = model.groups.state.items.length;
     if (levels) put(this.part, 'aria-level', String(model.addedIndex(index) >= 0 ? 1 : levels + 1));
+    else if (model.tree) this.drawTree();
     else put(this.part, 'aria-level', null);
     mark(this.part, 'data-odd', index % 2 === 1);
     mark(this.part, 'data-loading', this.row === undefined);
@@ -407,6 +417,52 @@ export class GridRow<T> {
     else put(statusCell, 'aria-label', null);
     if (message) put(statusCell, 'data-error', message);
     else put(statusCell, 'data-error', null);
+  }
+
+  /**
+   * A tree's row: its level, its place among its siblings and whether the rows below it are open (on the row, as a
+   * treegrid has them), and the indent and the arrow at the start of the tree column's cell. A new row, or one still
+   * loading, has no place in the tree yet: it stands at the first level, without them.
+   */
+  private drawTree() {
+    const model = this.model;
+    const node = this.row !== undefined ? model.treeNodeAt(this.index) : null;
+    const field = node ? model.treeField() : null;
+    const cell = field ? this.cellParts.get(field) : undefined;
+    if (!node) {
+      put(this.part, 'aria-level', '1');
+      put(this.part, 'aria-setsize', null);
+      put(this.part, 'aria-posinset', null);
+      put(this.part, 'aria-expanded', null);
+    } else {
+      put(this.part, 'aria-level', String(node.level + 1));
+      put(this.part, 'aria-setsize', String(node.parent ? node.parent.children.length : (model.data.treeView()?.roots.length ?? 1)));
+      put(this.part, 'aria-posinset', String(node.index + 1));
+    }
+    const can = !!node && node.children.length > 0;
+    const open = can && model.tree!.isOpen(node!.id);
+    if (node) put(this.part, 'aria-expanded', can ? String(open) : null);
+    if (!cell) {
+      if (this.treePart?.parent) this.treePart.parent.controls.silentDetach(this.treePart);
+      return;
+    }
+    let tree = this.treePart;
+    if (!tree) {
+      // The row says it all to assistive technology: the arrow is for the pointer.
+      tree = this.treePart = loose<HTMLSpanElement>('span', 'mx-data-grid__tree');
+      tree.attr.add({ 'aria-hidden': 'true' });
+      const toggle = (this.treeToggle = loose<HTMLSpanElement>('span', 'mx-data-grid__expand-button'));
+      toggle.class.add('mx-data-grid__tree-toggle');
+      glyphPart(toggle, 'chevron-end');
+      tree.controls.add(toggle);
+    }
+    if (tree.parent !== cell) {
+      if (tree.parent) tree.parent.controls.silentDetach(tree);
+      cell.controls.insert(0, tree);
+    }
+    css(tree, '--_level', String(node!.level));
+    put(this.treeToggle!, 'aria-expanded', String(open));
+    mark(this.treeToggle!, 'data-leaf', !can);
   }
 
   /**
