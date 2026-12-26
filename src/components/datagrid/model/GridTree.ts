@@ -12,6 +12,10 @@ export class GridTree {
   private all: boolean;
   /** Rows opened or closed against the default, by id. */
   private readonly toggled = new Set<string>();
+  /** On demand: rows whose rows below have loaded, are loading, or failed to load (with the error). */
+  private readonly loaded = new Set<string>();
+  private readonly loading = new Set<string>();
+  private readonly failed = new Map<string, unknown>();
 
   constructor(all: boolean, open: Iterable<string> = []) {
     this.all = all;
@@ -22,6 +26,47 @@ export class GridTree {
   isOpen(id: string): boolean {
     void this.state.version;
     return this.all !== this.toggled.has(id);
+  }
+
+  /** On demand: whether the rows below this row have loaded. Reactive. */
+  isLoaded(id: string): boolean {
+    void this.state.version;
+    return this.loaded.has(id);
+  }
+
+  /** On demand: whether the rows below this row are loading. Reactive. */
+  isLoading(id: string): boolean {
+    void this.state.version;
+    return this.loading.has(id);
+  }
+
+  /** On demand: why the rows below this row failed to load; `undefined` when they did not. Reactive. */
+  failure(id: string): unknown {
+    void this.state.version;
+    return this.failed.get(id);
+  }
+
+  /** On demand: the rows below this row start loading. */
+  startLoad(id: string) {
+    this.loading.add(id);
+    this.failed.delete(id);
+    this.changed();
+  }
+
+  /** On demand: the rows below this row loaded, or failed to (`error`). */
+  endLoad(id: string, error?: unknown) {
+    this.loading.delete(id);
+    if (error === undefined) this.loaded.add(id);
+    else this.failed.set(id, error);
+    this.changed();
+  }
+
+  /** On demand: every row loads again. */
+  forgetLoaded() {
+    this.loaded.clear();
+    this.loading.clear();
+    this.failed.clear();
+    this.changed();
   }
 
   /** Opens or closes one row. Returns whether it changed. */

@@ -15,6 +15,8 @@ export class GridRowsAdapter<T extends object> extends data.ArrayAdapter<T, unkn
     private readonly sorting?: RowsSorting<T>,
     /** The type of each field, read on every query (columns come and go). */
     private readonly fieldTypes?: () => Readonly<Record<string, data.FieldType>>,
+    /** Waited for before the rows are read (a tree's roots that load on demand). */
+    private readonly before?: () => Promise<void>,
   ) {
     super({
       createKey: (_values, rows) => {
@@ -40,6 +42,7 @@ export class GridRowsAdapter<T extends object> extends data.ArrayAdapter<T, unkn
   }
 
   protected override async loadRows(options: data.LoadOptions): Promise<data.LoadResult<T>> {
+    if (this.before) await this.before();
     if (this.sorting && options.sort?.length) await this.sorting.beforeSort(options.sort, this.rows);
     return super.loadRows(options);
   }

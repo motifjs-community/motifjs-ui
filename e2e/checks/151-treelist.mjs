@@ -44,6 +44,36 @@ export default async function ({ page, base, check, axeSource, box }) {
   await page.waitForTimeout(100);
   check('a row the user opens stays open', (await rowOf(folders, 'src').getAttribute('aria-expanded')) === 'true' && (await rowOf(folders, 'docs').getAttribute('aria-expanded')) === 'true');
 
+  const lazy = page.locator('.tl-lazy');
+  await rowOf(lazy, 'Documents').locator('.mx-data-grid__tree-toggle').click();
+  check('a row whose rows load shows busy', (await rowOf(lazy, 'Documents').getAttribute('aria-busy')) === 'true' && (await rowOf(lazy, 'Documents').locator('.mx-data-grid__tree-spinner').isVisible()));
+  await rowOf(lazy, 'Reports').waitFor();
+  check('the rows below arrive', (await shown(lazy)) === 6 && (await rowOf(lazy, 'Documents').getAttribute('aria-busy')) === null);
+  check('a file has no arrow, a folder keeps it', (await rowOf(lazy, 'plan.pdf').locator('.mx-data-grid__tree-toggle').evaluate((el) => getComputedStyle(el).visibility)) === 'hidden' && (await rowOf(lazy, 'Reports').getAttribute('aria-expanded')) === 'false');
+  await rowOf(lazy, 'Shared').locator('.mx-data-grid__tree-toggle').click();
+  await rowOf(lazy, 'Shared').locator('.mx-data-grid__tree-error').waitFor();
+  check('a failed load marks the row and closes it', (await rowOf(lazy, 'Shared').getAttribute('aria-expanded')) === 'false');
+  await rowOf(lazy, 'Shared').locator('[data-field="name"]').click();
+  await page.keyboard.press('ArrowRight');
+  await rowOf(lazy, 'team.xlsx').waitFor();
+  check('Right tries again', (await rowOf(lazy, 'Shared').getAttribute('aria-expanded')) === 'true' && (await rowOf(lazy, 'Shared').locator('.mx-data-grid__tree-error').isHidden()));
+  await rowOf(lazy, 'Empty folder').locator('.mx-data-grid__tree-toggle').click();
+  await page.waitForTimeout(900);
+  check('a folder that opens empty loses its arrow', (await rowOf(lazy, 'Empty folder').getAttribute('aria-expanded')) === null);
+
+  const server = page.locator('.tl-server');
+  await rowOf(server, 'Region 1').waitFor();
+  check('a source read on demand shows the roots only', (await shown(server)) === 10, `${await shown(server)} rows`);
+  await rowOf(server, 'Region 1').locator('.mx-data-grid__tree-toggle').click();
+  await rowOf(server, 'City 1.1').waitFor();
+  check('a row opens with its rows from the server', (await rowOf(server, 'City 1.1').getAttribute('aria-level')) === '2');
+  await rowOf(server, 'City 1.1').locator('.mx-data-grid__tree-toggle').click();
+  await rowOf(server, 'Store 1.1.1').waitFor();
+  check('three loads for the roots and two rows', (await page.locator('.tl-server-loads').textContent()) === '3 loads');
+  await page.getByRole('button', { name: 'Load again' }).click();
+  await page.waitForTimeout(700);
+  check('Load again reads the roots again', (await shown(server)) === 10 && (await page.locator('.tl-server-loads').textContent()) === '4 loads');
+
   const large = page.locator('.tl-large');
   const drawn = await shown(large);
   check('a large tree draws only the rows on screen', drawn > 5 && drawn < 80, `${drawn} rows`);

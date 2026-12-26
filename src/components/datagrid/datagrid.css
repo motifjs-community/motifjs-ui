@@ -685,6 +685,10 @@
     vertical-align: middle;
   }
 
+  .mx-data-grid__tree-toggle[data-state] > .mx-data-grid__tree-arrow {
+    display: none;
+  }
+
   .mx-data-grid__tree-toggle[data-leaf] {
     visibility: hidden;
   }

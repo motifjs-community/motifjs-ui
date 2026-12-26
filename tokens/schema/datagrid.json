@@ -448,6 +448,13 @@
           "padding-end": "var(--_datagrid-tree-gap)"
         }
       },
+      "tree-error": {
+        "$description": "A tree's row whose rows below failed to load (`TreeList`): the mark in place of the arrow; pressing it tries again.",
+        "selector": ".mx-data-grid__tree-error",
+        "defaults": {
+          "color": "var(--mx-color-danger-fg)"
+        }
+      },
       "group-toggle": {
         "$description": "A group row's toggle (`hover`; `locked`: a group that cannot be closed).",
         "selector": ".mx-data-grid__group-toggle",

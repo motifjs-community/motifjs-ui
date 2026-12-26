@@ -4,7 +4,9 @@ import type { ItemField } from '../../parts/list/item-field';
 
 /**
  * A `TreeList`'s props: every `DataGrid` prop (columns, editing, selection, filters, export …) but grouping, and how its
- * rows make a tree. `rowKey` is `'id'` by default.
+ * rows make a tree. `rowKey` is `'id'` by default. A `dataSource` with `loadMode: 'all'` is read whole; any other is read
+ * on demand: the roots first (`parentField` blank, or `rootValue`), then the rows below a row (`parentField` = its key)
+ * the first time it opens.
  */
 export interface TreeListProps<T> extends DataGridProps<T> {
   /**
@@ -16,6 +18,16 @@ export interface TreeListProps<T> extends DataGridProps<T> {
   childrenField?: ItemField<T>;
   /** Flat rows: the parent key of the roots, besides `null` and `undefined`. */
   rootValue?: unknown;
+  /**
+   * Whether a row has rows below it before they load (`loadChildren`, a source read on demand): `false` for none, so
+   * the row has no arrow. The default is `'hasChildren'`. A row that does not say keeps its arrow until it opens empty.
+   */
+  hasChildrenField?: ItemField<T>;
+  /**
+   * Loads the rows right below a row the first time it opens. The row shows busy meanwhile; a failure marks it, raises
+   * `onDataErrorOccurred`, and opening it again tries again.
+   */
+  loadChildren?: (row: T) => readonly T[] | Promise<readonly T[]>;
   /** Opens every row at the start. The default is `false`. */
   autoExpandAll?: boolean;
   /** The keys of the open rows. Rows opened and closed by the user show in it, and in `onRowExpanded` / `onRowCollapsed`. */

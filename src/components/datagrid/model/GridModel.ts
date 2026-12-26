@@ -1781,6 +1781,31 @@ export class GridModel<T> {
     return row === undefined ? null : this.data.treeNodeOf(row);
   }
 
+  /** A tree: how its rows load on demand; `null` when they are all given. */
+  get treeLazy() {
+    return this.treeSetup?.lazy ?? null;
+  }
+
+  /** A tree: whether the rows below a row are still to load before it opens. */
+  treeNeedsLoad(node: TreeNode): boolean {
+    return !!this.treeSetup?.lazy && !node.children.length && !this.tree!.isLoaded(node.id);
+  }
+
+  /** A tree: whether a row opens: it has rows below it, or they are still to load and may be there. */
+  treeCanOpen(node: TreeNode): boolean {
+    if (node.children.length) return true;
+    const lazy = this.treeSetup?.lazy;
+    if (!lazy || this.tree!.isLoaded(node.id)) return false;
+    const row = this.rowOfTreeNode(node);
+    return row !== undefined && lazy.hasChildren(row) !== false;
+  }
+
+  /** A tree: whether a row shows open; one whose rows below are still to load shows closed until they are loading. */
+  treeShownOpen(node: TreeNode): boolean {
+    const tree = this.tree!;
+    return tree.isOpen(node.id) && (!this.treeNeedsLoad(node) || tree.isLoading(node.id));
+  }
+
   /** A tree: the row of a node. */
   rowOfTreeNode(node: TreeNode): T | undefined {
     return this.data.rowOfData(node.data);
@@ -1820,7 +1845,7 @@ export class GridModel<T> {
     const adapter = this.data.source.adapter;
     const out: unknown[] = [];
     for (const node of view.nodes) {
-      if (!node.children.length || !this.tree.isOpen(node.id)) continue;
+      if (!this.treeCanOpen(node) || !this.treeShownOpen(node)) continue;
       const row = this.data.rowOfData(node.data);
       if (row !== undefined) out.push(adapter.keyOf(row));
     }
@@ -2034,6 +2059,8 @@ export class GridModel<T> {
         beforeSort: (sort, rows) => this.lookups.load(sort.map((s) => column(s.field)).filter((c) => this.lookups.sortsByText(c)), rows as unknown as T[]),
       },
       fields,
+      // A tree whose roots load on demand reads them first.
+      this.treeSetup?.lazy?.ready,
     );
     return new data.DataSource<T, unknown>({ adapter: adapter as unknown as data.DataAdapter<T, unknown>, loadMode: 'all', sort: this.state.sort.map((s) => ({ ...s })), filter: this.filters.expression() });
   }

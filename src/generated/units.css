@@ -3745,6 +3745,10 @@
     padding-inline-start: calc(var(--_level, 0) * var(--_datagrid-tree-indent));
   }
 
+  .mx-data-grid__tree-error {
+    color: var(--mx-color-danger-fg);
+  }
+
   .mx-data-grid__group-toggle {
     inline-size: var(--_datagrid-button-size);
     block-size: var(--_datagrid-button-size);

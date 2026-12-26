@@ -2504,6 +2504,11 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
     return this.model.rowOfTreeNode(node);
   }
 
+  /** A tree: whether a row opens: it has rows below it, or they are still to load and may be there. */
+  protected treeNodeCanOpen(node: TreeNode): boolean {
+    return this.model.treeCanOpen(node);
+  }
+
   /** A tree: the key of a row, as the data names it. */
   protected treeRowKey(row: T): unknown {
     return this.model.data.source.adapter.keyOf(row);
@@ -2512,7 +2517,7 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
   /** A tree: whether the rows below the row with this key show. */
   protected isTreeRowOpen(key: unknown): boolean {
     const node = this.model.treeNodeOfKey(key);
-    return !!node && node.children.length > 0 && this.model.tree!.isOpen(node.id);
+    return !!node && this.model.treeCanOpen(node) && this.model.treeShownOpen(node);
   }
 
   /** A tree: opens or closes the rows below the row with this key, telling it before and after. Returns whether it changed. */
@@ -2546,15 +2551,61 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
   private toggleTreeNode(node: TreeNode, open: boolean): boolean {
     const { model } = this;
     const row = model.rowOfTreeNode(node);
-    if (row === undefined || !node.children.length || model.tree!.isOpen(node.id) === open) return false;
+    if (row === undefined || !model.treeCanOpen(node) || model.treeShownOpen(node) === open || model.tree!.isLoading(node.id)) return false;
     const key = model.data.source.adapter.keyOf(row);
     const ev = model.events;
     const e: GridRowExpandingEventArgs = { kind: 'node', key, row, cancel: false };
     (open ? ev.rowExpanding : ev.rowCollapsing).fire(e);
-    if (e.cancel || !model.setTreeOpen(node, open)) return false;
+    if (e.cancel) return false;
+    if (open && model.treeNeedsLoad(node)) {
+      void this.loadTreeNode(node, row, key);
+      return true;
+    }
+    if (!model.setTreeOpen(node, open)) return false;
     this.treeToggled();
     (open ? ev.rowExpanded : ev.rowCollapsed).fire({ kind: 'node', key, row });
     return true;
+  }
+
+  /**
+   * A tree: loads the rows below a row that opens, showing it open and busy meanwhile; then they show and `onRowExpanded`
+   * comes. A failure closes the row again, marks it and says so (`onDataErrorOccurred`); opening it again tries again.
+   */
+  private async loadTreeNode(node: TreeNode, row: T, key: unknown) {
+    const { model } = this;
+    const tree = model.tree!;
+    const lazy = model.treeLazy!;
+    const id = node.id;
+    tree.startLoad(id);
+    model.setTreeOpen(node, true);
+    let rows: readonly T[];
+    try {
+      rows = (await lazy.load(row)) ?? [];
+    } catch (error) {
+      if (this.isDisposed) return;
+      tree.endLoad(id, error ?? 'failed');
+      const now = model.treeNodeOfKey(key);
+      if (now) model.setTreeOpen(now, false);
+      model.announce(model.text('loadFailed'));
+      model.events.tell(model.events.dataErrorOccurred, () => ({ error: data.DataError.from(error, 'load'), operation: 'load' as const, row }));
+      return;
+    }
+    if (this.isDisposed) return;
+    lazy.add(row, rows);
+    tree.endLoad(id);
+    await model.data.source.reload();
+    if (this.isDisposed) return;
+    this.treeToggled();
+    model.events.rowExpanded.fire({ kind: 'node', key, row });
+  }
+
+  /** A tree: drops every row that loaded on demand, the roots too, and reads them again. */
+  protected reloadTree() {
+    const lazy = this.model.treeLazy;
+    if (!lazy) return;
+    lazy.clear();
+    this.model.tree!.forgetLoaded();
+    this.model.data.refresh();
   }
 
   /**
@@ -2570,13 +2621,13 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
     if (e.key === '*') {
       e.preventDefault();
       const siblings = node.parent ? node.parent.children : (model.data.treeView()?.roots ?? []);
-      for (const sibling of siblings) if (sibling.children.length) this.toggleTreeNode(sibling, true);
+      for (const sibling of siblings) this.toggleTreeNode(sibling, true);
       return true;
     }
     if (e.shiftKey || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') || field !== model.treeField()) return false;
     const forward = (e.key === 'ArrowRight') !== isRtl(this);
-    const can = node.children.length > 0;
-    const open = can && model.tree!.isOpen(node.id);
+    const can = model.treeCanOpen(node);
+    const open = can && model.treeShownOpen(node);
     if (forward && can && !open) this.toggleTreeNode(node, true);
     else if (forward && open) this.navigate(model.stepRow(row, 1), field);
     else if (!forward && open) this.toggleTreeNode(node, false);

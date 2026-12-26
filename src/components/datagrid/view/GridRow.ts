@@ -19,6 +19,7 @@ import { RowActions } from './RowActions';
 import { clipToRoom } from './room-clip';
 import { givenValue } from '../../../core/given-field';
 import { readField } from '../model/read-field';
+import { Spinner } from '../../progress/Spinner';
 
 const NO_RANGES: [number, number][] = [];
 
@@ -72,6 +73,9 @@ export class GridRow<T> {
   /** A tree's row: the indent and the arrow at the start of its tree column's cell, made when first drawn. */
   private treePart: Component<HTMLSpanElement> | null = null;
   private treeToggle: Component<HTMLSpanElement> | null = null;
+  /** On demand: the rows below are loading, or failed to. */
+  private treeSpinner: Spinner | null = null;
+  private treeError: Component<HTMLSpanElement> | null = null;
 
   constructor(
     private readonly model: GridModel<T>,
@@ -439,9 +443,12 @@ export class GridRow<T> {
       put(this.part, 'aria-setsize', String(node.parent ? node.parent.children.length : (model.data.treeView()?.roots.length ?? 1)));
       put(this.part, 'aria-posinset', String(node.index + 1));
     }
-    const can = !!node && node.children.length > 0;
-    const open = can && model.tree!.isOpen(node!.id);
+    const can = !!node && model.treeCanOpen(node);
+    const open = can && model.treeShownOpen(node!);
+    const loading = !!node && model.tree!.isLoading(node.id);
+    const failed = !!node && !loading && model.tree!.failure(node.id) !== undefined;
     if (node) put(this.part, 'aria-expanded', can ? String(open) : null);
+    put(this.part, 'aria-busy', loading ? 'true' : null);
     if (!cell) {
       if (this.treePart?.parent) this.treePart.parent.controls.silentDetach(this.treePart);
       return;
@@ -453,7 +460,7 @@ export class GridRow<T> {
       tree.attr.add({ 'aria-hidden': 'true' });
       const toggle = (this.treeToggle = loose<HTMLSpanElement>('span', 'mx-data-grid__expand-button'));
       toggle.class.add('mx-data-grid__tree-toggle');
-      glyphPart(toggle, 'chevron-end');
+      glyphPart(toggle, 'chevron-end', 'mx-data-grid__tree-arrow');
       tree.controls.add(toggle);
     }
     if (tree.parent !== cell) {
@@ -463,6 +470,19 @@ export class GridRow<T> {
     css(tree, '--_level', String(node!.level));
     put(this.treeToggle!, 'aria-expanded', String(open));
     mark(this.treeToggle!, 'data-leaf', !can);
+    // Loading and failed take the arrow's room, so the texts of a level stay in line.
+    const toggle = this.treeToggle!;
+    put(toggle, 'data-state', loading ? 'loading' : failed ? 'failed' : null);
+    if (loading && !this.treeSpinner) {
+      this.treeSpinner = new Spinner({ size: 'sm' });
+      this.treeSpinner.class.add('mx-data-grid__tree-spinner');
+      toggle.controls.add(this.treeSpinner);
+    }
+    if (this.treeSpinner) this.treeSpinner.visible = loading;
+    if (failed && !this.treeError) this.treeError = glyphPart(toggle, 'danger', 'mx-data-grid__tree-error');
+    if (this.treeError) kept(this.treeError, failed);
+    // The pointer's hint; the keys and assistive technology hear of it when it fails.
+    put(toggle, 'title', failed ? `${model.text('loadFailed')} ${model.text('retry')}` : null);
   }
 
   /**

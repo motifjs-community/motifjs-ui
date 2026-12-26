@@ -2,16 +2,20 @@ import { ApiTable, Code, Example, Rich, Section } from '../../shared/doc';
 import { sources } from '../../shared/sources';
 import Folders from './examples/Folders';
 import LargeTree from './examples/LargeTree';
+import LoadChildren from './examples/LoadChildren';
 import OrgChart from './examples/OrgChart';
+import ServerTree from './examples/ServerTree';
 
 const code = sources(import.meta.glob('./examples/*', { query: '?raw', import: 'default', eager: true }));
 
 const PROPS = [
-  ['rows, dataSource', 'see DataGrid', '—', 'Flat rows with a `parentId`, or nested rows with a `children` array. A source is read whole (`loadMode: \'all\'`).'],
+  ['rows, dataSource', 'see DataGrid', '—', 'Flat rows with a `parentId`, or nested rows with a `children` array. A source with `loadMode: \'all\'` is read whole; any other is read on demand.'],
   ['rowKey', '`string | (row) => unknown`', "`'id'`", 'The key of a row. Parents are named by it.'],
   ['parentField', '`ItemField<T>`', "`'parentId'`", 'Flat rows: the key of a row\'s parent. Setting it, or rows with a `parentId`, makes the rows flat. A row whose parent is empty, `rootValue` or not among the rows is a root.'],
   ['childrenField', '`ItemField<T>`', "`'children'`", 'Nested rows: the rows right below a row.'],
   ['rootValue', '`unknown`', '—', 'Flat rows: the parent key of the roots, besides `null` and `undefined`.'],
+  ['loadChildren', '`(row) => T[] | Promise<T[]>`', '—', 'Loads the rows right below a row the first time it opens.'],
+  ['hasChildrenField', '`ItemField<T>`', "`'hasChildren'`", 'On demand: whether a row has rows below it before they load. `false` means none, so the row has no arrow. A row that does not say keeps its arrow until it opens empty.'],
   ['autoExpandAll', '`boolean`', '`false`', 'Opens every row at the start.'],
   ['expandedKeys', '`Bind<unknown[]>`', '`[]`', 'The open rows. `onRowExpanded` and `onRowCollapsed` report the rows the user opens and closes.'],
   ['treeColumn', '`string`', 'the first visible column', 'The column that shows the indent and the arrow.'],
@@ -22,13 +26,15 @@ const METHODS = [
   ['expandRow(key), collapseRow(key)', '`boolean`', 'Opens or closes a row. Returns whether it changed: a row with nothing below it does not open. The cancelable events run.'],
   ['isRowExpanded(key)', '`boolean`', 'Whether the rows below the row show. Reactive.'],
   ['expandAll(), collapseAll()', '`void`', 'Opens or closes every row, with no event per row.'],
+  ['reloadRows()', '`void`', 'On demand: drops every row that loaded, the roots of a source too, and reads them again.'],
   ['getNode(key)', '`TreeListNode | null`', 'The row and where it stands: `{ key, row, level, parentKey, childKeys, hasChildren, expanded }`.'],
   ['every other DataGrid method', 'see DataGrid', 'Editing, selection, focus, export and the rest.'],
 ];
 
 const EVENTS = [
   ['onRowExpanding(e), onRowCollapsing(e)', 'Occurs before a row opens or closes. `e`: `{ kind: \'node\', key, row, cancel }`. Set `e.cancel = true` to keep it as it is.'],
-  ['onRowExpanded(e), onRowCollapsed(e)', 'Occurs after a row opens or closes. `e`: `{ kind: \'node\', key, row }`.'],
+  ['onRowExpanded(e), onRowCollapsed(e)', 'Occurs after a row opens or closes. `e`: `{ kind: \'node\', key, row }`. A row whose rows load on demand opens when they arrive.'],
+  ['onDataErrorOccurred(e)', 'Occurs when the roots or the rows below a row fail to load. `e`: `{ error, operation: \'load\', row? }`, with `row` for the row whose rows below failed.'],
 ];
 
 const KEYS = [
@@ -42,18 +48,21 @@ const A11Y = [
   ['Table', '`role="treegrid"`, named by `label`.'],
   ['Rows', '`aria-level`, `aria-setsize`, `aria-posinset`, and `aria-expanded` on a row with rows below it.'],
   ['Arrow', 'Hidden from assistive technology: the row\'s `aria-expanded` and the keys do its work.'],
+  ['Loading', 'A row whose rows below are loading has `aria-busy="true"`. A failure is announced, and Right or the arrow tries again.'],
 ];
 
 const HOOKS = [
   ['.mx-tree-list', 'The root, together with `.mx-data-grid`.'],
   ['.mx-data-grid__tree', 'The indent and the arrow, at the start of the tree column\'s cell, with `--_level`.'],
   ['.mx-data-grid__tree-toggle', 'The arrow. `data-leaf` on a row with nothing below it (the arrow keeps its room).'],
+  ['.mx-data-grid__tree-spinner, .mx-data-grid__tree-error', 'In place of the arrow while the rows below load, or when they failed to (pressing it tries again).'],
 ];
 
 const TOKENS = [
   ['datagrid.tree-indent', 'The indent of each level.'],
   ['datagrid.tree-gap', 'The space between the arrow and the cell\'s text.'],
   ['datagrid.tree', 'Unit: the indent and the arrow.'],
+  ['datagrid.tree-error', 'Unit: the mark of a row whose rows below failed to load.'],
 ];
 
 export default function TreeListPage() {
@@ -86,6 +95,21 @@ import { TreeList } from '@motifx-community/ui';
         </p>
         <Example files={code('Folders.tsx')} stack>
           <Folders />
+        </Example>
+      </Section>
+
+      <Section anchor="on-demand" title="Loading on demand">
+        <p>
+          <Rich text="`loadChildren` loads the rows below a row the first time it opens. The row shows busy meanwhile. If loading fails, the row is marked, `onDataErrorOccurred` comes, and opening it again tries again (“Shared” fails once in this example). `hasChildren: false` marks a row with nothing below it; a folder that does not say keeps its arrow until it opens empty." />
+        </p>
+        <Example files={code('LoadChildren.tsx')} stack>
+          <LoadChildren />
+        </Example>
+        <p>
+          <Rich text="A `dataSource` whose `loadMode` is not `all` is read on demand: the roots first (`parentField` blank, or `rootValue`), then the rows whose `parentField` is a row's key, the first time it opens. This server holds 10,010 rows and answers after 400 ms. `reloadRows()` drops what loaded and reads the roots again." />
+        </p>
+        <Example files={code('ServerTree.tsx')} stack>
+          <ServerTree />
         </Example>
       </Section>
 

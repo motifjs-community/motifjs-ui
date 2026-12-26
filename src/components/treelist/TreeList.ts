@@ -1,7 +1,8 @@
-import type { Bind, IBaseProp } from '@motifx/core';
+import { read, untracked, type Bind, type IBaseProp } from '@motifx/core';
+import { data } from '@motifx-community/data';
 import { DataGrid } from '../datagrid/DataGrid';
 import type { DataGridProps } from '../datagrid/data-grid-props';
-import type { GridTreeSetup } from '../datagrid/model/grid-tree-setup';
+import type { GridTreeLazy, GridTreeSetup } from '../datagrid/model/grid-tree-setup';
 import { readItemField } from '../../parts/list/read-item-field';
 import type { TreeListNode } from './tree-list-node';
 import type { TreeListProps } from './tree-list-props';
@@ -61,6 +62,14 @@ export class TreeList<T = any> extends DataGrid<T> {
     this.setTreeAllOpen(false);
   }
 
+  /**
+   * Rows that load on demand (`loadChildren`, a `dataSource` read on demand) load again: every row that loaded is
+   * dropped, the roots of a source too, and the open rows close where their rows below are gone.
+   */
+  reloadRows(): void {
+    this.reloadTree();
+  }
+
   /** The row with this key and where it stands in the tree; `null` when it is not among the rows. */
   getNode(key: unknown): TreeListNode<T> | null {
     const node = this.treeNodeOfKey(key);
@@ -76,7 +85,7 @@ export class TreeList<T = any> extends DataGrid<T> {
       level: node.level,
       parentKey: node.parent ? keyOf(node.parent) : null,
       childKeys: node.children.map(keyOf),
-      hasChildren: node.children.length > 0,
+      hasChildren: this.treeNodeCanOpen(node),
       expanded: this.isTreeRowOpen(this.treeRowKey(row)),
     };
   }
@@ -87,36 +96,89 @@ export class TreeList<T = any> extends DataGrid<T> {
     if (own.rowKey === undefined) own.rowKey = 'id';
     const rowKey = own.rowKey;
     const keyOf = (row: T): unknown => (typeof rowKey === 'function' ? rowKey(row) : readItemField(row, rowKey, 'id'));
+    // A source read on demand gives the roots first, and the rows below a row when it first opens; the grid holds them.
+    const given = untracked(() => read(own.dataSource));
+    const remote = given && given.loadMode !== 'all' ? given : null;
+    if (remote) {
+      own.dataSource = undefined;
+      own.rows = [];
+    }
+    const parentField = typeof own.parentField === 'string' ? own.parentField : 'parentId';
+    const loadChildren = own.loadChildren;
+    // The parents of nested rows and of rows that loaded below a row.
     const parents = new WeakMap<object, T>();
+    const isObject = (row: T): row is T & object => row !== null && typeof row === 'object';
     let nested = false;
+    let roots: readonly T[] = [];
+    let rootsLoad: Promise<void> | null = null;
+    let loaded: T[] = [];
+    /** Every row of these, and of the rows nested in them, below `parent`, in tree order. */
+    const flatten = (list: readonly T[], parent: T | undefined, out: T[]) => {
+      const stack: { row: T; parent: T | undefined }[] = [];
+      for (let i = list.length - 1; i >= 0; i--) stack.push({ row: list[i], parent });
+      while (stack.length) {
+        const { row, parent: above } = stack.pop()!;
+        if (isObject(row)) {
+          if (above === undefined) parents.delete(row);
+          else parents.set(row, above);
+        }
+        out.push(row);
+        if (!nested) continue;
+        const kids = readItemField(row, own.childrenField, 'children');
+        if (Array.isArray(kids)) for (let i = kids.length - 1; i >= 0; i--) stack.push({ row: kids[i] as T, parent: row });
+      }
+    };
+    const query = (filter: data.FilterExpression) => remote!.adapter.load({ filter, sort: remote!.sort }).then((result) => result.rows);
+    const lazy: GridTreeLazy<T> | undefined =
+      remote || loadChildren
+        ? {
+            hasChildren: (row) => {
+              const has = readItemField(row, own.hasChildrenField, 'hasChildren');
+              return typeof has === 'boolean' ? has : undefined;
+            },
+            load: (parent) => (loadChildren ? Promise.resolve(loadChildren(parent)) : query(data.where(parentField, '=', keyOf(parent)))),
+            add: (parent, rows) => {
+              const out: T[] = [];
+              flatten(rows, parent, out);
+              loaded = loaded.concat(out);
+            },
+            ready: () => {
+              if (!remote) return Promise.resolve();
+              // One wait for every read; a failed one is tried again by the next (the grid's Retry).
+              rootsLoad ??= query(own.rootValue === undefined ? data.where(parentField, 'isblank') : data.where(parentField, '=', own.rootValue)).then(
+                (rows) => void (roots = rows),
+                (error: unknown) => {
+                  rootsLoad = null;
+                  throw error;
+                },
+              );
+              return rootsLoad;
+            },
+            clear: () => {
+              roots = [];
+              rootsLoad = null;
+              loaded = [];
+            },
+          }
+        : undefined;
     return {
       autoExpandAll: !!own.autoExpandAll,
       treeColumn: own.treeColumn,
-      rows: (given) => {
+      lazy,
+      rows: (list) => {
         // Flat unless `childrenField` says otherwise and no `parentField` does; without either, rows with a `parentId`.
-        nested = own.parentField === undefined && (own.childrenField !== undefined || !given.some((row) => readItemField(row, undefined, 'parentId') !== undefined));
-        // Flat rows are held as given, so saved edits and new rows go into the app's own array.
-        if (!nested) return given as T[];
-        const out: T[] = [];
-        const stack: { row: T; parent: T | undefined }[] = [];
-        for (let i = given.length - 1; i >= 0; i--) stack.push({ row: given[i], parent: undefined });
-        while (stack.length) {
-          const { row, parent } = stack.pop()!;
-          if (row !== null && typeof row === 'object') {
-            if (parent === undefined) parents.delete(row);
-            else parents.set(row, parent);
-          }
-          out.push(row);
-          const kids = readItemField(row, own.childrenField, 'children');
-          if (Array.isArray(kids)) for (let i = kids.length - 1; i >= 0; i--) stack.push({ row: kids[i] as T, parent: row });
-        }
-        return out;
+        nested = !remote && own.parentField === undefined && (own.childrenField !== undefined || !list.some((row) => readItemField(row, undefined, 'parentId') !== undefined));
+        // Flat rows are held as given, so saved edits and new rows go into the app's own array (until rows load below one).
+        let out: T[];
+        if (remote) out = roots.slice();
+        else if (nested) flatten(list, undefined, (out = []));
+        else out = list as T[];
+        return loaded.length ? out.concat(loaded) : out;
       },
       parentKey: (row) => {
-        if (nested) {
-          const parent = row !== null && typeof row === 'object' ? parents.get(row) : undefined;
-          return parent === undefined ? null : keyOf(parent);
-        }
+        const parent = isObject(row) ? parents.get(row) : undefined;
+        if (parent !== undefined) return keyOf(parent);
+        if (nested) return null;
         const key = readItemField(row, own.parentField, 'parentId');
         return own.rootValue !== undefined && key === own.rootValue ? null : key;
       },
