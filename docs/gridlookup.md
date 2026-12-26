@@ -1,6 +1,6 @@
 # GridLookup
 
-> Choice · @motifx-community/ui 0.1.0-beta.33
+> Choice · @motifx-community/ui 0.1.0-beta.34
 
 Selects one row of a DataGrid that opens on a popup, for lists that one search box cannot narrow down: the filter row, the header filters and sorting work on every column. The field shows the text of the selected row and works as in [DropDown](dropdown.md).
 

@@ -1,6 +1,6 @@
 # DataGrid: Selecting by dragging
 
-> DataGrid · @motifx-community/ui 0.1.0-beta.33
+> DataGrid · @motifx-community/ui 0.1.0-beta.34
 
 ## Rows
 
@@ -91,6 +91,24 @@ export default function CellRangesVirtual() {
 }
 ```
 
+## Scrolling with the mouse
+
+With `mouseScroll`, a press on the rows that moves takes them along with the mouse, up and down and sideways, as a finger does on a touch screen, and let go while moving they glide on and slow down. A press that moves less than `dragSelectionThreshold` is still a click, which selects or edits, and the click after a drag is ignored. The middle button drags them too. Over the rows the pointer is a hand. Shift+drag then selects rows or draws a range, from the pressed cell. Presses on editors, links, buttons and fields inside cells, on a row's own buttons and in its details belong to them, and rows are moved only by their drag icon or `handle`. Touch screens scroll as before.
+
+```tsx
+/** An order, as stored by the sample server. */
+export interface Order {
+  id: number;
+  customer: string;
+  city: string;
+  date: string;
+  status: string;
+  paid: boolean;
+  amount: number;
+  note: string;
+}
+```
+
 ## Options
 
 | settings | Type | Default | Description |
@@ -103,6 +121,7 @@ export default function CellRangesVirtual() {
 | `dragSelectionAutoScroll, dragSelectionScrollSpeed, dragSelectionScrollSensitivity` | `Bind<boolean>`, `Bind<number>`, `Bind<number>` | `true`, `30`, `60` | The rows scroll while the pointer is near or past an edge, vertically and (for ranges) horizontally: the speed in pixels per frame at the edge, and the distance at which it starts. |
 | `dragSelectionTouch, dragSelectionLongPress` | `Bind<'scroll' \| 'longPress'>`, `Bind<number>` | `'scroll'`, `500` | On a touch screen, a drag scrolls, and a press held for this many milliseconds starts a drag selection. |
 | `dragSelectionOnEditableCells` | `Bind<boolean>` | `true` | Allows a drag to start on a cell the user can edit. When disabled, presses there are only clicks. |
+| `mouseScroll` | `Bind<boolean>` | `false` | A mouse drag over the rows scrolls them, as a finger does, and Shift+drag selects. See [Scrolling with the mouse](datagrid-drag-select.md#mouse-scroll). |
 | `selectAllCellsKeys, clearCellSelectionKeys` | `Bind<string[]>` | `['Mod+A']`, `['Escape']` | The keys that select every cell and clear the ranges (any combination, such as `Ctrl+Shift+A`). |
 | `extendCellsKeys` | `Bind<GridCellExtendKeys>` | `{ up: ['Shift+ArrowUp'], down, left, right, pageUp, pageDown, home, end` with Shift; `top, bottom, leftmost, rightmost` with `Mod+Shift+Arrow…`; `first: ['Mod+Shift+Home'], last: ['Mod+Shift+End'] }` | The keys that move the far corner of the last range, by destination: a cell, a screen of rows, the first or last cell of the row, the first or last row, the leftmost or rightmost cell, or the very first or last cell. Each is a list of key combinations. Assign a new object to change some of them. |
 | `toggleRowSelectionKeys` | `Bind<string[]>` | `['Shift+Space']` | The keys that select or deselect the active row. Space alone still does so on the check box column and on cells that cannot be edited. |
@@ -121,7 +140,7 @@ export default function CellRangesVirtual() {
 
 | Feature | How it shares the pointer |
 | --- | --- |
-| `Row drag and drop` | The drag icon (or `handle`) moves the row. Without icons, the whole row moves it, and rows are not selected by dragging. |
+| `Row drag and drop` | The drag icon (or `handle`) moves the row. Without icons, the whole row moves it, and rows are not selected by dragging. With `mouseScroll`, the mouse moves a row only by its icon or handle. |
 | `Editors and clicks` | The threshold separates a click from a drag. A click selects, opens a cell with `startEditAction: 'click'`, and a double-click edits. The click after a drag is ignored. |
 | `Headers, filter row, group panel, totals` | Presses there belong to them: sort, resize, move, filter and group. |
 | `Buttons, links, fields, toggles` | Presses on action buttons, master-detail and “…” toggles, links, buttons and fields inside cells belong to them. |
@@ -324,6 +343,39 @@ export default function CellRanges() {
         onCellSelectionChanged={told}
       />
       <output class="dg-cell-ranges-state">{() => s.last}</output>
+    </>
+  );
+}
+```
+
+`MouseScroll.tsx`
+
+```tsx
+import { reactive } from '@motifx/core';
+import { CheckBox, DataGrid, Stack } from '@motifx-community/ui';
+import { columns, makeOrders } from './orders';
+
+/** Rows scrolled by dragging them with the mouse, both ways, gliding on when let go; Shift+drag selects. */
+export default function MouseScroll() {
+  const s = reactive({ on: true, last: '' });
+
+  return (
+    <>
+      <Stack orientation="horizontal" wrap align="center">
+        <CheckBox label="Scroll with the mouse" x-model={() => s.on} />
+      </Stack>
+      <DataGrid
+        class="dg-mouse-scroll"
+        style="block-size: 24rem"
+        rows={makeOrders(1000)}
+        rowKey="id"
+        columns={columns.map((c) => ({ ...c, width: 200 }))}
+        label="Orders to scroll by dragging"
+        locale="en"
+        settings={{ selection: 'multiple', mouseScroll: () => s.on }}
+        onSelectionChanged={(e) => (s.last = `${e.selection.keys.length} selected${e.byDrag ? ' by Shift+drag' : ''}`)}
+      />
+      <output class="dg-mouse-scroll-state">{() => s.last}</output>
     </>
   );
 }

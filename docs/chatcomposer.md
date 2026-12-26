@@ -1,6 +1,6 @@
 # ChatComposer
 
-> AI chat · @motifx-community/ui 0.1.0-beta.33
+> AI chat · @motifx-community/ui 0.1.0-beta.34
 
 The box a message to a model is written in, in one frame with its tools under it: files to attach, what the app adds by itself, commands after `/`, suggestions after `@`, the mode, the model and its thinking, how full the context is, and the send button. A [Chat](chat.md) has one; on its own it asks a model from anywhere in an app, or feeds a conversation the app draws itself.
 

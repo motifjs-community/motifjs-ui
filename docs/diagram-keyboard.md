@@ -1,6 +1,6 @@
 # Diagram: Keyboard and accessibility
 
-> Diagram · @motifx-community/ui 0.1.0-beta.33
+> Diagram · @motifx-community/ui 0.1.0-beta.34
 
 Everything can be done with the keys, and a screen reader hears the diagram, its nodes and what the user does.
 

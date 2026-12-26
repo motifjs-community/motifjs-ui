@@ -1,6 +1,6 @@
 # BarGauge: Labels and legend
 
-> Gauges · @motifx-community/ui 0.1.0-beta.33
+> Gauges · @motifx-community/ui 0.1.0-beta.34
 
 Each value can be written at the end of its bar, named in a legend, and shown with its name under the pointer.
 

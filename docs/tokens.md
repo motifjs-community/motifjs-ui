@@ -1,6 +1,6 @@
 # Design tokens
 
-> Get started · @motifx-community/ui 0.1.0-beta.33
+> Get started · @motifx-community/ui 0.1.0-beta.34
 
 The token system has five layers. The first four (primitives, design language scales, semantic tokens per theme, and density) come from `@motifx-community/design-system` and are listed here for reference. The fifth layer, component tokens, belongs to this kit: each component has its own tokens, written in `@layer mx.components`, and each one references a design system token. Every design language provides its own value for each component token.
 
@@ -1838,6 +1838,8 @@ A component token is not declared on the page: each component reads it on its ow
 | `datagrid.check.checked.border-color` | `--mx-datagrid-check-checked-border-color` | `color.accent.solid` | `#c24523` |
 | `datagrid.check.checked.shadow` | `--mx-datagrid-check-checked-shadow` | `` | `0px 1px 0px 0px rgb(0 0 0 / 0.4)` |
 | `datagrid.check.disabled.opacity` | `--mx-datagrid-check-disabled-opacity` | `opacity.disabled` | `0.5` |
+| `datagrid.check.selected.bg` | `--mx-datagrid-check-selected-bg` | `` | `transparent` |
+| `datagrid.check.selected.border-color` | `--mx-datagrid-check-selected-border-color` | `color.selection.fg` | `#1d1c1a` |
 | `datagrid.check-mark.size` | `--mx-datagrid-check-mark-size` | `icon.size.sm` | `0.75rem` |
 | `datagrid.editor.bg` | `--mx-datagrid-editor-bg` | `color.bg.surface` | `#f8f7f3` |
 | `datagrid.editor.shadow` | `--mx-datagrid-editor-shadow` | `` | `inset 0px 0px 0px 2px #c24523` |

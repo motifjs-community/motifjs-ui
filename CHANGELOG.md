@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.1.0-beta.34] - 2026-12-26
+
+Needs `@motifx/core` 2.0.0, `@motifx-community/data` 0.1.0-beta.6, `@motifx-community/i18n` 0.1.0-beta.1 and
+`@motifx-community/design-system` 0.1.0-beta.5.
+
 ### Added
 
 - DataGrid: check box columns. `settings.booleanDisplay: 'check'` (or a column's `display`) shows a yes/no column's

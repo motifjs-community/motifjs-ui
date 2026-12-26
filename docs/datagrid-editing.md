@@ -1,6 +1,6 @@
 # DataGrid: Editing
 
-> DataGrid · @motifx-community/ui 0.1.0-beta.33
+> DataGrid · @motifx-community/ui 0.1.0-beta.34
 
 ## Editing and save modes
 
@@ -95,6 +95,40 @@ export function makeCustomers(n: number): Customer[] {
 ```
 
 A filter condition holds when one of the values passes it, and with `<>` when none of them does. The header filter lists the values one by one, a row counted once for each, and the search finds the text of any value. Rows sort and group by the joined texts, copying and exporting write them, and pasted text is split at the locale's separator. With an `ODataAdapter`, name the fields in its `collections` option so that their conditions are written with `any()`.
+
+## Check box columns
+
+With `booleanDisplay: 'check'` (or a column's `display`), a yes/no column shows its values as check boxes. A click on the box or Space on the cell checks and unchecks it without opening an editor, where the column can be edited, and with `toggleable` also in a grid that is not. `saveOnToggle` sends the row at once, as the save mode says, instead of when it is left; batch mode keeps it for “Save changes”. With `applyToSelected`, a box changed on a selected row gives its value to every selected row, and they are sent together. `threeState` shows an empty value as indeterminate. `onCellToggling` can keep a change, and `onCellToggled` tells which rows took which value.
+
+The header of such a column has a check box for every row (`toggleAll`): checked when all the rows are, indeterminate when some are, and a click or Space gives every row the same value, sent in one save. If a save sent by a toggle fails, the boxes go back to their values before it, and `onDataErrorOccurred` tells why.
+
+```tsx
+import { data } from '@motifx-community/data';
+
+/** Rows in memory that answer a little later, the way a server does; for the examples. */
+export class SlowAdapter<T extends object, K> extends data.ArrayAdapter<T, K> {
+  constructor(
+    options: data.ArrayAdapterOptions<T>,
+    private readonly delayMs = 300,
+  ) {
+    super(options);
+  }
+
+  override async load(options: data.LoadOptions = {}): Promise<data.LoadResult<T>> {
+    await new Promise((done) => setTimeout(done, this.delayMs));
+    return super.load(options);
+  }
+}
+```
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| `booleanDisplay` | `'text'` | How yes/no columns show their values: the `yes` and `no` strings (`'text'`) or check boxes (`'check'`). A column's `display` takes precedence. |
+| `toggleable` | `false` | The boxes can be checked where the grid is not editable. A column's own `editable` takes precedence. |
+| `saveOnToggle` | `false` | A toggled box sends its row at once instead of when the row is left. Batch mode still waits for “Save changes”. |
+| `applyToSelected` | `false` | A box toggled on a selected row gives its value to every loaded selected row, sent together. |
+| `toggleAll` | `true` | The check box in the header of a column whose boxes can be toggled. |
+| `threeState` | `false` | An empty value shows as indeterminate, and a click goes unchecked, checked, indeterminate. |
 
 ## Row actions
 
@@ -508,6 +542,69 @@ export function makeCustomers(n: number): Customer[] {
     name: `${FIRST[i % FIRST.length]} ${LAST[Math.floor(i / FIRST.length) % LAST.length]} ${Math.floor(i / (FIRST.length * LAST.length)) + 1}`,
     city: CITIES[(i * 5) % CITIES.length],
   }));
+}
+```
+
+`CheckColumns.tsx`
+
+```tsx
+import { reactive } from '@motifx/core';
+import { data } from '@motifx-community/data';
+import { CheckBox, DataGrid, Stack } from '@motifx-community/ui';
+import { SlowAdapter } from '../../../shared/slow-adapter';
+import type { Order } from './order';
+import { makeOrders } from './orders';
+
+type Row = Order & { urgent: boolean | null };
+
+/**
+ * `booleanDisplay: 'check'` shows yes/no columns as check boxes, and `toggleable` lets a click or Space check and
+ * uncheck them in a grid that is not editable. `saveOnToggle` sends the row at once (batch mode still waits for
+ * "Save changes"), `applyToSelected` gives the value to every selected row, and `threeState` shows an empty value as
+ * indeterminate.
+ */
+export default function CheckColumns() {
+  const s = reactive({ saveOnToggle: true, applyToSelected: true, threeState: true, batch: false, log: [] as string[] });
+  const log = (line: string) => (s.log = [line, ...s.log].slice(0, 4));
+  const rows: Row[] = makeOrders(200).map((o, i) => ({ ...o, urgent: i % 4 === 1 ? null : i % 5 === 0 }));
+  const source = new data.DataSource<Row, number>({ adapter: new SlowAdapter<Row, number>({ data: rows, key: 'id' }, 400) });
+
+  return (
+    <>
+      <Stack orientation="horizontal" wrap align="center">
+        <CheckBox label="Save on toggle" x-model={() => s.saveOnToggle} />
+        <CheckBox label="Apply to selected" x-model={() => s.applyToSelected} />
+        <CheckBox label="Three states" x-model={() => s.threeState} />
+        <CheckBox label="Batch" x-model={() => s.batch} />
+      </Stack>
+      <DataGrid
+        style="block-size: 24rem"
+        dataSource={source}
+        columns={[
+          { field: 'id', title: 'ID', type: 'number', width: 70 },
+          { field: 'customer', title: 'Customer', width: 180 },
+          { field: 'city', title: 'City', width: 120 },
+          { field: 'paid', title: 'Paid', type: 'boolean', width: 110 },
+          { field: 'urgent', title: 'Urgent', type: 'boolean', width: 120 },
+          { field: 'amount', title: 'Amount', type: 'number', width: 110 },
+        ]}
+        label="Orders"
+        locale="en"
+        saveMode={() => (s.batch ? 'batch' : 'wait')}
+        settings={{
+          booleanDisplay: 'check',
+          toggleable: true,
+          saveOnToggle: () => s.saveOnToggle,
+          applyToSelected: () => s.applyToSelected,
+          threeState: () => s.threeState,
+          selection: 'multiple',
+        }}
+        onCellToggled={(e) => log(`${e.field} → ${e.value === null ? 'indeterminate' : e.value} on ${e.rows.length} row(s)`)}
+        onRowUpdated={(e) => log(`Order ${e.key} saved: ${Object.keys(e.changes).join(', ')}`)}
+      />
+      <output class="dg-check-log">{() => s.log.join(' · ')}</output>
+    </>
+  );
 }
 ```
 
