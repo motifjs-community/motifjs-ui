@@ -65,7 +65,7 @@
     --_cell-h: var(--_calendar-day-size);
 
     text-align: center;
-    user-select: none;
+    user-select: var(--mx-text-select, none);
     font-variant-numeric: tabular-nums;
   }
 

@@ -20,6 +20,7 @@ import type { TileReorderEventArgs } from "./tile-reorder-event-args";
 import type { TileSelectionChangedEventArgs } from "./tile-selection-changed-event-args";
 import type { TileViewItem } from "./tile-view-item";
 import type { TileViewDirection, TileViewProps, TileViewSelectionMode } from "./tile-view-props";
+import { holdText } from "../../core/text-hold";
 
 const OWN = ['items', 'baseItemWidth', 'baseItemHeight', 'direction', 'selectionMode', 'value', 'allowReorder', 'height', 'label'] as const;
 const THRESHOLD = 4;
@@ -594,6 +595,7 @@ export class TileView extends Control<HTMLDivElement, TileViewProps> {
         s.tile.attr.add({ setPointerCapture: e.pointerId });
         if (!s.tile.isDisposed) mark(s.tile, 'data-dragging', true);
         mark(this, 'data-dragging', true);
+        holdText(this, true);
         if (!s.tile.isDisposed) this.ghost.show(s.tile, s.x, s.y, 'move');
         // Near an edge of the grid it scrolls on, along the way the tiles flow.
         s.stopEdge = autoScroll(this, this.grid, () => (this.session === s ? { x: s.x, y: s.y } : null), () => {
@@ -636,6 +638,7 @@ export class TileView extends Control<HTMLDivElement, TileViewProps> {
         this.ghost.hide();
         if (!s.tile.isDisposed) mark(s.tile, 'data-dragging', false);
         mark(this, 'data-dragging', false);
+        holdText(this, false);
         // Let go after Escape; after a pointerup the browser already did, and letting go again does nothing.
         if (!s.tile.isDisposed) s.tile.attr.add({ releasePointerCapture: s.pointerId });
         for (const tile of this.tiles.values()) put(tile.el, 'data-drop', null);

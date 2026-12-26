@@ -16,6 +16,7 @@ import { foldText } from '../../core/fold-text';
 import { boxOf, measure, reveal, shareAlong, whenMeasured, type Point } from '../../core/measure';
 import { autoScroll } from '../../parts/drag/auto-scroll';
 import { DragBoxes } from '../../parts/drag/drag-boxes';
+import { holdText } from '../../core/text-hold';
 
 /** How far, in pixels, a finger moves before it is a swipe or a scroll. */
 const SLOP = 8;
@@ -525,6 +526,7 @@ export class PhoneList {
     gesture.stopScroll = autoScroll(owner, this.sheet.contentPart, () => (this.dragged === gesture ? gesture.point : null), moved, { axis: 'y', zone: 48, speed: 12 });
     if (!gesture.row.part.isDisposed) mark(gesture.row.part, 'data-lifted', true);
     if (!this.sectionsPart.isDisposed) mark(this.sectionsPart, 'data-dragging', true);
+    if (!this.sectionsPart.isDisposed) holdText(this.sectionsPart, true);
   }
 
   private touchMove(e: TouchEvent): void {
@@ -619,6 +621,7 @@ export class PhoneList {
     g.stopScroll?.();
     if (!g.row.part.isDisposed) mark(g.row.part, 'data-lifted', false);
     if (!this.sectionsPart.isDisposed) mark(this.sectionsPart, 'data-dragging', false);
+    if (!this.sectionsPart.isDisposed) holdText(this.sectionsPart, false);
   }
 
   /** The lifted row let go: where it is now is where the document goes; not moved, its commands open. */

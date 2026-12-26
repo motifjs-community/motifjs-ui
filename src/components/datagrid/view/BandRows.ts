@@ -8,6 +8,7 @@ import type { GridModel } from '../model/GridModel';
 import { dropPlace } from './drop-place';
 import type { HeaderHost } from './header-host';
 import type { HeaderRow } from './HeaderRow';
+import { holdText } from '../../../core/text-hold';
 
 /**
  * The rows of band headers above the header row: a row per level of bands, each band's header over
@@ -223,6 +224,7 @@ export class BandRows<T> {
         if (Math.abs(x - startX) < grid.settings.get('dragThreshold')) return;
         dragging = true;
         mark(sourcePart, 'data-dragging', true);
+        holdText(sourcePart, true);
         ghost.show(sourcePart, x, y, 'header');
       }
       stopAim = measure(sourcePart, readAim, paintAim);
@@ -239,6 +241,7 @@ export class BandRows<T> {
       kept(indicator, false);
       ghost.hide();
       mark(sourcePart, 'data-dragging', false);
+      holdText(sourcePart, false);
       if (!dragging || ev.type === 'pointercancel' || !cols.move(id, target)) return;
       const beside = cols.siblings(id);
       grid.announce(grid.text('gridMovedTo', { title: cols.title(id), position: beside.indexOf(id) + 1, count: beside.length }));

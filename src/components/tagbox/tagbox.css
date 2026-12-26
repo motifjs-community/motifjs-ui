@@ -65,7 +65,7 @@
   .mx-tag-box__tag {
     display: inline-flex;
     align-items: center;
-    user-select: none;
+    user-select: var(--mx-text-select, none);
   }
 
   .mx-tag-box__tag-text {

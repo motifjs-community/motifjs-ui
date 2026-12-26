@@ -46,7 +46,7 @@
     position: relative;
     display: flex;
     align-items: center;
-    user-select: none;
+    user-select: var(--mx-text-select, none);
     transition: background-color var(--mx-motion-duration-fast) var(--mx-motion-easing-standard);
   }
 
@@ -90,7 +90,7 @@
     position: relative;
     display: flex;
     align-items: center;
-    user-select: none;
+    user-select: var(--mx-text-select, none);
     /* A finger moved across drags the tool out; moved along the list, it scrolls the list. */
     touch-action: pan-y;
     transition: background-color var(--mx-motion-duration-fast) var(--mx-motion-easing-standard);

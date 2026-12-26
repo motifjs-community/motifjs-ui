@@ -8,6 +8,7 @@ import { css, kept, mark, put, text } from '../../../core/part-writes';
 import type { GridModel } from '../model/GridModel';
 import type { GroupDrop } from './group-drop';
 import type { GroupPanelHost } from './group-panel-host';
+import { holdText } from '../../../core/text-hold';
 
 const NO_DROP: GroupDrop = Object.freeze({ index: -1, offset: 0 });
 
@@ -244,6 +245,7 @@ export class GroupPanel<T> {
         // The ghost copies the chip's size before anything is written for the drag.
         this.host.ghost.show(chip, ev.clientX, ev.clientY, 'chip');
         mark(chip, 'data-dragging', true);
+        holdText(chip, true);
       }
       this.showDropAt(drop);
       this.host.showHeaderDrop(headerDrop);
@@ -258,6 +260,7 @@ export class GroupPanel<T> {
       const ungroup = dragging && ev.type !== 'pointercancel' && place < 0 && onHeaders >= 0 && model.groupDropAllowed(field, 'chip', 'headers', onHeaders);
       if (ungroup && isFocused(chip)) this.passFocus(field);
       mark(chip, 'data-dragging', false);
+      holdText(chip, false);
       this.host.ghost.hide();
       this.showDropAt(NO_DROP);
       this.host.showHeaderDrop(NO_DROP);

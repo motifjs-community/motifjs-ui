@@ -14,6 +14,7 @@ import type { SplitPanel } from './split-panel';
 import type { SplitPosition } from './split-position';
 import type { SplitterMovedEventArgs } from './splitter-moved-event-args';
 import { onLanguage } from '../../core/on-language';
+import { holdText } from '../../core/text-hold';
 
 const OWN = ['orientation', 'position', 'fixedPanel', 'firstMinSize', 'secondMinSize', 'collapsed', 'resizable', 'collapsible', 'step', 'splitterLabel'] as const;
 
@@ -431,6 +432,7 @@ export class SplitContainer extends FocusContainer<HTMLDivElement, SplitContaine
     focusOn(this.parts.splitter, { preventScroll: true });
     this.parts.drag = { first, room, rtl };
     mark(this, 'data-dragging', true);
+    holdText(this, true);
     // Counted from the container's own box, which the panes' sizes do not move: a scroll keeps the splitter under the pointer.
     followPointer(this.parts.splitter, e, (dx, dy) => this.dragMove(horizontal ? dx : dy), (end) => this.dragEnd(end), () => {
       const box = rectOf(this);
@@ -451,6 +453,7 @@ export class SplitContainer extends FocusContainer<HTMLDivElement, SplitContaine
     parts.drag = null;
     parts.splitter.attr.add({ releasePointerCapture: e.pointerId });
     mark(this, 'data-dragging', false);
+    holdText(this, false);
     if (e.type === 'pointerup') parts.moved.fire({ position: this.position, collapsed: this.collapsed, byUser: true, source: this });
   }
 }

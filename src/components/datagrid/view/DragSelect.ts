@@ -2,6 +2,7 @@ import { untracked, type ComponentBase } from '@motifx/core';
 import { canTakeFocus } from '../../../core/focus';
 import { boxOf, everyFrame, isInPage, measure, rectOf } from '../../../core/measure';
 import { mark, put } from '../../../core/part-writes';
+import { holdText } from '../../../core/text-hold';
 import { onDocument, onWindow } from '../../../core/window-events';
 import { autoScroll } from '../../../parts/drag/auto-scroll';
 import { Field } from '../../../parts/field/Field';
@@ -223,6 +224,7 @@ export class DragSelect<T> {
       return;
     }
     p.started = true;
+    holdText(this.body, true);
     p.at = { index: p.index, field: p.field };
     if (this.host.grid) put(this.host.grid, 'data-drag-selecting', p.kind);
     // The viewport, the body's parent, takes the pointer.
@@ -298,6 +300,7 @@ export class DragSelect<T> {
     this.pressed = null;
     clearTimeout(p.timer);
     if (!this.body.isDisposed) mark(this.body, 'data-drag-select', false);
+    holdText(this.body, false);
     if (!p.started) return;
     if (this.host.grid) put(this.host.grid, 'data-drag-selecting', null);
     if (!p.touch) this.body.parent?.attr.add({ releasePointerCapture: p.pointerId });

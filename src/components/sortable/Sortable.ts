@@ -21,6 +21,7 @@ import type { SortableDragEventArgs } from "./sortable-drag-event-args";
 import type { SortableDropEventArgs } from "./sortable-drop-event-args";
 import type { SortableOrientation } from "./sortable-orientation";
 import type { SortableProps } from "./sortable-props";
+import { holdText } from "../../core/text-hold";
 
 const OWN = ['items', 'handle', 'group', 'allowReordering', 'orientation', 'label'] as const;
 
@@ -514,6 +515,7 @@ export class Sortable<T = unknown> extends Control<HTMLDivElement, SortableProps
         s.boxes = new DragBoxes(this, () => [...ALL].sort((a, b) => compareTreeOrder(b, a)), stackCover);
         s.row.attr.add({ setPointerCapture: e.pointerId });
         mark(s.row, 'data-dragging', true);
+        holdText(s.row, true);
         this.ghost.show(s.row, s.x, s.y, 'move');
         return true;
     }
@@ -613,6 +615,7 @@ export class Sortable<T = unknown> extends Control<HTMLDivElement, SortableProps
         this.ghost.hide();
         if (!s.row.isDisposed) {
             mark(s.row, 'data-dragging', false);
+            holdText(s.row, false);
             s.row.attr.add({ releasePointerCapture: s.pointerId });
         }
         for (const candidate of ALL) candidate.showLine(null);

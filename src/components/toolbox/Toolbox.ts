@@ -35,6 +35,7 @@ import type { ToolboxKey } from './toolbox-key';
 import type { ToolboxPointer } from './toolbox-pointer';
 import type { ToolboxProps } from './toolbox-props';
 import { toolboxText } from './toolbox-texts';
+import { holdText } from '../../core/text-hold';
 
 const OWN = ['groups', 'armed', 'expandedKeys', 'searchEnabled', 'searchValue', 'pointer', 'compact', 'label'] as const;
 
@@ -1250,6 +1251,7 @@ export class Toolbox extends Control<HTMLDivElement, ToolboxProps> {
     session.phase = 'dragging';
     mark(session.tool.row, 'data-dragging', true);
     mark(this, 'data-dragging', true);
+    holdText(this, true);
     parts.ghost.showAt(this.dragImage(session.tool), 'tool', e.clientX, e.clientY, { offset: { x: -IMAGE_OFFSET, y: -IMAGE_OFFSET } });
     return true;
   }
@@ -1311,6 +1313,7 @@ export class Toolbox extends Control<HTMLDivElement, ToolboxProps> {
   private dragDrawn(session: Session, on: boolean): void {
     mark(session.tool.row, 'data-dragging', on);
     mark(this, 'data-dragging', on);
+    holdText(this, on);
     if (!on) this.parts.ghost.hide();
   }
 }

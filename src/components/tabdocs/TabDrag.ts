@@ -20,6 +20,7 @@ import type { TabGroup } from './TabGroup';
 import type { TabRect } from './tab-rect';
 import type { TabWindow } from './TabWindow';
 import { inViewport, noteOffset, offsetOf } from './screen-offsets';
+import { holdText } from '../../core/text-hold';
 
 /** A click on a tab or on a group's empty bar that may become a drag. */
 interface Press {
@@ -187,6 +188,7 @@ export class TabDrag {
     };
     m.dragStarted(subject);
     if (dragged) mark(dragged, 'data-dragging', true);
+    if (dragged) holdText(dragged, true);
     w?.markMoving(true);
     return true;
   }
@@ -241,6 +243,7 @@ export class TabDrag {
     for (const peer of s.followed) for (const t of peer.dropTargets) t.follow?.(null, s.subject);
     s.subject.window?.markMoving(false);
     if (s.dragged && !s.dragged.isDisposed) mark(s.dragged, 'data-dragging', false);
+    if (s.dragged && !s.dragged.isDisposed) holdText(s.dragged, false);
     for (const peer of m.dragPeers()) {
       for (const host of peer.hostParts()) put(host, 'data-dragging', null);
       peer.dragSpace = null;

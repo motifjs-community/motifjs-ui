@@ -25,7 +25,7 @@
     display: flex;
     flex: none;
     align-items: center;
-    user-select: none;
+    user-select: var(--mx-text-select, none);
   }
 
   /* The selection's shadow, for a host that draws a ring over it and keeps it (a list box's keys). */

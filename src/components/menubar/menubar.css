@@ -18,7 +18,7 @@
     align-items: center;
     font: inherit;
     white-space: nowrap;
-    user-select: none;
+    user-select: var(--mx-text-select, none);
     transition: background-color var(--mx-motion-duration-fast) var(--mx-motion-easing-standard);
   }
 

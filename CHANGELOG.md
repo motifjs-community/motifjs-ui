@@ -6,6 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- `--mx-text-select` lets the text of the parts that are clicked or dragged be selected: buttons, tabs, menu items,
+  tree rows, list items, chips, tags, avatars, badges, calendar days, grid and pivot headers, form bars, toolbox tools
+  and appointments. `none` by default, as before; `text` on `:root` makes their text selectable everywhere, on any
+  other element only inside it. When a drag starts (a column, a tab, a row, a tile, a pane's edge, a window), the text
+  its press selected is dropped and nothing is selected until it ends, `data-mx-text-hold` on `<html>` meanwhile.
+  Drawing surfaces (diagrams, the signature pad, sliders, the gallery) and parts while dragged keep `none`; inputs and
+  editors keep their own selection.
+
 ## [0.1.0-beta.34] - 2026-12-26
 
 Needs `@motifx/core` 2.0.0, `@motifx-community/data` 0.1.0-beta.6, `@motifx-community/i18n` 0.1.0-beta.1 and

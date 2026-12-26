@@ -46,6 +46,7 @@ import { readDoc, type ReadOptions } from './model/read-html';
 import { nextCell, insertRow } from './model/table';
 import { writeHtml, type WriteOptions } from './model/write-html';
 import { isDark, over, type Palette } from './readable-colors';
+import { holdText } from '../../core/text-hold';
 
 const OWN = ['toolbar', 'ribbon', 'height', 'minHeight', 'placeholder', 'sourceView', 'spellcheck', 'dataImages', 'textStyles', 'adaptColors', 'tableAttributes', 'fonts', 'fontSizes', 'colors'] as const;
 
@@ -673,6 +674,7 @@ export class HtmlEditor extends Field<string, HtmlEditorProps> {
     let width = start.width;
     e.resizing = true;
     mark(this, 'data-resizing', true);
+    holdText(this, true);
     followPointer(
       handle,
       ev,
@@ -686,6 +688,7 @@ export class HtmlEditor extends Field<string, HtmlEditorProps> {
       () => {
         e.resizing = false;
         mark(this, 'data-resizing', false);
+        holdText(this, false);
         css(image, 'inline-size', '');
         css(image, 'block-size', '');
         if (Math.round(width) !== Math.round(start.width)) this.apply(resizeImage(e.state, at, width), 'other');

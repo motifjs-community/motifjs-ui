@@ -149,7 +149,7 @@
     align-items: center;
     justify-content: center;
     align-self: center;
-    user-select: none;
+    user-select: var(--mx-text-select, none);
   }
 
   .mx-tabdocs__group:not([data-wrap])[data-scroll-buttons] > .mx-tabdocs__bar > .mx-tabdocs__strip[data-overflow] > .mx-tabdocs__scroll {
@@ -258,7 +258,7 @@
     align-items: center;
     margin: 0;
     font: inherit;
-    user-select: none;
+    user-select: var(--mx-text-select, none);
     transition:
       background-color var(--mx-motion-duration-fast) var(--mx-motion-easing-standard),
       color var(--mx-motion-duration-fast) var(--mx-motion-easing-standard);
@@ -842,7 +842,7 @@
     flex: none;
     align-items: center;
     font: inherit;
-    user-select: none;
+    user-select: var(--mx-text-select, none);
     transition:
       background-color var(--mx-motion-duration-fast) var(--mx-motion-easing-standard),
       color var(--mx-motion-duration-fast) var(--mx-motion-easing-standard);
@@ -1067,7 +1067,7 @@
     text-align: start;
     overflow: hidden;
     touch-action: pan-y;
-    user-select: none;
+    user-select: var(--mx-text-select, none);
     -webkit-touch-callout: none;
   }
 
@@ -1152,7 +1152,7 @@
     align-items: center;
     transition: translate var(--mx-motion-duration-fast) var(--mx-motion-easing-out);
     touch-action: pan-y;
-    user-select: none;
+    user-select: var(--mx-text-select, none);
     -webkit-touch-callout: none;
   }
 

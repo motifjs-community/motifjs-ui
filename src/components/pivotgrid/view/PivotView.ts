@@ -17,6 +17,7 @@ import type { PivotWindowHeader, PivotWindowLine } from '../model/PivotAxisWindo
 import type { PivotTable } from '../model/PivotTable';
 import { lineKey, placeKey } from '../model/pivot-line-key';
 import type { PivotTexts } from '../model/PivotTexts';
+import { holdText } from '../../../core/text-hold';
 
 /** Lines drawn past each edge of the view, so a short scroll shows cells already drawn. */
 const EXTRA_ROWS = 4;
@@ -349,6 +350,7 @@ export class PivotView<T> {
     viewport.motif.on('lostpointercapture', end);
     viewport.motif.on('selectstart', quiet);
     mark(viewport, 'data-selecting', true);
+    holdText(viewport, true);
     const fixed = this.headerWidths.reduce((a, w) => a + w, 0);
     const stopScroll = autoScroll(viewport, viewport, () => drag.pointer, () => this.runTo(drag), { top: this.head, start: fixed });
     drag.stop = () => {
@@ -358,6 +360,7 @@ export class PivotView<T> {
       void viewport.motif.off('lostpointercapture', end);
       void viewport.motif.off('selectstart', quiet);
       mark(viewport, 'data-selecting', false);
+      holdText(viewport, false);
       stopScroll();
       drag.pointer = null;
       if (this.drag === drag) this.drag = null;
@@ -1181,6 +1184,7 @@ export class PivotView<T> {
     const rtl = isRtl(this.viewport);
     let width = start;
     mark(cell, 'data-resizing', true);
+    holdText(cell, true);
     followPointer(
       handle,
       e,
@@ -1190,6 +1194,7 @@ export class PivotView<T> {
       },
       () => {
         mark(cell, 'data-resizing', false);
+        holdText(cell, false);
         this.suppressClick = true;
         setTimeout(() => (this.suppressClick = false));
         if (width !== start) this.host.resized(column, width);

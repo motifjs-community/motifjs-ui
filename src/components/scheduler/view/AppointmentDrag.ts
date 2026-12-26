@@ -1,6 +1,7 @@
 import { ComponentBase } from '@motifx/core';
 import { later } from '../../../core/later';
 import { measure, shareAlong, type Point } from '../../../core/measure';
+import { holdText } from '../../../core/text-hold';
 import { onDocument } from '../../../core/window-events';
 import { autoScroll } from '../../../parts/drag/auto-scroll';
 import type { CellPlace } from '../model/cell-place';
@@ -208,6 +209,7 @@ export class AppointmentDrag<T> {
       return false;
     }
     press.started = true;
+    holdText(this.host.root(), true);
     this.draft = draft;
     this.host.setDraft(draft);
     return true;
@@ -217,6 +219,7 @@ export class AppointmentDrag<T> {
     const press = this.press;
     press?.touchTimer?.();
     this.press = null;
+    if (press?.started) holdText(this.host.root(), false);
     this.draft = null;
     this.last = null;
     this.stopScroll?.();

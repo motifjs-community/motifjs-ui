@@ -53,5 +53,8 @@
   "What it colors": "Neyi renklendirir",
   "Tokens": "Token'lar",
   "What they change": "Neyi değiştirirler",
-  "States (before fill-image)": "Durumlar (fill-image'den önce)"
+  "States (before fill-image)": "Durumlar (fill-image'den önce)",
+  "Selecting text": "Metin seçme",
+  "Parts that are clicked or dragged do not let their text be selected, so that a click or a drag does not select it by mistake: buttons, tabs, menu items, tree rows, list items, chips, grid and pivot headers, appointments. `--mx-text-select` sets this. With `text` their text can be selected, on `:root` everywhere, on any other element only inside it.": "Tıklanan ya da sürüklenen parçalar, bir tıklama ya da sürükleme metni yanlışlıkla seçmesin diye metinlerinin seçilmesine izin vermez: butonlar, sekmeler, menü öğeleri, ağaç satırları, liste öğeleri, chip'ler, grid ve pivot başlıkları, randevular. Bunu `--mx-text-select` belirler. `text` yazılınca metinleri seçilebilir; `:root`'ta yazılırsa her yerde, başka bir elementte yazılırsa yalnızca onun içinde.",
+  "When a drag starts, such as moving a column, a tab or a row, or resizing a pane, the text that its press selected is dropped, and nothing is selected until the drag ends. Drawing surfaces such as diagrams, the signature pad, sliders and the gallery keep their text unselectable, and so does a part while it is dragged. Inputs and editors always keep their own selection.": "Bir sürükleme başladığında, örneğin bir sütun, sekme ya da satır taşınırken veya bir panel boyutlandırılırken, basışın seçtiği metin bırakılır ve sürükleme bitene kadar hiçbir şey seçilmez. Diyagramlar, imza alanı, slider'lar ve galeri gibi çizim yüzeyleri, sürüklenirken de parçanın kendisi, metinlerini seçilemez tutar. Input'lar ve editörler kendi seçimlerini her zaman korur."
 }

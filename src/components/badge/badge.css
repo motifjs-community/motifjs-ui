@@ -23,7 +23,7 @@
     justify-content: center;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
-    user-select: none;
+    user-select: var(--mx-text-select, none);
   }
 
   /* In a line of text the badge sits in the middle of the line: an empty piece of that text, as tall as its line, in

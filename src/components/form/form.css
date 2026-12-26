@@ -106,7 +106,7 @@
     display: flex;
     flex: none;
     align-items: center;
-    user-select: none;
+    user-select: var(--mx-text-select, none);
     touch-action: none;
   }
 

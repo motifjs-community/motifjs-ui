@@ -34,6 +34,7 @@ import type { FormResult } from './form-result';
 import type { FormStartPosition } from './form-start-position';
 import type { FormWindowState } from './form-window-state';
 import { onLanguage } from '../../core/on-language';
+import { holdText } from '../../core/text-hold';
 
 const OWN = [
   'value',
@@ -1165,6 +1166,7 @@ export class MxForm extends FocusContainer<HTMLDialogElement, FormProps> {
   private drag(on: ComponentBase, e: PointerEvent, move: (dx: number, dy: number) => void): void {
     let moved = false;
     mark(this, 'data-dragging', true);
+    holdText(this, true);
     followPointer(
       on,
       e,
@@ -1174,6 +1176,7 @@ export class MxForm extends FocusContainer<HTMLDialogElement, FormProps> {
       },
       () => {
         mark(this, 'data-dragging', false);
+        holdText(this, false);
         if (moved) measure(this, this.readBox, this.keepGeometry);
       },
     );

@@ -15,6 +15,7 @@ import { boxOf, isInPage, measure, onLayout, rectOf, styleOf, type Point, type R
 import { autoScroll } from '../../../parts/drag/auto-scroll';
 import { DragBoxes } from '../../../parts/drag/drag-boxes';
 import { stackCover } from '../../../parts/drag/stack-cover';
+import { holdText } from '../../../core/text-hold';
 
 /** Every grid that drags rows, so a drag finds the grids of its group under the pointer. */
 const DRAGGERS = new Set<RowDrag<any>>();
@@ -309,6 +310,7 @@ export class RowDrag<T> {
     s.stopScroll = onLayout(this.grid, 'scroll', this.rowsScrolled);
     s.part.attr.add({ setPointerCapture: e.pointerId });
     mark(this.grid, 'data-row-dragging', true);
+    holdText(this.grid, true);
     return true;
   }
 
@@ -377,6 +379,7 @@ export class RowDrag<T> {
     if (s.content && !s.content.isDisposed) void s.content.dispose({ skipLeaveTransition: true });
     s.part.attr.add({ releasePointerCapture: s.pointerId });
     mark(this.grid, 'data-row-dragging', false);
+    holdText(this.grid, false);
     const aim = s.aim && !s.refused ? s.aim : null;
     const pending: PromiseLike<unknown>[] = [];
     if (drop) {
@@ -515,6 +518,7 @@ export class RowDrag<T> {
     const push = untracked(() => this.options.get('dropFeedbackMode')) === 'push' && !untracked(() => this.options.get('allowDropInsideItem'));
     this.marked = true;
     mark(this.grid, 'data-row-dragging', true);
+    holdText(this.grid, true);
     body.markDropRow(aim?.inside ? aim.target : null);
     body.showDropLine(!push && aim && !aim.inside ? aim.line : null);
     const from = source ? model.localOf(source.fromIndex) : -1;
@@ -544,6 +548,7 @@ export class RowDrag<T> {
     if (!this.marked) return;
     this.marked = false;
     if (!this.session) mark(this.grid, 'data-row-dragging', false);
+    if (!this.session) holdText(this.grid, false);
     this.body.markDropRow(null);
     this.body.showDropLine(null);
     this.body.setDragLook(null, -1, false);

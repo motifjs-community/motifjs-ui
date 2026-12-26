@@ -88,7 +88,7 @@
     position: relative;
     display: flex;
     align-items: center;
-    user-select: none;
+    user-select: var(--mx-text-select, none);
     transition: background-color var(--mx-motion-duration-fast) var(--mx-motion-easing-standard);
   }
 

@@ -12,6 +12,7 @@ import type { WindowBox } from "../../parts/window/window-box";
 import type { ResizeEventArgs } from "./resize-event-args";
 import type { ResizeStart } from "./resize-start";
 import type { ResizableProps, ResizeEdge, ResizeHandles, ResizeSize } from "./resizable-props";
+import { holdText } from "../../core/text-hold";
 
 const OWN = ['handles', 'minWidth', 'minHeight', 'maxWidth', 'maxHeight', 'area', 'keepAspectRatio', 'step', 'width', 'height', 'size'] as const;
 const EDGES: readonly ResizeEdge[] = ['top', 'bottom', 'start', 'end', 'top-start', 'top-end', 'bottom-start', 'bottom-end'];
@@ -298,6 +299,7 @@ export class Resizable extends Control<HTMLDivElement, ResizableProps> {
         if (args.cancel) return;
         const on = handle ?? this.grip;
         mark(this, 'data-resizing', true);
+        holdText(this, true);
         put(this, 'data-edge', edge);
         if (handle) mark(handle, 'data-active', true);
         let drawn = from.box;
@@ -308,6 +310,7 @@ export class Resizable extends Control<HTMLDivElement, ResizableProps> {
             this.resizing.fire(this.args(edge, box, e));
         }, () => {
             mark(this, 'data-resizing', false);
+            holdText(this, false);
             put(this, 'data-edge', null);
             if (handle) mark(handle, 'data-active', false);
             this.finish(edge, e);

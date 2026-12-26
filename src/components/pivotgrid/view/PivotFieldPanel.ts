@@ -16,6 +16,7 @@ import { Button } from '../../button/Button';
 import { PivotFields } from '../model/PivotFields';
 import type { PivotGridField } from '../pivot-grid-field';
 import type { PivotGridFieldPanel } from '../pivot-grid-field-panel';
+import { holdText } from '../../../core/text-hold';
 
 type Area = 'filter' | 'data' | 'column' | 'row';
 
@@ -462,6 +463,7 @@ export class PivotFieldPanel<T> {
         dragging = true;
         this.ghost.show(chip.part, ev.clientX, ev.clientY, 'chip');
         mark(chip.part, 'data-dragging', true);
+        holdText(chip.part, true);
       }
       this.showDrop(drop);
       this.ghost.move(ev.clientX, ev.clientY, drop ? 'move' : 'none');
@@ -471,6 +473,7 @@ export class PivotFieldPanel<T> {
       void chip.part.motif.off('pointerup', up);
       void chip.part.motif.off('pointercancel', up);
       mark(chip.part, 'data-dragging', false);
+      holdText(chip.part, false);
       this.ghost.hide();
       this.showDrop(null);
       if (!dragging) return;

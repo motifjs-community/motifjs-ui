@@ -13,6 +13,7 @@ import type { HeaderHost } from './header-host';
 import type { GhostTarget } from './ghost-target';
 import type { GroupDrop } from './group-drop';
 import { orderControls } from '../../../core/order-controls';
+import { holdText } from '../../../core/text-hold';
 
 /**
  * Puts the parts that are wanted in `cell`, in their order, after `first`, and takes out the others; they stay
@@ -458,6 +459,7 @@ export class HeaderRow<T> extends Component<HTMLDivElement> {
         // The ghost copies the header cell's size before anything is written for the drag.
         ghost.show(sourcePart, ev.clientX, ev.clientY, 'header');
         mark(sourcePart, 'data-dragging', true);
+        holdText(sourcePart, true);
         panel?.showReady(true);
       }
       point = { x: ev.clientX, y: ev.clientY };
@@ -479,6 +481,7 @@ export class HeaderRow<T> extends Component<HTMLDivElement> {
       panel?.showReady(false);
       ghost.hide();
       mark(sourcePart, 'data-dragging', false);
+      holdText(sourcePart, false);
       if (!dragging) return;
       this.suppressClick = true;
       if (place >= 0 && ev.type !== 'pointercancel') {
@@ -607,6 +610,7 @@ export class HeaderRow<T> extends Component<HTMLDivElement> {
     const rtl = this.host.isRtl();
     const cell = this.cells.get(col.field)!;
     mark(cell, 'data-resizing', true);
+    holdText(cell, true);
     const move = (dx: number) => {
       if (held?.size) {
         cols.hold(held);
@@ -619,6 +623,7 @@ export class HeaderRow<T> extends Component<HTMLDivElement> {
     };
     const up = () => {
       mark(cell, 'data-resizing', false);
+      holdText(cell, false);
       this.suppressClick = true;
       setTimeout(() => (this.suppressClick = false));
       if (changed || cols.width(col.field) !== startWidth) this.grid.layoutChanged();

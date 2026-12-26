@@ -12,6 +12,7 @@ import { SplitPane } from "./SplitPane";
 import type { SplitterCollapseEventArgs } from "./splitter-collapse-event-args";
 import type { SplitterProps } from "./splitter-props";
 import type { SplitterResizeEventArgs } from "./splitter-resize-event-args";
+import { holdText } from "../../core/text-hold";
 
 const OWN = ['orientation', 'resizable', 'collapsible', 'step', 'sizes'] as const;
 const HANDLE = 'var(--_splitter-size)';
@@ -521,6 +522,7 @@ export class Splitter extends Control<HTMLDivElement, SplitterProps> {
         this.freeze(panes, measured);
         this.drag = { handle: i, a: measured[i], b: measured[i + 1], rtl, measured };
         mark(this, 'data-dragging', true);
+        holdText(this, true);
         mark(bar, 'data-dragging', true);
         // Counted from the splitter's own box, which the panes' sizes do not move: a scroll keeps the handle under the pointer.
         followPointer(bar, e, (dx, dy, ev) => this.pointerMove(horizontal ? dx : dy, ev), ev => this.pointerUp(ev), () => {
@@ -545,6 +547,7 @@ export class Splitter extends Control<HTMLDivElement, SplitterProps> {
         this.drag = null;
         const bar = this.handles[drag.handle]?.bar;
         mark(this, 'data-dragging', false);
+        holdText(this, false);
         if (bar) {
             // The bar took the pointer when the drag began.
             bar.attr.add({ releasePointerCapture: e.pointerId });

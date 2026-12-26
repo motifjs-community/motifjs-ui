@@ -11,7 +11,7 @@
     max-inline-size: 100%;
     vertical-align: middle;
     white-space: nowrap;
-    user-select: none;
+    user-select: var(--mx-text-select, none);
 
     --_start: var(--_padding);
     --_end: var(--_padding);

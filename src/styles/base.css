@@ -12,6 +12,19 @@
     text-underline-offset: var(--_access-key-underline-offset);
   }
 
+  /* While a drag runs (core/text-hold.ts), nothing in the page is selected, the parts whose text can be selected
+     (`--mx-text-select: text`) neither; inputs and editors keep theirs. Chrome passes user-select down to the children:
+     the inputs, the editors and what is in an editor take theirs back. */
+  :root[data-mx-text-hold] * {
+    user-select: none;
+  }
+
+  :root[data-mx-text-hold] :is(input, textarea),
+  :root[data-mx-text-hold] [contenteditable]:not([contenteditable='false']),
+  :root[data-mx-text-hold] [contenteditable]:not([contenteditable='false']) * {
+    user-select: auto;
+  }
+
   /* The kit's glyphs: a mask of the icon of their name (`--_icon`, from the design language's set,
      src/generated/icons.css) over the glyph unit's fill, the text colour. Forced colors keep the text
      color the system gives. */

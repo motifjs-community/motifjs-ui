@@ -14,6 +14,7 @@ import { stackCover } from "../../parts/drag/stack-cover";
 import type { DraggableEventArgs } from "./draggable-event-args";
 import type { DragAxis, DraggableProps, DragPosition } from "./draggable-props";
 import { DropTarget, TARGETS } from "./DropTarget";
+import { holdText } from "../../core/text-hold";
 
 const OWN = ['axis', 'boundary', 'handle', 'clone', 'group', 'data', 'step', 'position'] as const;
 const THRESHOLD = 4;
@@ -414,6 +415,7 @@ export class Draggable extends Control<HTMLDivElement, DraggableProps> {
         if (this.clone) this.ghost.show(this, s.x, s.y, 'move');
         (this.handlePart ?? this).attr.add({ setPointerCapture: e.pointerId });
         mark(this, 'data-dragging', true);
+        holdText(this, true);
         for (const target of TARGETS) if (target.takes(this.group)) target.markActive(true);
         return true;
     }
@@ -438,6 +440,7 @@ export class Draggable extends Control<HTMLDivElement, DraggableProps> {
         if (!s.started) return;
         this.ghost.hide();
         mark(this, 'data-dragging', false);
+        holdText(this, false);
         (this.handlePart ?? this).attr.add({ releasePointerCapture: s.pointerId });
         for (const target of TARGETS) target.markActive(false);
         const target = s.target && !s.refused ? s.target : null;

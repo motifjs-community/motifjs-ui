@@ -296,8 +296,13 @@ describe('kit CSS', () => {
     }
   });
 
+  // The kit's settings: one switch for every component, set on `:root` or on any element over the parts it changes. They
+  // are no look, so no design language writes them, and a component reads them straight.
+  const kitSettings = new Set(['--mx-text-select']);
+
   it("uses only tokens that exist: the design system's or this kit's component tokens", () => {
     const known = new Set<string>([
+      ...kitSettings,
       ...Object.values(designTokens).map((t) => t.cssVar),
       ...Object.values(generated as Record<string, { cssVar: string }>).map((t) => t.cssVar),
     ]);
@@ -313,9 +318,9 @@ describe('kit CSS', () => {
   // motion and the stacking order come straight from the design system: they are not a component's look.
   const sharedFamilies = /^--mx-(motion|z)-/;
 
-  it('paints only with slots (the motion and the stacking order aside)', () => {
+  it('paints only with slots (the motion, the stacking order and the kit settings aside)', () => {
     for (const file of files) {
-      const direct = [...read(file).matchAll(/var\((--mx-[\w-]+)/g)].map((m) => m[1]).filter((name) => !sharedFamilies.test(name));
+      const direct = [...read(file).matchAll(/var\((--mx-[\w-]+)/g)].map((m) => m[1]).filter((name) => !sharedFamilies.test(name) && !kitSettings.has(name));
       expect(direct, `${file} reads tokens instead of its slots`).toEqual([]);
     }
   });

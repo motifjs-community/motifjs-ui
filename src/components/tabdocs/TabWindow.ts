@@ -16,6 +16,7 @@ import type { TabDocumentManager } from './TabDocumentManager';
 import type { TabGroup } from './TabGroup';
 import type { TabRect } from './tab-rect';
 import { dropPart, layoutPart } from './place-node';
+import { holdText } from '../../core/text-hold';
 
 /**
  * A floating window of a `TabDocumentManager`, in the page. It holds groups as the document area
@@ -156,6 +157,7 @@ export class TabWindow extends TabBarSettings {
   /** @internal While it is moved by the pointer: drops under it are seen through it. */
   markMoving(on: boolean): void {
     if (!this.part.isDisposed) mark(this.part, 'data-moving', on);
+    holdText(this.part, on);
   }
 
   /** @internal The smallest size the window's style allows. */
@@ -199,6 +201,7 @@ export class TabWindow extends TabBarSettings {
     const bounds = owner.keepFloatingInView ? room : { w: Infinity, h: Infinity };
     const min = this.minSize();
     mark(this.part, 'data-resizing', true);
+    holdText(this.part, true);
     followPointer(
       handle,
       e,
@@ -208,6 +211,7 @@ export class TabWindow extends TabBarSettings {
       },
       () => {
         mark(this.part, 'data-resizing', false);
+        holdText(this.part, false);
         owner.windowChanged('resizeWindow', this, true);
       },
     );

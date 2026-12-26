@@ -884,7 +884,7 @@
 
     display: flex;
     align-items: center;
-    user-select: none;
+    user-select: var(--mx-text-select, none);
   }
 
   /* Centred, the title and the sort mark stand in the middle of the column, between two tracks as wide as each other

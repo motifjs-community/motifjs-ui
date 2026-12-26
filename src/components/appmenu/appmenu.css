@@ -147,7 +147,7 @@
     text-align: start;
     background: none;
     border: 0;
-    user-select: none;
+    user-select: var(--mx-text-select, none);
   }
 
   .mx-app-menu__item[data-selected]::before {

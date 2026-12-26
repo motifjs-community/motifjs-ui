@@ -60,6 +60,18 @@ const GRADIENT = `
 --mx-button-face-accent-pressed-fill-image: linear-gradient(light-dark(#0b5454, #5fc4bc), light-dark(#0b5454, #5fc4bc));
 `;
 
+const TEXT_SELECT = `
+/* Every part's text can be selected */
+:root {
+  --mx-text-select: text;
+}
+
+/* Only in one panel */
+.explorer {
+  --mx-text-select: text;
+}
+`;
+
 const CLASSES = `
 /* In theme.css, inside the same @media and selector rules as the tokens */
 :root:not([data-theme='high-contrast']) .mx-group-box__legend {
@@ -126,6 +138,16 @@ export default function ThemingPage() {
         </p>
         <p>
           <Rich text="To remove a part, write its neutral value: `0px`, `transparent`, or `0 0 #0000` for a shadow. `none` does not work for a shadow, because the shadow is drawn in one list with the focus ring." />
+        </p>
+      </Section>
+
+      <Section anchor="text-select" title="Selecting text">
+        <p>
+          <Rich text="Parts that are clicked or dragged do not let their text be selected, so that a click or a drag does not select it by mistake: buttons, tabs, menu items, tree rows, list items, chips, grid and pivot headers, appointments. `--mx-text-select` sets this. With `text` their text can be selected, on `:root` everywhere, on any other element only inside it." />
+        </p>
+        <Code lang="css" code={TEXT_SELECT} />
+        <p>
+          <Rich text="When a drag starts, such as moving a column, a tab or a row, or resizing a pane, the text that its press selected is dropped, and nothing is selected until the drag ends. Drawing surfaces such as diagrams, the signature pad, sliders and the gallery keep their text unselectable, and so does a part while it is dragged. Inputs and editors always keep their own selection." />
         </p>
       </Section>
 

@@ -99,7 +99,7 @@
     flex: none;
     align-items: center;
     justify-content: center;
-    user-select: none;
+    user-select: var(--mx-text-select, none);
   }
 
   .mx-tabs[data-overflow] > :where(.mx-tabs__strip) > .mx-tabs__scroll {
@@ -145,7 +145,7 @@
     align-items: center;
     justify-content: center;
     font: inherit;
-    user-select: none;
+    user-select: var(--mx-text-select, none);
     transition:
       background-color var(--mx-motion-duration-fast) var(--mx-motion-easing-standard),
       color var(--mx-motion-duration-fast) var(--mx-motion-easing-standard);

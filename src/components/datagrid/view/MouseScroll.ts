@@ -6,6 +6,7 @@ import { ACTIONS_FIELD, ADAPTIVE_FIELD, DRAG_FIELD, EXPAND_FIELD } from '../mode
 import type { GridModel } from '../model/GridModel';
 import { leftToCell } from './DragSelect';
 import type { GridBody } from './GridBody';
+import { holdText } from '../../../core/text-hold';
 
 /** A press of the mouse that may become a drag that scrolls. */
 interface Press {
@@ -124,6 +125,7 @@ export class MouseScroll<T> {
     p.lastY = p.startY;
     const grid = this.grid();
     if (grid) mark(grid, 'data-mouse-scrolling', true);
+    if (grid) holdText(grid, true);
     // The viewport, the body's parent, takes the pointer.
     this.body.parent?.attr.add({ setPointerCapture: p.pointerId });
     this.stops.push(
@@ -226,6 +228,7 @@ export class MouseScroll<T> {
     if (!p.started) return;
     const grid = this.grid();
     if (grid) mark(grid, 'data-mouse-scrolling', false);
+    if (grid) holdText(grid, false);
     this.body.parent?.attr.add({ releasePointerCapture: p.pointerId });
   }
 }

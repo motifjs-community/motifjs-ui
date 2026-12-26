@@ -412,7 +412,7 @@
     display: flex;
     min-inline-size: 0;
     overflow: hidden;
-    user-select: none;
+    user-select: var(--mx-text-select, none);
     --_fill: var(--_box-bg);
 
     /* What its text is read on: the fill as it is now, the surface where the fill lets it through. */
@@ -1096,7 +1096,7 @@
     display: flex;
     align-items: center;
     outline: none;
-    user-select: none;
+    user-select: var(--mx-text-select, none);
   }
 
   .mx-scheduler__agenda-content {

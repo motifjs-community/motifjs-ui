@@ -6,6 +6,7 @@ import { followPointer } from '../../parts/window/follow-pointer';
 import type { SashOwner } from './sash-owner';
 import type { TabDocumentManager } from './TabDocumentManager';
 import { layoutPart } from './place-node';
+import { holdText } from '../../core/text-hold';
 
 /**
  * The splitter between two neighbors of a split, or between a dock area and the documents (the
@@ -45,6 +46,7 @@ export class SplitSash {
     const vertical = this.split.orientation === 'vertical';
     this.drag = { sizes: [...this.split.sizes] };
     mark(this.manager, 'data-resizing', true);
+    holdText(this.manager, true);
     // Along the split, growing in the reading direction, counted from the grid that holds the sash (the manager's, or a
     // floating window's), which the sizes do not move: a scroll keeps the sash under the pointer.
     followPointer(this.part, e, (dx, dy) => this.move(vertical ? dy : rtl ? -dx : dx), (end) => this.end(end), () => {
@@ -66,6 +68,7 @@ export class SplitSash {
     this.drag = null;
     this.part.attr.add({ releasePointerCapture: e.pointerId });
     mark(this.manager, 'data-resizing', false);
+    holdText(this.manager, false);
     this.manager.endResize(e.type === 'pointerup', this.split);
   }
 }
