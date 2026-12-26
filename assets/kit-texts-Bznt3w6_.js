@@ -1,0 +1,1 @@
+import{I as e,or as t}from"./next-id-sH4ItmBr.js";var n=t({strings:e.strings,locale:e.locale});e.onChanged(()=>{n.strings=e.strings,n.locale=e.locale});export{n as t};

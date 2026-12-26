@@ -1,0 +1,1 @@
+import{Xn as e}from"./next-id-sH4ItmBr.js";var t=new WeakSet;function n(e){return typeof e==`function`?e.length>0?()=>e:()=>r(e):e}function r(n){if(typeof n!=`function`||n.length>0)return n;let r=n;if(t.has(r))return r;let i=r();return i instanceof e?(t.add(r),i.dispose({skipLeaveTransition:!0}),r):i}export{n,r as t};

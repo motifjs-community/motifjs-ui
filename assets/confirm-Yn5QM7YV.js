@@ -1,0 +1,1 @@
+import{t as e}from"./message-box-DQiS5deQ.js";async function t(t,n={}){let r=await e({buttons:[`ok`,`cancel`],...n,text:t});return r===`ok`||r===`yes`}export{t};

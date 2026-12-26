@@ -1,0 +1,1 @@
+import{at as e}from"./next-id-sH4ItmBr.js";function t(t,n){let r=t.controls.items;for(let i=0;i<n.length;i++){let a=n[i];if(a.parent!==t)t.controls.insert(i,a);else if(r[i]!==a){if(e(a))for(;r[i]!==a;)t.controls.move(r[i],r[r.indexOf(a)+1]??null);else t.controls.move(a,r[i]??null)}}}export{t};

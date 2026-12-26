@@ -1,0 +1,91 @@
+import{Yn as e,ir as t,n,or as r,rr as i,w as a}from"./next-id-sH4ItmBr.js";import{i as o,n as s,o as c,r as l,t as u}from"./docs-CYW29hXN.js";import{t as d}from"./sources-BXVvOiIY.js";import{t as f}from"./Stack-DFIlUcWi.js";import{t as p}from"./container-MZf800f3.js";import{t as m}from"./Panel-BH7qE2E4.js";function h(){let e=r({saves:0,opens:0,exports:0});return i(f,{orientation:`horizontal`,wrap:!0,align:`center`,runover:{},childs:[i(n,{text:`&Save`,runover:{initializeComponent:t=>{t.motif.on(`click`,()=>e.saves++)}},childs:[]}),i(n,{text:`&Open`,runover:{initializeComponent:t=>{t.motif.on(`click`,()=>e.opens++)}},childs:[]}),i(n,{text:`Ex&port`,runover:{initializeComponent:t=>{t.motif.on(`click`,()=>e.exports++)}},childs:[]}),i(`span`,{initializeComponent:t=>{let n=i(`text`,{initializeComponent:e=>{e.setText(`Saved `)}},1);t.controls.add(n);let r=i(`output`,{initializeComponent:t=>{t.class.add(`saves`),t.bindings.method(()=>e.saves)}},1);t.controls.add(r);let a=i(`text`,{initializeComponent:e=>{e.setText(` · opened `)}},1);t.controls.add(a);let o=i(`output`,{initializeComponent:t=>{t.class.add(`opens`),t.bindings.method(()=>e.opens)}},1);t.controls.add(o);let s=i(`text`,{initializeComponent:e=>{e.setText(` · exported`)}},1);t.controls.add(s);let c=i(`text`,{initializeComponent:e=>{e.setText(` `)}},1);t.controls.add(c);let l=i(`output`,{initializeComponent:t=>{t.bindings.method(()=>e.exports)}},1);t.controls.add(l)}},1)]})}function g(){let e=r({items:[{id:1},{id:2},{id:3},{id:4}]});return t({initializeComponent:t=>{t.bindings.list(()=>e&&e.items!==null&&e.items!==void 0?e.items:[],t=>i(f,{indexkey:()=>t.id,orientation:`horizontal`,wrap:!0,align:`center`,runover:{},childs:[i(`span`,{initializeComponent:e=>{let n=i(`text`,{initializeComponent:e=>{e.setText(`Row `)}},1);e.controls.add(n);let r=i(`text`,{initializeComponent:e=>{e.bindings.add(`textContent`,t,`id`)},__childExpr:()=>t.id});e.controls.add(r)}},1),i(n,{text:`Remove row ${t.id}`,runover:{initializeComponent:n=>{n.motif.on(`click`,()=>e.items.splice(e.items.indexOf(t),1))}},childs:[]})]}))}})}var _=class extends e{constructor(...e){super(...e),this.s=r({palette:0})}onConfigured(){this.motif.setDisposable(a(`Mod+K`,()=>void this.s.palette++))}view(){return i(`span`,{initializeComponent:e=>{let t=i(`text`,{initializeComponent:e=>{e.setText(`This page registers `)}},1);e.controls.add(t);let n=i(`kbd`,{initializeComponent:e=>{let t=i(`text`,{initializeComponent:e=>{e.setText(`Mod+K`)}},1);e.controls.add(t)}},1);e.controls.add(n);let r=i(`text`,{initializeComponent:e=>{e.setText(` (Ctrl+K, Cmd+K on a Mac). Pressed `)}},1);e.controls.add(r);let a=i(`output`,{initializeComponent:e=>{e.class.add(`palette`),e.bindings.method(()=>this.s.palette)}},1);e.controls.add(a);let o=i(`text`,{initializeComponent:e=>{e.setText(` times.`)}},1);e.controls.add(o)}},1)}},v=class extends p{};function y(){let e=null;return i(f,{orientation:`horizontal`,wrap:!0,align:`center`,runover:{},childs:[i(v,{ref:t=>e=t,runover:{},childs:[i(m,{variant:`outline`,padding:`md`,runover:{},childs:[i(f,{orientation:`horizontal`,wrap:!0,align:`center`,runover:{},childs:[i(n,{text:`Third`,tabIndex:3,runover:{},childs:[]}),i(n,{text:`First`,tabIndex:1,runover:{},childs:[]}),i(n,{text:`Second`,tabIndex:2,runover:{},childs:[]})]})]})]}),i(`span`,{initializeComponent:t=>{let n=i(`text`,{initializeComponent:e=>{e.setText(`activeControl: `)}},1);t.controls.add(n);let r=i(`output`,{initializeComponent:t=>{t.class.add(`active-name`),t.bindings.method(()=>e?.activeControl?.text??`—`)}},1);t.controls.add(r)}},1),i(n,{text:`restoreFocus()`,runover:{initializeComponent:t=>{t.motif.on(`click`,()=>e?.restoreFocus())}},childs:[]})]})}var b=d(Object.assign({"./examples/AccessKeys.tsx":`import { reactive } from '@motifx/core';\r
+import { Button, Stack } from '@motifx-community/ui';\r
+\r
+/** \`&\` in a button text: Alt+S saves, Alt+O opens, Alt+P exports. */\r
+export default function AccessKeys() {\r
+  const s = reactive({ saves: 0, opens: 0, exports: 0 });\r
+  return (\r
+    <Stack orientation="horizontal" wrap align="center">\r
+      <Button text="&Save" onclick={() => s.saves++} />\r
+      <Button text="&Open" onclick={() => s.opens++} />\r
+      <Button text="Ex&port" onclick={() => s.exports++} />\r
+      <span>\r
+        Saved <output class="saves">{() => s.saves}</output> · opened <output class="opens">{() => s.opens}</output> · exported{' '}\r
+        <output>{() => s.exports}</output>\r
+      </span>\r
+    </Stack>\r
+  );\r
+}\r
+`,"./examples/FocusGuard.tsx":`import { reactive } from '@motifx/core';\r
+import { Button, Stack } from '@motifx-community/ui';\r
+\r
+/** Removing the row that holds focus moves focus to the next row, not to \`<body>\`. */\r
+export default function FocusGuard() {\r
+  const s = reactive({ items: [{ id: 1 }, { id: 2 }, { id: 3 }, { id: 4 }] });\r
+  return (\r
+    <>\r
+      {s.items.map((item) => (\r
+        <Stack key={item.id} orientation="horizontal" wrap align="center">\r
+          <span>Row {item.id}</span>\r
+          <Button text={\`Remove row \${item.id}\`} onclick={() => s.items.splice(s.items.indexOf(item), 1)} />\r
+        </Stack>\r
+      ))}\r
+    </>\r
+  );\r
+}\r
+`,"./examples/Shortcut.tsx":`import { Component, reactive } from '@motifx/core';\r
+import { addShortcut } from '@motifx-community/ui';\r
+\r
+/** An app-wide shortcut, Mod+K, registered for as long as this component lives. */\r
+export default class Shortcut extends Component {\r
+  private readonly s = reactive({ palette: 0 });\r
+\r
+  override onConfigured(): void {\r
+    this.motif.setDisposable(addShortcut('Mod+K', () => void this.s.palette++));\r
+  }\r
+\r
+  override view() {\r
+    return (\r
+      <span>\r
+        This page registers <kbd>Mod+K</kbd> (Ctrl+K, Cmd+K on a Mac). Pressed <output class="palette">{() => this.s.palette}</output> times.\r
+      </span>\r
+    );\r
+  }\r
+}\r
+`,"./examples/TabOrder.tsx":`import { Button, FocusContainer, Panel, Stack } from '@motifx-community/ui';\r
+\r
+/** A custom container: it manages the Tab order of its controls and remembers the active one. */\r
+class CustomerEditor extends FocusContainer<HTMLDivElement> {}\r
+\r
+/** Tab visits the buttons by \`tabIndex\`; the container reports its \`activeControl\` and puts focus back with \`restoreFocus()\`. */\r
+export default function TabOrder() {\r
+  let editor: CustomerEditor | null = null;\r
+  return (\r
+    <Stack orientation="horizontal" wrap align="center">\r
+      <CustomerEditor ref={(c: CustomerEditor) => (editor = c)}>\r
+        <Panel variant="outline" padding="md">\r
+          <Stack orientation="horizontal" wrap align="center">\r
+            <Button text="Third" tabIndex={3} />\r
+            <Button text="First" tabIndex={1} />\r
+            <Button text="Second" tabIndex={2} />\r
+          </Stack>\r
+        </Panel>\r
+      </CustomerEditor>\r
+      <span>\r
+        activeControl: <output class="active-name">{() => editor?.activeControl?.text ?? '—'}</output>\r
+      </span>\r
+      <Button text="restoreFocus()" onclick={() => editor?.restoreFocus()} />\r
+    </Stack>\r
+  );\r
+}\r
+`})),x=[[`Tab navigation`,"Every control is a Tab stop unless `tabStop = false`. `tabIndex` sets the order of the controls in a container."],[`Active control`,"Containers (`FocusContainer`) track `activeControl` and restore focus with `restoreFocus()` when they become active again."],[`Composite controls`,"One Tab stop with arrow keys inside, using a roving tabindex or `aria-activedescendant`. This arrives with the first composite control."],[`Focus never on <body>`,`When the focused part of a control is disabled, hidden, removed or disposed, focus moves to the next usable element.`],[`Focus ring`,"Shown only during keyboard use (`:focus-visible`), with the design system's double ring."],[`Access keys`,"`&Save` in a control's text assigns Alt+S. The letter is underlined while Alt is held."],[`Shortcuts`,"`addShortcut('Ctrl+S', …)` registers a shortcut for the whole application or for one control."]],S=[[`Ctrl / Control`,`The Ctrl key.`],[`Alt / Option`,`The Alt key (Option on a Mac).`],[`Shift`,`The Shift key.`],[`Meta / Cmd / Win`,`The Windows key, or Cmd on a Mac.`],[`Mod`,"Cmd on Apple platforms and Ctrl elsewhere, so `Mod+S` saves on every platform."],[`keys`,"A character (`S`, `1`, `/`) or a `KeyboardEvent.key` name: `Enter`, `Escape` (`Esc`), `Delete` (`Del`), `F2`, `ArrowUp` (`Up`), `Space`, `Plus`… Case does not matter. `Ctrl++` means Ctrl and plus."]],C=[[`Most specific first`,"Shortcuts scoped to the controls that hold focus run first, starting with the innermost. Application-wide shortcuts run last. A handler that returns `false` passes the key on."],[`Modal windows`,`While a modal window is open, only shortcuts scoped inside it run. Application-wide shortcuts are suppressed.`],[`Windows`,`Application-wide shortcuts without Ctrl, Alt or Meta (Delete, Escape, a letter) do not run while focus is in a window, because those keys belong to the window. Combinations with a modifier and function keys still run.`],[`Text fields`,"A combination without Ctrl, Alt or Meta does not fire in text fields, so that Delete deletes text, and neither does one the field answers itself: Ctrl (Cmd on a Mac) with Z, Y, A, C, X or V, or with an arrow, Home, End, Backspace or Delete, and Option with those on a Mac, with or without Shift. Set `inEditable: true` to fire them there too. Function keys and other combinations with a modifier work everywhere."],[`Disabled scope`,`A shortcut scoped to a disabled control does not run.`],[`Handled`,"The key receives `preventDefault()` and goes no further. Shortcuts run before access keys, so an explicit combination takes priority over an implicit key."]],w=[[`Marker`,"Put `&` before a letter: `&Save`, `Save &as…`. `&&` produces a literal ampersand. Only the first marker counts."],[`Keys`,"Alt plus the key. On Apple platforms, use Control + Option plus the key, because Option alone types characters there. Browsers use the same keys for HTML `accesskey`."],[`Description`,"The key activates the control. A button receives focus and is clicked, as with HTML `accesskey`. Any other control receives focus (`onAccessKey()`)."],[`Several with the same key`,`Each press moves focus to the next match without activating it.`],[`Where`,`The modal window if one is open, otherwise the window that has focus, otherwise the page outside any window. Disabled and hidden controls are skipped.`],[`AltGr`,"AltGr (Ctrl+Alt on Windows) is ignored, because it types characters such as `@` on a Turkish keyboard."],[`Underline`,'Shown while Alt is held (Control + Option on Apple platforms). Tapping Alt keeps the underlines visible until Alt is tapped again, another key is pressed or the pointer is used. While the page has access keys, that tap is not passed to the browser, which would otherwise move keyboard focus to its menu bar. Set `data-mx-access-keys="always"` on `<html>` to show them all the time.'],[`Accessibility`,'The accessible name is the plain text, and the control receives `aria-keyshortcuts="Alt+S"` (`"Control+Alt+S"` on Apple platforms).']],T=[[`addShortcut(keys, handler, options?)`,"`() => void`","Registers a shortcut and returns a function that removes it. `keys` is one set of keys or a list of them. `options.scope` limits it to a component, `options.within` further to parts of it (a component, a list of components, or a function that returns them, such as the tabs of a strip: shortcuts of different parts may share keys), `options.inEditable` also enables it in text fields, and `options.name` lets the user assign other keys ([ShortcutEditor](/shortcuteditor))."],[`control.addShortcut(keys, handler, options?)`,"`() => void`",`Registers a shortcut scoped to the control and removes it when the control is disposed.`],[`parseAccessKey(text)`,"`{ text, key, index }`","Parses `&Text` for your own controls. Render the result with the `mx-access-key` class and call `setAccessKey(key)`."],[`tabIndex`,`prop / property`,`The order inside the container. The default is 0.`],[`activeControl / restoreFocus()`,`FocusContainer`,`See the Control page.`]];function E(){return t({initializeComponent:e=>{{let t=i(`p`,{initializeComponent:e=>{e.class.add(`lead`);let t=i(l,{text:"Every control follows the same rules for Tab order, the active control of a container, focus handling, `&File` access keys and application-wide shortcuts.",runover:{},childs:[]});e.controls.add(t)}},1);e.controls.add(t);let n=i(o,{anchor:`rules`,title:`Validation rules`,runover:{},childs:[i(u,{head:[`Rule`,`Details`],rows:x,runover:{},childs:[]})]});e.controls.add(n);let r=i(o,{anchor:`tab`,title:`Tab order`,runover:{},childs:[i(`p`,{initializeComponent:e=>{let t=i(l,{text:"Give controls a `tabIndex`, and the outermost container of the page or window visits them in ascending order at each level of the control tree. Equal indexes and plain elements (index 0) follow document order. Until a control sets a `tabIndex`, Tab is handled by the browser. A modal window keeps Tab inside itself, and only one radio button per group is a Tab stop, as in browsers.",runover:{},childs:[]});e.controls.add(t)}},1),i(s,{files:b(`TabOrder.tsx`),runover:{},childs:[i(y,{runover:{},childs:[]})]})]});e.controls.add(r);let a=i(o,{anchor:`active`,title:`Active control`,runover:{},childs:[i(`p`,{initializeComponent:e=>{let t=i(l,{text:"A `FocusContainer` knows which child control holds focus (`activeControl`, reactive) and returns focus to it with `restoreFocus()`. For example, when a window comes to the front or the user returns to a tab page.",runover:{},childs:[]});e.controls.add(t)}},1)]});e.controls.add(a);let d=i(o,{anchor:`access`,title:`Access keys`,runover:{},childs:[i(c,{code:`
+<Button text="&Save" onclick={save} />    // Alt+S
+<Button text="Save &as…" onclick={saveAs} /> // Alt+A
+<Button text="Tom && Jerry" />             // a literal &
+`,runover:{},childs:[]}),i(u,{head:[`Topic`,`Behavior`],rows:w,runover:{},childs:[]}),i(s,{files:b(`AccessKeys.tsx`),runover:{},childs:[i(h,{runover:{},childs:[]})]}),i(`p`,{initializeComponent:e=>{e.class.add(`docs-note`);let t=i(l,{text:`Browsers reserve some Alt combinations for their own menus, and these vary by browser and language. Test the keys you choose.`,runover:{},childs:[]});e.controls.add(t)}},1)]});e.controls.add(d);let f=i(o,{anchor:`shortcuts`,title:`Shortcuts`,runover:{},childs:[i(c,{code:`
+import { addShortcut } from '@motifx-community/ui';
+
+const remove = addShortcut('Mod+S', () => model.save()); // app-wide
+grid.addShortcut('Delete', () => grid.deleteSelected()); // while focus is in the grid
+addShortcut('F2', () => rename(), { scope: tree });
+`,runover:{},childs:[]}),i(`h3`,{initializeComponent:e=>{let t=i(l,{text:`Key combinations`,runover:{},childs:[]});e.controls.add(t)}},1),i(u,{head:[`Part`,`Meaning`],rows:S,runover:{},childs:[]}),i(`h3`,{initializeComponent:e=>{let t=i(l,{text:`Shortcut precedence`,runover:{},childs:[]});e.controls.add(t)}},1),i(u,{head:[`Rule`,`Behavior`],rows:C,runover:{},childs:[]}),i(s,{files:b(`Shortcut.tsx`),runover:{},childs:[i(_,{runover:{},childs:[]})]}),i(`p`,{initializeComponent:e=>{let t=i(l,{text:`Commands defined once, with their keys, for menus, toolbars and ribbons, the list of every shortcut with its conflicts, and the keys the user gives are on [Commands and shortcuts](/commands). [ShortcutEditor](/shortcuteditor) lets the user assign other keys to any shortcut with a name.`,runover:{},childs:[]});e.controls.add(t)}},1)]});e.controls.add(f);let p=i(o,{anchor:`guard`,title:`Focus never lands on &lt;body&gt;`,runover:{},childs:[i(`p`,{initializeComponent:e=>{let t=i(l,{text:`When the focused part of a control is disabled, hidden, removed (a list row, a tree branch) or disposed, focus moves to the next usable element from that position in the same window, or to the previous one. Clicking an empty area still clears focus as usual, and route changes are left to the router.`,runover:{},childs:[]});e.controls.add(t)}},1),i(s,{files:b(`FocusGuard.tsx`),stack:!0,runover:{},childs:[i(g,{runover:{},childs:[]})]})]});e.controls.add(p);let m=i(o,{anchor:`api`,title:`API reference`,runover:{},childs:[i(u,{head:[`Member`,`Return value / type`,`Description`],rows:T,runover:{},childs:[]}),i(`p`,{initializeComponent:e=>{let t=i(l,{text:"For `tabStop`, `tabIndex`, `focus()`, `onAccessKey()` and `FocusContainer`, see the `Control` page.",runover:{},childs:[]});e.controls.add(t)}},1)]});e.controls.add(m)}}})}export{E as default};
