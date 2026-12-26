@@ -3,10 +3,15 @@ import { data } from '@motifx-community/data';
 import type { GridChanges } from '../grid-changes';
 import type { DataState } from './data-state';
 import type { GridDataOptions } from './grid-data-options';
+import type { GridTreeOptions } from './grid-tree-options';
 import type { GroupLevel } from './group-level';
 import type { GroupNode } from './group-node';
 import { groupNodes } from './group-nodes';
 import { GroupView } from './GroupView';
+import type { RowPlaces } from './row-places';
+import type { TreeNode } from './tree-node';
+import { treeNodes, type TreeArrangement } from './tree-nodes';
+import { TreeRows } from './TreeRows';
 
 type Status = DataState['status'];
 
@@ -24,6 +29,9 @@ type Status = DataState['status'];
  * only the rows the view shows are loaded, in group order: blocks by the source, pages here, a range
  * at a time (the grid pages over the grouped list itself). Otherwise every matching row is here and
  * grouped in memory, as with rows in memory.
+ *
+ * A tree (`tree`, rows in memory), the places are those of its open rows (`TreeRows`), in tree order: each row
+ * before the rows below it, siblings in the order of the rows.
  *
  * Infinite, the places shown end where the parts loaded so far end: blocks load part by part from
  * the start (the end is known when a part comes back short), anything else (rows in memory, groups)
@@ -60,6 +68,11 @@ export class GridData<T> {
   private groupController: AbortController | undefined;
   private tree: GroupNode[] = [];
   private view: GroupView | null = null;
+  /** A tree: how the rows are arranged, their places by key, and the list of the open ones; built again with the rows (`regroup`). */
+  private readonly treeOptions: GridTreeOptions<T> | null;
+  private treeArranged: TreeArrangement<T> | null = null;
+  private treeIndex: Map<string, number> | null = null;
+  private treePlaces: TreeRows | null = null;
   /** Memory: the rows in group order, and whether they must be grouped again. */
   private grouped: T[] = [];
   private groupedIndex: Map<string, number> | null = null;
@@ -97,6 +110,7 @@ export class GridData<T> {
     this.footers = options.footers;
     this.groupSummary = options.groupSummary;
     this.locale = options.locale;
+    this.treeOptions = options.tree && source.loadMode === 'all' ? options.tree : null;
     this.loadSize = Math.max(0, Math.floor(options.groupLoadPageSize));
     this.paged = source.loadMode === 'page' || options.paged;
     this.infinite = !this.paged && !!options.infinite;
@@ -196,7 +210,7 @@ export class GridData<T> {
   /** Data rows matching the query when they are known: rows in memory and groups always, blocks once counted or their end is reached. Reactive. */
   get knownCount(): number | undefined {
     void this.state.version;
-    if (this.groupMode) return this.groupView()?.rowCount;
+    if (this.arranged) return this.places()?.rowCount;
     if (this.source.loadMode === 'all') return this.rows().length;
     return this.source.total;
   }
@@ -221,7 +235,7 @@ export class GridData<T> {
 
   /** Places of every row (and group row), loaded or not. */
   private allPlaces(): number {
-    if (this.groupMode) return this.groupView()?.size ?? 0;
+    if (this.arranged) return this.places()?.size ?? 0;
     if (this.source.loadMode === 'all') return this.rows().length;
     return this.source.total ?? 0;
   }
@@ -273,8 +287,18 @@ export class GridData<T> {
   /** Data rows, in every group too. Reactive. */
   get rowCount(): number {
     void this.state.version;
-    if (this.groupMode) return this.groupView()?.rowCount ?? 0;
+    if (this.arranged) return this.places()?.rowCount ?? 0;
     return this.total;
+  }
+
+  /** Whether the places are those of an arranged list (grouped, a tree), not the source's own. */
+  private get arranged(): boolean {
+    return this.groupMode !== null || this.treeOptions !== null;
+  }
+
+  /** Whether the rows are a tree. */
+  get isTree(): boolean {
+    return this.treeOptions !== null;
   }
 
   /** Whether the rows are grouped now. */
@@ -289,8 +313,8 @@ export class GridData<T> {
 
   /** The data row at place `index`, or `undefined` while it is not loaded (or a group row or footer is there). */
   rowAt(index: number): T | undefined {
-    if (this.groupMode) {
-      const entry = this.groupView()?.itemAt(index);
+    if (this.arranged) {
+      const entry = this.places()?.itemAt(index);
       if (!entry || entry.node) return undefined;
       return this.rowOfData(entry.data);
     }
@@ -307,6 +331,7 @@ export class GridData<T> {
 
   /** A data row by its index among the rows in group order (grouped); `undefined` while it is not loaded. */
   rowOfData(d: number): T | undefined {
+    if (this.treeOptions) return this.arrangedTree().rows[d];
     if (this.groupMode === 'memory') return this.grouped[d];
     if (this.pagesOnServer) return this.pageRows.get(d);
     return this.groupMode === 'server' ? this.source.rowAt(d) : this.rowAt(d);
@@ -330,6 +355,49 @@ export class GridData<T> {
     if (this.groupMode === 'memory' && this.regroup) untracked(() => this.groupInMemory());
     if (!this.view && this.groupState === 'ready') this.view = new GroupView(this.tree, this.expanded, untracked(() => this.footers()));
     return this.view;
+  }
+
+  /** The places of the arranged list (grouped, a tree) while it is known; `null` for the source's own. */
+  places(): RowPlaces | null {
+    return this.treeOptions ? this.treeView() : this.groupView();
+  }
+
+  /** A tree: the list of its open rows. */
+  treeView(): TreeRows | null {
+    const options = this.treeOptions;
+    if (!options) return null;
+    const tree = this.arrangedTree();
+    return (this.treePlaces ??= new TreeRows(tree.roots, tree.nodes, options.expanded));
+  }
+
+  /** A tree: the node of the row at place `index`, or `null`. */
+  treeNodeAt(index: number): TreeNode | null {
+    return this.treeView()?.nodeAt(index) ?? null;
+  }
+
+  /** A tree: the node of a row, found by its key; `null` when it is not among the rows. */
+  treeNodeOf(row: T): TreeNode | null {
+    const d = this.treeOptions ? this.dataIndexOf(row) : -1;
+    return d >= 0 ? this.arrangedTree().nodes[d] : null;
+  }
+
+  /** A tree: its rows arranged, again after the rows changed. */
+  private arrangedTree(): TreeArrangement<T> {
+    if (this.treeArranged && !this.regroup) return this.treeArranged;
+    this.regroup = false;
+    this.treePlaces = null;
+    this.treeIndex = null;
+    const adapter = this.source.adapter;
+    const parentKey = this.treeOptions!.parentKey;
+    this.treeArranged = treeNodes(
+      this.rows(),
+      (row) => this.keyIdOf(row),
+      (row) => {
+        const key = parentKey(row);
+        return key === null || key === undefined ? null : adapter.keyString(key);
+      },
+    );
+    return this.treeArranged;
   }
 
   /** Memory: the rows in group order; `null` when a server groups them. */
@@ -463,9 +531,10 @@ export class GridData<T> {
     });
   }
 
-  /** The open groups changed: the list is recreated. */
+  /** The open groups (a tree's open rows) changed: the list is recreated. */
   regroupView() {
     this.view = null;
+    this.treePlaces = null;
     untracked(() => this.state.version++);
     this.changed('version');
   }
@@ -504,8 +573,8 @@ export class GridData<T> {
 
   private placeOf(row: T): number {
     const s = this.source;
-    if (this.groupMode) {
-      const view = this.groupView();
+    if (this.arranged) {
+      const view = this.places();
       const d = this.dataIndexOf(row);
       return view && d >= 0 ? view.placeOfRow(d) : -1;
     }
@@ -514,10 +583,15 @@ export class GridData<T> {
     return this.rows().findIndex((r) => this.keyIdOf(r) === id);
   }
 
-  /** Index of a data row among the rows in group order (grouped), found by its key; -1 when it is not loaded. */
+  /** Index of a data row among the rows in group order (grouped) or tree order (a tree), found by its key; -1 when it is not loaded. */
   dataIndexOf(row: T): number {
     const s = this.source;
     if (!s.adapter.keys.hasKey(row)) return -1;
+    if (this.treeOptions) {
+      const tree = this.arrangedTree();
+      this.treeIndex ??= new Map(tree.nodes.map((node) => [node.id, node.data]));
+      return this.treeIndex.get(this.keyIdOf(row)) ?? -1;
+    }
     if (this.pagesOnServer) return this.pageKeyIndex().get(this.keyIdOf(row)) ?? -1;
     if (this.groupMode === 'server') return s.indexOfKey(s.adapter.keyOf(row));
     this.groupView();

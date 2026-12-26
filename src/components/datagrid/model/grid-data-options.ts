@@ -1,6 +1,7 @@
 import type { data } from '@motifx-community/data';
 import type { DataState } from './data-state';
 import type { GroupLevel } from './group-level';
+import type { GridTreeOptions } from './grid-tree-options';
 import type { GroupNode } from './group-node';
 
 /** What `GridData` is created of. */
@@ -24,6 +25,8 @@ export interface GridDataOptions<T> {
   /** Who groups the rows (`remoteGrouping`), and rows per request while every row loads for memory. */
   remoteGrouping: 'auto' | boolean;
   groupLoadPageSize: number;
+  /** The rows are a tree (rows in memory only; a tree is not grouped). */
+  tree?: GridTreeOptions<T>;
   /** Whether a group is open. */
   expanded: (node: GroupNode) => boolean;
   /** Whether each open group ends with a footer row. */

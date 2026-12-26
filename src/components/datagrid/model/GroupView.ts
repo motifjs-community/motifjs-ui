@@ -1,5 +1,6 @@
 import type { GroupItemEntry } from './group-item-entry';
 import type { GroupNode } from './group-node';
+import type { RowPlaces } from './row-places';
 
 /** A run of the list: one group's row or footer, or data rows `from` to `to - 1` (in group order). */
 interface Run {
@@ -16,7 +17,7 @@ interface Run {
  * all of its rows with its own row only. The list is kept as runs, so finding a place is a binary
  * search however many rows there are.
  */
-export class GroupView {
+export class GroupView implements RowPlaces {
   /** Places in the list. */
   readonly size: number;
   private readonly runs: Run[] = [];
