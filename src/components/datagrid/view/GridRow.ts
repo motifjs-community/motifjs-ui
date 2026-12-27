@@ -402,7 +402,10 @@ export class GridRow<T> {
     mark(this.part, 'data-selected', selected);
     if (mode !== 'none') put(this.part, 'aria-selected', String(selected));
     else put(this.part, 'aria-selected', null);
-    if (mode === 'multiple') drawCheck(this.check, selected, model.text('gridSelectRow'), selectable);
+    if (mode === 'multiple') {
+      const node = !selected && model.tree && this.row !== undefined ? model.treeNodeAt(index) : null;
+      drawCheck(this.check, selected || (node !== null && model.treeSelectMixed(node) ? 'mixed' : false), model.text('gridSelectRow'), selectable);
+    }
 
     // The message of the active cell describes it.
     const activeField = active ? model.state.activeField : '';

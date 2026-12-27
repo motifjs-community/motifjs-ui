@@ -26,6 +26,8 @@ export class GridRowsAdapter<T extends object> extends data.ArrayAdapter<T, unkn
     private readonly before?: () => Promise<void>,
     /** A tree: filtered rows come with the rows above them, and with `fullBranch` the rows below too. */
     private readonly tree?: RowsTree<T>,
+    /** Saved rows are written there first (a tree read on demand from a source), then held here. */
+    private readonly writes?: data.DataAdapter<T, unknown>,
   ) {
     super({
       createKey: (_values, rows) => {
@@ -48,6 +50,21 @@ export class GridRowsAdapter<T extends object> extends data.ArrayAdapter<T, unkn
   override get evaluateContext(): data.EvaluateContext {
     const context = super.evaluateContext;
     return this.fieldTypes ? { ...context, fields: { ...context.fields, ...this.fieldTypes() } } : context;
+  }
+
+  protected override async insertRow(values: Partial<T>): Promise<Partial<T>> {
+    if (!this.writes) return super.insertRow(values);
+    return super.insertRow((await this.writes.insert(values)) as Partial<T>);
+  }
+
+  protected override async updateRow(key: unknown, changes: Partial<T>): Promise<Partial<T>> {
+    if (this.writes) await this.writes.update(key, changes);
+    return super.updateRow(key, changes);
+  }
+
+  protected override async removeRow(key: unknown): Promise<void> {
+    if (this.writes) await this.writes.remove(key);
+    return super.removeRow(key);
   }
 
   protected override async loadRows(options: data.LoadOptions): Promise<data.LoadResult<T>> {

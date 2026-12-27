@@ -43,7 +43,8 @@ export class GridData<T> {
   readonly paged: boolean;
   readonly infinite: boolean;
   private readonly state: DataState;
-  private readonly owned: boolean;
+  /** The grid made the source (rows in memory): it disposes of it. */
+  readonly owned: boolean;
   private readonly expanded: (node: GroupNode) => boolean;
   private readonly footers: () => boolean;
   private readonly groupSummary: () => readonly data.SummaryItem[] | null;
@@ -126,7 +127,8 @@ export class GridData<T> {
       saveMode: options.saveMode,
       createRow: options.createRow,
       validateRow: options.validateRow,
-      keepSavedNewRows: true,
+      // A tree places a saved new row below its parent; a list keeps it where it was entered.
+      keepSavedNewRows: !this.treeOptions,
     });
     this.subscriptions.push(
       source.onChanged((e) => this.sourceChanged(e.reason)),

@@ -1,10 +1,12 @@
 import { ApiTable, Code, Example, Rich, Section } from '../../shared/doc';
 import { sources } from '../../shared/sources';
+import EditTree from './examples/EditTree';
 import Filtering from './examples/Filtering';
 import Folders from './examples/Folders';
 import LargeTree from './examples/LargeTree';
 import LoadChildren from './examples/LoadChildren';
 import OrgChart from './examples/OrgChart';
+import SelectBranches from './examples/SelectBranches';
 import ServerTree from './examples/ServerTree';
 
 const code = sources(import.meta.glob('./examples/*', { query: '?raw', import: 'default', eager: true }));
@@ -21,6 +23,8 @@ const PROPS = [
   ['expandedKeys', '`Bind<unknown[]>`', '`[]`', 'The open rows. `onRowExpanded` and `onRowCollapsed` report the rows the user opens and closes.'],
   ['filterMode', "`Bind<'withAncestors' | 'fullBranch' | 'matchOnly'>`", "`'withAncestors'`", 'How filtered rows show: with the rows above them, also with every row below a row that matches, or the matches alone as a flat list.'],
   ['treeColumn', '`string`', 'the first visible column', 'The column that shows the indent and the arrow.'],
+  ['recursiveSelection', '`Bind<boolean>`', '`false`', 'With `selection: \'multiple\'`: selecting a row selects every row below it, and a row is selected while every row below it is. A row with some of them selected shows a mixed check box.'],
+  ['deleteMode', "`Bind<'cascade' | 'restrict'>`", "`'cascade'`", 'Deleting a row deletes the rows below it too, or, with `restrict`, a row with rows below it is not deleted: its delete action is off.'],
   ['every other DataGrid prop', 'see DataGrid', '', 'Columns, editing, selection, filters, search, summaries, export and scrolling work as in a DataGrid. Grouping is off.'],
 ];
 
@@ -30,6 +34,9 @@ const METHODS = [
   ['expandAll(), collapseAll()', '`void`', 'Opens or closes every row, with no event per row.'],
   ['reloadRows()', '`void`', 'On demand: drops every row that loaded, the roots of a source too, and reads them again.'],
   ['getNode(key)', '`TreeListNode | null`', 'The row and where it stands: `{ key, row, level, parentKey, childKeys, hasChildren, expanded }`.'],
+  ['getSelectedRowKeys(mode?)', '`unknown[]`', 'The keys of the selected rows: `all` (the default), `leavesOnly` those with no rows below them, or `excludeRecursive` the tops of the selected branches.'],
+  ['addChildRow(parentKey, values?)', '`Promise<boolean>`', 'Opens the row and adds a new row below it, its `parentField` written. Saved, the row goes into the given rows (the parent\'s `children` for nested rows) or to the source.'],
+  ['deleteRow(row), deleteRows(rows)', '`Promise<boolean>`', 'As in a DataGrid, with `deleteMode`: the rows below go too, or a row with rows below it stays.'],
   ['every other DataGrid method', 'see DataGrid', 'Editing, selection, focus, export and the rest.'],
 ];
 
@@ -109,6 +116,24 @@ import { TreeList } from '@motifx-community/ui';
         </p>
         <Example files={code('Filtering.tsx', 'staff.ts')} stack>
           <Filtering />
+        </Example>
+      </Section>
+
+      <Section anchor="selection" title="Selecting branches">
+        <p>
+          <Rich text="With `selection: 'multiple'` and `recursiveSelection`, selecting a row selects every row below it, and a row is selected while every row below it is. A row with only some of them selected shows a mixed check box. `getSelectedRowKeys()` gives every selected key, `leavesOnly` those with no rows below them, and `excludeRecursive` the tops of the selected branches." />
+        </p>
+        <Example files={code('SelectBranches.tsx', 'staff.ts')} stack>
+          <SelectBranches />
+        </Example>
+      </Section>
+
+      <Section anchor="editing" title="Editing the tree">
+        <p>
+          <Rich text="The `addChild` action and `addChildRow(parentKey)` add a new row below a row, its `parentField` written; once saved it shows in its place below the row. A new parent key moves a row and the rows below it. Deleting a row deletes the rows below it too; with `deleteMode: 'restrict'` a row with rows below it is not deleted, and its delete action is off." />
+        </p>
+        <Example files={code('EditTree.tsx', 'staff.ts')} stack>
+          <EditTree />
         </Example>
       </Section>
 

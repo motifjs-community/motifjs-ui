@@ -174,6 +174,8 @@ export interface UiStrings {
   gridEdit: string;
   gridDelete: string;
   gridRestore: string;
+  gridAddChildRow: string;
+  gridDeleteHasChildren: string;
   gridSave: string;
   gridCancelEdit: string;
   gridRowInvalid: string;

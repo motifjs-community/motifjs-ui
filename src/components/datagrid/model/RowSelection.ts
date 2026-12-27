@@ -37,6 +37,16 @@ export class RowSelection {
   private before: (Snapshot & { filter: data.FilterExpression | null; anchor: number; base: Snapshot | null }) | null = null;
 
   readonly onChanged: MotifEvent<GridSelection> = this.changedEmitter.event;
+  /**
+   * A tree's recursive selection: the rows a change selected or took out (`on`) spread to the rows below and above them,
+   * put with `place` before the change is told, as part of it.
+   */
+  spread: ((changed: readonly [string, unknown, boolean][]) => void) | null = null;
+
+  /** Selects a row or takes it out while a change spreads: it is told with the change. */
+  place(id: string, key: unknown, on: boolean): void {
+    this.put(id, key, on);
+  }
 
   get all(): boolean {
     return this.state.all;
@@ -75,6 +85,7 @@ export class RowSelection {
   set(id: string, key: unknown, on: boolean): boolean {
     this.remember();
     if (!this.put(id, key, on)) return false;
+    this.spread?.([[id, key, on]]);
     return this.changed();
   }
 
@@ -87,6 +98,7 @@ export class RowSelection {
       this.before = null;
       return;
     }
+    this.spread?.(rows.map(([id, key]) => [id, key, on]));
     this.setAnchor(-1);
     this.changed();
   }
@@ -104,6 +116,7 @@ export class RowSelection {
     this.keys = new Map([[id, key]]);
     this.except = new Map();
     this.state.all = false;
+    this.spread?.([[id, key, true]]);
     this.tell();
     this.changed();
   }
@@ -120,12 +133,17 @@ export class RowSelection {
     const keys = new Map(base.keys);
     const except = new Map(base.except);
     for (const [id, key] of rows) putIn(base.all ? except : keys, base.all, id, key, on);
-    // The same rows as before: nothing to tell.
-    if (base.all === this.state.all && sameIds(keys, this.keys) && sameIds(except, this.except)) return;
+    const was = { all: this.state.all, keys: this.keys, except: this.except };
     this.remember();
     this.keys = keys;
     this.except = except;
     if (this.state.all !== base.all) untracked(() => (this.state.all = base.all));
+    this.spread?.(rows.map(([id, key]) => [id, key, on]));
+    // The same rows as before: nothing to tell.
+    if (was.all === this.state.all && sameIds(this.keys, was.keys) && sameIds(this.except, was.except)) {
+      this.before = null;
+      return;
+    }
     this.tell();
     this.changed();
   }
@@ -183,6 +201,7 @@ export class RowSelection {
     this.keys = next;
     this.except = new Map();
     this.state.all = false;
+    this.spread?.(rows.map(([id, key]) => [id, key, true]));
     this.tell();
     this.setAnchor(-1);
     this.changed();

@@ -306,7 +306,10 @@ export class GridModel<T> {
     // Every part tells its changes here; the views hear them once a turn.
     const tell = (name: string) => this.notices.tell(name);
     for (const part of [this.columns, this.settings, this.selection, this.cellRanges, this.filters, this.search, this.groups, this.summaries, this.details, this.adaptive, this.actionSets, this.rowDrag]) part.notify = tell;
-    if (this.tree) this.tree.notify = tell;
+    if (this.tree) {
+      this.tree.notify = tell;
+      this.selection.spread = (changed) => this.spreadSelection(changed);
+    }
     const searchText = stored ? stored.searchText : read(props.searchText);
     if (searchText) this.search.start(searchText);
     if (stored?.pageSize !== undefined) this.chosenPageSize = stored.pageSize;
@@ -389,6 +392,10 @@ export class GridModel<T> {
   private listenToData() {
     const { events } = this;
     const { source, tracker } = this.data;
+    // A tree keeps the rows given in step with the rows the grid added and removed.
+    const setup = this.treeSetup;
+    if (setup?.inserted && this.data.owned) this.dataSubscriptions.push(source.adapter.onInserted((e) => setup.inserted!(e.row)));
+    if (setup?.removed && this.data.owned) this.dataSubscriptions.push(source.adapter.onRemoved((e) => setup.removed!(e.key)));
     this.dataSubscriptions.push(
       source.onChanged((e) => {
         if (e.reason === 'failed' && source.error) events.tell(events.dataErrorOccurred, () => ({ error: source.error!, operation: 'load' as const }));
@@ -1782,6 +1789,85 @@ export class GridModel<T> {
     return row === undefined ? null : this.data.treeNodeOf(row);
   }
 
+  /** A tree: whether a selection spreads to the rows below and above (`recursiveSelection`, several rows selected). */
+  treeSelectsRecursive(): boolean {
+    return untracked(() => !!this.treeSetup?.recursiveSelection?.() && this.settings.get('selection') === 'multiple');
+  }
+
+  /** A tree's recursive selection: the rows below a row that changed follow it; each row above is selected while all its rows below are. */
+  private spreadSelection(changed: readonly [string, unknown, boolean][]) {
+    if (!this.treeSelectsRecursive()) return;
+    untracked(() => {
+      const sel = this.selection;
+      const adapter = this.data.source.adapter;
+      const keyOf = (node: TreeNode) => {
+        const row = this.rowOfTreeNode(node);
+        return row === undefined ? undefined : adapter.keyOf(row);
+      };
+      const changedNodes: TreeNode[] = [];
+      for (const [, key, on] of changed) {
+        const node = this.treeNodeOfKey(key);
+        if (!node) continue;
+        changedNodes.push(node);
+        const stack = [...node.children];
+        while (stack.length) {
+          const below = stack.pop()!;
+          sel.place(below.id, keyOf(below), on);
+          stack.push(...below.children);
+        }
+      }
+      for (const node of changedNodes)
+        for (let above = node.parent; above; above = above.parent) sel.place(above.id, keyOf(above), above.children.every((c) => sel.isSelected(c.id)));
+    });
+  }
+
+  /**
+   * A tree: the keys of the selected rows: `all` of them, `leavesOnly` those with no rows below, `excludeRecursive` those
+   * whose row above is not selected (the tops of the selected branches). In tree order; keys of rows not held come last.
+   */
+  treeSelectedKeys(mode: 'all' | 'leavesOnly' | 'excludeRecursive'): unknown[] {
+    return untracked(() => {
+      const sel = this.selection;
+      const adapter = this.data.source.adapter;
+      const keep = (node: TreeNode | null) =>
+        !node || (mode === 'leavesOnly' ? !node.children.length : mode === 'excludeRecursive' ? !node.parent || !sel.isSelected(node.parent.id) : true);
+      const out: unknown[] = [];
+      for (const node of this.data.treeView()?.nodes ?? []) {
+        if (!sel.isSelected(node.id) || !keep(node)) continue;
+        const row = this.rowOfTreeNode(node);
+        if (row !== undefined) out.push(adapter.keyOf(row));
+      }
+      // Picked rows that are not held (no longer among the rows) keep their keys.
+      if (!sel.all) for (const key of sel.snapshot().keys) if (!this.treeNodeOfKey(key)) out.push(key);
+      return out;
+    });
+  }
+
+  private mixedRows: { version: number; view: unknown; ids: Set<string> } | null = null;
+
+  /** A tree's recursive selection: whether a row is not selected but some row below it is (its check box is mixed). Reactive. */
+  treeSelectMixed(node: TreeNode): boolean {
+    if (!this.treeSelectsRecursive()) return false;
+    const sel = this.selection;
+    const version = sel.state.version;
+    const view = this.data.treeView();
+    if (!view) return false;
+    let cache = this.mixedRows;
+    if (!cache || cache.version !== version || cache.view !== view) {
+      const ids = new Set<string>();
+      untracked(() => {
+        // The rows above the rows picked one by one (or taken out of "all"), deepest first: mixed while a row below is selected or mixed.
+        const byId = new Map<string, TreeNode>();
+        for (const n of view.nodes) byId.set(n.id, n);
+        const above = new Set<TreeNode>();
+        for (const id of sel.ids()) for (let n = byId.get(id)?.parent ?? null; n && !above.has(n); n = n.parent) above.add(n);
+        for (const n of [...above].sort((a, b) => b.level - a.level)) if (!sel.isSelected(n.id) && n.children.some((c) => sel.isSelected(c.id) || ids.has(c.id))) ids.add(n.id);
+      });
+      cache = this.mixedRows = { version, view, ids };
+    }
+    return cache.ids.has(node.id);
+  }
+
   /** A tree: how filtered rows show. */
   treeFilterMode() {
     return untracked(() => this.treeSetup?.filterMode?.()) ?? 'withAncestors';
@@ -2073,6 +2159,7 @@ export class GridModel<T> {
       // A tree whose roots load on demand reads them first.
       this.treeSetup?.lazy?.ready,
       this.treeSetup ? { mode: () => this.treeFilterMode(), parentKey: this.treeSetup.parentKey as (row: T & object) => unknown } : undefined,
+      this.treeSetup?.writes as data.DataAdapter<T & object, unknown> | undefined,
     );
     this.tree?.filterChanged(this.filters.expression() !== null);
     return new data.DataSource<T, unknown>({ adapter: adapter as unknown as data.DataAdapter<T, unknown>, loadMode: 'all', sort: this.state.sort.map((s) => ({ ...s })), filter: this.filters.expression() });

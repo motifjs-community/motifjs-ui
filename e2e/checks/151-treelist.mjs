@@ -95,6 +95,54 @@ export default async function ({ page, base, check, axeSource, box }) {
   await page.waitForTimeout(200);
   check('the last row shows at the bottom', (await rowOf(large, 'Person 100.10.10').count()) === 1);
 
+  const pick = page.locator('.tl-select');
+  const checkOf = (name) => rowOf(pick, name).locator('.mx-data-grid__check');
+  const checked = async (...names) => Promise.all(names.map((n) => checkOf(n).getAttribute('aria-checked')));
+  await pick.scrollIntoViewIfNeeded();
+  await checkOf('Zeynep Arslan').click();
+  await page.waitForTimeout(150);
+  check('selecting a row selects the rows below it', (await checked('Zeynep Arslan', 'Burak Çelik', 'Elif Koç')).every((c) => c === 'true'));
+  check('the rows above show mixed', (await checked('Can Demir', 'Selin Aydın')).every((c) => c === 'mixed') && (await checkOf('Emre Öztürk').getAttribute('aria-checked')) === 'false');
+  check('the keys in tree order, the leaves, the tops', (await page.locator('.tl-select-all').textContent()) === 'All: 6, 7, 8' && (await page.locator('.tl-select-leaves').textContent()) === 'Leaves only: 7, 8' && (await page.locator('.tl-select-tops').textContent()) === 'Tops of the branches: 6');
+  await checkOf('Burak Çelik').click();
+  await page.waitForTimeout(150);
+  check('a row below taken out leaves the row above mixed', (await checked('Zeynep Arslan', 'Burak Çelik', 'Elif Koç')).join() === 'mixed,false,true');
+  await checkOf('Burak Çelik').click();
+  await page.waitForTimeout(150);
+  check('every row below selected selects the row above', (await checkOf('Zeynep Arslan').getAttribute('aria-checked')) === 'true');
+
+  const edit = page.locator('.tl-edit');
+  const levels = () =>
+    edit.locator('.mx-data-grid__body > .mx-data-grid__row:not([hidden])').evaluateAll((rows) => rows.sort((a, b) => a.getAttribute('aria-rowindex') - b.getAttribute('aria-rowindex')).map((r) => `${r.getAttribute('aria-level')}:${r.querySelector('[data-field="name"]')?.textContent}`));
+  await edit.scrollIntoViewIfNeeded();
+  await rowOf(edit, 'Ece Yıldız').getByRole('button', { name: 'Add a row below' }).click();
+  await page.waitForTimeout(200);
+  await page.keyboard.type('Ada Kılıç');
+  await page.keyboard.press('Enter');
+  await rowOf(edit, 'Selin Aydın').locator('[data-field="title"]').click();
+  await page.waitForTimeout(400);
+  const added = await levels();
+  check('a row added below a row shows there once saved', added.indexOf('4:Ada Kılıç') === added.indexOf('3:Ece Yıldız') + 1 && (await rowOf(edit, 'Ece Yıldız').getAttribute('aria-expanded')) === 'true', added.join(' | '));
+  await rowOf(edit, 'Ayşe Polat').locator('[data-field="managerId"]').dblclick();
+  await page.waitForTimeout(150);
+  await page.keyboard.press('Control+A');
+  await page.keyboard.type('2');
+  await page.keyboard.press('Enter');
+  await rowOf(edit, 'Selin Aydın').locator('[data-field="title"]').click();
+  await page.waitForTimeout(400);
+  const moved = await levels();
+  check('a new parent key moves the row', moved.indexOf('3:Ayşe Polat') === moved.indexOf('4:Ada Kılıç') + 1, moved.join(' | '));
+  const remove = (name) => rowOf(edit, name).getByRole('button', { name: 'Delete' });
+  await page.getByRole('button', { name: 'Restrict' }).click();
+  await page.waitForTimeout(150);
+  check('restrict turns off the delete action of a row with rows below', (await remove('Kerem Aksoy').isDisabled()) && !(await remove('Naz Erdem').isDisabled()));
+  await page.getByRole('button', { name: 'Cascade' }).click();
+  await page.waitForTimeout(150);
+  await remove('Kerem Aksoy').click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Yes' }).click();
+  await page.waitForTimeout(400);
+  check('cascade deletes the rows below too', (await rowOf(edit, 'Kerem Aksoy').count()) === 0 && (await rowOf(edit, 'Naz Erdem').count()) === 0);
+
   await page.addScriptTag({ content: axeSource });
   for (const theme of ['light', 'dark']) {
     await useTheme(page, theme);

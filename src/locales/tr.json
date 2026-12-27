@@ -161,6 +161,8 @@
   "gridEdit": "Düzenle",
   "gridDelete": "Sil",
   "gridRestore": "Geri al",
+  "gridAddChildRow": "Alt satır ekle",
+  "gridDeleteHasChildren": "Altında satır olan bir satır silinmez.",
   "gridSave": "Kaydet",
   "gridCancelEdit": "Vazgeç",
   "gridRowInvalid": "Bu satır kaydedilemez.",

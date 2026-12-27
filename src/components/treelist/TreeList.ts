@@ -1,10 +1,13 @@
 import { read, untracked, type Bind, type IBaseProp } from '@motifx/core';
+import { plusMark } from '../../core/glyphs';
+import type { GridBuiltInActions } from '../datagrid/grid-built-in-actions';
 import { data } from '@motifx-community/data';
 import { DataGrid } from '../datagrid/DataGrid';
 import type { DataGridProps } from '../datagrid/data-grid-props';
 import type { GridTreeLazy, GridTreeSetup } from '../datagrid/model/grid-tree-setup';
 import { readItemField } from '../../parts/list/read-item-field';
 import type { TreeListNode } from './tree-list-node';
+import type { TreeListDeleteMode } from './tree-list-delete-mode';
 import type { TreeListFilterMode } from './tree-list-filter-mode';
 import type { TreeListProps } from './tree-list-props';
 
@@ -26,7 +29,99 @@ export class TreeList<T = any> extends DataGrid<T> {
     const own = (this.props ?? {}) as TreeListProps<T>;
     if (own.expandedKeys !== undefined) this.bindProperty('expandedKeys', own.expandedKeys);
     if (own.filterMode !== undefined) this.bindProperty('filterMode', own.filterMode);
+    if (own.recursiveSelection !== undefined) this.bindProperty('recursiveSelection', own.recursiveSelection);
+    if (own.deleteMode !== undefined) this.bindProperty('deleteMode', own.deleteMode);
     this.started = true;
+  }
+
+  /** What deleting a row with rows below it does: `cascade` (the default) deletes them too, `restrict` deletes none of it. */
+  get deleteMode(): TreeListDeleteMode {
+    return this.peekProperty<TreeListDeleteMode>('deleteMode') ?? 'cascade';
+  }
+  set deleteMode(value: Bind<TreeListDeleteMode>) {
+    this.assignProperty('deleteMode', value);
+  }
+
+  /**
+   * Adds a new row below the row with this key, as `addRow` does, its parent key written (`parentField`); the row opens
+   * so that it shows there once saved.
+   */
+  addChildRow(parentKey: unknown, values: Partial<T> = {}): Promise<boolean> {
+    const field = (this.props as TreeListProps<T> | undefined)?.parentField;
+    this.expandRow(parentKey);
+    return this.addRow({ ...values, [typeof field === 'string' ? field : 'parentId']: parentKey } as Partial<T>);
+  }
+
+  /**
+   * Deletes rows as `DataGrid.deleteRows` does, with the rows below them (`deleteMode: 'cascade'`); with `restrict`, a
+   * row with rows below it is left, and the user is told.
+   */
+  override async deleteRows(rows: readonly T[]): Promise<boolean> {
+    const out: T[] = [];
+    const seen = new Set<unknown>();
+    const take = (row: T) => {
+      const key = this.treeRowKey(row);
+      if (key !== undefined && seen.has(key)) return;
+      seen.add(key);
+      out.push(row);
+    };
+    let refused = false;
+    for (const row of rows) {
+      const node = this.treeNodeOfKey(this.treeRowKey(row));
+      if (!node || !node.children.length) {
+        take(row);
+        continue;
+      }
+      if (this.deleteMode === 'restrict') {
+        refused = true;
+        continue;
+      }
+      take(row);
+      const stack = [...node.children];
+      while (stack.length) {
+        const below = stack.pop()!;
+        const r = this.rowOfTreeNode(below);
+        if (r !== undefined) take(r);
+        stack.push(...below.children);
+      }
+    }
+    if (refused) this.announceText('gridDeleteHasChildren');
+    return out.length ? super.deleteRows(out) : false;
+  }
+
+  /** The ready actions and `addChild`; with `deleteMode: 'restrict'`, `remove` is off on a row with rows below it. */
+  protected override createActions(): GridBuiltInActions<T> {
+    const actions = super.createActions();
+    const remove = actions.remove;
+    const off = remove.disabled;
+    const hasRowsBelow = (row: T) => !!this.treeNodeOfKey(this.treeRowKey(row))?.children.length;
+    actions.remove = { ...remove, disabled: (row, s) => (typeof off === 'function' ? off(row, s) : !!off) || (this.deleteMode === 'restrict' && hasRowsBelow(row)) };
+    actions.addChild = {
+      id: 'addChild',
+      text: () => this.uiText('gridAddChildRow'),
+      multiple: false,
+      icon: () => plusMark(),
+      visible: (_row, s) => !s.isRemoved && !s.isNew,
+      disabled: (_row, s) => s.isSaving,
+      onclick: (row) => void this.addChildRow(this.treeRowKey(row)),
+    };
+    return actions;
+  }
+
+  /** Selecting a row selects the rows below it; a row is selected while every row below it is, and mixed while some are. */
+  get recursiveSelection(): boolean {
+    return !!this.peekProperty<boolean>('recursiveSelection');
+  }
+  set recursiveSelection(value: Bind<boolean>) {
+    this.assignProperty('recursiveSelection', value);
+  }
+
+  /**
+   * The keys of the selected rows: `all` of them (the default), `leavesOnly` those with no rows below them, or
+   * `excludeRecursive` the tops of the selected branches (a row whose row above is not selected).
+   */
+  getSelectedRowKeys(mode: 'all' | 'leavesOnly' | 'excludeRecursive' = 'all'): unknown[] {
+    return this.treeSelectedKeys(mode);
   }
 
   /** How filtered rows show: `withAncestors` (the default), `fullBranch` or `matchOnly`. */
@@ -125,6 +220,10 @@ export class TreeList<T = any> extends DataGrid<T> {
     let roots: readonly T[] = [];
     let rootsLoad: Promise<void> | null = null;
     let loaded: T[] = [];
+    // The rows given last, and the list the grid holds when it is not that array (nested rows, rows loaded below one).
+    let givenRows: readonly T[] = [];
+    let held: T[] | null = null;
+    let heldFrom: readonly T[] | null = null;
     /** Every row of these, and of the rows nested in them, below `parent`, in tree order. */
     const flatten = (list: readonly T[], parent: T | undefined, out: T[]) => {
       const stack: { row: T; parent: T | undefined }[] = [];
@@ -154,13 +253,17 @@ export class TreeList<T = any> extends DataGrid<T> {
             add: (parent, rows) => {
               const out: T[] = [];
               flatten(rows, parent, out);
-              loaded = loaded.concat(out);
+              loaded.push(...out);
+              held?.push(...out);
             },
             ready: () => {
               if (!remote) return Promise.resolve();
               // One wait for every read; a failed one is tried again by the next (the grid's Retry).
               rootsLoad ??= query(own.rootValue === undefined ? data.where(parentField, 'isblank') : data.where(parentField, '=', own.rootValue)).then(
-                (rows) => void (roots = rows),
+                (rows) => {
+                  roots = rows;
+                  held = null;
+                },
                 (error: unknown) => {
                   rootsLoad = null;
                   throw error;
@@ -172,6 +275,7 @@ export class TreeList<T = any> extends DataGrid<T> {
               roots = [];
               rootsLoad = null;
               loaded = [];
+              held = null;
             },
           }
         : undefined;
@@ -181,22 +285,72 @@ export class TreeList<T = any> extends DataGrid<T> {
       lazy,
       // Read when the rows load, long after the constructor: the property holds it by then.
       filterMode: () => this.filterMode,
+      recursiveSelection: () => this.recursiveSelection,
+      writes: remote?.adapter as data.DataAdapter<T, unknown> | undefined,
       rows: (list) => {
+        givenRows = list;
+        // The same list on every read (the grid adds and removes rows in it), until other rows are given.
+        if (held && heldFrom === list) return held;
         // Flat unless `childrenField` says otherwise and no `parentField` does; without either, rows with a `parentId`.
         nested = !remote && own.parentField === undefined && (own.childrenField !== undefined || !list.some((row) => readItemField(row, undefined, 'parentId') !== undefined));
-        // Flat rows are held as given, so saved edits and new rows go into the app's own array (until rows load below one).
         let out: T[];
         if (remote) out = roots.slice();
         else if (nested) flatten(list, undefined, (out = []));
-        else out = list as T[];
-        return loaded.length ? out.concat(loaded) : out;
+        else if (!loaded.length) {
+          // Flat rows are held as given: saved edits and new rows go into the app's own array.
+          held = heldFrom = null;
+          return list as T[];
+        } else out = list.slice();
+        out.push(...loaded);
+        held = out;
+        heldFrom = list;
+        return out;
       },
       parentKey: (row) => {
+        const field = readItemField(row, own.parentField, 'parentId');
+        // Flat rows name their parent; nested rows and rows loaded below a row have it from where they stand.
+        if (!nested && field !== undefined && field !== null) return own.rootValue !== undefined && field === own.rootValue ? null : field;
         const parent = isObject(row) ? parents.get(row) : undefined;
         if (parent !== undefined) return keyOf(parent);
-        if (nested) return null;
-        const key = readItemField(row, own.parentField, 'parentId');
-        return own.rootValue !== undefined && key === own.rootValue ? null : key;
+        return nested && field !== undefined ? field : null;
+      },
+      inserted: (row) => {
+        // The grid added it to the rows given themselves, or to a source.
+        if (!held || remote) return;
+        if (!nested) {
+          (givenRows as T[]).push(row);
+          return;
+        }
+        const above = readItemField(row, own.parentField, 'parentId');
+        const parent = above === undefined || above === null ? undefined : held.find((r) => r !== row && keyOf(r) === above);
+        if (parent === undefined || !isObject(parent)) {
+          (givenRows as T[]).push(row);
+          return;
+        }
+        if (isObject(row)) parents.set(row, parent);
+        const kids = readItemField(parent, own.childrenField, 'children');
+        if (Array.isArray(kids)) kids.push(row);
+        else if (typeof (own.childrenField ?? 'children') === 'string') (parent as Record<string, unknown>)[(own.childrenField as string | undefined) ?? 'children'] = [row];
+      },
+      removed: (key) => {
+        if (!held || remote) return;
+        const at = loaded.findIndex((r) => keyOf(r) === key);
+        if (at >= 0) loaded.splice(at, 1);
+        // Out of the array that holds it: the rows given, or the rows below a nested row.
+        const lists: unknown[][] = [givenRows as T[]];
+        while (lists.length) {
+          const list = lists.pop()!;
+          const i = list.findIndex((r) => keyOf(r as T) === key);
+          if (i >= 0) {
+            list.splice(i, 1);
+            return;
+          }
+          if (!nested) return;
+          for (const r of list) {
+            const kids = readItemField(r as T, own.childrenField, 'children');
+            if (Array.isArray(kids)) lists.push(kids);
+          }
+        }
       },
     };
   }
@@ -205,6 +359,8 @@ export class TreeList<T = any> extends DataGrid<T> {
     super.applyProperty(name, value);
     if (name === 'expandedKeys' && !this.ownChange) this.setTreeOpenKeys((value as readonly unknown[] | null | undefined) ?? []);
     if (name === 'filterMode' && this.started && untracked(() => this.rowsFiltered)) this.refreshTreeRows();
+    // The delete action of a row with rows below it goes on or off.
+    if (name === 'deleteMode' && this.started) this.refreshActions();
   }
 
   protected override treeToggled(): void {

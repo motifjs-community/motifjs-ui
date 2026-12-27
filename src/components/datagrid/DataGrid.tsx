@@ -7,6 +7,7 @@ import { data } from '@motifx-community/data';
 import { Control } from '../../core/control';
 import { follow } from '../../core/follow';
 import { uiLocale } from '../../core/ui-locale';
+import type { UiStrings } from '../../core/ui-strings';
 import { onReState } from '../../core/on-re-state';
 import { focusFirstIn, focusGoesInto, focusOn, focusPast, focusStopIn, holdsFocus, isFocused, releaseFocus, windowHasFocus } from '../../core/focus';
 import { writeClipboard } from '../../core/clipboard';
@@ -2509,6 +2510,21 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
     return this.model.treeCanOpen(node);
   }
 
+  /** A text of the grid's, in its language. */
+  protected uiText(key: keyof UiStrings): string {
+    return this.model.text(key);
+  }
+
+  /** Says a text of the grid's to assistive technology. */
+  protected announceText(key: keyof UiStrings) {
+    this.model.announce(this.model.text(key));
+  }
+
+  /** A tree: the keys of the selected rows (`TreeList.getSelectedRowKeys`). */
+  protected treeSelectedKeys(mode: 'all' | 'leavesOnly' | 'excludeRecursive'): unknown[] {
+    return this.model.treeSelectedKeys(mode);
+  }
+
   /** A tree: the key of a row, as the data names it. */
   protected treeRowKey(row: T): unknown {
     return this.model.data.source.adapter.keyOf(row);
@@ -2595,6 +2611,16 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
     tree.endLoad(id);
     await model.data.source.reload();
     if (this.isDisposed) return;
+    // Rows that load below a selected row are selected too (recursive selection).
+    const now = model.treeNodeOfKey(key);
+    if (now && model.treeSelectsRecursive() && untracked(() => model.selection.isSelected(now.id))) {
+      const adapter = model.data.source.adapter;
+      const below = now.children.flatMap((c) => {
+        const r = model.rowOfTreeNode(c);
+        return r === undefined ? [] : [[c.id, adapter.keyOf(r)] as [string, unknown]];
+      });
+      model.selection.setRows(below, true);
+    }
     this.treeToggled();
     model.events.rowExpanded.fire({ kind: 'node', key, row });
   }
@@ -6501,7 +6527,7 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
   // Actions.
 
   /** The ready actions: edit, delete, take a deletion back, save and drop a row's edits. */
-  private createActions(): GridBuiltInActions<T> {
+  protected createActions(): GridBuiltInActions<T> {
     const t = (key: Parameters<GridModel<T>['text']>[0]) => () => this.model.text(key);
     const open = (s: { isEditing: boolean; isDirty: boolean; isNew: boolean; isRemoved: boolean; isSaving: boolean }) =>
       (s.isEditing || s.isDirty || s.isNew) && !s.isRemoved && !s.isSaving;

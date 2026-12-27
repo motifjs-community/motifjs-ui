@@ -161,6 +161,8 @@
   "gridEdit": "Edit",
   "gridDelete": "Delete",
   "gridRestore": "Restore",
+  "gridAddChildRow": "Add a row below",
+  "gridDeleteHasChildren": "A row with rows below it is not deleted.",
   "gridSave": "Save",
   "gridCancelEdit": "Cancel",
   "gridRowInvalid": "This row cannot be saved.",

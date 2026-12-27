@@ -1,6 +1,7 @@
 import type { Bind } from '@motifx/core';
 import type { DataGridProps } from '../datagrid/data-grid-props';
 import type { ItemField } from '../../parts/list/item-field';
+import type { TreeListDeleteMode } from './tree-list-delete-mode';
 import type { TreeListFilterMode } from './tree-list-filter-mode';
 
 /**
@@ -39,6 +40,13 @@ export interface TreeListProps<T> extends DataGridProps<T> {
    * alone, as a flat list. While filtered every row shows open; the open rows before come back after.
    */
   filterMode?: Bind<TreeListFilterMode>;
+  /**
+   * With several rows selected (`settings.selection: 'multiple'`): selecting a row selects the rows below it, a row is
+   * selected while every row below it is, and its check box is mixed while only some are. The default is `false`.
+   */
+  recursiveSelection?: Bind<boolean>;
+  /** What deleting a row with rows below it does: `cascade` (the default) deletes them too, `restrict` deletes none of it. */
+  deleteMode?: Bind<TreeListDeleteMode>;
   /** The column that shows the tree: the indent and the arrow. The default is the first visible column. */
   treeColumn?: string;
 }

@@ -12,4 +12,6 @@ export interface GridBuiltInActions<T> {
   save: GridAction<T>;
   /** Discards the row's edits. A new row is removed. */
   cancel: GridAction<T>;
+  /** `TreeList`: adds a new row below the row (its parent key written); a `DataGrid` has none. */
+  addChild?: GridAction<T>;
 }

@@ -1,3 +1,4 @@
+import type { data } from '@motifx-community/data';
 import type { GridTreeFilterMode } from './grid-tree-filter-mode';
 
 /** How a grid whose rows are a tree (`TreeList`) reads them; given once, when the grid is created. */
@@ -14,6 +15,14 @@ export interface GridTreeSetup<T> {
   lazy?: GridTreeLazy<T>;
   /** How filtered rows show; read on every load (`withAncestors` when not given). */
   filterMode?: () => GridTreeFilterMode;
+  /** Selecting a row selects the rows below it, and a row is selected while every row below it is; read on every change. */
+  recursiveSelection?: () => boolean;
+  /** Where saved rows are written as well (a source read on demand): the grid holds them after it took them. */
+  writes?: data.DataAdapter<T, unknown>;
+  /** A row was added through the grid: it goes into the rows given too (below its parent in nested rows). */
+  inserted?: (row: T) => void;
+  /** A row was removed through the grid: it leaves the rows given too. */
+  removed?: (key: unknown) => void;
 }
 
 /** How a tree loads its rows on demand. */
