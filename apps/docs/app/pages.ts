@@ -184,7 +184,6 @@ export const GROUPS = [
     pages: [
       { id: 'data', label: 'Overview', title: 'Data', path: '/data', related: ['treeview', 'listbox', 'filterbuilder'] },
       { id: 'treeview', label: 'TreeView', title: 'TreeView', path: '/treeview', related: ['dropdown', 'checkbox'] },
-      { id: 'treelist', label: 'TreeList', title: 'TreeList', path: '/treelist', related: ['treeview', 'datagrid', 'datagrid-editing'] },
       { id: 'listbox', label: 'ListBox', title: 'ListBox', path: '/listbox', related: ['tagbox', 'combobox'] },
       { id: 'tagbox', label: 'TagBox', title: 'TagBox', path: '/tagbox', related: ['listbox', 'combobox'] },
       { id: 'filterbuilder', label: 'FilterBuilder', title: 'FilterBuilder', path: '/filterbuilder', related: ['datagrid-filtering', 'tagbox', 'treeview'] },
@@ -283,6 +282,15 @@ export const GROUPS = [
       { id: 'datagrid-scrolling', label: 'Scrolling', title: 'DataGrid: Scrolling', path: '/datagrid/scrolling', related: ['datagrid', 'datagrid-bands', 'datagrid-grouping'] },
       { id: 'datagrid-layout', label: 'Layout and events', title: 'DataGrid: Layout and events', path: '/datagrid/layout', related: ['datagrid-api', 'datagrid-filtering', 'toolbar'] },
       { id: 'datagrid-api', label: 'API reference', title: 'DataGrid: API reference', path: '/datagrid/api', related: ['datagrid', 'datagrid-layout', 'control'] },
+    ],
+  },
+  {
+    title: 'TreeList',
+    section: 'Components',
+    pages: [
+      { id: 'treelist', label: 'Overview', title: 'TreeList', path: '/treelist', related: ['treelist-keyboard', 'treelist-api', 'treeview'] },
+      { id: 'treelist-keyboard', label: 'Keyboard and accessibility', title: 'TreeList: Keyboard and accessibility', path: '/treelist/keyboard', related: ['treelist', 'treelist-api', 'datagrid-api'] },
+      { id: 'treelist-api', label: 'API reference', title: 'TreeList: API reference', path: '/treelist/api', related: ['treelist', 'treelist-keyboard', 'datagrid-api'] },
     ],
   },
   {

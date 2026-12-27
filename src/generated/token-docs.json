@@ -12893,8 +12893,8 @@
     "name": "datagrid.row-drop.height",
     "cssVar": "--mx-datagrid-row-drop-height",
     "type": "dimension",
-    "ref": "indicator.thickness",
-    "value": "0px"
+    "ref": "border.width.2",
+    "value": "2px"
   },
   {
     "name": "datagrid.row-drop.bg",

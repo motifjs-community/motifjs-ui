@@ -1,4 +1,6 @@
 /** Real-browser checks of the tree list page. */
+import { framesText, missedAfter, screenFrame } from '../frames.mjs';
+import { designLanguages } from '../languages.mjs';
 import { useTheme } from '../theme.mjs';
 
 export default async function ({ page, base, check, axeSource, box }) {
@@ -34,7 +36,7 @@ export default async function ({ page, base, check, axeSource, box }) {
 
   const folders = page.locator('.tl-folders');
   check('nested rows open as expandedKeys says', (await shown(folders)) === 5 && (await rowOf(folders, 'app').getAttribute('aria-level')) === '2');
-  await page.getByRole('button', { name: 'Collapse all' }).click();
+  await page.getByRole('button', { name: 'Collapse all' }).first().click();
   await page.waitForTimeout(100);
   check('collapseAll closes every row', (await shown(folders)) === 3);
   await page.getByRole('button', { name: 'Open docs only' }).click();
@@ -94,6 +96,73 @@ export default async function ({ page, base, check, axeSource, box }) {
   await large.locator('.mx-data-grid__viewport').evaluate((el) => (el.scrollTop = el.scrollHeight));
   await page.waitForTimeout(200);
   check('the last row shows at the bottom', (await rowOf(large, 'Person 100.10.10').count()) === 1);
+
+  // 111,000 rows: how long the tree takes to build, open and close, search, and scroll, and that the page holds as
+  // many elements as with 11,100. Timed in the page, from the press until the count is right and two frames drew.
+  const elements = () => large.evaluate((el) => el.querySelectorAll('*').length);
+  const smallElements = await elements();
+  const timed = (text, want, search) =>
+    page.evaluate(
+      ([text, want, search]) =>
+        new Promise((done) => {
+          const list = document.querySelector('.tl-large');
+          const grid = list.matches('[aria-rowcount]') ? list : list.querySelector('[aria-rowcount]');
+          const start = performance.now();
+          if (search !== null) {
+            const input = list.querySelector('.mx-data-grid__search input');
+            input.value = search;
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+            // Enter searches at once, without the pause typing waits for.
+            input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+          } else [...list.parentElement.querySelectorAll('button')].find((b) => b.textContent.trim() === text).click();
+          const poll = () => {
+            if (grid.getAttribute('aria-rowcount') === String(want)) requestAnimationFrame(() => requestAnimationFrame(() => done(Math.round(performance.now() - start))));
+            else if (performance.now() - start > 20000) done(-1);
+            else requestAnimationFrame(poll);
+          };
+          poll();
+        }),
+      [text, want, search ?? null],
+    );
+  const frameMs = await screenFrame(page);
+  /** Scrolls down for 2 s, 160 px a frame, from the top: the frames and the missed ones. */
+  const scrollRun = () =>
+    large.locator('.mx-data-grid__viewport').evaluate(
+      (el, longMs) =>
+        new Promise((done) => {
+          el.scrollTop = 0;
+          const times = [];
+          let last = 0;
+          let start = 0;
+          const step = (now) => {
+            if (!start) start = now;
+            else times.push(now - last);
+            last = now;
+            el.scrollTop += 160;
+            if (now - start < 2000) requestAnimationFrame(step);
+            else {
+              el.scrollTop = 0;
+              done({ frames: times.length, long: times.filter((t) => t > longMs).length, avg: times.reduce((a, b) => a + b, 0) / times.length });
+            }
+          };
+          requestAnimationFrame(step);
+        }),
+      missedAfter(frameMs),
+    );
+  const smallScroll = await scrollRun();
+  const built = await timed('111,000 rows', 111_001);
+  const bigElements = await elements();
+  const closed = await timed('Collapse all', 1_001);
+  const opened = await timed('Expand all', 111_001);
+  const found = await timed(null, 4, 'Person 999.10.10');
+  const cleared = await timed(null, 111_001, '');
+  const scrolled = await scrollRun();
+  const measured = `111,000 rows: built ${built} ms, closed ${closed} ms, opened ${opened} ms, found ${found} ms, search cleared ${cleared} ms, scroll ${framesText(scrolled, frameMs)} (11,100 rows: ${framesText(smallScroll, frameMs)}), ${bigElements} elements (${smallElements} with 11,100 rows)`;
+  console.log(`MEASURE ${measured}`);
+  check('111,000 rows build, open, close and search in time', built >= 0 && built < 3000 && closed >= 0 && closed < 1500 && opened >= 0 && opened < 1500 && found >= 0 && found < 3000 && cleared >= 0 && cleared < 3000, measured);
+  check('111,000 rows hold no more elements than 11,100', bigElements <= smallElements + 20, measured);
+  // The frames this page misses depend on the machine and on every grid of the page: the tree's size must not add to them.
+  check('111,000 rows scroll as 11,100 do', scrolled.long / scrolled.frames <= smallScroll.long / smallScroll.frames + 0.1, `${framesText(scrolled, frameMs)} against ${framesText(smallScroll, frameMs)}`);
 
   const pick = page.locator('.tl-select');
   const checkOf = (name) => rowOf(pick, name).locator('.mx-data-grid__check');
@@ -267,4 +336,66 @@ export default async function ({ page, base, check, axeSource, box }) {
     (await rowOf(again, 'Build').getAttribute('aria-expanded')) === 'true' && (await rowOf(again, 'Design').getAttribute('aria-expanded')) === 'false' && (await rowOf(again, 'Pages').count()) === 1,
   );
   await page.evaluate((key) => localStorage.removeItem(key), KEPT);
+
+  // Where a dragged row lands shows in every design language: the line between rows, and the frame of a row to drop
+  // onto drawn over its cells (the cells cover the row's own outline).
+  const dragging = page.locator('.tl-drag');
+  const dragRow = (name) => dragging.locator('.mx-data-grid__body > .mx-data-grid__row:not([hidden])').filter({ has: page.locator('[data-field="name"]', { hasText: name }) }).first();
+  for (const language of designLanguages) {
+    await page.evaluate((l) => document.documentElement.setAttribute('data-design-language', l), language);
+    await dragging.scrollIntoViewIfNeeded();
+    const marks = [];
+    for (const inside of [true, false]) {
+      const h = await box(dragRow('Can Demir').locator('.mx-data-grid__drag-handle'));
+      await page.mouse.move(h.left + h.width / 2, h.top + h.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(h.left + h.width / 2, h.top + h.height / 2 - 10, { steps: 3 });
+      const t = await box(dragRow('Mert Kaya'));
+      await page.mouse.move(t.left + 200, inside ? t.top + t.height / 2 : t.top + 3, { steps: 8 });
+      await page.waitForTimeout(150);
+      marks.push(
+        await dragging.evaluate((el, inside) => {
+          if (inside) {
+            const target = el.querySelector('[data-drop-target]');
+            const after = target && getComputedStyle(target, '::after');
+            return after ? parseFloat(after.outlineWidth) * (after.outlineStyle === 'none' ? 0 : 1) : 0;
+          }
+          const line = el.querySelector('.mx-data-grid__row-drop:not([hidden])');
+          return line ? line.getBoundingClientRect().height : 0;
+        }, inside),
+      );
+      await page.keyboard.press('Escape');
+      await page.mouse.up();
+      await page.waitForTimeout(200);
+    }
+    check(`${language}: the frame of the row to drop onto and the line between rows show`, marks[0] >= 2 && marks[1] >= 2, marks.join(' '));
+  }
+  await page.evaluate(() => document.documentElement.removeAttribute('data-design-language'));
+
+  await page.goto(base + 'treelist/keyboard', { waitUntil: 'load' });
+  const rtl = page.locator('.tl-rtl');
+  await rowOf(rtl, 'Mert Kaya').waitFor();
+  const rtlArrow = (name) => box(rowOf(rtl, name).locator('.mx-data-grid__tree-toggle'));
+  const rootArrow = await rtlArrow('Selin Aydın');
+  const belowArrow = await rtlArrow('Mert Kaya');
+  check('right to left: a row below is indented toward the left', rootArrow.left - belowArrow.left > 10, `${rootArrow.left - belowArrow.left}px`);
+  await rowOf(rtl, 'Mert Kaya').locator('[data-field="name"]').click();
+  await page.keyboard.press('ArrowLeft');
+  await page.waitForTimeout(100);
+  check('right to left: Left opens the row', (await rowOf(rtl, 'Mert Kaya').getAttribute('aria-expanded')) === 'true' && (await rtl.getByText('Deniz Şahin').count()) === 1);
+  await page.keyboard.press('ArrowRight');
+  await page.waitForTimeout(100);
+  check('right to left: Right closes it', (await rowOf(rtl, 'Mert Kaya').getAttribute('aria-expanded')) === 'false');
+  await rowOf(rtl, 'Can Demir').locator('[data-field="name"]').click();
+  await page.keyboard.press('Alt+Shift+ArrowLeft');
+  await page.waitForTimeout(300);
+  check('right to left: Alt+Shift+Left moves a row in', (await rowOf(rtl, 'Can Demir').getAttribute('aria-level')) === '3');
+
+  for (const path of ['treelist/keyboard', 'treelist/api']) {
+    await page.goto(base + path, { waitUntil: 'load' });
+    await page.waitForFunction(() => document.querySelector('.docs-article')?.childElementCount > 1);
+    await page.addScriptTag({ content: axeSource });
+    const violations = await page.evaluate(async () => (await window.axe.run(document.querySelector('main') ?? document)).violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`));
+    check(`axe clean (${path})`, violations.length === 0, violations.join(', '));
+  }
 }

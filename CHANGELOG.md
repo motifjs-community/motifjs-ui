@@ -8,6 +8,39 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 
+- `TreeList`: a `DataGrid` whose rows make a tree. Flat rows name their parent (`parentField`, `rootValue`), nested
+  rows hold their own (`childrenField`). A `dataSource` with `loadMode: 'all'` is read whole; any other is read on
+  demand, the roots first and the rows below a row when it opens (`loadChildren`, `hasChildrenField`), the row busy
+  meanwhile, and marked to try again when the load fails. The tree column (`treeColumn`, the first visible one by
+  default) shows the indent and the arrow; `autoExpandAll`, `expandedKeys`, `expandAll()` and `collapseAll()` open
+  and close rows, `getNode()` says where a row stands (`TreeListNode`), `reloadRows()` reads the rows again. Only the
+  rows on screen are drawn: 111,000 rows build, open and close in well under a second and hold as many elements as
+  11,100.
+- `TreeList` sorting, filters, the header filter and the search keep the tree: rows sort among the rows beside them,
+  and a match shows with the rows above it (`filterMode: 'withAncestors'`, the default), also with every row below it
+  (`'fullBranch'`), or alone as a flat list (`'matchOnly'`).
+- `TreeList` selection: with `recursiveSelection`, selecting a row selects every row below it, and a row with some of
+  them selected shows a mixed check box (`aria-checked="mixed"`); `getSelectedRowKeys('all' | 'leavesOnly' |
+  'excludeRecursive')`.
+- `TreeList` editing: `addChildRow()` and the `addChild` row action add a row below a row, a new parent key moves a
+  row, and `deleteMode` deletes the rows below too (`cascade`) or keeps a row that has any (`restrict`).
+- `TreeList` moving rows: with `rowDragging`, a row is dragged between rows (`allowReordering`) or onto a row
+  (`allowDropInsideItem`), Ctrl+Shift+Up and Down move it among the rows beside it and Alt+Shift+Right and Left move it
+  in and out, and `moveNode()` moves it from code. The list moves the row in the data; `onRowReordering` can keep it
+  and `onRowReordered` follows. A key move is announced, or why it cannot be made.
+- `TreeList` summaries of branches: `nodeSummary` shows in a column of each row with rows below it their sum, count,
+  minimum, maximum, average or a `custom` value, read only (`TreeListNodeSummaryItem`: `leavesOnly`, `valueField`,
+  `displayFormat`, `customizeText`).
+- `TreeList` export and saved layout: Excel and PDF take the rows in tree order, the tree column indented by level
+  (Excel with outline levels that fold), and with `collapsedRows` the rows below closed rows too; `layoutKey` keeps
+  the open rows and the selection with the rest of the layout.
+- `TreeList` keys and accessibility: an ARIA `treegrid` with one Tab stop; in the tree column Right and Left open and
+  close rows and move between a row and its parent, `*` opens the rows beside it, right to left mirrored; each row
+  says its `aria-level`, `aria-setsize`, `aria-posinset` and `aria-expanded`. The kit strings `gridAddChildRow`,
+  `gridDeleteHasChildren`, `gridTreeRowMoved`, `gridTreeRowNoIndent` and `gridTreeRowNoOutdent`, and the
+  `datagrid` tokens `tree-indent` and `tree-gap` with the values of the five design languages.
+- Docs: TreeList has its own group, with the pages "Overview" (`/treelist`), "Keyboard and accessibility"
+  (`/treelist/keyboard`, with a right-to-left example) and "API reference" (`/treelist/api`).
 - `--mx-text-select` lets the text of the parts that are clicked or dragged be selected: buttons, tabs, menu items,
   tree rows, list items, chips, tags, avatars, badges, calendar days, grid and pivot headers, form bars, toolbox tools
   and appointments. `none` by default, as before; `text` on `:root` makes their text selectable everywhere, on any
@@ -15,12 +48,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   its press selected is dropped and nothing is selected until it ends, `data-mx-text-hold` on `<html>` meanwhile.
   Drawing surfaces (diagrams, the signature pad, sliders, the gallery) and parts while dragged keep `none`; inputs and
   editors keep their own selection.
-- DataGrid, TreeList and GridLookup: the wheel scrolls rows that do not scroll up and down but do sideways sideways,
-  down toward the end of the rows and up toward their start, right to left too. Shift, Ctrl, a sideways wheel or
+- DataGrid, TreeList and GridLookup: the wheel scrolls rows that scroll sideways but not up and down sideways, down
+  toward the end of the rows and up toward their start, right to left too. Shift, Ctrl, a sideways wheel or
   touchpad and rows that scroll up and down are left to the browser, as before.
 
 ### Fixed
 
+- DataGrid: the line where a dragged row would land did not show in the Lilac, Lounge, Material and Tactile design
+  languages (its height was the selection indicator's, which only Fluent draws); it is two pixels high there now. The
+  frame of a row to drop onto was drawn under the row's cells, so no language showed it; it is drawn over them.
 - DataGrid: over rows that scroll only sideways, the wheel went nowhere: the rows kept it and the page did not scroll.
   The rows now keep an up and down scroll at their edge only while they scroll that way (`data-scrolls` names the
   ways they scroll: `x`, `y` or `x y`), so at their sideways end the wheel goes on to the page.

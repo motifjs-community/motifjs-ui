@@ -608,7 +608,7 @@
       }
     },
     "row-drop": {
-      "height": { "$value": "{indicator.thickness}" },
+      "height": { "$value": "{border.width.2}" },
       "bg": { "$value": "{color.accent.solid}" }
     },
     "detail-row": {

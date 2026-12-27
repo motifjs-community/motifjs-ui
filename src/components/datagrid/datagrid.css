@@ -754,6 +754,18 @@
     transition: translate var(--mx-motion-duration-fast) var(--mx-motion-easing-standard);
   }
 
+  /* The frame of the row a dragged row would drop onto: the row's own outline (the `row` unit's `drop-target`), drawn
+     again over its cells, which cover the row's. */
+  .mx-data-grid__body > .mx-data-grid__row[data-drop-target]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: var(--_z-sticky);
+    pointer-events: none;
+    outline: inherit;
+    outline-offset: inherit;
+  }
+
   /* A row dragged with 'push' leaves a gap (the `row` unit's `drag-push`): no tint over it. */
   .mx-data-grid__body > .mx-data-grid__row[data-drag-source='push'] {
     background-image: none;

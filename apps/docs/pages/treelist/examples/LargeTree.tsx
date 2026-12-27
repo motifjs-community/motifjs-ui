@@ -1,4 +1,5 @@
-import { TreeList, type GridColumn } from '@motifx-community/ui';
+import { createSignal } from '@motifx/core';
+import { Button, TreeList, type GridColumn } from '@motifx-community/ui';
 
 interface Unit {
   id: number;
@@ -7,11 +8,11 @@ interface Unit {
   budget: number;
 }
 
-/** 100 departments of 100 teams of 10 people: 11,100 rows. */
-function makeUnits(): Unit[] {
+/** Departments of 10 teams of 10 people: 111 rows each. */
+function makeUnits(departments: number): Unit[] {
   const rows: Unit[] = [];
   let id = 0;
-  for (let d = 1; d <= 100; d++) {
+  for (let d = 1; d <= departments; d++) {
     const dept = ++id;
     rows.push({ id: dept, parentId: null, name: `Department ${d}`, budget: 1_000_000 });
     for (let t = 1; t <= 10; t++) {
@@ -29,7 +30,18 @@ const columns: GridColumn<Unit>[] = [
   { field: 'budget', title: 'Budget', type: 'number', width: 140, format: { style: 'currency', currency: 'USD', maximumFractionDigits: 0 } },
 ];
 
-/** Every row open: only the rows on screen are drawn. */
+/** Every row open: only the rows on screen are drawn. A signal holds the rows, so the array is not watched row by row. */
 export default function LargeTree() {
-  return <TreeList class="tl-large" style="block-size: 26rem" rows={makeUnits()} autoExpandAll columns={columns} label="Units" locale="en" />;
+  const rows = createSignal(makeUnits(100));
+  let list!: TreeList<Unit>;
+  return (
+    <div style="display: grid; gap: var(--mx-space-3)">
+      <div style="display: flex; gap: var(--mx-space-2); flex-wrap: wrap">
+        <Button text="Expand all" onClick={() => list.expandAll()} />
+        <Button text="Collapse all" onClick={() => list.collapseAll()} />
+        <Button class="tl-large-more" text="111,000 rows" onClick={() => (rows.value = makeUnits(1000))} />
+      </div>
+      <TreeList ref={(x: TreeList<Unit>) => (list = x)} class="tl-large" style="block-size: 26rem" rows={() => rows.value} autoExpandAll settings={{ searchPanel: true }} columns={columns} label="Units" locale="en" />
+    </div>
+  );
 }

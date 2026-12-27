@@ -2286,7 +2286,8 @@
     --_datagrid-drag-handle-radius: var(--mx-datagrid-drag-handle-radius, var(--mx-radius-sm));
     --_datagrid-drag-handle-color: var(--mx-datagrid-drag-handle-color, var(--mx-color-fg-secondary));
     --_datagrid-drag-handle-hover-bg: var(--mx-datagrid-drag-handle-hover-bg, var(--mx-color-fill-subtle-secondary));
-    --_datagrid-row-drop-height: var(--mx-datagrid-row-drop-height, var(--mx-indicator-thickness));
+    --_datagrid-row-drop-height--fluent: var(--_mx-language-fluent) var(--mx-indicator-thickness);
+    --_datagrid-row-drop-height: var(--mx-datagrid-row-drop-height, var(--_datagrid-row-drop-height--fluent, var(--mx-border-width-2)));
     --_datagrid-row-drop-bg: var(--mx-datagrid-row-drop-bg, var(--mx-color-accent-solid));
     --_datagrid-detail-row-bg: var(--mx-datagrid-detail-row-bg, var(--mx-color-bg-bar));
     --_datagrid-detail-row-border-bottom-width: var(--mx-datagrid-detail-row-border-bottom-width, var(--mx-border-width-1));

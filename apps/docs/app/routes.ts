@@ -138,6 +138,8 @@ const LOAD: Record<PageId, () => Promise<unknown>> = {
   'formlayout-schema': () => import('../pages/formlayout/FormLayoutSchemaPage'),
   treeview: () => import('../pages/treeview/TreeViewPage'),
   treelist: () => import('../pages/treelist/TreeListPage'),
+  'treelist-keyboard': () => import('../pages/treelist/TreeListKeyboardPage'),
+  'treelist-api': () => import('../pages/treelist/TreeListApiPage'),
   listbox: () => import('../pages/listbox/ListBoxPage'),
   tagbox: () => import('../pages/tagbox/TagBoxPage'),
   filterbuilder: () => import('../pages/filterbuilder/FilterBuilderPage'),
