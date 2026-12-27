@@ -230,6 +230,10 @@ export class DateBox extends Field<Date | null, DateBoxProps> {
     this.dateParts.popup?.close('code');
   }
 
+  protected override editableChanged(editable: boolean): void {
+    if (!editable && this.opened) this.close();
+  }
+
   clear(): void {
     this.dateParts.unfinished = false;
     this.commit(null);
@@ -419,7 +423,7 @@ export class DateBox extends Field<Date | null, DateBoxProps> {
     if (kind !== 'time' && !parts.calendar) {
       const calendar = new Calendar();
       calendar.onValueChanged((e) => {
-        if (!e.byUser || !e.value) return;
+        if (!e.byUser || !e.value || !this.editable) return;
         const previous = this.peekValue();
         const day = e.value;
         const date = kind === 'datetime' && previous ? new Date(day.getFullYear(), day.getMonth(), day.getDate(), previous.getHours(), previous.getMinutes(), previous.getSeconds()) : dayStart(day);
@@ -444,6 +448,7 @@ export class DateBox extends Field<Date | null, DateBoxProps> {
         if (times.handleKey(e)) put(times, 'aria-activedescendant', times.idOf(times.activeIndex));
       });
       times.onChosen((e) => {
+        if (!this.editable) return;
         const base = this.peekValue() ?? dayStart(new Date());
         const date = new Date(base.getFullYear(), base.getMonth(), base.getDate(), e.item.getHours(), e.item.getMinutes());
         parts.unfinished = false;

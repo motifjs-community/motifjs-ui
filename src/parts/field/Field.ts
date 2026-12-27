@@ -137,7 +137,10 @@ export abstract class Field<T, TProps extends FieldProps<T> = FieldProps<T>> ext
     this.observeProperty<string>('suffix', (text) => this.renderAffix('suffix', text));
     this.observeProperty('icon', () => this.renderIcon());
     this.observeProperty('buttons', () => this.renderButtons());
-    this.observeProperty<boolean>('readOnly', (on) => this.renderReadOnly(!!on));
+    this.observeProperty<boolean>('readOnly', (on) => {
+      this.renderReadOnly(!!on);
+      if (this.isBuilt) untracked(() => this.editableChanged(this.editable));
+    });
     this.observeProperty<boolean>('required', (on) => this.renderRequired(!!on));
     this.observeProperty('error', () => this.refreshValidity());
     this.observeProperty<ValidationGroup | null>('validationGroup', (group) => this.joinGroup(group));
@@ -527,6 +530,22 @@ export abstract class Field<T, TProps extends FieldProps<T> = FieldProps<T>> ext
     });
     parts.stopClearLabel = onLanguage(this, () => put(clearPart, 'aria-label', uiLocale.strings.clear));
     parts.clear = clearPart;
+  }
+
+  /** Whether the user can change the value now: the field can be used and is not read-only. */
+  protected get editable(): boolean {
+    return this.isEnabled && !this.peekProperty('readOnly');
+  }
+
+  /**
+   * Called when the user can change the value or no longer can (`readOnly`, or whether the field can be used). A field
+   * with a popup closes it here, so a list or a calendar left open does not change the value.
+   */
+  protected editableChanged(_editable: boolean): void {}
+
+  protected override isEnabledChanged(enabled: boolean): void {
+    super.isEnabledChanged(enabled);
+    if (this.isBuilt) this.editableChanged(this.editable);
   }
 
   protected renderReadOnly(on: boolean): void {

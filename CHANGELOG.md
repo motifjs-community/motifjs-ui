@@ -71,6 +71,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - TabDocumentManager: in a compact bar, the "…" button with its "+2" count was wider than the other small buttons
   in the Lilac and Tactile design languages (25 or 26 pixels); it is a 24-pixel square again in every language
   (`tabdocs.actions-small-count` sets `icon-only-square` to 0, so the count fills the square).
+- ComboBox, DropDown, GridLookup, TagBox, DateBox, DateRangeBox, ColorBox: made read-only or disabled while the popup
+  was open, the popup stayed open and what was picked there still changed the value. The popup closes now, and a pick
+  made after that changes nothing. A field reads it through `editableChanged`, called when the user can change the
+  value or no longer can.
+- HtmlEditor: read-only in the source view, the source could still be edited, and the edit changed the value. The
+  source is read-only too now.
+- ComboBox: `matchWidth` given after the list was first opened did not reach the list, and a `textField` given later
+  did not change the text of the value. Both do now; `iconField`, `groupField` and `itemTemplate` given later redraw
+  an open list.
 
 ## [0.1.0-beta.34] - 2026-12-26
 

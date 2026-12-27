@@ -402,6 +402,10 @@ export class TagBox<T = unknown, V = unknown> extends Field<V[], TagBoxProps<T, 
     this.tagParts.popup?.close('code');
   }
 
+  protected override editableChanged(editable: boolean): void {
+    if (!editable && this.opened) this.close();
+  }
+
   /** Puts text in the input as if it were typed: the list searches it. */
   typeText(text: string): void {
     if (!this.canChange()) return;
@@ -838,6 +842,7 @@ export class TagBox<T = unknown, V = unknown> extends Field<V[], TagBoxProps<T, 
   }
 
   private chooseRow(row: T | SelectAllRow, event: Event): void {
+    if (!this.editable) return;
     if (row === selectAllRow) {
       void this.chooseAll(this.allState() !== true, event);
       return;

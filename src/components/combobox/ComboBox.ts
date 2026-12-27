@@ -92,6 +92,19 @@ export class ComboBox<T = unknown, V = unknown> extends Field<V | null, ComboBox
       this.renderValue(this.peekValue());
     });
     this.observeProperty('searchMode', (mode) => (parts.items.searchMode = mode === 'startswith' ? 'startswith' : 'contains'));
+    this.observeProperty('matchWidth', (on) => {
+      if (parts.popup) parts.popup.matchWidth = on !== false;
+    });
+    // A text field given later: the value's text, and the open list, read it.
+    this.observeProperty('textField', () => {
+      this.renderValue(this.peekValue());
+      if (parts.popup?.isOpen) this.drawList();
+    });
+    for (const name of ['iconField', 'groupField', 'itemTemplate'] as const) {
+      this.observeProperty(name, () => {
+        if (parts.popup?.isOpen) this.drawList();
+      });
+    }
     parts.items.textOf = (item) => this.itemText(item);
     parts.items.onChanged(() => this.itemsChanged());
     // Items given anew are shown; items changed in place wait for `refresh`.
@@ -439,7 +452,12 @@ export class ComboBox<T = unknown, V = unknown> extends Field<V | null, ComboBox
     return readItemField(item, this.peekProperty<ItemField<T>>('enabledField'), 'enabled') !== false;
   }
 
+  protected override editableChanged(editable: boolean): void {
+    if (!editable && this.opened) this.close();
+  }
+
   private choose(item: T | undefined, value: V | null, event?: Event): void {
+    if (!this.editable) return;
     const parts = this.comboParts;
     clearTimeout(parts.timer);
     parts.chosen = item;

@@ -280,6 +280,10 @@ export class DateRangeBox extends Field<DateRange, DateRangeBoxProps> {
         this.rangeParts.popup?.close('code');
     }
 
+    protected override editableChanged(editable: boolean): void {
+        if (!editable && this.opened) this.close();
+    }
+
     clear(): void {
         this.rangeParts.unfinished = [false, false];
         this.commit([null, null]);
@@ -533,6 +537,7 @@ export class DateRangeBox extends Field<DateRange, DateRangeBoxProps> {
                 if (list.handleKey(e)) put(list, 'aria-activedescendant', list.idOf(list.activeIndex));
             });
             list.onChosen(e => {
+                if (!this.editable) return;
                 parts.unfinished = [false, false];
                 this.commit(e.item.range(), e.event);
                 this.close();
@@ -583,6 +588,7 @@ export class DateRangeBox extends Field<DateRange, DateRangeBoxProps> {
 
     // A day picked on a calendar: the start first, then the end (the earlier one the start).
     picked(day: Date, event?: Event): void {
+        if (!this.editable) return;
         const parts = this.rangeParts;
         const [start] = this.peekValue();
         const keepTime = (from: Date | null) => (this.peekProperty<DateKind>('type') === 'datetime' && from ? new Date(day.getFullYear(), day.getMonth(), day.getDate(), from.getHours(), from.getMinutes(), from.getSeconds()) : dayStart(day));

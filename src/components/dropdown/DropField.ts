@@ -327,8 +327,13 @@ export abstract class DropField<T, V, TProps extends DropFieldProps<T, V> = Drop
     return undefined;
   }
 
+  protected override editableChanged(editable: boolean): void {
+    if (!editable && this.opened) this.close();
+  }
+
   /** The user chose `item`: it is the value, and the popup closes. Without `refocus`, focus goes on where it was going. */
   protected choose(item: T, event: Event, refocus = true): void {
+    if (!this.editable) return;
     this.dropParts.chosen = item;
     this.commit(this.itemValue(item) as V | null, event);
     if (refocus) this.close();

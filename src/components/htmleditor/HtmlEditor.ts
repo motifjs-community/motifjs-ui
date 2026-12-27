@@ -402,6 +402,8 @@ export class HtmlEditor extends Field<string, HtmlEditorProps> {
   protected override renderReadOnly(on: boolean): void {
     super.renderReadOnly(on);
     put(this.controlPart, 'contenteditable', on ? 'false' : 'true');
+    const source = this.editor.source;
+    if (source) mark(source, 'readonly', on);
     this.queueTools();
   }
 
@@ -442,10 +444,6 @@ export class HtmlEditor extends Field<string, HtmlEditorProps> {
     self[PARTS] = parts;
     parts.view.render(parts.state.doc.blocks);
     return parts;
-  }
-
-  private get editable(): boolean {
-    return this.isEnabled && !this.peekProperty('readOnly');
   }
 
   /** What the editor keeps of the HTML it is given: read untracked, wherever HTML comes in. */
@@ -703,6 +701,7 @@ export class HtmlEditor extends Field<string, HtmlEditorProps> {
     if (on && !e.source) {
       const source = loose<HTMLTextAreaElement>('textarea', 'mx-html-editor__source');
       source.attr.add({ spellcheck: 'false', 'aria-label': uiLocale.strings.htmlEditorSource });
+      mark(source, 'readonly', !!this.peekProperty('readOnly'));
       this.boxPart.controls.add(source);
       source.motif.on('input', (_, ev) => this.sourceChanged(ev));
       e.source = source;
@@ -718,6 +717,7 @@ export class HtmlEditor extends Field<string, HtmlEditorProps> {
 
   /** The HTML source was edited: it is the document now. */
   private sourceChanged(ev: Event): void {
+    if (!this.editable) return;
     const e = this.editor;
     const html = (ev.target as HTMLTextAreaElement).value;
     e.history.record(e.state, 'typing');

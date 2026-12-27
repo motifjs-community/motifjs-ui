@@ -146,6 +146,10 @@ export class ColorBox extends Field<string | null, ColorBoxProps> {
     this.colorParts.popup?.close('code');
   }
 
+  protected override editableChanged(editable: boolean): void {
+    if (!editable && this.opened) this.close();
+  }
+
   clear(): void {
     this.colorParts.unfinished = false;
     this.commit(null);
@@ -239,7 +243,7 @@ export class ColorBox extends Field<string | null, ColorBoxProps> {
     this.controls.add(popup);
     const picker = new ColorPicker({
       onValueChanged: (e) => {
-        if (e.byUser && this.peekProperty('apply') !== 'useButtons') this.commit(e.value);
+        if (e.byUser && this.editable && this.peekProperty('apply') !== 'useButtons') this.commit(e.value);
       },
     });
     popup.controls.add(picker);
@@ -262,6 +266,7 @@ export class ColorBox extends Field<string | null, ColorBoxProps> {
 
   /** OK: the color in the picker becomes the value. */
   private applyChosen(): void {
+    if (!this.editable) return;
     const chosen = this.colorParts.picker?.value ?? null;
     this.commit(chosen);
     this.close();
