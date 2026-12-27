@@ -35783,6 +35783,13 @@
     "value": "0.875rem"
   },
   {
+    "name": "tabdocs.actions-small-count.icon-only-square",
+    "cssVar": "--mx-tabdocs-actions-small-count-icon-only-square",
+    "type": "number",
+    "ref": null,
+    "value": 0
+  },
+  {
     "name": "tabdocs.actions-small-count.padding.sm",
     "cssVar": "--mx-tabdocs-actions-small-count-padding-sm",
     "type": "dimension",

@@ -5113,6 +5113,7 @@ export const componentTokens = {
   'tabdocs.actions-small-button.height.sm': { cssVar: '--mx-tabdocs-actions-small-button-height-sm', type: 'dimension', layer: 'component' },
   'tabdocs.actions-small-button.padding.sm': { cssVar: '--mx-tabdocs-actions-small-button-padding-sm', type: 'dimension', layer: 'component' },
   'tabdocs.actions-small-button.icon.size': { cssVar: '--mx-tabdocs-actions-small-button-icon-size', type: 'dimension', layer: 'component' },
+  'tabdocs.actions-small-count.icon-only-square': { cssVar: '--mx-tabdocs-actions-small-count-icon-only-square', type: 'number', layer: 'component' },
   'tabdocs.actions-small-count.padding.sm': { cssVar: '--mx-tabdocs-actions-small-count-padding-sm', type: 'dimension', layer: 'component' },
   'tabdocs.tool-drawer.body.padding': { cssVar: '--mx-tabdocs-tool-drawer-body-padding', type: 'dimension', layer: 'component' },
   'tabdocs.tool-drawer-start-end.size': { cssVar: '--mx-tabdocs-tool-drawer-start-end-size', type: 'dimension', layer: 'component' },

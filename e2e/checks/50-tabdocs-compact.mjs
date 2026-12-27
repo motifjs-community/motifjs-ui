@@ -113,14 +113,20 @@ export default async function ({ page, base, check, axeSource, box }) {
   console.log('panel', JSON.stringify(slid));
   check('the slid out area keeps more of its bar for the tabs (91 px before), with its close button', slid.room >= 130 && slid.scrolls === 0, JSON.stringify(slid));
   check('…both tabs in sight (one cut before)', slid.tabs === 2 && slid.seen === 2, JSON.stringify(slid));
-  // Small buttons in compact bars, the documents' bar as it was.
+  // Small buttons in compact bars, the documents' bar as it was: the language's own square (fluent's is 24
+  // pixels too) with a larger mark.
   const sizes = await page.evaluate(() => {
-    const size = (b) => `${Math.round(b.getBoundingClientRect().width)}x${Math.round(b.getBoundingClientRect().height)}`;
+    const size = (b) => {
+      const mark = b.querySelector('.mx-button__icon:not(:has(.mx-tabdocs__count))');
+      return `${Math.round(b.getBoundingClientRect().width)}x${Math.round(b.getBoundingClientRect().height)}${mark ? ` ${Math.round(mark.getBoundingClientRect().width)}` : ''}`;
+    };
     const faces = (g) => [...g.querySelectorAll('.mx-tabdocs__actions .mx-button__face')].filter((f) => f.offsetParent).map(size);
     const ide = document.querySelector('section[aria-labelledby="ide"]');
     return { area: faces(ide.querySelector('.mx-tabdocs__area[data-auto-hide] .mx-tabdocs__group')), documents: faces(ide.querySelector('.mx-tabdocs__group:not([data-dock]):not([data-floating])')) };
   });
-  check('…its buttons are small squares of 24 pixels; the documents\' bar keeps its size', sizes.area.length === 3 && sizes.area.every((s) => s === '24x24') && sizes.documents.every((s) => s !== '24x24'), JSON.stringify(sizes));
+  const mark = (s) => Number(s.split(' ')[1] ?? 0);
+  const square = (s) => s.split(' ')[0].split('x')[0] === s.split(' ')[0].split('x')[1];
+  check('…its buttons are small squares of 24 pixels; the documents\' bar keeps its size, a larger mark', sizes.area.length === 3 && sizes.area.every((s) => s.startsWith('24x24')) && sizes.documents.length > 0 && sizes.documents.every((s) => square(s) && mark(s) > Math.max(...sizes.area.map(mark))), JSON.stringify(sizes));
   check('…beside "…", the pin and the close button only', JSON.stringify(slid.buttons.map((b) => b.replace(/, \d not in sight$/, ''))) === '["Open documents and commands","Stop auto hiding","Hide Explorer"]', JSON.stringify(slid.buttons));
   await page.keyboard.press('Escape');
   await page.waitForTimeout(300);
@@ -236,12 +242,18 @@ export default async function ({ page, base, check, axeSource, box }) {
   await page.waitForTimeout(250);
   const full = await measure(left);
   check('compact bars off: the whole toolbar again', full.buttons.some((b) => /^Open documents(,|$)/.test(b)) && !(await bottom.evaluate((g) => g.hasAttribute('data-title'))), JSON.stringify(full.buttons));
-  const faceSize = () => left.evaluate((g) => [...g.querySelectorAll('.mx-tabdocs__actions .mx-button__face')].filter((f) => f.offsetParent).map((f) => Math.round(f.getBoundingClientRect().width)));
+  // Small: 24-pixel squares with a 14-pixel mark; normal: the language's own square (24 in fluent) and mark.
+  const faceSize = () => left.evaluate((g) => [...g.querySelectorAll('.mx-tabdocs__actions .mx-button__face')].filter((f) => f.offsetParent).map((f) => {
+    const r = f.getBoundingClientRect();
+    const mark = f.querySelector('.mx-button__icon:not(:has(.mx-tabdocs__count))');
+    return `${Math.round(r.width)}x${Math.round(r.height)}${mark ? ` ${Math.round(mark.getBoundingClientRect().width)}` : ''}`;
+  }));
   const small = await faceSize();
   await ex.getByRole('switch', { name: 'Small buttons' }).click();
   await page.waitForTimeout(250);
   const normal = await faceSize();
-  check('small buttons are a live setting', small.every((w) => w === 24) && normal.every((w) => w > 24), `${small} → ${normal}`);
+  const markOf = (s) => Number(s.split(' ')[1] ?? 0);
+  check('small buttons are a live setting', small.length > 0 && small.every((s) => s.startsWith('24x24')) && normal.length > 0 && normal.every((s) => s.split(' ')[0] === '24x24') && normal.filter(markOf).every((s) => markOf(s) > Math.max(...small.map(markOf))), `${small} → ${normal}`);
   await ex.getByRole('switch', { name: 'Small buttons' }).click();
   await ex.getByRole('switch', { name: 'Left area: scroll buttons' }).click();
   await page.waitForTimeout(250);

@@ -68,6 +68,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - DataGrid: a plain press on a row leaves its text to the browser until a drag selection starts, so a double-click
   selects a word in a grid with multiple selection too. Presses that draw cells, extend, add or check rows still keep
   the text unselected.
+- TabDocumentManager: in a compact bar, the "…" button with its "+2" count was wider than the other small buttons
+  in the Lilac and Tactile design languages (25 or 26 pixels); it is a 24-pixel square again in every language
+  (`tabdocs.actions-small-count` sets `icon-only-square` to 0, so the count fills the square).
 
 ## [0.1.0-beta.34] - 2026-12-26
 

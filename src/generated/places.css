@@ -1620,6 +1620,7 @@
 
   /* tabdocs: actions-small-count — The small "…" button showing how many tabs are out of sight ("+2"): the count fills it. */
   .mx-tabdocs__group[data-bar-size='small'] > .mx-tabdocs__bar > .mx-tabdocs__actions > .mx-button:has(.mx-tabdocs__count) {
+    --_button-icon-only-square: var(--mx-tabdocs-actions-small-count-icon-only-square, 0);
     --_button-padding-sm: var(--mx-tabdocs-actions-small-count-padding-sm, 0px);
   }
 

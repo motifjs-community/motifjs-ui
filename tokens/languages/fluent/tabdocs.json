@@ -97,6 +97,7 @@
       }
     },
     "actions-small-count": {
+      "icon-only-square": { "$value": 0 },
       "padding": {
         "sm": { "$value": "0px" }
       }

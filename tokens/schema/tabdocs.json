@@ -126,6 +126,7 @@
         "selector": ".mx-tabdocs__group[data-bar-size='small'] > .mx-tabdocs__bar > .mx-tabdocs__actions > .mx-button:has(.mx-tabdocs__count)",
         "part": "button",
         "tokens": [
+          "icon-only-square",
           "padding.sm"
         ]
       },
