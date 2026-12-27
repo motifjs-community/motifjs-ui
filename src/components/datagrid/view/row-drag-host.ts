@@ -1,6 +1,7 @@
 import type { ComponentBase } from '@motifx/core';
 import type { DataGrid } from '../DataGrid';
 import type { DragGhost } from '../../../parts/drag/DragGhost';
+import type { RowDragTree } from './row-drag-tree';
 
 /** What row dragging asks of the grid it works in. */
 export interface RowDragHost<T> {
@@ -14,4 +15,6 @@ export interface RowDragHost<T> {
   focusRow(index: number): void;
   /** The grid's accessible name. */
   label(): string;
+  /** A tree's moves (`TreeList`): where a drop lands, and the move itself in place of `onReorder`; `null` for plain rows. */
+  tree?(): RowDragTree<T> | null;
 }

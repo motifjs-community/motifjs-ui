@@ -1,5 +1,7 @@
 import type { Bind } from '@motifx/core';
 import type { DataGridProps } from '../datagrid/data-grid-props';
+import type { GridRowReorderedEventArgs } from '../datagrid/grid-row-reordered-event-args';
+import type { GridRowReorderingEventArgs } from '../datagrid/grid-row-reordering-event-args';
 import type { ItemField } from '../../parts/list/item-field';
 import type { TreeListDeleteMode } from './tree-list-delete-mode';
 import type { TreeListFilterMode } from './tree-list-filter-mode';
@@ -49,4 +51,11 @@ export interface TreeListProps<T> extends DataGridProps<T> {
   deleteMode?: Bind<TreeListDeleteMode>;
   /** The column that shows the tree: the indent and the arrow. The default is the first visible column. */
   treeColumn?: string;
+  /**
+   * Occurs before a row moves: dropped (`rowDragging`), moved with the keys, or by `moveNode()`. `e` names the row, the
+   * row it goes below and its place there. Set `e.cancel = true` to keep it where it is.
+   */
+  onRowReordering?: (e: GridRowReorderingEventArgs<T>) => void;
+  /** Occurs after a row moved, the data with it. */
+  onRowReordered?: (e: GridRowReorderedEventArgs<T>) => void;
 }

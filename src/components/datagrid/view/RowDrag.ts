@@ -10,6 +10,7 @@ import type { GridModel } from '../model/GridModel';
 import type { GridBody } from './GridBody';
 import type { GridRow } from './GridRow';
 import type { RowDragHost } from './row-drag-host';
+import type { TreeDropPlace } from './row-drag-tree';
 import { rowDropPlace } from './row-drop-place';
 import { boxOf, isInPage, measure, onLayout, rectOf, styleOf, type Point, type Rect } from '../../../core/measure';
 import { autoScroll } from '../../../parts/drag/auto-scroll';
@@ -33,6 +34,8 @@ interface Aim<T> {
   target: ComponentBase | null;
   /** How far the dragged row moves to stand at the place, with `'push'`, when it comes from this grid. */
   shift: number;
+  /** A tree: the row it goes below and the row it goes before. */
+  tree?: TreeDropPlace;
 }
 
 /** What a frame of a drag reads: where the row would land, and the look of its copy before it shows. */
@@ -225,9 +228,19 @@ export class RowDrag<T> {
   /** A key on a row: Ctrl+Shift+Up / Down (`moveUpKeys`, `moveDownKeys`) move it a place. Returns whether it was one. */
   onKey(e: KeyboardEvent, index: number): boolean {
     const { options } = this;
-    if (!options.get('keyboard') || !options.get('allowReordering')) return false;
+    const tree = this.host.tree?.() ?? null;
+    if (!options.get('keyboard') || !(options.get('allowReordering') || (tree && options.get('allowDropInsideItem')))) return false;
     const up = pressed(options.get('moveUpKeys'), e);
     const down = !up && pressed(options.get('moveDownKeys'), e);
+    if (tree) {
+      // A tree: a place up or down among the rows beside it, Alt+Shift+Right and Left in and out.
+      const row = this.dataRowAt(index);
+      const run = row === undefined ? null : tree.key(e, row, up ? 'up' : down ? 'down' : null);
+      if (!run) return false;
+      e.preventDefault();
+      void run.then((moved) => (moved ? this.follow(row!, index) : undefined));
+      return true;
+    }
     if (!up && !down) return false;
     e.preventDefault();
     const to = this.nextDataRow(index, up ? -1 : 1);
@@ -248,6 +261,15 @@ export class RowDrag<T> {
     const { model } = this;
     const row = this.dataRowAt(fromIndex);
     if (row === undefined || toIndex === fromIndex || !model.hasRow(toIndex)) return false;
+    const tree = this.host.tree?.();
+    if (tree) {
+      // A tree: before the row at the place going up, after it going down, beside it.
+      const after = model.localOf(toIndex) + 1;
+      const place = tree.place(row, { inside: -1, before: toIndex < fromIndex ? toIndex : after < model.reachable() ? model.viewAt(after) : -1 });
+      if (!place || !(await tree.drop(row, place))) return false;
+      await this.follow(row, fromIndex);
+      return true;
+    }
     const aim: Aim<T> = { drag: this, local: model.localOf(toIndex), inside: false, toIndex, line: null, target: null, shift: 0 };
     const part = this.grid.getRowPart(fromIndex) ?? this.grid;
     const args = () => this.args(row, fromIndex, part, aim, event);
@@ -403,6 +425,14 @@ export class RowDrag<T> {
       return args as GridRowDropEventArgs<T>;
     };
     if (aim.drag === this) {
+      const tree = this.host.tree?.();
+      if (tree && aim.tree) {
+        // A tree moves the row itself, with its own events.
+        const moved = tree.drop(s.item, aim.tree);
+        out.push(moved);
+        void moved.then((done) => (done ? this.follow(s.item, s.fromIndex) : undefined));
+        return out;
+      }
       if (!aim.inside && aim.toIndex === s.fromIndex) return out;
       const ev = make(this);
       this.tell('onReorder', ev);
@@ -473,6 +503,8 @@ export class RowDrag<T> {
     const reorder = untracked(() => options.get('allowReordering'));
     const insideOn = untracked(() => options.get('allowDropInsideItem'));
     if (own && !reorder && !insideOn) return null;
+    // A tree places its own rows: below a row and before a row beside it, never in their own branch.
+    const tree = own ? (this.host.tree?.() ?? null) : null;
     const placed = this.body.placed();
     const rows = placed.filter((p) => p.bottom > view.top && p.top < view.bottom && model.localOf(p.index) >= 0);
     const n = model.reachable();
@@ -484,7 +516,9 @@ export class RowDrag<T> {
     const place = rowDropPlace(rows, y, (k) => insideOn && this.dataRowAt(rows[k].index) !== undefined && !(own && rows[k].index === source!.fromIndex));
     if (place.inside >= 0) {
       const p = rows[place.inside];
-      return { drag: this, local: model.localOf(p.index), inside: true, toIndex: p.index, line: null, target: p.part, shift: 0 };
+      const at = tree ? tree.place(source!.item, { inside: p.index, before: -1 }) : undefined;
+      if (at === null) return null;
+      return { drag: this, local: model.localOf(p.index), inside: true, toIndex: p.index, line: null, target: p.part, shift: 0, tree: at };
     }
     if (own && !reorder) return null;
     const gap = place.gap < rows.length ? model.localOf(rows[place.gap].index) : model.localOf(rows[rows.length - 1].index) + 1;
@@ -496,6 +530,11 @@ export class RowDrag<T> {
       // The row at the place: the dragged row stands at its bottom when it goes down, at its top when it goes up.
       const at = placed.find((p) => p.index === toIndex);
       const shift = local === s ? 0 : !at ? (local - s) * source!.height : local > s ? at.bottom - bodyTop - (source!.top + source!.height) : at.top - bodyTop - source!.top;
+      if (tree) {
+        // Right below a row that is last beside the rows above it is a place too: out beside them.
+        const where = tree.place(source!.item, { inside: -1, before: gap < n ? model.viewAt(gap) : -1 });
+        return where ? { drag: this, local, inside: false, toIndex, line, target: null, shift: 0, tree: where } : null;
+      }
       return { drag: this, local, inside: false, toIndex, line: local === s ? null : line, target: null, shift };
     }
     const toIndex = gap < n ? model.viewAt(gap) : n ? model.viewAt(n - 1) + 1 : 0;
@@ -515,7 +554,7 @@ export class RowDrag<T> {
   /** Shows where a row would land in this grid (`aim`), and, while it comes from here, where it was. */
   private markAim(aim: Aim<T> | null, source: Session<T> | null) {
     const { model, body } = this;
-    const push = untracked(() => this.options.get('dropFeedbackMode')) === 'push' && !untracked(() => this.options.get('allowDropInsideItem'));
+    const push = untracked(() => this.options.get('dropFeedbackMode')) === 'push' && !untracked(() => this.options.get('allowDropInsideItem')) && !this.host.tree?.();
     this.marked = true;
     mark(this.grid, 'data-row-dragging', true);
     holdText(this.grid, true);

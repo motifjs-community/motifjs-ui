@@ -1,5 +1,6 @@
 import { ApiTable, Code, Example, Rich, Section } from '../../shared/doc';
 import { sources } from '../../shared/sources';
+import DragTree from './examples/DragTree';
 import EditTree from './examples/EditTree';
 import Filtering from './examples/Filtering';
 import Folders from './examples/Folders';
@@ -23,6 +24,7 @@ const PROPS = [
   ['expandedKeys', '`Bind<unknown[]>`', '`[]`', 'The open rows. `onRowExpanded` and `onRowCollapsed` report the rows the user opens and closes.'],
   ['filterMode', "`Bind<'withAncestors' | 'fullBranch' | 'matchOnly'>`", "`'withAncestors'`", 'How filtered rows show: with the rows above them, also with every row below a row that matches, or the matches alone as a flat list.'],
   ['treeColumn', '`string`', 'the first visible column', 'The column that shows the indent and the arrow.'],
+  ['rowDragging', 'see DataGrid', '—', 'With `allowReordering`, a row is dragged beside other rows; with `allowDropInsideItem`, onto a row too. The list moves the row in the data itself: `onReorder` is not raised.'],
   ['recursiveSelection', '`Bind<boolean>`', '`false`', 'With `selection: \'multiple\'`: selecting a row selects every row below it, and a row is selected while every row below it is. A row with some of them selected shows a mixed check box.'],
   ['deleteMode', "`Bind<'cascade' | 'restrict'>`", "`'cascade'`", 'Deleting a row deletes the rows below it too, or, with `restrict`, a row with rows below it is not deleted: its delete action is off.'],
   ['every other DataGrid prop', 'see DataGrid', '', 'Columns, editing, selection, filters, search, summaries, export and scrolling work as in a DataGrid. Grouping is off.'],
@@ -36,6 +38,7 @@ const METHODS = [
   ['getNode(key)', '`TreeListNode | null`', 'The row and where it stands: `{ key, row, level, parentKey, childKeys, hasChildren, expanded }`.'],
   ['getSelectedRowKeys(mode?)', '`unknown[]`', 'The keys of the selected rows: `all` (the default), `leavesOnly` those with no rows below them, or `excludeRecursive` the tops of the selected branches.'],
   ['addChildRow(parentKey, values?)', '`Promise<boolean>`', 'Opens the row and adds a new row below it, its `parentField` written. Saved, the row goes into the given rows (the parent\'s `children` for nested rows) or to the source.'],
+  ['moveNode(key, parentKey, index?)', '`Promise<boolean>`', 'Moves a row below the row with `parentKey` (`null`: a root), at `index` among the rows beside it there (last when not given), as a drop does. A row does not go into its own branch.'],
   ['deleteRow(row), deleteRows(rows)', '`Promise<boolean>`', 'As in a DataGrid, with `deleteMode`: the rows below go too, or a row with rows below it stays.'],
   ['every other DataGrid method', 'see DataGrid', 'Editing, selection, focus, export and the rest.'],
 ];
@@ -43,6 +46,8 @@ const METHODS = [
 const EVENTS = [
   ['onRowExpanding(e), onRowCollapsing(e)', 'Occurs before a row opens or closes. `e`: `{ kind: \'node\', key, row, cancel }`. Set `e.cancel = true` to keep it as it is.'],
   ['onRowExpanded(e), onRowCollapsed(e)', 'Occurs after a row opens or closes. `e`: `{ kind: \'node\', key, row }`. A row whose rows load on demand opens when they arrive.'],
+  ['onRowReordering(e)', 'Occurs before a row moves: dropped, moved with the keys, or by `moveNode()`. `e`: `{ key, row, parentKey, index, fromParentKey, fromIndex, cancel }`. Set `e.cancel = true` to keep it where it is.'],
+  ['onRowReordered(e)', 'Occurs after a row moved, the data with it. `e`: as in `onRowReordering`, without `cancel`.'],
   ['onDataErrorOccurred(e)', 'Occurs when the roots or the rows below a row fail to load. `e`: `{ error, operation: \'load\', row? }`, with `row` for the row whose rows below failed.'],
 ];
 
@@ -50,6 +55,8 @@ const KEYS = [
   ['Right', 'In the tree column: opens a closed row, or moves to the first row below an open one. On right-to-left pages, use Left.'],
   ['Left', 'In the tree column: closes an open row, or moves to the row above. On right-to-left pages, use Right.'],
   ['*', 'Opens the row and every row beside it.'],
+  ['Ctrl+Shift+Up, Ctrl+Shift+Down', 'With `rowDragging`: moves the row a place up or down among the rows beside it (`moveUpKeys`, `moveDownKeys`).'],
+  ['Alt+Shift+Right, Alt+Shift+Left', 'With `rowDragging`: moves the row below the row before it, or out beside its parent, right after it. On right-to-left pages, the other way round.'],
   ['Other keys', 'As in a DataGrid. In the other columns the arrows move between cells.'],
 ];
 
@@ -134,6 +141,18 @@ import { TreeList } from '@motifx-community/ui';
         </p>
         <Example files={code('EditTree.tsx', 'staff.ts')} stack>
           <EditTree />
+        </Example>
+      </Section>
+
+      <Section anchor="moving" title="Moving rows">
+        <p>
+          <Rich text="With `rowDragging`, a row dragged by its handle goes beside other rows (`allowReordering`), or onto a row, as the last row below it (`allowDropInsideItem`). A line shows where it lands between rows, and the row it goes onto is marked; a row does not go into its own branch. The list moves the row in the data: the parent key of flat rows, the `children` arrays of nested rows, or the source. `onRowReordering` can keep it where it is (here the chief executive stays at the top), and `onRowReordered` follows." />
+        </p>
+        <p>
+          <Rich text="With the keys, Ctrl+Shift+Up and Down move the row among the rows beside it, Alt+Shift+Right moves it below the row before it, and Alt+Shift+Left moves it out beside its parent. Each move is announced. While the rows are sorted, a row keeps its place in the order; only its parent changes." />
+        </p>
+        <Example files={code('DragTree.tsx', 'staff.ts')} stack>
+          <DragTree />
         </Example>
       </Section>
 

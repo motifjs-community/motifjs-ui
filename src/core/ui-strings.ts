@@ -260,6 +260,9 @@ export interface UiStrings {
   gridRowDroppedOnto: string;
   gridRowMoveFirst: string;
   gridRowMoveLast: string;
+  gridTreeRowMoved: string;
+  gridTreeRowNoIndent: string;
+  gridTreeRowNoOutdent: string;
   gridRowDragCanceled: string;
   gridRowsSelected: string;
   gridCellsSelected: string;

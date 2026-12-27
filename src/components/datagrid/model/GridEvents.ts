@@ -49,6 +49,8 @@ import type { GridPastingEventArgs } from '../grid-pasting-event-args';
 import type { GridRowClickEventArgs } from '../grid-row-click-event-args';
 import type { GridRowExpandedEventArgs } from '../grid-row-expanded-event-args';
 import type { GridRowExpandingEventArgs } from '../grid-row-expanding-event-args';
+import type { GridRowReorderedEventArgs } from '../grid-row-reordered-event-args';
+import type { GridRowReorderingEventArgs } from '../grid-row-reordering-event-args';
 import type { GridRowInsertedEventArgs } from '../grid-row-inserted-event-args';
 import type { GridRowInsertingEventArgs } from '../grid-row-inserting-event-args';
 import type { GridRowPreparedEventArgs } from '../grid-row-prepared-event-args';
@@ -87,6 +89,9 @@ export class GridEvents<T> {
   readonly rowExpanded = new Emitter<GridRowExpandedEventArgs>();
   readonly rowCollapsing = new Emitter<GridRowExpandingEventArgs>();
   readonly rowCollapsed = new Emitter<GridRowExpandedEventArgs>();
+  /** A tree's row moves (`TreeList`). */
+  readonly rowReordering = new Emitter<GridRowReorderingEventArgs<T>>();
+  readonly rowReordered = new Emitter<GridRowReorderedEventArgs<T>>();
   readonly groupingChanging = new Emitter<GridGroupingChangingEventArgs>();
   readonly groupingChanged = new Emitter<GridGroupingChangedEventArgs>();
   readonly groupDropping = new Emitter<GridGroupDroppingEventArgs>();

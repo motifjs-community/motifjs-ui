@@ -143,6 +143,48 @@ export default async function ({ page, base, check, axeSource, box }) {
   await page.waitForTimeout(400);
   check('cascade deletes the rows below too', (await rowOf(edit, 'Kerem Aksoy').count()) === 0 && (await rowOf(edit, 'Naz Erdem').count()) === 0);
 
+  const moving = page.locator('.tl-drag');
+  const order = () =>
+    moving.locator('.mx-data-grid__body > .mx-data-grid__row:not([hidden])').evaluateAll((rows) => rows.sort((a, b) => a.getAttribute('aria-rowindex') - b.getAttribute('aria-rowindex')).map((r) => `${r.getAttribute('aria-level')}:${r.querySelector('[data-field="name"]')?.textContent}`));
+  // Drags from and to rows in the middle of the list: near its edges the rows scroll.
+  const drag = async (name, to, where) => {
+    const h = await box(rowOf(moving, name).locator('.mx-data-grid__drag-handle'));
+    await page.mouse.move(h.left + h.width / 2, h.top + h.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(h.left + h.width / 2, h.top + h.height / 2 + 10, { steps: 3 });
+    const t = await box(rowOf(moving, to));
+    await page.mouse.move(t.left + 200, where === 'inside' ? t.top + t.height / 2 : t.top + 3, { steps: 8 });
+    await page.waitForTimeout(150);
+    const marks = await moving.evaluate((el) => ({ line: !!el.querySelector('.mx-data-grid__row-drop:not([hidden])'), target: el.querySelector('[data-drop-target] [data-field="name"]')?.textContent ?? null }));
+    await page.mouse.up();
+    await page.waitForTimeout(400);
+    return marks;
+  };
+  await moving.scrollIntoViewIfNeeded();
+  const onto = await drag('Ece Yıldız', 'Zeynep Arslan', 'inside');
+  const afterOnto = await order();
+  check('a row dropped onto a row goes last below it', onto.target === 'Zeynep Arslan' && afterOnto.indexOf('4:Ece Yıldız') === afterOnto.indexOf('4:Elif Koç') + 1, afterOnto.join(' | '));
+  check('onRowReordered tells where it went', (await page.locator('.tl-drag-note').textContent()) === 'Ece Yıldız moved below Zeynep Arslan, place 3.');
+  const between = await drag('Burak Çelik', 'Can Demir', 'above');
+  const afterBetween = await order();
+  check('a row dropped on the line goes beside the row below it', between.line && afterBetween.indexOf('2:Burak Çelik') === afterBetween.indexOf('2:Can Demir') - 1, afterBetween.join(' | '));
+  const own = await drag('Can Demir', 'Zeynep Arslan', 'inside');
+  check('a row does not go into its own branch', !own.line && own.target === null && (await order()).join() === afterBetween.join());
+  await drag('Selin Aydın', 'Can Demir', 'inside');
+  check('onRowReordering keeps a row where it is', (await order()).join() === afterBetween.join());
+  await rowOf(moving, 'Elif Koç').locator('[data-field="title"]').click();
+  await page.keyboard.press('Control+Shift+ArrowUp');
+  await page.waitForTimeout(300);
+  const up = await order();
+  check('Ctrl+Shift+Up moves a row up beside its rows', up.indexOf('4:Elif Koç') === up.indexOf('3:Zeynep Arslan') + 1);
+  await page.keyboard.press('Alt+Shift+ArrowLeft');
+  await page.waitForTimeout(300);
+  const out = await order();
+  check('Alt+Shift+Left moves a row out beside its parent', out.indexOf('3:Elif Koç') === out.indexOf('4:Ece Yıldız') + 1 && (await moving.locator('.mx-data-grid__live[aria-live]').textContent()) === 'Row moved to level 3, position 2 of 3', out.join(' | '));
+  await page.keyboard.press('Alt+Shift+ArrowRight');
+  await page.waitForTimeout(300);
+  check('Alt+Shift+Right moves it below the row before it', (await order()).includes('4:Elif Koç') && (await page.evaluate(() => document.activeElement?.closest('.mx-data-grid__row')?.querySelector('[data-field="name"]')?.textContent)) === 'Elif Koç');
+
   await page.addScriptTag({ content: axeSource });
   for (const theme of ['light', 'dark']) {
     await useTheme(page, theme);

@@ -50,6 +50,8 @@ export type { GridActionRunningEventArgs } from './grid-action-running-event-arg
 export type { GridActionRanEventArgs } from './grid-action-ran-event-args';
 export type { GridBarAction } from './grid-bar-action';
 export type { BuiltInAction } from './built-in-action';
+export type { GridRowReorderingEventArgs } from './grid-row-reordering-event-args';
+export type { GridRowReorderedEventArgs } from './grid-row-reordered-event-args';
 export type { GridBuiltInActions } from './grid-built-in-actions';
 export type { RowState } from './row-state';
 export type { SelectionMode } from './selection-mode';

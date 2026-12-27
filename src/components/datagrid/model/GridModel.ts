@@ -1888,6 +1888,16 @@ export class GridModel<T> {
     return !!this.treeSetup?.lazy && !node.children.length && !this.tree!.isLoaded(node.id);
   }
 
+  /** A tree: whether its rows move (dragged, with the keys, `moveNode`): the data takes the moves. */
+  treeMovable(): boolean {
+    return !!this.treeSetup?.move;
+  }
+
+  /** A tree: moves a row in the data, below `parent` (`undefined`: a root), before `before` (`undefined`: last). */
+  treeMoveRow(row: T, parent: T | undefined, before: T | undefined): Promise<void> {
+    return Promise.resolve(this.treeSetup?.move?.(row, parent, before));
+  }
+
   /** A tree: whether a row opens: it has rows below it, or they are still to load and may be there. */
   treeCanOpen(node: TreeNode): boolean {
     if (node.children.length) return true;

@@ -124,6 +124,7 @@ import type { ClipboardContent } from './model/clipboard-content';
 import type { ExportTable } from './model/export-table';
 import { ACTIONS_FIELD, ADAPTIVE_FIELD, EXPAND_FIELD, SELECT_FIELD, STATUS_FIELD } from './model/ColumnModel';
 import { RowDrag } from './view/RowDrag';
+import { TreeMoves } from './model/TreeMoves';
 import { DragSelect } from './view/DragSelect';
 import { MouseScroll } from './view/MouseScroll';
 import type { GridRowDragging } from './grid-row-dragging';
@@ -282,6 +283,8 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
   private readonly body: GridBody<T>;
   /** Rows dragged to another place, or to another grid (`rowDragging`), and moved with the keys. */
   private readonly rowDrag: RowDrag<T>;
+  /** A tree whose data takes moves: dragged rows, the keys that move a row, `moveTreeRow`. */
+  private readonly treeMoves: TreeMoves<T> | null;
   /** Rows and cell ranges selected by dragging over them. */
   private readonly dragSelect: DragSelect<T>;
   private readonly mouseScroll: MouseScroll<T>;
@@ -439,6 +442,17 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
       collapse: (key) => this.collapseRow(key),
       adaptiveContent: (rowId, row) => this.adaptiveForm(rowId, row),
     });
+    this.treeMoves =
+      model.tree && model.treeMovable()
+        ? new TreeMoves<T>(model, {
+            load: (node) => {
+              const row = model.rowOfTreeNode(node);
+              return row === undefined ? Promise.resolve() : this.loadTreeNode(node, row, model.data.source.adapter.keyOf(row));
+            },
+            open: (key) => void this.setTreeRowOpen(key, true),
+            isRtl: () => isRtl(this),
+          })
+        : null;
     this.rowDrag = new RowDrag<T>(model, this.body, {
       grid: this,
       ghost,
@@ -454,6 +468,7 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
         }
       },
       label: () => this.text || model.text('gridLabel'),
+      tree: () => this.treeMoves,
     });
     this.motif.setDisposable(() => this.rowDrag.dispose());
     this.dragSelect = new DragSelect<T>(model, this.body, {
@@ -2623,6 +2638,25 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
     }
     this.treeToggled();
     model.events.rowExpanded.fire({ kind: 'node', key, row });
+  }
+
+  /**
+   * A tree: moves a row below `parent` (`undefined`: a root), before `before`, a row beside it there (`undefined`: last),
+   * with `onRowReordering` and `onRowReordered`. Resolves to whether it moved.
+   */
+  protected moveTreeRow(row: T, parent: T | undefined, before: T | undefined): Promise<boolean> {
+    return this.treeMoves?.moveTo(row, parent, before) ?? Promise.resolve(false);
+  }
+
+  /** A tree: the events of its row moves (`TreeList`'s `onRowReordering` and `onRowReordered`). */
+  protected get treeMoveEvents() {
+    const ev = this.model.events;
+    return { reordering: this.on(ev.rowReordering), reordered: this.on(ev.rowReordered) };
+  }
+
+  /** A tree: its roots, in order. */
+  protected treeRoots(): readonly TreeNode[] {
+    return this.model.data.treeView()?.roots ?? [];
   }
 
   /** A tree: reads the rows again (how they show when filtered changed). */

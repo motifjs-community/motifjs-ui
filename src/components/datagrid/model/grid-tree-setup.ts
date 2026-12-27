@@ -23,6 +23,11 @@ export interface GridTreeSetup<T> {
   inserted?: (row: T) => void;
   /** A row was removed through the grid: it leaves the rows given too. */
   removed?: (key: unknown) => void;
+  /**
+   * Moves a row below `parent` (`undefined`: a root), before `before`, a row beside it there (`undefined`: last), in the
+   * rows given or the source; the grid reads its rows again after. Without it, rows do not move in the tree.
+   */
+  move?: (row: T, parent: T | undefined, before: T | undefined) => void | Promise<void>;
 }
 
 /** How a tree loads its rows on demand. */

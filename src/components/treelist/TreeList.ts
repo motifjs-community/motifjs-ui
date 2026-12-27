@@ -1,9 +1,11 @@
-import { read, untracked, type Bind, type IBaseProp } from '@motifx/core';
+import { read, untracked, type Bind, type Event as MotifEvent, type IBaseProp } from '@motifx/core';
 import { plusMark } from '../../core/glyphs';
 import type { GridBuiltInActions } from '../datagrid/grid-built-in-actions';
 import { data } from '@motifx-community/data';
 import { DataGrid } from '../datagrid/DataGrid';
 import type { DataGridProps } from '../datagrid/data-grid-props';
+import type { GridRowReorderedEventArgs } from '../datagrid/grid-row-reordered-event-args';
+import type { GridRowReorderingEventArgs } from '../datagrid/grid-row-reordering-event-args';
 import type { GridTreeLazy, GridTreeSetup } from '../datagrid/model/grid-tree-setup';
 import { readItemField } from '../../parts/list/read-item-field';
 import type { TreeListNode } from './tree-list-node';
@@ -50,6 +52,32 @@ export class TreeList<T = any> extends DataGrid<T> {
     const field = (this.props as TreeListProps<T> | undefined)?.parentField;
     this.expandRow(parentKey);
     return this.addRow({ ...values, [typeof field === 'string' ? field : 'parentId']: parentKey } as Partial<T>);
+  }
+
+  /**
+   * Moves the row with key `key` below the row with key `parentKey` (`null`: a root), at `index` among the rows beside it
+   * there (last when not given), as a drop does: `onRowReordering` can keep it, the data takes the move, the row it went
+   * below opens, and `onRowReordered` follows. A row does not go into its own branch. Resolves to whether it moved.
+   */
+  moveNode(key: unknown, parentKey: unknown, index?: number): Promise<boolean> {
+    const node = this.treeNodeOfKey(key);
+    const row = node ? this.rowOfTreeNode(node) : undefined;
+    const root = parentKey === null || parentKey === undefined;
+    const parentNode = root ? null : this.treeNodeOfKey(parentKey);
+    if (row === undefined || (!root && !parentNode)) return Promise.resolve(false);
+    const beside = (parentNode ? parentNode.children : this.treeRoots()).filter((n) => n !== node);
+    const at = index === undefined ? beside.length : Math.max(0, Math.min(beside.length, Math.floor(index)));
+    return this.moveTreeRow(row, parentNode ? this.rowOfTreeNode(parentNode) : undefined, at < beside.length ? this.rowOfTreeNode(beside[at]) : undefined);
+  }
+
+  /** Occurs before a row moves: dropped, moved with the keys, or by `moveNode()`. Set `e.cancel = true` to keep it where it is. */
+  get onRowReordering(): MotifEvent<GridRowReorderingEventArgs<T>> {
+    return this.treeMoveEvents.reordering;
+  }
+
+  /** Occurs after a row moved, the data with it. */
+  get onRowReordered(): MotifEvent<GridRowReorderedEventArgs<T>> {
+    return this.treeMoveEvents.reordered;
   }
 
   /**
@@ -331,6 +359,54 @@ export class TreeList<T = any> extends DataGrid<T> {
         const kids = readItemField(parent, own.childrenField, 'children');
         if (Array.isArray(kids)) kids.push(row);
         else if (typeof (own.childrenField ?? 'children') === 'string') (parent as Record<string, unknown>)[(own.childrenField as string | undefined) ?? 'children'] = [row];
+      },
+      move: async (row, parent, before) => {
+        const parentKey = parent === undefined ? (own.rootValue ?? null) : keyOf(parent);
+        const take = (list: T[]) => {
+          const at = list.indexOf(row);
+          if (at >= 0) list.splice(at, 1);
+          return at >= 0;
+        };
+        const put = (list: T[]) => {
+          const at = before === undefined ? -1 : list.indexOf(before);
+          if (at >= 0) list.splice(at, 0, row);
+          else list.push(row);
+        };
+        if (nested && !remote) {
+          // Out of the rows that hold it, into the parent's own (made when it has none) or the roots.
+          const childrenField = own.childrenField ?? 'children';
+          const kidsOf = (r: T | undefined): T[] | null => {
+            if (r === undefined) return givenRows as T[];
+            const kids = readItemField(r, own.childrenField, 'children');
+            if (Array.isArray(kids)) return kids as T[];
+            if (typeof childrenField !== 'string' || !isObject(r)) return null;
+            const made: T[] = [];
+            (r as Record<string, unknown>)[childrenField] = made;
+            return made;
+          };
+          const to = kidsOf(parent);
+          if (!to) throw new Error('TreeList: childrenField is a function, so a row cannot go below another');
+          const from = kidsOf(isObject(row) ? parents.get(row) : undefined);
+          if (from) take(from);
+          put(to);
+        } else {
+          if (typeof own.parentField === 'function') throw new Error('TreeList: parentField is a function, so a row cannot change its parent');
+          // A source read on demand keeps the parent key; the order beside it is the source's own.
+          if (remote) await remote.adapter.update(keyOf(row), { [parentField]: parentKey } as Partial<T>);
+          (row as Record<string, unknown>)[parentField] = parentKey;
+          if (remote) {
+            // Held where the row it goes before is: the roots, or the rows loaded below a row.
+            const rootsList = roots as T[];
+            if (!take(rootsList)) take(loaded);
+            put(before !== undefined && rootsList.includes(before) ? rootsList : parent === undefined ? rootsList : loaded);
+          } else {
+            // The app's own array keeps its rows: the row moves in the list that holds it.
+            const list = (givenRows as T[]).includes(row) ? (givenRows as T[]) : loaded;
+            take(list);
+            put(list);
+          }
+        }
+        held = heldFrom = null;
       },
       removed: (key) => {
         if (!held || remote) return;
