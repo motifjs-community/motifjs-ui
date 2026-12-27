@@ -9,7 +9,7 @@ export default async function ({ page, base, check, axeSource, box }) {
 
   const org = page.locator('.tl-org');
   await org.locator('.mx-data-grid__row').first().waitFor();
-  check('a treegrid named by its label', (await page.getByRole('treegrid', { name: 'Staff' }).count()) === 1);
+  check('a treegrid named by its label', (await page.getByRole('treegrid', { name: 'Staff', exact: true }).count()) === 1);
   check('every row opens at the start', (await rowOf(org, 'Burak Çelik').getAttribute('aria-level')) === '4' && (await rowOf(org, 'Selin Aydın').getAttribute('aria-expanded')) === 'true');
   const arrowOf = (name) => box(rowOf(org, name).locator('.mx-data-grid__tree-toggle'));
   const [top, below] = [await arrowOf('Selin Aydın'), await arrowOf('Mert Kaya')];
@@ -43,6 +43,20 @@ export default async function ({ page, base, check, axeSource, box }) {
   await rowOf(folders, 'src').locator('.mx-data-grid__tree-toggle').click();
   await page.waitForTimeout(100);
   check('a row the user opens stays open', (await rowOf(folders, 'src').getAttribute('aria-expanded')) === 'true' && (await rowOf(folders, 'docs').getAttribute('aria-expanded')) === 'true');
+
+  const filtered = page.locator('.tl-filter');
+  await rowOf(filtered, 'Zeynep Arslan').waitFor();
+  check('a search shows the matches with the rows above them, open', (await shown(filtered)) === 4 && (await rowOf(filtered, 'Zeynep Arslan').getAttribute('aria-level')) === '3' && (await rowOf(filtered, 'Can Demir').getAttribute('aria-expanded')) === 'true');
+  await page.getByRole('button', { name: 'Full branch' }).click();
+  await rowOf(filtered, 'Burak Çelik').waitFor();
+  check('fullBranch adds every row below a match', (await shown(filtered)) === 7);
+  await page.getByRole('button', { name: 'Matches only' }).click();
+  await page.waitForTimeout(200);
+  check('matchOnly shows the matches alone, flat', (await shown(filtered)) === 2 && (await rowOf(filtered, 'Emre Öztürk').getAttribute('aria-level')) === '1');
+  await page.getByRole('button', { name: 'With ancestors' }).click();
+  await filtered.locator('.mx-data-grid__search input').fill('');
+  await page.waitForTimeout(500);
+  check('without the search the open rows before come back', (await shown(filtered)) === 1 && (await rowOf(filtered, 'Selin Aydın').getAttribute('aria-expanded')) === 'false');
 
   const lazy = page.locator('.tl-lazy');
   await rowOf(lazy, 'Documents').locator('.mx-data-grid__tree-toggle').click();

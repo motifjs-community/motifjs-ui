@@ -1,3 +1,5 @@
+import type { GridTreeFilterMode } from './grid-tree-filter-mode';
+
 /** How a grid whose rows are a tree (`TreeList`) reads them; given once, when the grid is created. */
 export interface GridTreeSetup<T> {
   /** The key of a row's parent; `null` or `undefined` for a root. */
@@ -10,6 +12,8 @@ export interface GridTreeSetup<T> {
   treeColumn?: string;
   /** Rows that load when their parent first opens (`loadChildren`, a source read on demand). */
   lazy?: GridTreeLazy<T>;
+  /** How filtered rows show; read on every load (`withAncestors` when not given). */
+  filterMode?: () => GridTreeFilterMode;
 }
 
 /** How a tree loads its rows on demand. */

@@ -5,6 +5,7 @@ import type { DataGridProps } from '../datagrid/data-grid-props';
 import type { GridTreeLazy, GridTreeSetup } from '../datagrid/model/grid-tree-setup';
 import { readItemField } from '../../parts/list/read-item-field';
 import type { TreeListNode } from './tree-list-node';
+import type { TreeListFilterMode } from './tree-list-filter-mode';
 import type { TreeListProps } from './tree-list-props';
 
 /**
@@ -17,11 +18,23 @@ import type { TreeListProps } from './tree-list-props';
 export class TreeList<T = any> extends DataGrid<T> {
   /** The open rows changed here: `expandedKeys` takes them without opening them again. */
   private ownChange = false;
+  /** Built: a change of `filterMode` reads the rows again. */
+  private started = false;
 
   constructor(props: IBaseProp<TreeListProps<T>>) {
     super(props as IBaseProp<DataGridProps<T>>);
     const own = (this.props ?? {}) as TreeListProps<T>;
     if (own.expandedKeys !== undefined) this.bindProperty('expandedKeys', own.expandedKeys);
+    if (own.filterMode !== undefined) this.bindProperty('filterMode', own.filterMode);
+    this.started = true;
+  }
+
+  /** How filtered rows show: `withAncestors` (the default), `fullBranch` or `matchOnly`. */
+  get filterMode(): TreeListFilterMode {
+    return this.peekProperty<TreeListFilterMode>('filterMode') ?? 'withAncestors';
+  }
+  set filterMode(value: Bind<TreeListFilterMode>) {
+    this.assignProperty('filterMode', value);
   }
 
   override onConfigured() {
@@ -128,7 +141,8 @@ export class TreeList<T = any> extends DataGrid<T> {
         if (Array.isArray(kids)) for (let i = kids.length - 1; i >= 0; i--) stack.push({ row: kids[i] as T, parent: row });
       }
     };
-    const query = (filter: data.FilterExpression) => remote!.adapter.load({ filter, sort: remote!.sort }).then((result) => result.rows);
+    // The source's own filter holds for every read.
+    const query = (filter: data.FilterExpression) => remote!.adapter.load({ filter: data.and(remote!.filter, filter), sort: remote!.sort }).then((result) => result.rows);
     const lazy: GridTreeLazy<T> | undefined =
       remote || loadChildren
         ? {
@@ -165,6 +179,8 @@ export class TreeList<T = any> extends DataGrid<T> {
       autoExpandAll: !!own.autoExpandAll,
       treeColumn: own.treeColumn,
       lazy,
+      // Read when the rows load, long after the constructor: the property holds it by then.
+      filterMode: () => this.filterMode,
       rows: (list) => {
         // Flat unless `childrenField` says otherwise and no `parentField` does; without either, rows with a `parentId`.
         nested = !remote && own.parentField === undefined && (own.childrenField !== undefined || !list.some((row) => readItemField(row, undefined, 'parentId') !== undefined));
@@ -188,6 +204,7 @@ export class TreeList<T = any> extends DataGrid<T> {
   protected override applyProperty(name: string, value: unknown): void {
     super.applyProperty(name, value);
     if (name === 'expandedKeys' && !this.ownChange) this.setTreeOpenKeys((value as readonly unknown[] | null | undefined) ?? []);
+    if (name === 'filterMode' && this.started && untracked(() => this.rowsFiltered)) this.refreshTreeRows();
   }
 
   protected override treeToggled(): void {

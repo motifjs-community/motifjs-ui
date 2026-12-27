@@ -1,4 +1,5 @@
 import { data } from '@motifx-community/data';
+import type { GridTreeFilterMode } from './grid-tree-filter-mode';
 import type { GridColumn } from '../grid-column';
 import type { RowsSorting } from './rows-sorting';
 
@@ -8,6 +9,12 @@ import type { RowsSorting } from './rows-sorting';
  * the key is a number field. Field types come from the columns on each query. `sorting` can read a column another way for sorting (a lookup's text)
  * and wait for what that needs before the rows are sorted.
  */
+/** How a tree's rows come when filtered (`GridRowsAdapter`). */
+interface RowsTree<T> {
+  mode: () => GridTreeFilterMode;
+  parentKey: (row: T) => unknown;
+}
+
 export class GridRowsAdapter<T extends object> extends data.ArrayAdapter<T, unknown> {
   constructor(
     options: data.ArrayAdapterOptions<T>,
@@ -17,6 +24,8 @@ export class GridRowsAdapter<T extends object> extends data.ArrayAdapter<T, unkn
     private readonly fieldTypes?: () => Readonly<Record<string, data.FieldType>>,
     /** Waited for before the rows are read (a tree's roots that load on demand). */
     private readonly before?: () => Promise<void>,
+    /** A tree: filtered rows come with the rows above them, and with `fullBranch` the rows below too. */
+    private readonly tree?: RowsTree<T>,
   ) {
     super({
       createKey: (_values, rows) => {
@@ -44,6 +53,50 @@ export class GridRowsAdapter<T extends object> extends data.ArrayAdapter<T, unkn
   protected override async loadRows(options: data.LoadOptions): Promise<data.LoadResult<T>> {
     if (this.before) await this.before();
     if (this.sorting && options.sort?.length) await this.sorting.beforeSort(options.sort, this.rows);
-    return super.loadRows(options);
+    const tree = this.tree;
+    // Lists of values (header filter, choices) and `matchOnly` take the rows that match as they are.
+    if (!tree || !options.filter || options.group || options.select || tree.mode() === 'matchOnly') return super.loadRows(options);
+    const matched = await super.loadRows({ filter: options.filter });
+    const all = await super.loadRows({ ...options, filter: null, count: false });
+    const idOf = (row: T) => this.keyString(this.keyOf(row));
+    const byId = new Map<string, T>();
+    for (const row of all.rows) byId.set(idOf(row), row);
+    const keep = new Set<string>();
+    for (const row of matched.rows) {
+      keep.add(idOf(row));
+      // Up to the root, or to a row kept already (its rows above are kept too).
+      for (let above = tree.parentKey(row); above !== null && above !== undefined; ) {
+        const id = this.keyString(above);
+        const parent = byId.get(id);
+        if (!parent || keep.has(id)) break;
+        keep.add(id);
+        above = tree.parentKey(parent);
+      }
+    }
+    if (tree.mode() === 'fullBranch') {
+      const below = new Map<string, T[]>();
+      for (const row of all.rows) {
+        const above = tree.parentKey(row);
+        if (above === null || above === undefined) continue;
+        const id = this.keyString(above);
+        let list = below.get(id);
+        if (!list) below.set(id, (list = []));
+        list.push(row);
+      }
+      const stack = matched.rows.map(idOf);
+      const walked = new Set<string>();
+      while (stack.length) {
+        const id = stack.pop()!;
+        if (walked.has(id)) continue;
+        walked.add(id);
+        for (const row of below.get(id) ?? []) {
+          const child = idOf(row);
+          keep.add(child);
+          stack.push(child);
+        }
+      }
+    }
+    const rows = all.rows.filter((row) => keep.has(idOf(row)));
+    return options.count ? { ...all, rows, total: rows.length } : { ...all, rows };
   }
 }

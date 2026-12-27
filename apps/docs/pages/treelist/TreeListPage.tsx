@@ -1,5 +1,6 @@
 import { ApiTable, Code, Example, Rich, Section } from '../../shared/doc';
 import { sources } from '../../shared/sources';
+import Filtering from './examples/Filtering';
 import Folders from './examples/Folders';
 import LargeTree from './examples/LargeTree';
 import LoadChildren from './examples/LoadChildren';
@@ -18,6 +19,7 @@ const PROPS = [
   ['hasChildrenField', '`ItemField<T>`', "`'hasChildren'`", 'On demand: whether a row has rows below it before they load. `false` means none, so the row has no arrow. A row that does not say keeps its arrow until it opens empty.'],
   ['autoExpandAll', '`boolean`', '`false`', 'Opens every row at the start.'],
   ['expandedKeys', '`Bind<unknown[]>`', '`[]`', 'The open rows. `onRowExpanded` and `onRowCollapsed` report the rows the user opens and closes.'],
+  ['filterMode', "`Bind<'withAncestors' | 'fullBranch' | 'matchOnly'>`", "`'withAncestors'`", 'How filtered rows show: with the rows above them, also with every row below a row that matches, or the matches alone as a flat list.'],
   ['treeColumn', '`string`', 'the first visible column', 'The column that shows the indent and the arrow.'],
   ['every other DataGrid prop', 'see DataGrid', '', 'Columns, editing, selection, filters, search, summaries, export and scrolling work as in a DataGrid. Grouping is off.'],
 ];
@@ -95,6 +97,18 @@ import { TreeList } from '@motifx-community/ui';
         </p>
         <Example files={code('Folders.tsx')} stack>
           <Folders />
+        </Example>
+      </Section>
+
+      <Section anchor="filtering" title="Sorting and filtering">
+        <p>
+          <Rich text="Sorting puts the rows beside each other in order, each parent staying where it is. The search, the filter row, the header filter and the filter builder work as in a DataGrid. `filterMode` says how the rows that match show: `withAncestors` (the default) with the rows above them, `fullBranch` also with every row below a row that matches, `matchOnly` alone, as a flat list. While filtered every row shows open; the open rows before come back when the filter goes." />
+        </p>
+        <p>
+          <Rich text="Rows that load on demand are filtered as they are loaded: rows still to load are not searched." />
+        </p>
+        <Example files={code('Filtering.tsx', 'staff.ts')} stack>
+          <Filtering />
         </Example>
       </Section>
 

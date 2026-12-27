@@ -364,7 +364,7 @@ export class GridModel<T> {
         remoteGrouping: this.settings.get('remoteGrouping'),
         groupLoadPageSize: this.settings.get('groupLoadPageSize'),
         expanded: (node) => this.groups.isExpanded(node),
-        tree: this.treeSetup ? { parentKey: this.treeSetup.parentKey, expanded: (node) => untracked(() => this.tree!.isOpen(node.id)) } : undefined,
+        tree: this.treeSetup ? { parentKey: (row) => (this.treeFlat() ? null : this.treeSetup!.parentKey(row)), expanded: (node) => untracked(() => this.tree!.isOpen(node.id)) } : undefined,
         footers: () => this.summaries.hasFooters(),
         groupSummary: () => this.summaries.serverItems(this.summaries.groupItems(), source.adapter),
         locale: () => this.formatter.locale,
@@ -1455,6 +1455,7 @@ export class GridModel<T> {
       this.stateChanged('page');
       this.generation++;
       this.selection.filterChanged();
+      this.tree?.filterChanged(data.and(this.baseFilter, own) !== null);
       this.data.setFilter(data.and(this.baseFilter, own));
       this.onQueryChange?.();
     }
@@ -1781,6 +1782,16 @@ export class GridModel<T> {
     return row === undefined ? null : this.data.treeNodeOf(row);
   }
 
+  /** A tree: how filtered rows show. */
+  treeFilterMode() {
+    return untracked(() => this.treeSetup?.filterMode?.()) ?? 'withAncestors';
+  }
+
+  /** A tree shown as a flat list: the rows that match a filter alone (`matchOnly`). */
+  private treeFlat(): boolean {
+    return this.treeFilterMode() === 'matchOnly' && untracked(() => this.data.source.filter) !== null;
+  }
+
   /** A tree: how its rows load on demand; `null` when they are all given. */
   get treeLazy() {
     return this.treeSetup?.lazy ?? null;
@@ -2061,7 +2072,9 @@ export class GridModel<T> {
       fields,
       // A tree whose roots load on demand reads them first.
       this.treeSetup?.lazy?.ready,
+      this.treeSetup ? { mode: () => this.treeFilterMode(), parentKey: this.treeSetup.parentKey as (row: T & object) => unknown } : undefined,
     );
+    this.tree?.filterChanged(this.filters.expression() !== null);
     return new data.DataSource<T, unknown>({ adapter: adapter as unknown as data.DataAdapter<T, unknown>, loadMode: 'all', sort: this.state.sort.map((s) => ({ ...s })), filter: this.filters.expression() });
   }
 

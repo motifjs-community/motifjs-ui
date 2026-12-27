@@ -1,6 +1,7 @@
 import type { Bind } from '@motifx/core';
 import type { DataGridProps } from '../datagrid/data-grid-props';
 import type { ItemField } from '../../parts/list/item-field';
+import type { TreeListFilterMode } from './tree-list-filter-mode';
 
 /**
  * A `TreeList`'s props: every `DataGrid` prop (columns, editing, selection, filters, export …) but grouping, and how its
@@ -32,6 +33,12 @@ export interface TreeListProps<T> extends DataGridProps<T> {
   autoExpandAll?: boolean;
   /** The keys of the open rows. Rows opened and closed by the user show in it, and in `onRowExpanded` / `onRowCollapsed`. */
   expandedKeys?: Bind<readonly unknown[]>;
+  /**
+   * How filtered rows show (filters, the search, the header filter): `withAncestors` (the default) the rows that match
+   * and the rows above them; `fullBranch` those and every row below a row that matches; `matchOnly` the rows that match
+   * alone, as a flat list. While filtered every row shows open; the open rows before come back after.
+   */
+  filterMode?: Bind<TreeListFilterMode>;
   /** The column that shows the tree: the indent and the arrow. The default is the first visible column. */
   treeColumn?: string;
 }

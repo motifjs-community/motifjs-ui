@@ -16,6 +16,10 @@ export class GridTree {
   private readonly loaded = new Set<string>();
   private readonly loading = new Set<string>();
   private readonly failed = new Map<string, unknown>();
+  /** While filtered, the rows have open state of their own, every row open at first; the one before comes back after. */
+  private filtering = false;
+  private filterAll = true;
+  private readonly filterToggled = new Set<string>();
 
   constructor(all: boolean, open: Iterable<string> = []) {
     this.all = all;
@@ -25,7 +29,16 @@ export class GridTree {
   /** Whether the row with this id is open. Reactive. */
   isOpen(id: string): boolean {
     void this.state.version;
-    return this.all !== this.toggled.has(id);
+    return this.filtering ? this.filterAll !== this.filterToggled.has(id) : this.all !== this.toggled.has(id);
+  }
+
+  /** The rows are filtered (`on`) or no longer: a new filter opens every row; none brings the open rows before back. */
+  filterChanged(on: boolean) {
+    if (!on && !this.filtering) return;
+    this.filtering = on;
+    this.filterAll = true;
+    this.filterToggled.clear();
+    this.changed();
   }
 
   /** On demand: whether the rows below this row have loaded. Reactive. */
@@ -72,24 +85,32 @@ export class GridTree {
   /** Opens or closes one row. Returns whether it changed. */
   setOpen(id: string, open: boolean): boolean {
     if (this.isOpen(id) === open) return false;
-    if (this.toggled.has(id)) this.toggled.delete(id);
-    else this.toggled.add(id);
+    const toggled = this.filtering ? this.filterToggled : this.toggled;
+    if (toggled.has(id)) toggled.delete(id);
+    else toggled.add(id);
     this.changed();
     return true;
   }
 
   /** Opens or closes every row. */
   setAll(open: boolean) {
-    this.all = open;
-    this.toggled.clear();
+    if (this.filtering) {
+      this.filterAll = open;
+      this.filterToggled.clear();
+    } else {
+      this.all = open;
+      this.toggled.clear();
+    }
     this.changed();
   }
 
   /** Opens these rows only; every other row is closed. */
   setOpenIds(ids: Iterable<string>) {
-    this.all = false;
-    this.toggled.clear();
-    for (const id of ids) this.toggled.add(id);
+    const toggled = this.filtering ? this.filterToggled : this.toggled;
+    if (this.filtering) this.filterAll = false;
+    else this.all = false;
+    toggled.clear();
+    for (const id of ids) toggled.add(id);
     this.changed();
   }
 

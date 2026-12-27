@@ -2599,6 +2599,16 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
     model.events.rowExpanded.fire({ kind: 'node', key, row });
   }
 
+  /** A tree: reads the rows again (how they show when filtered changed). */
+  protected refreshTreeRows() {
+    this.model.data.refresh();
+  }
+
+  /** Whether a filter or the search leaves rows out. Reactive. */
+  protected get rowsFiltered(): boolean {
+    return this.model.isFiltered();
+  }
+
   /** A tree: drops every row that loaded on demand, the roots too, and reads them again. */
   protected reloadTree() {
     const lazy = this.model.treeLazy;
