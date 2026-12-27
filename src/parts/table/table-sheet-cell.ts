@@ -10,4 +10,6 @@ export interface TableSheetCell {
   readonly dateFormat?: Intl.DateTimeFormatOptions;
   /** Writes it bold in a data row: a total's cell. */
   readonly strong?: boolean;
+  /** Levels its text sits in from the start of the cell: a tree row's level, in the tree column. */
+  readonly indent?: number;
 }

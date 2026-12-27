@@ -114,6 +114,19 @@ export class GridTree {
     this.changed();
   }
 
+  /** The open state to keep (with `layoutKey`): the default and the rows opened or closed against it; not the state while filtered. */
+  save(): { all: boolean; toggled: string[] } {
+    return { all: this.all, toggled: [...this.toggled] };
+  }
+
+  /** Puts back an open state `save` kept. */
+  restore(kept: { all: boolean; toggled: readonly string[] }) {
+    this.all = kept.all;
+    this.toggled.clear();
+    for (const id of kept.toggled) this.toggled.add(id);
+    this.changed();
+  }
+
   private changed() {
     this.state.version++;
     this.notify?.('tree');

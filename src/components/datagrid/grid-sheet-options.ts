@@ -15,6 +15,8 @@ export interface GridSheetOptions {
   groups?: boolean;
   /** Includes group summary items, group footers and the totals, except with selected rows. The default is `true`. */
   summaries?: boolean;
+  /** In a `TreeList`, includes the rows below closed rows too. Otherwise, only the rows that show open are included. The default is `false`. */
+  collapsedRows?: boolean;
   /** The rows per request when the data comes from a server. The default is the `exportPageSize` setting. */
   pageSize?: number;
   /** Called after each part arrives. */

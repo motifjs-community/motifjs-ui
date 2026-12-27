@@ -23,6 +23,10 @@ export interface PdfExportOptions<T = any> {
   margin?: PdfMargin;
   /** How far the rows of a group are indented from its group row, per level. The default is `0`. */
   indent?: number;
+  /** In a `TreeList`, how far the text of the tree column is indented per level. The default is 12 points. */
+  treeIndent?: number;
+  /** In a `TreeList`, draws the rows below closed rows too. Otherwise, only the rows that show open are drawn. The default is `false`. */
+  collapsedRows?: boolean;
   /** Repeats the header rows at the top of every page. The default is `true`. */
   repeatHeaders?: boolean;
   /**

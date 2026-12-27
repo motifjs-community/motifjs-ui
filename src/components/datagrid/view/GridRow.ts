@@ -577,7 +577,12 @@ export class GridRow<T> {
       const text = this.texts.get(field);
       if (text && col.lookup) this.drawLookup(cell, text, col);
       else {
-        if (text) {
+        const summary = model.nodeSummary(row, field);
+        mark(cell, 'data-node-summary', !!summary);
+        if (text && summary) {
+          this.dropValueCheck(cell, field);
+          this.write(field, text, summary.text, summary.value);
+        } else if (text) {
           const value = model.value(rowId, row, col);
           if (model.columns.showsCheck(field)) this.drawValueCheck(cell, text, col, value);
           else {

@@ -5,6 +5,8 @@ import type { StoredLayout } from './stored-layout';
 const PREFIX = 'motifx-ui:data-grid:';
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+/** A row key that comes back from JSON as it went in. */
+const isKey = (v: unknown): boolean => typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean';
 
 /**
  * A grid's layout, filters, search text and page size in `localStorage` (or the storage given) under its `layoutKey`.
@@ -36,6 +38,13 @@ export class LayoutStore {
       if (value.density === 'standard' || value.density === 'compact') kept.density = value.density;
       if (isObject(value.filterValue) && data.isFilterExpression(value.filterValue)) kept.filterValue = value.filterValue;
       if (typeof value.filterEnabled === 'boolean') kept.filterEnabled = value.filterEnabled;
+      const tree = value.tree;
+      if (isObject(tree) && typeof tree.all === 'boolean' && Array.isArray(tree.toggled)) kept.tree = { all: tree.all, toggled: tree.toggled.filter((id): id is string => typeof id === 'string') };
+      const sel = value.selection;
+      if (isObject(sel) && typeof sel.all === 'boolean' && Array.isArray(sel.keys) && Array.isArray(sel.except)) {
+        const filter = isObject(sel.filter) && data.isFilterExpression(sel.filter) ? sel.filter : null;
+        kept.selection = { all: sel.all, keys: sel.keys.filter(isKey), except: sel.except.filter(isKey), filter };
+      }
       return kept;
     } catch {
       return null;

@@ -8,7 +8,8 @@ import { writeSheet } from './write-sheet';
  * their summaries) with outline levels, the data rows in the grid's order with its filter, search and
  * grouping (every matching row, loaded in parts from a server), the group footers and the totals.
  * Numbers stay numbers with a number format created from the column's `Intl` format, dates stay dates,
- * yes/no cells are `TRUE` / `FALSE`, and lookup and list cells hold their text. Provide your own ExcelJS:
+ * yes/no cells are `TRUE` / `FALSE`, and lookup and list cells hold their text. A `TreeList`'s rows come in tree order,
+ * each with its level as its outline level and the indent of its tree column's text. Provide your own ExcelJS:
  * create the workbook and the worksheet, then save the workbook when the promise resolves with the cells written.
  *
  * @example
@@ -33,6 +34,7 @@ export function exportDataGrid<T = any>(options: ExcelExportOptions<T>): Promise
       headers: options.headers,
       groups: options.groups,
       summaries: options.summaries,
+      collapsedRows: options.collapsedRows,
       pageSize: options.pageSize,
       onProgress: options.onProgress,
       signal: options.signal,

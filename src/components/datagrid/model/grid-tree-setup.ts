@@ -1,4 +1,5 @@
 import type { data } from '@motifx-community/data';
+import type { TreeListNodeSummaryItem } from '../../treelist/tree-list-node-summary-item';
 import type { GridTreeFilterMode } from './grid-tree-filter-mode';
 
 /** How a grid whose rows are a tree (`TreeList`) reads them; given once, when the grid is created. */
@@ -28,6 +29,8 @@ export interface GridTreeSetup<T> {
    * rows given or the source; the grid reads its rows again after. Without it, rows do not move in the tree.
    */
   move?: (row: T, parent: T | undefined, before: T | undefined) => void | Promise<void>;
+  /** The summaries of the rows below a row, by column (`nodeSummary`); read as they show. */
+  nodeSummary?: () => readonly TreeListNodeSummaryItem<T>[] | null | undefined;
 }
 
 /** How a tree loads its rows on demand. */

@@ -15,6 +15,8 @@ import type { GridModel } from './GridModel';
 import type { GroupNode } from './group-node';
 import type { GroupView } from './GroupView';
 import type { PlacedItem } from './placed-item';
+import type { TreeNode } from './tree-node';
+import type { TreeSummaryCell } from './TreeSummaries';
 import { listSeparator } from './list-separator';
 
 /** A summary item with its value, as one cell shows it. */
@@ -28,7 +30,8 @@ type SheetRun = GridSheetOptions & { selected: boolean; rtl: boolean; widthOf: (
  * columns in display order. Rows in memory are taken as they are; a server's come in parts through
  * the data source (`loadRange`), so its own filter, search and sort apply. Cells read like the grid
  * shows them, unsaved edits included; new rows not saved yet are not data and stay out. Grouped,
- * the rows come in group order, every group open, and the CSV has a "Column: value" line per group.
+ * the rows come in group order, every group open, and the CSV has a "Column: value" line per group. A tree's rows come
+ * in tree order, those below closed rows only with `collapsedRows`; in a sheet each has its level.
  * The summaries come as the grid shows them: group footers after their rows, the totals last. With
  * bands, their titles come in rows above the columns' titles. Columns the width hides are exported.
  */
@@ -93,7 +96,7 @@ export class GridExport<T> {
     const fields = this.fields();
     const cols = fields.map((f) => model.columns.get(f));
     const { selected } = options;
-    const rows = await this.rows({ selected, pageSize: options.pageSize, onProgress: options.onProgress }, signal);
+    const rows = await this.rows({ selected, pageSize: options.pageSize, onProgress: options.onProgress, collapsedRows: options.collapsedRows }, signal);
     const view = !selected && options.groups !== false ? model.data.groupView() : null;
     const summaries = !selected && options.summaries !== false;
     await this.loadTexts(cols, view, rows);
@@ -103,6 +106,9 @@ export class GridExport<T> {
     const totalItems = summaries ? s.totalItems() : [];
     const nodes = view?.allGroups() ?? [];
     const levels = view ? model.groups.fields().length : 0;
+    const tree = !!model.tree;
+    const treeAt = tree ? fields.indexOf(model.treeField() ?? '') : -1;
+    let deepest = 0;
     const out: GridSheetRow<T>[] = [];
     const merges: GridSheetMerge[] = [];
     if (options.headers !== false) this.headerRows(fields, cols, out, merges);
@@ -133,13 +139,17 @@ export class GridExport<T> {
       closeGroups(i);
       for (; g < nodes.length && nodes[g].start <= i; g++) out.push(this.groupRow(nodes[g], fields, cols, rowItems));
       const rowId = model.rowIdOf(row);
+      const level = tree ? (model.data.treeNodeOf(row)?.level ?? 0) : levels;
+      if (level > deepest) deepest = level;
       out.push({
         rowType: 'data',
-        level: levels,
-        cells: cols.map((column) => {
-          const value = model.value(rowId, row, column);
-          const text = model.shownText(rowId, row, column, value);
-          return { value: typed(column, value, text), text, gridCell: { rowType: 'data', column, data: row, value } };
+        level,
+        cells: cols.map((column, j) => {
+          const summary = tree ? model.nodeSummary(row, column.field) : null;
+          const value = summary ? summary.value : model.value(rowId, row, column);
+          const text = summary ? summary.text : model.shownText(rowId, row, column, value);
+          const cell: GridSheetCell<T> = summary ? summaryCell(column, summary, row) : { value: typed(column, value, text), text, gridCell: { rowType: 'data', column, data: row, value } };
+          return j === treeAt && level > 0 ? { ...cell, indent: level } : cell;
         }),
       });
     });
@@ -159,9 +169,10 @@ export class GridExport<T> {
       rows: out,
       headerRows: options.headers !== false ? this.bandRows(fields).length + 1 : 0,
       merges,
-      groupLevels: levels,
+      groupLevels: tree ? deepest : levels,
       locale: formatter.locale,
       rtl: options.rtl,
+      tree: tree || undefined,
     };
   }
 
@@ -310,12 +321,18 @@ export class GridExport<T> {
     saveText(text, fileName, 'text/csv;charset=utf-8');
   }
 
-  private async rows(options: Pick<GridExportOptions, 'selected' | 'pageSize' | 'onProgress'>, signal: AbortSignal): Promise<T[]> {
+  private async rows(options: Pick<GridExportOptions, 'selected' | 'pageSize' | 'onProgress' | 'collapsedRows'>, signal: AbortSignal): Promise<T[]> {
     const { model } = this;
     const source = model.data.source;
     const sel = model.selection;
     const selected = !!options.selected;
     if (selected && (model.settings.get('selection') === 'none' || sel.empty)) return [];
+    const tree = model.tree ? model.data.treeView() : null;
+    if (tree) {
+      const rows = this.treeRows(tree.nodes, selected, !!options.collapsedRows);
+      options.onProgress?.(rows.length, rows.length);
+      return rows;
+    }
     const grouped = model.data.groupedRows();
     if (grouped) {
       const rows = selected ? grouped.filter((row) => sel.isSelected(model.selectId(row))) : [...grouped];
@@ -347,6 +364,23 @@ export class GridExport<T> {
     return out;
   }
 
+  /** A tree's rows in tree order (the rows it holds: on demand, those loaded); below closed rows only with `collapsed`. */
+  private treeRows(nodes: readonly TreeNode[], selected: boolean, collapsed: boolean): T[] {
+    const { model } = this;
+    const out: T[] = [];
+    // Nodes come each before the rows below it: a closed row hides the nodes after it while they are deeper.
+    let hiddenBelow = -1;
+    for (const node of nodes) {
+      if (hiddenBelow >= 0 && node.level > hiddenBelow) continue;
+      hiddenBelow = -1;
+      const row = model.rowOfTreeNode(node);
+      if (row === undefined) continue;
+      if (!selected || model.selection.isSelected(node.id)) out.push(row);
+      if (!collapsed && node.children.length && !model.treeShownOpen(node)) hiddenBelow = node.level;
+    }
+    return out;
+  }
+
   /** Selected rows that are loaded, when the key is not one field and the server cannot be asked for them. */
   private loadedSelected(): T[] {
     const { model } = this;
@@ -361,6 +395,15 @@ export class GridExport<T> {
 /** A summary item's name for `totalSummaryItemName`: its own, else `type_column`. */
 function nameOf(i: PlacedItem): string {
   return i.name ?? (i.field !== undefined ? `${i.type}_${i.field}` : i.type);
+}
+
+/** A tree row's node summary in a sheet: a number where its text is the number as written, a count without fractions; else its text. */
+function summaryCell<T>(column: GridColumn<T>, summary: TreeSummaryCell, row: T): GridSheetCell<T> {
+  const gridCell: GridExportCell<T> = { rowType: 'data', column, data: row, value: summary.value };
+  const number = typeof summary.value === 'number' && Number.isFinite(summary.value) && summary.plain && summary.type !== 'custom';
+  if (!number) return { value: summary.text || null, text: summary.text, gridCell };
+  if (summary.type === 'count') return { value: summary.value as number, text: summary.text, numberFormat: { maximumFractionDigits: 0 }, gridCell };
+  return { value: column.type === 'number' ? (summary.value as number) : summary.text || null, text: summary.text, gridCell };
 }
 
 /** What a data cell writes: numbers, dates and yes/no as values; lookups, lists and `format` functions as their text. */

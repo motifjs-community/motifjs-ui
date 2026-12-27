@@ -13,4 +13,8 @@ export interface StoredLayout extends GridLayout {
   searchText?: string;
   /** The rows per page the user chose. */
   pageSize?: number;
+  /** A tree's open rows: whether rows are open by default, and the ids of those opened or closed against it. */
+  tree?: { all: boolean; toggled: string[] };
+  /** A tree's selection: every row of `filter` but `except`, or the rows of `keys`. */
+  selection?: { all: boolean; keys: unknown[]; except: unknown[]; filter: data.FilterExpression | null };
 }

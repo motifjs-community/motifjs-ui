@@ -18,6 +18,8 @@ const DIGIT_WIDTH = 7;
 const MAX_WIDTH = 255;
 /** Excel's deepest outline. */
 const MAX_LEVEL = 7;
+/** Excel's largest indent of a cell's text. */
+const MAX_INDENT = 250;
 
 type RowType = TableSheetRow['rowType'];
 
@@ -107,6 +109,8 @@ function writeCell(excelCell: Cell, cell: TableSheetCell, rowType: RowType, inde
   const alignment: Partial<Alignment> = { ...excelCell.alignment, horizontal: align === 'center' ? 'center' : (align === 'end') !== rtl ? 'right' : 'left', vertical: 'top' };
   // A text of more lines, and the data cells of a column that wraps on screen: Excel sizes the row to them.
   if (typeof value === 'string' && (value.includes('\n') || (rowType === 'data' && col.wrap))) alignment.wrapText = true;
+  // A tree row's text sits in by its level (Excel indents from the side the text is aligned to).
+  if (cell.indent && cell.indent > 0) alignment.indent = Math.min(MAX_INDENT, cell.indent);
   excelCell.alignment = alignment;
   if (rowType !== 'data') return;
   if (typeof value === 'number' && writer.number) {

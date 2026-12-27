@@ -453,6 +453,7 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
             isRtl: () => isRtl(this),
           })
         : null;
+    if (model.treeLazy) model.treeRowsRead = () => this.loadOpenRows();
     this.rowDrag = new RowDrag<T>(model, this.body, {
       grid: this,
       ghost,
@@ -2578,6 +2579,38 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
   /** A tree: rows were opened or closed by the user or by code (`TreeList` keeps `expandedKeys` in step). */
   protected treeToggled(): void {}
 
+  /** A tree: its node summaries changed (`nodeSummary`); the cells work them out again. */
+  protected treeSummariesChanged() {
+    this.model.treeSummaries?.changed();
+  }
+
+  /** A tree: puts back the open rows `layoutKey` kept. Returns whether there were any. */
+  protected restoreKeptTree(): boolean {
+    return this.model.restoreKeptTree();
+  }
+
+  /**
+   * A tree read on demand, after its rows were read: the rows that are open (`expandedKeys`, a kept layout) and show,
+   * whose rows below are still to load, load them; the rows below those load when they have come.
+   */
+  private loadOpenRows() {
+    const { model } = this;
+    const tree = model.tree;
+    const view = model.data.treeView();
+    if (!tree || !view || this.isDisposed) return;
+    untracked(() => {
+      const shows = (node: TreeNode) => {
+        for (let p = node.parent; p; p = p.parent) if (!model.treeShownOpen(p)) return false;
+        return true;
+      };
+      for (const node of view.nodes) {
+        if (!tree.isOpen(node.id) || !model.treeNeedsLoad(node) || !model.treeCanOpen(node) || tree.isLoading(node.id) || tree.failure(node.id) !== undefined || !shows(node)) continue;
+        const row = model.rowOfTreeNode(node);
+        if (row !== undefined) void this.loadTreeNode(node, row, model.data.source.adapter.keyOf(row), false);
+      }
+    });
+  }
+
   /** A tree: opens or closes the rows below a row, telling it before (it can be canceled) and after. */
   private toggleTreeNode(node: TreeNode, open: boolean): boolean {
     const { model } = this;
@@ -2600,9 +2633,9 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
 
   /**
    * A tree: loads the rows below a row that opens, showing it open and busy meanwhile; then they show and `onRowExpanded`
-   * comes. A failure closes the row again, marks it and says so (`onDataErrorOccurred`); opening it again tries again.
+   * comes (`told`; not for a row that was open already). A failure closes the row again, marks it and says so (`onDataErrorOccurred`); opening it again tries again.
    */
-  private async loadTreeNode(node: TreeNode, row: T, key: unknown) {
+  private async loadTreeNode(node: TreeNode, row: T, key: unknown, told = true) {
     const { model } = this;
     const tree = model.tree!;
     const lazy = model.treeLazy!;
@@ -2637,7 +2670,7 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
       model.selection.setRows(below, true);
     }
     this.treeToggled();
-    model.events.rowExpanded.fire({ kind: 'node', key, row });
+    if (told) model.events.rowExpanded.fire({ kind: 'node', key, row });
   }
 
   /**

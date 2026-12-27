@@ -10,7 +10,7 @@ export const ROW_LOOK: ReadonlySet<string> = new Set([
 
 export const ROW_CELLS: ReadonlySet<string> = new Set([
   'columns', 'search', 'selection', 'settings', 'rowDrag', 'details', 'adaptive', 'texts',
-  'grid.edits', 'grid.measured', 'grid.version',
+  'grid.edits', 'grid.measured', 'grid.version', 'treeSummary',
 ]);
 
 export const ROW_RANGES: ReadonlySet<string> = new Set([

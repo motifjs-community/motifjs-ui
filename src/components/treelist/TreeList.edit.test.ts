@@ -123,12 +123,13 @@ describe('TreeList editing', () => {
     const server = new data.ArrayAdapter<Item, number>({ data: flat(), key: 'id' });
     const list = make({ rows: undefined, dataSource: new data.DataSource<Item, number>({ adapter: server }) });
     await settle();
-    expect(names(list)).toEqual(['Root A', 'Root B']);
+    // Every row is open: each level loads when the one above has come.
+    expect(names(list)).toEqual(['Root A', 'A one', 'A one one', 'Root B']);
     await list.addChildRow(4, { id: 10, name: 'B new' });
     await list.saveChanges();
     await settle();
     expect(server.rows.find((r) => r.id === 10)?.parentId).toBe(4);
-    expect(names(list)).toEqual(['Root A', 'Root B', 'B new']);
+    expect(names(list)).toEqual(['Root A', 'A one', 'A one one', 'Root B', 'B new']);
     await list.dispose();
   });
 });

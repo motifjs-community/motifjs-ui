@@ -146,11 +146,11 @@ describe('TreeList on demand', () => {
     await settle();
     expect(names(list)).toEqual(['Root A', 'A one', 'A one one', 'Root B']);
     expect(filters).toHaveLength(3);
-    // Loading again drops what loaded, and reads the roots again.
+    // Loading again drops what loaded and reads it again: the roots, then the rows below the open rows.
     list.reloadRows();
     await settle();
-    expect(names(list)).toEqual(['Root A', 'Root B']);
-    expect(filters).toHaveLength(4);
+    expect(names(list)).toEqual(['Root A', 'A one', 'A one one', 'Root B']);
+    expect(filters).toHaveLength(6);
     await list.dispose();
   });
 

@@ -1,7 +1,9 @@
 import { ApiTable, Code, Example, Rich, Section } from '../../shared/doc';
 import { sources } from '../../shared/sources';
+import BudgetTree from './examples/BudgetTree';
 import DragTree from './examples/DragTree';
 import EditTree from './examples/EditTree';
+import ExportTree from './examples/ExportTree';
 import Filtering from './examples/Filtering';
 import Folders from './examples/Folders';
 import LargeTree from './examples/LargeTree';
@@ -20,12 +22,14 @@ const PROPS = [
   ['rootValue', '`unknown`', '—', 'Flat rows: the parent key of the roots, besides `null` and `undefined`.'],
   ['loadChildren', '`(row) => T[] | Promise<T[]>`', '—', 'Loads the rows right below a row the first time it opens.'],
   ['hasChildrenField', '`ItemField<T>`', "`'hasChildren'`", 'On demand: whether a row has rows below it before they load. `false` means none, so the row has no arrow. A row that does not say keeps its arrow until it opens empty.'],
-  ['autoExpandAll', '`boolean`', '`false`', 'Opens every row at the start.'],
-  ['expandedKeys', '`Bind<unknown[]>`', '`[]`', 'The open rows. `onRowExpanded` and `onRowCollapsed` report the rows the user opens and closes.'],
+  ['autoExpandAll', '`boolean`', '`false`', 'Opens every row at the start. Rows read on demand then load level by level.'],
+  ['expandedKeys', '`Bind<unknown[]>`', '`[]`', 'The open rows. `onRowExpanded` and `onRowCollapsed` report the rows the user opens and closes. An open row read on demand loads the rows below it once it shows.'],
   ['filterMode', "`Bind<'withAncestors' | 'fullBranch' | 'matchOnly'>`", "`'withAncestors'`", 'How filtered rows show: with the rows above them, also with every row below a row that matches, or the matches alone as a flat list.'],
   ['treeColumn', '`string`', 'the first visible column', 'The column that shows the indent and the arrow.'],
   ['rowDragging', 'see DataGrid', '—', 'With `allowReordering`, a row is dragged beside other rows; with `allowDropInsideItem`, onto a row too. The list moves the row in the data itself: `onReorder` is not raised.'],
   ['recursiveSelection', '`Bind<boolean>`', '`false`', 'With `selection: \'multiple\'`: selecting a row selects every row below it, and a row is selected while every row below it is. A row with some of them selected shows a mixed check box.'],
+  ['nodeSummary', '`Bind<TreeListNodeSummaryItem[]>`', '`[]`', 'Summaries of the rows below a row: each item\'s `column` shows, in every row with rows below it, their `summaryType` (`sum`, `count`, `min`, `max`, `avg` or `custom` with `calculate(rows, row)`) in place of the row\'s own value, read only. `leavesOnly` counts the rows with nothing below them; `valueField` reads the value from a field of the row; `displayFormat` and `customizeText` write the text.'],
+  ['layoutKey', '`string`', '—', 'As in a DataGrid (the columns, the sort, the filters, the search), and the open rows and the selection too.'],
   ['deleteMode', "`Bind<'cascade' | 'restrict'>`", "`'cascade'`", 'Deleting a row deletes the rows below it too, or, with `restrict`, a row with rows below it is not deleted: its delete action is off.'],
   ['every other DataGrid prop', 'see DataGrid', '', 'Columns, editing, selection, filters, search, summaries, export and scrolling work as in a DataGrid. Grouping is off.'],
 ];
@@ -34,13 +38,14 @@ const METHODS = [
   ['expandRow(key), collapseRow(key)', '`boolean`', 'Opens or closes a row. Returns whether it changed: a row with nothing below it does not open. The cancelable events run.'],
   ['isRowExpanded(key)', '`boolean`', 'Whether the rows below the row show. Reactive.'],
   ['expandAll(), collapseAll()', '`void`', 'Opens or closes every row, with no event per row.'],
-  ['reloadRows()', '`void`', 'On demand: drops every row that loaded, the roots of a source too, and reads them again.'],
+  ['reloadRows()', '`void`', 'On demand: drops every row that loaded, the roots of a source too, and reads them again, the rows below the open rows as well.'],
   ['getNode(key)', '`TreeListNode | null`', 'The row and where it stands: `{ key, row, level, parentKey, childKeys, hasChildren, expanded }`.'],
   ['getSelectedRowKeys(mode?)', '`unknown[]`', 'The keys of the selected rows: `all` (the default), `leavesOnly` those with no rows below them, or `excludeRecursive` the tops of the selected branches.'],
   ['addChildRow(parentKey, values?)', '`Promise<boolean>`', 'Opens the row and adds a new row below it, its `parentField` written. Saved, the row goes into the given rows (the parent\'s `children` for nested rows) or to the source.'],
   ['moveNode(key, parentKey, index?)', '`Promise<boolean>`', 'Moves a row below the row with `parentKey` (`null`: a root), at `index` among the rows beside it there (last when not given), as a drop does. A row does not go into its own branch.'],
   ['deleteRow(row), deleteRows(rows)', '`Promise<boolean>`', 'As in a DataGrid, with `deleteMode`: the rows below go too, or a row with rows below it stays.'],
-  ['every other DataGrid method', 'see DataGrid', 'Editing, selection, focus, export and the rest.'],
+  ['exportSheet(options), exportCsv(options), exportRows(options)', 'see DataGrid', 'The rows in tree order: those that show open, or every row with `collapsedRows: true`. In a sheet a row has its level, and the cell of the tree column has it as `indent`.'],
+  ['every other DataGrid method', 'see DataGrid', 'Editing, selection, focus and the rest.'],
 ];
 
 const EVENTS = [
@@ -72,6 +77,7 @@ const HOOKS = [
   ['.mx-data-grid__tree', 'The indent and the arrow, at the start of the tree column\'s cell, with `--_level`.'],
   ['.mx-data-grid__tree-toggle', 'The arrow. `data-leaf` on a row with nothing below it (the arrow keeps its room).'],
   ['.mx-data-grid__tree-spinner, .mx-data-grid__tree-error', 'In place of the arrow while the rows below load, or when they failed to (pressing it tries again).'],
+  ['[data-node-summary]', 'On a cell that shows the summary of the rows below its row (`nodeSummary`).'],
 ];
 
 const TOKENS = [
@@ -156,6 +162,27 @@ import { TreeList } from '@motifx-community/ui';
         </Example>
       </Section>
 
+      <Section anchor="summaries" title="Summaries of branches">
+        <p>
+          <Rich text="`nodeSummary` shows, in a column of every row with rows below it, a summary of those rows: `sum` (the default), `count`, `min`, `max`, `avg`, or `custom` with `calculate(rows, row)`. It takes the place of the row's own value, and the cell is read only. `leavesOnly` counts only the rows with nothing below them, as the task count here does. Only the rows the list holds count: those the filter leaves, and on demand those that have loaded; `valueField` reads a value a server worked out from a field of the row instead. Edits count as soon as they are made. The totals row (`summary`) works as in a DataGrid." />
+        </p>
+        <Example files={code('BudgetTree.tsx', 'budget.ts')} stack>
+          <BudgetTree />
+        </Example>
+      </Section>
+
+      <Section anchor="export" title="Export and saved layout">
+        <p>
+          <Rich text="Excel and PDF take the rows in tree order. In Excel each row has its level as its outline level, so the branches fold, and the text of the tree column is indented by level; in PDF it is indented by `treeIndent` per level. The rows below closed rows are left out unless `collapsedRows` is `true`. Summaries of branches are written as numbers where they read as the column's values." />
+        </p>
+        <p>
+          <Rich text="With `layoutKey`, the open rows and the selection are saved with the columns, the sort, the filters and the search, and come back when the list is created again: open and close rows here, then reload the page." />
+        </p>
+        <Example files={code('ExportTree.tsx', 'budget.ts')} stack>
+          <ExportTree />
+        </Example>
+      </Section>
+
       <Section anchor="on-demand" title="Loading on demand">
         <p>
           <Rich text="`loadChildren` loads the rows below a row the first time it opens. The row shows busy meanwhile. If loading fails, the row is marked, `onDataErrorOccurred` comes, and opening it again tries again (“Shared” fails once in this example). `hasChildren: false` marks a row with nothing below it; a folder that does not say keeps its arrow until it opens empty." />
@@ -164,7 +191,7 @@ import { TreeList } from '@motifx-community/ui';
           <LoadChildren />
         </Example>
         <p>
-          <Rich text="A `dataSource` whose `loadMode` is not `all` is read on demand: the roots first (`parentField` blank, or `rootValue`), then the rows whose `parentField` is a row's key, the first time it opens. This server holds 10,010 rows and answers after 400 ms. `reloadRows()` drops what loaded and reads the roots again." />
+          <Rich text="A `dataSource` whose `loadMode` is not `all` is read on demand: the roots first (`parentField` blank, or `rootValue`), then the rows whose `parentField` is a row's key, the first time it opens. This server holds 10,010 rows and answers after 400 ms. `reloadRows()` drops what loaded and reads it again: the roots, then the rows below the open rows. Rows that are open already (`expandedKeys`, `autoExpandAll`, a saved layout) load their rows below once they show, level by level." />
         </p>
         <Example files={code('ServerTree.tsx')} stack>
           <ServerTree />

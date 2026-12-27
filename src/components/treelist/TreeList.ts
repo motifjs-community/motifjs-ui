@@ -9,6 +9,7 @@ import type { GridRowReorderingEventArgs } from '../datagrid/grid-row-reordering
 import type { GridTreeLazy, GridTreeSetup } from '../datagrid/model/grid-tree-setup';
 import { readItemField } from '../../parts/list/read-item-field';
 import type { TreeListNode } from './tree-list-node';
+import type { TreeListNodeSummaryItem } from './tree-list-node-summary-item';
 import type { TreeListDeleteMode } from './tree-list-delete-mode';
 import type { TreeListFilterMode } from './tree-list-filter-mode';
 import type { TreeListProps } from './tree-list-props';
@@ -33,6 +34,9 @@ export class TreeList<T = any> extends DataGrid<T> {
     if (own.filterMode !== undefined) this.bindProperty('filterMode', own.filterMode);
     if (own.recursiveSelection !== undefined) this.bindProperty('recursiveSelection', own.recursiveSelection);
     if (own.deleteMode !== undefined) this.bindProperty('deleteMode', own.deleteMode);
+    if (own.nodeSummary !== undefined) this.bindProperty('nodeSummary', own.nodeSummary);
+    // A kept layout's open rows come after `expandedKeys`, as its columns and filters come after theirs.
+    if (this.restoreKeptTree()) this.treeToggled();
     this.started = true;
   }
 
@@ -136,6 +140,14 @@ export class TreeList<T = any> extends DataGrid<T> {
     return actions;
   }
 
+  /** The summaries of the rows below a row, each shown in its column of the rows that have rows below them. */
+  get nodeSummary(): readonly TreeListNodeSummaryItem<T>[] {
+    return this.peekProperty<readonly TreeListNodeSummaryItem<T>[]>('nodeSummary') ?? [];
+  }
+  set nodeSummary(value: Bind<readonly TreeListNodeSummaryItem<T>[]>) {
+    this.assignProperty('nodeSummary', value);
+  }
+
   /** Selecting a row selects the rows below it; a row is selected while every row below it is, and mixed while some are. */
   get recursiveSelection(): boolean {
     return !!this.peekProperty<boolean>('recursiveSelection');
@@ -200,7 +212,7 @@ export class TreeList<T = any> extends DataGrid<T> {
 
   /**
    * Rows that load on demand (`loadChildren`, a `dataSource` read on demand) load again: every row that loaded is
-   * dropped, the roots of a source too, and the open rows close where their rows below are gone.
+   * dropped, the roots of a source too, and they are read again, the rows below the open rows as well.
    */
   reloadRows(): void {
     this.reloadTree();
@@ -314,6 +326,7 @@ export class TreeList<T = any> extends DataGrid<T> {
       // Read when the rows load, long after the constructor: the property holds it by then.
       filterMode: () => this.filterMode,
       recursiveSelection: () => this.recursiveSelection,
+      nodeSummary: () => this.nodeSummary,
       writes: remote?.adapter as data.DataAdapter<T, unknown> | undefined,
       rows: (list) => {
         givenRows = list;
@@ -437,6 +450,7 @@ export class TreeList<T = any> extends DataGrid<T> {
     if (name === 'filterMode' && this.started && untracked(() => this.rowsFiltered)) this.refreshTreeRows();
     // The delete action of a row with rows below it goes on or off.
     if (name === 'deleteMode' && this.started) this.refreshActions();
+    if (name === 'nodeSummary') this.treeSummariesChanged();
   }
 
   protected override treeToggled(): void {

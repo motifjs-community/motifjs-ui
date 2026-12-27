@@ -25,4 +25,9 @@ export interface GridSheet<T = any> extends TableSheet<GridSheetCell<T>, GridShe
   readonly locale: string;
   /** Indicates that the grid lays out right to left. */
   readonly rtl: boolean;
+  /**
+   * Indicates the rows of a tree (`TreeList`): a row's `level` is its level in the tree, and its cell of the tree column
+   * has it as `indent`.
+   */
+  readonly tree?: boolean;
 }

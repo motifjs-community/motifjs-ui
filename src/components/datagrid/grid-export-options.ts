@@ -31,6 +31,8 @@ export interface GridExportOptions {
    * `selected`. The default is `true`.
    */
   summaries?: boolean;
+  /** In a `TreeList`, includes the rows below closed rows too. Otherwise, only the rows that show open are included. The default is `false`. */
+  collapsedRows?: boolean;
   /** For CSV, adds a first line of column titles. The default is `true`. */
   headers?: boolean;
   /** For CSV, starts with a byte order mark so that spreadsheets read UTF-8. The default is `true`. */

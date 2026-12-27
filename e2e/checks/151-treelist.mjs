@@ -199,4 +199,72 @@ export default async function ({ page, base, check, axeSource, box }) {
   await page.waitForTimeout(100);
   check('right to left, Left opens', (await rowOf(org, 'Mert Kaya').getAttribute('aria-expanded')) === 'true');
   await page.evaluate(() => document.documentElement.removeAttribute('dir'));
+
+  // The saved layout of the export example starts empty.
+  const KEPT = 'motifx-ui:data-grid:docs-treelist-budget';
+  await page.evaluate((key) => localStorage.removeItem(key), KEPT);
+  await page.reload({ waitUntil: 'load' });
+  const budget = page.locator('.tl-budget');
+  await budget.scrollIntoViewIfNeeded();
+  await rowOf(budget, 'Website relaunch').waitFor();
+  const cellOf = (list, name, field) => rowOf(list, name).locator(`[data-field="${field}"]`);
+  check(
+    'a branch shows the sum of the rows below it',
+    (await cellOf(budget, 'Website relaunch', 'cost').textContent()) === '€20,320' && (await cellOf(budget, 'Design', 'hours').textContent()) === '120' && (await cellOf(budget, 'Website relaunch', 'cost').getAttribute('data-node-summary')) === '',
+    await cellOf(budget, 'Website relaunch', 'cost').textContent(),
+  );
+  check('leavesOnly counts the tasks at the bottom', (await cellOf(budget, 'Website relaunch', 'owner').textContent()) === '7 tasks' && (await cellOf(budget, 'Support desk', 'owner').textContent()) === '3 tasks');
+  // "Launch" alone: "Website relaunch" has it too.
+  await cellOf(budget, /^Launch$/, 'cost').dblclick();
+  await page.waitForTimeout(150);
+  await page.keyboard.press('Control+A');
+  await page.keyboard.type('1960');
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(300);
+  check('an edit reaches the sums above it', (await cellOf(budget, 'Website relaunch', 'cost').textContent()) === '€21,320', await cellOf(budget, 'Website relaunch', 'cost').textContent());
+  await cellOf(budget, 'Design', 'cost').dblclick();
+  await page.waitForTimeout(150);
+  check('a sum is read only', (await budget.locator('.mx-data-grid__editor, [data-editing] input').count()) === 0);
+
+  const exporting = page.locator('.tl-export');
+  await exporting.scrollIntoViewIfNeeded();
+  const { default: ExcelJS } = await import('exceljs');
+  const xlsx = async () => {
+    await exporting.locator('.mx-data-grid__export').click();
+    const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('menuitem', { name: 'Export all data to Excel' }).click()]);
+    const workbook = new ExcelJS.Workbook();
+    await workbook.xlsx.readFile(await file.path());
+    const ws = workbook.worksheets[0];
+    const out = [];
+    ws.eachRow((r, n) => {
+      if (n > 1) out.push(`${r.outlineLevel ?? 0}:${r.getCell(1).value}:${r.getCell(1).alignment?.indent ?? 0}`);
+    });
+    return { out, cost: ws.getCell(2, 4).value };
+  };
+  const open = await xlsx();
+  check(
+    'Excel takes the rows that show, in tree order, with levels and the tree column indented',
+    open.out.join() === '0:Website relaunch:0,1:Design:1,2:Research:2,2:Wireframes:2,2:Visual design:2,1:Build:1,1:Launch:1,0:Support desk:0' && open.cost === 20320,
+    `${open.out.join(' | ')} · ${open.cost}`,
+  );
+  await page.locator('.tl-export-closed').click();
+  const all = await xlsx();
+  check('with the closed rows, every row is written', all.out.length === 15 && all.out.includes('2:Pages:2') && all.out.includes('2:Writing:2'), all.out.join(' | '));
+  await exporting.locator('.mx-data-grid__export').click();
+  const [pdf] = await Promise.all([page.waitForEvent('download'), page.getByRole('menuitem', { name: 'Export all data to PDF' }).click()]);
+  check('PDF saves the tree', pdf.suggestedFilename() === 'Budget.pdf');
+
+  await rowOf(exporting, 'Build').locator('.mx-data-grid__tree-toggle').click();
+  await rowOf(exporting, 'Design').locator('.mx-data-grid__tree-toggle').click();
+  await rowOf(exporting, 'Support desk').locator('[data-field="hours"]').click();
+  await page.waitForTimeout(300);
+  await page.reload({ waitUntil: 'load' });
+  const again = page.locator('.tl-export');
+  await again.scrollIntoViewIfNeeded();
+  await rowOf(again, 'Website relaunch').waitFor();
+  check(
+    'layoutKey brings the open rows back after a reload',
+    (await rowOf(again, 'Build').getAttribute('aria-expanded')) === 'true' && (await rowOf(again, 'Design').getAttribute('aria-expanded')) === 'false' && (await rowOf(again, 'Pages').count()) === 1,
+  );
+  await page.evaluate((key) => localStorage.removeItem(key), KEPT);
 }

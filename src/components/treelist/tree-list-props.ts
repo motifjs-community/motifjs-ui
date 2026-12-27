@@ -5,6 +5,7 @@ import type { GridRowReorderingEventArgs } from '../datagrid/grid-row-reordering
 import type { ItemField } from '../../parts/list/item-field';
 import type { TreeListDeleteMode } from './tree-list-delete-mode';
 import type { TreeListFilterMode } from './tree-list-filter-mode';
+import type { TreeListNodeSummaryItem } from './tree-list-node-summary-item';
 
 /**
  * A `TreeList`'s props: every `DataGrid` prop (columns, editing, selection, filters, export …) but grouping, and how its
@@ -32,9 +33,12 @@ export interface TreeListProps<T> extends DataGridProps<T> {
    * `onDataErrorOccurred`, and opening it again tries again.
    */
   loadChildren?: (row: T) => readonly T[] | Promise<readonly T[]>;
-  /** Opens every row at the start. The default is `false`. */
+  /** Opens every row at the start. Rows read on demand then load level by level. The default is `false`. */
   autoExpandAll?: boolean;
-  /** The keys of the open rows. Rows opened and closed by the user show in it, and in `onRowExpanded` / `onRowCollapsed`. */
+  /**
+   * The keys of the open rows. Rows opened and closed by the user show in it, and in `onRowExpanded` / `onRowCollapsed`.
+   * Rows read on demand that are open load their rows below once they show.
+   */
   expandedKeys?: Bind<readonly unknown[]>;
   /**
    * How filtered rows show (filters, the search, the header filter): `withAncestors` (the default) the rows that match
@@ -49,6 +53,11 @@ export interface TreeListProps<T> extends DataGridProps<T> {
   recursiveSelection?: Bind<boolean>;
   /** What deleting a row with rows below it does: `cascade` (the default) deletes them too, `restrict` deletes none of it. */
   deleteMode?: Bind<TreeListDeleteMode>;
+  /**
+   * Summaries of the rows below a row: each item names a column, whose cell in every row with rows below it shows the
+   * sum, count, minimum, maximum, average or a value of your own of those rows, in place of the row's own value.
+   */
+  nodeSummary?: Bind<readonly TreeListNodeSummaryItem<T>[]>;
   /** The column that shows the tree: the indent and the arrow. The default is the first visible column. */
   treeColumn?: string;
   /**

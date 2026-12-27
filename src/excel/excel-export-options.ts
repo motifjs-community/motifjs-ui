@@ -41,10 +41,12 @@ export interface ExcelExportOptions<T = any> {
   /** While grouped, writes a row per group ("Column: value") before its rows. The default is `true`. */
   groups?: boolean;
   /**
-   * Lets the rows of a group be collapsed in Excel, with outline levels by group (at most 7, Excel's limit).
-   * The default is `true`.
+   * Lets the rows of a group be collapsed in Excel, with outline levels by group (at most 7, Excel's limit). A
+   * `TreeList`'s rows have their level in the tree, and its tree column's text is indented by it. The default is `true`.
    */
   outline?: boolean;
+  /** In a `TreeList`, writes the rows below closed rows too. Otherwise, only the rows that show open are written. The default is `false`. */
+  collapsedRows?: boolean;
   /**
    * Writes group summary items, group footers and the row of totals, as the grid shows them. This does not apply to
    * selected rows. The default is `true`.

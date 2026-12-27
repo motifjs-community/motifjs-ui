@@ -58,6 +58,7 @@ import { RowSelection } from './RowSelection';
 import { CellRanges } from './CellRanges';
 import { sameValue } from '../../../parts/table/same-value';
 import { Switches } from './Switches';
+import { TreeSummaries, type TreeSummaryCell } from './TreeSummaries';
 import { givenList, givenValue } from '../../../core/given-field';
 import { readField } from './read-field';
 
@@ -175,6 +176,8 @@ export class GridModel<T> {
   readonly groups: GridGroups<T>;
   /** A tree (`TreeList`): which of its rows are open; `null` for plain rows. */
   readonly tree: GridTree | null;
+  /** A tree: the summaries of the rows below a row (`nodeSummary`). */
+  readonly treeSummaries: TreeSummaries<T> | null;
   private readonly treeSetup: GridTreeSetup<T> | null;
   /** The summary items, their values and texts. */
   readonly summaries: GridSummaries<T>;
@@ -214,6 +217,12 @@ export class GridModel<T> {
   private readonly removing = new Set<string>();
   /** Where the layout and the filters are kept (`layoutKey`). */
   private readonly store: LayoutStore | null;
+  /** What `layoutKey` kept, read at the start. */
+  private readonly kept: StoredLayout | null;
+  /** A tree: its open rows and selection are kept after this turn. */
+  private keepQueued = false;
+  /** A tree read on demand: called when its rows were read (the open rows still to load load then). */
+  treeRowsRead: (() => void) | null = null;
   /** Work a row waits for before it is sent: an async `setCellValue`, a lookup key being checked. */
   private readonly settling = new Map<string, Set<Promise<unknown>>>();
   /** Cells waiting for their `setCellValue`, by row id. */
@@ -245,10 +254,12 @@ export class GridModel<T> {
   ) {
     this.treeSetup = treeSetup;
     this.tree = treeSetup ? new GridTree(treeSetup.autoExpandAll) : null;
+    this.treeSummaries = treeSetup?.nodeSummary ? new TreeSummaries<T>(this, treeSetup.nodeSummary) : null;
     this.settings = new Switches<GridSettings>(Object.keys(DEFAULT_SETTINGS) as (keyof GridSettings)[], DEFAULT_SETTINGS, props.settings ?? {});
     this.settings.changed = (name, value, previous) => this.events.tell(this.events.optionChanged, () => ({ name, value, previous }));
     this.store = props.layoutKey ? new LayoutStore(props.layoutKey, props.layoutStorage) : null;
-    const stored = this.settings.get('saveLayout') ? this.store?.read() : null;
+    const stored = this.settings.get('saveLayout') ? (this.store?.read() ?? null) : null;
+    this.kept = stored;
     const layout = stored ?? props.layout;
     this.state.density = layout?.density ?? null;
     this.columns = new ColumnModel(props.columns, layout, this.settings);
@@ -261,6 +272,7 @@ export class GridModel<T> {
     const sort = (layout?.sort ?? props.sort ?? []).filter((s) => this.columns.defs.has(s.field) && !this.groups.isGrouped(s.field));
     this.state.sort = sort.map((s) => ({ ...s }));
     this.stateChanged('sort');
+    if (this.treeSummaries) this.columns.lockedCell = (field, row) => !!this.nodeSummary(row, field);
     this.columns.statusWanted = () => this.stats.changed > 0 || this.stats.failed > 0 || this.state.added > (this.emptyPinAt() >= 0 ? 1 : 0);
     this.columns.actionsWanted = () => props.actions !== undefined;
     this.columns.actionsInRow = () => this.actionSets.inRow();
@@ -307,13 +319,18 @@ export class GridModel<T> {
     const tell = (name: string) => this.notices.tell(name);
     for (const part of [this.columns, this.settings, this.selection, this.cellRanges, this.filters, this.search, this.groups, this.summaries, this.details, this.adaptive, this.actionSets, this.rowDrag]) part.notify = tell;
     if (this.tree) {
-      this.tree.notify = tell;
+      this.tree.notify = (name) => {
+        tell(name);
+        this.treeChanged();
+      };
       this.selection.spread = (changed) => this.spreadSelection(changed);
     }
+    if (this.treeSummaries) this.treeSummaries.notify = tell;
     const searchText = stored ? stored.searchText : read(props.searchText);
     if (searchText) this.search.start(searchText);
     if (stored?.pageSize !== undefined) this.chosenPageSize = stored.pageSize;
     this.connect();
+    if (this.tree) this.startKeepingTree(stored);
     this.state.activeField = this.columns.visibleData()[0] ?? '';
     this.stateChanged('activeField');
     this.lastLayout = this.layout;
@@ -399,6 +416,7 @@ export class GridModel<T> {
     this.dataSubscriptions.push(
       source.onChanged((e) => {
         if (e.reason === 'failed' && source.error) events.tell(events.dataErrorOccurred, () => ({ error: source.error!, operation: 'load' as const }));
+        if (e.reason === 'loaded' && setup?.lazy) this.treeRowsRead?.();
       }),
       tracker.onSaving((e) => {
         if (!events.ask(events.saving, () => ({ changes: e.changes, cancel: false }))) {
@@ -1155,8 +1173,15 @@ export class GridModel<T> {
     return !!rowId && !!this.busyCells.get(rowId)?.has(field);
   }
 
-  /** The text a cell shows (copy, export): a lookup's text (its key while that is not known), else the formatted value. */
+  /** A tree: the summary of the rows below a row that its cell of this column shows (`nodeSummary`); `null` when it shows its own value. Reactive. */
+  nodeSummary(row: T | undefined, field: string): TreeSummaryCell | null {
+    return this.treeSummaries && row !== undefined ? this.treeSummaries.cell(row, field) : null;
+  }
+
+  /** The text a cell shows (copy, export): a row's node summary, a lookup's text (its key while that is not known), else the formatted value. */
   shownText(rowId: string | undefined, row: T, col: GridColumn<T>, value: unknown = this.value(rowId, row, col)): string {
+    const summary = this.nodeSummary(row, col.field);
+    if (summary) return summary.text;
     if (!col.lookup) return this.formatter.text(col, row, value);
     const look = this.lookups.cell(col, row, value, this.isChanged(rowId, col.field));
     if (look.state !== 'loading') return look.text;
@@ -2029,6 +2054,43 @@ export class GridModel<T> {
     this.onLayoutChange?.(this.layout);
   }
 
+  /**
+   * A tree with `layoutKey`: the selection kept is put back, and its open rows and selection are kept as they change.
+   * The open rows kept are put back by `restoreKeptTree()` (`TreeList` calls it after `expandedKeys`).
+   */
+  private startKeepingTree(stored: StoredLayout | null) {
+    if (!this.store) return;
+    const sel = stored?.selection;
+    if (sel && this.settings.get('selection') !== 'none') {
+      const adapter = this.data.source.adapter;
+      const ids = (keys: readonly unknown[]) => new Map(keys.map((k) => [adapter.keyString(k), k] as [string, unknown]));
+      this.selection.restore({ all: sel.all, keys: ids(sel.keys), except: ids(sel.except), filter: this.reviveExpression(sel.filter), anchor: -1 });
+    }
+    this.selection.onChanged(() => this.keepSoon());
+  }
+
+  /** A tree: puts back the open rows `layoutKey` kept. Returns whether there were any. */
+  restoreKeptTree(): boolean {
+    const kept = this.kept?.tree;
+    if (!kept || !this.tree || !this.store) return false;
+    this.keepActiveRow(() => this.tree!.restore(kept));
+    return true;
+  }
+
+  /** A tree: rows opened or closed; with `layoutKey`, they are kept. */
+  private treeChanged() {
+    if (this.store) this.keepSoon();
+  }
+
+  private keepSoon() {
+    if (this.keepQueued) return;
+    this.keepQueued = true;
+    queueMicrotask(() => {
+      this.keepQueued = false;
+      if (!this.life.over) this.keepLayout();
+    });
+  }
+
   /** With `layoutKey` (and `saveLayout` on): the layout and the filters go into the browser's storage. */
   keepLayout() {
     this.lastLayout = this.layout;
@@ -2044,6 +2106,10 @@ export class GridModel<T> {
         searchText: this.search.state.applied,
       };
       if (this.chosenPageSize !== null) kept.pageSize = this.chosenPageSize;
+      if (this.tree) {
+        kept.tree = this.tree.save();
+        if (this.settings.get('selection') !== 'none') kept.selection = this.selection.snapshot();
+      }
       store.write(kept);
     });
   }

@@ -89,6 +89,8 @@ export class ColumnModel<T> {
 
   /** Whether something besides editing needs the status column (unsaved changes made in code). */
   statusWanted: () => boolean = () => false;
+  /** A cell that cannot be edited whatever the column says (a tree row's node summary). */
+  lockedCell: ((field: string, row: T) => boolean) | null = null;
   /** Whether the grid has row actions to show. */
   actionsWanted: () => boolean = () => false;
   /** Whether some action sits in the row (not in a bar). */
@@ -280,6 +282,7 @@ export class ColumnModel<T> {
 
   /** Whether a cell can be edited in `row`: the column's own value or row function, else the grid's setting (columns with a `value` reader only when they say so). */
   canEdit(field: string, row: T): boolean {
+    if (this.lockedCell && untracked(() => this.lockedCell!(field, row))) return false;
     const own = this.ownRule(field, 'editable');
     if (typeof own === 'function') return !!untracked(() => own(row));
     if (own !== undefined) return own;

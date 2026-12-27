@@ -17,7 +17,7 @@ type RowType = TableSheetRow['rowType'];
 type Placed<C> = { cell: PdfCell; source: C; columns: number; rows: number } | null;
 
 /** What the table reads of an export's options; its hooks get the sheet's own cells. */
-export type PdfTableOptions<C> = Pick<PdfExportOptions, 'jsPDFDocument' | 'topLeft' | 'columnWidths' | 'margin' | 'indent' | 'repeatHeaders' | 'onRowExporting' | 'fitColumns' | 'wordWrapEnabled' | 'fontSize'> & {
+export type PdfTableOptions<C> = Pick<PdfExportOptions, 'jsPDFDocument' | 'topLeft' | 'columnWidths' | 'margin' | 'indent' | 'treeIndent' | 'repeatHeaders' | 'onRowExporting' | 'fitColumns' | 'wordWrapEnabled' | 'fontSize'> & {
   /**
    * Where the columns are wider than the page, draws those that fit, then the others on the next pages, each time after
    * the sheet's header columns again; a part across is drawn down all its pages before the next one.
@@ -187,7 +187,7 @@ export class PdfTable<C extends TableSheetCell> {
   private place(): Placed<C>[][] {
     const { sheet, options } = this;
     const out: Placed<C>[][] = sheet.rows.map((row) =>
-      row.cells.map((c, j) => ({ cell: this.baseCell(row.rowType, j, c.text, !!c.strong), source: c, columns: 1, rows: 1 })),
+      row.cells.map((c, j) => ({ cell: this.baseCell(row.rowType, j, c.text, !!c.strong, c.indent ?? 0), source: c, columns: 1, rows: 1 })),
     );
     for (const m of sheet.merges) {
       const origin = out[m.row]?.[m.column];
@@ -206,13 +206,17 @@ export class PdfTable<C extends TableSheetCell> {
     return out;
   }
 
-  /** A cell's look before `customizeCell`: the row type's font and colors (bold for a total's cell), the column's alignment. */
-  private baseCell(rowType: RowType, j: number, text: string, strong: boolean): PdfCell {
+  /**
+   * A cell's look before `customizeCell`: the row type's font and colors (bold for a total's cell), the column's alignment;
+   * the text of a tree row's tree column sits in by `levels` (`treeIndent` each).
+   */
+  private baseCell(rowType: RowType, j: number, text: string, strong: boolean, levels: number): PdfCell {
     const doc = this.doc;
     const col = this.sheet.columns[j];
     const align = rowType === 'group' && j === 0 ? 'start' : (col?.align ?? 'start');
     const side = (end: boolean) => (end !== this.rtl ? 'right' : 'left');
     const pad = this.pt(5);
+    const indent = levels > 0 ? levels * Math.max(0, this.options.treeIndent ?? this.pt(12)) : 0;
     return {
       text,
       font: { size: this.options.fontSize ?? 10, name: doc.getFont().fontName, style: (rowType === 'data' && !strong) || rowType === 'header' ? 'normal' : 'bold' },
@@ -225,7 +229,7 @@ export class PdfTable<C extends TableSheetCell> {
       drawBottomBorder: true,
       horizontalAlign: align === 'center' ? 'center' : side(align === 'end'),
       verticalAlign: 'middle',
-      padding: { top: pad, right: pad, bottom: pad, left: pad },
+      padding: { top: pad, right: pad + (this.rtl ? indent : 0), bottom: pad, left: pad + (this.rtl ? 0 : indent) },
       // By default the data cells of a column that wraps on screen wrap here too.
       wordWrapEnabled: this.options.wordWrapEnabled ?? (rowType === 'data' && !!col?.wrap),
     };
