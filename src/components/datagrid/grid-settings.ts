@@ -64,6 +64,12 @@ export interface GridSettings extends ColumnFeatures {
   /** Row count in the bottom bar. The default is `true`. */
   rowCount: boolean;
   /**
+   * What the row count counts: `'all'` every data row the grid holds (those the filters leave), the rows of a closed
+   * group or below a closed tree row too; `'shown'` only the rows that show, so it changes as groups and rows open and
+   * close. Without groups or a tree, both count the same. The default is `'all'`.
+   */
+  rowCountMode: 'all' | 'shown';
+  /**
    * The pager in paged mode. `'auto'` shows it only while there is more than one page. Disable it to
    * page from custom controls (`grid.page`). The default is `true`.
    */

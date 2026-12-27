@@ -62,6 +62,13 @@ export class GroupView implements RowPlaces {
     return n;
   }
 
+  /** Rows in the open groups. */
+  get shownRowCount(): number {
+    let n = 0;
+    for (const run of this.rowRuns) n += run.to - run.from;
+    return n;
+  }
+
   /** What sits at place `i`, or `null` past the end. */
   itemAt(i: number): GroupItemEntry | null {
     if (i < 0 || i >= this.size) return null;

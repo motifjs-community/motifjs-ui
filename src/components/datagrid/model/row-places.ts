@@ -10,6 +10,8 @@ export interface RowPlaces {
   readonly size: number;
   /** Data rows, those a closed group or row hides too. */
   readonly rowCount: number;
+  /** Data rows that show: not those a closed group or row hides. */
+  readonly shownRowCount: number;
   /** What sits at place `i`, or `null` past the end. */
   itemAt(i: number): GroupItemEntry | null;
   /** The place of a data row, or -1 while it is hidden. */

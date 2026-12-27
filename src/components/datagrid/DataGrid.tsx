@@ -869,6 +869,12 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
     return known === undefined ? -1 : known + this.savedAdded();
   }
 
+  /** The rows the bottom bar counts (`rowCountMode`): every data row, or those that show. */
+  private countedRows(): number {
+    const shown = this.model.settings.get('rowCountMode') === 'shown' ? this.model.data.shownRowCount : undefined;
+    return shown === undefined ? this.totalCount() : shown + this.savedAdded();
+  }
+
   /**
    * The column order, widths, visibility, sticky sides and sort. Store it and assign it back later, or
    * set a `layoutKey` on the grid.
@@ -3753,7 +3759,7 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
       const summary = this.cellSummaryText();
       kept(parts.bar, settings.get('rowCount') || st.failedBlocks > 0 || model.showsPager() || showErrors || showSelected || this.bottomShown() || summary !== '');
       kept(parts.count, settings.get('rowCount'));
-      text(parts.count, st.status !== 'ready' ? '' : model.mode === 'infinite' && model.data.knownCount === undefined ? t('gridRecordsLoaded', { count: this.total }) : t('gridRecords', { count: this.totalCount() }));
+      text(parts.count, st.status !== 'ready' ? '' : model.mode === 'infinite' && model.data.knownCount === undefined ? t('gridRecordsLoaded', { count: this.total }) : t('gridRecords', { count: this.countedRows() }));
       kept(parts.selected, showSelected);
       text(parts.selected, t('gridSelectedCount', { count: this.selectedCount }));
       kept(parts.cells, summary !== '');

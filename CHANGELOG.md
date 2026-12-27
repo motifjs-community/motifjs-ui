@@ -39,6 +39,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   says its `aria-level`, `aria-setsize`, `aria-posinset` and `aria-expanded`. The kit strings `gridAddChildRow`,
   `gridDeleteHasChildren`, `gridTreeRowMoved`, `gridTreeRowNoIndent` and `gridTreeRowNoOutdent`, and the
   `datagrid` tokens `tree-indent` and `tree-gap` with the values of the five design languages.
+- DataGrid and TreeList: `rowCountMode` says what the row count in the bottom bar counts: `'all'` (the default, as
+  before) every row the grid holds once filtered, those in closed groups and below closed tree rows too, or `'shown'`
+  only the rows that show, so the count follows the groups and rows as they open and close.
 - Docs: TreeList has its own group, with the pages "Overview" (`/treelist`), "Keyboard and accessibility"
   (`/treelist/keyboard`, with a right-to-left example) and "API reference" (`/treelist/api`).
 - `--mx-text-select` lets the text of the parts that are clicked or dragged be selected: buttons, tabs, menu items,

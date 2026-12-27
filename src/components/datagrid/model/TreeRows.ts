@@ -43,6 +43,11 @@ export class TreeRows implements RowPlaces {
     return this.nodes.length;
   }
 
+  /** Every place is a data row. */
+  get shownRowCount(): number {
+    return this.size;
+  }
+
   itemAt(i: number): GroupItemEntry | null {
     if (i < 0 || i >= this.size) return null;
     const run = this.runs[this.runAt(i)];

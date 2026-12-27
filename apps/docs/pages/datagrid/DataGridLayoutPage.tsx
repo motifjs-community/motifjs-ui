@@ -21,6 +21,7 @@ const SETTINGS = [
   ['columnChooser, layoutReset', '`true`', 'The column list and “Reset layout” in the column menu.'],
   ['columnChooserButton', '`false`', 'A toolbar button that opens the column list (while `columnChooser` is on).'],
   ['tooltips, striped, rowCount', '`true`, `false`, `true`', 'The full text of a clipped cell, stripes, and the row count.'],
+  ['rowCountMode', "`'all'`", 'What the row count counts: every row the grid holds once filtered, those in closed groups and below closed tree rows too, or with `shown` only the rows that show. Without groups or a tree, both count the same.'],
   ['density, densitySelector', "`'standard'`, `false`", 'How tight the rows are (`compact`), and “Compact rows” in the column menu and the column list for the user to choose. See [Density](/datagrid/layout#density).'],
   ['pager', '`true`', 'The pager in paged mode. `auto` shows it only when there is more than one page.'],
   ['actionsColumn, actionsPosition, actionsSticky, actionsWidth', "`true`, `'end'`, `true`, `'auto'`", "The actions column, at the start or the end, pinned to its edge or scrolling with the rows, and its width: `'auto'` is as wide as the buttons of its rows, 140 pixels at most; a number is a width in pixels."],

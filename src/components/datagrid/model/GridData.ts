@@ -293,6 +293,12 @@ export class GridData<T> {
     return this.total;
   }
 
+  /** Grouped or a tree: the data rows that show, not those a closed group or row hides; `undefined` otherwise. Reactive. */
+  get shownRowCount(): number | undefined {
+    void this.state.version;
+    return this.arranged ? (this.places()?.shownRowCount ?? 0) : undefined;
+  }
+
   /** Whether the places are those of an arranged list (grouped, a tree), not the source's own. */
   private get arranged(): boolean {
     return this.groupMode !== null || this.treeOptions !== null;

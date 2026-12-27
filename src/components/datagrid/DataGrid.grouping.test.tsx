@@ -279,6 +279,21 @@ describe('grouping rows in memory', () => {
     expect(lines(grid).filter((l) => l.startsWith('>'))).toEqual(['> Customer: Ankara Foods (6)', '> Customer: Bursa Textiles (6)']);
     await grid.dispose();
   });
+
+  it('counts the rows of every group in the bar, or with rowCountMode those of the open groups', async () => {
+    const grid = await make({ columns: columns().map((c) => (c.field === 'city' ? { ...c, groupIndex: 0 } : c)) });
+    const count = () => grid.element.querySelector('.mx-data-grid__count')!.textContent;
+    expect(count()).toBe('12 records');
+    grid.settings.rowCountMode = 'shown';
+    grid.collapseAll();
+    grid.expandGroup(['brs']);
+    await settle();
+    expect(count()).toBe('4 records');
+    grid.settings.rowCountMode = 'all';
+    await settle();
+    expect(count()).toBe('12 records');
+    await grid.dispose();
+  });
 });
 
 describe('grouping on a server', () => {

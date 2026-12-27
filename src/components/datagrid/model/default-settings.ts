@@ -37,6 +37,7 @@ export const DEFAULT_SETTINGS: GridSettings = {
   density: 'standard',
   densitySelector: false,
   rowCount: true,
+  rowCountMode: 'all',
   pager: true,
   actionsColumn: true,
   actionsPosition: 'end',

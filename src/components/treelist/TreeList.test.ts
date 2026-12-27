@@ -207,4 +207,21 @@ describe('TreeList', () => {
     expect(names(list)).toEqual(['Root A', 'Root B']);
     await list.dispose();
   });
+
+  it('counts every row in the bar, or with rowCountMode only those that show', async () => {
+    const list = make();
+    await settle();
+    const count = () => list.element.querySelector('.mx-data-grid__count')!.textContent;
+    expect(count()).toBe('5 records');
+    list.settings.rowCountMode = 'shown';
+    await settle();
+    expect(count()).toBe('2 records');
+    list.expandRow(1);
+    await settle();
+    expect(count()).toBe('4 records');
+    list.settings.rowCountMode = 'all';
+    await settle();
+    expect(count()).toBe('5 records');
+    await list.dispose();
+  });
 });
