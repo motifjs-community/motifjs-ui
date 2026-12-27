@@ -725,6 +725,29 @@ export class GridBody<T> extends Component<HTMLDivElement> {
     return true;
   }
 
+  /**
+   * The wheel over rows that do not scroll up and down but do sideways: its turn scrolls them sideways, down toward the
+   * end of the rows and up toward their start, as on a page that only scrolls sideways. Rows that scroll up and down, a
+   * wheel or touchpad that moves sideways itself, Shift (the browser's own sideways) and Ctrl (zoom) are left to the
+   * browser, and so is a turn at the end it goes toward. Returns whether it scrolled.
+   */
+  onWheelAcross(e: WheelEvent): boolean {
+    const vp = this.scroller();
+    if (!vp || e.shiftKey || e.ctrlKey || e.metaKey || e.deltaX !== 0 || e.deltaY === 0) return false;
+    // Read before anything is written.
+    const box = boxOf(vp);
+    if (box.scrollHeight > box.clientHeight + 1) return false;
+    const room = box.scrollWidth - box.clientWidth;
+    if (room <= 1) return false;
+    let d = e.deltaY;
+    if (e.deltaMode === 1) d *= this.geometry().rowHeight;
+    else if (e.deltaMode === 2) d *= box.clientWidth;
+    const start = Math.max(0, Math.min(room, box.scrollStart + d));
+    if (Math.round(start) === Math.round(box.scrollStart)) return false;
+    e.preventDefault();
+    return scrollTo(vp, { start });
+  }
+
   /** Scrolls so that grid row `index` is fully visible (in paged mode, after going to its page, with the next round). */
   reveal(index: number, align: 'nearest' | 'start' | 'end' = 'nearest') {
     const vp = this.scroller();

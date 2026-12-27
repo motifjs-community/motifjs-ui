@@ -15,6 +15,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   its press selected is dropped and nothing is selected until it ends, `data-mx-text-hold` on `<html>` meanwhile.
   Drawing surfaces (diagrams, the signature pad, sliders, the gallery) and parts while dragged keep `none`; inputs and
   editors keep their own selection.
+- DataGrid, TreeList and GridLookup: the wheel scrolls rows that do not scroll up and down but do sideways sideways,
+  down toward the end of the rows and up toward their start, right to left too. Shift, Ctrl, a sideways wheel or
+  touchpad and rows that scroll up and down are left to the browser, as before.
+
+### Fixed
+
+- DataGrid: over rows that scroll only sideways, the wheel went nowhere: the rows kept it and the page did not scroll.
+  The rows now keep an up and down scroll at their edge only while they scroll that way (`data-scrolls` names the
+  ways they scroll: `x`, `y` or `x y`), so at their sideways end the wheel goes on to the page.
+- DataGrid: a drag that selects rows scrolls sideways too when the pointer is near or past the side edge, as
+  `dragSelectionAutoScroll` says; it scrolled only up and down.
+- DataGrid: a plain press on a row leaves its text to the browser until a drag selection starts, so a double-click
+  selects a word in a grid with multiple selection too. Presses that draw cells, extend, add or check rows still keep
+  the text unselected.
 
 ## [0.1.0-beta.34] - 2026-12-26
 

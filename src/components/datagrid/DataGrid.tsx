@@ -3534,10 +3534,11 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
       this.tip.hide();
       this.syncTabStop();
     });
-    // The wheel scrolls the rows by the grid's own steps; an open editor sees the keys first.
+    // The wheel scrolls the rows by the grid's own steps, and sideways when they scroll only sideways; an open editor
+    // sees the keys first.
     viewport.motif.on('wheel', (_, e) => {
       this.mouseScroll.interrupt();
-      this.body.onWheel(e);
+      if (!this.body.onWheel(e)) this.body.onWheelAcross(e);
     });
     viewport.motif.on('keydown:capture', (_, e) => this.onEditorCapture(e));
     viewport.motif.on('keydown', (_, e) => this.onKey(e));

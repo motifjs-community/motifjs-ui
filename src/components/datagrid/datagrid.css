@@ -76,10 +76,15 @@
     outline: none;
   }
 
-  /* A scroll at the edge stays in the rows only while they scroll (`data-scrolls`): a box with `contain` and nothing
-     to scroll would stop the wheel in Chrome, where the grid has no height and the box around it scrolls. */
+  /* A scroll at the edge stays in the rows while they scroll (`data-scrolls`), and up and down only while they scroll
+     that way: a box with `contain` and nothing to scroll would stop the wheel in Chrome, where the grid has no height
+     and the box around it scrolls, and rows that scroll only sideways leave an up and down scroll to the page. */
+  .mx-data-grid__viewport[data-scrolls~='y'] {
+    overscroll-behavior-y: contain;
+  }
+
   .mx-data-grid__viewport[data-scrolls] {
-    overscroll-behavior: contain;
+    overscroll-behavior-x: contain;
   }
 
   /* Rows share one template, so the header and the body line up. The tint is a layer over the row's fill (the
@@ -300,7 +305,7 @@
     user-select: none;
   }
 
-  /* From the press on: the rows' text is not selected while a drag selection may start. */
+  /* From a press that draws cells, or extends, adds or checks rows: the rows' text is not selected. */
   .mx-data-grid__body[data-drag-select] {
     user-select: none;
   }

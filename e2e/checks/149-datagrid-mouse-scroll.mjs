@@ -1,7 +1,8 @@
 /**
  * Real-browser checks of scrolling a DataGrid with the mouse (`settings.mouseScroll`): a drag takes the rows along both
  * ways with a hand for the pointer, a flick glides on, a click is still a click, Shift+drag selects, the middle button
- * drags too, and axe is clean.
+ * drags too, and axe is clean. A drag that selects rows scrolls sideways near the edge, and a double-click on a cell
+ * selects a word.
  */
 
 export default async function ({ page, base, check, axeSource }) {
@@ -85,4 +86,30 @@ export default async function ({ page, base, check, axeSource }) {
   await page.addScriptTag({ content: axeSource });
   const v = await page.evaluate(async () => (await window.axe.run(document.querySelector('section[aria-labelledby="mouse-scroll"]'))).violations.map((x) => x.id));
   check('axe clean on the mouse scroll example', v.length === 0, v.join(', '));
+
+  // A drag that selects rows (`mouseScroll` off) scrolls sideways past the end edge.
+  const rows = page.locator('.dg-drag-rows');
+  await rows.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
+  const rvp = rows.locator('.mx-data-grid__viewport');
+  const rr = await rvp.boundingBox();
+  await page.mouse.move(rr.x + 200, rr.y + 120);
+  await page.mouse.down();
+  await page.mouse.move(rr.x + 210, rr.y + 120);
+  await page.mouse.move(rr.x + rr.width + 40, rr.y + 120);
+  await page.waitForTimeout(600);
+  await page.mouse.up();
+  await page.waitForTimeout(200);
+  const sideways = await rvp.evaluate((v) => Math.round(v.scrollLeft));
+  check('a drag that selects rows scrolls sideways past the edge', sideways > 100 && (await rows.locator('.mx-data-grid__row[data-selected]').count()) === 1, `${sideways}`);
+
+  // The text is the browser's in a grid that selects rows by dragging: a double-click on a cell's text selects a word.
+  await rvp.evaluate((v) => v.scrollTo({ top: 0, left: 0, behavior: 'instant' }));
+  await page.waitForTimeout(300);
+  const named = await rows.locator('.mx-data-grid__body .mx-data-grid__row[aria-rowindex="5"]:not([hidden]) [data-field="customer"]').boundingBox();
+  await page.mouse.dblclick(named.x + 12, named.y + named.height / 2);
+  await page.waitForTimeout(200);
+  const word = await page.evaluate(() => String(window.getSelection()).trim());
+  check('a double-click selects a word in a grid that selects rows by dragging', word.length > 0 && !/\s/.test(word), JSON.stringify(word));
+  await page.evaluate(() => window.getSelection().removeAllRanges());
 }

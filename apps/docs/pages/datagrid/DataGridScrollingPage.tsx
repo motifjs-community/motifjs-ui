@@ -4,6 +4,7 @@ import { code, withOrders } from './code';
 import InfiniteGroups from './examples/InfiniteGroups';
 import InfiniteScroll from './examples/InfiniteScroll';
 import VirtualColumns from './examples/VirtualColumns';
+import WheelAcross from './examples/WheelAcross';
 import WrapText from './examples/WrapText';
 
 const MODES = [
@@ -127,6 +128,15 @@ export default function DataGridScrollingPage() {
           <WrapText />
         </Example>
         <ApiTable head={['Topic', 'Behavior with wrapped text']} rows={WRAP_RULES} />
+      </Section>
+
+      <Section anchor="wheel" title="Mouse wheel">
+        <p>
+          <Rich text="The wheel scrolls the rows up and down, and Shift with the wheel, or a touchpad, sideways. Over millions of rows, where the scroll bar is scaled, a notch still moves a few rows. Rows that do not scroll up and down but do sideways, as in this grid as tall as its six rows, are scrolled sideways by the wheel itself: down toward the end of the rows and up toward their start. A scroll that reaches an edge stays in the rows while they scroll, and a grid with nothing to scroll leaves the wheel to the page." />
+        </p>
+        <Example files={withOrders('WheelAcross.tsx')} stack>
+          <WheelAcross />
+        </Example>
       </Section>
 
       <Section anchor="scrolling-keyboard" title="Keyboard">

@@ -25,6 +25,11 @@ interface Press {
   index: number;
   field: string;
   touch: boolean;
+  /**
+   * No text is selected from the press on: it draws cells, or extends, adds or checks rows. A plain press on a row
+   * leaves the text to the browser (a double-click selects a word) until the drag starts, which drops it.
+   */
+  quiet: boolean;
   started: boolean;
   /** The row and column the selection reached last. */
   at: { index: number; field: string } | null;
@@ -56,9 +61,9 @@ export class DragSelect<T> {
     private readonly body: GridBody<T>,
     private readonly host: DragSelectHost,
   ) {
-    // No text is selected from a press that may draw a selection: the rows cancel their own selectstart.
+    // No text is selected from a press that may draw cells or change the rows by a key: the rows cancel their own selectstart.
     body.motif.on('selectstart', (_, e) => {
-      if (this.pressed) e.preventDefault();
+      if (this.pressed?.quiet) e.preventDefault();
     });
   }
 
@@ -92,10 +97,11 @@ export class DragSelect<T> {
     if (scrolls && !e.shiftKey) return false;
     const extend = e.shiftKey && !scrolls;
     const how = kind === 'rows' ? (field === SELECT_FIELD ? 'paint' : extend ? 'extend' : ctrl ? 'add' : 'replace') : extend ? 'extend' : ctrl && multiple ? 'add' : 'replace';
-    const p: Press = { pointerId: e.pointerId, kind, how, startX: e.clientX, startY: e.clientY, x: e.clientX, y: e.clientY, index: view.index, field, touch, started: false, at: null, timer: undefined };
+    const quiet = kind === 'cells' || how !== 'replace' || e.shiftKey || ctrl;
+    const p: Press = { pointerId: e.pointerId, kind, how, startX: e.clientX, startY: e.clientY, x: e.clientX, y: e.clientY, index: view.index, field, touch, quiet, started: false, at: null, timer: undefined };
     this.pressed = p;
-    // The rows' text is not selectable while the press lasts (`user-select: none` in the grid's styles).
-    mark(this.body, 'data-drag-select', true);
+    // The rows' text is not selectable while such a press lasts (`user-select: none` in the grid's styles).
+    if (quiet) mark(this.body, 'data-drag-select', true);
     this.listen();
     if (touch) p.timer = setTimeout(() => this.pressed === p && this.start(), Math.max(0, untracked(() => model.settings.get('dragSelectionLongPress'))));
     return true;
@@ -259,7 +265,7 @@ export class DragSelect<T> {
     this.end(true);
   };
 
-  /** Scrolls the viewport while the pointer is near or past an edge, a step a frame: down and up, and sideways over cells. */
+  /** Scrolls the viewport while the pointer is near or past an edge, a step a frame: down and up, and sideways. */
   private scrollNearEdges(p: Press) {
     const { model } = this;
     const settings = model.settings;
@@ -277,7 +283,7 @@ export class DragSelect<T> {
         // The viewport's scroll event lays the rows (and the columns) out again; the selection takes them in at the next frame.
         () => {},
         {
-          axis: p.kind === 'cells' ? 'both' : 'y',
+          axis: 'both',
           zone: untracked(() => settings.get('dragSelectionScrollSensitivity')),
           speed: untracked(() => settings.get('dragSelectionScrollSpeed')),
           top: this.body.siblings.prev() ?? 0,

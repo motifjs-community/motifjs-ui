@@ -140,11 +140,11 @@ describe('DataGrid: selecting rows by dragging', () => {
     grid.onSelectionChanged((e) => changes.push(e));
     await drag(grid, [1, 'name'], [[2, 'name'], [3, 'name'], [3, 'city'], [4, 'name']], {}, false);
     expect(grid.selectedKeys).toEqual([2, 3, 4, 5]);
-    // No text is selected meanwhile: the rows cancel their own selectstart and are marked unselectable.
+    // No text is selected once the drag has started: the page holds it. A plain press left it to the browser till then.
     const body = grid.element.querySelector('.mx-data-grid__body')!;
     const selecting = new Event('selectstart', { bubbles: true, cancelable: true });
     cellOf(grid, 3, 'name').dispatchEvent(selecting);
-    expect([selecting.defaultPrevented, body.hasAttribute('data-drag-select')]).toEqual([true, true]);
+    expect([selecting.defaultPrevented, document.documentElement.hasAttribute('data-mx-text-hold'), body.hasAttribute('data-drag-select')]).toEqual([true, true, false]);
     expect(rowEl(grid, 2).hasAttribute('data-selected')).toBe(true);
     expect([cellOf(grid, 1, 'mx:select').dataset.run, cellOf(grid, 1, 'id').dataset.run, cellOf(grid, 4, 'city').dataset.run]).toEqual(['top start', 'top', 'bottom end']);
     // Let go where the pointer is: the selection ends at the place the release reports.
@@ -233,6 +233,24 @@ describe('DataGrid: selecting rows by dragging', () => {
     pointer('pointerup', document.body, start.x, PLACE.top + PLACE.height + 40);
     expect(grid.selectedCount).toBeGreaterThan(12);
     expect(grid.selectedKeys[0]).toBe(2);
+  });
+
+  it('leaves the text to a plain press until the drag starts; a press with Ctrl keeps it', async () => {
+    const grid = await make({ rows: makeRows(10), settings: { selection: 'multiple' } });
+    const body = grid.element.querySelector('.mx-data-grid__body')!;
+    const tryText = () => {
+      const e = new Event('selectstart', { bubbles: true, cancelable: true });
+      cellOf(grid, 2, 'name').dispatchEvent(e);
+      return e.defaultPrevented;
+    };
+    const p = point(grid, 2, 'name');
+    pointer('pointerdown', cellOf(grid, 2, 'name'), p.x, p.y);
+    expect([tryText(), body.hasAttribute('data-drag-select')]).toEqual([false, false]);
+    pointer('pointerup', document.body, p.x, p.y);
+    pointer('pointerdown', cellOf(grid, 2, 'name'), p.x, p.y, { ctrlKey: true });
+    expect([tryText(), body.hasAttribute('data-drag-select')]).toEqual([true, true]);
+    pointer('pointerup', document.body, p.x, p.y, { ctrlKey: true });
+    await settle();
   });
 });
 
@@ -529,5 +547,18 @@ describe('DataGrid: cell ranges', () => {
     pointer('pointerup', document.body, PLACE.left + PLACE.width + 30, start.y);
     expect(vp.scrollLeft).toBeGreaterThan(0);
     expect(grid.cellRanges[0].to.field).toBe('e3');
+  });
+
+  it('scrolls sideways near the edge while selecting rows', async () => {
+    const grid = await make({ rows: makeRows(10), columns: [...columns, { field: 'e1', title: 'E1' }, { field: 'e2', title: 'E2' }, { field: 'e3', title: 'E3' }], settings: { selection: 'multiple' } });
+    const start = point(grid, 0, 'name');
+    pointer('pointerdown', cellOf(grid, 0, 'name'), start.x, start.y);
+    pointer('pointermove', document.body, start.x + 10, start.y);
+    pointer('pointermove', document.body, PLACE.left + PLACE.width + 30, start.y);
+    for (let i = 0; i < 10; i++) await new Promise((r) => setTimeout(r, 20));
+    const vp = grid.element.querySelector('.mx-data-grid__viewport') as HTMLElement;
+    pointer('pointerup', document.body, PLACE.left + PLACE.width + 30, start.y);
+    expect(vp.scrollLeft).toBeGreaterThan(0);
+    expect(grid.selectedKeys).toEqual([1]);
   });
 });
