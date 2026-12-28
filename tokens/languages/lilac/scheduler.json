@@ -230,7 +230,7 @@
         "bg": { "$value": "{color.accent.subtle}" }
       },
       "off": {
-        "bg": { "$value": "{color.fill.subtle.tertiary}" }
+        "bg": { "$value": "color-mix(in srgb, {color.fill.subtle.tertiary} 35%, transparent)" }
       },
       "holiday": {
         "bg": { "$value": "{color.fill.subtle.secondary}" }
@@ -239,7 +239,7 @@
         "padding-inline": { "$value": {"value": 0.125, "unit": "rem"} }
       },
       "outside": {
-        "bg": { "$value": "{color.fill.subtle.tertiary}" }
+        "bg": { "$value": "color-mix(in srgb, {color.fill.subtle.tertiary} 35%, transparent)" }
       },
       "month-holiday": {
         "bg": { "$value": "{color.fill.subtle.secondary}" }
@@ -299,6 +299,7 @@
       }
     },
     "appointment": {
+      "shadow": { "$value": "inset 0 0 0 {border.width.1} {color.stroke.shape}" },
       "padding-block": { "$value": {"value": 0.125, "unit": "rem"} },
       "padding-inline": { "$value": "{space.1}" },
       "radius": { "$value": "{radius.sm}" },

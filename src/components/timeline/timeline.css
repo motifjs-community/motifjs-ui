@@ -100,6 +100,8 @@
 
     /* A timeline's own parts are reached by its own path: a timeline in an event's content keeps its orientation. */
     .mx-timeline[data-orientation='vertical'] > :where(.mx-timeline__track) > .mx-timeline__list {
+        /* From the top of a card to a dot beside its first line. */
+        --_dot-start: calc(var(--_timeline-card-border-width, 0px) + var(--_timeline-card-padding, 0px) + (1lh - var(--_dot)) / 2);
         --_line-w: var(--_timeline-line-thickness);
         --_line-h: auto;
 
@@ -108,7 +110,7 @@
     }
 
     .mx-timeline[data-orientation='vertical'] > :where(.mx-timeline__track) > .mx-timeline__list::before {
-        inset-block: calc(var(--_dot) / 2);
+        inset-block: calc(var(--_dot-start) + var(--_dot) / 2) calc(var(--_dot) / 2);
         inset-inline-start: calc(var(--_dot) / 2 - var(--_timeline-line-thickness) / 2);
     }
 
@@ -126,6 +128,7 @@
     .mx-timeline[data-orientation='vertical'] > :where(.mx-timeline__track) > :where(.mx-timeline__list) > .mx-timeline__item > .mx-timeline__dot {
         grid-column: 1;
         grid-row: 1;
+        margin-block-start: var(--_dot-start);
     }
 
     .mx-timeline[data-orientation='vertical'] > :where(.mx-timeline__track) > :where(.mx-timeline__list) > .mx-timeline__item > .mx-timeline__card {
@@ -189,6 +192,7 @@
 
     .mx-timeline[data-orientation='horizontal'] > :where(.mx-timeline__track) > :where(.mx-timeline__list) > .mx-timeline__item {
         position: relative;
+        isolation: isolate;
         flex: none;
         display: flex;
     }
@@ -213,6 +217,8 @@
 
     .mx-timeline__flag {
         position: relative;
+        /* stylelint-disable-next-line scale-unlimited/declaration-strict-value -- over both pieces of the line, inside its own event */
+        z-index: 1;
         flex-direction: column;
         align-items: center;
         text-align: center;

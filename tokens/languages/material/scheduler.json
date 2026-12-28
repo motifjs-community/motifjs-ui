@@ -232,7 +232,7 @@
       "border-start-width": { "$value": "{border.width.1}" },
       "border-color": { "$value": "{color.stroke.divider}" },
       "off": {
-        "bg": { "$value": "{color.fill.subtle.tertiary}" }
+        "bg": { "$value": "color-mix(in srgb, {color.fill.subtle.tertiary} 35%, transparent)" }
       },
       "holiday": {
         "bg": { "$value": "{color.fill.subtle.secondary}" }
@@ -241,7 +241,7 @@
         "padding-inline": { "$value": {"value": 0.125, "unit": "rem"} }
       },
       "outside": {
-        "bg": { "$value": "{color.fill.subtle.tertiary}" }
+        "bg": { "$value": "color-mix(in srgb, {color.fill.subtle.tertiary} 35%, transparent)" }
       },
       "month-holiday": {
         "bg": { "$value": "{color.fill.subtle.secondary}" }

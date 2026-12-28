@@ -151,4 +151,10 @@
     flex: none;
     align-self: var(--_toast-buttons-align);
   }
+
+  /* Higher than a line, a button takes the room of one: beside a single line it stands on the text's middle.
+     Over the button's own margin. */
+  .mx-toast > :is(.mx-toast__action, .mx-toast__close) {
+    margin-block: min(0px, calc((var(--_toast-surface-line-height) - var(--_height)) / 2));
+  }
 }

@@ -1,6 +1,9 @@
 {
   "actionsheet": {
     "sheet": {
+      "header": {
+        "padding-inline": { "$value": "{space.6}" }
+      },
       "body": {
         "padding": { "$value": "{space.2}" }
       }
@@ -20,6 +23,9 @@
         "last": {
           "radius-bottom": { "$value": "{radius.lg}" }
         }
+      },
+      "separator": {
+        "margin-inline": { "$value": "0px" }
       },
       "shortcut": {
         "display": { "$value": "none" }

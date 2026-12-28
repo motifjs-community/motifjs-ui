@@ -473,6 +473,7 @@
     border-start-end-radius: var(--_radius);
     border-end-start-radius: var(--_radius);
     border-end-end-radius: var(--_radius);
+    box-shadow: var(--_avatar-avatar-shadow, none);
     color: var(--_avatar-avatar-color, inherit);
     font-size: var(--_font-size);
     font-weight: var(--_avatar-avatar-font-weight, inherit);
@@ -625,6 +626,7 @@
 
   .mx-badge[data-variant='subtle'] {
     background-color: var(--_badge-badge-subtle-bg, var(--_badge-badge-bg, transparent));
+    box-shadow: var(--_badge-badge-subtle-shadow, none);
     color: var(--_badge-badge-subtle-color, var(--_badge-badge-color, inherit));
   }
 
@@ -1247,6 +1249,7 @@
     border-inline-end-color: var(--_button-face-outline-toggled-border-color, var(--_button-face-outline-border-color, var(--_button-face-border-color, currentcolor)));
     border-block-end-color: var(--_button-face-outline-toggled-border-color, var(--_button-face-outline-border-color, var(--_button-face-border-bottom-color, var(--_button-face-border-color, currentcolor))));
     border-inline-start-color: var(--_button-face-outline-toggled-border-color, var(--_button-face-outline-border-color, var(--_button-face-border-color, currentcolor)));
+    box-shadow: 0 0 #0000, var(--_button-face-outline-toggled-shadow, var(--_button-face-outline-shadow, var(--_button-face-shadow, 0 0 #0000)));
     color: var(--_button-face-outline-toggled-color, var(--_button-face-outline-color, var(--_button-face-color, inherit)));
   }
 
@@ -1264,6 +1267,7 @@
     border-inline-end-color: var(--_button-face-ghost-toggled-border-color, var(--_button-face-ghost-border-color, var(--_button-face-border-color, currentcolor)));
     border-block-end-color: var(--_button-face-ghost-toggled-border-color, var(--_button-face-ghost-border-bottom-color, var(--_button-face-ghost-border-color, var(--_button-face-border-bottom-color, var(--_button-face-border-color, currentcolor)))));
     border-inline-start-color: var(--_button-face-ghost-toggled-border-color, var(--_button-face-ghost-border-color, var(--_button-face-border-color, currentcolor)));
+    box-shadow: 0 0 #0000, var(--_button-face-ghost-toggled-shadow, var(--_button-face-ghost-shadow, var(--_button-face-shadow, 0 0 #0000)));
     color: var(--_button-face-ghost-toggled-color, var(--_button-face-ghost-color, var(--_button-face-color, inherit)));
   }
 
@@ -8599,6 +8603,7 @@
 
   .mx-progress[data-state='indeterminate'] .mx-progress__bar {
     --_fill-image: var(--_progress-bar-indeterminate-fill-image, none);
+    box-shadow: var(--_progress-bar-indeterminate-shadow, none);
   }
 
   .mx-progress__track::before {
@@ -9686,6 +9691,7 @@
     border-start-end-radius: var(--_scheduler-appointment-radius, 0px);
     border-end-start-radius: var(--_scheduler-appointment-radius, 0px);
     border-end-end-radius: var(--_scheduler-appointment-radius, 0px);
+    box-shadow: 0 0 #0000, var(--_scheduler-appointment-shadow, 0 0 #0000);
     font-size: var(--_scheduler-appointment-font-size, inherit);
     outline-style: solid;
     outline-width: 0px;
@@ -9693,7 +9699,7 @@
   }
 
   .mx-scheduler__appointment:focus-visible {
-    box-shadow: var(--_scheduler-appointment-focus-glow, 0 0 #0000), 0 0 #0000;
+    box-shadow: var(--_scheduler-appointment-focus-glow, 0 0 #0000), var(--_scheduler-appointment-shadow, 0 0 #0000);
     outline-width: var(--_scheduler-appointment-focus-outline-width, 0px);
     outline-color: var(--_scheduler-appointment-focus-outline-color, currentcolor);
   }
@@ -9727,7 +9733,7 @@
   }
 
   .mx-scheduler__appointment[data-draft] {
-    box-shadow: 0 0 #0000, var(--_scheduler-appointment-draft-shadow, 0 0 #0000);
+    box-shadow: 0 0 #0000, var(--_scheduler-appointment-draft-shadow, var(--_scheduler-appointment-shadow, 0 0 #0000));
     opacity: var(--_scheduler-appointment-draft-opacity, 1);
     cursor: var(--_scheduler-appointment-draft-cursor, default);
   }
@@ -9755,13 +9761,13 @@
   }
 
   .mx-scheduler__appointment[data-lifted] {
-    box-shadow: 0 0 #0000, var(--_scheduler-appointment-lifted-shadow, var(--_scheduler-appointment-draft-shadow, 0 0 #0000));
+    box-shadow: 0 0 #0000, var(--_scheduler-appointment-lifted-shadow, var(--_scheduler-appointment-draft-shadow, var(--_scheduler-appointment-shadow, 0 0 #0000)));
     opacity: var(--_scheduler-appointment-lifted-opacity, var(--_scheduler-appointment-draft-opacity, 1));
     scale: var(--_scheduler-appointment-lifted-scale, none);
   }
 
   .mx-scheduler__appointment[data-selected] {
-    box-shadow: 0 0 #0000, var(--_scheduler-appointment-selected-shadow, 0 0 #0000);
+    box-shadow: 0 0 #0000, var(--_scheduler-appointment-selected-shadow, var(--_scheduler-appointment-shadow, 0 0 #0000));
   }
 
   .mx-scheduler__resize-grip {

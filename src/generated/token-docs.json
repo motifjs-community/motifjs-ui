@@ -364,6 +364,13 @@
     "value": "initial"
   },
   {
+    "name": "actionsheet.sheet.header.padding-inline",
+    "cssVar": "--mx-actionsheet-sheet-header-padding-inline",
+    "type": "dimension",
+    "ref": "space.6",
+    "value": "1.5rem"
+  },
+  {
     "name": "actionsheet.sheet.body.padding",
     "cssVar": "--mx-actionsheet-sheet-body-padding",
     "type": "dimension",
@@ -432,6 +439,13 @@
     "type": "dimension",
     "ref": "radius.md",
     "value": "0.375rem"
+  },
+  {
+    "name": "actionsheet.menu.separator.margin-inline",
+    "cssVar": "--mx-actionsheet-menu-separator-margin-inline",
+    "type": "dimension",
+    "ref": null,
+    "value": "0px"
   },
   {
     "name": "actionsheet.menu.shortcut.display",
@@ -1750,6 +1764,13 @@
     "value": "#b03659"
   },
   {
+    "name": "avatar.avatar.shadow",
+    "cssVar": "--mx-avatar-avatar-shadow",
+    "type": "shadow",
+    "ref": null,
+    "value": "inset 0 0 0 1px rgb(0 0 0 / 0)"
+  },
+  {
     "name": "avatar.status.radius",
     "cssVar": "--mx-avatar-status-radius",
     "type": "dimension",
@@ -2098,6 +2119,13 @@
     "type": "color",
     "ref": "color.fg.primary",
     "value": "#1d1c1a"
+  },
+  {
+    "name": "badge.badge.subtle.shadow",
+    "cssVar": "--mx-badge-badge-subtle-shadow",
+    "type": "shadow",
+    "ref": null,
+    "value": "inset 0 0 0 1px rgb(0 0 0 / 0)"
   },
   {
     "name": "badge.badge.subtle-accent.bg",
@@ -3010,6 +3038,13 @@
     "value": "outline"
   },
   {
+    "name": "button-group.item.face.toggled.shadow",
+    "cssVar": "--mx-button-group-item-face-toggled-shadow",
+    "type": "shadow",
+    "ref": null,
+    "value": "inset 0 0 0 1px rgb(0 0 0 / 0)"
+  },
+  {
     "name": "button-group.item.face.toggled.bg",
     "cssVar": "--mx-button-group-item-face-toggled-bg",
     "type": "color",
@@ -3029,6 +3064,13 @@
     "type": "color",
     "ref": "color.accent.subtle",
     "value": "#fbe6de"
+  },
+  {
+    "name": "button-group.item.face.outline-toggled.shadow",
+    "cssVar": "--mx-button-group-item-face-outline-toggled-shadow",
+    "type": "shadow",
+    "ref": null,
+    "value": "inset 0 0 0 1px rgb(0 0 0 / 0)"
   },
   {
     "name": "button-group.item.face.outline-toggled.bg",
@@ -3057,6 +3099,13 @@
     "type": "color",
     "ref": "color.accent.subtle",
     "value": "#fbe6de"
+  },
+  {
+    "name": "button-group.item.face.ghost-toggled.shadow",
+    "cssVar": "--mx-button-group-item-face-ghost-toggled-shadow",
+    "type": "shadow",
+    "ref": null,
+    "value": "inset 0 0 0 1px rgb(0 0 0 / 0)"
   },
   {
     "name": "button-group.item.face.ghost-toggled.bg",
@@ -4060,6 +4109,13 @@
     "value": "initial"
   },
   {
+    "name": "button.face.outline-toggled.shadow",
+    "cssVar": "--mx-button-face-outline-toggled-shadow",
+    "type": "shadow",
+    "ref": null,
+    "value": "initial"
+  },
+  {
     "name": "button.face.outline-accent-toggled.color",
     "cssVar": "--mx-button-face-outline-accent-toggled-color",
     "type": "color",
@@ -4091,6 +4147,13 @@
     "name": "button.face.ghost-toggled.color",
     "cssVar": "--mx-button-face-ghost-toggled-color",
     "type": "color",
+    "ref": null,
+    "value": "initial"
+  },
+  {
+    "name": "button.face.ghost-toggled.shadow",
+    "cssVar": "--mx-button-face-ghost-toggled-shadow",
+    "type": "shadow",
     "ref": null,
     "value": "initial"
   },
@@ -9908,7 +9971,7 @@
     "name": "chip.chip.border-color",
     "cssVar": "--mx-chip-chip-border-color",
     "type": "color",
-    "ref": null,
+    "ref": "color.stroke.shape",
     "value": "rgb(0 0 0 / 0)"
   },
   {
@@ -10083,7 +10146,7 @@
     "name": "chip.chip.selected.border-color",
     "cssVar": "--mx-chip-chip-selected-border-color",
     "type": "color",
-    "ref": null,
+    "ref": "color.stroke.shape",
     "value": "rgb(0 0 0 / 0)"
   },
   {
@@ -16002,7 +16065,7 @@
     "cssVar": "--mx-drawer-list-box-width",
     "type": "dimension",
     "ref": null,
-    "value": "16rem"
+    "value": "100%"
   },
   {
     "name": "drawer.list-box.box.bg",
@@ -25896,6 +25959,20 @@
     "value": "9999px"
   },
   {
+    "name": "progress.bar.indeterminate.shadow",
+    "cssVar": "--mx-progress-bar-indeterminate-shadow",
+    "type": "shadow",
+    "ref": null,
+    "value": "inset 0 0 0 1px rgb(0 0 0 / 0)"
+  },
+  {
+    "name": "progress.bar.indeterminate.fill-image",
+    "cssVar": "--mx-progress-bar-indeterminate-fill-image",
+    "type": "keyword",
+    "ref": null,
+    "value": "initial"
+  },
+  {
     "name": "progress.bar.fill-image",
     "cssVar": "--mx-progress-bar-fill-image",
     "type": "keyword",
@@ -25926,13 +26003,6 @@
   {
     "name": "progress.bar.danger.fill-image",
     "cssVar": "--mx-progress-bar-danger-fill-image",
-    "type": "keyword",
-    "ref": null,
-    "value": "initial"
-  },
-  {
-    "name": "progress.bar.indeterminate.fill-image",
-    "cssVar": "--mx-progress-bar-indeterminate-fill-image",
     "type": "keyword",
     "ref": null,
     "value": "initial"
@@ -30006,6 +30076,13 @@
     "type": "dimension",
     "ref": null,
     "value": "0px"
+  },
+  {
+    "name": "scheduler.appointment.shadow",
+    "cssVar": "--mx-scheduler-appointment-shadow",
+    "type": "shadow",
+    "ref": null,
+    "value": "inset 0 0 0 1px rgb(0 0 0 / 0)"
   },
   {
     "name": "scheduler.appointment.padding-block",
@@ -41988,8 +42065,8 @@
     "name": "window.bar.padding-start",
     "cssVar": "--mx-window-bar-padding-start",
     "type": "dimension",
-    "ref": "space.3",
-    "value": "0.75rem"
+    "ref": "space.5",
+    "value": "1.25rem"
   },
   {
     "name": "window.bar.gap",

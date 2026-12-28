@@ -60,7 +60,10 @@
       "radius": { "$value": "{radius.full}" }
     },
     "bar": {
-      "radius": { "$value": "{radius.full}" }
+      "radius": { "$value": "{radius.full}" },
+      "indeterminate": {
+        "shadow": { "$value": "inset 0 0 0 {border.width.1} {color.stroke.shape}" }
+      }
     },
     "ring": {
       "color": { "$value": "{color.stroke.control.default}" }

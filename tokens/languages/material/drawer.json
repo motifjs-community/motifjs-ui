@@ -11,7 +11,7 @@
     },
     "list-box": {
       "border-width": { "$value": "0px" },
-      "width": { "$value": "{field.width}" },
+      "width": { "$value": "100%" },
       "box": {
         "bg": { "$value": {"colorSpace": "srgb", "components": [0,0,0], "alpha": 0} },
         "hover": {

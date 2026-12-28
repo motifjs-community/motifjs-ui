@@ -14,13 +14,16 @@
           "variant",
           "face.toggled.bg",
           "face.toggled.color",
+          "face.toggled.shadow",
           "face.toggled-hover.bg",
           "face.outline-toggled.bg",
           "face.outline-toggled.color",
+          "face.outline-toggled.shadow",
           "face.outline-toggled.border-color",
           "face.outline-toggled-hover.bg",
           "face.ghost-toggled.bg",
           "face.ghost-toggled.color",
+          "face.ghost-toggled.shadow",
           "face.ghost-toggled-hover.bg"
         ]
       },

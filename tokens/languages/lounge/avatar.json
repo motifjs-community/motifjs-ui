@@ -200,6 +200,9 @@
         "color": {
           "$value": "{color.danger.fg}"
         }
+      },
+      "shadow": {
+        "$value": "inset 0 0 0 {border.width.1} {color.stroke.shape}"
       }
     },
     "status": {

@@ -177,15 +177,7 @@
         "$value": "{border.width.1}"
       },
       "border-color": {
-        "$value": {
-          "colorSpace": "srgb",
-          "components": [
-            0,
-            0,
-            0
-          ],
-          "alpha": 0
-        }
+        "$value": "{color.stroke.shape}"
       },
       "outline": {
         "bg": {
@@ -291,15 +283,7 @@
           "$value": "{color.accent.on-subtle}"
         },
         "border-color": {
-          "$value": {
-            "colorSpace": "srgb",
-            "components": [
-              0,
-              0,
-              0
-            ],
-            "alpha": 0
-          }
+          "$value": "{color.stroke.shape}"
         }
       },
       "hover": {

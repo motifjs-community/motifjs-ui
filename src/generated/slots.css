@@ -376,6 +376,7 @@
     --_avatar-avatar-caution-color: var(--mx-avatar-avatar-caution-color, var(--mx-color-caution-fg));
     --_avatar-avatar-danger-bg: var(--mx-avatar-avatar-danger-bg, var(--mx-color-danger-subtle));
     --_avatar-avatar-danger-color: var(--mx-avatar-avatar-danger-color, var(--mx-color-danger-fg));
+    --_avatar-avatar-shadow: var(--mx-avatar-avatar-shadow, inset 0 0 0 var(--mx-border-width-1) var(--mx-color-stroke-shape));
     --_avatar-status-radius: var(--mx-avatar-status-radius, var(--mx-radius-full));
     --_avatar-status-border-width--fluent: var(--_mx-language-fluent) var(--mx-border-width-1);
     --_avatar-status-border-width: var(--mx-avatar-status-border-width, var(--_avatar-status-border-width--fluent, var(--mx-border-width-2)));
@@ -471,6 +472,7 @@
     --_badge-badge-danger-color: var(--mx-badge-badge-danger-color, var(--mx-color-danger-on-solid));
     --_badge-badge-subtle-bg: var(--mx-badge-badge-subtle-bg, var(--mx-color-fill-subtle-secondary));
     --_badge-badge-subtle-color: var(--mx-badge-badge-subtle-color, var(--mx-color-fg-primary));
+    --_badge-badge-subtle-shadow: var(--mx-badge-badge-subtle-shadow, inset 0 0 0 var(--mx-border-width-1) var(--mx-color-stroke-shape));
     --_badge-badge-subtle-accent-bg: var(--mx-badge-badge-subtle-accent-bg, var(--mx-color-accent-subtle));
     --_badge-badge-subtle-accent-color: var(--mx-badge-badge-subtle-accent-color, var(--mx-color-accent-on-subtle));
     --_badge-badge-subtle-info-bg: var(--mx-badge-badge-subtle-info-bg, var(--mx-color-info-subtle));
@@ -958,6 +960,8 @@
     --_button-face-danger-shadow: var(--mx-button-face-danger-shadow);
     --_button-chevron-display: var(--mx-button-chevron-display);
     --_button-face-toggled-color: var(--mx-button-face-toggled-color);
+    --_button-face-outline-toggled-shadow: var(--mx-button-face-outline-toggled-shadow);
+    --_button-face-ghost-toggled-shadow: var(--mx-button-face-ghost-toggled-shadow);
     --_button-face-radius-start: var(--mx-button-face-radius-start);
     --_button-face-radius-end: var(--mx-button-face-radius-end);
     --_button-face-min-width: var(--mx-button-face-min-width);
@@ -1842,7 +1846,7 @@
     --_chip-chip-font-weight--fluent: var(--_mx-language-fluent) var(--mx-font-weight-regular);
     --_chip-chip-font-weight: var(--mx-chip-chip-font-weight, var(--_chip-chip-font-weight--fluent, var(--mx-font-weight-medium)));
     --_chip-chip-border-width: var(--mx-chip-chip-border-width, var(--mx-border-width-1));
-    --_chip-chip-border-color: var(--mx-chip-chip-border-color, rgb(0 0 0 / 0));
+    --_chip-chip-border-color: var(--mx-chip-chip-border-color, var(--mx-color-stroke-shape));
     --_chip-chip-outline-bg: var(--mx-chip-chip-outline-bg, rgb(0 0 0 / 0));
     --_chip-chip-outline-border-color--fluent: var(--_mx-language-fluent) var(--mx-color-stroke-surface);
     --_chip-chip-outline-border-color: var(--mx-chip-chip-outline-border-color, var(--_chip-chip-outline-border-color--fluent, var(--mx-color-stroke-control-default)));
@@ -1868,7 +1872,7 @@
     --_chip-chip-outline-danger-border-color: var(--mx-chip-chip-outline-danger-border-color, var(--mx-color-danger-fg));
     --_chip-chip-selected-bg: var(--mx-chip-chip-selected-bg, var(--mx-color-accent-subtle));
     --_chip-chip-selected-color: var(--mx-chip-chip-selected-color, var(--mx-color-accent-on-subtle));
-    --_chip-chip-selected-border-color: var(--mx-chip-chip-selected-border-color, rgb(0 0 0 / 0));
+    --_chip-chip-selected-border-color: var(--mx-chip-chip-selected-border-color, var(--mx-color-stroke-shape));
     --_chip-chip-hover-image--fluent: var(--_mx-language-fluent) linear-gradient(color-mix(in srgb, currentcolor 5%, transparent), color-mix(in srgb, currentcolor 5%, transparent));
     --_chip-chip-hover-image--lilac: var(--_mx-language-lilac) linear-gradient(color-mix(in srgb, currentcolor 8%, transparent), color-mix(in srgb, currentcolor 8%, transparent));
     --_chip-chip-hover-image--material: var(--_mx-language-material) linear-gradient(color-mix(in srgb, currentcolor 8%, transparent), color-mix(in srgb, currentcolor 8%, transparent));
@@ -2011,8 +2015,9 @@
     --_datagrid-loading-inset-block: var(--mx-datagrid-loading-inset-block, 35%);
     --_datagrid-row-line-width: var(--mx-datagrid-row-line-width, var(--mx-border-width-1));
     --_datagrid-hover-tint: var(--mx-datagrid-hover-tint, var(--mx-color-fill-subtle-secondary));
+    --_datagrid-stripe-tint--lilac: var(--_mx-language-lilac) color-mix(in srgb, var(--mx-color-fill-subtle-tertiary) 35%, transparent);
     --_datagrid-stripe-tint--material: var(--_mx-language-material) var(--mx-color-bg-layer);
-    --_datagrid-stripe-tint: var(--mx-datagrid-stripe-tint, var(--_datagrid-stripe-tint--material, var(--mx-color-fill-subtle-tertiary)));
+    --_datagrid-stripe-tint: var(--mx-datagrid-stripe-tint, var(--_datagrid-stripe-tint--lilac, var(--_datagrid-stripe-tint--material, var(--mx-color-fill-subtle-tertiary))));
     --_datagrid-active-tint--material: var(--_mx-language-material) var(--mx-color-fill-subtle-tertiary);
     --_datagrid-active-tint: var(--mx-datagrid-active-tint, var(--_datagrid-active-tint--material, var(--mx-color-accent-subtle)));
     --_datagrid-new-tint: var(--mx-datagrid-new-tint, var(--mx-color-success-subtle));
@@ -4657,6 +4662,7 @@
     --_progress-track-radius--tactile: var(--_mx-language-not-material) var(--mx-radius-full);
     --_progress-track-radius: var(--mx-progress-track-radius, var(--_progress-track-radius--tactile));
     --_progress-bar-radius: var(--mx-progress-bar-radius, var(--mx-radius-full));
+    --_progress-bar-indeterminate-shadow: var(--mx-progress-bar-indeterminate-shadow, inset 0 0 0 var(--mx-border-width-1) var(--mx-color-stroke-shape));
     --_progress-ring-color--fluent: var(--_mx-language-fluent) var(--mx-color-stroke-control-secondary);
     --_progress-ring-color--material: var(--_mx-language-material) var(--mx-color-selection-bg);
     --_progress-ring-color: var(--mx-progress-ring-color, var(--_progress-ring-color--fluent, var(--_progress-ring-color--material, var(--mx-color-stroke-control-default))));
@@ -5284,10 +5290,14 @@
     --_scheduler-time-row-hour-border-top-color: var(--mx-scheduler-time-row-hour-border-top-color, var(--mx-color-stroke-divider));
     --_scheduler-cell-border-start-width: var(--mx-scheduler-cell-border-start-width, var(--mx-border-width-1));
     --_scheduler-cell-border-color: var(--mx-scheduler-cell-border-color, var(--mx-color-stroke-divider));
-    --_scheduler-cell-off-bg: var(--mx-scheduler-cell-off-bg, var(--mx-color-fill-subtle-tertiary));
+    --_scheduler-cell-off-bg--lilac: var(--_mx-language-lilac) color-mix(in srgb, var(--mx-color-fill-subtle-tertiary) 35%, transparent);
+    --_scheduler-cell-off-bg--material: var(--_mx-language-material) color-mix(in srgb, var(--mx-color-fill-subtle-tertiary) 35%, transparent);
+    --_scheduler-cell-off-bg: var(--mx-scheduler-cell-off-bg, var(--_scheduler-cell-off-bg--lilac, var(--_scheduler-cell-off-bg--material, var(--mx-color-fill-subtle-tertiary))));
     --_scheduler-cell-holiday-bg: var(--mx-scheduler-cell-holiday-bg, var(--mx-color-fill-subtle-secondary));
     --_scheduler-cell-month-padding-inline: var(--mx-scheduler-cell-month-padding-inline, 0.125rem);
-    --_scheduler-cell-outside-bg: var(--mx-scheduler-cell-outside-bg, var(--mx-color-fill-subtle-tertiary));
+    --_scheduler-cell-outside-bg--lilac: var(--_mx-language-lilac) color-mix(in srgb, var(--mx-color-fill-subtle-tertiary) 35%, transparent);
+    --_scheduler-cell-outside-bg--material: var(--_mx-language-material) color-mix(in srgb, var(--mx-color-fill-subtle-tertiary) 35%, transparent);
+    --_scheduler-cell-outside-bg: var(--mx-scheduler-cell-outside-bg, var(--_scheduler-cell-outside-bg--lilac, var(--_scheduler-cell-outside-bg--material, var(--mx-color-fill-subtle-tertiary))));
     --_scheduler-cell-month-holiday-bg: var(--mx-scheduler-cell-month-holiday-bg, var(--mx-color-fill-subtle-secondary));
     --_scheduler-cell-week-start-border-start-width: var(--mx-scheduler-cell-week-start-border-start-width, 0px);
     --_scheduler-cell-blocked-bg--lounge: var(--_mx-language-lounge) var(--mx-color-fill-subtle-secondary);
@@ -5680,6 +5690,8 @@
     --_scheduler-swipe-icon-previous-icon: var(--mx-scheduler-swipe-icon-previous-icon, var(--mx-icon-chevron-start));
     --_scheduler-cell-today-bg--tactile: var(--_mx-language-not-fluent) var(--_mx-language-not-material) var(--mx-color-accent-subtle);
     --_scheduler-cell-today-bg: var(--mx-scheduler-cell-today-bg, var(--_scheduler-cell-today-bg--tactile));
+    --_scheduler-appointment-shadow--tactile: var(--_mx-language-not-fluent) var(--_mx-language-not-material) inset 0 0 0 var(--mx-border-width-1) var(--mx-color-stroke-shape);
+    --_scheduler-appointment-shadow: var(--mx-scheduler-appointment-shadow, var(--_scheduler-appointment-shadow--tactile));
     --_scheduler-appointment-lifted-scale--lounge: var(--_mx-language-lounge) 1.03;
     --_scheduler-appointment-lifted-scale--material: var(--_mx-language-material) 1.03;
     --_scheduler-appointment-lifted-scale--tactile: var(--_mx-language-not-fluent) 1.02;
@@ -7623,9 +7635,9 @@
     --_window-surface-maximized-radius: var(--mx-window-surface-maximized-radius, 0px);
     --_window-bar-padding-end: var(--mx-window-bar-padding-end, var(--mx-space-1));
     --_window-bar-padding-start--fluent: var(--_mx-language-fluent) var(--mx-space-6);
-    --_window-bar-padding-start--lilac: var(--_mx-language-lilac) var(--mx-space-4);
+    --_window-bar-padding-start--lilac: var(--_mx-language-lilac) var(--mx-space-6);
     --_window-bar-padding-start--material: var(--_mx-language-material) var(--mx-space-6);
-    --_window-bar-padding-start: var(--mx-window-bar-padding-start, var(--_window-bar-padding-start--fluent, var(--_window-bar-padding-start--lilac, var(--_window-bar-padding-start--material, var(--mx-space-3)))));
+    --_window-bar-padding-start: var(--mx-window-bar-padding-start, var(--_window-bar-padding-start--fluent, var(--_window-bar-padding-start--lilac, var(--_window-bar-padding-start--material, var(--mx-space-5)))));
     --_window-bar-gap: var(--mx-window-bar-gap, var(--mx-space-2));
     --_window-bar-bg--fluent: var(--_mx-language-fluent) var(--mx-color-bg-card);
     --_window-bar-bg--material: var(--_mx-language-material) var(--mx-color-bg-layer);

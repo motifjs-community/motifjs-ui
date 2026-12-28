@@ -4,10 +4,11 @@
     "$selector": ".mx-action-sheet",
     "$places": {
       "sheet": {
-        "$description": "The bottom sheet the action sheet is: its content's padding.",
+        "$description": "The bottom sheet the action sheet is: its content's padding, and its header's, which puts the title over the texts of the actions.",
         "selector": ".mx-action-sheet",
         "part": "sheet",
         "tokens": [
+          "header.padding-inline",
           "body.padding"
         ]
       },
@@ -25,6 +26,7 @@
           "item.first.radius-top",
           "item.last.radius-bottom",
           "item-white-space",
+          "separator.margin-inline",
           "shortcut.display"
         ]
       },

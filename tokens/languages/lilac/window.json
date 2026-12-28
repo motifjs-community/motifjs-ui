@@ -96,7 +96,7 @@
     },
     "bar": {
       "padding-end": { "$value": "{space.1}" },
-      "padding-start": { "$value": "{space.4}" },
+      "padding-start": { "$value": "{space.6}" },
       "gap": { "$value": "{space.2}" },
       "bg": { "$value": "{color.bg.bar}" },
       "border-bottom-width": { "$value": "{border.width.1}" },

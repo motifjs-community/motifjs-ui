@@ -148,6 +148,9 @@
         },
         "color": {
           "$value": "{color.fg.primary}"
+        },
+        "shadow": {
+          "$value": "inset 0 0 0 {border.width.1} {color.stroke.shape}"
         }
       },
       "subtle-accent": {

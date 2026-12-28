@@ -47,8 +47,9 @@
     --_listbox-box-padding-inline: var(--_ctx-list-box-listbox-box-padding-inline, var(--mx-listbox-box-padding-inline));
   }
 
-  /* actionsheet: sheet — The bottom sheet the action sheet is: its content's padding. */
+  /* actionsheet: sheet — The bottom sheet the action sheet is: its content's padding, and its header's, which puts the title over the texts of the actions. */
   .mx-action-sheet {
+    --_sheet-header-padding-inline: var(--mx-actionsheet-sheet-header-padding-inline, var(--mx-space-6));
     --_sheet-body-padding: var(--mx-actionsheet-sheet-body-padding, var(--mx-space-2));
   }
 
@@ -66,6 +67,7 @@
     --_actionsheet-menu-item-last-radius-bottom--material: var(--_mx-language-material) var(--mx-radius-lg);
     --_menu-item-last-radius-bottom: var(--mx-actionsheet-menu-item-last-radius-bottom, var(--_actionsheet-menu-item-last-radius-bottom--material, var(--mx-radius-md)));
     --_menu-item-white-space: var(--mx-actionsheet-menu-item-white-space, normal);
+    --_menu-separator-margin-inline: var(--mx-actionsheet-menu-separator-margin-inline, 0px);
     --_menu-shortcut-display: var(--mx-actionsheet-menu-shortcut-display, none);
   }
 
@@ -127,6 +129,7 @@
     --_button-group-item-face-toggled-color--fluent: var(--_mx-language-fluent) var(--mx-color-accent-on-solid);
     --_button-group-item-face-toggled-color--material: var(--_mx-language-material) var(--mx-color-selection-fg);
     --_button-face-toggled-color: var(--mx-button-group-item-face-toggled-color, var(--_button-group-item-face-toggled-color--fluent, var(--_button-group-item-face-toggled-color--material, var(--mx-color-accent-on-subtle))));
+    --_button-face-toggled-shadow: var(--mx-button-group-item-face-toggled-shadow, inset 0 0 0 var(--mx-border-width-1) var(--mx-color-stroke-shape));
     --_button-group-item-face-toggled-hover-bg--fluent: var(--_mx-language-fluent) var(--mx-color-accent-solid-hover);
     --_button-group-item-face-toggled-hover-bg--material: var(--_mx-language-material) var(--mx-color-selection-bg);
     --_button-face-toggled-hover-bg: var(--mx-button-group-item-face-toggled-hover-bg, var(--_button-group-item-face-toggled-hover-bg--fluent, var(--_button-group-item-face-toggled-hover-bg--material, var(--mx-color-accent-subtle))));
@@ -136,6 +139,7 @@
     --_button-group-item-face-outline-toggled-color--fluent: var(--_mx-language-fluent) var(--mx-color-accent-on-solid);
     --_button-group-item-face-outline-toggled-color--material: var(--_mx-language-material) var(--mx-color-selection-fg);
     --_button-face-outline-toggled-color: var(--mx-button-group-item-face-outline-toggled-color, var(--_button-group-item-face-outline-toggled-color--fluent, var(--_button-group-item-face-outline-toggled-color--material, var(--mx-color-accent-on-subtle))));
+    --_button-face-outline-toggled-shadow: var(--mx-button-group-item-face-outline-toggled-shadow, inset 0 0 0 var(--mx-border-width-1) var(--mx-color-stroke-shape));
     --_button-group-item-face-outline-toggled-border-color--fluent: var(--_mx-language-fluent) var(--mx-color-accent-solid);
     --_button-group-item-face-outline-toggled-border-color--material: var(--_mx-language-material) var(--mx-color-stroke-control-default);
     --_button-face-outline-toggled-border-color: var(--mx-button-group-item-face-outline-toggled-border-color, var(--_button-group-item-face-outline-toggled-border-color--fluent, var(--_button-group-item-face-outline-toggled-border-color--material, var(--mx-color-stroke-control-strong))));
@@ -148,6 +152,7 @@
     --_button-group-item-face-ghost-toggled-color--fluent: var(--_mx-language-fluent) var(--mx-color-accent-on-solid);
     --_button-group-item-face-ghost-toggled-color--material: var(--_mx-language-material) var(--mx-color-selection-fg);
     --_button-face-ghost-toggled-color: var(--mx-button-group-item-face-ghost-toggled-color, var(--_button-group-item-face-ghost-toggled-color--fluent, var(--_button-group-item-face-ghost-toggled-color--material, var(--mx-color-accent-on-subtle))));
+    --_button-face-ghost-toggled-shadow: var(--mx-button-group-item-face-ghost-toggled-shadow, inset 0 0 0 var(--mx-border-width-1) var(--mx-color-stroke-shape));
     --_button-group-item-face-ghost-toggled-hover-bg--fluent: var(--_mx-language-fluent) var(--mx-color-accent-solid-hover);
     --_button-group-item-face-ghost-toggled-hover-bg--material: var(--_mx-language-material) var(--mx-color-selection-bg);
     --_button-face-ghost-toggled-hover-bg: var(--mx-button-group-item-face-ghost-toggled-hover-bg, var(--_button-group-item-face-ghost-toggled-hover-bg--fluent, var(--_button-group-item-face-ghost-toggled-hover-bg--material, var(--mx-color-accent-subtle))));
@@ -661,7 +666,7 @@
     --_ctx-list-box-field-box-focus-bg: var(--mx-drawer-list-box-box-focus-bg, rgb(0 0 0 / 0));
     --_ctx-list-box-field-box-shadow: var(--mx-drawer-list-box-box-shadow, 0px 0px 0px 0px rgb(0 0 0 / 0));
     --_ctx-list-box-field-box-focus-shadow: var(--mx-drawer-list-box-box-focus-shadow, 0px 0px 0px 0px rgb(0 0 0 / 0));
-    --_ctx-list-box-field-width: var(--mx-drawer-list-box-width, 16rem);
+    --_ctx-list-box-field-width: var(--mx-drawer-list-box-width, 100%);
     --_ctx-list-box-field-box-invalid-hover-bg: var(--mx-drawer-list-box-box-invalid-hover-bg, rgb(0 0 0 / 0));
     --_ctx-list-box-field-box-invalid-focus-bg: var(--mx-drawer-list-box-box-invalid-focus-bg, rgb(0 0 0 / 0));
     --_ctx-list-box-field-box-invalid-focus-shadow: var(--mx-drawer-list-box-box-invalid-focus-shadow, 0px 0px 0px 0px rgb(0 0 0 / 0));

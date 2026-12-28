@@ -302,6 +302,7 @@
       }
     },
     "appointment": {
+      "shadow": { "$value": "inset 0 0 0 {border.width.1} {color.stroke.shape}" },
       "padding-block": { "$value": {"value": 0.125, "unit": "rem"} },
       "padding-inline": { "$value": "{space.1}" },
       "radius": { "$value": "{radius.sm}" },

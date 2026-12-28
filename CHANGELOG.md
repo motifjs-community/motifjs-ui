@@ -15,6 +15,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   reason `'user'`, which can keep it open, and the result `'cancel'`). A press that begins inside the form, or that
   closes a list or a popover open in it, does not close it (#19).
 
+### Changed
+
+- Needs `@motifx-community/design-system` 0.1.0-beta.6 (`color.stroke.shape`).
+- Lilac and Material: the wash behind the Scheduler's hours outside work and the days of other months, and Lilac's
+  striped rows in DataGrid, are as light as in the other design languages.
+
 ### Fixed
 
 - `MxForm`: a form without a width or a height, opened over a form that has them, took that form's size; it is as large
@@ -22,6 +28,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   `Skeleton` the height of the tabs or the accordion it stood in, the items of a `FormLayout` group with a `colSpan`
   that span, a `Chat` in a sheet the room for the on-screen keyboard twice, and `Tabs`, `TabDocs`, `Lookup` and
   `GridLookup` a setting of the one around them.
+- High contrast: filled chips, avatars, subtle badges, the chosen button of a `ButtonGroup`, a `ProgressBar` without a
+  value and, in Lilac, Lounge and Tactile, the Scheduler's appointments have an outline. Their soft fills are the
+  page's own black there, so only their text showed.
+- Lilac, Lounge and Tactile: the title of a form, a window or a message box stands over its content.
+- `ActionSheet`: the title stands over the message and the actions, and in Fluent the separators are as wide as the
+  actions.
+- `Drawer`: a list takes the drawer's whole width.
+- `Popover`: the browser's own padding (3.5 to 3.75 px) no longer surrounds the content.
+- `Toast`: the close and action buttons stand on the middle of a single line of text, and no longer make the toast
+  higher than its text.
+- `Timeline`: a dot stands beside the first line of its card; in the horizontal timeline the line runs under the dots,
+  not over them.
+- `Chart`: the buttons stand on the middle of the title.
 
 ## [0.1.0-beta.35] - 2026-12-28
 

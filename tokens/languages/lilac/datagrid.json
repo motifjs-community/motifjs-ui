@@ -24,7 +24,7 @@
     "loading-inset-block": { "$value": "35%" },
     "row-line-width": { "$value": "{border.width.1}" },
     "hover-tint": { "$value": "{color.fill.subtle.secondary}" },
-    "stripe-tint": { "$value": "{color.fill.subtle.tertiary}" },
+    "stripe-tint": { "$value": "color-mix(in srgb, {color.fill.subtle.tertiary} 35%, transparent)" },
     "active-tint": { "$value": "{color.accent.subtle}" },
     "new-tint": { "$value": "{color.success.subtle}" },
     "pinned-edge-width": { "$value": "{border.width.1}" },

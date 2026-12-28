@@ -12,6 +12,9 @@
       },
       "face": {
         "toggled": {
+          "shadow": {
+            "$value": "inset 0 0 0 {border.width.1} {color.stroke.shape}"
+          },
           "bg": {
             "$value": "{color.accent.subtle}"
           },
@@ -25,6 +28,9 @@
           }
         },
         "outline-toggled": {
+          "shadow": {
+            "$value": "inset 0 0 0 {border.width.1} {color.stroke.shape}"
+          },
           "bg": {
             "$value": "{color.accent.subtle}"
           },
@@ -41,6 +47,9 @@
           }
         },
         "ghost-toggled": {
+          "shadow": {
+            "$value": "inset 0 0 0 {border.width.1} {color.stroke.shape}"
+          },
           "bg": {
             "$value": "{color.accent.subtle}"
           },

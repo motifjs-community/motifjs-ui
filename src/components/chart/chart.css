@@ -22,7 +22,7 @@
     .mx-chart__head {
         grid-area: head;
         display: flex;
-        align-items: flex-start;
+        align-items: center;
         justify-content: space-between;
     }
 
