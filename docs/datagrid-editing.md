@@ -1,6 +1,6 @@
 # DataGrid: Editing
 
-> DataGrid · @motifx-community/ui 0.1.0-beta.34
+> DataGrid · @motifx-community/ui 0.1.0-beta.35
 
 ## Editing and save modes
 

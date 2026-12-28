@@ -1,6 +1,6 @@
 # Design tokens
 
-> Get started · @motifx-community/ui 0.1.0-beta.34
+> Get started · @motifx-community/ui 0.1.0-beta.35
 
 The token system has five layers. The first four (primitives, design language scales, semantic tokens per theme, and density) come from `@motifx-community/design-system` and are listed here for reference. The fifth layer, component tokens, belongs to this kit: each component has its own tokens, written in `@layer mx.components`, and each one references a design system token. Every design language provides its own value for each component token.
 
@@ -1539,6 +1539,8 @@ A component token is not declared on the page: each component reads it on its ow
 | `datagrid.button-size` | `--mx-datagrid-button-size` | `control.height.sm` | `1.5rem` |
 | `datagrid.resize-hit-width` | `--mx-datagrid-resize-hit-width` | `space.2` | `0.5rem` |
 | `datagrid.group-indent` | `--mx-datagrid-group-indent` | `space.5` | `1.25rem` |
+| `datagrid.tree-indent` | `--mx-datagrid-tree-indent` | `space.5` | `1.25rem` |
+| `datagrid.tree-gap` | `--mx-datagrid-tree-gap` | `space.1` | `0.25rem` |
 | `datagrid.chip-spacing` | `--mx-datagrid-chip-spacing` | `space.1` | `0.25rem` |
 | `datagrid.adaptive-gap` | `--mx-datagrid-adaptive-gap` | `space.2` | `0.5rem` |
 | `datagrid.adaptive-label-column` | `--mx-datagrid-adaptive-label-column` | `` | `8rem` |
@@ -1851,7 +1853,7 @@ A component token is not declared on the page: each component reads it on its ow
 | `datagrid.drag-handle.radius` | `--mx-datagrid-drag-handle-radius` | `radius.sm` | `0.25rem` |
 | `datagrid.drag-handle.color` | `--mx-datagrid-drag-handle-color` | `color.fg.secondary` | `#5e5c55` |
 | `datagrid.drag-handle.hover.bg` | `--mx-datagrid-drag-handle-hover-bg` | `color.fill.subtle.secondary` | `rgb(0 0 0 / 0.0373)` |
-| `datagrid.row-drop.height` | `--mx-datagrid-row-drop-height` | `indicator.thickness` | `0px` |
+| `datagrid.row-drop.height` | `--mx-datagrid-row-drop-height` | `border.width.2` | `2px` |
 | `datagrid.row-drop.bg` | `--mx-datagrid-row-drop-bg` | `color.accent.solid` | `#c24523` |
 | `datagrid.detail-row.bg` | `--mx-datagrid-detail-row-bg` | `color.bg.bar` | `#ebeae5` |
 | `datagrid.detail-row.border-bottom-width` | `--mx-datagrid-detail-row-border-bottom-width` | `border.width.1` | `1px` |
@@ -5121,6 +5123,7 @@ A component token is not declared on the page: each component reads it on its ow
 | `tabdocs.actions-small-button.height.sm` | `--mx-tabdocs-actions-small-button-height-sm` | `` | `1.5rem` |
 | `tabdocs.actions-small-button.padding.sm` | `--mx-tabdocs-actions-small-button-padding-sm` | `space.1` | `0.25rem` |
 | `tabdocs.actions-small-button.icon.size` | `--mx-tabdocs-actions-small-button-icon-size` | `` | `0.875rem` |
+| `tabdocs.actions-small-count.icon-only-square` | `--mx-tabdocs-actions-small-count-icon-only-square` | `` | `0` |
 | `tabdocs.actions-small-count.padding.sm` | `--mx-tabdocs-actions-small-count-padding-sm` | `` | `0px` |
 | `tabdocs.tool-drawer.body.padding` | `--mx-tabdocs-tool-drawer-body-padding` | `` | `0px` |
 | `tabdocs.tool-drawer-start-end.size` | `--mx-tabdocs-tool-drawer-start-end-size` | `` | `80%` |

@@ -1,6 +1,6 @@
 # @motifx-community/ui
 
-> UI components for MotifJS (@motifx/core) on the MotifJS design system. Version 0.1.0-beta.34: a preview, its API may still change before 1.0.
+> UI components for MotifJS (@motifx/core) on the MotifJS design system. Version 0.1.0-beta.35: a preview, its API may still change before 1.0.
 
 Built on MotifJS (`@motifx/core`): a component is an object, made in JSX or with `new`, whose every prop takes a value or a function (`Bind<T>`); `x-model` binds a value two-way. The look is the design system’s (`@motifx-community/design-system`): five design languages (`data-design-language`), light and dark themes, density.
 
@@ -233,6 +233,12 @@ Built on MotifJS (`@motifx/core`): a component is an object, made in JSX or with
 - [DataGrid: Scrolling](docs/datagrid-scrolling.md): The `mode` prop determines how rows are reached. Every mode renders only the visible rows from a small pool, so the page never holds one element per row.
 - [DataGrid: Layout and events](docs/datagrid-layout.md): The bar above the rows contains the grid's own items whose features are enabled, at the end, in this order: “New row” (`addRows`, `newRowButton`), “Save…
 - [DataGrid: API reference](docs/datagrid-api.md): Up to 0.1.0-beta.8, the root of the content that `cell`, `groupCell`, `headerCell`, a band's `headerCell` and the detail `template` return must not carry…
+
+## TreeList
+
+- [TreeList](docs/treelist.md): A table whose rows make a tree. Every row has the columns of a DataGrid, and the rows below a row show while it is open. Editing, selection, filters,…
+- [TreeList: Keyboard and accessibility](docs/treelist-keyboard.md): The list is one Tab stop. In the tree column, Right and Left open and close rows and move between a row and its parent; every move of a row by dragging has…
+- [TreeList: API reference](docs/treelist-api.md): Everything a TreeList adds to a DataGrid: the props of the tree, its methods and events, the types they use, its style hooks and its tokens. Every other…
 
 ## PivotGrid
 

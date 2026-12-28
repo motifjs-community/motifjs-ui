@@ -1,6 +1,6 @@
 # DataGrid: Scrolling
 
-> DataGrid · @motifx-community/ui 0.1.0-beta.34
+> DataGrid · @motifx-community/ui 0.1.0-beta.35
 
 ## Scrolling modes
 
@@ -233,6 +233,24 @@ export default function WrapText() {
 | `Editing` | A cell edited to another text has its row measured again, and the rows after it follow. |
 | `Export` | An Excel export sets the cells of a wrapping column to wrap their text. A PDF export wraps them too, unless `wordWrapEnabled` says otherwise. |
 
+## Mouse wheel
+
+The wheel scrolls the rows up and down, and Shift with the wheel, or a touchpad, sideways. Over millions of rows, where the scroll bar is scaled, a notch still moves a few rows. Rows that do not scroll up and down but do sideways, as in this grid as tall as its six rows, are scrolled sideways by the wheel itself: down toward the end of the rows and up toward their start. A scroll that reaches an edge stays in the rows while they scroll, and a grid with nothing to scroll leaves the wheel to the page.
+
+```tsx
+/** An order, as stored by the sample server. */
+export interface Order {
+  id: number;
+  customer: string;
+  city: string;
+  date: string;
+  status: string;
+  paid: boolean;
+  amount: number;
+  note: string;
+}
+```
+
 ## Keyboard
 
 | Key | Description |
@@ -422,6 +440,27 @@ export default function InfiniteGroups() {
       settings={{ groupPanel: true, selection: 'multiple' }}
       summary={{ groupItems: [{ column: 'amount', summaryType: 'sum', alignByColumn: true }] }}
       masterDetail={{ enabled: true, template: (ctx) => <p class="dg-infinite-detail">{() => `${(ctx.row as Order).customer} · ${(ctx.row as Order).note || 'no note'}`}</p> }}
+    />
+  );
+}
+```
+
+`WheelAcross.tsx`
+
+```tsx
+import { DataGrid } from '@motifx-community/ui';
+import { columns, makeOrders } from './orders';
+
+/** Six orders in a grid as tall as its rows and wider than its room: the wheel scrolls it sideways. */
+export default function WheelAcross() {
+  return (
+    <DataGrid
+      class="dg-wheel-across"
+      rows={makeOrders(6)}
+      rowKey="id"
+      columns={columns.map((c) => ({ ...c, width: 220 }))}
+      label="Orders to scroll sideways with the wheel"
+      locale="en"
     />
   );
 }
