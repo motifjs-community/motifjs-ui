@@ -1,6 +1,6 @@
 # Design tokens
 
-> Get started · @motifx-community/ui 0.1.0-beta.35
+> Get started · @motifx-community/ui 0.1.0-beta.36
 
 The token system has five layers. The first four (primitives, design language scales, semantic tokens per theme, and density) come from `@motifx-community/design-system` and are listed here for reference. The fifth layer, component tokens, belongs to this kit: each component has its own tokens, written in `@layer mx.components`, and each one references a design system token. Every design language provides its own value for each component token.
 
@@ -64,6 +64,7 @@ A component token is not declared on the page: each component reads it on its ow
 | `accordion.chevron.icon` | `--mx-accordion-chevron-icon` | `` | `var(--mx-icon-chevron-down)` |
 | `accordion.chevron.open.rotate` | `--mx-accordion-chevron-open-rotate` | `` | `180deg` |
 | `accordion.body.bg` | `--mx-accordion-body-bg` | `` | `initial` |
+| `actionsheet.sheet.header.padding-inline` | `--mx-actionsheet-sheet-header-padding-inline` | `space.6` | `1.5rem` |
 | `actionsheet.sheet.body.padding` | `--mx-actionsheet-sheet-body-padding` | `space.2` | `0.5rem` |
 | `actionsheet.menu.item-height` | `--mx-actionsheet-menu-item-height` | `control.height.lg` | `2.5rem` |
 | `actionsheet.menu.item-white-space` | `--mx-actionsheet-menu-item-white-space` | `` | `normal` |
@@ -74,6 +75,7 @@ A component token is not declared on the page: each component reads it on its ow
 | `actionsheet.menu.item.radius` | `--mx-actionsheet-menu-item-radius` | `radius.md` | `0.375rem` |
 | `actionsheet.menu.item.first.radius-top` | `--mx-actionsheet-menu-item-first-radius-top` | `radius.md` | `0.375rem` |
 | `actionsheet.menu.item.last.radius-bottom` | `--mx-actionsheet-menu-item-last-radius-bottom` | `radius.md` | `0.375rem` |
+| `actionsheet.menu.separator.margin-inline` | `--mx-actionsheet-menu-separator-margin-inline` | `` | `0px` |
 | `actionsheet.menu.shortcut.display` | `--mx-actionsheet-menu-shortcut-display` | `` | `none` |
 | `actionsheet.cancel-button.variant` | `--mx-actionsheet-cancel-button-variant` | `` | `outline` |
 | `actionsheet.cancel-button.tone` | `--mx-actionsheet-cancel-button-tone` | `` | `standard` |
@@ -262,6 +264,7 @@ A component token is not declared on the page: each component reads it on its ow
 | `avatar.avatar.caution.color` | `--mx-avatar-avatar-caution-color` | `color.caution.fg` | `#754702` |
 | `avatar.avatar.danger.bg` | `--mx-avatar-avatar-danger-bg` | `color.danger.subtle` | `#fde7e9` |
 | `avatar.avatar.danger.color` | `--mx-avatar-avatar-danger-color` | `color.danger.fg` | `#b03659` |
+| `avatar.avatar.shadow` | `--mx-avatar-avatar-shadow` | `` | `inset 0 0 0 1px rgb(0 0 0 / 0)` |
 | `avatar.status.radius` | `--mx-avatar-status-radius` | `radius.full` | `9999px` |
 | `avatar.status.border-width` | `--mx-avatar-status-border-width` | `border.width.2` | `2px` |
 | `avatar.status.border-color` | `--mx-avatar-status-border-color` | `color.bg.surface` | `#f8f7f3` |
@@ -312,6 +315,7 @@ A component token is not declared on the page: each component reads it on its ow
 | `badge.badge.danger.color` | `--mx-badge-badge-danger-color` | `color.danger.on-solid` | `#ffffff` |
 | `badge.badge.subtle.bg` | `--mx-badge-badge-subtle-bg` | `color.fill.subtle.secondary` | `rgb(0 0 0 / 0.0373)` |
 | `badge.badge.subtle.color` | `--mx-badge-badge-subtle-color` | `color.fg.primary` | `#1d1c1a` |
+| `badge.badge.subtle.shadow` | `--mx-badge-badge-subtle-shadow` | `` | `inset 0 0 0 1px rgb(0 0 0 / 0)` |
 | `badge.badge.subtle-accent.bg` | `--mx-badge-badge-subtle-accent-bg` | `color.accent.subtle` | `#fbe6de` |
 | `badge.badge.subtle-accent.color` | `--mx-badge-badge-subtle-accent-color` | `color.accent.on-subtle` | `#983318` |
 | `badge.badge.subtle-info.bg` | `--mx-badge-badge-subtle-info-bg` | `color.info.subtle` | `#e7eefd` |
@@ -442,13 +446,16 @@ A component token is not declared on the page: each component reads it on its ow
 | `button-group.attached` | `--mx-button-group-attached` | `` | `true` |
 | `button-group.gap` | `--mx-button-group-gap` | `space.2` | `0.5rem` |
 | `button-group.item.variant` | `--mx-button-group-item-variant` | `` | `outline` |
+| `button-group.item.face.toggled.shadow` | `--mx-button-group-item-face-toggled-shadow` | `` | `inset 0 0 0 1px rgb(0 0 0 / 0)` |
 | `button-group.item.face.toggled.bg` | `--mx-button-group-item-face-toggled-bg` | `color.accent.subtle` | `#fbe6de` |
 | `button-group.item.face.toggled.color` | `--mx-button-group-item-face-toggled-color` | `color.accent.on-subtle` | `#983318` |
 | `button-group.item.face.toggled-hover.bg` | `--mx-button-group-item-face-toggled-hover-bg` | `color.accent.subtle` | `#fbe6de` |
+| `button-group.item.face.outline-toggled.shadow` | `--mx-button-group-item-face-outline-toggled-shadow` | `` | `inset 0 0 0 1px rgb(0 0 0 / 0)` |
 | `button-group.item.face.outline-toggled.bg` | `--mx-button-group-item-face-outline-toggled-bg` | `color.accent.subtle` | `#fbe6de` |
 | `button-group.item.face.outline-toggled.color` | `--mx-button-group-item-face-outline-toggled-color` | `color.accent.on-subtle` | `#983318` |
 | `button-group.item.face.outline-toggled.border-color` | `--mx-button-group-item-face-outline-toggled-border-color` | `color.stroke.control.strong` | `rgb(0 0 0 / 0.4458)` |
 | `button-group.item.face.outline-toggled-hover.bg` | `--mx-button-group-item-face-outline-toggled-hover-bg` | `color.accent.subtle` | `#fbe6de` |
+| `button-group.item.face.ghost-toggled.shadow` | `--mx-button-group-item-face-ghost-toggled-shadow` | `` | `inset 0 0 0 1px rgb(0 0 0 / 0)` |
 | `button-group.item.face.ghost-toggled.bg` | `--mx-button-group-item-face-ghost-toggled-bg` | `color.accent.subtle` | `#fbe6de` |
 | `button-group.item.face.ghost-toggled.color` | `--mx-button-group-item-face-ghost-toggled-color` | `color.accent.on-subtle` | `#983318` |
 | `button-group.item.face.ghost-toggled-hover.bg` | `--mx-button-group-item-face-ghost-toggled-hover-bg` | `color.accent.subtle` | `#fbe6de` |
@@ -592,11 +599,13 @@ A component token is not declared on the page: each component reads it on its ow
 | `button.face.outline-toggled.bg` | `--mx-button-face-outline-toggled-bg` | `` | `color-mix(in srgb, #1d1c1a 8%, transparent)` |
 | `button.face.outline-toggled.border-color` | `--mx-button-face-outline-toggled-border-color` | `color.stroke.control.strong` | `rgb(0 0 0 / 0.4458)` |
 | `button.face.outline-toggled.color` | `--mx-button-face-outline-toggled-color` | `` | `initial` |
+| `button.face.outline-toggled.shadow` | `--mx-button-face-outline-toggled-shadow` | `` | `initial` |
 | `button.face.outline-accent-toggled.color` | `--mx-button-face-outline-accent-toggled-color` | `color.accent.fg` | `#983318` |
 | `button.face.outline-danger-toggled.color` | `--mx-button-face-outline-danger-toggled-color` | `color.danger.fg` | `#b03659` |
 | `button.face.ghost-toggled.bg` | `--mx-button-face-ghost-toggled-bg` | `` | `color-mix(in srgb, #1d1c1a 8%, transparent)` |
 | `button.face.ghost-toggled.border-color` | `--mx-button-face-ghost-toggled-border-color` | `` | `rgb(0 0 0 / 0)` |
 | `button.face.ghost-toggled.color` | `--mx-button-face-ghost-toggled-color` | `` | `initial` |
+| `button.face.ghost-toggled.shadow` | `--mx-button-face-ghost-toggled-shadow` | `` | `initial` |
 | `button.face.ghost-accent-toggled.color` | `--mx-button-face-ghost-accent-toggled-color` | `color.accent.fg` | `#983318` |
 | `button.face.ghost-danger-toggled.color` | `--mx-button-face-ghost-danger-toggled-color` | `color.danger.fg` | `#b03659` |
 | `button.face.disabled.bg` | `--mx-button-face-disabled-bg` | `color.fill.control.disabled` | `#ebeae5` |
@@ -1427,7 +1436,7 @@ A component token is not declared on the page: each component reads it on its ow
 | `chip.chip.radius` | `--mx-chip-chip-radius` | `radius.full` | `9999px` |
 | `chip.chip.font-weight` | `--mx-chip-chip-font-weight` | `font.weight.medium` | `500` |
 | `chip.chip.border-width` | `--mx-chip-chip-border-width` | `border.width.1` | `1px` |
-| `chip.chip.border-color` | `--mx-chip-chip-border-color` | `` | `rgb(0 0 0 / 0)` |
+| `chip.chip.border-color` | `--mx-chip-chip-border-color` | `color.stroke.shape` | `rgb(0 0 0 / 0)` |
 | `chip.chip.outline.bg` | `--mx-chip-chip-outline-bg` | `` | `rgb(0 0 0 / 0)` |
 | `chip.chip.outline.border-color` | `--mx-chip-chip-outline-border-color` | `color.stroke.control.default` | `rgb(0 0 0 / 0.12)` |
 | `chip.chip.accent.bg` | `--mx-chip-chip-accent-bg` | `color.accent.subtle` | `#fbe6de` |
@@ -1452,7 +1461,7 @@ A component token is not declared on the page: each component reads it on its ow
 | `chip.chip.outline-danger.border-color` | `--mx-chip-chip-outline-danger-border-color` | `color.danger.fg` | `#b03659` |
 | `chip.chip.selected.bg` | `--mx-chip-chip-selected-bg` | `color.accent.subtle` | `#fbe6de` |
 | `chip.chip.selected.color` | `--mx-chip-chip-selected-color` | `color.accent.on-subtle` | `#983318` |
-| `chip.chip.selected.border-color` | `--mx-chip-chip-selected-border-color` | `` | `rgb(0 0 0 / 0)` |
+| `chip.chip.selected.border-color` | `--mx-chip-chip-selected-border-color` | `color.stroke.shape` | `rgb(0 0 0 / 0)` |
 | `chip.chip.hover.image` | `--mx-chip-chip-hover-image` | `` | `linear-gradient(color-mix(in srgb, currentcolor 6%, transparent), color-mix(in srgb, currentcolor 6%, transparent))` |
 | `chip.chip.pressed.image` | `--mx-chip-chip-pressed-image` | `` | `linear-gradient(color-mix(in srgb, currentcolor 10%, transparent), color-mix(in srgb, currentcolor 10%, transparent))` |
 | `chip.chip.focus.glow` | `--mx-chip-chip-focus-glow` | `focus.ring.halo` | `0px 0px 0px 1px rgb(255 255 255 / 0.7)` |
@@ -2297,7 +2306,7 @@ A component token is not declared on the page: each component reads it on its ow
 | `drawer.close-button.tone` | `--mx-drawer-close-button-tone` | `` | `standard` |
 | `drawer.close-button.size` | `--mx-drawer-close-button-size` | `` | `sm` |
 | `drawer.list-box.border-width` | `--mx-drawer-list-box-border-width` | `` | `0px` |
-| `drawer.list-box.width` | `--mx-drawer-list-box-width` | `` | `16rem` |
+| `drawer.list-box.width` | `--mx-drawer-list-box-width` | `` | `100%` |
 | `drawer.list-box.box.bg` | `--mx-drawer-list-box-box-bg` | `` | `rgb(0 0 0 / 0)` |
 | `drawer.list-box.box.hover.bg` | `--mx-drawer-list-box-box-hover-bg` | `` | `rgb(0 0 0 / 0)` |
 | `drawer.list-box.box.focus.bg` | `--mx-drawer-list-box-box-focus-bg` | `` | `rgb(0 0 0 / 0)` |
@@ -3711,12 +3720,13 @@ A component token is not declared on the page: each component reads it on its ow
 | `progress.track.bg` | `--mx-progress-track-bg` | `color.stroke.control.default` | `rgb(0 0 0 / 0.12)` |
 | `progress.track.radius` | `--mx-progress-track-radius` | `radius.full` | `9999px` |
 | `progress.bar.radius` | `--mx-progress-bar-radius` | `radius.full` | `9999px` |
+| `progress.bar.indeterminate.shadow` | `--mx-progress-bar-indeterminate-shadow` | `` | `inset 0 0 0 1px rgb(0 0 0 / 0)` |
+| `progress.bar.indeterminate.fill-image` | `--mx-progress-bar-indeterminate-fill-image` | `` | `initial` |
 | `progress.bar.fill-image` | `--mx-progress-bar-fill-image` | `` | `initial` |
 | `progress.bar.neutral.fill-image` | `--mx-progress-bar-neutral-fill-image` | `` | `initial` |
 | `progress.bar.success.fill-image` | `--mx-progress-bar-success-fill-image` | `` | `initial` |
 | `progress.bar.caution.fill-image` | `--mx-progress-bar-caution-fill-image` | `` | `initial` |
 | `progress.bar.danger.fill-image` | `--mx-progress-bar-danger-fill-image` | `` | `initial` |
-| `progress.bar.indeterminate.fill-image` | `--mx-progress-bar-indeterminate-fill-image` | `` | `initial` |
 | `progress.ring.color` | `--mx-progress-ring-color` | `color.stroke.control.default` | `rgb(0 0 0 / 0.12)` |
 | `progress.label.color` | `--mx-progress-label-color` | `color.fg.primary` | `#1d1c1a` |
 | `progress.label.font-size` | `--mx-progress-label-font-size` | `` | `1em` |
@@ -4298,6 +4308,7 @@ A component token is not declared on the page: each component reads it on its ow
 | `scheduler.week-row.border-top-width` | `--mx-scheduler-week-row-border-top-width` | `border.width.1` | `1px` |
 | `scheduler.week-row.border-color` | `--mx-scheduler-week-row-border-color` | `color.stroke.divider` | `rgb(0 0 0 / 0.1)` |
 | `scheduler.week-row.first.border-top-width` | `--mx-scheduler-week-row-first-border-top-width` | `` | `0px` |
+| `scheduler.appointment.shadow` | `--mx-scheduler-appointment-shadow` | `` | `inset 0 0 0 1px rgb(0 0 0 / 0)` |
 | `scheduler.appointment.padding-block` | `--mx-scheduler-appointment-padding-block` | `` | `0.125rem` |
 | `scheduler.appointment.padding-inline` | `--mx-scheduler-appointment-padding-inline` | `space.1` | `0.25rem` |
 | `scheduler.appointment.radius` | `--mx-scheduler-appointment-radius` | `radius.sm` | `0.25rem` |
@@ -6009,7 +6020,7 @@ A component token is not declared on the page: each component reads it on its ow
 | `window.surface.dialog.shadow` | `--mx-window-surface-dialog-shadow` | `elevation.dialog` | `0px 32px 64px 0px rgb(0 0 0 / 0.24), 0px 0px 8px 0px rgb(0 0 0 / 0.2)` |
 | `window.surface.maximized.radius` | `--mx-window-surface-maximized-radius` | `` | `0px` |
 | `window.bar.padding-end` | `--mx-window-bar-padding-end` | `space.1` | `0.25rem` |
-| `window.bar.padding-start` | `--mx-window-bar-padding-start` | `space.3` | `0.75rem` |
+| `window.bar.padding-start` | `--mx-window-bar-padding-start` | `space.5` | `1.25rem` |
 | `window.bar.gap` | `--mx-window-bar-gap` | `space.2` | `0.5rem` |
 | `window.bar.bg` | `--mx-window-bar-bg` | `color.bg.bar` | `#ebeae5` |
 | `window.bar.border-bottom-width` | `--mx-window-bar-border-bottom-width` | `border.width.1` | `1px` |
@@ -6113,6 +6124,7 @@ Semantic tokens are the only layer a theme redefines. Switch the theme at the to
 | `color.stroke.on-accent-bottom` | `--mx-color-stroke-on-accent-bottom` | `rgb(0 0 0 / 0.4)` | `rgb(0 0 0 / 0.14)` | `#ffffff` |
 | `color.stroke.card` | `--mx-color-stroke-card` | `rgb(0 0 0 / 0.08)` | `rgb(255 255 255 / 0.08)` | `#ffffff` |
 | `color.stroke.surface` | `--mx-color-stroke-surface` | `rgb(117 117 117 / 0.4)` | `rgb(117 117 117 / 0.4)` | `#ffffff` |
+| `color.stroke.shape` | `--mx-color-stroke-shape` | `rgb(0 0 0 / 0)` | `rgb(0 0 0 / 0)` | `#ffffff` |
 | `color.stroke.divider` | `--mx-color-stroke-divider` | `rgb(0 0 0 / 0.1)` | `rgb(255 255 255 / 0.0837)` | `#ffffff` |
 | `color.highlight.control` | `--mx-color-highlight-control` | `rgb(255 255 255 / 0.7)` | `rgb(255 255 255 / 0.06)` | `#000000` |
 | `color.danger.solid` | `--mx-color-danger-solid` | `#b03659` | `#ff99a4` | `#ff8080` |

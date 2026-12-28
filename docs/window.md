@@ -1,6 +1,6 @@
 # Window and dialog
 
-> Navigation · @motifx-community/ui 0.1.0-beta.35
+> Navigation · @motifx-community/ui 0.1.0-beta.36
 
 A window or dialog built on the native `<dialog>` element. A single form can be shown as modeless or modal, depending on how you open it. It has a title bar, can be moved, resized, minimized and maximized, and Enter and Escape activate its buttons. Forms can open other forms, and `messageBox` and `confirm` cover common prompts.
 
@@ -47,7 +47,7 @@ export class RenameForm extends MxForm {
 
 ## Modal and modeless
 
-`show()` keeps the page usable. Several modeless windows can stack, and clicking one brings it to the front. `showDialog()` blocks everything else until it closes, and a modal form opened from another modal form blocks that form too.
+`show()` keeps the page usable. Several modeless windows can stack, and clicking one brings it to the front. `showDialog()` blocks everything else until it closes, and a modal form opened from another modal form blocks that form too. With `closeOnOutside`, a click outside a modal form closes it, as Level 2 does here.
 
 ```tsx
 import type { Component } from '@motifx/core';
@@ -78,7 +78,7 @@ export default function ModalAndModeless() {
   const openNested = () => {
     const outer = new MxForm({ title: 'Level 1', width: '22rem' });
     const openInner = () => {
-      const inner = new MxForm({ title: 'Level 2', content: <p>The form below is blocked until this one closes.</p> });
+      const inner = new MxForm({ title: 'Level 2', closeOnOutside: true, content: <p>The form below is blocked until this one closes. A click outside closes it.</p> });
       void inner.showDialog(outer);
     };
     outer.content = (
@@ -251,7 +251,7 @@ export default function GridWindow() {
 
 ## Events
 
-`onClosing` can keep the form open, in this case while it has unsaved changes. `reason` distinguishes a user action (close button, Escape) from a programmatic close and from the owner being disposed.
+`onClosing` can keep the form open, in this case while it has unsaved changes. `reason` distinguishes a user action (close button, Escape, a click outside) from a programmatic close and from the owner being disposed.
 
 ```tsx
 import { reactive } from '@motifx/core';
@@ -438,6 +438,7 @@ export default function Localization() {
 | `resizable` | `Bind<boolean>` | `true` | Allows resizing from the edges and corners. |
 | `movable` | `Bind<boolean>` | `true` | Allows moving by dragging the title bar, within the viewport. |
 | `closeOnEscape` | `Bind<boolean>` | `true` for modal forms, `false` for modeless forms | Closes the form with `cancel` on Escape when there is no `cancelButton`. |
+| `closeOnOutside` | `Bind<boolean>` | `false` | Closes a modal form with `cancel` on a click outside it, as the close button does. A press that begins inside the form, or that closes a list open in it, does not close it. |
 | `acceptButton` | `Bind<Control \| null>` | — | The button Enter clicks from a single-line field. |
 | `cancelButton` | `Bind<Control \| null>` | — | The button Escape clicks. |
 | `minimizeTarget` | `Bind<ComponentBase \| null>` | — | Where a minimized form leaves a chip that restores it. Without it, the form collapses to its title bar. |
@@ -479,7 +480,7 @@ export default function Localization() {
 | `onShown(e)` | Occurs after it is shown. |
 | `onActivate(e) / onDeactivate(e)` | Occur when it becomes the front window and when another window takes over. |
 | `onClosing(e)` | Occurs before it closes. `e`: `{ result, reason, source, cancel }`. Set `cancel = true` to keep it open, unless its owner is being disposed. |
-| `onClosed(e)` | Occurs after it closes. `e`: `{ result, reason, source }`, where `reason` is `user` (close button, Escape), `code` or `owner`. |
+| `onClosed(e)` | Occurs after it closes. `e`: `{ result, reason, source }`, where `reason` is `user` (close button, Escape, a click outside), `code` or `owner`. |
 
 ### Helper functions
 

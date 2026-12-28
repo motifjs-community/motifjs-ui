@@ -1,6 +1,6 @@
 # DataGrid: Layout and events
 
-> DataGrid · @motifx-community/ui 0.1.0-beta.35
+> DataGrid · @motifx-community/ui 0.1.0-beta.36
 
 ## Toolbar
 

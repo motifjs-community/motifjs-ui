@@ -1,6 +1,6 @@
 # TreeList: Keyboard and accessibility
 
-> TreeList · @motifx-community/ui 0.1.0-beta.35
+> TreeList · @motifx-community/ui 0.1.0-beta.36
 
 The list is one Tab stop. In the tree column, Right and Left open and close rows and move between a row and its parent; every move of a row by dragging has keys too. Each row says its level and its place, and every string comes from the kit's language.
 

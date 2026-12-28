@@ -1,6 +1,6 @@
 # TreeList: API reference
 
-> TreeList · @motifx-community/ui 0.1.0-beta.35
+> TreeList · @motifx-community/ui 0.1.0-beta.36
 
 Everything a TreeList adds to a DataGrid: the props of the tree, its methods and events, the types they use, its style hooks and its tokens. Every other prop, method and event is a DataGrid's, as in the [DataGrid API reference](datagrid-api.md).
 

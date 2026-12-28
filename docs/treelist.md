@@ -1,6 +1,6 @@
 # TreeList
 
-> TreeList · @motifx-community/ui 0.1.0-beta.35
+> TreeList · @motifx-community/ui 0.1.0-beta.36
 
 A table whose rows make a tree. Every row has the columns of a DataGrid, and the rows below a row show while it is open. Editing, selection, filters, search, export and virtual scrolling work as in a DataGrid.
 

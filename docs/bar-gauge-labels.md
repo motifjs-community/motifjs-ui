@@ -1,12 +1,12 @@
 # BarGauge: Labels and legend
 
-> Gauges · @motifx-community/ui 0.1.0-beta.35
+> Gauges · @motifx-community/ui 0.1.0-beta.36
 
 Each value can be written at the end of its bar, named in a legend, and shown with its name under the pointer.
 
 ## Values at the ends
 
-A line runs from the end of each bar to its value, outside the bars. A value that would sit on another moves further out along its line.
+A line runs from the end of each bar to its value, outside the bars. A value that would sit on another moves aside along the arc, and its line turns to it.
 
 ```tsx
 import { BarGauge } from '@motifx-community/ui';

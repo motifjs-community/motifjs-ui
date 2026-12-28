@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.1.0-beta.36] - 2026-12-29
+
 ### Added
 
 - Scheduler: `fields.recurrenceRule: null` (or `''`) says that the data has no series. Remote filtering then does not
@@ -41,6 +43,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - `Timeline`: a dot stands beside the first line of its card; in the horizontal timeline the line runs under the dots,
   not over them.
 - `Chart`: the buttons stand on the middle of the title.
+- `BarGauge`: values that end close to each other stand side by side along the arc. They moved out of the gauge, over
+  what stood beside it, and their lines ran through one another's text.
+- `Toaster`: focus that went from one toaster's toasts into another's goes back to the page, not to a toast that goes
+  away.
+- `TileView`: a finger reorders the tiles after a long press. The page scrolled instead, and a drag sideways could take
+  the browser to the page before.
+- A finger held long enough drags on a busy or slow device too: tabs of `TabDocumentManager`, `Sortable`, `Draggable`,
+  `TileView`, the Scheduler's appointments and DataGrid's cell and row selection. Its first move came before the late
+  timer there and was taken for a scroll.
+- Scheduler: an all-day appointment a finger drags into the hours follows it to the end. It was drawn anew there, the
+  page scrolled instead and the drag was lost.
 
 ## [0.1.0-beta.35] - 2026-12-28
 
