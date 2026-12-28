@@ -42,6 +42,8 @@ export default defineConfig({
     // The test document has no element scroll methods, and core's attr keys write through them; nor a Worker, which a
     // docs example starts.
     setupFiles: ['tests/setup/scroll-methods.ts', 'tests/setup/worker.ts'],
+    // A limit for tests that hang, not for slow ones: the largest grids take four seconds in jsdom on a free machine.
+    testTimeout: 30_000,
     // The docs examples the tree test mounts import the kit by its name: the source, not a build.
     alias: [
       { find: /^@motifx-community\/ui$/, replacement: entry('./src/index.ts') },
