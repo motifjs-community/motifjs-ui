@@ -17,6 +17,7 @@ import { boxOf, measure, reveal, shareAlong, whenMeasured, type Point } from '..
 import { autoScroll } from '../../parts/drag/auto-scroll';
 import { DragBoxes } from '../../parts/drag/drag-boxes';
 import { holdText } from '../../core/text-hold';
+import { heldLong } from '../../parts/drag/held-long';
 
 /** How far, in pixels, a finger moves before it is a swipe or a scroll. */
 const SLOP = 8;
@@ -52,6 +53,8 @@ interface Gesture {
   y: number;
   mode: 'wait' | 'swipe' | 'drag' | 'scroll';
   timer: ReturnType<typeof setTimeout> | undefined;
+  /** When the finger landed, by the clock of the events. */
+  since: number;
   tracker: SwipeTracker;
   /** Where the dragged row was before, to tell a drag that moved it from one that did not. */
   from: { list: ComponentBase; next: ComponentBase | null } | null;
@@ -499,7 +502,7 @@ export class PhoneList {
     const t = e.touches[0];
     const tracker = new SwipeTracker();
     tracker.start(t.clientX, t.clientY);
-    const gesture: Gesture = { id: t.identifier, doc, row, x: t.clientX, y: t.clientY, mode: 'wait', timer: undefined, tracker, from: null, point: null, boxes: null, stopScroll: null };
+    const gesture: Gesture = { id: t.identifier, doc, row, x: t.clientX, y: t.clientY, mode: 'wait', timer: undefined, since: e.timeStamp, tracker, from: null, point: null, boxes: null, stopScroll: null };
     gesture.timer = setTimeout(() => untracked(() => this.lift(gesture)), this.manager.longPressDelay);
     this.gesture = gesture;
   }
@@ -539,6 +542,11 @@ export class PhoneList {
     if (g.mode === 'wait') {
       if (Math.abs(dx) < SLOP && Math.abs(dy) < SLOP) return;
       clearTimeout(g.timer);
+      if (heldLong(g.since, e, this.manager.longPressDelay)) this.lift(g);
+      // A document that may not move opened its commands instead.
+      if (this.gesture !== g) return;
+    }
+    if (g.mode === 'wait') {
       g.mode = Math.abs(dx) > Math.abs(dy) && this.manager.mayCloseOrHide(g.doc) ? 'swipe' : 'scroll';
       if (g.mode === 'swipe' && !g.row.part.isDisposed) mark(g.row.part, 'data-swiping', true);
     }

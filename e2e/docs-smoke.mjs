@@ -142,7 +142,7 @@ async function run(browser, name, part) {
   const started = Date.now();
   try {
     if (slow > 1) await (await page.context().newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: slow });
-    await part({ page, base, check, speed, axeSource, box: (loc) => loc.evaluate((el) => el.getBoundingClientRect().toJSON()) });
+    await part({ page, base, check, speed, slow, axeSource, box: (loc) => loc.evaluate((el) => el.getBoundingClientRect().toJSON()) });
   } catch (e) {
     check('ran to the end', false, String(e).slice(0, 600));
   }

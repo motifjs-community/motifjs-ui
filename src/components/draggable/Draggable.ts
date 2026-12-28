@@ -15,6 +15,7 @@ import type { DraggableEventArgs } from "./draggable-event-args";
 import type { DragAxis, DraggableProps, DragPosition } from "./draggable-props";
 import { DropTarget, TARGETS } from "./DropTarget";
 import { holdText } from "../../core/text-hold";
+import { heldLong } from "../../parts/drag/held-long";
 
 const OWN = ['axis', 'boundary', 'handle', 'clone', 'group', 'data', 'step', 'position'] as const;
 const THRESHOLD = 4;
@@ -33,6 +34,8 @@ interface Session {
     target: DropTarget | null;
     refused: boolean;
     timer: ReturnType<typeof setTimeout> | null;
+    /** When the press came, by the clock of the events. */
+    since: number;
     // Where the draggable lay at the start, and the box it must stay in.
     rect: Rect | null;
     bound: Rect | null;
@@ -288,7 +291,7 @@ export class Draggable extends Control<HTMLDivElement, DraggableProps> {
         const onField = this.fieldsInside().some(c => c.motif.isEventFrom(e));
         if (!handle && onField) return;
         const touch = e.pointerType === 'touch';
-        const session: Session = { pointerId: e.pointerId, touch, startX: e.clientX, startY: e.clientY, x: e.clientX, y: e.clientY, from: { ...this.pos }, started: false, target: null, refused: false, timer: null, rect: null, bound: null, origin: null, boxes: null, event: null, waiting: null, scrolled: false };
+        const session: Session = { pointerId: e.pointerId, touch, startX: e.clientX, startY: e.clientY, x: e.clientX, y: e.clientY, from: { ...this.pos }, started: false, target: null, refused: false, timer: null, since: e.timeStamp, rect: null, bound: null, origin: null, boxes: null, event: null, waiting: null, scrolled: false };
         this.session = session;
         const move = (ev: PointerEvent) => this.pointerMove(ev);
         const up = (ev: PointerEvent) => this.pointerUp(ev);
@@ -320,8 +323,13 @@ export class Draggable extends Control<HTMLDivElement, DraggableProps> {
         if (!s.started) {
             const moved = Math.max(Math.abs(e.clientX - s.startX), Math.abs(e.clientY - s.startY));
             if (s.touch) {
-                if (moved >= THRESHOLD && s.timer) this.end(null, false);
-                return;
+                if (moved < THRESHOLD || !s.timer) return;
+                if (!heldLong(s.since, e, LONG_PRESS)) {
+                    this.end(null, false);
+                    return;
+                }
+                clearTimeout(s.timer);
+                s.timer = null;
             }
             if (moved < THRESHOLD || !this.start(e)) return;
         }

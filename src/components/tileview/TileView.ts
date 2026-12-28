@@ -21,6 +21,8 @@ import type { TileSelectionChangedEventArgs } from "./tile-selection-changed-eve
 import type { TileViewItem } from "./tile-view-item";
 import type { TileViewDirection, TileViewProps, TileViewSelectionMode } from "./tile-view-props";
 import { holdText } from "../../core/text-hold";
+import { heldLong } from "../../parts/drag/held-long";
+import { keepFinger } from "../../parts/drag/keep-finger";
 
 const OWN = ['items', 'baseItemWidth', 'baseItemHeight', 'direction', 'selectionMode', 'value', 'allowReorder', 'height', 'label'] as const;
 const THRESHOLD = 4;
@@ -56,6 +58,8 @@ interface Session {
     started: boolean;
     toIndex: number;
     timer: ReturnType<typeof setTimeout> | null;
+    /** When the press came, by the clock of the events. */
+    since: number;
     boxes: DragBoxes | null;
     stopEdge: (() => void) | null;
 }
@@ -129,6 +133,11 @@ export class TileView extends Control<HTMLDivElement, TileViewProps> {
         this.observeProperty<string | number | null>('height', h => css(this, 'block-size', typeof h === 'number' ? `${h}px` : h ?? ''));
         this.observeProperty<string>('label', () => this.renderName());
         onLanguage(this, () => this.renderName());
+        let letGo: (() => void) | null = null;
+        this.observeProperty('allowReorder', () => {
+            letGo?.();
+            letGo = this.allowReorder ? keepFinger(this, () => !!this.session?.started) : null;
+        });
         this.motif.on('pointerdown', (_, e) => this.pointerDown(e));
         this.motif.on('click', (_, e) => this.click(e));
         this.motif.on('keydown', (_, e) => this.keyDown(e));
@@ -518,7 +527,7 @@ export class TileView extends Control<HTMLDivElement, TileViewProps> {
         // A press on a button, a link or a field inside the tile is theirs.
         if (this.startedOn(tile, INTERACTIVE, e)) return;
         const touch = e.pointerType === 'touch';
-        const session: Session = { pointerId: e.pointerId, touch, startX: e.clientX, startY: e.clientY, x: e.clientX, y: e.clientY, fromIndex: index, tile, started: false, toIndex: -1, timer: null, boxes: null, stopEdge: null };
+        const session: Session = { pointerId: e.pointerId, touch, startX: e.clientX, startY: e.clientY, x: e.clientX, y: e.clientY, fromIndex: index, tile, started: false, toIndex: -1, timer: null, since: e.timeStamp, boxes: null, stopEdge: null };
         this.session = session;
         const move = (ev: PointerEvent) => this.pointerMove(ev);
         const up = (ev: PointerEvent) => this.pointerUp(ev);
@@ -550,8 +559,13 @@ export class TileView extends Control<HTMLDivElement, TileViewProps> {
         if (!s.started) {
             const moved = Math.max(Math.abs(e.clientX - s.startX), Math.abs(e.clientY - s.startY));
             if (s.touch) {
-                if (moved >= THRESHOLD && s.timer) this.end(null, false);
-                return;
+                if (moved < THRESHOLD || !s.timer) return;
+                if (!heldLong(s.since, e, LONG_PRESS)) {
+                    this.end(null, false);
+                    return;
+                }
+                clearTimeout(s.timer);
+                s.timer = null;
             }
             if (moved < THRESHOLD || !this.start(e)) return;
         }

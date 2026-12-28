@@ -22,6 +22,8 @@ import type { SortableDropEventArgs } from "./sortable-drop-event-args";
 import type { SortableOrientation } from "./sortable-orientation";
 import type { SortableProps } from "./sortable-props";
 import { holdText } from "../../core/text-hold";
+import { heldLong } from "../../parts/drag/held-long";
+import { keepFinger } from "../../parts/drag/keep-finger";
 
 const OWN = ['items', 'handle', 'group', 'allowReordering', 'orientation', 'label'] as const;
 
@@ -52,6 +54,8 @@ interface Session {
     toIndex: number;
     refused: boolean;
     timer: ReturnType<typeof setTimeout> | null;
+    /** When the press came, by the clock of the events. */
+    since: number;
     // The boxes of the sortables the drag aims at, kept while it lasts.
     boxes: DragBoxes | null;
     // The last pointer move, followed at the next frame.
@@ -145,6 +149,11 @@ export class Sortable<T = unknown> extends Control<HTMLDivElement, SortableProps
         this.observeProperty<SortableOrientation>('orientation', o => put(this, 'data-orientation', o ?? 'vertical'));
         this.observeProperty<string>('label', label => put(this, 'aria-label', label || null));
         onLanguage(this, () => this.drawItems());
+        let letGo: (() => void) | null = null;
+        this.observeProperty('allowReordering', () => {
+            letGo?.();
+            letGo = this.allowReordering ? keepFinger(this, () => !!this.session?.started) : null;
+        });
         this.motif.on('pointerdown', (_, e) => this.pointerDown(e));
         this.motif.on('keydown', (_, e) => this.keyDown(e));
         this.motif.on('focusin', (_, e) => {
@@ -424,6 +433,7 @@ export class Sortable<T = unknown> extends Control<HTMLDivElement, SortableProps
             toIndex: -1,
             refused: false,
             timer: null,
+            since: e.timeStamp,
             boxes: null,
             event: null,
             waiting: null,
@@ -460,8 +470,13 @@ export class Sortable<T = unknown> extends Control<HTMLDivElement, SortableProps
         if (!s.started) {
             const moved = Math.max(Math.abs(e.clientX - s.startX), Math.abs(e.clientY - s.startY));
             if (s.touch) {
-                if (moved >= THRESHOLD && s.timer) this.end(null, false);
-                return;
+                if (moved < THRESHOLD || !s.timer) return;
+                if (!heldLong(s.since, e, LONG_PRESS)) {
+                    this.end(null, false);
+                    return;
+                }
+                clearTimeout(s.timer);
+                s.timer = null;
             }
             if (moved < THRESHOLD || !this.start(e)) return;
         }

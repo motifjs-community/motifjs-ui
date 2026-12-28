@@ -59,7 +59,7 @@ export default async function ({ page, base, check, axeSource, box }) {
   check('pointing at another top item opens its menu instead', (await top('Edit').getAttribute('aria-expanded')) === 'true' && (await top('File').getAttribute('aria-expanded')) === 'false');
   await top('File').hover();
   await page.getByRole('menuitem', { name: 'Open recent' }).hover();
-  await page.waitForTimeout(450);
+  for (let i = 0; i < 60 && (await openMenus()) !== 2; i++) await page.waitForTimeout(50);
   check('resting on an item with a submenu opens it', (await openMenus()) === 2);
   const [recentRow, recentFirst] = [await box(page.getByRole('menuitem', { name: 'Open recent' })), await box(page.locator('.mx-popup:popover-open').last().locator('[role^="menuitem"]').first())];
   check('…with its first row level with the item, not its frame', Math.abs(recentFirst.top - recentRow.top) <= 0.5, `${recentFirst.top} vs ${recentRow.top}`);

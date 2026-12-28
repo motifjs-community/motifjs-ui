@@ -3,6 +3,8 @@ import { canTakeFocus } from '../../../core/focus';
 import { boxOf, everyFrame, isInPage, measure, measureNow, rectOf } from '../../../core/measure';
 import { mark, put } from '../../../core/part-writes';
 import { holdText } from '../../../core/text-hold';
+import { heldLong } from '../../../parts/drag/held-long';
+import { keepPress } from '../../../parts/drag/keep-finger';
 import { onDocument, onWindow } from '../../../core/window-events';
 import { autoScroll } from '../../../parts/drag/auto-scroll';
 import { Field } from '../../../parts/field/Field';
@@ -34,6 +36,8 @@ interface Press {
   /** The row and column the selection reached last. */
   at: { index: number; field: string } | null;
   timer: ReturnType<typeof setTimeout> | undefined;
+  /** When the press came, by the clock of the events. */
+  since: number;
 }
 
 /** The part of the viewport the rows show in. */
@@ -98,12 +102,14 @@ export class DragSelect<T> {
     const extend = e.shiftKey && !scrolls;
     const how = kind === 'rows' ? (field === SELECT_FIELD ? 'paint' : extend ? 'extend' : ctrl ? 'add' : 'replace') : extend ? 'extend' : ctrl && multiple ? 'add' : 'replace';
     const quiet = kind === 'cells' || how !== 'replace' || e.shiftKey || ctrl;
-    const p: Press = { pointerId: e.pointerId, kind, how, startX: e.clientX, startY: e.clientY, x: e.clientX, y: e.clientY, index: view.index, field, touch, quiet, started: false, at: null, timer: undefined };
+    const p: Press = { pointerId: e.pointerId, kind, how, startX: e.clientX, startY: e.clientY, x: e.clientX, y: e.clientY, index: view.index, field, touch, quiet, started: false, at: null, timer: undefined, since: e.timeStamp };
     this.pressed = p;
     // The rows' text is not selectable while such a press lasts (`user-select: none` in the grid's styles).
     if (quiet) mark(this.body, 'data-drag-select', true);
     this.listen();
-    if (touch) p.timer = setTimeout(() => this.pressed === p && this.start(), Math.max(0, untracked(() => model.settings.get('dragSelectionLongPress'))));
+    // The pressed row goes when the selection scrolls far from it.
+    if (touch) this.stops.push(keepPress(e, () => p.started));
+    if (touch) p.timer = setTimeout(() => this.pressed === p && !p.started && this.start(), this.longPress());
     return true;
   }
 
@@ -184,6 +190,11 @@ export class DragSelect<T> {
     );
   }
 
+  /** How long a finger is held before it selects (ms). */
+  private longPress(): number {
+    return Math.max(0, untracked(() => this.model.settings.get('dragSelectionLongPress')));
+  }
+
   private onMove(e: PointerEvent) {
     const p = this.pressed;
     if (!p || e.pointerId !== p.pointerId) return;
@@ -193,7 +204,7 @@ export class DragSelect<T> {
       const threshold = untracked(() => this.model.settings.get('dragSelectionThreshold'));
       if (Math.max(Math.abs(p.x - p.startX), Math.abs(p.y - p.startY)) < threshold) return;
       // A finger that moves before the long press is over scrolls.
-      if (p.touch) {
+      if (p.touch && !heldLong(p.since, e, this.longPress())) {
         this.end(true);
         return;
       }

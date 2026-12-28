@@ -34,7 +34,8 @@ export default async function ({ page, base, check, axeSource, box }) {
   check('a spin button steps and focuses the field', (await seats.inputValue()) === '3' && (await seats.evaluate((el) => document.activeElement === el)));
   await up.hover();
   await page.mouse.down();
-  await page.waitForTimeout(900);
+  // Six steps, the first after a moment: until it ends, however slow the machine is.
+  await page.waitForFunction((el) => el.disabled, await up.elementHandle(), { timeout: 5000 }).catch(() => {});
   await page.mouse.up();
   check('holding it repeats up to max', (await seats.inputValue()) === '9' && (await up.isDisabled()));
   const [upBox, fieldBox] = [await box(up), await box(spin.locator('.mx-field__box'))];

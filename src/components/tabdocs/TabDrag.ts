@@ -8,6 +8,7 @@ import { mark, put } from '../../core/part-writes';
 import { windowStack } from '../../core/window-stack';
 import { autoScroll } from '../../parts/drag/auto-scroll';
 import { DragGhost } from '../../parts/drag/DragGhost';
+import { heldLong } from '../../parts/drag/held-long';
 import type { DocumentTab } from './DocumentTab';
 import type { TabDocument } from './TabDocument';
 import type { TabDocumentManager } from './TabDocumentManager';
@@ -35,6 +36,8 @@ interface Press {
   source: ComponentBase;
   /** Touch and pen: the long press that starts the drag. */
   timer: ReturnType<typeof setTimeout> | undefined;
+  /** When it came, by the clock of the events. */
+  since: number;
 }
 
 interface Session {
@@ -287,7 +290,7 @@ export class TabDrag {
     const view = windowOfEvent(e) ?? window;
     const space = view.document;
     noteOffset(view, e);
-    const press: Press = { pointerId: e.pointerId, pointerType, x: e.clientX, y: e.clientY, space, subject: found.subject, source: found.source, timer: undefined };
+    const press: Press = { pointerId: e.pointerId, pointerType, x: e.clientX, y: e.clientY, space, subject: found.subject, source: found.source, timer: undefined, since: e.timeStamp };
     this.press = press;
     if (pointerType !== 'mouse') press.timer = setTimeout(() => untracked(() => this.longPress(press)), m.longPressDelay);
     const move = (ev: PointerEvent) => untracked(() => this.pointerMove(ev, view));
@@ -377,7 +380,7 @@ export class TabDrag {
     if (!press || e.pointerId !== press.pointerId) return;
     if (Math.max(Math.abs(e.clientX - press.x), Math.abs(e.clientY - press.y)) < this.manager.dragThreshold) return;
     // A finger that moves before the long press is over scrolls the strip.
-    if (press.pointerType !== 'mouse') {
+    if (press.pointerType !== 'mouse' && !heldLong(press.since, e, this.manager.longPressDelay)) {
       this.press = null;
       this.release();
       return;

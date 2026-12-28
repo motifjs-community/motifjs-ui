@@ -2,6 +2,8 @@ import { ComponentBase } from '@motifx/core';
 import { later } from '../../../core/later';
 import { measure, shareAlong, type Point } from '../../../core/measure';
 import { holdText } from '../../../core/text-hold';
+import { heldLong } from '../../../parts/drag/held-long';
+import { keepPress } from '../../../parts/drag/keep-finger';
 import { onDocument } from '../../../core/window-events';
 import { autoScroll } from '../../../parts/drag/auto-scroll';
 import type { CellPlace } from '../model/cell-place';
@@ -57,6 +59,8 @@ interface Press<T> {
   x: number;
   y: number;
   pointerId: number;
+  /** When the press came, by the clock of the events. */
+  since: number;
   /** The appointment's time when it was pressed. */
   start: Date;
   end: Date;
@@ -119,6 +123,7 @@ export class AppointmentDrag<T> {
       x: e.clientX,
       y: e.clientY,
       pointerId: e.pointerId,
+      since: e.timeStamp,
       start: time.start,
       end: time.end,
       allDay: time.allDay,
@@ -131,6 +136,8 @@ export class AppointmentDrag<T> {
     // The drag goes on past the scheduler: its document is listened to while it runs.
     const root = this.host.root();
     this.stopPage = [onDocument(root, 'pointermove', this.onMove), onDocument(root, 'pointerup', this.onUp), onDocument(root, 'pointercancel', this.onCancel), onDocument(root, 'keydown', this.onKey, true)];
+    // From the all-day panel into the hours, or to another day, the appointment is drawn anew.
+    this.stopPage.push(keepPress(e, () => !!this.press?.started));
     if (e.pointerType === 'touch' && !now) {
       this.press.touchTimer = later(() => this.start(), LONG_PRESS);
     }
@@ -156,8 +163,11 @@ export class AppointmentDrag<T> {
       const far = Math.hypot(e.clientX - press.x, e.clientY - press.y) > THRESHOLD;
       // A finger that moves before the long press scrolls the page: no drag.
       if (press.touchTimer) {
-        if (Math.hypot(e.clientX - press.x, e.clientY - press.y) > 8) this.stop();
-        return;
+        if (Math.hypot(e.clientX - press.x, e.clientY - press.y) <= 8) return;
+        if (!heldLong(press.since, e, LONG_PRESS)) {
+          this.stop();
+          return;
+        }
       }
       if (!far || !this.start()) return;
     }
