@@ -1,7 +1,7 @@
 /** Real-browser checks of the datagrid's master-detail rows: opening by click and by keys, the nested grid loading its rows, the rows below moved by the details' height, and in the same frame when what they hold grows or shrinks, Tab into the details and back, tabs that make the row grow, a long list with several open details scrolled at frame rate, and axe. */
 import { framesText, missedAfter, screenFrame } from '../frames.mjs';
 
-export default async function ({ page, base, check, axeSource }) {
+export default async function ({ page, base, check, speed, axeSource }) {
   await page.goto(base + 'datagrid/master-detail', { waitUntil: 'load' });
   const master = '.dg-master';
   // The grid's own body, not the body of a grid in its details.
@@ -214,11 +214,8 @@ export default async function ({ page, base, check, axeSource }) {
       }),
     [`${master} > .mx-data-grid__main > .mx-data-grid__viewport`, missedAfter(frameMs)],
   );
-  check(
-    'datagrid master-detail: scrolling a long list with several open details keeps the frame rate, the DOM stays small',
-    stats.long <= stats.frames * 0.1 && stats.rows < 40 && stats.details <= 6,
-    `${framesText(stats, frameMs)}, ${stats.rows} rows, ${stats.details} details`,
-  );
+  speed('datagrid master-detail: scrolling a long list with several open details keeps the frame rate', stats.long <= stats.frames * 0.1, framesText(stats, frameMs));
+  check('datagrid master-detail: the DOM stays small meanwhile', stats.rows < 40 && stats.details <= 6, `${stats.rows} rows, ${stats.details} details`);
   // A jump far down and back: the open rows are where they were.
   await page.locator(`${master} > .mx-data-grid__main > .mx-data-grid__viewport`).evaluate((el) => (el.scrollTop = el.scrollHeight));
   await page.waitForTimeout(300);

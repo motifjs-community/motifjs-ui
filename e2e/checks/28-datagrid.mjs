@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { framesText, missedAfter, screenFrame } from '../frames.mjs';
 
-export default async function ({ page, base, check, axeSource, box }) {
+export default async function ({ page, base, check, speed, axeSource, box }) {
   await page.goto(base + 'datagrid', { waitUntil: 'load' });
   await page.evaluate(() => document.documentElement.removeAttribute('data-density'));
   const virtual = '.dg-virtual';
@@ -38,7 +38,7 @@ export default async function ({ page, base, check, axeSource, box }) {
       }),
     [vp, missedAfter(frameMs)],
   );
-  check('datagrid: scrolling keeps the frame rate', stats.long <= stats.frames * 0.1, framesText(stats, frameMs));
+  speed('datagrid: scrolling keeps the frame rate', stats.long <= stats.frames * 0.1, framesText(stats, frameMs));
 
   // Jump to the end: only near the end is asked for.
   await page.waitForTimeout(600);
@@ -439,12 +439,12 @@ export default async function ({ page, base, check, axeSource, box }) {
   check('datagrid: compact density gives shorter rows', compact < comfortable, `${comfortable} → ${compact}`);
   await page.evaluate(() => document.documentElement.removeAttribute('data-density'));
 
-  await actionsSelectionFilters({ page, base, check, axeSource });
+  await actionsSelectionFilters({ page, base, check, speed, axeSource });
   await copyExportLayout({ page, base, check, axeSource });
 }
 
 /** Row actions, selection and filters, on fresh pages. */
-async function actionsSelectionFilters({ page, base, check, axeSource }) {
+async function actionsSelectionFilters({ page, base, check, speed, axeSource }) {
   await page.goto(base + 'datagrid/editing', { waitUntil: 'load' });
   await page.evaluate(() => document.documentElement.removeAttribute('data-density'));
   const shownRows = (grid) => `${grid} .mx-data-grid__body > .mx-data-grid__row:not([hidden])`;
@@ -624,7 +624,7 @@ async function actionsSelectionFilters({ page, base, check, axeSource }) {
       }),
     [`${server} .mx-data-grid__viewport`, missedAfter(frameMs)],
   );
-  check('datagrid selection: scrolling with check boxes and actions keeps the frame rate', stats.long <= stats.frames * 0.1, framesText(stats, frameMs));
+  speed('datagrid selection: scrolling with check boxes and actions keeps the frame rate', stats.long <= stats.frames * 0.1, framesText(stats, frameMs));
   await page.click(`${server} [role=columnheader][data-field="mx:select"]`);
   await page.click(`${server} [role=columnheader][data-field="mx:select"]`);
 

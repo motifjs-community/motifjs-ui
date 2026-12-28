@@ -1,7 +1,7 @@
 /** Real-browser checks of the datagrid's band headers and adaptive columns: bands over their columns, moving a column inside its band and not out of it, resizing a column under a band, axe with bands; narrowing the grid hides the low-priority columns, the "…" opens their values, widening shows them again. */
 import { framesText, missedAfter, screenFrame } from '../frames.mjs';
 
-export default async function ({ page, base, check, axeSource }) {
+export default async function ({ page, base, check, speed, axeSource }) {
   await page.goto(base + 'datagrid/bands', { waitUntil: 'load' });
   const bands = '.dg-bands';
   const head = `${bands} .mx-data-grid__head`;
@@ -191,9 +191,6 @@ export default async function ({ page, base, check, axeSource }) {
     await page.locator(g).scrollIntoViewIfNeeded();
     fps.push(await scroll(`${g} .mx-data-grid__viewport`));
   }
-  check(
-    'datagrid bands and adaptive: scrolling keeps the frame rate, the DOM stays small',
-    fps.every((s) => s.long <= s.frames * 0.1 && s.rows < 40),
-    fps.map((s) => `${framesText(s, frameMs)}, ${s.rows} rows`).join(' | '),
-  );
+  speed('datagrid bands and adaptive: scrolling keeps the frame rate', fps.every((s) => s.long <= s.frames * 0.1), fps.map((s) => framesText(s, frameMs)).join(' | '));
+  check('datagrid bands and adaptive: the DOM stays small meanwhile', fps.every((s) => s.rows < 40), fps.map((s) => `${s.rows} rows`).join(' | '));
 }

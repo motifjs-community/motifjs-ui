@@ -1,7 +1,7 @@
 /** Real-browser checks of the datagrid's infinite mode and virtual columns: parts loading as the list nears its end over a slow server without a count, the mark and Retry, the end found from a short part, Ctrl+End; 200 columns × 100,000 rows with only the columns in view drawn, sideways and down at a measured frame rate, before (every column drawn) and after, keyboard into a column without cells, axe. */
 import { framesText, missedAfter, screenFrame } from '../frames.mjs';
 
-export default async function ({ page, base, check, axeSource }) {
+export default async function ({ page, base, check, speed, axeSource }) {
   await page.goto(base + 'datagrid/scrolling', { waitUntil: 'load' });
   const inf = '.dg-infinite';
   const vp = page.locator(`${inf} .mx-data-grid__viewport`);
@@ -149,7 +149,7 @@ export default async function ({ page, base, check, axeSource }) {
     virtualCells * 5 < standardCells && virtualSide.most * 5 < standardCells && virtualSide.most < 700,
     report,
   );
-  check(
+  speed(
     'datagrid virtual columns: scrolling sideways and down keeps the frame rate',
     virtualSide.long <= virtualSide.frames * 0.1 && virtualDown.long <= virtualDown.frames * 0.1,
     `sideways ${framesText(virtualSide, frameMs)}, down ${framesText(virtualDown, frameMs)}`,

@@ -1,5 +1,5 @@
 /** Real-browser checks of zoom on 100,000 values, live data, references and choosing values. */
-export default async function ({ page, base, check }) {
+export default async function ({ page, base, check, speed }) {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto(base + 'chart/zoom', { waitUntil: 'load' });
     const zoom = page.locator('.ch-zoom');
@@ -21,7 +21,7 @@ export default async function ({ page, base, check }) {
     await page.mouse.up();
     await page.waitForFunction(old => document.querySelector('.ch-zoom .mx-chart__line')?.getAttribute('d') !== old, before);
     const took = Date.now() - started;
-    check('a zoom into 100,000 values is drawn in under half a second', took < 500, `${took} ms`);
+    speed('a zoom into 100,000 values is drawn in under half a second', took < 500, `${took} ms`);
     check('the zoom is told, and the band is gone', (await told.textContent()) !== 'All of it' && !(await zoom.locator('.mx-chart__brush').getAttribute('d')), await told.textContent());
     const reset = zoom.getByRole('button', { name: 'Reset zoom' });
     check('a button shows all of it again', await reset.isVisible());
@@ -66,7 +66,8 @@ export default async function ({ page, base, check }) {
     await zoom.locator('.mx-data-grid [role="row"]').nth(2).waitFor();
     const opened = Date.now() - started2;
     const rows = await zoom.evaluate(el => ({ count: el.querySelector('[role="grid"]').getAttribute('aria-rowcount'), drawn: el.querySelectorAll('[role="row"]').length }));
-    check('a table of 100,000 rows opens in under a second, drawing only the rows in view', opened < 1000 && rows.count === '100001' && rows.drawn < 100, `${opened} ms, ${JSON.stringify(rows)}`);
+    speed('a table of 100,000 rows opens in under a second', opened < 1000, `${opened} ms`);
+    check('…drawing only the rows in view', rows.count === '100001' && rows.drawn < 100, JSON.stringify(rows));
     await zoom.locator('.mx-data-grid__viewport').evaluate(el => (el.scrollTop = el.scrollHeight));
     await page.waitForTimeout(250);
     const lastRow = zoom.locator('[role="row"][aria-rowindex="100001"]');

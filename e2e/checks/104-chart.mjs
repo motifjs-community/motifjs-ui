@@ -244,9 +244,8 @@ export default async function ({ page, base, check, axeSource }) {
     // The table: the kit's grid, with every value and only the rows in view drawn.
     const toTable = lines.locator('.mx-chart__tools button').last();
     await toTable.click();
-    await page.waitForTimeout(150);
     const grid = lines.locator('.mx-data-grid [role="grid"]');
-    check('the button shows a table', await grid.isVisible());
+    check('the button shows a table', await grid.waitFor({ timeout: 5000 }).then(() => true, () => false));
     check('of every value', (await grid.getAttribute('aria-rowcount')) === '13', await grid.getAttribute('aria-rowcount'));
     const firstRow = lines.locator('.mx-data-grid [role="row"]').filter({ hasText: /\d/ }).first();
     check('in the order of the rows', (await firstRow.textContent()).includes('Jan'), await firstRow.textContent());

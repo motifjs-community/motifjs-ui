@@ -3,7 +3,7 @@
 import { framesText, missedAfter, screenFrame } from '../frames.mjs';
 import { useTheme } from '../theme.mjs';
 
-export default async function ({ page, base, check, axeSource, box }) {
+export default async function ({ page, base, check, speed, axeSource, box }) {
   await page.goto(base + 'datagrid/grouping', { waitUntil: 'load' });
   const local = '.dg-summaries';
   const section = page.locator('section[aria-labelledby="summaries"]');
@@ -164,9 +164,6 @@ export default async function ({ page, base, check, axeSource, box }) {
       }),
     [svp, server, missedAfter(frameMs)],
   );
-  check(
-    'datagrid summaries: a grouped virtual list with group footers scrolls at frame rate, the DOM stays small',
-    stats.long <= stats.frames * 0.1 && stats.rows < 40 && stats.footers > 0,
-    `${framesText(stats, frameMs)}, ${stats.rows} rows, footers seen: ${stats.footers}`,
-  );
+  speed('datagrid summaries: a grouped virtual list with group footers scrolls at frame rate', stats.long <= stats.frames * 0.1, framesText(stats, frameMs));
+  check('datagrid summaries: the DOM stays small meanwhile, footers among the rows', stats.rows < 40 && stats.footers > 0, `${stats.rows} rows, footers seen: ${stats.footers}`);
 }

@@ -1,7 +1,7 @@
 /** Real-browser checks of the datagrid's grouping: a header dragged to the group panel, group rows with their counts, opening and closing by mouse and keyboard, the chips' order and removal, the column menu, grouping on a server, axe and the frame rate of a grouped virtual list. */
 import { framesText, missedAfter, screenFrame } from '../frames.mjs';
 
-export default async function ({ page, base, check, axeSource }) {
+export default async function ({ page, base, check, speed, axeSource }) {
   await page.goto(base + 'datagrid/grouping', { waitUntil: 'load' });
   const local = '.dg-grouping';
   const groups = (g) => page.evaluate((s) => [...document.querySelectorAll(`${s} .mx-data-grid__group-row:not([hidden])`)].sort((a, b) => a.getAttribute('aria-rowindex') - b.getAttribute('aria-rowindex')).map((r) => `${r.getAttribute('aria-level')}${r.getAttribute('aria-expanded') === 'true' ? '>' : '+'} ${r.textContent.trim()}`), g);
@@ -161,5 +161,6 @@ export default async function ({ page, base, check, axeSource }) {
       }),
     [`${server} .mx-data-grid__viewport`, missedAfter(frameMs)],
   );
-  check('datagrid grouping: scrolling a grouped virtual list keeps the frame rate, the DOM stays small', stats.long <= stats.frames * 0.1 && stats.rows < 40, `${framesText(stats, frameMs)}, ${stats.rows} rows`);
+  speed('datagrid grouping: scrolling a grouped virtual list keeps the frame rate', stats.long <= stats.frames * 0.1, framesText(stats, frameMs));
+  check('datagrid grouping: the DOM stays small meanwhile', stats.rows < 40, `${stats.rows} rows`);
 }

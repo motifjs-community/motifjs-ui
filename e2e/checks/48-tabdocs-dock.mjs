@@ -1,7 +1,7 @@
 /** Real-browser checks of the TabDocumentManager's Dock and floating windows page: guides, windows, dock areas, auto hide, the keys. */
 import { useTheme } from '../theme.mjs';
 
-export default async function ({ page, base, check, axeSource, box }) {
+export default async function ({ page, base, check, speed, axeSource, box }) {
   const centre = (b) => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
   const tabOf = (m, title) => m.getByRole('tab', { name: new RegExp(`^${title.replace('.', '\\.')}`) }).first();
   /** The titles of the documents' groups, of each dock area and of each window. */
@@ -404,6 +404,6 @@ export default async function ({ page, base, check, axeSource, box }) {
     await page.mouse.up();
     const fps = frames.count / seconds;
     console.log(`fps while dragging a window: ${fps.toFixed(1)} of the screen's ${rate.toFixed(1)} (${frames.count} frames in ${seconds.toFixed(2)} s, longest ${frames.longest.toFixed(1)} ms, ${frames.long} over 50 ms)`);
-    check('dragging a window keeps the frame rate', fps >= rate * 0.85 && frames.long <= 3, `${fps.toFixed(1)} of ${rate.toFixed(1)} fps, longest ${frames.longest.toFixed(1)} ms`);
+    speed('dragging a window keeps the frame rate', fps >= rate * 0.85 && frames.long <= 3, `${fps.toFixed(1)} of ${rate.toFixed(1)} fps, longest ${frames.longest.toFixed(1)} ms`);
   }
 }

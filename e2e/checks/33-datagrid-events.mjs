@@ -1,7 +1,7 @@
 /** Real-browser checks of the datagrid's events: cells styled by onCellPrepared while scrolling, a row menu from onContextMenuPreparing, a save stopped by onRowUpdating, the log, and the frame rate with a listener. */
 import { framesText, missedAfter, screenFrame } from '../frames.mjs';
 
-export default async function ({ page, base, check }) {
+export default async function ({ page, base, check, speed }) {
   await page.goto(base + 'datagrid/layout', { waitUntil: 'load' });
   const grid = '.dg-events';
   const rows = `${grid} .mx-data-grid__body > .mx-data-grid__row:not([hidden]):not([data-loading])`;
@@ -80,5 +80,5 @@ export default async function ({ page, base, check }) {
       }),
     missedAfter(frameMs),
   );
-  check('datagrid events: scrolling with onCellPrepared keeps the frame rate', stats.long <= stats.frames * 0.1, framesText(stats, frameMs));
+  speed('datagrid events: scrolling with onCellPrepared keeps the frame rate', stats.long <= stats.frames * 0.1, framesText(stats, frameMs));
 }

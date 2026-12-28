@@ -7,7 +7,7 @@
  */
 import { useTheme } from '../theme.mjs';
 
-export default async function ({ page, base, check, axeSource }) {
+export default async function ({ page, base, check, speed, axeSource }) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
@@ -66,7 +66,7 @@ export default async function ({ page, base, check, axeSource }) {
   const longBefore = await page.evaluate(() => window.__long.length);
   await scrollBy('scrollTop', 300, 20);
   const longs = await page.evaluate((n) => window.__long.slice(n), longBefore);
-  check('pivotgrid remote: no long task while scrolling', longs.length === 0, JSON.stringify(longs));
+  speed('pivotgrid remote: no long task while scrolling', longs.length === 0, JSON.stringify(longs));
   check('pivotgrid remote: the lines scrolled to fill', await filled(), String(await waiting()));
   const scrolled = await asked();
   check('pivotgrid remote: a part at a time as the view nears it', scrolled.members - first.members <= 3 && scrolled.cells - first.cells <= 3 && scrolled.whole === 0, JSON.stringify(scrolled));

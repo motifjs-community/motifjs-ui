@@ -1,7 +1,7 @@
 /** Real-browser checks of the TabDocumentManager's Drag and drop page: real mouse drags, a finger, the keys. */
 import { useTheme } from '../theme.mjs';
 
-export default async function ({ page, base, check, axeSource, box }) {
+export default async function ({ page, base, check, speed, axeSource, box }) {
   const groupsOf = (m) => m.locator(':scope .mx-tabdocs__group');
   const names = (m) => m.evaluate((el) => [...el.querySelectorAll('.mx-tabdocs__group')].filter((g) => g.closest('.mx-tabdocs') === el).map((g) => [...g.querySelectorAll('[role="tab"] .mx-tabdocs__title')].map((t) => t.textContent)));
   const groupBoxes = (m) => m.evaluate((el) => [...el.querySelectorAll('.mx-tabdocs__group')].map((g) => g.getBoundingClientRect().toJSON()));
@@ -307,5 +307,5 @@ export default async function ({ page, base, check, axeSource, box }) {
   await page.mouse.up();
   const fps = frames.count / seconds;
   console.log(`fps while dragging over 3×2: ${fps.toFixed(1)} of the screen's ${rate.toFixed(1)} (${frames.count} frames in ${seconds.toFixed(2)} s, longest ${frames.longest.toFixed(1)} ms, ${frames.long} over 50 ms)`);
-  check('dragging over a 3×2 layout keeps the frame rate', fps >= rate * 0.85 && frames.long <= 3, `${fps.toFixed(1)} of ${rate.toFixed(1)} fps, longest ${frames.longest.toFixed(1)} ms`);
+  speed('dragging over a 3×2 layout keeps the frame rate', fps >= rate * 0.85 && frames.long <= 3, `${fps.toFixed(1)} of ${rate.toFixed(1)} fps, longest ${frames.longest.toFixed(1)} ms`);
 }

@@ -36,8 +36,13 @@ npm run test:watch
 npm run typecheck
 npm run lint:jsx         # motif-lint
 npm run lint:css         # stylelint, with the design system's shared config
-npm run e2e              # real-browser checks: a local Chrome and playwright-core, see e2e/docs-smoke.mjs
+npm run docs:build && npm run e2e        # real-browser checks: a local Chrome and playwright-core, see e2e/docs-smoke.mjs
+npm run e2e:slow         # the same checks on a processor four times slower
+npm run e2e -- dropdown  # only the checks with that in their name (or number)
 ```
+
+The real-browser checks are not part of `npm run check` or CI. Both whole rounds, `npm run e2e` and `npm run e2e:slow`,
+pass before a release; the slow one tells the limits of speed it misses and does not fail on them.
 
 ## Making a change
 

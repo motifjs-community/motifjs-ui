@@ -3,7 +3,7 @@
 import { framesText, missedAfter, screenFrame } from '../frames.mjs';
 import { useTheme } from '../theme.mjs';
 
-export default async function ({ page, base, check, axeSource }) {
+export default async function ({ page, base, check, speed, axeSource }) {
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: base });
   await page.goto(base + 'datagrid/drag-select', { waitUntil: 'load' });
   const rowsGrid = '.dg-drag-rows';
@@ -216,9 +216,6 @@ export default async function ({ page, base, check, axeSource }) {
   );
   await page.mouse.up();
   console.log(`MEASURE drawing a range over 100,000 rows × 60 virtual columns: ${framesText(measured, frameMs)} (drawing inside the rows ${Math.round(1000 / measured.drawAvg)} fps, ${measured.drawLong}/${measured.drawFrames} missed; scrolling past the bottom ${Math.round(1000 / measured.scrollAvg)} fps), ${measured.texts} cell text writes while only the range changed, scrolled to ${measured.top}px, ${measured.marked} cells marked`);
-  check(
-    'datagrid cell ranges: drawing over 100,000 rows keeps the frame rate and writes no cell text while only the range changes',
-    measured.long <= measured.frames * 0.1 && measured.texts === 0 && measured.top > 1000 && measured.marked > 0,
-    `${framesText(measured, frameMs)}, ${measured.texts} text writes, scrollTop ${measured.top}`,
-  );
+  speed('datagrid cell ranges: drawing over 100,000 rows keeps the frame rate, past the bottom too', measured.long <= measured.frames * 0.1 && measured.top > 1000, `${framesText(measured, frameMs)}, scrollTop ${measured.top}`);
+  check('datagrid cell ranges: no cell text is written while only the range changes, and it scrolls past the bottom', measured.texts === 0 && measured.top > 0 && measured.marked > 0, `${measured.texts} text writes, scrollTop ${measured.top}`);
 }

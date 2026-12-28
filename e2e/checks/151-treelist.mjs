@@ -3,7 +3,7 @@ import { framesText, missedAfter, screenFrame } from '../frames.mjs';
 import { designLanguages } from '../languages.mjs';
 import { useTheme } from '../theme.mjs';
 
-export default async function ({ page, base, check, axeSource, box }) {
+export default async function ({ page, base, check, speed, axeSource, box }) {
   await page.goto(base + 'treelist', { waitUntil: 'load' });
   await page.evaluate(() => document.documentElement.removeAttribute('data-density'));
   const rowOf = (list, name) => list.locator('.mx-data-grid__body > .mx-data-grid__row:not([hidden])').filter({ has: page.locator('[data-field="name"]', { hasText: name }) }).first();
@@ -162,10 +162,11 @@ export default async function ({ page, base, check, axeSource, box }) {
   const scrolled = await scrollRun();
   const measured = `111,000 rows: built ${built} ms, closed ${closed} ms, opened ${opened} ms, found ${found} ms, search cleared ${cleared} ms, scroll ${framesText(scrolled, frameMs)} (11,100 rows: ${framesText(smallScroll, frameMs)}), ${bigElements} elements (${smallElements} with 11,100 rows)`;
   console.log(`MEASURE ${measured}`);
-  check('111,000 rows build, open, close and search in time', built >= 0 && built < 3000 && closed >= 0 && closed < 1500 && opened >= 0 && opened < 1500 && found >= 0 && found < 3000 && cleared >= 0 && cleared < 3000, measured);
+  check('111,000 rows build, open, close and search', [built, closed, opened, found, cleared].every((ms) => ms >= 0), measured);
+  speed('…in time', built < 3000 && closed < 1500 && opened < 1500 && found < 3000 && cleared < 3000, measured);
   check('111,000 rows hold no more elements than 11,100', bigElements <= smallElements + 20, measured);
   // The frames this page misses depend on the machine and on every grid of the page: the tree's size must not add to them.
-  check('111,000 rows scroll as 11,100 do', scrolled.long / scrolled.frames <= smallScroll.long / smallScroll.frames + 0.1, `${framesText(scrolled, frameMs)} against ${framesText(smallScroll, frameMs)}`);
+  speed('111,000 rows scroll as 11,100 do', scrolled.long / scrolled.frames <= smallScroll.long / smallScroll.frames + 0.1, `${framesText(scrolled, frameMs)} against ${framesText(smallScroll, frameMs)}`);
 
   const pick = page.locator('.tl-select');
   const checkOf = (name) => rowOf(pick, name).locator('.mx-data-grid__check');

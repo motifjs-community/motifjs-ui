@@ -6,7 +6,7 @@
  */
 import { useTheme } from '../theme.mjs';
 
-export default async function ({ page, base, check, axeSource }) {
+export default async function ({ page, base, check, speed, axeSource }) {
   // A Sunday: a week counted from Monday and one counted from Sunday (the locale's) share only that day.
   await page.clock.install({ time: new Date(2026, 10, 1, 10, 0) });
   await page.clock.resume();
@@ -124,7 +124,7 @@ export default async function ({ page, base, check, axeSource }) {
   numbers.timelineAlong = await scrolling(scroller, 40, 0, 120);
   numbers.timelineBack = await scrolling(scroller, -40, 0, 120);
   const after = await t.evaluate((el) => el.querySelectorAll('*').length);
-  for (const way of ['Down', 'Up', 'Along', 'Back']) check(`scrolling ${way.toLowerCase()}: 30 fps or more`, numbers[`timeline${way}`].fps >= 30, JSON.stringify(numbers[`timeline${way}`]));
+  for (const way of ['Down', 'Up', 'Along', 'Back']) speed(`scrolling ${way.toLowerCase()}: 30 fps or more`, numbers[`timeline${way}`].fps >= 30, JSON.stringify(numbers[`timeline${way}`]));
   check('scrolling builds no more than it drops', after < 3000, String(after));
   // Every day of the week has its tasks drawn as it comes into view: the week the tasks fill is the week shown.
   const days = [];
@@ -143,7 +143,7 @@ export default async function ({ page, base, check, axeSource }) {
   }
   check('every day of the week has its tasks drawn as it comes into view', days.every((n) => n > 0), days.join(' '));
   numbers.timelineDrag = await dragging(t);
-  check('dragging: 30 fps or more', numbers.timelineDrag.fps >= 30, JSON.stringify(numbers.timelineDrag));
+  speed('dragging: 30 fps or more', numbers.timelineDrag.fps >= 30, JSON.stringify(numbers.timelineDrag));
 
   // The keys reach the last row: Ctrl + End brings it into view and focuses its last cell.
   await scroller.evaluate((el) => (el.scrollTop = 0));
@@ -175,15 +175,15 @@ export default async function ({ page, base, check, axeSource }) {
   await page.waitForTimeout(500);
   const columns = await w.evaluate((el) => ({ elements: el.querySelectorAll('*').length, built: new Set([...el.querySelectorAll('.mx-scheduler__cells [data-cell]')].map((c) => c.dataset.cell.split(':')[0])).size }));
   numbers.weekElements = columns.elements;
-  check('the week of 200 groups shows in under 3 s', numbers.weekFirstShow < 3000, `${numbers.weekFirstShow} ms`);
+  speed('the week of 200 groups shows in under 3 s', numbers.weekFirstShow < 3000, `${numbers.weekFirstShow} ms`);
   check('only the columns in view (and a screen each side) are built, of 1,400', columns.built < 80 && columns.elements < 6000, JSON.stringify(columns));
   const body = w.locator('.mx-scheduler__scroll');
   numbers.weekAlong = await scrolling(body, 40, 0, 120);
   numbers.weekBack = await scrolling(body, -40, 0, 120);
   numbers.weekDown = await scrolling(body, 0, 20, 60);
-  for (const way of ['Along', 'Back', 'Down']) check(`the week, scrolling ${way.toLowerCase()}: 30 fps or more`, numbers[`week${way}`].fps >= 30, JSON.stringify(numbers[`week${way}`]));
+  for (const way of ['Along', 'Back', 'Down']) speed(`the week, scrolling ${way.toLowerCase()}: 30 fps or more`, numbers[`week${way}`].fps >= 30, JSON.stringify(numbers[`week${way}`]));
   numbers.weekDrag = await dragging(w);
-  check('the week, dragging: 25 fps or more', numbers.weekDrag.fps >= 25, JSON.stringify(numbers.weekDrag));
+  speed('the week, dragging: 25 fps or more', numbers.weekDrag.fps >= 25, JSON.stringify(numbers.weekDrag));
   for (const theme of ['light', 'dark']) {
     await useTheme(page, theme);
     await page.addScriptTag({ content: axeSource });
