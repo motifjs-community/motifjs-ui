@@ -397,6 +397,56 @@ describe('TextBox', () => {
     expect(group.targets.length).toBe(0);
   });
 
+  it('gives the result of the last check when a later one starts while an async rule runs, as when a press on Save leaves the field', async () => {
+    const answers: ((result: string | true) => void)[] = [];
+    const field = new TextBox({ value: 'ada', rules: [{ type: 'custom', check: () => new Promise<string | true>((resolve) => answers.push(resolve)) }] });
+    const host = page(field);
+    await tick();
+    const [saved, left] = [field.validate(), field.validate()];
+    answers[0]('Taken');
+    answers[1]('Taken');
+    expect([await saved, await left]).toEqual([false, false]);
+    // The one that was replaced ends first, while the field still shows the result before.
+    field.value = 'grace';
+    await tick();
+    const first = field.validate();
+    const last = field.validate();
+    answers.at(-2)!(true);
+    for (let i = 0; i < 5; i++) await tick();
+    answers.at(-1)!(true);
+    expect([await first, await last]).toEqual([true, true]);
+    // Cleared while it runs: nothing to wait for.
+    const dropped = field.validate();
+    field.resetValidation();
+    answers.at(-1)!('Taken');
+    expect(await dropped).toBe(true);
+    expect(field.validationMessage).toBe('');
+    await host.dispose();
+  });
+
+  it('a rule that has the field checked again while it runs gets the result of that check, and does not wait for itself', async () => {
+    let again = true;
+    const field: TextBox = new TextBox({
+      value: 'ada',
+      rules: [
+        {
+          type: 'custom',
+          check: () => {
+            if (again) {
+              again = false;
+              void field.validate();
+            }
+            return false;
+          },
+        },
+      ],
+    });
+    const host = page(field);
+    await tick();
+    expect(await field.validate()).toBe(false);
+    await host.dispose();
+  });
+
   it('validates every field inside an element, async rules and outside errors included', async () => {
     const s = reactive({ error: '' as string | null });
     let user!: TextBox;

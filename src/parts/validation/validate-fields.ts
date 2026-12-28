@@ -24,7 +24,7 @@ export function fieldsWithin(root: ComponentBase): ValidationTarget[] {
   return found;
 }
 
-/** Validates every field inside `root` (a panel, a dialog, a page) without a group. */
+/** Validates every field inside `root` (a panel, a dialog, a page) without a group; focus as in `ValidationGroup.validate`. */
 export function validateFields(root: ComponentBase, options: { focus?: boolean } = {}): Promise<ValidationResult> {
   return validateTargets(fieldsWithin(root), options.focus !== false);
 }

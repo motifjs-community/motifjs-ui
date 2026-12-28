@@ -35,7 +35,10 @@ export class ValidationGroup {
     return this.targets.every((target) => target.isValid);
   }
 
-  /** Validates every member. The first invalid member receives focus unless `focus` is `false`. */
+  /**
+   * Validates every member. The first invalid member receives focus unless `focus` is `false`, or the user moved focus
+   * somewhere else while an async rule was checking.
+   */
   validate(options: { focus?: boolean } = {}): Promise<ValidationResult> {
     return validateTargets(this.targets, options.focus !== false);
   }

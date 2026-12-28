@@ -6,6 +6,7 @@ import { CheckBox } from '../checkbox/CheckBox';
 import { DateBox } from '../datebox/DateBox';
 import { NumberBox } from '../numberbox/NumberBox';
 import { TextBox } from '../textbox/TextBox';
+import { validateFields } from '../../parts/validation/validate-fields';
 import { FormLayout } from './FormLayout';
 import type { FormTemplateContext } from './form-template-context';
 
@@ -261,6 +262,103 @@ describe('FormLayout', () => {
     await settle();
     expect(tabs[1].getAttribute('aria-selected')).toBe('true');
   });
+  describe('focus after an async rule', () => {
+    /** The user goes to an element with a press. */
+    const press = (el: HTMLElement) => {
+      el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+      el.focus();
+    };
+    /** A form whose code is checked by a server that answers with `answer`, a button and a field beside it. */
+    const checked = async () => {
+      let answer!: (text: string) => void;
+      const data = reactive({ name: 'Ada', code: 'A1' });
+      const form = new FormLayout<typeof data>({
+        data,
+        items: [
+          {
+            tabs: [
+              { title: 'Person', items: [{ field: 'name', label: 'Name' }] },
+              { title: 'Code', items: [{ field: 'code', label: 'Code', rules: [{ type: 'custom', check: () => new Promise<string>((resolve) => (answer = resolve)) }] }] },
+            ],
+          },
+        ],
+      });
+      const save = new Component<HTMLButtonElement>('button');
+      const search = new TextBox({ label: 'Search' });
+      const host = page(save, form, search);
+      await settle();
+      save.element.focus();
+      const field = (name: string) => (form.editorOf(name) as TextBox).inputPart.element;
+      const selected = () => form.element.querySelector('[role="tab"][aria-selected="true"]')?.textContent;
+      return { host, form, save, search: search.inputPart.element, field, selected, answer: (text: string) => answer(text) };
+    };
+
+    it('goes to the first invalid field when the user stayed where they were', async () => {
+      const { form, field, selected, answer } = await checked();
+      const done = form.validate();
+      await settle();
+      answer('Taken');
+      expect((await done).valid).toBe(false);
+      expect(selected()).toBe('Code');
+      expect(document.activeElement).toBe(field('code'));
+    });
+
+    it('stays in the field of the form the user went to, its tab staying too', async () => {
+      const { form, field, selected, answer } = await checked();
+      const done = form.validate();
+      await settle();
+      press(field('name'));
+      answer('Taken');
+      expect((await done).valid).toBe(false);
+      await settle();
+      expect(document.activeElement).toBe(field('name'));
+      expect(selected()).toBe('Person');
+    });
+
+    it('stays outside the form where the user went; the tab of the invalid field is shown', async () => {
+      const { form, search, selected, answer } = await checked();
+      const done = form.validate();
+      await settle();
+      press(search);
+      answer('Taken');
+      await done;
+      await settle();
+      expect(document.activeElement).toBe(search);
+      expect(selected()).toBe('Code');
+    });
+
+    it('goes to the field when focus moved by itself, as when a menu closes, or the user came back', async () => {
+      const { form, save, search, field, answer } = await checked();
+      let done = form.validate();
+      await settle();
+      search.focus();
+      answer('Taken');
+      await done;
+      expect(document.activeElement).toBe(field('code'));
+      save.element.focus();
+      done = form.validate();
+      await settle();
+      press(search);
+      press(save.element);
+      answer('Taken');
+      await done;
+      expect(document.activeElement).toBe(field('code'));
+    });
+
+    it('stays where the user went for fields checked without a form too', async () => {
+      const { host, search, answer, selected } = await checked();
+      (host.element.querySelectorAll<HTMLElement>('[role="tab"]')[1]).click();
+      await settle();
+      expect(selected()).toBe('Code');
+      const done = validateFields(host);
+      await settle();
+      press(search);
+      answer('Taken');
+      expect((await done).valid).toBe(false);
+      expect(document.activeElement).toBe(search);
+    });
+  });
+
   it('does not check a field whose item is not shown: a required one hidden lets the form through, shown it stops it', async () => {
     const data = reactive({ name: 'Ada', catering: false, guests: null as number | null });
     let form!: FormLayout<typeof data>;

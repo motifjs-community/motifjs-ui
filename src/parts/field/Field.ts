@@ -105,6 +105,8 @@ interface Parts {
   /** A check ran and its outcome shows: later changes are checked at once. */
   shown: boolean;
   run: number;
+  /** The last validation started; null once the results were cleared. */
+  running: Promise<boolean> | null;
   valueChanged: Emitter<ValueChangedEventArgs<unknown>>;
   validated: Emitter<ValidatedEventArgs>;
 }
@@ -327,8 +329,20 @@ export abstract class Field<T, TProps extends FieldProps<T> = FieldProps<T>> ext
     return !!this.getProperty<boolean>('validating');
   }
 
-  /** Validates the value and shows the result. */
-  async validate(): Promise<boolean> {
+  /**
+   * Validates the value and shows the result. Validated again while an asynchronous rule runs (the value changed, the
+   * field was left), it gives the result of the last one.
+   */
+  validate(): Promise<boolean> {
+    const parts = this.parts;
+    const run = parts.run + 1;
+    const running = this.runRules();
+    // Not when a rule that wrote the value started a later one already.
+    if (parts.run === run) parts.running = running;
+    return running;
+  }
+
+  private async runRules(): Promise<boolean> {
     const parts = this.parts;
     parts.shown = true;
     const run = ++parts.run;
@@ -341,6 +355,8 @@ export abstract class Field<T, TProps extends FieldProps<T> = FieldProps<T>> ext
     } catch {
       failure = () => uiLocale.strings.invalid;
     }
+    // A later one took over: what the field shows until that ends is the result before both.
+    if (run !== parts.run && !this.isDisposed && parts.running) return parts.running;
     if (run !== parts.run || this.isDisposed) return untracked(() => this.isValid);
     this.setProperty('validating', false);
     this.setProperty('failure', failure);
@@ -354,6 +370,7 @@ export abstract class Field<T, TProps extends FieldProps<T> = FieldProps<T>> ext
   resetValidation(): void {
     const parts = this.parts;
     parts.run++;
+    parts.running = null;
     parts.shown = false;
     parts.dirty = false;
     this.setProperty('validating', false);
@@ -647,6 +664,7 @@ export abstract class Field<T, TProps extends FieldProps<T> = FieldProps<T>> ext
       dirty: false,
       shown: false,
       run: 0,
+      running: null,
       valueChanged: new Emitter(),
       validated: new Emitter(),
     };

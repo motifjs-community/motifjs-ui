@@ -103,6 +103,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Chart: as it opened, the marks moved to where the measured texts and the first size put them, as if the values had
   changed, while the labels were there at once: for a moment the bars stood beside their labels. The same values laid
   out again (texts of another size, a font that arrived, a size) land at once now; values that change still move.
+- Every field: checked again while an async rule was still running, the first check gave the result shown before both.
+  A press on Save does that, as it leaves the field: a form could be saved with a value the server refused, or be held
+  back with one it accepted. The first check gives the result of the last one now.
+- FormLayout, ValidationGroup, `validateFields`, Wizard: an async rule that failed once the user had gone to another
+  field took focus to the invalid one, so keys typed there went to it. Focus stays where the user put it now; the
+  message shows as before.
 
 ## [0.1.0-beta.34] - 2026-12-26
 

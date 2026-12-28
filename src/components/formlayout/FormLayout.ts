@@ -2,6 +2,8 @@ import { Component, ComponentBase, createSignal, untracked, type Bind, type IBas
 import { isWithin } from '../../core/component-tree';
 import { Control } from '../../core/control';
 import { part } from '../../core/draw-parts';
+import { holdsFocus } from '../../core/focus';
+import { watchFocusMoves } from '../../core/focus-moves';
 import { follow } from '../../core/follow';
 import { givenField, givenList, givenValue } from '../../core/given-field';
 import { css, kept, mark, put, text } from '../../core/part-writes';
@@ -206,15 +208,25 @@ export class FormLayout<T extends object = Record<string, unknown>> extends Cont
     return this.formParts.editors.get(field);
   }
 
-  /** Validates every field. The first invalid field receives focus, with its tab shown first, unless `focus` is `false`. */
+  /**
+   * Validates every field. The first invalid field receives focus, with its tab shown first, unless `focus` is `false`.
+   * Focus stays where the user moved it while an async rule was checking; the tab is still shown when that is outside
+   * the form.
+   */
   async validate(options?: { focus?: boolean }): Promise<ValidationResult> {
     this.restHidden();
-    const result = await this.formParts.group.validate({ focus: false });
-    if (options?.focus !== false) {
-      for (const target of result.invalid) {
-        if (target instanceof ComponentBase) this.reveal(target);
-        if (target.focus()) break;
-      }
+    const movedAway = watchFocusMoves(this);
+    let stays = false;
+    let result: ValidationResult;
+    try {
+      result = await this.formParts.group.validate({ focus: false });
+    } finally {
+      stays = movedAway();
+    }
+    if (options?.focus === false || (stays && holdsFocus(this))) return result;
+    for (const target of result.invalid) {
+      if (target instanceof ComponentBase) this.reveal(target);
+      if (stays || target.focus()) break;
     }
     return result;
   }

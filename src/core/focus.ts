@@ -461,7 +461,7 @@ export function standFor(part: ComponentBase, owner: ComponentBase): () => void 
   };
 }
 
-function elementOf(part: ComponentBase | null | undefined): Element | null {
+export function elementOf(part: ComponentBase | null | undefined): Element | null {
   const el: unknown = part?.element;
   return isElement(el) ? el : null;
 }

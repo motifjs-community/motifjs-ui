@@ -64,6 +64,28 @@ export default async function ({ page, base, check, axeSource, box }) {
   await page.keyboard.press('Tab');
   await page.waitForTimeout(900);
   check('an async rule shows the server answer', (await validation.locator('.mx-field__message').nth(1).textContent()) === '“ada” is taken.');
+  // Save with a name the server refuses 600 ms later: focus goes to it, unless the user went to another field meanwhile.
+  const user = validation.getByLabel('User name');
+  const saved = (text) => page.waitForFunction((t) => document.querySelector('.tb-save').textContent === t, text, { timeout: 10000 });
+  const refuse = async (meanwhile) => {
+    await user.fill('grace');
+    await validation.getByRole('button', { name: 'Save', exact: true }).click();
+    await saved('Saved.');
+    await user.fill('ada');
+    await validation.getByRole('button', { name: 'Save', exact: true }).click();
+    await meanwhile?.();
+    await saved('1 field(s) to fix.');
+    return page.evaluate(() => document.activeElement?.labels?.[0]?.textContent.trim() ?? document.activeElement?.textContent.trim());
+  };
+  const stayed = await refuse();
+  check('the answer of an async rule on Save takes focus to its field', /^User name/.test(stayed), stayed);
+  const code = validation.getByLabel('Code');
+  const went = await refuse(async () => {
+    await code.click();
+    await page.keyboard.type('x1');
+  });
+  await page.keyboard.type('y2');
+  check('…but not from a field the user went to meanwhile', /^Code/.test(went) && (await code.inputValue()) === 'x1y2' && (await user.inputValue()) === 'ada', `${went}, code "${await code.inputValue()}"`);
   await page.addScriptTag({ content: axeSource });
   const fieldViolations = await page.evaluate(async () => (await window.axe.run(document)).violations.map((v) => v.id));
   check('axe clean with errors shown', fieldViolations.length === 0, fieldViolations.join(', '));
