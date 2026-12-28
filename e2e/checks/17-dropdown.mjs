@@ -56,4 +56,28 @@ export default async function ({ page, base, check, axeSource, box }) {
   check('a required drop-down left empty fails, focus on it', (await page.locator('.dd-check').textContent()) === 'Pick a priority.' && (await states2.getByRole('combobox', { name: 'Priority' }).evaluate((el) => document.activeElement === el)));
   await states2.getByRole('combobox', { name: 'Read-only' }).click();
   check('a read-only drop-down does not open', (await page.locator('.mx-popup:popover-open').count()) === 0);
+
+  // Opened for the first time its options are drawn just after it: it opens on the side with room for them all the same.
+  await page.reload({ waitUntil: 'load' });
+  const size = page.getByRole('combobox', { name: 'Size' }).first();
+  await size.waitFor();
+  await size.evaluate((el) => {
+    let at = el.parentElement;
+    while (at && !(at.scrollHeight > at.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(at).overflowY))) at = at.parentElement;
+    (at ?? document.scrollingElement).scrollTop += el.getBoundingClientRect().bottom - (innerHeight - 90);
+  });
+  const openedAt = async () => {
+    await size.click();
+    await page.waitForSelector('.mx-popup:popover-open [role="option"]');
+    const at = await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => setTimeout(() => {
+      const el = document.querySelector('.mx-popup:popover-open');
+      const { top, bottom } = el.getBoundingClientRect();
+      done({ side: el.dataset.side, top: Math.round(top), bottom: Math.round(bottom) });
+    }, 0))));
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('.mx-popup:popover-open', { state: 'detached' });
+    return at;
+  };
+  const [first, second] = [await openedAt(), await openedAt()];
+  check('with too little room below, the first opening is above the field like the second', first.side === 'top' && JSON.stringify(first) === JSON.stringify(second), `${JSON.stringify(first)} then ${JSON.stringify(second)}`);
 }
