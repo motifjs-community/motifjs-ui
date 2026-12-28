@@ -43,6 +43,11 @@ export interface FormProps extends ControlProps {
    * and off for a modeless one.
    */
   closeOnEscape?: Bind<boolean>;
+  /**
+   * Closes a modal form with `'cancel'` on a click outside it, on the backdrop, as its close button does. A press that
+   * begins inside the form, or closes a list open in it, does not. The default is `false`.
+   */
+  closeOnOutside?: Bind<boolean>;
   /** The button Enter clicks from a single-line field. */
   acceptButton?: Bind<Control | null>;
   /** The button Escape clicks. */

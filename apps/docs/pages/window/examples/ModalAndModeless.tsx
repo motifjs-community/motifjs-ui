@@ -26,7 +26,7 @@ export default function ModalAndModeless() {
   const openNested = () => {
     const outer = new MxForm({ title: 'Level 1', width: '22rem' });
     const openInner = () => {
-      const inner = new MxForm({ title: 'Level 2', content: <p>The form below is blocked until this one closes.</p> });
+      const inner = new MxForm({ title: 'Level 2', closeOnOutside: true, content: <p>The form below is blocked until this one closes. A click outside closes it.</p> });
       void inner.showDialog(outer);
     };
     outer.content = (

@@ -5,6 +5,7 @@ import type { FocusMark } from '../../core/focus-mark';
 import { isInPage, onLayout, rectOf, sameWindow, scrollOf, scrollTo, type Point } from '../../core/measure';
 import { windowOf } from '../../core/page-documents';
 import { placeOnPage } from '../../core/page-layer';
+import { takePress } from '../../core/press-taken';
 import { onDocument, onWindow } from '../../core/window-events';
 import { callNow, kept, put } from '../../core/part-writes';
 import { placeBeside } from './place-popup';
@@ -238,7 +239,9 @@ export class Popup extends Component<HTMLDivElement> {
   };
 
   private readonly onPointerDown = (e: PointerEvent) => {
-    if (!this.motif.isEventFrom(e) && !this.toggle?.motif.isEventFrom(e)) this.close('outside');
+    if (this.motif.isEventFrom(e) || this.toggle?.motif.isEventFrom(e)) return;
+    takePress(e);
+    this.close('outside');
   };
 
   private onKeyDown(e: KeyboardEvent): void {

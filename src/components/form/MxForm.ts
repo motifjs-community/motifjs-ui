@@ -13,6 +13,7 @@ import { dismissMark, maximizeMark, minimizeMark, restoreMark } from '../../core
 import { showIcon } from '../../core/show-icon';
 import type { IconSource } from '../../core/icon-source';
 import { nextId } from '../../core/next-id';
+import { isPressTaken } from '../../core/press-taken';
 import { uiLocale } from '../../core/ui-locale';
 import { windowOf } from '../../core/page-documents';
 import { windowStack, type StackedWindow } from '../../core/window-stack';
@@ -49,6 +50,7 @@ const OWN = [
   'resizable',
   'movable',
   'closeOnEscape',
+  'closeOnOutside',
   'acceptButton',
   'cancelButton',
   'minimizeTarget',
@@ -129,6 +131,8 @@ interface Parts {
   afterClose: (() => void) | null;
   waiters: ((result: FormResult) => void)[];
   closing: boolean;
+  /** The press in progress began on the backdrop, and may close the form (`closeOnOutside`). */
+  pressedOutside: boolean;
   /** The open state is being written back to `value`: not a request. */
   syncing: boolean;
   ready: boolean;
@@ -304,6 +308,12 @@ export class MxForm extends FocusContainer<HTMLDialogElement, FormProps> {
   }
   set closeOnEscape(value: Bind<boolean>) {
     this.assignProperty('closeOnEscape', value, Boolean);
+  }
+  get closeOnOutside(): boolean {
+    return !!this.getProperty<boolean | undefined>('closeOnOutside');
+  }
+  set closeOnOutside(value: Bind<boolean>) {
+    this.assignProperty('closeOnOutside', value, Boolean);
   }
   get acceptButton(): Control | null {
     return this.getProperty<Control | null | undefined>('acceptButton') ?? null;
@@ -592,6 +602,7 @@ export class MxForm extends FocusContainer<HTMLDialogElement, FormProps> {
       afterClose: null,
       waiters: [],
       closing: false,
+      pressedOutside: false,
       syncing: false,
       ready: false,
       chip: null,
@@ -617,7 +628,20 @@ export class MxForm extends FocusContainer<HTMLDialogElement, FormProps> {
     const el = this.element;
     const parts = this.parts;
     this.motif.on('keydown', (_, e) => this.keyDown(e));
-    this.motif.on('pointerdown:capture', () => parts.open && windowStack.bringToFront(parts.entry));
+    this.motif.on('pointerdown:capture', () => {
+      parts.pressedOutside = false;
+      if (parts.open) windowStack.bringToFront(parts.entry);
+    });
+    // A press on the backdrop is one on the dialog itself, outside its box. Only a click that begins and ends there
+    // closes the form: not a text selection or a drag let go outside, nor the press that closed an open list.
+    this.motif.on('pointerdown:self', (_, e) => {
+      parts.pressedOutside = this.closeOnOutside && parts.open && parts.modal && e.button === 0 && !isPressTaken(e) && this.isOutside(e);
+    });
+    this.motif.on('click:self', (_, e) => {
+      if (!parts.pressedOutside) return;
+      parts.pressedOutside = false;
+      if (this.isOutside(e)) this.closeWith('cancel', 'user');
+    });
     this.motif.on('focusin', (_, e) => this.focusIn(e));
     // Only the dialog's own cancel (Escape): a file input fires one too when its picker closes, and it bubbles here.
     this.motif.on('cancel:self', (_, e) => {
@@ -1097,6 +1121,12 @@ export class MxForm extends FocusContainer<HTMLDialogElement, FormProps> {
     if (!this.closeOnEscape) return false;
     this.closeWith('cancel', 'user');
     return true;
+  }
+
+  /** Whether the pointer is outside the form's box. */
+  private isOutside(e: MouseEvent): boolean {
+    const r = rectOf(this);
+    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
   }
 
   /** Where the form is, from the start edge of the viewport of its window, whose page is `page`. */

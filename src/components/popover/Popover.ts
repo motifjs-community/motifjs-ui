@@ -10,6 +10,7 @@ import { nextId } from "../../core/next-id";
 import { isElement } from "../../core/node-kind";
 import { onLanguage } from "../../core/on-language";
 import { css, kept, mark, put, text } from "../../core/part-writes";
+import { takePress } from "../../core/press-taken";
 import { uiLocale } from "../../core/ui-locale";
 import { placeNear } from "../../parts/popup/place-near";
 import type { Placed } from "../../parts/popup/placed";
@@ -517,7 +518,11 @@ export class Popover extends Control<HTMLDivElement, PopoverProps> {
         if (this.motif.isEventFrom(e) || this.anchor?.motif.isEventFrom(e)) {
             return;
         }
-        if (this.peekProperty<boolean | undefined>('closeOnOutside') !== false) this.close('outside');
+        if (this.peekProperty<boolean | undefined>('closeOnOutside') === false) {
+            return;
+        }
+        takePress(e);
+        this.close('outside');
     };
 
     // Focus that left the popover may land in it or on its target; focus that left the target, only in the popover.

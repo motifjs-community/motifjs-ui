@@ -25,6 +25,7 @@ const PROPS = [
   ['resizable', '`Bind<boolean>`', '`true`', 'Allows resizing from the edges and corners.'],
   ['movable', '`Bind<boolean>`', '`true`', 'Allows moving by dragging the title bar, within the viewport.'],
   ['closeOnEscape', '`Bind<boolean>`', '`true` for modal forms, `false` for modeless forms', 'Closes the form with `cancel` on Escape when there is no `cancelButton`.'],
+  ['closeOnOutside', '`Bind<boolean>`', '`false`', 'Closes a modal form with `cancel` on a click outside it, as the close button does. A press that begins inside the form, or that closes a list open in it, does not close it.'],
   ['acceptButton', '`Bind<Control | null>`', '—', 'The button Enter clicks from a single-line field.'],
   ['cancelButton', '`Bind<Control | null>`', '—', 'The button Escape clicks.'],
   ['minimizeTarget', '`Bind<ComponentBase | null>`', '—', 'Where a minimized form leaves a chip that restores it. Without it, the form collapses to its title bar.'],
@@ -60,7 +61,7 @@ const EVENTS = [
   ['onShown(e)', 'Occurs after it is shown.'],
   ['onActivate(e) / onDeactivate(e)', 'Occur when it becomes the front window and when another window takes over.'],
   ['onClosing(e)', 'Occurs before it closes. `e`: `{ result, reason, source, cancel }`. Set `cancel = true` to keep it open, unless its owner is being disposed.'],
-  ['onClosed(e)', 'Occurs after it closes. `e`: `{ result, reason, source }`, where `reason` is `user` (close button, Escape), `code` or `owner`.'],
+  ['onClosed(e)', 'Occurs after it closes. `e`: `{ result, reason, source }`, where `reason` is `user` (close button, Escape, a click outside), `code` or `owner`.'],
 ];
 
 const HELPERS = [
@@ -131,7 +132,7 @@ import { MxForm, messageBox, confirm, type FormResult } from '@motifx-community/
 
       <Section anchor="modal" title="Modal and modeless">
         <p>
-          <Rich text="`show()` keeps the page usable. Several modeless windows can stack, and clicking one brings it to the front. `showDialog()` blocks everything else until it closes, and a modal form opened from another modal form blocks that form too." />
+          <Rich text="`show()` keeps the page usable. Several modeless windows can stack, and clicking one brings it to the front. `showDialog()` blocks everything else until it closes, and a modal form opened from another modal form blocks that form too. With `closeOnOutside`, a click outside a modal form closes it, as Level 2 does here." />
         </p>
         <Example files={code('ModalAndModeless.tsx')}>
           <ModalAndModeless />
@@ -170,7 +171,7 @@ import { MxForm, messageBox, confirm, type FormResult } from '@motifx-community/
 
       <Section anchor="events" title="Events">
         <p>
-          <Rich text="`onClosing` can keep the form open, in this case while it has unsaved changes. `reason` distinguishes a user action (close button, Escape) from a programmatic close and from the owner being disposed." />
+          <Rich text="`onClosing` can keep the form open, in this case while it has unsaved changes. `reason` distinguishes a user action (close button, Escape, a click outside) from a programmatic close and from the owner being disposed." />
         </p>
         <Example files={code('Events.tsx')} stack>
           <Events />

@@ -11,6 +11,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Scheduler: `fields.recurrenceRule: null` (or `''`) says that the data has no series. Remote filtering then does not
   ask for a rule, which a table without that column refused, leaving the scheduler empty; the form has no recurrence, and
   nothing of a series is saved. `rangeFilter` takes it too (#20).
+- `MxForm`: with `closeOnOutside`, a click outside a modal form closes it as its close button does (`onClosing` with the
+  reason `'user'`, which can keep it open, and the result `'cancel'`). A press that begins inside the form, or that
+  closes a list or a popover open in it, does not close it (#19).
 
 ## [0.1.0-beta.35] - 2026-12-28
 

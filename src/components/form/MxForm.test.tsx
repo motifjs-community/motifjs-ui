@@ -5,6 +5,7 @@ import { whenMeasured } from '../../core/measure';
 import { uiLocale } from '../../core/ui-locale';
 import { windowStack } from '../../core/window-stack';
 import { Button } from '../button/Button';
+import { Popover } from '../popover/Popover';
 import { TextBox } from '../textbox/TextBox';
 import { confirm } from './confirm';
 import { messageBox } from './message-box';
@@ -316,6 +317,96 @@ describe('MxForm', () => {
     // Core clicks the button after the key: wait for its click.
     await vi.waitFor(() => expect(clicked).toHaveBeenCalledTimes(1));
     expect(await done).toBe('cancelled');
+  });
+
+  describe('closeOnOutside (#19)', () => {
+    /** The form's box is 100 to 300 both ways. */
+    const boxed = (form: MxForm) => {
+      form.element.getBoundingClientRect = () => new DOMRect(100, 100, 200, 200);
+      return form;
+    };
+    const send = (type: string, target: Element, at: number, button = 0) => {
+      const init = { bubbles: true, cancelable: true, clientX: at, clientY: at, button };
+      target.dispatchEvent(type === 'click' ? new MouseEvent(type, init) : new PointerEvent(type, init));
+    };
+    /** Pressed on `from` and let go on `to`: the click goes to what holds both, the dialog where they differ. */
+    const clickOn = (form: MxForm, down: [Element, number], up: [Element, number] = down) => {
+      send('pointerdown', ...down);
+      send('pointerup', ...up);
+      send('click', down[0] === up[0] ? down[0] : form.element, up[1]);
+    };
+
+    it('a click on the backdrop closes a modal form with cancel, as the user', async () => {
+      const closing = vi.fn();
+      const form = boxed(new MxForm({ title: 'Ask', closeOnOutside: true, onClosing: (e) => closing(e.reason, e.result) }));
+      const done = form.showDialog(page());
+      await settle();
+      clickOn(form, [form.element, 10]);
+      expect(form.isOpen).toBe(false);
+      expect(await done).toBe('cancel');
+      expect(closing.mock.calls).toEqual([['user', 'cancel']]);
+    });
+
+    it('onClosing can keep it open', async () => {
+      const form = boxed(new MxForm({ title: 'Ask', closeOnOutside: true, onClosing: (e) => (e.cancel = true) }));
+      void form.showDialog(page());
+      await settle();
+      clickOn(form, [form.element, 10]);
+      expect(form.isOpen).toBe(true);
+    });
+
+    it('stays open without the option, modeless, and on a click that does not begin and end outside', async () => {
+      const host = page();
+      const plain = boxed(new MxForm({ title: 'Plain' }));
+      void plain.showDialog(host);
+      await settle();
+      expect(plain.closeOnOutside).toBe(false);
+      clickOn(plain, [plain.element, 10]);
+      expect(plain.isOpen).toBe(true);
+      plain.close();
+      await settle();
+
+      const modeless = boxed(new MxForm({ title: 'Tools', closeOnOutside: true }));
+      modeless.show(host);
+      await settle();
+      clickOn(modeless, [modeless.element, 10]);
+      expect(modeless.isOpen).toBe(true);
+      modeless.close();
+      await settle();
+
+      const form = boxed(new MxForm({ title: 'Ask', closeOnOutside: true, content: new TextBox({ label: 'Name' }) }));
+      void form.showDialog(host);
+      await settle();
+      const field = form.element.querySelector('input')!;
+      clickOn(form, [field, 150], [form.element, 10]);
+      clickOn(form, [form.element, 10], [field, 150]);
+      clickOn(form, [form.element, 105]);
+      send('pointerdown', form.element, 10, 2);
+      send('click', form.element, 10);
+      // Let go outside the window: no click, and the next press starts over.
+      send('pointerdown', form.element, 10);
+      clickOn(form, [field, 150], [form.element, 10]);
+      expect(form.isOpen).toBe(true);
+      clickOn(form, [form.element, 10]);
+      expect(form.isOpen).toBe(false);
+    });
+
+    it('the press that closes a popover open in it leaves it open, the next one closes it', async () => {
+      const button = new Button({ text: 'More' });
+      const form = boxed(new MxForm({ title: 'Ask', closeOnOutside: true, content: button }));
+      void form.showDialog(page());
+      await settle();
+      const popover = new Popover({ target: button, content: new Component('p') });
+      form.controls.add(popover);
+      await settle();
+      popover.open();
+      await settle();
+      expect(popover.isOpen).toBe(true);
+      clickOn(form, [form.element, 10]);
+      expect([popover.isOpen, form.isOpen]).toEqual([false, true]);
+      clickOn(form, [form.element, 10]);
+      expect(form.isOpen).toBe(false);
+    });
   });
 
   it('a cancel from inside, as a file input fires when its picker is closed, leaves the form open (#15)', async () => {

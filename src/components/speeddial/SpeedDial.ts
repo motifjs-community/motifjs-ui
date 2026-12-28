@@ -10,6 +10,7 @@ import type { IconSource } from "../../core/icon-source";
 import { nextId } from "../../core/next-id";
 import { onLanguage } from "../../core/on-language";
 import { css, kept, mark, put, text } from "../../core/part-writes";
+import { takePress } from "../../core/press-taken";
 import { uiLocale } from "../../core/ui-locale";
 import { Tooltip } from "../tooltip/Tooltip";
 import type { SpeedDialAction } from "./speed-dial-action";
@@ -102,7 +103,11 @@ export class SpeedDial extends Control<HTMLDivElement, SpeedDialProps> {
     byUser = false;
     ready = false;
     outside = (e: PointerEvent): void => {
-        if (this.isOpen && !this.motif.isEventFrom(e)) this.setOpen(false, true, e);
+        if (!this.isOpen || this.motif.isEventFrom(e)) {
+            return;
+        }
+        takePress(e);
+        this.setOpen(false, true, e);
     };
 
     constructor(props?: IBaseProp<SpeedDialProps>) {

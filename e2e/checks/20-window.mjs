@@ -137,11 +137,29 @@ export default async function ({ page, base, check, axeSource, box }) {
   await page.addScriptTag({ content: axeSource });
   const violations = await page.evaluate(async () => (await window.axe.run(document)).violations.map((v) => v.id));
   check('axe clean with nested modal forms open', violations.length === 0, violations.join(', '));
+  // Level 2 closes on a click outside it, one that begins and ends there; level 1 does not have the option.
+  const opener = level1.getByRole('button', { name: 'Open level 2' });
+  const onOpener = async () => page.waitForFunction((el) => document.activeElement === el, await opener.elementHandle(), { timeout: 2000 }).catch(() => {});
+  const inside = await box(level2);
+  await page.mouse.move(inside.x + inside.width / 2, inside.y + inside.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(4, 4);
+  await page.mouse.up();
+  await page.waitForTimeout(100);
+  check('closeOnOutside: a press that began inside and is let go outside keeps the form', await level2.evaluate((el) => el.open));
+  await page.mouse.click(4, 4);
+  await level2.waitFor({ state: 'detached', timeout: 2000 }).catch(() => {});
+  await onOpener();
+  check('…a click outside closes the top one only, and focus goes back to the one below', (await level2.count()) === 0 && (await opener.evaluate((el) => document.activeElement === el)));
+  await page.mouse.click(4, 4);
+  await page.waitForTimeout(100);
+  check('without the option a click outside does nothing', await level1.evaluate((el) => el.open));
+  await opener.click();
+  await level2.waitFor();
   // A form closes, and gives focus back, in the next measuring round of its window.
   await page.keyboard.press('Escape');
   await level2.waitFor({ state: 'detached', timeout: 2000 }).catch(() => {});
-  const opener = level1.getByRole('button', { name: 'Open level 2' });
-  await page.waitForFunction((el) => document.activeElement === el, await opener.elementHandle(), { timeout: 2000 }).catch(() => {});
+  await onOpener();
   check('Escape closes the top one and focus goes back to the one below', (await level2.count()) === 0 && (await opener.evaluate((el) => document.activeElement === el)));
   await page.keyboard.press('Escape');
   await level1.waitFor({ state: 'detached', timeout: 2000 }).catch(() => {});
