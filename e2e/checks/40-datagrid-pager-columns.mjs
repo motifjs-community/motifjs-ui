@@ -49,7 +49,19 @@ export default async function ({ page, base, check, axeSource }) {
   const fullWidth = await nav.evaluate((el) => el.scrollWidth);
   check('datagrid pager: the nav is named and the current page is marked', (await nav.getAttribute('aria-label')).startsWith('Pages:'), await nav.getAttribute('aria-label'));
   // Adaptive: full in a grid wide enough for the full pager, compact in a narrower one.
-  const look = (want) => page.waitForFunction(([sel, w]) => document.querySelector(sel)?.dataset.look === w, [`${pager} .mx-data-grid__pager`, want], { timeout: 3000 }).catch(() => {});
+  // The full look is drawn first and measured in the next frame, so a look counts once it has stayed for ten frames.
+  const look = (want) =>
+    page
+      .waitForFunction(
+        ([sel, w]) => {
+          const frames = document.querySelector(sel)?.dataset.look === w ? (window.__lookFrames ?? 0) + 1 : 0;
+          window.__lookFrames = frames < 10 ? frames : 0;
+          return frames >= 10;
+        },
+        [`${pager} .mx-data-grid__pager`, want],
+        { timeout: 3000 },
+      )
+      .catch(() => {});
   await page.locator('section[aria-labelledby="pager"] button', { hasText: /^Adaptive$/ }).click();
   // Wider than the example's stage, which keeps its parts within it otherwise.
   await page.locator(pager).evaluate((el) => {

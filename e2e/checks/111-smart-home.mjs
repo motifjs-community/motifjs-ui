@@ -1,9 +1,12 @@
 /** Real-browser checks of the smart home panel: what a resident would do with it, live values, every screen, a tablet held both ways and a phone. */
+import { chartsDrawn } from '../drawn.mjs';
+
 export default async function ({ page, base, check, axeSource }) {
     const panel = base + 'smart-home/';
     const open = async (screen = '') => {
         await page.goto(`${panel}#/${screen}`, { waitUntil: 'load' });
         await page.locator('.sh-screen > *').first().waitFor();
+        await chartsDrawn(page);
         await page.waitForTimeout(700);
     };
     const axe = async where => {

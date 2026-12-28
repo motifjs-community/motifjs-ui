@@ -125,7 +125,7 @@ export default async function ({ page, base, check, axeSource, box }) {
   await many.getByRole('button', { name: '1A' }).scrollIntoViewIfNeeded();
 
   await many.getByRole('button', { name: '1A' }).hover();
-  await page.waitForTimeout(700);
+  await open.filter({ hasText: 'Row 1, seat A' }).waitFor({ timeout: 5000 }).catch(() => {});
   check('addTooltip makes one tooltip on first use', (await page.locator('.mx-tooltip').count()) === before + 1 && (await open.textContent()) === 'Row 1, seat A: window, extra legroom');
   await many.getByRole('button', { name: '1B' }).hover();
   check('…and the next seat shows at once', (await open.textContent()) === 'Row 1, seat B: aisle, extra legroom' && (await openCount()) === 1);

@@ -1,3 +1,4 @@
+import { chartsDrawn } from '../drawn.mjs';
 import { designLanguages, designLanguageThemes } from '../languages.mjs';
 
 /** Texts of every gauge on the page: none covers another, none leaves its gauge's room in the page. */
@@ -30,6 +31,7 @@ export default async function ({ page, base, check, axeSource }) {
     const open = async path => {
         await page.goto(base + path, { waitUntil: 'load' });
         await page.locator('.mx-gauge, .mx-bar-gauge').first().waitFor();
+        await chartsDrawn(page);
         await page.waitForTimeout(500);
     };
 
