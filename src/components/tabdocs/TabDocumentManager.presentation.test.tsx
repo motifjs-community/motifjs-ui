@@ -172,8 +172,9 @@ describe('TabDocumentManager presentations', () => {
       },
       onPresentationChanged: (e) => void log.push(`now ${e.to}`),
     });
-    // The observer tells the manager's size, the first one too, once the browser laid it out.
-    await settle();
+    // The observer tells the manager's size, the first one too, once the browser laid it out. The manager is watched
+    // once it is told that it is mounted, under load timer turns later.
+    await settled(6, m);
     resize(m.element, width, 600);
     await settle();
     await whenMeasured(m);
@@ -321,8 +322,9 @@ describe('TabDocumentManager presentations', () => {
     const resize = sizeObserver();
     const m = layout([['A']]);
     m.dock(doc('Explorer', { closable: false }), 'left');
-    // The observer tells the manager's size, the first one too, once the browser laid it out.
-    await settle();
+    // The observer tells the manager's size, the first one too, once the browser laid it out. The manager is watched
+    // once it is told that it is mounted, under load timer turns later.
+    await settled(6, m);
     resize(m.element, width, 600);
     await settle();
     await whenMeasured(m);

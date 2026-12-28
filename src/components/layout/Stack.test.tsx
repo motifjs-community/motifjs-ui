@@ -177,7 +177,7 @@ describe('Stack', () => {
         <Button text="Go" />
       </Stack>,
     );
-    await tick();
+    await settled(); // watched once it is told that it is mounted
     const el = stack.element;
     const [field, button] = Array.from(el.children) as HTMLElement[];
     // jsdom lays nothing out: the row is `room` wide, the field 300 wide and the button 90, beside it or under it.

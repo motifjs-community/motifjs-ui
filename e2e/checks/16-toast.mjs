@@ -73,7 +73,14 @@ export default async function ({ page, base, check, axeSource, box }) {
   const violations = await page.evaluate(async () => (await window.axe.run(document)).violations.map((v) => v.id));
   check('axe clean with toasts shown', violations.length === 0, violations.join(', '));
 
+  // Shown anew: the first ones close by themselves after five seconds, and axe may take longer than that.
+  await page.evaluate(() => document.querySelectorAll('.mx-toast__close').forEach((b) => b.click()));
+  await page.waitForFunction(() => !document.querySelector('.mx-toast'));
   const origin = positions.getByRole('button', { name: 'bottom-end', exact: true });
+  await positions.getByRole('button', { name: 'top', exact: true }).click();
+  await positions.getByRole('button', { name: 'top', exact: true }).click();
+  await origin.click();
+  await page.waitForFunction(() => document.querySelectorAll('.mx-toast').length === 3);
   await origin.focus();
   await page.keyboard.press('F8');
   const newest = await page.evaluate(() => document.activeElement?.closest('.mx-toast')?.textContent);

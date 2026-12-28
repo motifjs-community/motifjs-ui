@@ -147,11 +147,14 @@ export default async function ({ page, base, check, axeSource }) {
     const tips = page.locator('.sd-tips');
     await tips.scrollIntoViewIfNeeded();
     const tipActions = tips.locator('.mx-speed-dial__action');
-    const hovered = async n => {
+    // `none`: no tooltip is meant to come, so there is nothing to wait for but the time one would take.
+    const hovered = async (n, none = false) => {
         await page.mouse.move(5, 5);
+        await tip.waitFor({ state: 'detached' });
         await page.waitForTimeout(400);
         await tipActions.nth(n).hover();
-        await page.waitForTimeout(350);
+        if (none) await page.waitForTimeout(1000);
+        else await tip.waitFor({ timeout: 5000 }).catch(() => {});
         return (await tip.count()) === 1 ? { text: await tip.textContent(), box: await tip.boundingBox(), action: await tipActions.nth(n).boundingBox() } : null;
     };
     await tips.locator('.mx-speed-dial__main').click();
@@ -162,11 +165,11 @@ export default async function ({ page, base, check, axeSource }) {
     check('an action\'s own text', shownTip?.text === 'Upload a new version, up to 20 MB');
     shownTip = await hovered(2);
     check('an action\'s own options: under it', shownTip?.text === 'Kept in the bin for 30 days' && shownTip.box.y >= shownTip.action.y + shownTip.action.height - 0.5, JSON.stringify(shownTip));
-    check('none on an action that says no', (await hovered(3)) === null);
+    check('none on an action that says no', (await hovered(3, true)) === null);
     await page.locator('.sd-tips-toggle').click();
     await tips.locator('.mx-speed-dial__main').click();
     await page.waitForTimeout(300);
-    check('off for all but the actions that say otherwise', (await hovered(0)) === null && (await hovered(1))?.text === 'Upload a new version, up to 20 MB');
+    check('off for all but the actions that say otherwise', (await hovered(0, true)) === null && (await hovered(1))?.text === 'Upload a new version, up to 20 MB');
     await page.mouse.move(5, 5);
     await page.mouse.click(5, 5);
     await page.waitForTimeout(300);

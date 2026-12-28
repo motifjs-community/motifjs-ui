@@ -158,7 +158,7 @@ export default async function ({ page, base, check, axeSource }) {
         document.documentElement.removeAttribute('data-design-language');
         document.documentElement.removeAttribute('data-theme');
     });
-    await page.waitForTimeout(350);
+    await coloursSettled(page);
     const violations = await page.evaluate(async () => (await window.axe.run('.docs-article')).violations.map(v => `${v.id}: ${v.nodes.length}`));
     check('axe clean on the barcode page', violations.length === 0, violations.join(', '));
 }
