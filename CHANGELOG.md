@@ -15,6 +15,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   reason `'user'`, which can keep it open, and the result `'cancel'`). A press that begins inside the form, or that
   closes a list or a popover open in it, does not close it (#19).
 
+### Fixed
+
+- `MxForm`: a form without a width or a height, opened over a form that has them, took that form's size; it is as large
+  as its content again. In the same way a `Drawer` or a `BottomSheet` took the size of the one it was opened from, a
+  `Skeleton` the height of the tabs or the accordion it stood in, the items of a `FormLayout` group with a `colSpan`
+  that span, a `Chat` in a sheet the room for the on-screen keyboard twice, and `Tabs`, `TabDocs`, `Lookup` and
+  `GridLookup` a setting of the one around them.
+
 ## [0.1.0-beta.35] - 2026-12-28
 
 ### Added

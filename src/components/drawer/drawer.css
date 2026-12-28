@@ -50,6 +50,9 @@
   }
 
   .mx-drawer__panel {
+    /* Its own size: not that of one this one stands in. */
+    --_size: initial;
+
     position: absolute;
     display: flex;
     flex-direction: column;

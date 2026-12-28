@@ -307,6 +307,11 @@
   }
 
   :where(.mx-tabs > .mx-tabs__panels) > .mx-tabs__panel {
+    /* Its own padding: not that of one this one stands in. */
+    --_panel-block-start: initial;
+    --_panel-inline-end: initial;
+    --_panel-inline-start: initial;
+
     --_pad-block-start: var(--_tabs-panel-padding, 0px);
     --_pad-inline-end: var(--_tabs-panel-padding, 0px);
     --_pad-block-end: var(--_tabs-panel-padding, 0px);

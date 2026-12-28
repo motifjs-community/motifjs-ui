@@ -58,6 +58,9 @@
   }
 
   .mx-bottom-sheet__panel {
+    /* Its own size: not that of one this one stands in. */
+    --_size: initial;
+
     position: relative;
     display: flex;
     flex-direction: column;

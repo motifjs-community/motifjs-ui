@@ -4,6 +4,10 @@
    follows the motion durations, so reduced motion keeps them still. Loaded, the content shows instead. */
 @layer mx.components {
   .mx-skeleton {
+    /* Its own size: not that of the tabs, the accordion or the field it stands in. */
+    --_width: initial;
+    --_height: initial;
+
     display: flex;
     flex-direction: column;
     gap: var(--_skeleton-line-gap);

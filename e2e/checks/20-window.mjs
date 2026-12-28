@@ -126,9 +126,23 @@ export default async function ({ page, base, check, axeSource, box }) {
   // Nested modal forms: the one below is blocked.
   await modalCard.getByRole('button', { name: 'Open nested modal forms' }).click();
   const level1 = page.getByRole('dialog', { name: 'Level 1' });
-  await level1.getByRole('button', { name: 'Open level 2' }).click();
   const level2 = page.getByRole('dialog', { name: 'Level 2' });
+  await level1.getByRole('button', { name: 'Open level 2' }).click();
   await level2.waitFor();
+  await page.waitForTimeout(300);
+  const alone = await box(level2);
+  await page.keyboard.press('Escape');
+  await level2.waitFor({ state: 'detached' });
+  // The form below has a size of its own: the one over it, which has none, keeps the size of its content.
+  await level1.evaluate((el) => {
+    el.style.setProperty('--_mx-w', '640px');
+    el.style.setProperty('--_mx-h', '480px');
+  });
+  await level1.getByRole('button', { name: 'Open level 2' }).click();
+  await level2.waitFor();
+  await page.waitForTimeout(300);
+  const over = await box(level2);
+  check('a form over a form with a size keeps its own', (await box(level1)).height === 480 && over.width === alone.width && over.height === alone.height, `${over.width}×${over.height}, alone ${alone.width}×${alone.height}`);
   const lowerInert = await level1.locator('button', { hasText: 'Open level 2' }).evaluate((el) => {
     el.focus();
     return document.activeElement !== el;

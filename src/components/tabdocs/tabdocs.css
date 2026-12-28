@@ -72,6 +72,9 @@
   }
 
   .mx-tabdocs__group {
+    /* Its own widest tab: not that of one this one stands in. */
+    --_tab-max: initial;
+
     display: flex;
     flex-direction: column;
     min-inline-size: var(--_min-width);

@@ -1,6 +1,11 @@
 /* Lookup: a drop-down whose list is a table of columns under a header. Only the layout is here: the
    header and the cells are units of the lookup's schema (`$units`), painted by units.css. */
 @layer mx.components {
+  /* Its own popup's width: not that of a grid lookup whose rows it filters. */
+  .mx-lookup {
+    --_wanted-width: initial;
+  }
+
   .mx-lookup__popup {
     min-inline-size: var(--_wanted-width, var(--_lookup-popup-width));
   }

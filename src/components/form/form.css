@@ -7,6 +7,10 @@
    bar's buttons and the buttons row take their look from their places. */
 @layer mx.components {
   .mx-form {
+    /* Its own size: not that of one this one stands in. */
+    --_mx-w: initial;
+    --_mx-h: initial;
+
     position: fixed;
     inset: 0;
     box-sizing: border-box;

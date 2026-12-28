@@ -34,6 +34,9 @@
   }
 
   .mx-form-layout__item {
+    /* Its own span: not that of the group it is in. */
+    --_form-span: initial;
+
     grid-column: span var(--_form-span, 1);
     grid-row: span 3;
     display: grid;
