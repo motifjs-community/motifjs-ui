@@ -159,7 +159,7 @@ export class AppointmentEditor<T> implements DragHost<T> {
 
   // Who may change what: the appointment's own field takes precedence over `editing`, and so do its resources' (a field of that name on a resource item).
 
-  private own(item: T, field: keyof SchedulerFields): boolean | undefined {
+  private own(item: T, field: Exclude<keyof SchedulerFields, 'recurrenceRule'>): boolean | undefined {
     const name = this.host.fields()[field];
     const value = givenField(item, name);
     if (typeof value === 'boolean') return value;
@@ -227,7 +227,7 @@ export class AppointmentEditor<T> implements DragHost<T> {
     const series = this.host.model.occurrenceOf(item)?.series ?? null;
     if (series) {
       // A new rule cannot be one occurrence's own.
-      const scopes = givenValue(changes, this.host.fields().recurrenceRule) !== undefined ? SCOPES.slice(1) : SCOPES;
+      const scopes = givenValue(changes, this.host.fields().recurrenceRule!) !== undefined ? SCOPES.slice(1) : SCOPES;
       scope = scope ?? (await this.scopeFor(item, 'update', byUser, scopes));
       if (!scope) return false;
     }
@@ -409,7 +409,7 @@ export class AppointmentEditor<T> implements DragHost<T> {
       end: allDay ? addDays(dayStart(model.zone.toLocal(end)), -1) : this.zoneOf(endZone || startZone).toLocal(end),
       allDay,
       description: String(record(fields.description) ?? ''),
-      recurrenceRule: String((series ? givenField(series, fields.recurrenceRule) : record(fields.recurrenceRule)) ?? ''),
+      recurrenceRule: String((fields.recurrenceRule && (series ? givenField(series, fields.recurrenceRule) : record(fields.recurrenceRule))) ?? ''),
       startTimeZone: startZone,
       endTimeZone: endZone,
       // The end has a zone of its own only when it differs from the start's.
@@ -609,7 +609,7 @@ export class AppointmentEditor<T> implements DragHost<T> {
           {
             field: 'recurrenceRule',
             colSpan: 'all',
-            visible: () => editing.allowRecurrence && !exception,
+            visible: () => editing.allowRecurrence && !!this.host.fields().recurrenceRule && !exception,
             template: () => (
               <RecurrenceEditor
                 ref={(r: RecurrenceEditor) => (this.recurrence = { editor: r, data })}
@@ -711,7 +711,7 @@ export class AppointmentEditor<T> implements DragHost<T> {
     for (const [key, value] of Object.entries(data)) if (!own.includes(key)) out[key] = Array.isArray(value) ? givenList(value) : value;
     out[fields.text] = data.text;
     out[fields.description] = data.description;
-    if (editing.allowRecurrence) out[fields.recurrenceRule] = String(data.recurrenceRule ?? '');
+    if (editing.allowRecurrence && fields.recurrenceRule) out[fields.recurrenceRule] = String(data.recurrenceRule ?? '');
     if (data.allDay) {
       Object.assign(out, { [fields.start]: dayStart(start), [fields.end]: addDays(dayStart(end), 1), [fields.allDay]: true });
     } else {
@@ -1175,9 +1175,11 @@ export class AppointmentEditor<T> implements DragHost<T> {
     const fields = this.host.fields();
     const copy = untracked(() => ({ ...(item as object) })) as Record<string, unknown>;
     delete copy[fields.key];
-    delete copy[fields.recurrenceRule];
-    delete copy[fields.recurrenceException];
-    delete copy[fields.recurrenceId];
+    if (fields.recurrenceRule) {
+      delete copy[fields.recurrenceRule];
+      delete copy[fields.recurrenceException];
+      delete copy[fields.recurrenceId];
+    }
     return copy as Partial<T>;
   }
 

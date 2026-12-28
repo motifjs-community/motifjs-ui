@@ -28,9 +28,10 @@ export interface SchedulerFields {
   allowDelete: string;
   /**
    * The recurrence, as an RFC 5545 rule (`FREQ=WEEKLY;BYDAY=MO,WE`). Empty for a single appointment.
-   * The default is `'recurrenceRule'`.
+   * The default is `'recurrenceRule'`. `null` (or `''`) for data without series: remote filtering does not ask for
+   * the field, the form leaves the recurrence out, and `recurrenceException` and `recurrenceId` are not used either.
    */
-  recurrenceRule: string;
+  recurrenceRule: string | null;
   /**
    * The excluded times of a series (`EXDATE`), as comma-separated text or a list of dates. The default
    * is `'recurrenceException'`.

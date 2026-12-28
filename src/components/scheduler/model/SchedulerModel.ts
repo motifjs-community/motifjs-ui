@@ -607,14 +607,15 @@ export class SchedulerModel<T> {
     if (occurrence) return occurrence.series;
     if (this.occurrences.ruleOf(item)) return item;
     const fields = this.options.fields();
-    const id = givenField(item, fields.recurrenceId);
+    const id = fields.recurrenceRule ? givenField(item, fields.recurrenceId) : null;
     if (id === undefined || id === null || id === '') return null;
     return givenList(this.options.items()).find((other) => givenField(other, fields.key) === id) ?? null;
   }
 
   /** Whether an appointment is an occurrence changed apart from its series. */
   isException(item: T): boolean {
-    const id = givenField(item, this.fields().recurrenceId);
+    const fields = this.fields();
+    const id = fields.recurrenceRule ? givenField(item, fields.recurrenceId) : null;
     return !this.occurrences.infoOf(item) && id !== undefined && id !== null && id !== '';
   }
 

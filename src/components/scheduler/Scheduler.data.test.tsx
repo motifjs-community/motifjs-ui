@@ -80,6 +80,57 @@ describe('rangeFilter', () => {
   });
 });
 
+describe('Scheduler: data without series (`fields.recurrenceRule` null or empty)', () => {
+  const fieldsIn = (filter: unknown): string[] =>
+    filter && typeof filter === 'object' ? Object.entries(filter).flatMap(([k, v]) => (k === 'field' ? [String(v)] : fieldsIn(v))) : [];
+
+  it.each([null, ''])('remote filtering names no rule field (%j), and what is there shows', async (recurrenceRule) => {
+    const asked: unknown[] = [];
+    const inner = new data.ArrayAdapter<Meeting, number>({ data: [{ id: 1, text: 'Visit', startDate: at(28, 9), endDate: at(28, 10) }, { id: 2, text: 'Old', startDate: at(5, 9), endDate: at(5, 10) }], key: 'id' });
+    const load = inner.load.bind(inner);
+    inner.load = (query, ...rest) => {
+      asked.push(query?.filter);
+      return load(query, ...rest);
+    };
+    const { s } = fromSource([], { fields: { recurrenceRule } }, inner);
+    await settle();
+    expect(fieldsIn(asked[asked.length - 1])).toEqual(['startDate', 'endDate']);
+    expect(boxes(s).map((b) => b.querySelector('.mx-scheduler__appointment-text')?.textContent)).toEqual(['Visit']);
+  });
+
+  it('a rule or a series name in the data means nothing, the form has no recurrence, and a save writes none', async () => {
+    const added: Partial<Meeting>[] = [];
+    const { s, source } = fromSource([{ ...series(), startDate: at(28, 9), endDate: at(28, 10), recurrenceId: 7 }], {
+      fields: { recurrenceRule: null },
+      onFormOpening: (e: { data: Record<string, unknown> }) => void (e.data.text = 'New'),
+      onAppointmentAdding: (e: { appointment: Partial<Meeting> }) => void added.push({ ...e.appointment }),
+    });
+    await settle();
+    expect(boxes(s)).toHaveLength(1);
+    const item = source.rows[0];
+    expect([s.seriesOf(item), s.isException(item), s.isOccurrence(item)]).toEqual([null, false, false]);
+    const saved = s.showAppointmentForm();
+    await settle();
+    const form = document.querySelector<HTMLElement>('.mx-scheduler__form')!;
+    expect(form.querySelector('.mx-scheduler__recurrence')).toBeNull();
+    [...form.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent === 'Save')!.click();
+    // The form closes in the next measuring round of its window, and saves then.
+    await saved;
+    expect(added).toHaveLength(1);
+    expect(Object.keys(added[0]).filter((k) => k.startsWith('recurrence'))).toEqual([]);
+  });
+
+  it('a calendar file\'s series comes in as its first occurrence, one changed apart on its own', async () => {
+    const s = new Scheduler<Meeting>({ appointments: [], currentDate: at(28, 0), locale: 'en-GB', fields: { recurrenceRule: null } });
+    made.push(s);
+    mount(s);
+    const file = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'BEGIN:VEVENT', 'UID:a', 'SUMMARY:Standup', 'DTSTART:20261026T090000', 'DTEND:20261026T100000', 'RRULE:FREQ=DAILY', 'EXDATE:20261027T090000', 'END:VEVENT', 'BEGIN:VEVENT', 'UID:a', 'SUMMARY:Apart', 'RECURRENCE-ID:20261028T090000', 'DTSTART:20261028T110000', 'DTEND:20261028T120000', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    const result = await s.importICalendar(file);
+    expect(result!.added.map((a) => a.text)).toEqual(['Standup', 'Apart']);
+    expect(result!.added.flatMap((a) => Object.keys(a)).filter((k) => k.startsWith('recurrence'))).toEqual([]);
+  });
+});
+
 describe('Scheduler: series through a data source', () => {
   it('this occurrence: the changed one is a new row naming the series, the series row gets its time left out', async () => {
     const rows = [series()];

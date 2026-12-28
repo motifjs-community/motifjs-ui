@@ -83,7 +83,7 @@ export class MoreList<T> extends Component<HTMLDivElement, Props<T>> {
     const drawn = this.itemDrawn.get(c)!;
     drawn.item = item;
     const { host } = this.props;
-    const field = (name: keyof SchedulerFields) => givenField(item, host.fields()[name]);
+    const field = (name: Exclude<keyof SchedulerFields, 'recurrenceRule'>) => givenField(item, host.fields()[name]);
     const color = field('color');
     css(drawn.button, '--_color', typeof color === 'string' ? color : '');
     const when = host.model.timeOf(item);

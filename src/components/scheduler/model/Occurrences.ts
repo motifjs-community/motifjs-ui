@@ -39,7 +39,8 @@ export class Occurrences<T> {
 
   /** The rule of a series, or `null` for an appointment that happens once (or whose rule cannot be followed). */
   ruleOf(item: T): RecurrenceRule | null {
-    const text = givenField(item, this.options.fields().recurrenceRule);
+    const field = this.options.fields().recurrenceRule;
+    const text = field ? givenField(item, field) : null;
     if (typeof text !== 'string' || !text.trim()) return null;
     if (this.rules.has(text)) return this.rules.get(text)!;
     const rule = parseRecurrenceRule(text);

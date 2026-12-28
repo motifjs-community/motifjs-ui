@@ -19,7 +19,7 @@ const PROPS = [
   ['recurrenceMarks', '`Bind<boolean>`', '`true`', 'The indicators of an occurrence and of an individually edited one, where the design language draws them.'],
   ['editing.allowRecurrence', '`boolean`', '`true`', 'Includes the recurrence editor in the form.'],
   ['editing.allowTimeZones', '`boolean`', '`false`', 'Includes a time zone picker and a "Separate end time zone" check box in the form (`separateEndZone` in the form `data` and `items`), which shows a picker for the end. When unchecked, the end follows the start zone. It is not available for all-day appointments.'],
-  ['fields.recurrenceRule', '`string`', "`'recurrenceRule'`", 'The recurrence, as an RFC 5545 rule (`FREQ=WEEKLY;BYDAY=MO,WE`). Leave it empty for a single appointment.'],
+  ['fields.recurrenceRule', '`string \\| null`', "`'recurrenceRule'`", 'The recurrence, as an RFC 5545 rule (`FREQ=WEEKLY;BYDAY=MO,WE`). Leave it empty for a single appointment. `null` for data without series: `remoteFiltering` does not ask for the field, and the form leaves the recurrence out.'],
   ['fields.recurrenceException', '`string`', "`'recurrenceException'`", 'The excluded times (`EXDATE`), as comma-separated text (`20261104T090000Z,…`) or a list of dates.'],
   ['fields.recurrenceId', '`string`', "`'recurrenceId'`", 'On an individually edited occurrence, the key of its series.'],
   ['fields.startTimeZone / endTimeZone', '`string`', "`'startDateTimeZone'` / `'endDateTimeZone'`", 'The time zones of the start (and the series) and the end. Leave them empty to use the scheduler zone for the start and the start zone for the end.'],
@@ -60,7 +60,7 @@ const PARTS = [
   ['recurrenceDates(rule, start, from, to, options?)', 'The times a rule occurs in a range, as wall clock times.'],
   ['describeRecurrence(rule, start, options)', 'Describes a rule in plain words.'],
   ['readRuleDates, addRuleDate, filterRuleDates, parseRuleDate, formatRuleDate', 'Exception dates as stored in the field.'],
-  ['rangeFilter(range, fields)', 'The data layer filter for a range: it starts before the range ends and either ends at or after the range starts or has a rule. The scheduler\'s `remoteFiltering` uses it.'],
+  ['rangeFilter(range, fields)', 'The data layer filter for a range: it starts before the range ends and either ends at or after the range starts or has a rule (no rule is asked for when `fields.recurrenceRule` is `null`). The scheduler\'s `remoteFiltering` uses it.'],
 ];
 
 const KEYS = [

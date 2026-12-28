@@ -32,7 +32,7 @@ export interface SeriesEditOptions<T> {
  *   series starts from it, with the change;
  * - the whole series: the series takes the change; a time moved moves every occurrence by as much
  *   (a weekly series moved to another day moves its weekdays too).
- * Deleting works the same way. Changing the first occurrence and the ones after it is the whole series.
+ * All of it is for a series, so there is a `recurrenceRule` field. Deleting works the same way. Changing the first occurrence and the ones after it is the whole series.
  */
 export class SeriesEdit<T> {
   constructor(private readonly options: SeriesEditOptions<T>) {}
@@ -54,12 +54,12 @@ export class SeriesEdit<T> {
     if (scope === 'series') return { add: [], update: [{ item: series, changes: this.moved(series, occurrence, changes) }], remove: [] };
     const next = this.copy(occurrence);
     const rule = this.options.occurrences.ruleOf(series)!;
-    next[fields.recurrenceRule] = formatRecurrenceRule(this.rest(series, info, rule));
+    next[fields.recurrenceRule!] = formatRecurrenceRule(this.rest(series, info, rule));
     next[fields.recurrenceException] = filterRuleDates(givenField(series, fields.recurrenceException), (d) => !this.before(d, info, series));
     Object.assign(next, own);
-    if (own[fields.recurrenceRule] === undefined) {
+    if (own[fields.recurrenceRule!] === undefined) {
       const days = this.dayShift(occurrence, changes);
-      if (days) next[fields.recurrenceRule] = formatRecurrenceRule(shiftDays(this.options.occurrences.ruleOf(next as T) ?? rule, days));
+      if (days) next[fields.recurrenceRule!] = formatRecurrenceRule(shiftDays(this.options.occurrences.ruleOf(next as T) ?? rule, days));
     }
     return { add: [next as Partial<T>], update: [{ item: series, changes: this.ended(series, info, rule) }], remove: [] };
   }
@@ -132,7 +132,7 @@ export class SeriesEdit<T> {
         ? { time: TimeZone.wallOfLocal(dayStart(info.start)) - DAY, utc: false, dateOnly: true }
         : { time: info.start.getTime() - 1000, utc: true, dateOnly: false };
     const exceptions = filterRuleDates(givenField(series, fields.recurrenceException), (d) => this.before(d, info, series));
-    return { [fields.recurrenceRule]: formatRecurrenceRule(ends), [fields.recurrenceException]: exceptions } as Partial<T>;
+    return { [fields.recurrenceRule!]: formatRecurrenceRule(ends), [fields.recurrenceException]: exceptions } as Partial<T>;
   }
 
   /** The rule of the series that goes on from an occurrence: what is left of its count. */
@@ -175,7 +175,7 @@ export class SeriesEdit<T> {
       : new Date((out[fields.start] as Date).getTime() + (end.getTime() - start.getTime()));
     const days = this.dayShift(occurrence, changes);
     const rule = this.options.occurrences.ruleOf(series);
-    if (days && rule && own[fields.recurrenceRule] === undefined) out[fields.recurrenceRule] = formatRecurrenceRule(shiftDays(rule, days));
+    if (days && rule && own[fields.recurrenceRule!] === undefined) out[fields.recurrenceRule!] = formatRecurrenceRule(shiftDays(rule, days));
     return out as Partial<T>;
   }
 
@@ -184,7 +184,7 @@ export class SeriesEdit<T> {
     const fields = this.options.fields();
     const out = { ...(occurrence as Record<string, unknown>) };
     delete out[fields.key];
-    delete out[fields.recurrenceRule];
+    delete out[fields.recurrenceRule!];
     delete out[fields.recurrenceException];
     delete out[fields.recurrenceId];
     return out;

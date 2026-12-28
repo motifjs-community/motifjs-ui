@@ -65,7 +65,10 @@ export class ICalendarBridge<T> {
     return writeICalendar({ events, name });
   }
 
-  /** The values of the appointments a file holds: the series and single ones first, then the occurrences changed apart. */
+  /**
+   * The values of the appointments a file holds: the series and single ones first, then the occurrences changed apart.
+   * Data without series (no `recurrenceRule` field) gets a series as its first occurrence, and those apart on their own.
+   */
   read(text: string): Partial<T>[] {
     const calendar = parseICalendar(text);
     const f = this.options.fields();
@@ -86,8 +89,8 @@ export class ICalendarBridge<T> {
       if (zone && !allDay) values[f.startTimeZone] = zone;
       const endZone = event.end?.zone && TimeZone.isValid(event.end.zone) && event.end.zone !== (zone || own) ? event.end.zone : '';
       if (endZone && !allDay) values[f.endTimeZone] = endZone;
-      if (event.rule) values[f.recurrenceRule] = event.rule;
-      if (event.exceptions.length) values[f.recurrenceException] = event.exceptions.map((d) => formatRuleDate(this.inZone(d, zone || own, moment))).join(',');
+      if (event.rule && f.recurrenceRule) values[f.recurrenceRule] = event.rule;
+      if (event.exceptions.length && f.recurrenceRule) values[f.recurrenceException] = event.exceptions.map((d) => formatRuleDate(this.inZone(d, zone || own, moment))).join(',');
       if (event.recurrenceId) {
         apart.push({ event, values });
         continue;
@@ -103,17 +106,19 @@ export class ICalendarBridge<T> {
       const series = byUid.get(event.uid);
       const id = event.recurrenceId!;
       // The time it replaces is omitted of its series.
-      if (series) {
+      if (series && f.recurrenceRule) {
         const zone = String(series[f.startTimeZone] || own);
         const left = readRuleDates(series[f.recurrenceException]);
         const at = this.inZone(id, zone, moment);
         if (!left.some((d) => d.time === at.time && d.utc === at.utc)) series[f.recurrenceException] = addRuleDate(series[f.recurrenceException], at);
       }
       if (event.status === 'CANCELLED') continue;
-      delete values[f.recurrenceRule];
-      delete values[f.recurrenceException];
-      values[f.recurrenceId] = event.uid;
-      this.seriesUids.set(values, event.uid);
+      if (f.recurrenceRule) {
+        delete values[f.recurrenceRule];
+        delete values[f.recurrenceException];
+        values[f.recurrenceId] = event.uid;
+        this.seriesUids.set(values, event.uid);
+      }
       if (!this.options.hasSource()) values[f.key] = `${event.uid}/${formatRuleDate(id)}`;
       out.push(values);
     }

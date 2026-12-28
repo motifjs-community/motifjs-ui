@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- Scheduler: `fields.recurrenceRule: null` (or `''`) says that the data has no series. Remote filtering then does not
+  ask for a rule, which a table without that column refused, leaving the scheduler empty; the form has no recurrence, and
+  nothing of a series is saved. `rangeFilter` takes it too (#20).
+
 ## [0.1.0-beta.35] - 2026-12-28
 
 ### Added
