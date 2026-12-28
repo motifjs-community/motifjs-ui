@@ -18,7 +18,7 @@ const OPTIONS = [
   ['boundary, container', '`Bind<string | ComponentBase>`', 'None, and the grid', 'The component the dragged row stays inside, and the component that displays its copy, or a selector of each.'],
   ['cursorOffset', '`Bind<{ x, y } | string>`', 'Where the row was grabbed', 'The offset of the copy from the pointer.'],
   ['dragTemplate', '`({ itemData, itemPart }) => ComponentBase | string`', 'A copy of the row', 'Custom content under the pointer: a component or text.'],
-  ['autoScroll, scrollSpeed, scrollSensitivity', '`Bind<boolean>`, `Bind<number>`, `Bind<number>`', '`true`, `30`, `60`', 'The rows scroll while the pointer is near their top or bottom edge: the speed in pixels per frame at the edge, and the distance at which it starts.'],
+  ['autoScroll, scrollSpeed, scrollSensitivity', '`Bind<boolean>`, `Bind<number>`, `Bind<number>`', '`true`, `30`, `60`', 'The rows scroll while the pointer is near their top or bottom edge: the speed at the edge in pixels per frame of a 60 Hz screen (as fast on every screen), and the distance at which it starts.'],
   ['keyboard, moveUpKeys, moveDownKeys', '`Bind<boolean>`, `Bind<string[]>`', "`true`, `['Ctrl+Shift+ArrowUp']`, `['Ctrl+Shift+ArrowDown']`", 'Moves the active row one position up or down with these keys (any combination, such as `Mod+Alt+Up`), with the same events as a drop. The move is announced.'],
   ['columnWidth', '`Bind<number>`', '`36`', 'The width of the drag icon column, in pixels.'],
   ['settings.dragThreshold, settings.dragGhost', '`Bind<number>`, `Bind<boolean>`', '`5`, `true`', 'The distance the pointer moves before a drag starts, and whether a copy follows it. These are the same as for headers.'],

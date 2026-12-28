@@ -1,4 +1,5 @@
 import type { ComponentBase } from '@motifx/core';
+import { framesPassed } from '../../core/frames-passed';
 import { boxOf, everyFrame, rectOf, scrollTo, type Point, type ScrollPlace } from '../../core/measure';
 import type { AutoScrollOptions } from './auto-scroll-options';
 import { scrollStep } from './scroll-step';
@@ -6,8 +7,8 @@ import { scrollStep } from './scroll-step';
 /**
  * Scrolls a scroller while a drag's pointer stays near its edges, at every frame of `owner`'s window: read with the
  * frame's reads, the step written after them. `scroller`: the one to scroll, or a function giving it each frame (the
- * grid under the pointer). Whether it moved comes from the clamp and the write, never from a read-back; `moved` runs
- * after a step. `pointer`: the last point, null for none. The loop is `owner`'s, the component dragging: it waits while
+ * grid under the pointer). The step grows with the time since the last frame, so the speed is the same on every
+ * screen. Whether it moved comes from the clamp and the write, never from a read-back; `moved` runs after a step. `pointer`: the last point, null for none. The loop is `owner`'s, the component dragging: it waits while
  * `owner` is out of the page and ends with the returned function or with `owner`.
  */
 export function autoScroll(
@@ -21,6 +22,15 @@ export function autoScroll(
   const axis = options.axis ?? 'both';
   const step = options.step ?? scrollStep;
   const zoneOf = (room: number): number => (typeof options.zone === 'function' ? options.zone(room) : (options.zone ?? 40));
+  const passed = framesPassed();
+  // Whole pixels are scrolled: a browser drops the part of a pixel, which is kept for the next frame.
+  const rest = { down: 0, across: 0 };
+  const due = (way: keyof typeof rest, by: number, frames: number): number => {
+    const all = by ? by * frames + rest[way] : 0;
+    const whole = Math.trunc(all);
+    rest[way] = all - whole;
+    return whole;
+  };
   return everyFrame(
     owner,
     () => {
@@ -30,6 +40,7 @@ export function autoScroll(
       return { at, target, box: boxOf(target), start: sideOf(options.start, 'x'), end: sideOf(options.end, 'x'), top: sideOf(options.top, 'y'), bottom: sideOf(options.bottom, 'y') };
     },
     (read) => {
+      const frames = passed();
       if (!read) return;
       const { at, target, box } = read;
       // The room it scrolls: inside the borders, without the scroll bars (one sits on the left, right to left).
@@ -42,8 +53,8 @@ export function autoScroll(
       // The inline start is on the right, right to left.
       const fromLeft = box.rtl ? read.end : read.start;
       const fromRight = box.rtl ? read.start : read.end;
-      const down = axis === 'x' || (options.whileOver && !withinWidth) ? 0 : step(at.y, top + read.top, bottom - read.bottom, zoneOf(box.clientHeight), speed);
-      const across = axis === 'y' || (options.whileOver && !withinHeight) ? 0 : step(at.x, left + fromLeft, right - fromRight, zoneOf(box.clientWidth), speed);
+      const down = due('down', axis === 'x' || (options.whileOver && !withinWidth) ? 0 : step(at.y, top + read.top, bottom - read.bottom, zoneOf(box.clientHeight), speed), frames);
+      const across = due('across', axis === 'y' || (options.whileOver && !withinHeight) ? 0 : step(at.x, left + fromLeft, right - fromRight, zoneOf(box.clientWidth), speed), frames);
       const place: ScrollPlace = {};
       const nextTop = clamp(box.scrollTop + down, box.scrollHeight - box.clientHeight);
       const nextStart = clamp(box.scrollStart + (box.rtl ? -across : across), box.scrollWidth - box.clientWidth);

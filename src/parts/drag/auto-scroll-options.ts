@@ -4,7 +4,7 @@ import type { ComponentBase } from '@motifx/core';
 export interface AutoScrollOptions {
   /** How near an edge the pointer starts it, in pixels, or worked out from the room along that axis; 40 by default. */
   zone?: number | ((room: number) => number);
-  /** The most it moves in a frame; 12 by default. */
+  /** The most it moves in a frame of a 60 Hz screen; 12 by default. */
   speed?: number;
   /** The axes it scrolls: `x`, `y` or `both` (the default). */
   axis?: 'x' | 'y' | 'both';

@@ -1,6 +1,6 @@
 import { untracked, type ComponentBase } from '@motifx/core';
 import { canTakeFocus } from '../../../core/focus';
-import { boxOf, everyFrame, isInPage, measure, rectOf } from '../../../core/measure';
+import { boxOf, everyFrame, isInPage, measure, measureNow, rectOf } from '../../../core/measure';
 import { mark, put } from '../../../core/part-writes';
 import { holdText } from '../../../core/text-hold';
 import { onDocument, onWindow } from '../../../core/window-events';
@@ -214,11 +214,13 @@ export class DragSelect<T> {
       ev.preventDefault();
     };
     setTimeout(onWindow(this.body, 'click', swallow, true), 0);
-    // Where the pointer was let go is taken in with the next reads; the selection ends after that.
+    // Where the pointer was let go is taken in with the next reads; the selection ends after that. A key or a press
+    // that comes before them works on the selection as it was let go, so it ends at once then.
     p.x = e.clientX;
     p.y = e.clientY;
     this.stopAll();
-    this.stops.push(measure(this.body, this.readAim, this.reachAndEnd));
+    const now = () => measureNow(this.body);
+    this.stops.push(measure(this.body, this.readAim, this.reachAndEnd), onWindow(this.body, 'keydown', now, true), onWindow(this.body, 'pointerdown', now, true));
   }
 
   /** Past the threshold (or the long press): the selection starts at the pressed cell. */

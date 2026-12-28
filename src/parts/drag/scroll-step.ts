@@ -1,5 +1,5 @@
 /**
- * How far to scroll in one frame while something is dragged at `pos` near the edges of `start`…`end`
+ * How far to scroll in one frame of a 60 Hz screen while something is dragged at `pos` near the edges of `start`…`end`
  * (one axis): nothing farther than `sensitivity` from them, `speed` at the edge and beyond it, and
  * less on the way in. A negative value scrolls toward `start`.
  */

@@ -365,6 +365,25 @@ describe('DataGrid: cell ranges', () => {
     expect(grid.copy()).toBe('Id\tAmount\r\n1\t\r\n2\t\r\n\t30');
   });
 
+  it('a key pressed before the frame that ends the drag works on the range as it was let go, and has the last word', async () => {
+    const rows = makeRows(10);
+    const grid = await make({ rows, settings: { cellSelection: 'multiple', editable: true } });
+    const start = point(grid, 1, 'name');
+    pointer('pointerdown', cellOf(grid, 1, 'name'), start.x, start.y);
+    const mid = point(grid, 2, 'name');
+    pointer('pointermove', document.body, mid.x, mid.y);
+    await whenMeasured(grid);
+    cellOf(grid, 1, 'name').focus();
+    // Let go two rows further down, and Delete at once: no frame is drawn in between.
+    const end = point(grid, 4, 'name');
+    const up = new MouseEvent('pointerup', { bubbles: true, cancelable: true, clientX: end.x, clientY: end.y, button: 0 });
+    Object.defineProperty(up, 'pointerId', { value: 1 });
+    document.body.dispatchEvent(up);
+    key(active(), 'Delete');
+    expect(await said(grid)).toBe('4 cells cleared');
+    expect([0, 1, 2, 3, 4, 5].map((i) => cellOf(grid, i, 'name').textContent === '')).toEqual([false, true, true, true, true, false]);
+  });
+
   it('fills a range with one pasted value, pastes a block at its first cell, and empties it with Delete through the save path', async () => {
     const rows = makeRows(10);
     const grid = await make({ rows, settings: { cellSelection: 'multiple', editable: true } });

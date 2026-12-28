@@ -42,7 +42,7 @@ export interface GridRowDragging<T = any> {
   dragTemplate?: (e: { itemData: T; itemPart: ComponentBase }) => ComponentBase | string;
   /** The rows scroll while the pointer is near their top or bottom edge. The default is `true`. */
   autoScroll?: Bind<boolean>;
-  /** The pixels scrolled per frame at the edge. The default is `30`. */
+  /** The pixels scrolled at the edge per frame of a 60 Hz screen, as fast on every screen. The default is `30`. */
   scrollSpeed?: Bind<number>;
   /** The distance from the edge, in pixels, at which scrolling starts. The default is `60`. */
   scrollSensitivity?: Bind<number>;

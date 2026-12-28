@@ -19,7 +19,7 @@
   "The offset of the copy from the pointer.": "Kopyanın pointer'a göre offset'i.",
   "A copy of the row": "Row'un bir kopyası",
   "Custom content under the pointer: a component or text.": "Pointer'ın altında özel içerik: bir component ya da metin.",
-  "The rows scroll while the pointer is near their top or bottom edge: the speed in pixels per frame at the edge, and the distance at which it starts.": "Pointer üst ya da alt kenara yaklaştığında row'lar kayar. Bu değerler kenardaki frame başına piksel hızını ve kaymanın başladığı mesafeyi belirler.",
+  "The rows scroll while the pointer is near their top or bottom edge: the speed at the edge in pixels per frame of a 60 Hz screen (as fast on every screen), and the distance at which it starts.": "Pointer üst ya da alt kenara yaklaştığında row'lar kayar. Bu değerler kenardaki hızı (60 Hz bir ekranın frame'i başına piksel; her ekranda aynı hız) ve kaymanın başladığı mesafeyi belirler.",
   "Moves the active row one position up or down with these keys (any combination, such as `Mod+Alt+Up`), with the same events as a drop. The move is announced.": "Aktif row'u bu tuşlarla bir konum yukarı ya da aşağı taşır (`Mod+Alt+Up` gibi herhangi bir kombinasyon); bırakmayla aynı event'ler tetiklenir. Taşıma duyurulur.",
   "The width of the drag icon column, in pixels.": "Sürükleme ikonu column'ının piksel genişliği.",
   "The distance the pointer moves before a drag starts, and whether a copy follows it. These are the same as for headers.": "Sürükleme başlamadan önce pointer'ın gitmesi gereken mesafe ve kopyanın onu izleyip izlemediği. Header'lar için olanlarla aynıdır.",

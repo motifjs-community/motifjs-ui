@@ -106,6 +106,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Every field: checked again while an async rule was still running, the first check gave the result shown before both.
   A press on Save does that, as it leaves the field: a form could be saved with a value the server refused, or be held
   back with one it accepted. The first check gives the result of the last one now.
+- DataGrid: a drag selection ends with the frame after the button is let go. Delete or Ctrl+C pressed before it could
+  miss the last cells, and what a screen reader was told then ("3 cells cleared") was replaced by the older "3 × 1 cells
+  selected". A key or a press ends it at once now.
+- DataGrid, TreeList, PivotGrid, Scheduler, Sortable, TileView, the document tabs and Diagram: near an edge a drag
+  scrolled a step at every frame the screen drew, so it ran 2.4 times as fast on a 144 Hz screen as on a 60 Hz one, and
+  crawled where frames were missed. It goes by time now: `scrollSpeed` and `dragSelectionScrollSpeed` are pixels per
+  frame of a 60 Hz screen, where the speed is as before.
 - Scheduler: in a big view, Ctrl+End and the other keys that go far scroll the cell with focus off the page before the
   new one is there. Focus went to an appointment, then to a button of the toolbar on the way, and a key pressed then
   acted on that. It waits on the scroll box now, and keys pressed meanwhile move on over the cells.

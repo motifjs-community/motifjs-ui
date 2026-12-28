@@ -163,7 +163,7 @@ export interface GridSettings extends ColumnFeatures {
    * pointer is near or past an edge. The default is `true`.
    */
   dragSelectionAutoScroll: boolean;
-  /** The pixels per frame those rows scroll at the edge and past it, and fewer on the approach. The default is `30`. */
+  /** The pixels those rows scroll per frame of a 60 Hz screen at the edge and past it, as fast on every screen, and fewer on the approach. The default is `30`. */
   dragSelectionScrollSpeed: number;
   /** The distance from an edge, in pixels, at which scrolling starts. The default is `60`. */
   dragSelectionScrollSensitivity: number;
