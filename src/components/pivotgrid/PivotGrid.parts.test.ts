@@ -187,13 +187,19 @@ describe('PivotGrid read in parts', () => {
   it('reads the part a far scroll reaches once the scroll stops, and draws it', async () => {
     const { grid, server } = await make();
     const asked = server.asked.length;
+    // The server holds its answer: on a busy machine the scroll stops, and the part comes, before the test looks.
+    let open!: () => void;
+    server.gate = new Promise((done) => (open = done));
     scrollTo(grid, 600);
+    // Asked for only once the scroll stops.
+    expect(server.asked.length).toBe(asked);
     await settled();
-    // The lines in view wait: they read as loading until their part comes, once the scroll stops.
+    // The lines in view wait: they read as loading until their part comes.
     expect(grid.body.element.querySelectorAll('.mx-pivot-grid__row[data-kind="loading"]').length).toBeGreaterThan(0);
-    await wait(200);
+    await until(() => server.asked.slice(asked).some((a) => a.startsWith('members') && a.includes('600+100')));
+    open();
+    await until(() => rows(grid).some((r) => r.startsWith('C0600')));
     await settle();
-    expect(server.asked.slice(asked).some((a) => a.startsWith('members') && a.includes('600+100'))).toBe(true);
     expect(rows(grid).some((r) => r.startsWith('C0600'))).toBe(true);
     expect(grid.body.element.querySelectorAll('.mx-pivot-grid__row[data-kind="loading"]').length).toBe(0);
     await grid.dispose();

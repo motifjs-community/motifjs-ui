@@ -4,7 +4,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defaultDesignLanguage, designLanguages, tokens as designTokens } from '@motifx-community/design-system';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import {
   DEFAULT_LANGUAGE,
   LAYER,
@@ -15,17 +15,27 @@ import {
   languages,
   referenceOf,
   render,
-  renderCss,
+  renderCss as buildCss,
   renderLanguage,
-  renderPlaces,
-  renderSlots,
+  renderPlaces as buildPlaces,
+  renderSlots as buildSlots,
   renderSwitches,
-  renderUnits,
+  renderUnits as buildUnits,
   languageSwitch,
   languageSwitchOff,
   schema,
 } from '../scripts/build-tokens.mjs';
 import { componentTokens as generated } from '../src/generated/tokens';
+
+/** `make`, run once: a stylesheet of every language takes seconds to build, and many tests read the same one. */
+const once = <T>(make: () => T) => {
+  let made: { value: T } | undefined;
+  return () => (made ??= { value: make() }).value;
+};
+const renderCss = once(buildCss);
+const renderSlots = once(buildSlots);
+const renderPlaces = once(buildPlaces);
+const renderUnits = once(buildUnits);
 
 const root = fileURLToPath(new URL('..', import.meta.url)); // the repo root, whatever the working directory
 // The working tree may hold CRLF (core.autocrlf): compared by content, not by line ends.
@@ -64,6 +74,12 @@ function kitCss(): string[] {
 
 // Building every language through Style Dictionary takes seconds, more while the other test files run.
 describe('component tokens', { timeout: 30_000 }, () => {
+  // Built before the tests, with a limit of its own: the first test to read them would pay for all four.
+  beforeAll(async () => {
+    await Promise.all([renderCss(), renderSlots(), renderPlaces()]);
+    renderUnits();
+  }, 120_000);
+
   it("every language gives every token of the schema a value (a unit's token it does not write stays unset), and nothing else", () => {
     expect(languages()[0]).toBe(DEFAULT_LANGUAGE);
     const names = [...schema().tokens.keys()].sort();
