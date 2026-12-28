@@ -87,6 +87,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   take another row no longer covers its own box with the list.
 - Popover, Tooltip: on a side with too little room they kept no space from the window's edge (their gap to the target
   took it); they keep `--mx-popup-offset` from it now.
+- Look changes: Chrome tells fonts loaded long before as loaded again whenever a part asks for them, and each time
+  every part that measures its look measured again. In a DataGrid whose actions show as a menu only, this never
+  stopped: the "more" button of the rows came and went a few times a second, and could not be clicked. A font counts
+  as loaded once now.
+- DataGrid: the answer of a save or an async rule that came once the user had gone elsewhere took focus back to the
+  grid, so keys typed there went to the grid's row. Focus stays where the user put it now; the message shows and the
+  row waits as before.
+- MxForm: as a dialog was shown the browser put focus on its first button, the title bar's close button, and the form
+  moved it to the first field only a frame later. Enter pressed in between closed the form: a Scheduler question
+  answered with Enter at once was cancelled. Focus goes to the first field at once now.
+- DataGrid: the line under a row belonged to the row, not to its cells. A press on it took no cell: focus left the
+  grid for the page, a Shift+drag selected nothing, and about one press in thirty-six at random landed there. The line
+  is the cells' now, and looks as before.
+- Chart: as it opened, the marks moved to where the measured texts and the first size put them, as if the values had
+  changed, while the labels were there at once: for a moment the bars stood beside their labels. The same values laid
+  out again (texts of another size, a font that arrived, a size) land at once now; values that change still move.
 
 ## [0.1.0-beta.34] - 2026-12-26
 

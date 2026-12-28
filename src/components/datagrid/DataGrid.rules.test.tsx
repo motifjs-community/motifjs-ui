@@ -147,6 +147,42 @@ describe('validation rules', () => {
     await grid.dispose();
   });
 
+  it('an answer that comes once focus went elsewhere leaves focus there: the message shows, the row waits', async () => {
+    type Answer = boolean | { isValid: boolean; message?: string };
+    let answer: (v: Answer) => void = () => {};
+    const callback = vi.fn(() => new Promise<Answer>((resolve) => (answer = resolve)));
+    const { grid, adapter } = make([{ type: 'async', validationCallback: callback }]);
+    const outside = document.body.appendChild(document.createElement('button'));
+    await settle();
+    type(grid, 0, 'name', 'Taken');
+    await settle();
+    key(cellOf(grid, 0, 'name'), 'ArrowDown');
+    await settle();
+    outside.focus();
+    answer({ isValid: false, message: 'The name is taken' });
+    await settle();
+    expect(document.activeElement).toBe(outside);
+    expect(message(grid, 0, 'name')).toBe('The name is taken');
+    expect(grid.focusedRowIndex).toBe(0);
+    expect(adapter.calls).toEqual([]);
+
+    // A row that is taken late: it is sent and the next row is the active one, focus stays outside.
+    type(grid, 0, 'name', 'Free');
+    await settle();
+    answer(true);
+    await settle();
+    key(cellOf(grid, 0, 'name'), 'ArrowDown');
+    await settle();
+    outside.focus();
+    answer(true);
+    await settle();
+    expect(document.activeElement).toBe(outside);
+    expect(adapter.calls).toEqual(['update 1 {"name":"Free"}']);
+    expect(grid.focusedRowIndex).toBe(1);
+    outside.remove();
+    await grid.dispose();
+  });
+
   it('runs a rule without reevaluate once per value', async () => {
     const callback = vi.fn(() => true);
     const { grid } = make([{ type: 'custom', validationCallback: callback }], {}, 'batch');

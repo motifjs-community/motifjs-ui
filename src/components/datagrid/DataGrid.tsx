@@ -3,13 +3,14 @@ import { loose, part, textPart } from '../../core/draw-parts';
 import { css, kept, mark, put, text } from '../../core/part-writes';
 import { scrollContain } from '../../core/scroll-contain';
 import { onDocument } from '../../core/window-events';
+import { isRescuingFocus } from '../../core/focus-guard';
 import { data } from '@motifx-community/data';
 import { Control } from '../../core/control';
 import { follow } from '../../core/follow';
 import { uiLocale } from '../../core/ui-locale';
 import type { UiStrings } from '../../core/ui-strings';
 import { onReState } from '../../core/on-re-state';
-import { focusFirstIn, focusGoesInto, focusOn, focusPast, focusStopIn, holdsFocus, isFocused, releaseFocus, windowHasFocus } from '../../core/focus';
+import { focusFirstIn, focusGoesInto, focusIsElsewhere, focusOn, focusPast, focusStopIn, holdsFocus, isFocused, releaseFocus, windowHasFocus } from '../../core/focus';
 import { writeClipboard } from '../../core/clipboard';
 import { boxOf, isRendered, isRtl, measure, measureNow, onLayout, rectOf, reveal, scrollOf, styleOf, textWidths, type Point } from '../../core/measure';
 import { checkMark, dismissMark, pencilMark, trashMark, undoMark } from '../../core/glyphs';
@@ -356,6 +357,8 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
   private activeRowId: string | undefined;
   /** A row the user left with messages (focus went elsewhere); adding a row goes back to it first. */
   private pendingInvalid: string | null = null;
+  /** The answer of a save came once focus had gone elsewhere: what follows moves the active cell, not focus, and opens no editor. */
+  private answeredLate = false;
   /** Stops following a `searchText` function. */
   private stopSearchBinding: (() => void) | null = null;
   /** The rows have been laid out once, and show. */
@@ -3999,6 +4002,10 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
 
   private focusActive(reveal: boolean) {
     this.updateColumns();
+    if (this.answeredLate) {
+      this.syncTabStop();
+      return;
+    }
     const { activeRow, activeField } = this.model.state;
     if (reveal && activeRow >= 0) this.body.reveal(activeRow);
     const cols = this.model.columns;
@@ -4129,6 +4136,7 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
   private openEditor(i: number, field: string, initialText?: string): boolean {
     const { model } = this;
     const st = model.state;
+    if (this.answeredLate) return false;
     const row = model.rowAt(i);
     const rowId = model.rowIdAt(i);
     if (row === undefined || rowId === undefined) return false;
@@ -4671,17 +4679,30 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
     }
     st.busy = true;
     this.model.stateChanged('busy');
+    // Focus moved out of the grid while the answer comes, by the user or the page: not by the guard that moves it off a
+    // cell that went away (the row the user left).
+    let movedAway = false;
+    const stopWatching = onDocument(this, 'focusin', (e) => {
+      if (!isRescuingFocus() && !holdsFocus(this, e)) movedAway = true;
+    }, true);
     void result.then((ok) => {
+      stopWatching();
       st.busy = false;
       this.model.stateChanged('busy');
       if (this.isDisposed) return;
-      if (ok) {
-        then(-1);
-        return;
+      // Focus stays where it was moved to while the answer came.
+      this.answeredLate = movedAway && focusIsElsewhere(this);
+      try {
+        if (ok) {
+          then(-1);
+          return;
+        }
+        model.setSession(rowId);
+        this.focusError(rowId, this.firstErrorField(rowId));
+        otherwise?.();
+      } finally {
+        this.answeredLate = false;
       }
-      model.setSession(rowId);
-      this.focusError(rowId, this.firstErrorField(rowId));
-      otherwise?.();
     });
     return true;
   }

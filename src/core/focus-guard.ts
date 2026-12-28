@@ -18,6 +18,12 @@ import { onDocument } from './window-events';
 type Trail = { node: Node; next: Node | null; parent: Node | null }[];
 
 let installed = false;
+let rescuing = false;
+
+/** Whether the guard is moving focus now, off a control that went away: no one chose where focus goes. */
+export function isRescuingFocus(): boolean {
+  return rescuing;
+}
 
 /** Installs the guard in every document of the page; every Control calls this, only the first one does anything. */
 export function installFocusGuard(): void {
@@ -39,7 +45,14 @@ function onFocusOut(e: FocusEvent): void {
   queueMicrotask(() => {
     if (doc.activeElement && doc.activeElement !== doc.body) return;
     if (el.isConnected && isShown(el)) return; // a click on an empty spot, not a loss
-    rescueFrom(el, trail)?.focus({ preventScroll: true });
+    const to = rescueFrom(el, trail);
+    if (!to) return;
+    rescuing = true;
+    try {
+      to.focus({ preventScroll: true });
+    } finally {
+      rescuing = false;
+    }
   });
 }
 

@@ -137,6 +137,16 @@
     will-change: transform;
   }
 
+  /* The line under a row belongs to its cells: a press on it is a press on the cell above, not on the row, which
+     would take no cell and leave the grid for the page. The cells reach over the line with a border that draws
+     nothing and a fill that stops above it, so the row's own line shows as before. The focused cell keeps its own
+     size, so its ring stays where it was. */
+  .mx-data-grid__body > .mx-data-grid__row > :not(:focus-visible) {
+    margin-block-end: calc(var(--_datagrid-row-body-border-bottom-width, 0px) * -1);
+    border-block-end: var(--_datagrid-row-body-border-bottom-width, 0px) solid transparent;
+    background-clip: padding-box;
+  }
+
   /* The pinned new row (`newRow.pinned`): the first or the last row, so in the flow at the start or the end of the
      body, held in view while the rows scroll under it, under the header (top) or over the totals (bottom); sideways
      it scrolls with the rows. */

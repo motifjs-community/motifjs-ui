@@ -105,10 +105,12 @@ export class Chart<T = any> extends Control<HTMLDivElement, ChartProps<T>> {
      * (chart tokens). One that comes out another size than estimated draws again.
      */
     readonly texts: PlotTexts = {
-        ticks: new DrawnTexts(this, () => this.again(), 'mx-chart__probe'),
-        labels: new DrawnTexts(this, () => this.again(), 'mx-chart__label-probe'),
-        references: new DrawnTexts(this, () => this.again(), 'mx-chart__reference-probe')
+        ticks: new DrawnTexts(this, () => this.layOutAgain(), 'mx-chart__probe'),
+        labels: new DrawnTexts(this, () => this.layOutAgain(), 'mx-chart__label-probe'),
+        references: new DrawnTexts(this, () => this.layOutAgain(), 'mx-chart__reference-probe')
     };
+    /** Why the plot draws next: the same values laid out again (texts, the look), anything else. */
+    redrawFor = { layout: false, other: false };
     hidden = new Set<number>();
     activeSlot: ModelSlot | null = null;
     activePoint: ModelPoint | null = null;
@@ -191,9 +193,10 @@ export class Chart<T = any> extends Control<HTMLDivElement, ChartProps<T>> {
         probeLengths(this, LOOK_TOKENS);
         onLayout(this, 'look', () => {
             this.look = null;
-            this.again();
+            this.layOutAgain();
         });
-        onLayout(this.surface, 'size', () => this.again());
+        // Another size lays the values out again; so does the first report of the size, the same as the plot drew in.
+        onLayout(this.surface, 'size', () => this.layOutAgain());
         this.motif.setDisposable(() => {
             this.listening?.dispose();
             for (const emitter of [this.pointClick, this.pointFocused, this.seriesToggled, this.modeChanged, this.dataError, this.zoomChanged, this.selectionChanged]) emitter.dispose();
@@ -482,6 +485,13 @@ export class Chart<T = any> extends Control<HTMLDivElement, ChartProps<T>> {
 
     // Everything that changes a chart lands here, so several changes at once are one draw.
     again(): void {
+        this.redrawFor.other = true;
+        if (this.placed) measure(this, this.readLookNow, this.drawWithLook);
+    }
+
+    /** The same values are laid out again: texts came out another size than the drawing estimated, the look or the size changed. */
+    layOutAgain(): void {
+        this.redrawFor.layout = true;
         if (this.placed) measure(this, this.readLookNow, this.drawWithLook);
     }
 
@@ -573,9 +583,14 @@ export class Chart<T = any> extends Control<HTMLDivElement, ChartProps<T>> {
         const { width, height, look, rtl } = room;
         this.look = look;
         css(this, '--_surface', room.surface);
-        // The same size as last time: the values changed, and the marks move from where they were.
+        // The same size as last time: the values changed, and the marks move from where they were. The same values laid
+        // out again (texts that came out another size, a font that arrived, a size told) land there at once, as their
+        // texts do, unless the marks are on their way already. Moving, they would stand apart from their labels.
         const size = `${width}x${height}`;
-        const animate = this.animation && this.drawnOnce && size === this.lastSize;
+        const why = this.redrawFor;
+        const moves = !why.layout || why.other || !!this.plot.stopMove;
+        this.redrawFor = { layout: false, other: false };
+        const animate = this.animation && this.drawnOnce && size === this.lastSize && moves;
         this.lastSize = size;
         this.plot.draw({ model, xAxis, yAxis, horizontal: this.horizontal, rtl, width, height, look, texts: this.texts, locale: uiLocale.locale, window, references: this.references, selected: this.selection, animate });
         for (const texts of Object.values(this.texts)) texts.ask();

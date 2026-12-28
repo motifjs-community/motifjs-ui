@@ -143,6 +143,8 @@ interface Parts {
   size: { width: string; height: string };
   /** Where focus was last inside it. */
   lastInside: FocusMark | null;
+  /** Focus went in since it opened: where the form puts it first. */
+  focusedIn: boolean;
   lives: WeakSet<ComponentBase>;
   load: Emitter<FormEventArgs>;
   shown: Emitter<FormEventArgs>;
@@ -598,6 +600,7 @@ export class MxForm extends FocusContainer<HTMLDialogElement, FormProps> {
       placed: false,
       size: { width: '', height: '' },
       lastInside: null,
+      focusedIn: false,
       lives: new WeakSet(),
       load: new Emitter(),
       shown: new Emitter(),
@@ -908,6 +911,7 @@ export class MxForm extends FocusContainer<HTMLDialogElement, FormProps> {
     parts.modal = modal;
     parts.open = true;
     parts.lastInside = null;
+    parts.focusedIn = false;
     // A close still waiting for the browser ends first; the form stays, being open again.
     this.closeDone();
     this.setProperty('result', 'cancel');
@@ -929,7 +933,11 @@ export class MxForm extends FocusContainer<HTMLDialogElement, FormProps> {
   private afterOpen(): void {
     if (this.isDisposed || !this.parts.open) return;
     this.renderState(true);
-    if (this.windowState !== 'minimized' || !this.minimizeTarget) this.focusFirst();
+    // Focus put in already when the browser showed it stays, unless it fell to the form itself.
+    if ((!this.parts.focusedIn || isFocused(this)) && (this.windowState !== 'minimized' || !this.minimizeTarget)) {
+      this.parts.focusedIn = true;
+      this.focusFirst();
+    }
     this.parts.shown.fire({ source: this });
   }
 
@@ -1050,6 +1058,14 @@ export class MxForm extends FocusContainer<HTMLDialogElement, FormProps> {
     // Focus in a window opened inside it is that window's.
     if (focusedWindow(e) !== this) return;
     windowStack.bringToFront(parts.entry);
+    // The browser gives a dialog it shows focus on its first button, one of the title bar's; the form's own first
+    // focus waits for the next frame. Focus goes there at once instead: Enter pressed right away is not the close
+    // button's.
+    if (!parts.focusedIn && this.fromTool(e)) {
+      parts.focusedIn = true;
+      this.focusFirst();
+      return;
+    }
     if (!isFocused(this)) {
       parts.lastInside = rememberFocus(e);
       return;

@@ -62,6 +62,8 @@ export interface PlotView {
     /** The size of the last drawing. */
     size: { width: number; height: number };
     input: PlotInput | null;
+    /** What stops the marks on their way to the values drawn last; null when they stand. Only plots whose marks move have it. */
+    stopMove?: (() => void) | null;
     box: Rect;
     /** The positions in the order the keyboard walks them. */
     order: ModelSlot[];

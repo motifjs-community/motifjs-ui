@@ -59,6 +59,24 @@ describe('Chart', () => {
         expect($$(chart, '.mx-chart__bars')).toHaveLength(2);
     });
 
+    it('lays the same values out again at once (texts of another size, a font that arrived), and moves the marks when the values change', async () => {
+        const chart = make();
+        const draw = vi.spyOn(chart.plot, 'draw');
+        const animated = () => draw.mock.calls.at(-1)?.[0].animate;
+        chart.layOutAgain();
+        await settle();
+        expect(draw).toHaveBeenCalled();
+        expect(animated()).toBe(false);
+        chart.data = ROWS.map(r => ({ ...r, a: r.a * 2 }));
+        await settle();
+        expect(animated()).toBe(true);
+        // Marks on their way go on moving, to where the texts' sizes put them now.
+        chart.plot.stopMove = () => {};
+        chart.layOutAgain();
+        await settle();
+        expect(animated()).toBe(true);
+    });
+
     it('takes the names that start with x from JSX too', () => {
         const chart = (<Chart data={ROWS} xField="month" xAxis={{ title: 'Month' }} yAxis={{ title: 'Sales' }} series={[{ type: 'bar', yField: 'a' }]} />) as unknown as Chart;
         mount(chart);

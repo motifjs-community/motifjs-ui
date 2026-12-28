@@ -491,6 +491,32 @@ describe('MxForm', () => {
     expect(document.activeElement).toBe(auto.element);
   });
 
+  it('focus the browser gives the close button as it shows the dialog goes to the first field at once', async () => {
+    const host = page();
+    const proto = HTMLDialogElement.prototype as HTMLDialogElement & Record<string, unknown>;
+    const plain = proto.showModal;
+    let first: Element | null = null;
+    // As a browser does: showModal() puts focus on the dialog's first button, the title bar's close button.
+    proto.showModal = function (this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+      (this.querySelector('.mx-form__close') as HTMLElement | null)?.focus();
+      first = document.activeElement;
+    };
+    try {
+      const name = new TextBox({ label: 'Name' });
+      const form = new MxForm({ title: 'Rename' });
+      form.controls.add(name);
+      void form.showDialog(host);
+      await settle();
+      expect(first).toBe(name.element.querySelector('input'));
+      expect(document.activeElement).toBe(name.element.querySelector('input'));
+      form.close();
+      await settle();
+    } finally {
+      proto.showModal = plain;
+    }
+  });
+
   it('title bar buttons: switches, maximize, minimize to the title bar or to a target', async () => {
     const host = page();
     const target = new Component<HTMLDivElement>('div');

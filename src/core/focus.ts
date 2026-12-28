@@ -243,6 +243,17 @@ export function holdsFocus(part: ComponentBase, event?: Event): boolean {
   return !!active && holdsNode(part, active);
 }
 
+/**
+ * Whether focus is on something outside a component (focus on nothing, the body, is not): work that ends late, the
+ * answer of a server, moves focus into a component only when the user has not put it somewhere else meanwhile.
+ */
+export function focusIsElsewhere(part: ComponentBase): boolean {
+  const el = elementOf(part);
+  if (!el) return false;
+  const active = deepActiveElement(el);
+  return !!active && !holdsNode(part, active);
+}
+
 /** Whether a component can take focus now: a focusable kind of element or one with a tabindex, not disabled, hidden or inert, and shown. */
 export function canTakeFocus(part: ComponentBase): boolean {
   const el = elementOf(part);

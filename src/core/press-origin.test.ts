@@ -91,4 +91,25 @@ describe('look changes', () => {
     expect(told).toBe(1);
     delete (document as { fonts?: unknown }).fonts;
   });
+
+  it('tells once for fonts told loaded again, as new objects: a part asking for them changes no size', async () => {
+    const fonts = new EventTarget();
+    Object.defineProperty(document, 'fonts', { value: fonts, configurable: true });
+    const face = (family: string, unicodeRange = 'U+0-FF') => ({ family, style: 'normal', weight: '400', stretch: 'normal', unicodeRange, featureSettings: 'normal' });
+    const loadingDone = (...fontfaces: object[]) => Object.assign(new Event('loadingdone'), { fontfaces });
+    let told = 0;
+    const stop = onLookChanged(() => told++);
+    fonts.dispatchEvent(loadingDone(face('Text'), face('Code')));
+    await new Promise((done) => setTimeout(done, 0));
+    expect(told).toBe(1);
+    fonts.dispatchEvent(loadingDone(face('Text'), face('Code')));
+    fonts.dispatchEvent(loadingDone(face('Code')));
+    await new Promise((done) => setTimeout(done, 0));
+    expect(told).toBe(1);
+    fonts.dispatchEvent(loadingDone(face('Text'), face('Text', 'U+100-2BA')));
+    await new Promise((done) => setTimeout(done, 0));
+    expect(told).toBe(2);
+    stop();
+    delete (document as { fonts?: unknown }).fonts;
+  });
 });

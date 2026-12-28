@@ -38,12 +38,30 @@ export function onLookChanged(changed: () => void): () => void {
   };
 }
 
-/** Tells when fonts of `doc` finish loading: text measured before then may come out another size. Where the browser has no font loading API, nothing. */
+/**
+ * Tells when fonts of `doc` finish loading: text measured before then may come out another size. Where the browser has
+ * no font loading API, nothing. A browser tells `loadingdone` again for fonts loaded long before, when a part it lays
+ * out asks for them, each time as new objects: a font is known by what it is (family, style, weight, stretch, range).
+ * Those change no size, and told as a new look they would have a part measured in a hidden probe measure it again, and
+ * again.
+ */
 function onFontsLoaded(doc: Document): () => void {
   const fonts = (doc as { fonts?: FontFaceSet }).fonts;
   if (!fonts || typeof fonts.addEventListener !== 'function') return () => {};
-  fonts.addEventListener('loadingdone', tell);
-  return () => fonts.removeEventListener('loadingdone', tell);
+  const known = new Set<string>();
+  const loaded = (e: Event) => {
+    const faces = (e as Partial<FontFaceSetLoadEvent>).fontfaces;
+    let fresh = !faces?.length;
+    for (const face of faces ?? []) {
+      const key = [face.family, face.style, face.weight, face.stretch, face.unicodeRange, face.featureSettings].join('|');
+      if (known.has(key)) continue;
+      known.add(key);
+      fresh = true;
+    }
+    if (fresh) tell();
+  };
+  fonts.addEventListener('loadingdone', loaded);
+  return () => fonts.removeEventListener('loadingdone', loaded);
 }
 
 function tell(): void {
