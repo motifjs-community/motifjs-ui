@@ -17,6 +17,8 @@
     animation: mx-tooltip-in var(--mx-motion-duration-fast) var(--mx-motion-easing-out);
 
     --_enter: 0 0;
+    /* The gap placing leaves room for, with the edge of the window beyond. */
+    --_place-gap: var(--_tooltip-offset);
   }
 
   .mx-tooltip[hidden] {

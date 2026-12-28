@@ -3,7 +3,7 @@ import { Control } from '../../core/control';
 import { partBefore } from '../../core/draw-parts';
 import { placeInTree } from '../../core/flow-home';
 import { canTakeFocus } from '../../core/focus';
-import { isInPage } from '../../core/measure';
+import { isInPage, onLayout } from '../../core/measure';
 import { nextId } from '../../core/next-id';
 import { isElement } from '../../core/node-kind';
 import { kept, put, text as writeText } from '../../core/part-writes';
@@ -33,6 +33,9 @@ interface Parts {
   placedItself: boolean;
   /** Takes back the placement asked for last. */
   stopPlace: (() => void) | null;
+  /** The target whose size, with its own, it follows while it is shown, and what stops that. */
+  sized: ComponentBase | null;
+  stopSized: (() => void)[];
   opened: Emitter<void>;
   closed: Emitter<void>;
 }
@@ -220,6 +223,12 @@ export class Tooltip extends Control<HTMLDivElement, TooltipProps> {
       parts.placedItself = true;
     }
     this.renderContent();
+    if (parts.sized !== anchor) {
+      for (const stop of parts.stopSized.splice(0)) stop();
+      parts.sized = anchor;
+      // Text that changes while it shows, and a target that changes size, place it again on the side with room.
+      parts.stopSized.push(onLayout(this, 'size', () => this.place()), onLayout(anchor, 'size', () => this.place(), { owner: this }));
+    }
     if (hasPopover) {
       // The browser shows it a moment later; it is placed with the next measuring of its window, after that.
       if (!parts.inTopLayer) this.attr.add({ showPopover: true });
@@ -239,6 +248,8 @@ export class Tooltip extends Control<HTMLDivElement, TooltipProps> {
     const parts = this.parts;
     parts.stopPlace?.();
     parts.stopPlace = null;
+    for (const stop of parts.stopSized.splice(0)) stop();
+    parts.sized = null;
     if (parts.inTopLayer) {
       parts.inTopLayer = false;
       this.attr.add({ showPopover: false });
@@ -270,6 +281,8 @@ export class Tooltip extends Control<HTMLDivElement, TooltipProps> {
       inTopLayer: false,
       placedItself: false,
       stopPlace: null,
+      sized: null,
+      stopSized: [],
       opened: new Emitter(),
       closed: new Emitter(),
     });

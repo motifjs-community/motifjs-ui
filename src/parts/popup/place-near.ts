@@ -24,7 +24,8 @@ const steps = new WeakMap<ComponentBase, Steps>();
 
 /**
  * Places a fixed `popup` next to `anchor`: on the side asked for, or the other side when that has more room; inside the
- * viewport of its window, scrolling inside when taller. The gap is its CSS margin on the side it opens on (`data-side`).
+ * viewport of its window, scrolling inside when taller. The gap is its CSS margin on the side it opens on (`data-side`),
+ * the same length as its `--_place-gap` (`--mx-popup-offset` when not given); the far edge keeps `--mx-popup-offset` too.
  * Its last place is taken away in one round, it is measured in the next with every popup of the frame and placed after
  * those reads; nothing is drawn in between. Returns what takes it back.
  */
@@ -92,7 +93,7 @@ function writePlace(popup: ComponentBase, placement: string, at: Rect, self: Rec
     put(popup, 'data-side', down ? 'bottom' : 'top');
     css(popup, 'top', down ? `${at.bottom}px` : '');
     css(popup, 'bottom', down ? '' : `${page.height - at.top}px`);
-    css(popup, 'max-block-size', `calc(${down ? below : at.top}px - 2 * var(--mx-popup-offset))`);
+    css(popup, 'max-block-size', `calc(${down ? below : at.top}px - var(--_place-gap, var(--mx-popup-offset)) - var(--mx-popup-offset))`);
     css(popup, 'left', `${left}px`);
     return { side: down ? 'bottom' : 'top', anchor: at, rect: rectAt(left, down ? at.bottom : at.top - height, self.width, height) };
   }

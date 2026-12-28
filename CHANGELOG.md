@@ -80,6 +80,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - ComboBox: `matchWidth` given after the list was first opened did not reach the list, and a `textField` given later
   did not change the text of the value. Both do now; `iconField`, `groupField` and `itemTemplate` given later redraw
   an open list.
+- Popover, Tooltip: content that grew or shrank while they were open left them where they were, cut off at the edge of
+  the window; they are placed again now, on the side with room. A popover whose content is taller than the room
+  scrolls its body, the header staying.
+- Popup, Popover, Tooltip: a target that changes size while they are open moves them along, so a TagBox whose tags
+  take another row no longer covers its own box with the list.
+- Popover, Tooltip: on a side with too little room they kept no space from the window's edge (their gap to the target
+  took it); they keep `--mx-popup-offset` from it now.
 
 ## [0.1.0-beta.34] - 2026-12-26
 

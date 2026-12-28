@@ -494,12 +494,15 @@ export class Popover extends Control<HTMLDivElement, PopoverProps> {
             return;
         }
         // A press outside, focus landing, and the page scrolling or changing size, while it is open. Its own content
-        // scrolling moves nothing.
+        // scrolling moves nothing. Content that grows or shrinks, and a target that does, place it again: it opens on
+        // the side with room for what it shows now.
         this.stopPage = [
             onDocument(anchor, 'pointerdown', this.onPointerDown, true),
             onDocument(anchor, 'focusin', this.onFocusIn, true),
             onLayout(this, 'scroll', () => this.place(), { except: this }),
             onLayout(this, 'page', () => this.place()),
+            onLayout(this, 'size', () => this.place()),
+            onLayout(anchor, 'size', () => this.place(), { owner: this }),
         ];
     }
 

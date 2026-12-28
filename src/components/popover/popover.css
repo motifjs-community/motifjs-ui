@@ -3,9 +3,12 @@
    surface, the arrow, the header, the title and the body are units of the schema. The arrow is a square turned on its
    corner, its inner half clipped away, set along the edge towards the target where the component puts it. */
 @layer mx.components {
+    /* A column: the header stays, the body scrolls when placing gives it less room than its content takes. */
     .mx-popover {
         position: fixed;
         inset: auto;
+        display: flex;
+        flex-direction: column;
         z-index: var(--mx-z-dropdown);
         box-sizing: border-box;
         margin: 0;
@@ -13,6 +16,8 @@
         animation: mx-popover-in var(--mx-motion-duration-fast) var(--mx-motion-easing-out);
 
         --_enter: 0 0;
+        /* The gap placing leaves room for, with the edge of the window beyond. */
+        --_place-gap: var(--_popover-offset);
     }
 
     .mx-popover[popover]:not(:popover-open) {
@@ -88,6 +93,7 @@
 
     .mx-popover__header {
         display: flex;
+        flex: none;
         align-items: center;
         justify-content: space-between;
         gap: var(--_popover-header-gap);
@@ -108,7 +114,11 @@
         --_pad-inline-end: var(--_popover-body-padding, 0px);
         --_pad-block-end: var(--_popover-body-padding, 0px);
         --_pad-inline-start: var(--_popover-body-padding, 0px);
+        flex: 0 1 auto;
         min-inline-size: 0;
+        min-block-size: 0;
+        overflow: auto;
+        overscroll-behavior: contain;
     }
 
     /* The browser gives an element with `popover` a padding of 0.25em: a `flush` control goes over that as well. */

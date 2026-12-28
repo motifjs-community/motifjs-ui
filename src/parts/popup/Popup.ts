@@ -53,6 +53,9 @@ export class Popup extends Component<HTMLDivElement> {
   private watched: Document | null = null;
   /** Stops listening to the page while it is open. */
   private stopPage: (() => void)[] = [];
+  /** The anchor whose size it follows while it is open, and what stops that. */
+  private sized: ComponentBase | null = null;
+  private stopSized: (() => void) | null = null;
   private toggle: ComponentBase | null = null;
   private returnFocus: ComponentBase | FocusMark | null = null;
   /** Where it belongs while it shows in another document's layer: it goes back there when it closes. */
@@ -136,6 +139,12 @@ export class Popup extends Component<HTMLDivElement> {
         onWindow(doc, 'resize', this.schedule),
       ];
     }
+    if (this.sized !== anchor) {
+      this.stopSized?.();
+      this.sized = anchor;
+      // An anchor that changes size while it is open (a tag box whose tags take another row) moves it along.
+      this.stopSized = onLayout(anchor, 'size', this.schedule, { owner: this });
+    }
     this.place();
     // What its owner wrote into it just before opening (the options of a list opened the first time) is drawn with
     // the next reactive update, before the page is painted: placed again then, it opens on the side with room for it.
@@ -170,6 +179,8 @@ export class Popup extends Component<HTMLDivElement> {
 
   private stopFollowing(): void {
     this.anchor = this.toggle = this.returnFocus = this.from = null;
+    this.stopSized?.();
+    this.stopSized = this.sized = null;
     openPopups.delete(this);
     this.stopListening();
   }
