@@ -206,6 +206,8 @@
     min-block-size: 0;
     overflow: auto;
     scrollbar-gutter: stable;
+    /* It has focus only while the cell focus goes to is being built. */
+    outline: none;
   }
 
   /* Two fingers zoom the time scale (`--_zoom`, written on the scheduler). */

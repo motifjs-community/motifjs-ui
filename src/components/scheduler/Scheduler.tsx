@@ -4,7 +4,7 @@ import { Control } from '../../core/control';
 import { follow } from '../../core/follow';
 import { onDocument, onWindow } from '../../core/window-events';
 import { every } from '../../core/every';
-import { focusFirstIn, focusOn, holdsFocus } from '../../core/focus';
+import { focusFirstIn, focusOn, holdsFocus, isFocused } from '../../core/focus';
 import { fillText } from '../../core/fill-text';
 import { functionOf, functionValue } from '../../core/function-value';
 import { givenField, givenList, givenValue } from '../../core/given-field';
@@ -1928,6 +1928,11 @@ export class Scheduler<T = Record<string, unknown>> extends Control<HTMLDivEleme
       setScroller: (scroller) => {
         parts.scroller = scroller;
         if (!scroller) parts.scrolledFor = '';
+        // Focus waits on the scroll box while the cell it goes to is being built: the cells' keys go on from there.
+        scroller?.motif.on('keydown', (_, e) => {
+          if (!e.defaultPrevented && isFocused(scroller)) this.gridKey(e);
+        });
+        scroller?.motif.on('blur', () => put(scroller, 'tabindex', null));
       },
     };
   }
@@ -2890,7 +2895,11 @@ export class Scheduler<T = Record<string, unknown>> extends Control<HTMLDivEleme
     return !!content && holdsFocus(content);
   }
 
-  /** Moves focus to the focused cell (after the view drew it; in a big view it is scrolled into view and built first). */
+  /**
+   * Moves focus to the focused cell (after the view drew it; in a big view it is scrolled into view and built first).
+   * The scroll takes the cell with focus off the page before the new one is there: focus waits on the scroll box
+   * meanwhile, so it never lands on an appointment or a button on the way, and a key pressed then moves on over the cells.
+   */
   private focusCellElement(): void {
     const model = this.parts.model;
     const focus = model.state.focus;
@@ -2903,11 +2912,23 @@ export class Scheduler<T = Record<string, unknown>> extends Control<HTMLDivEleme
       } else this.revealColumn(focus.column);
     }
     let tries = 0;
+    let waiting: ComponentBase | null = null;
     const find = () => {
       if (this.isDisposed) return;
+      // Moved on by the user while the cell was being built: it stays there.
+      if (waiting && !isFocused(waiting)) return;
       const cell = this.parts.viewNow?.cellAt(model.state.focus);
-      if (cell) focusOn(cell, { preventScroll: model.virtual });
-      else if (tries++ < 4) void whenMeasured(this).then(find);
+      if (cell) {
+        focusOn(cell, { preventScroll: model.virtual });
+        return;
+      }
+      const scroller = this.parts.scroller;
+      if (!waiting && model.virtual && scroller && this.focusInView()) {
+        put(scroller, 'tabindex', '-1');
+        focusOn(scroller, { preventScroll: true });
+        waiting = scroller;
+      }
+      if (tries++ < 4) void whenMeasured(this).then(find);
     };
     queueMicrotask(find);
   }

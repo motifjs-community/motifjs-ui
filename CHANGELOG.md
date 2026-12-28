@@ -106,6 +106,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Every field: checked again while an async rule was still running, the first check gave the result shown before both.
   A press on Save does that, as it leaves the field: a form could be saved with a value the server refused, or be held
   back with one it accepted. The first check gives the result of the last one now.
+- Scheduler: in a big view, Ctrl+End and the other keys that go far scroll the cell with focus off the page before the
+  new one is there. Focus went to an appointment, then to a button of the toolbar on the way, and a key pressed then
+  acted on that. It waits on the scroll box now, and keys pressed meanwhile move on over the cells.
 - FormLayout, ValidationGroup, `validateFields`, Wizard: an async rule that failed once the user had gone to another
   field took focus to the invalid one, so keys typed there went to it. Focus stays where the user put it now; the
   message shows as before.

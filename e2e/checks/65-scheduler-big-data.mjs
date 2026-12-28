@@ -149,8 +149,17 @@ export default async function ({ page, base, check, speed, axeSource }) {
   await scroller.evaluate((el) => (el.scrollTop = 0));
   await page.waitForTimeout(200);
   await t.locator('.mx-scheduler__line [data-cell]').first().click();
+  // Where focus goes on the way: the cell is built only once the scroll is there, and a key pressed meanwhile acts on
+  // what has focus.
+  await page.evaluate(() => {
+    window.__went = [];
+    window.__noteFocus = (e) => window.__went.push(e.target.dataset.cell ?? e.target.className);
+    document.addEventListener('focusin', window.__noteFocus, true);
+  });
   await page.keyboard.press('Control+End');
-  await page.waitForTimeout(400);
+  await page.waitForFunction((cell) => document.activeElement?.dataset.cell === cell, `${999 * 7 + 6}:23`, { timeout: 5000 }).catch(() => {});
+  const went = await page.evaluate(() => (document.removeEventListener('focusin', window.__noteFocus, true), window.__went));
+  check('on the way focus is only on cells and on their scroll box', went.every((to) => /^\d+:\d+$/.test(to) || to.includes('mx-scheduler__scroll')), went.join(' | '));
   const end = await page.evaluate(() => ({
     cell: document.activeElement?.dataset.cell,
     row: document.activeElement?.closest('.mx-scheduler__line')?.querySelector('.mx-scheduler__resource')?.textContent.trim(),

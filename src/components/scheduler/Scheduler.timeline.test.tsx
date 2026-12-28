@@ -106,6 +106,37 @@ describe('Scheduler timeline', () => {
     expect(document.activeElement?.getAttribute('data-cell')).toBe('1:0');
   });
 
+  it('a cell not built yet: focus waits on the scroll box, keys go on from there, and focus moved meanwhile stays', async () => {
+    const many = Array.from({ length: 60 }, (_, i) => ({ id: i + 1, text: `Room ${i + 1}` }));
+    const s = make({
+      views: [{ type: 'day', scrolling: 'virtual' }],
+      resources: [{ field: 'roomId', label: 'Room', items: many }],
+      appointments: [{ id: 1, text: 'Install', startDate: at(28, 9), endDate: at(28, 10), roomId: 1 }],
+    });
+    await settle();
+    const scroll = s.element.querySelector<HTMLElement>('.mx-scheduler__scroll')!;
+    const cell = (place: string) => s.element.querySelector<HTMLElement>(`.mx-scheduler__cells [data-cell="${place}"]`);
+    cell('0:0')!.focus();
+    key(cell('0:0')!, 'End', { ctrlKey: true });
+    await Promise.resolve();
+    // Nothing scrolls in a test document: the last column is not built, as while a scroll is on its way.
+    expect(cell('59:9')).toBeNull();
+    expect(document.activeElement).toBe(scroll);
+    key(scroll, 'Home', { ctrlKey: true });
+    await settle();
+    expect(document.activeElement).toBe(cell('0:0'));
+    expect(scroll.hasAttribute('tabindex')).toBe(false);
+
+    key(cell('0:0')!, 'End', { ctrlKey: true });
+    await Promise.resolve();
+    expect(document.activeElement).toBe(scroll);
+    const elsewhere = s.element.querySelector<HTMLElement>('button')!;
+    elsewhere.focus();
+    await settle();
+    expect(document.activeElement).toBe(elsewhere);
+    expect(scroll.hasAttribute('tabindex')).toBe(false);
+  });
+
   it('an appointment’s keys: Down to the next row (its room changes), Right a snap step on; Enter saves', async () => {
     const list = reactive([{ id: 1, text: 'Install', startDate: at(28, 9), endDate: at(28, 10), roomId: 1 }]) as Job[];
     const s = make({ views: ['timelineDay'], appointments: list });
