@@ -34,7 +34,7 @@ interface Parts {
   focused: boolean;
   /** Where focus was before it came into the toasts. */
   returnFocus: FocusMark | null;
-  /** Where focus is while it is outside the toasts: `returnFocus` once it comes in. */
+  /** Where focus is while it is outside the toasts of every toaster: `returnFocus` once it comes in. */
   focusOutside: FocusMark | null;
   /** Stops following focus on the page, which starts with the first toast shown. */
   stopFocusWatch: (() => void) | null;
@@ -54,6 +54,8 @@ let defaultToaster: Toaster | null = null;
  * goes to the newest toast among them, as from anywhere on the page.
  */
 const hotkeyHolders = new Map<string, { toasters: Set<Toaster>; remove: () => void }>();
+/** The toasters there are. Focus that goes from one into another has not come from the page. */
+const toasters = new Set<Toaster>();
 /** The order the toasts came on the screen in, across toasters: the newest is the hotkey's. */
 const presentedAt = new WeakMap<Toast, number>();
 let presentations = 0;
@@ -94,6 +96,7 @@ export class Toaster extends Control<HTMLElement, ToasterProps> {
     const own = (this.props ?? {}) as ToasterProps;
     for (const name of OWN) if (own[name] !== undefined) this.bindProperty(name, own[name]);
     const parts = this.parts;
+    toasters.add(this);
     const drawName = () => put(this, 'aria-label', this.text || uiLocale.strings.notifications);
     const stopName = onLanguage(this, drawName);
     this.observeProperty('text', drawName);
@@ -121,6 +124,7 @@ export class Toaster extends Control<HTMLElement, ToasterProps> {
     // A hidden page lets no toast time out.
     const stopVisibility = onDocument(this, 'visibilitychange', () => this.updatePause());
     this.motif.setDisposable(() => {
+      toasters.delete(this);
       stopName();
       stopVisibility();
       parts.stopFocusWatch?.();
@@ -444,16 +448,21 @@ export class Toaster extends Control<HTMLElement, ToasterProps> {
   private followFocus(): void {
     const parts = this.parts;
     if (parts.stopFocusWatch) return;
-    parts.focusOutside = rememberFocus();
+    const holder = [...toasters].find((t) => t !== this && holdsFocus(t));
+    parts.focusOutside = holder ? holder.parts.returnFocus : rememberFocus();
     parts.stopFocusWatch = onDocument(this, 'focusin', (e) => this.focusLanded(e), true);
   }
 
-  /** Where focus lands outside the toasts is where it goes back to once it comes into them. */
+  /**
+   * Where focus lands outside the toasts is where it goes back to once it comes into them. Another toaster's toasts are
+   * no such place: they go away.
+   */
   private focusLanded(e: FocusEvent): void {
     const parts = this.parts;
     const inside = this.motif.isEventFrom(e);
-    if (!inside) parts.focusOutside = rememberFocus(e);
-    else if (!parts.focused) parts.returnFocus = parts.focusOutside ?? parts.returnFocus;
+    if (!inside) {
+      if (![...toasters].some((t) => t.motif.isEventFrom(e))) parts.focusOutside = rememberFocus(e);
+    } else if (!parts.focused) parts.returnFocus = parts.focusOutside ?? parts.returnFocus;
     if (parts.focused === inside) return;
     parts.focused = inside;
     this.updatePause();

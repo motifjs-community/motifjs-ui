@@ -54,6 +54,45 @@ describe('BarGauge', () => {
         expect(all(gauge, '.mx-bar-gauge__labels text')[0].textContent).toBe('5 mm');
     });
 
+    it('writes values that end close to each other side by side, in the room around the bars', () => {
+        for (const data of [[72, 74, 73], [50, 51, 49], [100, 100, 98], [2, 0, 4], [12, 74, 74, 74, 75, 73]]) {
+            for (const angle of [270, 360]) {
+                const gauge = make({ data, angle });
+                const { x, y, width, height } = gauge.box;
+                const texts = gauge.write(data);
+                expect(texts.map(t => t.text).sort()).toEqual(data.map(String).sort());
+                texts.forEach((a, i) => {
+                    const at = `${data} at ${angle}: ${a.text}`;
+                    expect(a.x - a.w / 2, at).toBeGreaterThanOrEqual(x - 1);
+                    expect(a.x + a.w / 2, at).toBeLessThanOrEqual(x + width + 1);
+                    expect(a.y - a.h / 2, at).toBeGreaterThanOrEqual(y - 1);
+                    expect(a.y + a.h / 2, at).toBeLessThanOrEqual(y + height + 1);
+                    for (const b of texts.slice(i + 1)) expect(Math.abs(a.x - b.x) >= (a.w + b.w) / 2 || Math.abs(a.y - b.y) >= a.h, `${at} on ${b.text}`).toBe(true);
+                });
+            }
+        }
+    });
+
+    it('keeps its size while the values come close and go apart', async () => {
+        const s = reactive({ data: [20, 50, 80] });
+        const gauge = make({ data: () => s.data });
+        const box = { ...gauge.box };
+        s.data = [73, 74, 74];
+        await settle();
+        measureNow(gauge);
+        expect(gauge.box).toEqual(box);
+    });
+
+    it('has room for more values than its arc holds side by side', () => {
+        const data = Array.from({ length: 9 }, (_, i) => 50 + (i % 2));
+        const gauge = make({ data, angle: 30 });
+        const { y, height } = gauge.box;
+        for (const t of gauge.write(data)) {
+            expect(t.y - t.h / 2).toBeGreaterThanOrEqual(y - 1);
+            expect(t.y + t.h / 2).toBeLessThanOrEqual(y + height + 1);
+        }
+    });
+
     it('grows bars both ways from the base value', () => {
         const gauge = make({ data: [-2, 3], min: -5, max: 5, baseValue: 0 });
         const [down, up] = all(gauge, '.mx-bar-gauge__bar').map(b => b.getAttribute('d'));

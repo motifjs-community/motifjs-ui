@@ -260,6 +260,31 @@ describe('Toast', () => {
     expect(document.activeElement).toBe(a.element);
   });
 
+  it('focus that goes from one toaster into another goes back to the page, not to the first one', async () => {
+    const host = page(new Component<HTMLButtonElement>('button'));
+    const origin = host.element.firstElementChild as HTMLButtonElement;
+    const own = new Toaster({ position: 'top-start', closeAllButton: true });
+    page(own);
+    own.info('One', { duration: 0 });
+    own.info('Two', { duration: 0 });
+    const newest = toast.info('Default', { duration: 0 });
+    origin.focus();
+    key('F8', origin);
+    expect(document.activeElement).toBe(newest.element);
+    const all = own.element.querySelector<HTMLButtonElement>('.mx-toaster__close-all button')!;
+    all.focus();
+    all.click();
+    expect(document.activeElement).toBe(origin);
+    // A toaster that shows its first toast while focus is in another one.
+    newest.focus();
+    const late = new Toaster({ position: 'top' });
+    page(late);
+    const first = late.info('Late', { duration: 0 });
+    first.focus();
+    first.close();
+    expect(document.activeElement).toBe(origin);
+  });
+
   it('follows getter props, in JSX and programmatically', async () => {
     const s = reactive({ percent: 10, title: 'Upload' });
     const t = new Toast({ text: () => `${s.percent}%`, title: () => s.title, duration: 0 });

@@ -50,6 +50,19 @@ interface Ring {
     outer: number;
 }
 
+/** A value written at the end of its bar: the bar, the text and its size, where the bar ends, and where the text stands. */
+interface Written {
+    bar: number;
+    text: string;
+    w: number;
+    h: number;
+    end: number;
+    angle: number;
+    out: number;
+    x: number;
+    y: number;
+}
+
 interface LegendEntry {
     item: Component<HTMLLIElement>;
     swatch: Component<HTMLSpanElement>;
@@ -342,6 +355,10 @@ export class BarGauge<T = any> extends Control<HTMLDivElement, BarGaugeProps<T>>
             const a = k * (Math.PI / 2);
             if (a > this.start && a < this.start + this.sweep) points.push(polar(this.cx, this.cy, this.reach, a));
         }
+        const written = (w: number, x: number, y: number) => points.push([x - w / 2, y - this.lineHeight / 2], [x + w / 2, y + this.lineHeight / 2]);
+        if (labelsOn) for (const a of [this.start, this.start + this.sweep]) written(widest, ...this.placeOf(widest, this.lineHeight, a, outer + look.indent));
+        // More values than the arc holds side by side stand further out: room for those too.
+        if (labelsOn) for (const l of this.write(bars.map(b => b.value))) if (l.out > outer + look.indent) written(l.w, l.x, l.y);
         const xs = points.map(p => p[0]);
         const ys = points.map(p => p[1]);
         const box = { x: Math.floor(Math.min(...xs)), y: Math.floor(Math.min(...ys)), width: 0, height: 0 };
@@ -361,14 +378,66 @@ export class BarGauge<T = any> extends Control<HTMLDivElement, BarGaugeProps<T>>
         texts.ask();
     }
 
+    /** The middle of a text `w` by `h` whose line ends `out` from the middle, at the angle `a`. */
+    placeOf(w: number, h: number, a: number, out: number): Place {
+        return polar(this.cx, this.cy, out + this.look.spacing + (Math.abs(Math.sin(a)) * w + Math.abs(Math.cos(a)) * h) / 2, a);
+    }
+
+    /**
+     * Where the values are written: each at the end of its bar. Those that would cover each other move apart along the
+     * arc, which keeps them in the room around the bars; one the arc has no room for moves further out.
+     */
+    write(values: readonly (number | null)[]): Written[] {
+        const min = this.min;
+        const max = this.max === min ? min + 1 : this.max;
+        const last = this.start + this.sweep;
+        const out = (this.rings[0]?.outer ?? 0) + this.look.indent;
+        const h = this.lineHeight;
+        const all: Written[] = [];
+        this.bars.forEach((bar, i) => {
+            const v = values[i] ?? null;
+            if (v === null || !this.rings[i]) return;
+            const text = this.number(bar.value ?? v);
+            const end = this.start + Math.max(0, Math.min(1, (v - min) / (max - min))) * this.sweep;
+            all.push({ bar: i, text, w: this.widthOf(text), h, end, angle: end, out, x: 0, y: 0 });
+        });
+        all.sort((a, b) => a.end - b.end);
+        const stand = (l: Written) => ([l.x, l.y] = this.placeOf(l.w, h, l.angle, l.out));
+        const clash = (a: Written, b: Written) => Math.abs(a.x - b.x) < (a.w + b.w) / 2 + 2 && Math.abs(a.y - b.y) < h;
+        all.forEach(stand);
+        // About a pixel at a time, each pair as far as it needs.
+        const step = 1 / Math.max(1, out);
+        for (let round = 0, moved = true; moved && round < 400; round++) {
+            moved = false;
+            for (let j = 1; j < all.length; j++) {
+                for (let i = 0; i < j; i++) {
+                    if (!clash(all[i], all[j])) continue;
+                    moved = true;
+                    // The short way round: on a full circle the first and the last stand side by side.
+                    const way = all[j].angle - all[i].angle > Math.PI ? -step : step;
+                    all[i].angle = Math.min(last, Math.max(this.start, all[i].angle - way));
+                    all[j].angle = Math.min(last, Math.max(this.start, all[j].angle + way));
+                    stand(all[i]);
+                    stand(all[j]);
+                }
+            }
+        }
+        all.forEach((l, j) => {
+            for (let tries = 0; tries < 40 && all.some((o, i) => i < j && clash(o, l)); tries++) {
+                l.out += h / 2;
+                stand(l);
+            }
+        });
+        return all;
+    }
+
     /** The parts that follow the moving values: the bars and the values at their ends. */
     drawValues(values: readonly (number | null)[]): void {
         const bars = this.bars;
         const min = this.min;
         const max = this.max === min ? min + 1 : this.max;
-        const share = (v: number) => Math.max(0, Math.min(1, (v - min) / (max - min)));
-        const base = share(this.baseValue ?? min);
-        const at = (v: number) => this.start + share(v) * this.sweep;
+        const at = (v: number) => this.start + Math.max(0, Math.min(1, (v - min) / (max - min))) * this.sweep;
+        const from = at(this.baseValue ?? min);
         while (this.barPaths.length < bars.length) this.barPaths.push(svgComponent(this.fills, 'path', 'mx-bar-gauge__bar'));
         for (const extra of this.barPaths.splice(bars.length)) removePart(extra);
         bars.forEach((bar, i) => {
@@ -376,41 +445,17 @@ export class BarGauge<T = any> extends Control<HTMLDivElement, BarGaugeProps<T>>
             css(path, '--_bar', bar.color);
             const v = values[i] ?? null;
             const ring = this.rings[i];
-            const from = this.start + base * this.sweep;
             put(path, 'd', v === null || !ring ? null : arcPath(this.cx, this.cy, ring.inner, ring.outer, Math.min(from, at(v)), Math.max(from, at(v))) || null);
         });
 
-        const look = this.look;
         let connectors = '';
-        if (this.showLabels) {
-            const outer = this.rings[0]?.outer ?? 0;
-            const placed: { x: number; y: number; w: number; h: number }[] = [];
-            const order = bars.map((_, i) => i).filter(i => values[i] !== null).sort((a, b) => at(values[a]!) - at(values[b]!));
-            for (const i of order) {
-                if (!this.rings[i]) continue;
-                const v = values[i]!;
-                const a = at(v);
-                const label = this.number(bars[i].value ?? v);
-                const w = this.widthOf(label);
-                const h = this.lineHeight;
-                const n: Place = [Math.sin(a), -Math.cos(a)];
-                const reach = Math.abs(n[0]) * w + Math.abs(n[1]) * h;
-                // A value that would sit on another one moves further out, along its own line.
-                let out = outer + look.indent;
-                let x = 0;
-                let y = 0;
-                for (let tries = 0; tries < 40; tries++) {
-                    [x, y] = polar(this.cx, this.cy, out + look.spacing + reach / 2, a);
-                    const clash = placed.some(p => Math.abs(p.x - x) < (p.w + w) / 2 + 2 && Math.abs(p.y - y) < (p.h + h) / 2);
-                    if (!clash) break;
-                    out += h / 2;
-                }
-                placed.push({ x, y, w, h });
-                const [x1, y1] = polar(this.cx, this.cy, this.rings[i].outer + 1, a);
-                const [x2, y2] = polar(this.cx, this.cy, out, a);
-                connectors += `M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`;
-                put(this.labelTexts.add(label, x, y, 'middle'), 'dominant-baseline', 'central');
-            }
+        for (const l of this.showLabels ? this.write(values) : []) {
+            const [x1, y1] = polar(this.cx, this.cy, this.rings[l.bar].outer + 1, l.end);
+            const [x2, y2] = polar(this.cx, this.cy, l.out, l.angle);
+            // A text beside its place: the line leaves the bars first, then turns to it.
+            const [x3, y3] = polar(this.cx, this.cy, this.rings[0].outer + 1, l.end);
+            connectors += `M${x1.toFixed(1)} ${y1.toFixed(1)}${l.angle === l.end ? '' : `L${x3.toFixed(1)} ${y3.toFixed(1)}`}L${x2.toFixed(1)} ${y2.toFixed(1)}`;
+            put(this.labelTexts.add(l.text, l.x, l.y, 'middle'), 'dominant-baseline', 'central');
         }
         this.labelTexts.done();
         put(this.connectors, 'd', connectors || null);

@@ -23,7 +23,7 @@ export default function BarGaugeLabelsPage() {
 
             <Section anchor="values" title="Values at the ends">
                 <p>
-                    <Rich text="A line runs from the end of each bar to its value, outside the bars. A value that would sit on another moves further out along its line." />
+                    <Rich text="A line runs from the end of each bar to its value, outside the bars. A value that would sit on another moves aside along the arc, and its line turns to it." />
                 </p>
                 <Example files={code('Basic.tsx')}>
                     <Basic />
