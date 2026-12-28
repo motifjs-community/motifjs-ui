@@ -125,6 +125,8 @@ export default async function ({ page, base, check, axeSource }) {
       const over = [];
       let clipped = 0;
       const start = performance.now();
+      // 600 ms, and on a slow machine until six frames were seen.
+      const watching = (seen, ms) => ms < 600 || (seen < 6 && ms < 4000);
       const look = () => {
         const row = rowOf();
         const next = row && el.querySelector(`.mx-data-grid__body > .mx-data-grid__row[aria-rowindex="${Number(row.getAttribute('aria-rowindex')) + 1}"]`);
@@ -135,7 +137,7 @@ export default async function ({ page, base, check, axeSource }) {
           if (drawn < rect.height - 1) clipped++;
           over.push(Math.round(rect.top + drawn - next.getBoundingClientRect().top));
         }
-        if (performance.now() - start < 600) requestAnimationFrame(() => setTimeout(look, 0));
+        if (watching(over.length, performance.now() - start)) requestAnimationFrame(() => setTimeout(look, 0));
         else window.__wrapOver = { frames: over.length, most: Math.max(...over), least: Math.min(...over), clipped, grew: Math.round(rowOf().getBoundingClientRect().height - was) };
       };
       requestAnimationFrame(() => setTimeout(look, 0));

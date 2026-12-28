@@ -1,11 +1,17 @@
 /** Real-browser checks of the datagrid's first frame, the filter row's lists while they load, and custom filter editors. */
 export default async function ({ page, base, check }) {
-    // No frame shows the cells of a row on top of each other: the columns are laid out from the first one.
+    // No frame shows the cells of a row on top of each other: the columns are laid out from the first one. Every frame is
+    // looked at until the grids have shown for a while: on a slow machine they show seconds after the page loaded.
     await page.addInitScript(() => {
         window.__stacked = [];
+        window.__watched = undefined;
         const t0 = performance.now();
+        let shownSince = null;
         const tick = () => {
-            document.querySelectorAll('.mx-data-grid').forEach((g, i) => {
+            const grids = document.querySelectorAll('.mx-data-grid');
+            const settling = document.querySelectorAll('.mx-data-grid[data-settling]').length;
+            shownSince = grids.length && !settling ? (shownSince ?? performance.now()) : null;
+            grids.forEach((g, i) => {
                 const vp = g.querySelector('.mx-data-grid__viewport');
                 if (!vp || getComputedStyle(vp).visibility === 'hidden') return;
                 const row = g.querySelector('.mx-data-grid__body .mx-data-grid__row');
@@ -14,13 +20,15 @@ export default async function ({ page, base, check }) {
                 const b = row.children[1].getBoundingClientRect();
                 if (b.width && Math.abs(a.left - b.left) < 1 && a.width === b.width) window.__stacked.push(`grid ${i} at ${Math.round(performance.now() - t0)}ms`);
             });
-            if (performance.now() - t0 < 3000) requestAnimationFrame(tick);
+            if (shownSince !== null && performance.now() - shownSince > 1500) window.__watched = true;
+            else if (performance.now() - t0 > 20000) window.__watched = false;
+            else requestAnimationFrame(tick);
         };
         requestAnimationFrame(tick);
     });
     for (const path of ['datagrid', 'datagrid/scrolling', 'datagrid/lookups']) {
         await page.goto(base + path, { waitUntil: 'load' });
-        await page.waitForTimeout(3100);
+        await page.waitForFunction(() => window.__watched !== undefined, null, { timeout: 25000 });
         const seen = await page.evaluate(() => ({ stacked: window.__stacked, settling: document.querySelectorAll('.mx-data-grid[data-settling]').length }));
         check(`/${path}: no frame shows a row's cells piled up, and no grid stays out of sight`, seen.stacked.length === 0 && seen.settling === 0, seen.stacked.slice(0, 3).join(', '));
     }

@@ -3,29 +3,16 @@
  * examples at several widths, their labels telling the breakpoint, and the first frame drawn already laid out by the
  * room, not by the window.
  */
+import { paintedStates } from '../painted.mjs';
+
 export default async function ({ page, base, check }) {
-  // The first frames, read after each is drawn, in a tab of their own: the layout example's grid columns and where its
-  // folders dock.
-  const fresh = await page.context().browser().newPage({ viewport: page.viewportSize() });
-  await fresh.addInitScript(() => {
-    const frames = (window.__frames = []);
-    const record = () => {
-      const grid = document.querySelector('.layout-responsive .mx-grid');
-      const stack = grid?.parentElement.querySelector(':scope > .mx-stack');
-      if (grid) frames.push(`${getComputedStyle(grid).gridTemplateColumns.split(' ').length} ${stack?.dataset.mxDock} ${stack?.dataset.orientation}`);
-    };
-    const tick = () => {
-      setTimeout(record, 0);
-      if (frames.length < 30) requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  });
-  await fresh.goto(base + 'layout', { waitUntil: 'load' });
-  await fresh.locator('.layout-responsive .mx-grid').waitFor({ timeout: 10000 }).catch(() => {});
-  await fresh.waitForTimeout(600);
-  const frames = await fresh.evaluate(() => window.__frames);
-  await fresh.close();
-  check('the first frame drawn is laid out by the room, not by the window', frames.length > 0 && frames.every((f) => f === frames[frames.length - 1]), frames.filter((f, i) => f !== frames[i - 1]).join(' -> '));
+  // What the frames painted, in a tab of their own: the layout example's grid columns and where its folders dock.
+  const frames = await paintedStates(page.context().browser(), base + 'layout', () => {
+    const grid = document.querySelector('.layout-responsive .mx-grid');
+    const stack = grid?.parentElement.querySelector(':scope > .mx-stack');
+    return grid ? `${getComputedStyle(grid).gridTemplateColumns.split(' ').length} ${stack?.dataset.mxDock} ${stack?.dataset.orientation}` : null;
+  }, { viewport: page.viewportSize(), wait: '.layout-responsive .mx-grid' });
+  check('the first frame drawn is laid out by the room, not by the window', frames.length > 0 && frames.length === 1, frames.join(' -> '));
 
   await page.goto(base + 'layout', { waitUntil: 'load' });
   const layout = page.locator('section[aria-labelledby="responsive"]');

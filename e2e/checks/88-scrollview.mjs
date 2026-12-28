@@ -29,7 +29,8 @@ export default async function ({ page, base, check, axeSource }) {
     await text.evaluate(el => (el.scrollTop = 40));
     await page.waitForFunction(() => document.querySelector('.sv-text').hasAttribute('data-scrolling'), null, { timeout: 1000 }).catch(() => {});
     check('scrolling marks the box', (await text.getAttribute('data-scrolling')) === '');
-    await page.waitForTimeout(1000);
+    // It goes 800 ms after the last scroll: wait for it, up to a busy machine's timers.
+    await page.waitForFunction(() => !document.querySelector('.sv-text').hasAttribute('data-scrolling'), null, { timeout: 3000 }).catch(() => {});
     check('the mark goes when the scrolling stops', (await text.getAttribute('data-scrolling')) === null);
     await ways.getByRole('button', { name: 'never' }).click();
     check('never: no scrollbar at all', (await text.getAttribute('data-bars')) === 'never' && (await text.evaluate(el => getComputedStyle(el).scrollbarWidth)) === 'none');

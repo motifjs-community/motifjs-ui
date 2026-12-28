@@ -18,7 +18,9 @@ export default async function ({ page, base, check, axeSource }) {
   // Near the end the next part loads, with the mark over the last rows; the scroll bar grows with it.
   const before = await vp.evaluate((el) => el.scrollHeight);
   await toEnd();
-  await page.waitForTimeout(100);
+  // The mark shows once the grid sees the end near (a frame or two, longer on a busy machine) and stays while the
+  // part comes (600 ms here): waited for, not read after a fixed time.
+  await page.waitForFunction((g) => document.querySelector(`${g} .mx-data-grid__load-more`)?.dataset.state === 'loading', inf, { timeout: 3000 }).catch(() => {});
   const loading = await mark();
   await page.waitForFunction((g) => document.querySelector(`${g} .mx-data-grid__count`)?.textContent === '100 records loaded', inf);
   const after = await vp.evaluate((el) => el.scrollHeight);

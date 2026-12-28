@@ -84,9 +84,12 @@ export default async function ({ page, base, check }) {
     await tab('home').dblclick();
     await page.waitForTimeout(200);
 
-    // Narrow, but not compact: groups fold into one button that opens the group as it is.
+    // Narrow, but not compact: groups fold into one button that opens the group as it is. How narrow depends on how wide
+    // the language draws its small buttons (square ones fit 480 pixels, the default compact size): the compact size is
+    // lowered, so the groups fold before the menu turns compact in every language.
+    await rb.evaluate((el) => el.style.setProperty('--mx-ribbon-menu-compact-size', '200px'));
     let width = 900;
-    while (width > 500 && !(await rb.locator('.mx-ribbon-menu__group[data-folded]').count())) {
+    while (width > 240 && !(await rb.locator('.mx-ribbon-menu__group[data-folded]').count())) {
         width -= 20;
         await rb.evaluate((el, w) => (el.style.inlineSize = `${w}px`), width);
         await page.waitForTimeout(150);

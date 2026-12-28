@@ -117,15 +117,11 @@ export default async function ({ page, base, check, axeSource, box }) {
       await popup.evaluate(() => document.activeElement?.blur());
       await popup.mouse.move(popup.viewportSize().width - 4, popup.viewportSize().height - 4);
       await page.mouse.move(4, 4);
-      // Colours glide to a new theme (the motion tokens): measured once both have settled.
-      let here;
-      let there;
-      for (let i = 0; i < 6; i++) {
-        await popup.waitForTimeout(150);
-        here = await other.evaluate(measure);
-        there = await popup.evaluate(`(${measure.toString()})(document.querySelector('.mx-tabdocs__page'))`);
-        if (JSON.stringify(here) === JSON.stringify(there)) break;
-      }
+      // Colours glide to a new theme (the motion tokens): measured once the fades in both have ended.
+      await coloursSettled(page);
+      await coloursSettled(popup);
+      const here = await other.evaluate(measure);
+      const there = await popup.evaluate(`(${measure.toString()})(document.querySelector('.mx-tabdocs__page'))`);
       for (const key of Object.keys(here)) if (here[key] !== there[key]) differences.push(`${designLanguage}/${theme} ${key}: ${here[key]} ≠ ${there[key]}`);
       // Under the pointer (forced through the devtools protocol: a popup Chrome runs headless keeps no
       // hover of its own) and with keyboard focus, the same as in the page too.
@@ -139,7 +135,8 @@ export default async function ({ page, base, check, axeSource, box }) {
         await cdp.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: ['hover'] });
         await target.keyboard.press('Shift');
         await target.evaluate((sel) => document.querySelector(`${sel} [role="tab"][aria-selected="true"]`).focus(), rootSelector);
-        await target.waitForTimeout(350);
+        // The hover and the focus fade in: read once those fades have ended, however busy the machine is.
+        await coloursSettled(target);
         const seen = await target.evaluate((sel) => {
           const cs = (el) => {
             const c = getComputedStyle(el);

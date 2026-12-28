@@ -64,13 +64,15 @@ export default async function ({ page, base, check, axeSource }) {
           const over = [];
           let clipped = 0;
           const start = performance.now();
+          // 600 ms, and on a slow machine until six frames were seen.
+          const watching = (seen, ms) => ms < 600 || (seen < 6 && ms < 4000);
           const look = () => {
             const rect = detail.getBoundingClientRect();
             const room = /100% - ([\d.]+)px/.exec(detail.style.clipPath);
             const drawn = room ? Math.min(rect.height, Number(room[1])) : rect.height;
             if (drawn < rect.height - 1) clipped++;
             over.push(Math.round(rect.top + drawn - topOf(below())));
-            if (performance.now() - start < 600) requestAnimationFrame(() => setTimeout(look, 0));
+            if (watching(over.length, performance.now() - start)) requestAnimationFrame(() => setTimeout(look, 0));
             else then({ frames: over.length, most: Math.max(...over), least: Math.min(...over), clipped, moved: Math.round(topOf(below()) - was) });
           };
           change();

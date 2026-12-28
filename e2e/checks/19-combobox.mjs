@@ -53,7 +53,13 @@ export default async function ({ page, base, check, axeSource }) {
   await page.waitForTimeout(400);
   check('…opens a list with column headers', (await page.locator('.mx-popup:popover-open .mx-lookup__header').innerText()).replace(/\s+/g, ' ').trim() === 'Company Contact City Phone');
   await page.keyboard.type('Paris');
-  await page.waitForTimeout(700);
+  // The source answers a moment after the typing stops: wait for its answer, not for a time a busy machine may pass.
+  await page
+    .waitForFunction(() => {
+      const cities = [...document.querySelectorAll('.mx-popup:popover-open [role="option"] .mx-lookup__cell:nth-child(3)')].map((c) => c.textContent);
+      return cities.length > 0 && cities.every((c) => c === 'Paris');
+    }, null, { timeout: 5000 })
+    .catch(() => {});
   const cities = await page.locator('.mx-popup:popover-open [role="option"] .mx-lookup__cell:nth-child(3)').allTextContents();
   check('…searches the data source', cities.length > 0 && cities.every((c) => c === 'Paris'), cities.slice(0, 3).join());
   await page.keyboard.press('Enter');

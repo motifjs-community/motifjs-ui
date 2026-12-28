@@ -47,7 +47,11 @@ export default async function ({ page, base, check, axeSource, box }) {
   await page.keyboard.press('Tab');
   await page.waitForTimeout(100);
   check('a changed field is checked when it is left', (await validation.locator('.mx-field__message').first().textContent()) === 'Enter a valid email address.' && (await email.getAttribute('aria-invalid')) === 'true');
-  const edge = await validation.locator('.mx-field__frame').first().evaluate((el) => getComputedStyle(el).borderBottomColor);
+  // The edge changes color over a transition, which starts with the next frame: read where it ends.
+  const edge = await validation.locator('.mx-field__frame').first().evaluate(async (el) => {
+    await Promise.all(el.getAnimations().map((a) => a.finished));
+    return getComputedStyle(el).borderBottomColor;
+  });
   const restEdge = await validation.locator('.mx-field__frame').nth(2).evaluate((el) => getComputedStyle(el).borderBottomColor);
   check('…and its box turns to the error color', edge !== restEdge, `${edge} vs ${restEdge}`);
   await email.fill('ada@motif.dev');

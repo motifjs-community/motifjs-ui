@@ -9,10 +9,14 @@ export default async function ({ page, base, check, axeSource, box }) {
     const dialog = page.getByRole('dialog', { name: 'New name' });
     await dialog.waitFor();
     check('a press opens a named dialog in the top layer', (await dialog.evaluate(el => el.matches(':popover-open'))) && (await rename.getAttribute('aria-expanded')) === 'true');
+    // Focus moves in with the browser's toggle event, a task after the popover shows.
+    await page.waitForFunction(() => document.activeElement?.closest('.mx-popover') !== null, null, { timeout: 1000 }).catch(() => {});
     check('focus went inside', await page.evaluate(() => document.activeElement?.closest('.mx-popover') !== null));
     check('x-model says open', (await ways.locator('.po-saved').textContent()) === 'Open');
 
-    // The arrow (where the language draws one) sits on the edge towards the target, pointing at its middle.
+    // The arrow (where the language draws one) sits on the edge towards the target, pointing at its middle: read as the
+    // next frame shows it (shown a moment before, it is placed in that frame).
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => setTimeout(done))));
     const geometry = await dialog.evaluate(el => {
         const arrow = el.querySelector('.mx-popover__arrow');
         if (!arrow || getComputedStyle(arrow).display === 'none') return null;
@@ -75,6 +79,36 @@ export default async function ({ page, base, check, axeSource, box }) {
     await note.getByRole('button', { name: 'Save' }).click();
     await page.waitForFunction(() => document.querySelector('.po-told')?.textContent === 'Closed: code', null, { timeout: 2000 }).catch(() => {});
     check('the button closed it', (await events.locator('.po-told').textContent()) === 'Closed: code');
+
+    // Content that grows while it is open places it again: on the side with room, a window's edge apart, the body
+    // scrolling what does not fit.
+    await rename.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - (innerHeight - 270)));
+    await page.waitForTimeout(200);
+    await rename.click();
+    await dialog.waitFor();
+    await page.waitForTimeout(300);
+    const sideOf = () => dialog.evaluate((el) => el.dataset.side);
+    const opened = await sideOf();
+    await dialog.evaluate((el) => {
+        const grown = document.createElement('div');
+        grown.className = 'po-grown';
+        grown.style.blockSize = '350px';
+        el.querySelector('.mx-popover__body').append(grown);
+    });
+    await page.waitForTimeout(400);
+    const grown = await dialog.evaluate((el) => {
+        const body = el.querySelector('.mx-popover__body');
+        const r = el.getBoundingClientRect();
+        // What does not fit scrolls in the body, all of it in reach.
+        const reach = body.scrollHeight <= body.clientHeight || getComputedStyle(body).overflowY === 'auto';
+        return { side: el.dataset.side, top: Math.round(r.top), bottom: Math.round(r.bottom), inside: r.top >= 4 && r.bottom <= innerHeight - 4, reach };
+    });
+    check('content that grows moves it to the side with room, inside the window, its body scrolling what does not fit', opened === 'bottom' && grown.side === 'top' && grown.inside && grown.reach, `${opened} → ${JSON.stringify(grown)}`);
+    await dialog.evaluate((el) => el.querySelector('.po-grown').remove());
+    await page.waitForTimeout(400);
+    check('…and back where it opened once it shrinks', (await sideOf()) === 'bottom', await sideOf());
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(150);
 
     await page.addScriptTag({ content: axeSource });
     const violations = await page.evaluate(async () => (await window.axe.run(document)).violations.map(v => v.id));

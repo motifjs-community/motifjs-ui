@@ -49,7 +49,10 @@ export default async function ({ page, base, check, axeSource, box }) {
   const terms = validation.getByRole('checkbox', { name: 'I accept the terms' });
   check('Sign up checks the group and focuses the first box left unchecked', (await terms.evaluate((el) => document.activeElement === el)) && (await page.locator('.cb-save').textContent()) === '2 box(es) to check.');
   check('…which says why', (await validation.locator('.mx-field__message').first().textContent()) === 'This field is required.' && (await terms.getAttribute('aria-invalid')) === 'true');
-  const badEdge = await terms.evaluate((el) => getComputedStyle(el).borderTopColor);
+  const badEdge = await terms.evaluate(async (el) => {
+    await Promise.all(el.getAnimations().map((a) => a.finished));
+    return getComputedStyle(el).borderTopColor;
+  });
   await page.addScriptTag({ content: axeSource });
   const violations = await page.evaluate(async () => (await window.axe.run(document)).violations.map((v) => v.id));
   check('axe clean with errors shown', violations.length === 0, violations.join(', '));
@@ -57,9 +60,14 @@ export default async function ({ page, base, check, axeSource, box }) {
   await page.keyboard.press('t');
   await page.keyboard.up('Alt');
   check('the &terms access key toggles its box', await terms.isChecked());
-  await page.waitForTimeout(50);
-  const okEdge = await terms.evaluate((el) => getComputedStyle(el).borderTopColor);
-  check('the error goes once it is checked', (await validation.locator('.mx-field__message').first().textContent()) === '' && badEdge !== okEdge);
+  // The edge changes color over a transition, which starts with the next frame: read where it ends.
+  await page.waitForFunction(() => document.querySelector('section[aria-labelledby="validation"] .mx-field__message')?.textContent === '', null, { timeout: 2000 }).catch(() => {});
+  const okEdge = await terms.evaluate(async (el) => {
+    await Promise.all(el.getAnimations().map((a) => a.finished));
+    return getComputedStyle(el).borderTopColor;
+  });
+  const message = await validation.locator('.mx-field__message').first().textContent();
+  check('the error goes once it is checked', message === '' && badEdge !== okEdge, `"${message}" ${badEdge} → ${okEdge}`);
 
   const ro = page.locator('section[aria-labelledby="states-ro"]');
   await ro.getByRole('button', { name: 'Toggle' }).click();

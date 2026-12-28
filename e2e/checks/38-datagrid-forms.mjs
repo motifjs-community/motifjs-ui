@@ -23,6 +23,8 @@ export default async function ({ page, base, check, axeSource }) {
         const over = [];
         let clipped = 0;
         const start = performance.now();
+        // 600 ms, and on a slow machine until six frames were seen.
+        const watching = (seen, ms) => ms < 600 || (seen < 6 && ms < 4000);
         const look = () => {
           const shown = document.querySelector(f);
           const below = document.querySelector(b);
@@ -33,7 +35,7 @@ export default async function ({ page, base, check, axeSource }) {
             if (drawn < rect.height - 1) clipped++;
             over.push(Math.round(rect.top + drawn - below.getBoundingClientRect().top));
           }
-          if (performance.now() - start < 600) requestAnimationFrame(() => setTimeout(look, 0));
+          if (watching(over.length, performance.now() - start)) requestAnimationFrame(() => setTimeout(look, 0));
           else window.__formOver = { frames: over.length, most: Math.max(...over), least: Math.min(...over), clipped };
         };
         requestAnimationFrame(() => setTimeout(look, 0));

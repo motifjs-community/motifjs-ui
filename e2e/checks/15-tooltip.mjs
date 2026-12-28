@@ -104,6 +104,26 @@ export default async function ({ page, base, check, axeSource, box }) {
 
   const many = page.locator('section[aria-labelledby="many"]');
   const before = await page.locator('.mx-tooltip').count();
+  // Text that grows while it shows places it again: the side with room.
+  await save.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 60));
+  await page.waitForTimeout(200);
+  await save.hover();
+  await page.waitForTimeout(900);
+  const sideOf = () => open.evaluate((el) => el.dataset.side);
+  const before1 = await sideOf();
+  await open.evaluate((el) => {
+    const grown = document.createElement('div');
+    grown.className = 'tt-grown';
+    grown.style.blockSize = '80px';
+    el.append(grown);
+  });
+  await page.waitForTimeout(400);
+  const grownAt = await open.evaluate((el) => ({ side: el.dataset.side, top: Math.round(el.getBoundingClientRect().top) }));
+  check('a tooltip whose text grows moves to the side with room', before1 === 'top' && grownAt.side === 'bottom', `${before1} → ${JSON.stringify(grownAt)}`);
+  await open.evaluate((el) => el.querySelector('.tt-grown').remove());
+  await away();
+  await many.getByRole('button', { name: '1A' }).scrollIntoViewIfNeeded();
+
   await many.getByRole('button', { name: '1A' }).hover();
   await page.waitForTimeout(700);
   check('addTooltip makes one tooltip on first use', (await page.locator('.mx-tooltip').count()) === before + 1 && (await open.textContent()) === 'Row 1, seat A: window, extra legroom');

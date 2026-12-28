@@ -2,6 +2,9 @@
 import { useTheme } from '../theme.mjs';
 
 export default async function ({ page, base, check, axeSource, box }) {
+  // The page reads today's date: the check runs on one Wednesday morning, whatever day it is (a Monday put an
+  // appointment's handle on a cell pressed below; a week across two years makes the bar's date long).
+  await page.clock.setFixedTime(new Date(2026, 10, 18, 10, 30));
   await page.goto(base + 'scheduler', { waitUntil: 'load' });
   await page.evaluate(() => document.documentElement.removeAttribute('data-density'));
   const section = (id) => page.locator(`section[aria-labelledby="${id}"]`);
@@ -57,9 +60,7 @@ export default async function ({ page, base, check, axeSource, box }) {
       line: l,
     };
   });
-  const nowHour = new Date().getHours();
-  if (nowHour >= 7 && nowHour < 21)
-    check('the current time line is at now, in the column of today', !!now && now.off < 3 && Math.abs(now.line.left - now.today.left) < 2, JSON.stringify(now));
+  check('the current time line is at now, in the column of today', !!now && now.off < 3 && Math.abs(now.line.left - now.today.left) < 2, JSON.stringify(now));
 
   // Two appointments at the same time share the column.
   const pair = await s.evaluate((el) => {
@@ -260,4 +261,21 @@ export default async function ({ page, base, check, axeSource, box }) {
   });
   check('right to left: the days run from the right, and Right goes to the day before', rtl.focus === '2:0' && rtl.order, JSON.stringify(rtl));
   await page.evaluate(() => document.documentElement.removeAttribute('dir'));
+
+  // A week across two years: its date is long, and the views that no longer fit the bar wait in its "More options".
+  await page.clock.setFixedTime(new Date(2026, 11, 28, 10, 30));
+  await page.goto(base + 'scheduler', { waitUntil: 'load' });
+  await s.locator('.mx-scheduler__appointment').first().waitFor();
+  const long = await title();
+  const folded = await s.evaluate((el) => [...el.querySelectorAll('.mx-scheduler__view-button')].filter((b) => !b.offsetParent).map((b) => b.textContent.trim()));
+  for (const name of ['Day', 'Week', 'Work week', 'Month']) {
+    if (folded.includes(name)) {
+      await s.locator('.mx-scheduler__bar .mx-toolbar__more').click();
+      await page.locator('[role=menu]:visible [role^=menuitem]').filter({ hasText: new RegExp(`^${name}$`) }).click();
+    } else {
+      await s.locator('.mx-scheduler__view-button').filter({ hasText: new RegExp(`^${name}$`) }).click();
+    }
+    await page.waitForTimeout(150);
+  }
+  check('a week across two years: every view in reach, from the bar or its "More options"', /2026/.test(long) && /2027/.test(long) && (await view()) === 'month', `${long}; in the menu: ${folded.join(', ') || 'none'}`);
 }

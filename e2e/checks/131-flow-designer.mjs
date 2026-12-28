@@ -96,7 +96,12 @@ export default async function ({ page, base, check, axeSource }) {
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export definition' }).click()]);
   const path = await download.path();
   check('automations: the definition is a file named after the automation', download.suggestedFilename() === 'Shipment check.automation.json', download.suggestedFilename());
-  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.keyboard.press('Control+o')]);
+  // Chrome may not show a file chooser asked for right after a download (a plain page does the same, with the input
+  // clicked in the key's handler): the key is pressed again then.
+  let chooser = null;
+  for (let tries = 0; !chooser && tries < 3; tries++) {
+    [chooser] = await Promise.all([page.waitForEvent('filechooser', { timeout: 3000 }).catch(() => null), page.keyboard.press('Control+o')]);
+  }
   await chooser.setFiles(path);
   await visible('.fs-editor .mx-diagram__card').first().waitFor();
   await page.waitForTimeout(800);

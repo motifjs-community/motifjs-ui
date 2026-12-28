@@ -1,5 +1,8 @@
 /** Real-browser checks of the mail app: its docs page, the ribbon of each part, writing and sending, undo, flags that become tasks, the calendar, contacts and tasks. */
 export default async function ({ page, base, check, axeSource }) {
+    // The sample calendar is laid around today's week: the check runs on one Wednesday in the middle of a month (on
+    // the last Monday of one, the month shows Yoga only on two crowded days, inside "+N more").
+    await page.clock.setFixedTime(new Date(2026, 10, 18, 10, 30));
     const app = base + 'mail/';
     const open = async (screen = '') => {
         await page.goto(`${app}#/${screen}`, { waitUntil: 'load' });

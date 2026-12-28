@@ -87,7 +87,10 @@ export default async function ({ page, base, check, axeSource, box }) {
   await rowOf(server, 'Store 1.1.1').waitFor();
   check('three loads for the roots and two rows', (await page.locator('.tl-server-loads').textContent()) === '3 loads');
   await page.getByRole('button', { name: 'Load again' }).click();
-  await page.waitForTimeout(700);
+  // The example's server answers 400 ms later: wait for the answer, not for a time a busy machine may pass.
+  await page
+    .waitForFunction(() => document.querySelectorAll('.tl-server .mx-data-grid__body > .mx-data-grid__row:not([hidden])').length === 10 && document.querySelector('.tl-server-loads')?.textContent === '4 loads', null, { timeout: 5000 })
+    .catch(() => {});
   check('Load again reads the roots again', (await shown(server)) === 10 && (await page.locator('.tl-server-loads').textContent()) === '4 loads');
 
   const large = page.locator('.tl-large');

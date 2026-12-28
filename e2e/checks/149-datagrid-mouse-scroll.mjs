@@ -35,24 +35,51 @@ export default async function ({ page, base, check, axeSource }) {
   check('a drag takes the rows along both ways, with a closed hand', dragging === 'grabbing' && slow[0] === 160 && slow[1] === 200, `${dragging} ${slow}`);
   check('…and selects nothing', (await grid.locator('.mx-data-grid__row[data-selected]').count()) === 0);
 
-  // A flick: the rows glide on after the mouse is let go.
+  // A flick: the rows glide on after the mouse is let go. The moves are stamped 8 ms apart, as a hand makes them, and
+  // sent without waiting for the page: page.mouse waits for each move to be handled, so on a slow machine the moves it
+  // stamps are far apart, and what the page gets is a slow drag that rightly does not glide.
+  const flicked = await at();
   await page.mouse.move(x, y + 50);
   await page.mouse.down();
+  const cdp = await page.context().newCDPSession(page);
+  const t0 = Date.now() / 1000;
+  const flick = [];
   for (let i = 1; i <= 6; i++) {
-    await page.mouse.move(x, y + 50 - i * 30);
-    await page.waitForTimeout(8);
+    flick.push(cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y: y + 50 - i * 30, button: 'left', buttons: 1, timestamp: t0 + i * 0.008 }));
   }
-  await page.mouse.up();
+  flick.push(cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y: y + 50 - 180, button: 'left', buttons: 0, clickCount: 1, timestamp: t0 + 0.056 }));
+  await Promise.all(flick);
+  await cdp.detach();
   const released = await at();
   await page.waitForTimeout(1500);
   const glided = await at();
-  check('a flick glides on', glided[0] > released[0] + 50, `${released} → ${glided}`);
+  // Let go, the rows stood 180 px on, as far as the pointer went: read after it, they may be gliding already.
+  check('a flick glides on', glided[0] > flicked[0] + 180 + 50, `${flicked} → ${released} → ${glided}`);
 
   // A click is still a click.
   await page.mouse.click(x, y);
   await page.waitForTimeout(200);
   const active = await grid.evaluate((g) => document.activeElement?.closest('.mx-data-grid') === g);
   check('a click still takes the cell', active);
+
+  // The line under a row is its cells': a press on it takes the cell above it, and the grid keeps the focus.
+  const line = await grid.evaluate((g) => {
+    const v = g.querySelector('.mx-data-grid__viewport').getBoundingClientRect();
+    const row = [...g.querySelectorAll('.mx-data-grid__body .mx-data-grid__row')].find((r) => {
+      const b = r.getBoundingClientRect();
+      return b.top > v.top + 60 && b.bottom < v.bottom - 30;
+    });
+    // The whole pixel inside the line: the next row starts where this one ends.
+    const width = parseFloat(getComputedStyle(row).borderBlockEndWidth);
+    return { y: Math.ceil(row.getBoundingClientRect().bottom - width), width, index: row.getAttribute('aria-rowindex') };
+  });
+  await page.mouse.click(x, line.y);
+  await page.waitForTimeout(200);
+  const onLine = await grid.evaluate((g) => {
+    const a = document.activeElement;
+    return a?.closest('.mx-data-grid') === g ? `${a.closest('.mx-data-grid__row')?.getAttribute('aria-rowindex')} ${a.className}` : String(a?.className);
+  });
+  check('a press on the line under a row takes the cell above it', line.width >= 1 && onLine.startsWith(`${line.index} `) && onLine.includes('mx-data-grid__cell'), `row ${line.index}, line ${line.width}px: ${onLine}`);
 
   // Shift+drag selects.
   const before = await at();

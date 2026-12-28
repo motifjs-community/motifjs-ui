@@ -37,8 +37,10 @@ export default async function ({ page, base, check, axeSource }) {
   await option('Product').click();
   check('pivotgrid chooser: a field unchecked leaves its area at once', await until(pivotAreas, (p) => p.includes('column:  |')), await pivotAreas());
   await page.keyboard.press('Escape');
+  // The browser gives the focus back as the dialog closes and tells of it a moment later: the window leaves the page then.
+  const gone = await page.waitForSelector(win, { state: 'detached', timeout: 2000 }).then(() => true, () => false);
   const backTo = await page.evaluate(() => document.activeElement?.getAttribute('aria-label'));
-  check('pivotgrid chooser: Escape closes it and gives the focus back to its button', (await page.locator(win).count()) === 0 && backTo === 'Field chooser', backTo);
+  check('pivotgrid chooser: Escape closes it and gives the focus back to its button', gone && backTo === 'Field chooser', `gone ${gone}, focus on ${backTo}`);
 
   await page.getByRole('button', { name: 'With OK' }).click();
   await page.getByRole('button', { name: 'Stacked' }).click();

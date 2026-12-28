@@ -233,8 +233,12 @@ export default async function ({ page, base, check, axeSource }) {
     const legendItem = lines.getByRole('button', { name: 'Stores', exact: true });
     const colorBefore = await legendItem.evaluate(el => getComputedStyle(el).color);
     await legendItem.hover();
-    await page.waitForTimeout(60);
-    check('a legend item answers the pointer', (await legendItem.evaluate(el => getComputedStyle(el).color)) !== colorBefore);
+    // The color changes over a transition, which starts with the next frame: read where it ends.
+    const colorHovered = await legendItem.evaluate(async el => {
+        await Promise.all(el.getAnimations().map(a => a.finished));
+        return getComputedStyle(el).color;
+    });
+    check('a legend item answers the pointer', colorHovered !== colorBefore, `${colorBefore} → ${colorHovered}`);
     await page.mouse.move(0, 0);
 
     // The table: the kit's grid, with every value and only the rows in view drawn.

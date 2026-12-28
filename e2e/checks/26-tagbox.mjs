@@ -80,4 +80,31 @@ export default async function ({ page, base, check, axeSource }) {
   await page.keyboard.type('Urgent');
   await page.keyboard.press('Enter');
   check('typed text becomes a tag with acceptCustomValue', (await page.locator('.tg-labels').textContent()) === 'labels: ["bug","urgent"]', await page.locator('.tg-labels').textContent());
+  await page.keyboard.press('Escape');
+
+  // The box grows a row of tags at a time while the list is open: the list moves down with it.
+  const narrow = ways.locator('.mx-tag-box').first();
+  await narrow.evaluate((el) => {
+    el.style.inlineSize = '260px';
+    el.scrollIntoView({ block: 'start' });
+    window.scrollBy(0, -100);
+  });
+  await page.waitForTimeout(200);
+  await skills.click();
+  await open().waitFor();
+  const gaps = [];
+  for (let i = 0; i < 5; i++) {
+    const option = open().locator('[role=option]:not([aria-selected=true])').first();
+    if (!(await option.count())) break;
+    await option.click();
+    await page.waitForTimeout(300);
+    gaps.push(await page.evaluate(() => {
+      const field = document.querySelector('section[aria-labelledby="ways"] .mx-tag-box').getBoundingClientRect();
+      const list = document.querySelector('.mx-tag-box__popup:popover-open')?.getBoundingClientRect();
+      return list ? `${Math.round(field.height)}:${Math.round(list.top - field.bottom)}` : 'closed';
+    }));
+  }
+  const heights = new Set(gaps.map((g) => g.split(':')[0]));
+  check('the list follows the box as its tags take more rows', heights.size > 1 && gaps.every((g) => g !== 'closed' && Number(g.split(':')[1]) >= 0), gaps.join(' '));
+  await page.keyboard.press('Escape');
 }

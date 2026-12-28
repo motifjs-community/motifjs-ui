@@ -13,6 +13,10 @@ export default async function ({ page, base, check }) {
   check('…and focus at the top of the new page', await page.evaluate(() => document.activeElement?.id === 'content'));
   await page.goBack();
   await page.waitForURL(base);
+  // The router puts the page back after the address: wait for it, not for a time.
+  await page
+    .waitForFunction(() => document.querySelector('h1')?.textContent === '@motifx-community/ui' && document.querySelectorAll('.docs-rail__sections a').length === 4, null, { timeout: 5000 })
+    .catch(() => {});
   check('Back returns to the previous page', (await page.locator('h1').textContent()) === '@motifx-community/ui' && (await page.locator('.docs-rail__sections a').count()) === 4);
   await page.goto(base + 'no-such-page', { waitUntil: 'load' });
   check('an unknown address shows the not-found page inside the frame', (await page.locator('h1').textContent()) === 'Page not found' && (await page.locator('.docs-sidebar').count()) === 1);
