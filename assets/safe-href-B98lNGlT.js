@@ -1,0 +1,1 @@
+var e=[`http`,`https`,`mailto`,`tel`];function t(t){let n=t.replace(/[\u0000-\u001F\u007F]/g,``).trim();if(!n)return null;let r=/^([a-z][a-z0-9+.-]*):/i.exec(n);return r?e.includes(r[1].toLowerCase())?n:null:n}export{t};

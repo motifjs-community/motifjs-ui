@@ -1,0 +1,1 @@
+function e(e,t){let n=(e,n)=>{n?.cancelable&&t()&&n.preventDefault()};return e.motif.on(`touchmove`,n),()=>void e.motif.off(`touchmove`,n)}function t(e,t){let n=e.target,r=e=>{e.cancelable&&t()&&e.preventDefault()};return n?.addEventListener(`touchmove`,r,{passive:!1}),()=>n?.removeEventListener(`touchmove`,r)}export{t as n,e as t};

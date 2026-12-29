@@ -1,0 +1,1 @@
+function e(){let e=0;return()=>{let t=performance.now(),n=e?Math.min(6,Math.max(0,t-e)/16.666666666666668):1;return e=t,n}}export{e as t};

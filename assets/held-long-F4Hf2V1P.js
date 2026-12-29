@@ -1,0 +1,1 @@
+function e(e,t,n){return t.timeStamp-e>=n}export{e as t};

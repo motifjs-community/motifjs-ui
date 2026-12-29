@@ -1,0 +1,1 @@
+import{dr as e}from"./next-id-BwNDjCpS.js";import{t}from"./dist-BVi24gaN.js";import{t as n}from"./slow-adapter-eH9BrwEw.js";import{r}from"./orders-CbyWxhLV.js";var i=e({count:0}),a=new n({data:r(1e5),key:`id`},250);a.onLoading(()=>i.count++);var o=new t.DataSource({adapter:a,loadMode:`page`,pageSize:20});export{o as n,i as t};

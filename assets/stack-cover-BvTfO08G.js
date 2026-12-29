@@ -1,0 +1,1 @@
+import{Hn as e,M as t}from"./next-id-BwNDjCpS.js";function n(n){let r=t.frontFirst(e(n));return{surfaces:r.map(e=>e.part),modal:r.find(e=>e.modal)?.part??null}}export{n as t};

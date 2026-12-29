@@ -1,0 +1,1 @@
+import{dr as e,z as t}from"./next-id-BwNDjCpS.js";var n=e({strings:t.strings,locale:t.locale});t.onChanged(()=>{n.strings=t.strings,n.locale=t.locale});export{n as t};
