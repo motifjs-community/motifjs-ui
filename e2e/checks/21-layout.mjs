@@ -180,4 +180,21 @@ export default async function ({ page, base, check, axeSource, box }) {
   const violations = await page.evaluate(async () => (await window.axe.run(document)).violations.map((v) => v.id));
   check('axe clean with a pane hidden and a docked panel added', violations.length === 0, violations.join(', '));
   await page.keyboard.press('Enter');
+
+  // A child that spans two columns adds none where there is one.
+  const columnsOf = (selector) => page.evaluate((s) => getComputedStyle(document.querySelector(s)).gridTemplateColumns.split(' ').map((w) => Math.round(parseFloat(w))), selector);
+  await gridCard.getByRole('button', { name: '1 column', exact: true }).click();
+  await page.waitForTimeout(100);
+  const single = await columnsOf('.layout-form');
+  check('a grid of one column stays one, though a child spans two', single.length === 1, single.join(' '));
+  const between = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.layout-fit')).columnGap));
+  for (const width of [1000, 400, 240, 400]) {
+    await page.evaluate((w) => (document.querySelector('.layout-fit').style.inlineSize = `${w}px`), width);
+    await page.waitForTimeout(100);
+    const fit = await columnsOf('.layout-fit');
+    const first = await page.evaluate(() => getComputedStyle(document.querySelector('.layout-fit').firstElementChild).gridColumnEnd);
+    // Of 10rem at least.
+    const count = Math.floor((width + between) / (160 + between));
+    check(`as many columns as fit at ${width} px, with a child that spans two`, fit.length === count && fit.every((w) => w >= 160) && first === (count > 1 ? 'span 2' : 'auto'), `${fit.join(' ')} ${first}`);
+  }
 }

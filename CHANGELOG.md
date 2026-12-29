@@ -8,6 +8,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Fixed
 
+- `Grid`: a child whose `columnSpan` is more than the columns there are (a grid of one column on a phone) takes the
+  whole row. It added columns to the grid, narrow or without any width, and the children after it stood in them. More
+  columns are still made as needed without `columns`, with `autoColumns` and with a `flow` by column.
 - `FormLayout`: `minColumnWidth` without `columns` lays out as many columns as fit; it stayed at one column.
 - `FormLayout`: groups and tabs without `columns` of their own keep to `minColumnWidth` too. In a narrow form of one
   column their fields stood in as many columns as the form may have at most, too narrow to use. The same in the edit form

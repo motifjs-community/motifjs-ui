@@ -1,5 +1,6 @@
 import type { Bind, ComponentBase, IBaseProp } from '@motifx/core';
 import { Control } from '../../core/control';
+import { measure, onLayout, styleOf } from '../../core/measure';
 import { css, mark, put } from '../../core/part-writes';
 import { BreakpointFollow, isPerBreakpoint, type Breakpoint, type Responsive } from '../../core/responsive';
 import { ChildSettings } from './ChildSettings';
@@ -12,7 +13,7 @@ import type { LayoutAlign } from './layout-align';
 import type { LayoutSpace } from './layout-space';
 import { setPadding } from './set-padding';
 import { setSpace } from './set-space';
-import { trackList } from './track-list';
+import { trackCount, trackList } from './track-list';
 
 const OWN = ['rows', 'columns', 'gap', 'rowGap', 'columnGap', 'padding', 'autoRows', 'autoColumns', 'flow', 'align', 'justify', 'inline'] as const;
 
@@ -23,6 +24,22 @@ const PLACEMENT = ['grid-row-start', 'grid-row-end', 'grid-column-start', 'grid-
 const CHILDREN = Symbol('mx.grid');
 
 const BREAKPOINTS = Symbol('mx.grid.breakpoints');
+
+const LIMIT = Symbol('mx.grid.limit');
+
+/** The props that say how many columns there are, and whether more are made as needed. */
+const COLUMNS: readonly string[] = ['columns', 'autoColumns', 'flow'];
+
+/** The columns a child can span at most. */
+interface Limit {
+  /** How many `columns` gives: `0` for as many as fit, `Infinity` for no limit. */
+  count: number;
+  /** As many as fit, measured; `0` until it is, while no child spans several. */
+  fit: number;
+  /** The width `fit` was measured at. */
+  width: number;
+  followed: boolean;
+}
 
 /** How each prop that takes values per breakpoint is written, from its value at the grid's breakpoint now. */
 const DRAWS = {
@@ -55,7 +72,7 @@ function span(value: unknown): string {
 /**
  * Rows and columns defined up front, in a CSS-like form (`columns="auto 1fr 2fr 120"`). Children fill
  * the cells in order, or declare their position in their own props: `row`, `column`, `rowSpan` and
- * `columnSpan`, counted from 1. Every prop but `inline`, and every cell, also takes values per breakpoint of the
+ * `columnSpan`, counted from 1. With `columns` given, a child spans no more of them than there are. Every prop but `inline`, and every cell, also takes values per breakpoint of the
  * room the grid is laid out in (`columns={{ xs: 1, md: '240 1fr' }}`).
  *
  * @example
@@ -72,7 +89,12 @@ export class Grid extends Control<HTMLDivElement, GridProps> {
     super('div', props);
     const own = (this.props ?? {}) as GridProps;
     this.class.add('mx-grid');
-    for (const name of RESPONSIVE) this.observeProperty(name, (value) => DRAWS[name](this, this.at(value)));
+    for (const name of RESPONSIVE) {
+      this.observeProperty(name, (value) => {
+        DRAWS[name](this, this.at(value));
+        if (COLUMNS.includes(name)) this.limitSpans();
+      });
+    }
     this.observeProperty<boolean>('inline', (inline) => mark(this, 'data-inline', !!inline));
     for (const name of OWN) if (own[name] !== undefined) this.bindProperty(name, own[name]);
     void this.settings;
@@ -191,8 +213,78 @@ export class Grid extends Control<HTMLDivElement, GridProps> {
     css(child, 'grid-row-start', line(get('row')));
     css(child, 'grid-row-end', span(get('rowSpan')));
     css(child, 'grid-column-start', line(get('column')));
-    css(child, 'grid-column-end', span(get('columnSpan')));
+    css(child, 'grid-column-end', span(this.spanIn(Number(get('columnSpan')), get('column'))));
   }
+
+  private get limit(): Limit {
+    const self = this as unknown as { [LIMIT]?: Limit };
+    return (self[LIMIT] ??= { count: Infinity, fit: 0, width: -1, followed: false });
+  }
+
+  /**
+   * The columns a child takes of the `wanted` ones: no more than there are from its place on. One more would be added
+   * to the grid, narrow or without any width, and the children after it would stand in it.
+   */
+  private spanIn(wanted: number, column: unknown): number {
+    const { count, fit } = this.limit;
+    if (!(wanted > 1) || count === Infinity) return wanted;
+    if (count === 0) this.followFit();
+    const most = count || fit;
+    if (!most) return 1;
+    if (column === undefined || column === null || column === '') return Math.min(wanted, most);
+    const at = Number(column);
+    return at >= 1 && at <= most ? Math.min(wanted, most - at + 1) : wanted;
+  }
+
+  /** The columns changed: the limit again, and the children that span several placed by it. */
+  private limitSpans(): void {
+    const { limit } = this;
+    const now = (name: string) => this.at(this.peekProperty<Responsive<unknown> | undefined>(name));
+    const columns = now('columns') as GridTracks | undefined;
+    // With a size for them, or filled column by column, more columns are asked for.
+    const more = now('autoColumns') !== undefined || String(now('flow') ?? '').startsWith('column');
+    limit.count = more ? Infinity : trackCount(trackList(columns));
+    if (limit.count === 0 && limit.followed) this.measureFit();
+    else this.placeSpans();
+  }
+
+  private placeSpans(): void {
+    if (!(this as unknown as { [CHILDREN]?: ChildSettings })[CHILDREN]) return;
+    for (const child of this.settings.children) if (this.settings.get(child, 'columnSpan') !== undefined) this.placeChild(child);
+  }
+
+  /** Columns as many as fit: counted once it is laid out, and again at another width or look. */
+  private followFit(): void {
+    const { limit } = this;
+    if (limit.followed) return;
+    limit.followed = true;
+    onLayout(this, 'size', (size) => {
+      if (Math.abs(size.width - limit.width) < 0.5) return;
+      limit.width = size.width;
+      this.measureFit();
+    });
+    onLayout(this, 'look', () => this.measureFit());
+    measure(this, this.readFit, this.tookFit);
+  }
+
+  private measureFit(): void {
+    if (this.limit.count !== 0) return;
+    // With nothing over the edge the columns laid out are those that fit.
+    this.limit.fit = 0;
+    this.placeSpans();
+    measure(this, this.readFit, this.tookFit);
+  }
+
+  private readonly readFit = (): string => styleOf(this, ['grid-template-columns'])['grid-template-columns'];
+
+  private readonly tookFit = (tracks: string): void => {
+    // Not laid out, it is the text as written.
+    if (this.limit.count !== 0 || !tracks || tracks.includes('(')) return;
+    const fit = trackCount(tracks);
+    if (!Number.isFinite(fit) || fit === this.limit.fit) return;
+    this.limit.fit = fit;
+    this.placeSpans();
+  };
 
   /** A value at the grid's breakpoint now: one per breakpoint starts following its width. */
   private at<T>(value: Responsive<T> | undefined): T | undefined {
@@ -210,6 +302,7 @@ export class Grid extends Control<HTMLDivElement, GridProps> {
       const value = this.peekProperty(name);
       if (isPerBreakpoint(value)) DRAWS[name](this, this.at(value));
     }
+    this.limitSpans();
     for (const child of this.settings.children) this.placeChild(child);
   }
 }

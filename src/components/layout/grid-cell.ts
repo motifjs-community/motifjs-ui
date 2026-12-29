@@ -10,5 +10,9 @@ export interface GridCell {
   row?: Bind<Responsive<number | string>>;
   column?: Bind<Responsive<number | string>>;
   rowSpan?: Bind<Responsive<number>>;
+  /**
+   * The number of columns it spans. With `columns` given it is never more than there are, unless more are made as needed
+   * (`autoColumns`, or a `flow` by column).
+   */
   columnSpan?: Bind<Responsive<number>>;
 }

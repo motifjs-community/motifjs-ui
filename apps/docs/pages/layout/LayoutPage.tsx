@@ -4,6 +4,7 @@ import AppShell from './examples/AppShell';
 import ControlLine from './examples/ControlLine';
 import Programmatic from './examples/Programmatic';
 import ResponsiveLayout from './examples/ResponsiveLayout';
+import FitColumns from './examples/FitColumns';
 import GridForm from './examples/GridForm';
 import GridTracks from './examples/GridTracks';
 import GroupBoxes from './examples/GroupBoxes';
@@ -28,6 +29,7 @@ const TRACKS = [
   ["'minmax(8rem, 1fr) auto'", 'Any CSS track, including functions.'],
   ["['auto', 120, '*']", 'The same tracks as a list.'],
   ['3', 'A number creates that many equal columns or rows.'],
+  ["'repeat(auto-fill, minmax(10rem, 1fr))'", 'As many columns as fit, each at least that wide.'],
 ];
 
 const STACK_PROPS = [
@@ -224,6 +226,12 @@ import { Stack, Grid, Panel, GroupBox, DockPanel, SplitContainer, type LayoutSpa
         </Example>
         <Example title="Fixed and flexible tracks" files={code('GridTracks.tsx')}>
           <GridTracks />
+        </Example>
+        <p>
+          <Rich text="A `columnSpan` is never more than the columns there are, so one that spans two takes the whole row of a grid of one column. More columns are made as needed only when `columns` is not given, with `autoColumns`, or with a `flow` by column." />
+        </p>
+        <Example title="As many columns as fit" files={code('FitColumns.tsx')} stack>
+          <FitColumns />
         </Example>
       </Section>
 

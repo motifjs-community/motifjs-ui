@@ -4,7 +4,7 @@ import { mountHost, tick } from '../../../tests/helpers';
 import { Button } from '../button/Button';
 import { TextBox } from '../textbox/TextBox';
 import { Grid } from './Grid';
-import { trackList } from './track-list';
+import { trackCount, trackList } from './track-list';
 
 let hosts: Component[] = [];
 
@@ -27,6 +27,15 @@ describe('trackList', () => {
     expect(trackList(['auto', 120, '*'])).toBe('auto 120px 1fr');
     expect(trackList(3)).toBe('repeat(3, minmax(0, 1fr))');
     expect(trackList(undefined)).toBe('');
+  });
+
+  it('counts the tracks of a list', () => {
+    expect(trackCount('auto minmax(100px, 1fr) 120px')).toBe(3);
+    expect(trackCount('repeat(3, minmax(0, 1fr))')).toBe(3);
+    expect(trackCount('[full start] 1fr repeat(2, [a] 1fr 2fr) [end]')).toBe(5);
+    // As many as fit, and what the text does not say.
+    expect(trackCount('10rem repeat(auto-fill, minmax(10rem, 1fr))')).toBe(0);
+    for (const text of ['', 'none', 'subgrid', 'var(--tracks)', 'repeat(var(--n), 1fr)']) expect(trackCount(text)).toBe(Infinity);
   });
 });
 
@@ -95,5 +104,36 @@ describe('Grid', () => {
     expect(grid.cellOf(late)).toEqual({ row: 4, column: 2, columnSpan: 2 });
     grid.columns = undefined;
     expect(grid.element.style.gridTemplateColumns).toBe('');
+  });
+
+  it('spans no more columns than there are, but where more are made as needed', () => {
+    const grid = new Grid({ columns: 3 });
+    page(grid);
+    const add = (cell: Record<string, unknown>) => {
+      const child = new Button({ text: 'Cell', ...cell });
+      grid.controls.add(child);
+      return () => child.element.style.gridColumnEnd;
+    };
+    const wide = add({ columnSpan: 2 });
+    const all = add({ columnSpan: 4 });
+    const second = add({ column: 2, columnSpan: 3 });
+    const last = add({ column: '-1', columnSpan: 2 });
+    const spans = () => [wide(), all(), second(), last()];
+    expect(spans()).toEqual(['span 2', 'span 3', 'span 2', 'span 2']);
+    grid.columns = 1;
+    // Past the columns there are, a place asks for more of them.
+    expect(spans()).toEqual(['', '', 'span 3', 'span 2']);
+    grid.columns = 'auto 1fr';
+    expect(spans()).toEqual(['span 2', 'span 2', '', 'span 2']);
+    const wanted = ['span 2', 'span 4', 'span 3', 'span 2'];
+    grid.autoColumns = '1fr';
+    expect(spans()).toEqual(wanted);
+    grid.autoColumns = undefined;
+    grid.flow = 'column';
+    expect(spans()).toEqual(wanted);
+    grid.flow = 'row';
+    expect(spans()).toEqual(['span 2', 'span 2', '', 'span 2']);
+    grid.columns = undefined;
+    expect(spans()).toEqual(wanted);
   });
 });
