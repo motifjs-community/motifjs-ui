@@ -1,4 +1,5 @@
 /** Real-browser checks of the TabDocumentManager's Tabs and Menus and keys pages. */
+import { framesDrawn } from '../frames.mjs';
 import { useTheme } from '../theme.mjs';
 
 export default async function ({ page, base, check, axeSource, box }) {
@@ -76,6 +77,7 @@ export default async function ({ page, base, check, axeSource, box }) {
   check('the back button scrolls the strip', (await row.evaluate((r) => r.scrollLeft)) < before);
   await sizing.getByRole('radio', { name: 'Fixed' }).check();
   await page.waitForTimeout(100);
+  await framesDrawn(page);
   const widths = await sDocs.locator('[role="tab"]').evaluateAll((tabs) => tabs.map((t) => Math.round(t.getBoundingClientRect().width)));
   check('fixed: every tab the same width', new Set(widths).size === 1, widths.join(','));
   await sizing.getByRole('radio', { name: 'Fit' }).check();

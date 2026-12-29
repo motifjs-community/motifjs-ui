@@ -1,7 +1,7 @@
 /** Real-browser checks of the TabDocumentManager page. */
 import { useTheme } from '../theme.mjs';
 
-export default async function ({ page, base, check, axeSource, box }) {
+export default async function ({ page, base, check, axeSource, box, boxes }) {
   await page.goto(base + 'tabdocs', { waitUntil: 'load' });
   await page.evaluate(() => document.documentElement.removeAttribute('data-density'));
   const selected = (scope) => scope.locator('[role="tab"][aria-selected="true"] .mx-tabdocs__title').allTextContents();
@@ -25,7 +25,7 @@ export default async function ({ page, base, check, axeSource, box }) {
   await code.getByRole('button', { name: 'Split right' }).first().click();
   const groups = docs.locator('.mx-tabdocs__group');
   check('Split right opens a second group with the active document', (await groups.count()) === 2 && JSON.stringify(await names(groups.nth(1))) === '["Page 3"]');
-  const [g1, g2] = [await box(groups.nth(0)), await box(groups.nth(1))];
+  const [g1, g2] = await boxes(groups.nth(0), groups.nth(1));
   check('the two groups share the width', Math.abs(g1.width - g2.width) <= 2 && g2.left > g1.right - 1, `${g1.width} / ${g2.width}`);
   const sash = docs.getByRole('separator');
   check('the splitter is a separator with a value', (await sash.getAttribute('aria-valuenow')) === '50' && (await sash.getAttribute('aria-orientation')) === 'vertical');

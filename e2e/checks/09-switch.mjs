@@ -1,5 +1,5 @@
 /** Real-browser checks of the switch page. */
-export default async function ({ page, base, check, axeSource, box }) {
+export default async function ({ page, base, check, axeSource, box, boxes }) {
   await page.goto(base + 'switch', { waitUntil: 'load' });
   await page.evaluate(() => document.documentElement.removeAttribute('data-density'));
   const ways = page.locator('section[aria-labelledby="ways"]');
@@ -31,11 +31,11 @@ export default async function ({ page, base, check, axeSource, box }) {
   const sync = texts.getByRole('switch', { name: 'Sync' });
   const syncField = texts.locator('.sw-sync');
   const off = syncField.locator('.mx-switch__off');
-  const [inTrack, offInside] = [await box(sync), await box(off)];
+  const [inTrack, offInside] = await boxes(sync, off);
   check('inside, the text is drawn in the track', offInside.left > inTrack.left && offInside.right < inTrack.right);
   check('the text is hidden from screen readers', (await syncField.locator('.mx-switch__text').getAttribute('aria-hidden')) === 'true');
   await texts.getByRole('button', { name: 'beside', exact: true }).click();
-  const [besideTrack, offBeside] = [await box(sync), await box(off)];
+  const [besideTrack, offBeside] = await boxes(sync, off);
   check('beside, it follows the track', offBeside.left >= besideTrack.right);
   await sync.click();
   check('the on text takes the place of the off text', (await syncField.locator('.mx-switch__on').isVisible()) && !(await off.isVisible()));
@@ -65,7 +65,7 @@ export default async function ({ page, base, check, axeSource, box }) {
   await page.waitForTimeout(400);
   const caption = page.locator('section[aria-labelledby="caption"]');
   const updates = caption.getByRole('switch', { name: 'Automatic updates' });
-  const [rtlTrack, rtlThumb] = [await box(updates), await box(caption.locator('.mx-switch__thumb').first())];
+  const [rtlTrack, rtlThumb] = await boxes(updates, caption.locator('.mx-switch__thumb').first());
   check('right to left, an on thumb sits at the left end', rtlThumb.left - rtlTrack.left < rtlTrack.right - rtlThumb.right);
   const rtlLabel = await box(caption.locator('.mx-field__label').first());
   check('…and a caption at the start is on the right', rtlLabel.left >= rtlTrack.right);

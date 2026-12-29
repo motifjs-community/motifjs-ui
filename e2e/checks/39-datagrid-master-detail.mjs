@@ -1,5 +1,5 @@
 /** Real-browser checks of the datagrid's master-detail rows: opening by click and by keys, the nested grid loading its rows, the rows below moved by the details' height, and in the same frame when what they hold grows or shrinks, Tab into the details and back, tabs that make the row grow, a long list with several open details scrolled at frame rate, and axe. */
-import { framesText, missedAfter, screenFrame } from '../frames.mjs';
+import { framesDrawn, framesText, missedAfter, screenFrame } from '../frames.mjs';
 
 export default async function ({ page, base, check, speed, axeSource }) {
   await page.goto(base + 'datagrid/master-detail', { waitUntil: 'load' });
@@ -99,6 +99,7 @@ export default async function ({ page, base, check, speed, axeSource }) {
   // Sideways the details stay where they are.
   await page.locator(`${master} > .mx-data-grid__main > .mx-data-grid__viewport`).evaluate((el) => (el.scrollLeft = 200));
   await page.waitForTimeout(100);
+  await framesDrawn(page);
   const sideways = await box(page.locator(detailRows(master)).first());
   await page.locator(`${master} > .mx-data-grid__main > .mx-data-grid__viewport`).evaluate((el) => (el.scrollLeft = 0));
   check('datagrid master-detail: the details do not scroll sideways with the columns', Math.abs(sideways.left - detailBox.left) < 2, `${detailBox.left} → ${sideways.left}`);

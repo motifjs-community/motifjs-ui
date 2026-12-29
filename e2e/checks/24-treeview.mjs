@@ -1,7 +1,7 @@
 /** Real-browser checks of the tree view page. */
 import { useTheme } from '../theme.mjs';
 
-export default async function ({ page, base, check, axeSource, box }) {
+export default async function ({ page, base, check, axeSource, boxes }) {
   await page.goto(base + 'treeview', { waitUntil: 'load' });
   await page.evaluate(() => document.documentElement.removeAttribute('data-density'));
   const item = (tree, name) => tree.getByRole('treeitem', { name, exact: true });
@@ -27,7 +27,7 @@ export default async function ({ page, base, check, axeSource, box }) {
   await page.keyboard.press('p');
   check('a letter jumps to the next row with it', await focused(item(ways, 'package.json')));
   const textOf = (name) => item(ways, name).locator(':scope > .mx-tree-view__row > .mx-tree-view__text');
-  const [srcRow, appRow] = [await box(textOf('src')), await box(textOf('main.ts'))];
+  const [srcRow, appRow] = await boxes(textOf('src'), textOf('main.ts'));
   check('a child row is indented', appRow.left - srcRow.left > 10, `${appRow.left - srcRow.left}px`);
   check('the focus ring shows on the row for the keyboard', await item(ways, 'package.json').locator(':scope > .mx-tree-view__row').evaluate((el) => getComputedStyle(el).outlineStyle === 'solid'));
   await page.getByRole('button', { name: 'Add a product programmatically' }).click();
@@ -93,7 +93,7 @@ export default async function ({ page, base, check, axeSource, box }) {
   const rtlOpen = (await item(ways, 'docs').getAttribute('aria-expanded')) === 'true';
   await page.keyboard.press('ArrowRight');
   check('right to left, Left opens and Right closes', rtlOpen && (await item(ways, 'docs').getAttribute('aria-expanded')) === 'false');
-  const [parentText, childText] = [await box(textOf('src')), await box(textOf('main.ts'))];
+  const [parentText, childText] = await boxes(textOf('src'), textOf('main.ts'));
   check('right to left, children are indented from the right', parentText.right - childText.right > 10, `${parentText.right - childText.right}px`);
   await page.evaluate(() => document.documentElement.removeAttribute('dir'));
 }

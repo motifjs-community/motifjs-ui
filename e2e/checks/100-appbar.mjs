@@ -1,3 +1,4 @@
+import { framesDrawn } from '../frames.mjs';
 import { designLanguages, designLanguageThemes } from '../languages.mjs';
 import { coloursSettled } from '../theme.mjs';
 
@@ -72,6 +73,7 @@ export default async function ({ page, base, check, axeSource }) {
     await box.scrollIntoViewIfNeeded();
     await box.evaluate(el => (el.scrollTop = 200));
     await page.waitForTimeout(120);
+    await framesDrawn(page);
     check('lift: the bar is raised while scrolled', await scrolling.evaluate(el => el.hasAttribute('data-lifted')));
     check('sticky: the bar stays at the top of the box', Math.abs(await box.evaluate(el => el.querySelector('.ab-scrolling').getBoundingClientRect().top - el.getBoundingClientRect().top)) <= 1.5);
     await page.getByRole('radio', { name: 'Hide' }).or(page.getByRole('button', { name: 'Hide', exact: true })).first().click();
@@ -81,6 +83,7 @@ export default async function ({ page, base, check, axeSource }) {
     check('hide: scrolling down moves the bar away', await scrolling.evaluate(el => el.hasAttribute('data-hidden')));
     await box.evaluate(el => (el.scrollTop = 400));
     await page.waitForTimeout(120);
+    await framesDrawn(page);
     check('hide: scrolling up brings it back', !(await scrolling.evaluate(el => el.hasAttribute('data-hidden'))));
 
     // Under the page's own top bar: a bar that sticks in a box must not rise above what the page keeps on top.

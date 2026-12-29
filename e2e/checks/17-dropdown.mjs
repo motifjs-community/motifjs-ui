@@ -1,5 +1,5 @@
 /** Real-browser checks of the DropDown page. */
-export default async function ({ page, base, check, axeSource, box }) {
+export default async function ({ page, base, check, axeSource, boxes }) {
   await page.goto(base + 'dropdown', { waitUntil: 'load' });
   const ways = page.locator('section[aria-labelledby="ways"]');
   const city = ways.getByRole('combobox', { name: 'City' });
@@ -7,7 +7,7 @@ export default async function ({ page, base, check, axeSource, box }) {
   await city.click();
   const list = page.locator('.mx-popup:popover-open [role="listbox"]');
   check('a press opens the list in the top layer', (await list.count()) === 1 && (await city.getAttribute('aria-expanded')) === 'true');
-  const [field, popup] = [await box(city.locator('xpath=..')), await box(page.locator('.mx-popup:popover-open'))];
+  const [field, popup] = await boxes(city.locator('xpath=..'), page.locator('.mx-popup:popover-open'));
   check('…below the field and as wide as it', popup.top >= field.bottom && Math.abs(popup.width - field.width) < 2, JSON.stringify([field.bottom, popup.top, field.width, popup.width]));
   check('…on the chosen option', (await page.locator('.mx-popup:popover-open [role="option"][data-active]').textContent()) === 'İzmir');
   await page.keyboard.press('ArrowDown');

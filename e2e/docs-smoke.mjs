@@ -116,6 +116,15 @@ let passed = 0;
 const failures = [];
 const slower = [];
 
+/**
+ * The boxes of several elements at one moment, to compare where they are. Read one after another they are of different
+ * moments: Chrome scrolls smoothly to what the keyboard focuses, and the page may move between two reads.
+ */
+const boxes = async (...locs) => {
+  const handles = await Promise.all(locs.map((loc) => loc.elementHandle()));
+  return handles[0].evaluate((_, els) => els.map((el) => el.getBoundingClientRect().toJSON()), handles);
+};
+
 /** Runs one part in a page of its own (its own storage, clock and scripts) and prints what it found together. */
 async function run(browser, name, part) {
   const lines = [];
@@ -142,7 +151,7 @@ async function run(browser, name, part) {
   const started = Date.now();
   try {
     if (slow > 1) await (await page.context().newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: slow });
-    await part({ page, base, check, speed, slow, axeSource, box: (loc) => loc.evaluate((el) => el.getBoundingClientRect().toJSON()) });
+    await part({ page, base, check, speed, slow, axeSource, box: (loc) => loc.evaluate((el) => el.getBoundingClientRect().toJSON()), boxes });
   } catch (e) {
     check('ran to the end', false, String(e).slice(0, 600));
   }

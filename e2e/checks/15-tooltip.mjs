@@ -1,5 +1,7 @@
 /** Real-browser checks of the tooltip page. */
-export default async function ({ page, base, check, axeSource, box }) {
+import { framesDrawn } from '../frames.mjs';
+
+export default async function ({ page, base, check, axeSource, boxes }) {
   await page.goto(base + 'tooltip', { waitUntil: 'load' });
   const open = page.locator('.mx-tooltip:popover-open');
   const openCount = () => open.count();
@@ -15,7 +17,7 @@ export default async function ({ page, base, check, axeSource, box }) {
   check('nothing shows before the delay', (await openCount()) === 0);
   await page.waitForTimeout(450);
   check('hovering shows the tooltip after the delay', (await openCount()) === 1 && (await open.textContent()) === 'Save the file (Ctrl+S)');
-  const [tipBox, saveBox] = [await box(open), await box(save)];
+  const [tipBox, saveBox] = await boxes(open, save);
   check('it sits above its target, centered', tipBox.bottom <= saveBox.top && Math.abs(tipBox.left + tipBox.width / 2 - (saveBox.left + saveBox.width / 2)) < 2, JSON.stringify({ tip: tipBox.bottom, target: saveBox.top }));
   const id = await open.getAttribute('id');
   check('the target is described by it while it shows', (await save.getAttribute('aria-describedby')) === id && (await open.getAttribute('role')) === 'tooltip');
@@ -59,7 +61,7 @@ export default async function ({ page, base, check, axeSource, box }) {
   check('on a TextBox, its input is described while the tooltip shows', (await openCount()) === 1 && ((await field.getByLabel('Email').getAttribute('aria-describedby')) ?? '').split(' ').includes(fieldTip));
   // Measured once its entry animation has ended: while it slides in, it is not where it lands.
   await open.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished.catch(() => undefined))));
-  const [fieldBox, inputBox] = [await box(open), await box(field.locator('.mx-field'))];
+  const [fieldBox, inputBox] = await boxes(open, field.locator('.mx-field'));
   check('placement end puts it after the field', fieldBox.left >= inputBox.right - 1);
   await page.keyboard.press('Escape');
   await page.locator('body').click({ position: { x: 5, y: 890 } });
@@ -69,12 +71,13 @@ export default async function ({ page, base, check, axeSource, box }) {
   const target = placement.getByRole('button', { name: 'Hover or focus me' });
   await target.hover();
   await page.waitForTimeout(700);
-  const [below, targetBox] = [await box(open), await box(target)];
+  const [below, targetBox] = await boxes(open, target);
   check('placement bottom puts it below', (await open.getAttribute('data-side')) === 'bottom' && below.top >= targetBox.bottom, `${await open.textContent()}`);
   await away();
   await placement.getByRole('button', { name: 'top', exact: true }).click();
   await target.evaluate((el) => window.scrollBy({ top: el.getBoundingClientRect().top - 4, behavior: 'instant' }));
   await page.waitForTimeout(100);
+  await framesDrawn(page);
   await page.keyboard.press('Shift');
   await target.focus();
   check('with no room above it opens below', (await openCount()) === 1 && (await open.getAttribute('data-side')) === 'bottom');
@@ -87,7 +90,7 @@ export default async function ({ page, base, check, axeSource, box }) {
   await target.scrollIntoViewIfNeeded();
   await target.hover();
   await page.waitForTimeout(700);
-  const [rtlTip, rtlTarget] = [await box(open), await box(target)];
+  const [rtlTip, rtlTarget] = await boxes(open, target);
   check('end is to the left in a right-to-left page', rtlTip.right <= rtlTarget.left + 1);
   await page.evaluate(() => document.documentElement.removeAttribute('dir'));
   await away();
@@ -107,6 +110,7 @@ export default async function ({ page, base, check, axeSource, box }) {
   // Text that grows while it shows places it again: the side with room.
   await save.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 60));
   await page.waitForTimeout(200);
+  await framesDrawn(page);
   await save.hover();
   await page.waitForTimeout(900);
   const sideOf = () => open.evaluate((el) => el.dataset.side);

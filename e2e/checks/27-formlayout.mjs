@@ -1,10 +1,10 @@
 /** Real-browser checks of the FormLayout page. */
-export default async function ({ page, base, check, axeSource, box }) {
+export default async function ({ page, base, check, axeSource, boxes }) {
   await page.goto(base + 'formlayout', { waitUntil: 'load' });
   const card = page.locator('section[aria-labelledby="form"]');
   const name = card.getByLabel(/^Name/);
   const email = card.getByLabel(/^Email/);
-  const [a, b] = [await box(name), await box(email)];
+  const [a, b] = await boxes(name, email);
   check('two columns: name and email side by side', Math.abs(a.top - b.top) < 2 && b.left > a.right);
   await name.fill('Grace Hopper');
   check('an editor writes to the object', (await page.locator('.fl-data').textContent()).startsWith('Grace Hopper'));

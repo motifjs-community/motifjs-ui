@@ -16,6 +16,21 @@ export function screenFrame(page) {
   );
 }
 
+/**
+ * Waits until the page drew `count` more frames. What follows a scroll is in its place by the second one, however long a
+ * frame takes: a fixed time is long enough on one machine and too short on a busy one.
+ */
+export function framesDrawn(page, count = 3) {
+  return page.evaluate(
+    (n) =>
+      new Promise((done) => {
+        const tick = () => (n-- > 0 ? requestAnimationFrame(tick) : setTimeout(done));
+        tick();
+      }),
+    count,
+  );
+}
+
 /** The longest a frame may take before it counts as missed, for a screen whose frame is `frameMs`. */
 export function missedAfter(frameMs) {
   return frameMs * 1.5;

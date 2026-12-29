@@ -1,4 +1,5 @@
 /** Real-browser checks of the TabDocumentManager's New windows page: a real `window.open` window, what moves into it and what works there. */
+import { framesDrawn } from '../frames.mjs';
 import { designLanguageThemes } from '../languages.mjs';
 import { coloursSettled, useTheme } from '../theme.mjs';
 
@@ -50,6 +51,7 @@ export default async function ({ page, base, check, axeSource, box }) {
   await page.waitForTimeout(150);
   await m.locator('.mx-data-grid__viewport').evaluate((el) => (el.scrollTop = 420));
   await page.waitForTimeout(150);
+  await framesDrawn(page);
   await m.getByRole('tab', { name: /^Customer/ }).click();
   let popup = await windowFrom(s.getByRole('button', { name: 'Move its group' }));
   check('the group moved into a new window: its tabs there, none left here', JSON.stringify(await titlesIn(popup)) === JSON.stringify(['Customer', 'Orders', 'Notes']) && (await titlesIn(m)).length === 0, JSON.stringify(await titlesIn(popup)));

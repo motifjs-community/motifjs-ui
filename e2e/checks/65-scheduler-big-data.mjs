@@ -4,6 +4,7 @@
  * rate while scrolling both ways and while dragging, and the elements built are measured against
  * limits; the keys reach the last row; axe.
  */
+import { framesDrawn } from '../frames.mjs';
 import { useTheme } from '../theme.mjs';
 
 export default async function ({ page, base, check, speed, axeSource }) {
@@ -148,6 +149,7 @@ export default async function ({ page, base, check, speed, axeSource }) {
   // The keys reach the last row: Ctrl + End brings it into view and focuses its last cell.
   await scroller.evaluate((el) => (el.scrollTop = 0));
   await page.waitForTimeout(200);
+  await framesDrawn(page);
   await t.locator('.mx-scheduler__line [data-cell]').first().click();
   // Where focus goes on the way: the cell is built only once the scroll is there, and a key pressed meanwhile acts on
   // what has focus.

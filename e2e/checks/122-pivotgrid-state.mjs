@@ -4,6 +4,7 @@
  * text and a table, no selection without `cellSelection`, the state kept under `layoutKey` over a reload and dropped
  * with `resetState()`, axe with a range in both themes.
  */
+import { framesDrawn } from '../frames.mjs';
 import { useTheme } from '../theme.mjs';
 
 export default async function ({ page, base, check, axeSource }) {
@@ -92,6 +93,7 @@ export default async function ({ page, base, check, axeSource }) {
   await page.getByRole('button', { name: 'None' }).click();
   await viewport.evaluate((v) => (v.scrollTop = 0));
   await page.waitForTimeout(200);
+  await framesDrawn(page);
   await sel.locator('.mx-pivot-grid__cell[aria-label]').first().click();
   check('pivotgrid selection: none without cellSelection', (await count()) === 0 && (await viewport.getAttribute('aria-multiselectable')) === null && (await sel.locator('.mx-pivot-grid__cell[aria-selected]').count()) === 0);
 

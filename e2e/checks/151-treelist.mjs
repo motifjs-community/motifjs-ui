@@ -1,5 +1,5 @@
 /** Real-browser checks of the tree list page. */
-import { framesText, missedAfter, screenFrame } from '../frames.mjs';
+import { framesDrawn, framesText, missedAfter, screenFrame } from '../frames.mjs';
 import { designLanguages } from '../languages.mjs';
 import { useTheme } from '../theme.mjs';
 
@@ -98,6 +98,7 @@ export default async function ({ page, base, check, speed, axeSource, box }) {
   check('a large tree draws only the rows on screen', drawn > 5 && drawn < 80, `${drawn} rows`);
   await large.locator('.mx-data-grid__viewport').evaluate((el) => (el.scrollTop = el.scrollHeight));
   await page.waitForTimeout(200);
+  await framesDrawn(page);
   check('the last row shows at the bottom', (await rowOf(large, 'Person 100.10.10').count()) === 1);
 
   // 111,000 rows: how long the tree takes to build, open and close, search, and scroll, and that the page holds as

@@ -12,7 +12,8 @@ export default async function ({ page, base, check, slow }) {
   const open = async (path, late) => {
     const context = await browser.newContext({ viewport: { width: 1100, height: 900 }, hasTouch: true, locale });
     const p = await context.newPage();
-    p.setDefaultTimeout(5000);
+    // The scheduler's page takes over two seconds to open on a processor four times slower, more beside other checks.
+    p.setDefaultTimeout(5000 * slow);
     if (late) {
       await p.addInitScript(() => {
         const own = window.setTimeout;

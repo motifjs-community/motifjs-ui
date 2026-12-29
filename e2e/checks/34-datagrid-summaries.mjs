@@ -1,6 +1,6 @@
 /** Real-browser checks of the datagrid's summaries: totals under their columns following a filter, the row of totals pinned under the rows and moving sideways, group summaries in group rows and footers, recalculating while editing, a server's summaries, axe and the frame rate of a grouped virtual list with footers. */
 
-import { framesText, missedAfter, screenFrame } from '../frames.mjs';
+import { framesDrawn, framesText, missedAfter, screenFrame } from '../frames.mjs';
 import { useTheme } from '../theme.mjs';
 
 export default async function ({ page, base, check, speed, axeSource, box }) {
@@ -34,6 +34,7 @@ export default async function ({ page, base, check, speed, axeSource, box }) {
   const vp = page.locator(`${local} .mx-data-grid__viewport`);
   await vp.evaluate((el) => (el.scrollTop = 2000));
   await page.waitForTimeout(150);
+  await framesDrawn(page);
   const pinned = await page.evaluate((s) => {
     const v = document.querySelector(`${s} .mx-data-grid__viewport`).getBoundingClientRect();
     const f = document.querySelector(`${s} .mx-data-grid__foot`).getBoundingClientRect();
@@ -41,6 +42,7 @@ export default async function ({ page, base, check, speed, axeSource, box }) {
   }, local);
   await vp.evaluate((el) => (el.scrollLeft = 200));
   await page.waitForTimeout(150);
+  await framesDrawn(page);
   const head = await box(page.locator(`${local} .mx-data-grid__header-cell[data-field="customer"]`));
   const foot = await box(page.locator(`${local} .mx-data-grid__total-row [data-field="customer"]`));
   const headAmount = await box(page.locator(`${local} .mx-data-grid__header-cell[data-field="amount"]`));

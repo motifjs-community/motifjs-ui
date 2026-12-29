@@ -1,3 +1,4 @@
+import { framesDrawn } from '../frames.mjs';
 import { firstOpenNearBottom, opensAbove } from '../popup-edge.mjs';
 
 /** Real-browser checks of the tagbox page. */
@@ -90,6 +91,7 @@ export default async function ({ page, base, check, axeSource }) {
     window.scrollBy(0, -100);
   });
   await page.waitForTimeout(200);
+  await framesDrawn(page);
   await skills.click();
   await open().waitFor();
   const gaps = [];

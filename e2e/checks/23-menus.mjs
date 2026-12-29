@@ -1,5 +1,5 @@
 /** Real-browser checks of the MenuBar overview and the ContextMenu page. */
-export default async function ({ page, base, check, axeSource, box }) {
+export default async function ({ page, base, check, axeSource, box, boxes }) {
   await page.goto(base + 'menus', { waitUntil: 'load' });
   await page.evaluate(() => document.documentElement.removeAttribute('data-density'));
   const bar = page.getByRole('menubar', { name: 'Main' });
@@ -30,7 +30,7 @@ export default async function ({ page, base, check, axeSource, box }) {
   await page.keyboard.press('ArrowRight');
   await still();
   const theme = page.getByRole('menuitem', { name: 'Theme' });
-  const [parent, sub] = [await box(theme), await box(page.locator('.mx-popup:popover-open').last())];
+  const [parent, sub] = await boxes(theme, page.locator('.mx-popup:popover-open').last());
   check('Right opens a submenu beside its item, focus inside', (await focused()) === 'Light' && sub.left >= parent.right - 1 && (await openMenus()) === 2);
   const firstRow = await box(page.locator('.mx-popup:popover-open').last().locator('[role^="menuitem"]').first());
   // Level with the item, unless the window's bottom pushed it up.
@@ -61,7 +61,7 @@ export default async function ({ page, base, check, axeSource, box }) {
   await page.getByRole('menuitem', { name: 'Open recent' }).hover();
   for (let i = 0; i < 60 && (await openMenus()) !== 2; i++) await page.waitForTimeout(50);
   check('resting on an item with a submenu opens it', (await openMenus()) === 2);
-  const [recentRow, recentFirst] = [await box(page.getByRole('menuitem', { name: 'Open recent' })), await box(page.locator('.mx-popup:popover-open').last().locator('[role^="menuitem"]').first())];
+  const [recentRow, recentFirst] = await boxes(page.getByRole('menuitem', { name: 'Open recent' }), page.locator('.mx-popup:popover-open').last().locator('[role^="menuitem"]').first());
   check('…with its first row level with the item, not its frame', Math.abs(recentFirst.top - recentRow.top) <= 0.5, `${recentFirst.top} vs ${recentRow.top}`);
   await page.getByRole('menuitem', { name: 'notes.md' }).click();
   check('a click in the submenu runs it and closes everything', (await log.textContent()) === 'Open notes.md' && (await openMenus()) === 0);

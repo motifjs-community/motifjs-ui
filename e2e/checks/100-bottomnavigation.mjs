@@ -1,3 +1,4 @@
+import { framesDrawn } from '../frames.mjs';
 import { designLanguages, designLanguageThemes } from '../languages.mjs';
 import { coloursSettled } from '../theme.mjs';
 
@@ -84,6 +85,7 @@ export default async function ({ page, base, check, axeSource }) {
     check('scrolling down moves the bar away', await scroll.evaluate(el => el.hasAttribute('data-hidden')));
     await screen.evaluate(el => (el.scrollTop = 100));
     await page.waitForTimeout(120);
+    await framesDrawn(page);
     check('scrolling up brings it back', !(await scroll.evaluate(el => el.hasAttribute('data-hidden'))));
 
     // Under the page's own top bar: a bar that sticks in a box must not rise above what the page keeps on top.

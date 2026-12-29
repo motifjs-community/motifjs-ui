@@ -1,4 +1,6 @@
 /** Real-browser checks of the data layer pages: their head names the data package, and their examples work. */
+import { framesDrawn } from '../frames.mjs';
+
 export default async function ({ page, base, check }) {
   // The overview: a data source over an ArrayAdapter feeding a grid, searched, with a row added through the adapter.
   await page.goto(base + 'data-layer', { waitUntil: 'load' });
@@ -219,6 +221,7 @@ export default async function ({ page, base, check }) {
   for (let i = 0; i < 6; i++) {
     await viewport.evaluate((v) => (v.scrollTop += 1500));
     await page.waitForTimeout(150);
+    await framesDrawn(page);
   }
   await settle((n) => Number(/answered (\d+) request/.exec(document.querySelector('.dl-pivot-asked')?.textContent ?? '')?.[1]) > n, askedFirst);
   const askedAfter = await askedCount();

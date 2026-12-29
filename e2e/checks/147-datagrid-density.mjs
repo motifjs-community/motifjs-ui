@@ -5,6 +5,8 @@
  */
 const ROWS = { fluent: 32, material: 36, lilac: 28, lounge: 28, tactile: 28 };
 
+import { framesDrawn } from '../frames.mjs';
+
 export default async function ({ page, base, check, axeSource }) {
   try {
     for (const [language, height] of Object.entries(ROWS)) {
@@ -36,6 +38,7 @@ export default async function ({ page, base, check, axeSource }) {
       check(`${language}: the last row scrolls into view whole`, !!last && last.index === last.count && last.bottom <= last.viewport, JSON.stringify(last));
       await viewport.evaluate((v) => (v.scrollTop = 0));
       await page.waitForTimeout(200);
+      await framesDrawn(page);
 
       // An editor in a cell stays inside its row.
       const cell = grid.locator('.mx-data-grid__body .mx-data-grid__row[aria-rowindex="3"] [data-field="customer"]');

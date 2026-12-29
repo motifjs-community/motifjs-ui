@@ -1,5 +1,5 @@
 /** Real-browser checks of the ProgressBar and Spinner page. */
-export default async function ({ page, base, check, axeSource, box }) {
+export default async function ({ page, base, check, axeSource, box, boxes }) {
   await page.goto(base + 'progress', { waitUntil: 'load' });
 
   const ways = page.locator('section[aria-labelledby="ways"]');
@@ -11,7 +11,7 @@ export default async function ({ page, base, check, axeSource, box }) {
   check('the value grows while the work runs', midway > 0 && midway < 100, String(midway));
   await page.waitForFunction(() => document.querySelector('.mx-progress')?.getAttribute('aria-valuenow') === '100', null, { timeout: 4000 });
   await page.waitForTimeout(300);
-  const [bar, track] = [await box(upload.locator('.mx-progress__bar')), await box(upload.locator('.mx-progress__track'))];
+  const [bar, track] = await boxes(upload.locator('.mx-progress__bar'), upload.locator('.mx-progress__track'));
   check('…up to the end, the bar filling the track', (await upload.locator('.mx-progress__value').textContent()) === '100%' && Math.abs(bar.width - track.width) < 0.5);
   await ways.getByRole('button', { name: 'Add a bar programmatically' }).click();
   check('a bar created with new is added', (await page.getByRole('progressbar', { name: 'Task 1' }).getAttribute('aria-valuenow')) === '25');
@@ -57,7 +57,7 @@ export default async function ({ page, base, check, axeSource, box }) {
   await load.focus();
   await page.keyboard.press('Enter');
   const layer = cover.getByRole('progressbar', { name: 'Loading orders' });
-  const [panelBox, layerBox] = [await box(cover.locator('.pr-panel')), await box(layer)];
+  const [panelBox, layerBox] = await boxes(cover.locator('.pr-panel'), layer);
   check('the spinner covers the panel inside its border', Math.abs(panelBox.width - layerBox.width) <= 2 && Math.abs(panelBox.height - layerBox.height) <= 2, `${panelBox.width}x${panelBox.height} vs ${layerBox.width}x${layerBox.height}`);
   check('focus waits on the spinner', await layer.evaluate((el) => document.activeElement === el));
   check('the panel is busy and what is under the spinner is inert', (await cover.locator('.pr-panel').getAttribute('aria-busy')) === 'true' && (await cover.locator('input').evaluate((el) => !!el.closest('[inert]'))));

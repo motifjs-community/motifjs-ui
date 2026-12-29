@@ -1,5 +1,5 @@
 /** Real-browser checks of the card page. */
-export default async function ({ page, base, check, axeSource }) {
+export default async function ({ page, base, check, axeSource, boxes }) {
   await page.goto(base + 'card', { waitUntil: 'load' });
   const ways = page.locator('section[aria-labelledby="ways"]');
   const card = ways.getByRole('group', { name: 'Ada Lovelace' });
@@ -29,7 +29,7 @@ export default async function ({ page, base, check, axeSource }) {
   });
   check('a picture runs to the edges and the padding is even', fit.edge < 0.5 && fit.pads === 1, JSON.stringify(fit));
   const side = page.locator('section[aria-labelledby="media"] .mx-card[data-orientation="horizontal"]');
-  const [c, m] = [await side.boundingBox(), await side.locator('.mx-card__media').boundingBox()];
+  const [c, m] = await boxes(side, side.locator('.mx-card__media'));
   check('standing at the start, the picture is as tall as the card', Math.abs(m.height - (c.height - 2)) < 1, JSON.stringify({ c, m }));
 
   // Clickable: Enter presses it.

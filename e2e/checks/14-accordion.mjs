@@ -1,5 +1,5 @@
 /** Real-browser checks of the accordion page. */
-export default async function ({ page, base, check, axeSource, box }) {
+export default async function ({ page, base, check, axeSource, boxes }) {
   await page.goto(base + 'accordion', { waitUntil: 'load' });
   await page.evaluate(() => document.documentElement.removeAttribute('data-density'));
 
@@ -17,7 +17,7 @@ export default async function ({ page, base, check, axeSource, box }) {
     const el = document.querySelector('.acc-ways input');
     return !el.checkVisibility({ visibilityProperty: true });
   })));
-  const [closedBox, headerBox] = [await box(ways.locator('.mx-accordion__region').first()), await box(shipping)];
+  const [closedBox, headerBox] = await boxes(ways.locator('.mx-accordion__region').first(), shipping);
   check('a closed section takes no room', closedBox.height < 1, `${closedBox.height}px under a ${headerBox.height}px header`);
 
   await payment.focus();
@@ -72,7 +72,7 @@ export default async function ({ page, base, check, axeSource, box }) {
   const look = page.locator('section[aria-labelledby="look"]');
   await look.getByRole('button', { name: 'separated', exact: true }).click();
   const cards = look.locator('.acc-look').first().locator('.mx-accordion__item');
-  const [one, two] = [await box(cards.nth(0)), await box(cards.nth(1))];
+  const [one, two] = await boxes(cards.nth(0), cards.nth(1));
   check('separated items are cards with a gap between them', two.top - one.bottom > 2);
   check('headers are level 3 headings by default', (await look.locator('[role="heading"]').first().getAttribute('aria-level')) === '3');
 

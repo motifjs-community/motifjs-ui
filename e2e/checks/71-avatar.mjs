@@ -1,5 +1,5 @@
 /** Real-browser checks of the avatar page. */
-export default async function ({ page, base, check, axeSource }) {
+export default async function ({ page, base, check, axeSource, boxes }) {
   await page.goto(base + 'avatar', { waitUntil: 'load' });
   const ways = page.locator('section[aria-labelledby="ways"]');
   const person = ways.locator('.mx-avatar').first();
@@ -28,10 +28,10 @@ export default async function ({ page, base, check, axeSource }) {
   // The presence dot sits on the lower end corner; in RTL on the other one.
   const sizes = page.locator('section[aria-labelledby="sizes"] .mx-avatar').nth(2);
   const dot = sizes.locator('.mx-avatar__status');
-  const [a, d] = [await sizes.boundingBox(), await dot.boundingBox()];
+  const [a, d] = await boxes(sizes, dot);
   check('the presence dot sits on the lower end corner', Math.abs(d.x + d.width - (a.x + a.width)) < 0.5 && Math.abs(d.y + d.height - (a.y + a.height)) < 0.5, JSON.stringify({ a, d }));
   await page.evaluate(() => (document.documentElement.dir = 'rtl'));
-  const [ra, rd] = [await sizes.boundingBox(), await dot.boundingBox()];
+  const [ra, rd] = await boxes(sizes, dot);
   check('in RTL it moves to the other corner', Math.abs(rd.x - ra.x) < 0.5, JSON.stringify({ ra, rd }));
   await page.evaluate(() => (document.documentElement.dir = 'ltr'));
 
@@ -40,7 +40,7 @@ export default async function ({ page, base, check, axeSource }) {
   const shown = (group) => group.locator(':scope > .mx-avatar').evaluateAll((els) => els.filter((el) => getComputedStyle(el).display !== 'none').map((el) => el.textContent));
   check('max 3 of 5 shows three and +2', JSON.stringify(await shown(groups.nth(0))) === JSON.stringify(['AL', 'AT', 'GH', '+2']));
   check('a total of 42 with 3 given counts +39', (await shown(groups.nth(2))).at(-1) === '+39');
-  const [first, second] = [await groups.nth(0).locator('.mx-avatar').nth(0).boundingBox(), await groups.nth(0).locator('.mx-avatar').nth(1).boundingBox()];
+  const [first, second] = await boxes(groups.nth(0).locator('.mx-avatar').nth(0), groups.nth(0).locator('.mx-avatar').nth(1));
   check('stacked avatars go under each other', second.x < first.x + first.width);
 
   await page.addScriptTag({ content: axeSource });

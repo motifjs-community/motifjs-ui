@@ -1,5 +1,5 @@
 /** Real-browser checks of the checkbox page. */
-export default async function ({ page, base, check, axeSource, box }) {
+export default async function ({ page, base, check, axeSource, box, boxes }) {
   await page.goto(base + 'checkbox', { waitUntil: 'load' });
   await page.evaluate(() => document.documentElement.removeAttribute('data-density'));
   const ways = page.locator('section[aria-labelledby="ways"]');
@@ -83,13 +83,13 @@ export default async function ({ page, base, check, axeSource, box }) {
   await page.keyboard.press('Shift+Tab');
   await page.keyboard.press('Tab');
   check('focus by the keyboard shows the ring', await hidden.evaluate((el) => el.matches(':focus-visible') && getComputedStyle(el).outlineStyle !== 'none'));
-  const [labelEnd, boxEnd] = [await box(caption.locator('.mx-field__label').first()), await box(hidden)];
+  const [labelEnd, boxEnd] = await boxes(caption.locator('.mx-field__label').first(), hidden);
   check('the caption sits after the box', labelEnd.left >= boxEnd.right);
   await caption.getByRole('button', { name: 'start', exact: true }).click();
-  const [labelStart, boxStart] = [await box(caption.locator('.mx-field__label').first()), await box(hidden)];
+  const [labelStart, boxStart] = await boxes(caption.locator('.mx-field__label').first(), hidden);
   check('…or before it with labelPosition="start"', labelStart.right <= boxStart.left);
   await page.evaluate(() => (document.documentElement.dir = 'rtl'));
-  const [labelRtl, boxRtl] = [await box(caption.locator('.mx-field__label').first()), await box(hidden)];
+  const [labelRtl, boxRtl] = await boxes(caption.locator('.mx-field__label').first(), hidden);
   check('right to left, start is on the right', labelRtl.left >= boxRtl.right);
   await page.evaluate(() => (document.documentElement.dir = 'ltr'));
 }

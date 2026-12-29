@@ -1,3 +1,4 @@
+import { framesDrawn } from '../frames.mjs';
 import { designLanguages } from '../languages.mjs';
 import { sweepBox, sweepColours } from '../scheduler-ink-sweep.mjs';
 import { useTheme } from '../theme.mjs';
@@ -76,6 +77,7 @@ export default async function ({ page, base, check, axeSource, box }) {
     el.scrollLeft += 300;
   });
   await page.waitForTimeout(150);
+  await framesDrawn(page);
   const stuck = await scroller.evaluate((el) => {
     const r = el.getBoundingClientRect();
     const scale = el.querySelector('.mx-scheduler__scale').getBoundingClientRect();

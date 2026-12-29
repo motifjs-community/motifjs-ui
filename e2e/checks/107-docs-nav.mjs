@@ -1,4 +1,6 @@
 /** The side menu of the site: its groups start closed but for the page being read, and it keeps what the reader opened and how far they scrolled it. */
+import { framesDrawn } from '../frames.mjs';
+
 export default async function ({ page, base, check }) {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto(base + 'chart/pie', { waitUntil: 'load' });
@@ -15,6 +17,7 @@ export default async function ({ page, base, check }) {
     await page.getByRole('button', { name: 'Editors', exact: true }).click();
     await page.locator('.docs-sidebar').evaluate(el => (el.scrollTop = 150));
     await page.waitForTimeout(200);
+    await framesDrawn(page);
     await page.reload({ waitUntil: 'load' });
     await page.locator('.docs-sidebar__title').first().waitFor();
     await page.waitForTimeout(400);

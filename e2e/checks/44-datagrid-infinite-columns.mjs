@@ -1,5 +1,5 @@
 /** Real-browser checks of the datagrid's infinite mode and virtual columns: parts loading as the list nears its end over a slow server without a count, the mark and Retry, the end found from a short part, Ctrl+End; 200 columns × 100,000 rows with only the columns in view drawn, sideways and down at a measured frame rate, before (every column drawn) and after, keyboard into a column without cells, axe. */
-import { framesText, missedAfter, screenFrame } from '../frames.mjs';
+import { framesDrawn, framesText, missedAfter, screenFrame } from '../frames.mjs';
 
 export default async function ({ page, base, check, speed, axeSource }) {
   await page.goto(base + 'datagrid/scrolling', { waitUntil: 'load' });
@@ -86,6 +86,7 @@ export default async function ({ page, base, check, speed, axeSource }) {
   const height0 = await groupVp.evaluate((el) => el.scrollHeight);
   await groupVp.evaluate((el) => (el.scrollTop = el.scrollHeight));
   await page.waitForTimeout(200);
+  await framesDrawn(page);
   const height1 = await groupVp.evaluate((el) => el.scrollHeight);
   check('datagrid infinite: grouped rows in memory show part by part', height1 > height0 && height0 < 110 * 40, `${height0} → ${height1} px`);
 
@@ -157,7 +158,7 @@ export default async function ({ page, base, check, speed, axeSource }) {
 
   // The cells drawn sit under their headers, the band over its columns drawn.
   await cvp.evaluate((el) => (el.scrollLeft = 6000));
-  await page.waitForTimeout(200);
+  await framesDrawn(page);
   const lined = await page.evaluate((g) => {
     const rect = (el) => el.getBoundingClientRect();
     const heads = [...document.querySelectorAll(`${g} .mx-data-grid__row--header:not(.mx-data-grid__row--band) > [data-field]`)];
@@ -174,6 +175,7 @@ export default async function ({ page, base, check, speed, axeSource }) {
   // The keyboard reaches the last column: it gets its cells and scrolls into view.
   await cvp.evaluate((el) => (el.scrollLeft = 0));
   await page.waitForTimeout(100);
+  await framesDrawn(page);
   await page.locator(`${cols} .mx-data-grid__body [data-field="s1"]`).first().click();
   await page.keyboard.press('End');
   await page.waitForTimeout(150);

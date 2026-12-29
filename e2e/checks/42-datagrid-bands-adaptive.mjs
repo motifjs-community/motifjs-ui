@@ -1,5 +1,5 @@
 /** Real-browser checks of the datagrid's band headers and adaptive columns: bands over their columns, moving a column inside its band and not out of it, resizing a column under a band, axe with bands; narrowing the grid hides the low-priority columns, the "…" opens their values, widening shows them again. */
-import { framesText, missedAfter, screenFrame } from '../frames.mjs';
+import { framesDrawn, framesText, missedAfter, screenFrame } from '../frames.mjs';
 
 export default async function ({ page, base, check, speed, axeSource }) {
   await page.goto(base + 'datagrid/bands', { waitUntil: 'load' });
@@ -52,6 +52,7 @@ export default async function ({ page, base, check, speed, axeSource }) {
   const orderBox = await box(bandCell('order'));
   await viewport.evaluate((el, x) => (el.scrollLeft = x), Math.max(0, (orderBox.left + orderBox.right) / 2 - vpBox.left - 30));
   await page.waitForTimeout(100);
+  await framesDrawn(page);
   const from = await box(bandCell('payment'));
   const before = await box(bandCell('order'));
   // Held by its middle: its menu button stands on the side its title is not, the start in this band aligned to its end.
@@ -88,6 +89,7 @@ export default async function ({ page, base, check, speed, axeSource }) {
   const pinned = await box(bandCell('order'));
   await vp.evaluate((el) => (el.scrollLeft = 300));
   await page.waitForTimeout(100);
+  await framesDrawn(page);
   const pinnedAfter = await box(bandCell('order'));
   await vp.evaluate((el) => (el.scrollLeft = 0));
   await page.getByRole('button', { name: 'Pin “Order”' }).click();

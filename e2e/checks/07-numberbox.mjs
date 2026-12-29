@@ -1,5 +1,5 @@
 /** Real-browser checks of the numberbox page. */
-export default async function ({ page, base, check, axeSource, box }) {
+export default async function ({ page, base, check, axeSource, box, boxes }) {
   await page.goto(base + 'numberbox', { waitUntil: 'load' });
   await page.evaluate(() => document.documentElement.removeAttribute('data-density'));
 
@@ -38,10 +38,10 @@ export default async function ({ page, base, check, axeSource, box }) {
   await page.waitForFunction((el) => el.disabled, await up.elementHandle(), { timeout: 5000 }).catch(() => {});
   await page.mouse.up();
   check('holding it repeats up to max', (await seats.inputValue()) === '9' && (await up.isDisabled()));
-  const [upBox, fieldBox] = [await box(up), await box(spin.locator('.mx-field__box'))];
+  const [upBox, fieldBox] = await boxes(up, spin.locator('.mx-field__box'));
   check('stacked spin buttons sit inside the box', upBox.top >= fieldBox.top && upBox.bottom <= fieldBox.bottom && upBox.right <= fieldBox.right);
   await spin.getByRole('button', { name: 'inline', exact: true }).click();
-  const [minus, plus] = [await box(spin.getByRole('button', { name: 'Decrease' })), await box(spin.getByRole('button', { name: 'Increase' }))];
+  const [minus, plus] = await boxes(spin.getByRole('button', { name: 'Decrease' }), spin.getByRole('button', { name: 'Increase' }));
   check('inline spin buttons sit side by side', Math.abs(minus.top - plus.top) < 1 && minus.right <= plus.left);
 
   const format = page.locator('section[aria-labelledby="format"]');

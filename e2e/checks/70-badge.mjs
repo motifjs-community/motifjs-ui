@@ -1,5 +1,5 @@
 /** Real-browser checks of the badge page. */
-export default async function ({ page, base, check, axeSource }) {
+export default async function ({ page, base, check, axeSource, boxes }) {
   await page.goto(base + 'badge', { waitUntil: 'load' });
   const ways = page.locator('section[aria-labelledby="ways"]');
   const inbox = ways.locator('.mx-badge').first();
@@ -20,10 +20,10 @@ export default async function ({ page, base, check, axeSource }) {
   const corner = page.locator('section[aria-labelledby="corner"]');
   const button = corner.locator('.mx-button:has(> .mx-badge), .mx-button:has(.mx-badge)').first();
   const onIt = button.locator('.mx-badge');
-  const [b, d] = [await button.boundingBox(), await onIt.boundingBox()];
+  const [b, d] = await boxes(button, onIt);
   check('a badge on the top-end corner centres on it', Math.abs(d.x + d.width / 2 - (b.x + b.width)) < 1 && Math.abs(d.y + d.height / 2 - b.y) < 1, JSON.stringify({ b, d }));
   await page.evaluate(() => (document.documentElement.dir = 'rtl'));
-  const [rb, rd] = [await button.boundingBox(), await onIt.boundingBox()];
+  const [rb, rd] = await boxes(button, onIt);
   check('in RTL it moves to the other corner', Math.abs(rd.x + rd.width / 2 - rb.x) < 1, JSON.stringify({ rb, rd }));
   await page.evaluate(() => (document.documentElement.dir = 'ltr'));
 

@@ -1,5 +1,7 @@
 /** Real-browser checks of the button page. */
-export default async function ({ page, base, check, axeSource, box }) {
+import { framesDrawn } from '../frames.mjs';
+
+export default async function ({ page, base, check, axeSource, box, boxes }) {
   await page.goto(base + 'button', { waitUntil: 'load' });
   // The density switch above left the page compact, where the edge is as thin as the border.
   await page.evaluate(() => document.documentElement.removeAttribute('data-density'));
@@ -31,7 +33,7 @@ export default async function ({ page, base, check, axeSource, box }) {
   await file.click();
   const menuPopup = page.locator('.mx-popup:popover-open');
   check('the menu opens in the top layer', (await menuPopup.count()) === 1);
-  const [fileBox, popBox] = [await box(file), await box(menuPopup)];
+  const [fileBox, popBox] = await boxes(file, menuPopup);
   check(
     '…below the button, lined up with its start',
     popBox.top >= fileBox.bottom && popBox.top - fileBox.bottom < 10 && Math.abs(popBox.left - fileBox.left) < 2,
@@ -39,8 +41,8 @@ export default async function ({ page, base, check, axeSource, box }) {
   );
   check('…with focus on its first item', (await page.evaluate(() => document.activeElement?.textContent)) === 'New');
   await page.evaluate(() => window.scrollBy({ top: 40, behavior: 'instant' }));
-  await page.waitForTimeout(100);
-  const [fileScrolled, popScrolled] = [await box(file), await box(menuPopup)];
+  await framesDrawn(page);
+  const [fileScrolled, popScrolled] = await boxes(file, menuPopup);
   check(
     'it follows the button when the page scrolls',
     fileScrolled.top !== fileBox.top && Math.abs(popScrolled.top - fileScrolled.bottom - (popBox.top - fileBox.bottom)) < 1,
@@ -61,7 +63,7 @@ export default async function ({ page, base, check, axeSource, box }) {
   // Near the bottom of the window there is no room: it opens above.
   await file.evaluate((el) => el.scrollIntoView({ block: 'end', behavior: 'instant' }));
   await file.click();
-  const [lowFile, lowPop] = [await box(file), await box(menuPopup)];
+  const [lowFile, lowPop] = await boxes(file, menuPopup);
   check('with no room below it opens above', (await menuPopup.getAttribute('data-side')) === 'top' && lowPop.bottom <= lowFile.top, JSON.stringify([lowPop.bottom, lowFile.top]));
   await page.keyboard.press('Escape');
 

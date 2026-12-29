@@ -1,5 +1,5 @@
 /** Real-browser checks of the slider page. */
-export default async function ({ page, base, check, axeSource, box }) {
+export default async function ({ page, base, check, axeSource, box, boxes }) {
   await page.goto(base + 'slider', { waitUntil: 'load' });
   await page.evaluate(() => document.documentElement.removeAttribute('data-density'));
   const now = (loc) => loc.evaluate((el) => Number(el.getAttribute('aria-valuenow')));
@@ -58,7 +58,7 @@ export default async function ({ page, base, check, axeSource, box }) {
   await page.waitForTimeout(200);
   check('the value bubble shows while a key moves the thumb', (await bubble.evaluate((el) => getComputedStyle(el).visibility)) === 'visible' && (await bubble.textContent()) === '€380');
   // Over the knob it shows (the thumb is the larger touch target around it).
-  const [bb, eb] = [await box(bubble), await box(end.locator('.mx-slider__knob'))];
+  const [bb, eb] = await boxes(bubble, end.locator('.mx-slider__knob'));
   check('…centered over the thumb', Math.abs(bb.left + bb.width / 2 - (eb.left + eb.width / 2)) < 1.5 && bb.bottom <= eb.top);
 
   const ticks = page.locator('section[aria-labelledby="ticks"]');

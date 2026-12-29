@@ -1,6 +1,6 @@
 /** Real-browser checks of selecting by dragging: rows (plain, Ctrl, Shift, over the check boxes, past the bottom edge), cell ranges (a range, a Ctrl second range, Shift+click, the keys, past the side edge), copying a range, Delete in an editable grid, the bar's summary, the frame rate while drawing over 100,000 rows with no cell text written again, axe in light and dark. */
 
-import { framesText, missedAfter, screenFrame } from '../frames.mjs';
+import { framesDrawn, framesText, missedAfter, screenFrame } from '../frames.mjs';
 import { useTheme } from '../theme.mjs';
 
 export default async function ({ page, base, check, speed, axeSource }) {
@@ -170,6 +170,7 @@ export default async function ({ page, base, check, speed, axeSource }) {
     el.scrollLeft = 0;
   });
   await page.waitForTimeout(200);
+  await framesDrawn(page);
   const frameMs = await screenFrame(page);
   const p = await middle(bigGrid, 0, 's0');
   await page.mouse.move(p.x, p.y);

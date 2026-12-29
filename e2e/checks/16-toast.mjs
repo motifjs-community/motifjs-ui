@@ -1,7 +1,7 @@
 import { useTheme } from '../theme.mjs';
 
 /** Real-browser checks of the toast page. */
-export default async function ({ page, base, check, axeSource, box }) {
+export default async function ({ page, base, check, axeSource, box, boxes }) {
   await page.goto(base + 'toast', { waitUntil: 'load' });
   const region = page.getByRole('region', { name: 'Notifications', exact: true });
   const corner = page.locator('.mx-toaster__stack[data-position="bottom-end"] .mx-toast');
@@ -124,7 +124,7 @@ export default async function ({ page, base, check, axeSource, box }) {
   await closing.getByRole('button', { name: 'Add five' }).click();
   await page.waitForTimeout(400);
   check('Close all shows with three on the screen and two waiting', (await reportToasts.count()) === 3 && (await closeAll.count()) === 1);
-  const [plateBox, firstBox] = [await box(reports.locator('.mx-toaster__close-all')), await box(reportToasts.first())];
+  const [plateBox, firstBox] = await boxes(reports.locator('.mx-toaster__close-all'), reportToasts.first());
   check('it stands above the stack at the bottom, at its start', plateBox.bottom <= firstBox.top && Math.abs(plateBox.left - firstBox.left) < 1, JSON.stringify({ plateBox, firstBox }));
   const plate = await reports.locator('.mx-toaster__close-all').evaluate((el) => {
     const s = getComputedStyle(el);

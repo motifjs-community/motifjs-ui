@@ -1,5 +1,5 @@
 /** Real-browser checks of the tabs page. */
-export default async function ({ page, base, check, axeSource, box }) {
+export default async function ({ page, base, check, axeSource, boxes }) {
   await page.goto(base + 'tabs', { waitUntil: 'load' });
   await page.evaluate(() => document.documentElement.removeAttribute('data-density'));
 
@@ -67,7 +67,7 @@ export default async function ({ page, base, check, axeSource, box }) {
   const placement = page.locator('section[aria-labelledby="placement"]');
   await placement.getByRole('button', { name: 'start', exact: true }).click();
   const vertical = placement.getByRole('tablist', { name: 'Placement' });
-  const [list, panel] = [await box(vertical), await box(placement.locator('[role="tabpanel"]:not([hidden])'))];
+  const [list, panel] = await boxes(vertical, placement.locator('[role="tabpanel"]:not([hidden])'));
   check('start placement stacks the tabs beside the panel', (await vertical.getAttribute('aria-orientation')) === 'vertical' && list.right <= panel.left + 1);
   await vertical.getByRole('tab', { name: 'Profile' }).click();
   await page.keyboard.press('ArrowDown');

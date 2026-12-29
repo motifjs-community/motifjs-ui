@@ -1,4 +1,6 @@
 /** Real-browser checks of the datagrid's pinned new row: a row typed into it is in view once it is left, by the arrow, a click, a double click or focus going out; a double click comes to the row it was made on. */
+import { framesDrawn } from '../frames.mjs';
+
 export default async function pinnedNewRow({ page, base, check }) {
   await page.goto(base + 'datagrid/editing');
   await page.waitForTimeout(500);
@@ -33,6 +35,7 @@ export default async function pinnedNewRow({ page, base, check }) {
   const toEnd = async () => {
     await grid.locator('.mx-data-grid__viewport').evaluate((el) => (el.scrollTop = el.scrollHeight));
     await page.waitForTimeout(200);
+    await framesDrawn(page);
   };
 
   for (const name of ['Fill A', 'Fill B', 'Fill C']) {
@@ -75,6 +78,7 @@ export default async function pinnedNewRow({ page, base, check }) {
   // From the first rows, a click there does not take the view to the end.
   await grid.locator('.mx-data-grid__viewport').evaluate((el) => (el.scrollTop = 0));
   await page.waitForTimeout(200);
+  await framesDrawn(page);
   await type('Far away');
   await grid.locator('.mx-data-grid__body > .mx-data-grid__row[aria-rowindex="3"] [data-field="customer"]').click();
   await page.waitForTimeout(800);

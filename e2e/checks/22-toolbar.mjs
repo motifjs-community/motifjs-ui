@@ -1,5 +1,5 @@
 /** Real-browser checks of the toolbar page. */
-export default async function ({ page, base, check, axeSource, box }) {
+export default async function ({ page, base, check, axeSource, box, boxes }) {
   await page.goto(base + 'toolbar', { waitUntil: 'load' });
   await page.evaluate(() => document.documentElement.removeAttribute('data-density'));
   const ways = page.locator('section[aria-labelledby="ways"]');
@@ -92,8 +92,9 @@ export default async function ({ page, base, check, axeSource, box }) {
   const tools = look.getByRole('toolbar', { name: 'Tools' });
   await tools.getByRole('button', { name: 'Undo' }).focus();
   await page.keyboard.press('ArrowDown');
-  const [first, second] = [await box(tools.getByRole('button', { name: 'Undo' })), await box(tools.getByRole('button', { name: 'Redo' }))];
-  check('a vertical toolbar is a column moved with Down', (await focusedName()) === 'Redo' && second.top > first.top && Math.abs(second.left - first.left) < 1);
+  const [first, second] = await boxes(tools.getByRole('button', { name: 'Undo' }), tools.getByRole('button', { name: 'Redo' }));
+  const reached = await focusedName();
+  check('a vertical toolbar is a column moved with Down', reached === 'Redo' && second.top > first.top && Math.abs(second.left - first.left) < 1, JSON.stringify({ reached, first: [first.left, first.top], second: [second.left, second.top] }));
 
   // Sized by its items and alone in a column, whose height is set: what it shows, and what is left after the “more” button.
   const inColumn = (height) =>

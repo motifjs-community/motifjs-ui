@@ -1,5 +1,5 @@
 /** Real-browser checks of the layout page: Stack, Grid, Panel, GroupBox, DockPanel, SplitContainer. */
-export default async function ({ page, base, check, axeSource, box }) {
+export default async function ({ page, base, check, axeSource, box, boxes }) {
   await page.goto(base + 'layout', { waitUntil: 'load' });
   await page.evaluate(() => document.documentElement.removeAttribute('data-density'));
   const near = (a, b, d = 2) => Math.abs(a - b) <= d;
@@ -8,24 +8,24 @@ export default async function ({ page, base, check, axeSource, box }) {
   const ways = page.locator('section[aria-labelledby="ways"]');
   for (let i = 0; i < 3; i++) await ways.getByRole('button', { name: 'Add a button' }).click();
   const third = ways.getByRole('button', { name: 'Button 3' });
-  const [one, grown] = [await box(ways.getByRole('button', { name: 'Button 1' })), await box(third)];
+  const [one, grown] = await boxes(ways.getByRole('button', { name: 'Button 1' }), third);
   check('buttons added programmatically join the stack; one with grow takes the free space', grown.width > one.width * 2, `${one.width} vs ${grown.width}`);
   const coded = page.locator('.layout-coded');
-  const [from, subject] = [await box(coded.locator('.mx-field').nth(0)), await box(coded.locator('.mx-field').nth(2))];
+  const [from, subject] = await boxes(coded.locator('.mx-field').nth(0), coded.locator('.mx-field').nth(2));
   check('a Grid built with new places its children (columnSpan from the child props)', subject.width > from.width * 1.8 && subject.top > from.top);
 
   // Stack.
   const stackCard = page.locator('section[aria-labelledby="stack"]');
   const stack = page.locator('.layout-stack-demo');
   const tiles = stack.locator('.mx-panel');
-  let [a, b] = [await box(tiles.nth(0)), await box(tiles.nth(1))];
+  let [a, b] = await boxes(tiles.nth(0), tiles.nth(1));
   check('a horizontal Stack sets its children side by side', b.left > a.right - 1 && near(a.top + a.height / 2, b.top + b.height / 2, 3));
   await stackCard.getByRole('button', { name: 'vertical', exact: true }).click();
-  [a, b] = [await box(tiles.nth(0)), await box(tiles.nth(1))];
+  [a, b] = await boxes(tiles.nth(0), tiles.nth(1));
   check('…and one under the other when vertical', b.top >= a.bottom - 1 && near(a.left + a.width / 2, b.left + b.width / 2));
   await stackCard.getByRole('button', { name: 'horizontal', exact: true }).click();
   await stackCard.getByRole('button', { name: 'reverse', exact: true }).click();
-  [a, b] = [await box(tiles.nth(0)), await box(tiles.nth(1))];
+  [a, b] = await boxes(tiles.nth(0), tiles.nth(1));
   check('reverse lays them out from the other end', a.left > b.right - 1);
   await stackCard.getByRole('button', { name: 'reverse', exact: true }).click();
 
@@ -44,14 +44,14 @@ export default async function ({ page, base, check, axeSource, box }) {
   const gridCard = page.locator('section[aria-labelledby="grid"]');
   const form = page.locator('.layout-form');
   const field = (label) => form.locator('.mx-field').filter({ has: page.getByText(label, { exact: true }) });
-  let [first, last, street] = [await box(field('First name')), await box(field('Last name')), await box(field('Street'))];
+  let [first, last, street] = await boxes(field('First name'), field('Last name'), field('Street'));
   check('a Grid form: two fields per row, Street across both', near(first.top, last.top) && last.left > first.right && near(street.width, last.right - first.left, 2));
   await gridCard.getByRole('button', { name: '3 columns' }).click();
   const city = await box(field('City'));
-  [first, last] = [await box(field('First name')), await box(field('Last name'))];
+  [first, last] = await boxes(field('First name'), field('Last name'));
   check('changing columns reflows the form', near(first.top, last.top) && city.top > first.top && near(street.width, (await box(field('Street'))).width) === false);
   const tracks = page.locator('.layout-tracks .mx-panel');
-  const [fixedTrack, oneFr, twoFr] = [await box(tracks.nth(0)), await box(tracks.nth(1)), await box(tracks.nth(2))];
+  const [fixedTrack, oneFr, twoFr] = await boxes(tracks.nth(0), tracks.nth(1), tracks.nth(2));
   check("'120 * 2*' gives 120px, 1fr and 2fr", near(fixedTrack.width, 120, 1) && near(twoFr.width, oneFr.width * 2, 2), `${fixedTrack.width} ${oneFr.width} ${twoFr.width}`);
 
   // Panel.

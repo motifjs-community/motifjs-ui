@@ -1,4 +1,5 @@
 /** Real-browser checks of the TabDocumentManager's Drag and drop page: real mouse drags, a finger, the keys. */
+import { framesDrawn } from '../frames.mjs';
 import { useTheme } from '../theme.mjs';
 
 export default async function ({ page, base, check, speed, axeSource, box }) {
@@ -104,6 +105,7 @@ export default async function ({ page, base, check, speed, axeSource, box }) {
   // Held near the start, the strip scrolls there (by frames: as fast as the screen draws).
   for (let i = 0; i < 40 && (await strip.evaluate((el) => el.scrollLeft)) > 0; i++) await page.waitForTimeout(100);
   await page.waitForTimeout(150);
+  await framesDrawn(page);
   const insert = await marks(m);
   check('a mark shows where the tab goes, at the start of the strip it scrolled back to', !!insert.mark && Math.abs(insert.mark.x + insert.mark.width / 2 - row.x) <= 3 && insert.dragging === 'move', JSON.stringify(insert));
   check('a copy of the tab follows the pointer', (await page.locator('.mx-tabdocs__ghost').textContent())?.includes('router.ts'));

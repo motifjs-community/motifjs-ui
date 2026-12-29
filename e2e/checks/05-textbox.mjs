@@ -1,5 +1,5 @@
 /** Real-browser checks of the textbox page. */
-export default async function ({ page, base, check, axeSource, box }) {
+export default async function ({ page, base, check, axeSource, boxes }) {
   await page.goto(base + 'textbox', { waitUntil: 'load' });
   await page.evaluate(() => document.documentElement.removeAttribute('data-density'));
   const ways = page.locator('section[aria-labelledby="ways"]');
@@ -99,7 +99,7 @@ export default async function ({ page, base, check, axeSource, box }) {
   const upSize = await floating.locator('label').evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
   check('a floating label moves up and shrinks on focus', upSize < restSize, `${restSize} → ${upSize}`);
   await labelCard.getByRole('button', { name: 'side', exact: true }).click();
-  const [sideLabel, sideBox] = [await box(floating.locator('label')), await box(floating.locator('.mx-field__box'))];
+  const [sideLabel, sideBox] = await boxes(floating.locator('label'), floating.locator('.mx-field__box'));
   check('a side label sits next to the box', sideLabel.right <= sideBox.left && Math.abs(sideLabel.top + sideLabel.height / 2 - (sideBox.top + sideBox.height / 2)) < 4);
 
   await page.keyboard.down('Alt');

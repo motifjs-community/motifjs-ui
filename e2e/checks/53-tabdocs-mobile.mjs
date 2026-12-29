@@ -4,6 +4,7 @@
  * close, long press to move), swipes between documents, the tools in sheets by their handle, drawers on a tablet,
  * the action sheet, the back button closing in order, axe in light and dark.
  */
+import { framesDrawn } from '../frames.mjs';
 import { useTheme } from '../theme.mjs';
 
 export default async function ({ page, base, check, axeSource }) {
@@ -160,6 +161,7 @@ export default async function ({ page, base, check, axeSource }) {
     body.scrollTop += el.getBoundingClientRect().top - body.getBoundingClientRect().top - 40;
   });
   await p.waitForTimeout(100);
+  await framesDrawn(p);
   await phone.tap(centre(await pin.boundingBox()));
   await phone.tap(centre(await p.locator(W + ' .mx-tabdocs__phone-count').boundingBox()));
   const pinned = await p.locator(W + ' .mx-tabdocs__list-row[data-pinned] .mx-tabdocs__list-title').allTextContents();

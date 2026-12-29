@@ -4,6 +4,8 @@
  * Ctrl+End, Page Down, the switch back to rows of one height, an edit that shortens a row and one that makes it longer
  * with the rows after it moved in the same frame, and axe.
  */
+import { framesDrawn } from '../frames.mjs';
+
 export default async function ({ page, base, check, axeSource }) {
   // A bounded wait on a state in the page; the check after it reads whatever state was reached.
   const settle = (fn, arg) => page.waitForFunction(fn, arg, { timeout: 5000 }).catch(() => {});
@@ -54,6 +56,7 @@ export default async function ({ page, base, check, axeSource }) {
     const before = (await rows()).list.find((x) => x.top > 80 && x.top < 260);
     await vp.evaluate((el) => (el.scrollTop -= 150));
     await page.waitForTimeout(120);
+    await framesDrawn(page);
     const after = (await rows()).list.find((x) => x.id === before?.id);
     if (before && after) moved.push(Math.round(after.top - before.top));
   }

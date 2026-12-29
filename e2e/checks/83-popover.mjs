@@ -1,4 +1,6 @@
 /** Real-browser checks of the popover page. */
+import { framesDrawn } from '../frames.mjs';
+
 export default async function ({ page, base, check, axeSource, box }) {
     await page.goto(base + 'popover', { waitUntil: 'load' });
     const ways = page.locator('section[aria-labelledby="ways"]');
@@ -84,6 +86,7 @@ export default async function ({ page, base, check, axeSource, box }) {
     // scrolling what does not fit.
     await rename.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - (innerHeight - 270)));
     await page.waitForTimeout(200);
+    await framesDrawn(page);
     await rename.click();
     await dialog.waitFor();
     await page.waitForTimeout(300);

@@ -1,7 +1,7 @@
 /** Real-browser checks of the datagrid's events: cells styled by onCellPrepared while scrolling, a row menu from onContextMenuPreparing, a save stopped by onRowUpdating, the log, and the frame rate with a listener. */
-import { framesText, missedAfter, screenFrame } from '../frames.mjs';
+import { framesDrawn, framesText, missedAfter, screenFrame } from '../frames.mjs';
 
-export default async function ({ page, base, check, speed }) {
+export default async function ({ page, base, check, speed, boxes }) {
   await page.goto(base + 'datagrid/layout', { waitUntil: 'load' });
   const grid = '.dg-events';
   const rows = `${grid} .mx-data-grid__body > .mx-data-grid__row:not([hidden]):not([data-loading])`;
@@ -19,6 +19,7 @@ export default async function ({ page, base, check, speed }) {
   check('datagrid events: onCellPrepared styles the cells it is told about', await boldRight());
   await page.locator(`${grid} .mx-data-grid__viewport`).evaluate((vp) => (vp.scrollTop = 600));
   await page.waitForTimeout(200);
+  await framesDrawn(page);
   check('datagrid events: reused cells are styled for their new rows', await boldRight());
 
   // The row menu: a right click opens the items the page adds.
@@ -31,7 +32,7 @@ export default async function ({ page, base, check, speed }) {
   const gapAt = async (x) => {
     await cell.click({ button: 'right', position: { x, y: 12 } });
     await item.waitFor({ timeout: 5000 });
-    const [box, part] = [await menu.boundingBox(), await cell.boundingBox()];
+    const [box, part] = await boxes(menu, cell);
     return { x: box.x - part.x - x, y: box.y - part.y - 12 };
   };
   const gaps = [await gapAt(8), await gapAt(width - 8)];
