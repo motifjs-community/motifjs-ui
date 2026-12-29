@@ -76,4 +76,28 @@ export default async function ({ page, base, check }) {
   await page.waitForTimeout(250);
   f = await form();
   check('a narrow form: one column', f.columns === 1, JSON.stringify(f));
+
+  // Columns of at least 14rem (224 px): the form's own and those of the group in it, each in its own width.
+  const least = async (width) => {
+    await room('.form-min-width', width);
+    await page.waitForTimeout(150);
+    return forms.evaluate((s) =>
+      [...s.querySelectorAll('.form-min-width .mx-form-layout__grid')].map((g) => {
+        const tracks = getComputedStyle(g).gridTemplateColumns.split(' ').map(parseFloat);
+        const fields = [...g.children].map((item) => item.getBoundingClientRect().width);
+        return { columns: tracks.length, width: Math.round(Math.min(...tracks, ...fields)), room: Math.round(g.clientWidth) };
+      }),
+    );
+  };
+  const told = (grids) => JSON.stringify(grids);
+  const wide = await least(1200);
+  check('a least column width alone: as many columns as fit', wide.length === 2 && wide[0].columns > 3 && wide[1].columns > 3, told(wide));
+  await page.evaluate(() => document.querySelector('.form-min-width .mx-form-layout').style.setProperty('--_form-columns', '3'));
+  const most = await least(1200);
+  check('…and no more than the number of columns, in the group too', most.every((g) => g.columns === 3), told(most));
+  // The note spans two columns: where there is one, it adds none.
+  for (const width of [900, 600, 300, 600]) {
+    const grids = await least(width);
+    check(`…each at least that wide at ${width} px, in the group too`, grids.every((g) => g.width >= Math.min(224, g.room)), told(grids));
+  }
 }

@@ -34,7 +34,7 @@ const ITEM = [
   ['field, label, editor, editorProps, colSpan', 'The same as a kit form item. `editor` can be a name, or a function that creates the editor from the props a named editor receives.'],
   ['visible, enabled, readOnly, required, label, helpText, group', 'A value, a tracked function, or a function of the form, `(form) => …`, with `appointment`, `data` and `isNew`. Use it to show or lock a field for specific appointments.'],
   ['rules', 'Kit validation rules, or a function of the form that returns them. They are added to any rules of a built-in item.'],
-  ['items, group, columns', 'A group with a caption. Its items are specified the same way.'],
+  ['items, group, columns', 'A group with a caption. Its items are specified the same way. Without `columns`, it has those of the form.'],
   ['tabs', '`[{ title, items, columns?, visible? }]`. Every tab is validated when the form is saved, and the tab containing the first invalid field is shown.'],
   ['template', '`(form, place) => ComponentBase`: any MotifJS component for this place. `place` provides the `field` and the `validationGroup` used to validate it with the other fields.'],
   ['button', 'A form button.'],

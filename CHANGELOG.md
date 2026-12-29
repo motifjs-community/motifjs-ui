@@ -6,6 +6,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Fixed
+
+- `FormLayout`: `minColumnWidth` without `columns` lays out as many columns as fit; it stayed at one column.
+- `FormLayout`: groups and tabs without `columns` of their own keep to `minColumnWidth` too. In a narrow form of one
+  column their fields stood in as many columns as the form may have at most, too narrow to use. The same in the edit form
+  of DataGrid and the Scheduler's form.
+- `FormLayout`: a group with a `colSpan` and no `columns` has as many columns as it spans, not all of the form's.
+- `FormLayout`: an item whose `colSpan` is more than the columns there are (a form of one column on a phone) takes the
+  whole row. It added columns to the form, uneven ones, and the fields after it stood in them.
+- `FormLayout`: a form in another form's `template` item takes over neither its columns nor their minimum width.
+
 ## [0.1.0-beta.36] - 2026-12-29
 
 ### Added

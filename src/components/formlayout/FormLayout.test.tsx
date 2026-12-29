@@ -441,4 +441,64 @@ describe('FormLayout', () => {
     expect(form.editorOf('zip')).toBeUndefined();
     expect(form.editorOf('city')).toBe(city);
   });
+
+  it('spans no more columns than there are', async () => {
+    const s = reactive({ columns: 1 });
+    let form!: FormLayout;
+    page(
+      <FormLayout
+        ref={(f: FormLayout) => (form = f)}
+        columns={() => s.columns}
+        items={[
+          { field: 'a', label: 'A', colSpan: 2 },
+          { group: 'Two', colSpan: 2, items: [{ field: 'b', label: 'B', colSpan: 3 }] },
+          { group: 'Own', columns: 4, items: [{ field: 'c', label: 'C', colSpan: 3 }] },
+        ]}
+      />,
+    );
+    await settle();
+    const spans = () => ['a', 'b', 'c'].map((f) => (form.editorOf(f)!.element as HTMLElement).closest<HTMLElement>('.mx-form-layout__item')!.style.getPropertyValue('--_form-span'));
+    expect(spans()).toEqual(['', '', '3']);
+    s.columns = 3;
+    await settle();
+    expect(spans()).toEqual(['2', '2', '3']);
+  });
+
+  it('gives groups and tabs without columns those of the grid around them, or as many as they span, and the least width too', async () => {
+    const s = reactive({ columns: 3 as number | undefined, min: '' });
+    const field = [{ field: 'city', label: 'City' }];
+    let form!: FormLayout;
+    page(
+      <FormLayout
+        ref={(f: FormLayout) => (form = f)}
+        columns={() => s.columns!}
+        minColumnWidth={() => s.min}
+        items={[
+          { group: 'Row', items: field },
+          { group: 'Two', colSpan: 2, items: field },
+          { group: 'Own', colSpan: 2, columns: 4, items: field },
+          { tabs: [{ title: 'Tab', items: field }] },
+        ]}
+      />,
+    );
+    await settle();
+    const grids = () => Array.from(form.element.querySelectorAll<HTMLElement>('.mx-form-layout__item .mx-form-layout__grid'));
+    const columns = () => grids().map((g) => g.style.getPropertyValue('--_form-columns'));
+    const fluid = () => grids().map((g) => g.hasAttribute('data-fluid'));
+    expect(form.element.style.getPropertyValue('--_form-columns')).toBe('3');
+    // None written: the value of the grid around it comes down.
+    expect(columns()).toEqual(['', '2', '4', '']);
+    expect(fluid()).toEqual([false, false, false, false]);
+    s.min = '14rem';
+    await settle();
+    expect(form.element.hasAttribute('data-fluid')).toBe(true);
+    expect(fluid()).toEqual([true, true, false, true]);
+    // No number of columns: as many as fit, so none is written.
+    s.columns = undefined;
+    await settle();
+    expect(form.element.style.getPropertyValue('--_form-columns')).toBe('');
+    s.min = '';
+    await settle();
+    expect(fluid()).toEqual([false, false, false, false]);
+  });
 });

@@ -10,11 +10,14 @@ export interface FormLayoutProps<T extends object> extends ControlProps {
   /** The object the editors display and change, usually a reactive one. */
   data?: Bind<T | null>;
   items?: Bind<readonly FormItem[]>;
-  /** The number of grid columns. The default is `1`. Also per breakpoint of the room the form is laid out in. */
+  /**
+   * The number of grid columns. The default is `1`, or with `minColumnWidth` as many as fit. Groups and tabs without
+   * `columns` of their own take it too. Also per breakpoint of the room the form is laid out in.
+   */
   columns?: Bind<Responsive<number>>;
   /**
-   * As many columns as fit, each at least this wide (a CSS length), and no more than `columns` when it is given. Also
-   * per breakpoint.
+   * As many columns as fit, each at least this wide (a CSS length), and no more than `columns` when it is given. In
+   * groups and tabs without `columns` of their own too. Also per breakpoint.
    */
   minColumnWidth?: Bind<Responsive<string>>;
   /** Passed to every editor. The default is `'top'`. */

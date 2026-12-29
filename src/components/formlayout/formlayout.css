@@ -9,6 +9,10 @@
    every box of a row starts on one line whether its item has a label or not, a label of two lines included. */
 @layer mx.components {
   .mx-form-layout {
+    /* Its own columns: not those of a form it is in. */
+    --_form-columns: initial;
+    --_form-min: initial;
+
     display: block;
   }
 
@@ -22,8 +26,10 @@
   }
 
   /* As many columns as fit, each at least `minColumnWidth` wide, and with `columns` given no more than that many: a column
-     is never narrower than its share of the row at that count. */
-  .mx-form-layout[data-fluid] > .mx-form-layout__grid {
+     is never narrower than its share of the row at that count. A group and a tab without columns of their own do the same
+     in their own width. */
+  .mx-form-layout[data-fluid] > .mx-form-layout__grid,
+  .mx-form-layout__grid[data-fluid] {
     grid-template-columns: repeat(
       auto-fill,
       minmax(

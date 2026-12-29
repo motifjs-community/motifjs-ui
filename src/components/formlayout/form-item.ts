@@ -29,14 +29,18 @@ export interface FormItem {
   required?: Bind<boolean>;
   rules?: Bind<readonly ValidationRule[]>;
   helpText?: Bind<string>;
-  /** The number of columns it spans. Use `'all'` for the whole row. Also per breakpoint of the room the form is laid out in. */
+  /** The number of columns it spans. Use `'all'` for the whole row, which it also takes with fewer columns than it spans. Also per breakpoint of the room the form is laid out in. */
   colSpan?: Responsive<number | 'all'>;
   visible?: Bind<boolean>;
   enabled?: Bind<boolean>;
   readOnly?: Bind<boolean>;
-  /** A caption over `items`, which are laid out on their own `columns`. */
+  /** A caption over `items`, which are laid out on `columns`. */
   group?: Bind<string>;
   items?: readonly FormItem[];
+  /**
+   * The number of columns of a group. Not given, a group across the whole row has the columns of the grid around it,
+   * and one with a `colSpan` as many as it spans; with the form's `minColumnWidth`, no more than fit.
+   */
   columns?: Responsive<number>;
   /** Tabs, each with its own items, all of which are validated with the form. */
   tabs?: readonly FormTab[];

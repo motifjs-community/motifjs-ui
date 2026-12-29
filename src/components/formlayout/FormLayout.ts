@@ -6,6 +6,7 @@ import { holdsFocus } from '../../core/focus';
 import { watchFocusMoves } from '../../core/focus-moves';
 import { follow } from '../../core/follow';
 import { givenField, givenList, givenValue } from '../../core/given-field';
+import { lengthOf, measure, onLayout, probeLengths, rectOf, styleOf } from '../../core/measure';
 import { css, kept, mark, put, text } from '../../core/part-writes';
 import { BreakpointFollow, isPerBreakpoint, type Breakpoint, type Responsive } from '../../core/responsive';
 import type { FieldLabelMode } from '../../parts/field/field-label-mode';
@@ -84,6 +85,20 @@ interface Scope {
   path: string;
 }
 
+/** The columns of a grid (the form's, a group's or a tab's), so that no item in it spans more of them than there are. */
+interface GridColumns {
+  /** The most it has: `Infinity` for as many as fit. Reactive. */
+  most: () => number;
+  /** The least width of one, a CSS length; `''` for a grid of exactly `most`. Reactive. */
+  least: () => string;
+  /** As many as fit by `least`: measured, only for a grid with an item that spans several. */
+  fit: Signal<number>;
+  /** The least width `fit` was asked for last. */
+  asked: string;
+  /** Measures `fit` again. */
+  again: (() => void) | null;
+}
+
 /** Props an editor takes from its item, given again by `refresh`. */
 const ITEM_PROPS = ['label', 'required', 'rules', 'helpText', 'enabled'] as const;
 
@@ -144,7 +159,9 @@ export class FormLayout<T extends object = Record<string, unknown>> extends Cont
       grid.class.add('mx-form-layout__grid');
       parts.grid = grid;
       this.controls.add(grid);
-      this.cells(grid, () => this.getProperty<readonly FormItem[] | undefined>('items'), this.scope);
+      const least = () => this.at(this.minColumnWidth) || '';
+      const columns = this.columnsBy(() => this.at(this.getProperty<Responsive<number> | undefined>('columns')) || (least() ? Infinity : 1), least);
+      this.cells(grid, () => this.getProperty<readonly FormItem[] | undefined>('items'), this.scope, columns);
     });
     this.motif.setDisposable(() => this.clear());
   }
@@ -302,8 +319,10 @@ export class FormLayout<T extends object = Record<string, unknown>> extends Cont
     return false;
   }
 
+  /** Not given, it says nothing: one column, or with `minColumnWidth` as many as fit. */
   private drawColumns(n: Responsive<number> | undefined): void {
-    css(this, '--_form-columns', String(Math.max(1, this.at(n) || 1)));
+    const at = this.at(n);
+    css(this, '--_form-columns', at ? String(Math.max(1, at)) : '');
   }
 
   private drawMinWidth(width: Responsive<string> | undefined): void {
@@ -397,7 +416,7 @@ export class FormLayout<T extends object = Record<string, unknown>> extends Cont
    * item that stays (the same field, or the same kind in the same place) keeps its cell, and the cell shows the new
    * item; an item made another way (another editor or template function, a group given a caption) is made again.
    */
-  private cells(host: Component<HTMLDivElement>, read: () => readonly FormItem[] | undefined, scope: Scope): void {
+  private cells(host: Component<HTMLDivElement>, read: () => readonly FormItem[] | undefined, scope: Scope, columns: GridColumns): void {
     const parts = this.formParts;
     let cells = new Map<string, Cell>();
     host.bindings.list(
@@ -422,7 +441,7 @@ export class FormLayout<T extends object = Record<string, unknown>> extends Cont
         cells = now;
         return list;
       },
-      (cell: Cell) => untracked(() => this.place(cell, scope)),
+      (cell: Cell) => untracked(() => this.place(cell, scope, host, columns)),
     );
   }
 
@@ -477,7 +496,7 @@ export class FormLayout<T extends object = Record<string, unknown>> extends Cont
     for (const key of Object.keys(props)) if (!key.startsWith('on') && !Object.is(props[key], old[key]) && key in editor) editor[key] = props[key];
   }
 
-  private place(cell: Cell, scope: Scope): Component<HTMLDivElement> {
+  private place(cell: Cell, scope: Scope, host: Component<HTMLDivElement>, columns: GridColumns): Component<HTMLDivElement> {
     const parts = this.formParts;
     const cellPart = new Component<HTMLDivElement>('div');
     cellPart.class.add('mx-form-layout__item');
@@ -488,13 +507,15 @@ export class FormLayout<T extends object = Record<string, unknown>> extends Cont
       if (this.isDisposed) return;
       for (const stop of gone.splice(0)) stop();
     });
-    // A group and tabs take the whole row unless given a span.
+    // A group and tabs take the whole row unless given a span. One wider than the grid is would add columns to it, which
+    // the items after it would stand in.
     cellPart.bindings.watch(() => {
       const item = cell.item.value;
       const span = this.at(item.colSpan) ?? (item.items || item.tabs ? 'all' : undefined);
+      const taken = typeof span === 'number' && span > 1 ? Math.min(span, this.columnsIn(host, columns)) : 1;
       untracked(() => {
         put(cellPart, 'data-span', span === 'all' ? 'all' : null);
-        css(cellPart, '--_form-span', typeof span === 'number' && span > 1 ? String(span) : '');
+        css(cellPart, '--_form-span', taken > 1 ? String(taken) : '');
       });
     });
     // The items' own functions are tracked; their fields are read again by `refresh`.
@@ -536,14 +557,14 @@ export class FormLayout<T extends object = Record<string, unknown>> extends Cont
       const inner = new Component<HTMLDivElement>('div');
       inner.class.add('mx-form-layout__grid');
       groupPart.controls.add(inner);
-      this.gridColumns(inner,() => cell.item.value.columns);
+      const own = this.gridColumns(inner, cell, () => cell.item.value.columns, columns);
       // A group with a field edits the object in it.
       const field = cell.item.peek().field;
-      this.cells(inner, () => cell.item.value.items, field ? this.within(scope, field) : scope);
+      this.cells(inner, () => cell.item.value.items, field ? this.within(scope, field) : scope, own);
       return cellPart;
     }
     if (cell.kind === 'tabs') {
-      this.placeTabs(cell, cellPart, gone, scope);
+      this.placeTabs(cell, cellPart, gone, scope, columns);
       return cellPart;
     }
     const component = cell.kind === 'template' ? this.template(cell, scope) : cell.kind === 'button' ? this.button(cell) : cell.kind === 'none' ? null : this.editor(cell, gone, scope);
@@ -552,12 +573,64 @@ export class FormLayout<T extends object = Record<string, unknown>> extends Cont
     return cellPart;
   }
 
-  /** The columns of a group or a tab, as its item gives them now. */
-  private gridColumns(grid: Component<HTMLDivElement>, read: () => Responsive<number> | undefined): void {
+  /**
+   * The columns of a group or a tab, as its item gives them now. Not given, they are those of the grid around it, or as
+   * many as the item spans there, and no narrower than the form's `minColumnWidth`.
+   */
+  private gridColumns(grid: Component<HTMLDivElement>, cell: Cell, read: () => Responsive<number> | undefined, around: GridColumns): GridColumns {
+    /** Its own number, else what its item spans; 0 for the columns of the grid around it. */
+    const given = () => {
+      const own = this.at(read());
+      const span = this.at(cell.item.value.colSpan);
+      return own || (typeof span === 'number' ? Math.min(Math.max(1, span), around.most()) : 0);
+    };
+    const columns = this.columnsBy(
+      () => given() || around.most(),
+      () => (this.at(read()) ? '' : this.at(this.minColumnWidth) || ''),
+    );
     grid.bindings.watch(() => {
-      const n = this.at(read());
-      untracked(() => css(grid, '--_form-columns', n ? String(n) : ''));
+      const n = given();
+      const fluid = !!columns.least();
+      untracked(() => {
+        css(grid, '--_form-columns', n ? String(n) : '');
+        mark(grid, 'data-fluid', fluid);
+      });
     });
+    return columns;
+  }
+
+  private columnsBy(most: () => number, least: () => string): GridColumns {
+    return { most, least, fit: createSignal(Infinity), asked: '', again: null };
+  }
+
+  /** How many columns `grid` has now, for an item that spans several. Reactive. */
+  private columnsIn(grid: Component<HTMLDivElement>, columns: GridColumns): number {
+    const least = columns.least();
+    if (!least) return columns.most();
+    untracked(() => this.measureFit(grid, columns, least));
+    return Math.min(columns.most(), columns.fit.value);
+  }
+
+  /** Measures how many columns of the `least` width fit in `grid`, now and each time its size or the look changes. */
+  private measureFit(grid: Component<HTMLDivElement>, columns: GridColumns, least: string): void {
+    if (columns.asked === least) return;
+    columns.asked = least;
+    probeLengths(this, [least]);
+    if (!columns.again) {
+      const read = () => ({
+        room: rectOf(grid).width,
+        gap: parseFloat(styleOf(grid, ['column-gap'])['column-gap']) || 0,
+        width: lengthOf(this, columns.asked),
+      });
+      const took = ({ room, gap, width }: ReturnType<typeof read>) => {
+        // Not laid out (in a tab not shown yet): it is told again once it is.
+        if (room > 0 && width > 0) columns.fit.value = Math.max(1, Math.floor((room + gap + 0.02) / (width + gap)));
+      };
+      columns.again = () => void measure(grid, read, took);
+      onLayout(grid, 'size', columns.again);
+      onLayout(this, 'look', columns.again, { owner: grid });
+    }
+    columns.again();
   }
 
   /**
@@ -577,7 +650,7 @@ export class FormLayout<T extends object = Record<string, unknown>> extends Cont
   }
 
   /** Tabs of items: every panel is built at once, so every field is checked whichever tab shows. */
-  private placeTabs(cell: Cell, host: ComponentBase, gone: (() => void)[], scope: Scope): void {
+  private placeTabs(cell: Cell, host: ComponentBase, gone: (() => void)[], scope: Scope, columns: GridColumns): void {
     const parts = this.formParts;
     const tabs = new Tabs({ lazy: false, label: () => givenField<string>(cell.item.value, 'label') });
     tabs.class.add('mx-form-layout__tabs');
@@ -611,8 +684,8 @@ export class FormLayout<T extends object = Record<string, unknown>> extends Cont
                 content: () => {
                   const panel = new Component<HTMLDivElement>('div');
                   panel.class.add('mx-form-layout__grid');
-                  this.gridColumns(panel,() => page.value.columns);
-                  this.cells(panel, () => page.value.items, scope);
+                  const own = this.gridColumns(panel, cell, () => page.value.columns, columns);
+                  this.cells(panel, () => page.value.items, scope, own);
                   return panel;
                 },
               });

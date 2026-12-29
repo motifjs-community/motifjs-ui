@@ -1,6 +1,7 @@
 import { ApiTable, Code, Example, Rich, Section } from '../../shared/doc';
 import { sources } from '../../shared/sources';
 import CustomerForm from './examples/CustomerForm';
+import MinWidthForm from './examples/MinWidthForm';
 import ResponsiveForm from './examples/ResponsiveForm';
 
 const code = sources(import.meta.glob('./examples/*', { query: '?raw', import: 'default', eager: true }));
@@ -57,10 +58,16 @@ FormLayout.editors.set('color', (props) => new ColorPicker(props));
           <Rich text="`columns`, `minColumnWidth`, `labelMode`, an item's `colSpan` and a group's or a tab's `columns` also take values per breakpoint of the room the form is laid out in: `columns={{ xs: 1, md: 2, lg: 3 }}`, `labelMode={{ xs: 'top', lg: 'side' }}`. A value holds from its breakpoint up to the next one given. The breakpoints and how they are measured are those of the [layout containers](/layout#responsive)." />
         </p>
         <p>
-          <Rich text="`minColumnWidth` lays out as many columns as fit, each at least that wide, without measuring anything: with `columns` given, never more than that many." />
+          <Rich text="`minColumnWidth` lays out as many columns as fit, each at least that wide, and with `columns` given never more than that many. Groups and tabs without `columns` do the same in their own width. An item whose `colSpan` is more than the columns there are takes the whole row." />
+        </p>
+        <p>
+          <Rich text="A group or a tab takes `columns` of its own. Without them, one across the whole row has the columns of the form (or of the group it is in), and a group with a `colSpan` has as many as it spans." />
         </p>
         <Example files={code('ResponsiveForm.tsx')} stack>
           <ResponsiveForm />
+        </Example>
+        <Example files={code('MinWidthForm.tsx')} stack>
+          <MinWidthForm />
         </Example>
       </Section>
 
@@ -79,8 +86,8 @@ FormLayout.editors.set('color', (props) => new ColorPicker(props));
           rows={[
             ['data', '`Bind<T | null>`', '—', 'The object the editors display and change.'],
             ['items', '`Bind<readonly FormItem[]>`', '`[]`', 'The form items. A function is tracked.'],
-            ['columns', '`Bind<Responsive<number>>`', '`1`', 'The number of grid columns. See [Responsive forms](#responsive).'],
-            ['minColumnWidth', '`Bind<Responsive<string>>`', '—', 'As many columns as fit, each at least this wide, and no more than `columns` when it is given.'],
+            ['columns', '`Bind<Responsive<number>>`', '`1`', 'The number of grid columns; with `minColumnWidth` and no `columns`, as many as fit. See [Responsive forms](#responsive).'],
+            ['minColumnWidth', '`Bind<Responsive<string>>`', '—', 'As many columns as fit, each at least this wide, and no more than `columns` when it is given. Also in groups and tabs without `columns`.'],
             ['labelMode', '`Bind<Responsive<FieldLabelMode>>`', "`'top'`", 'Passed to every editor.'],
             ['readOnly', '`Bind<boolean>`', '`false`', 'Makes every editor read-only.'],
             ['onValidSubmit(e) / onInvalidSubmit(e)', '', '', 'Occurs when the form is submitted and valid (`{ data, event }`) or submitted and invalid (`{ valid, invalid }`).'],
@@ -95,7 +102,7 @@ FormLayout.editors.set('color', (props) => new ColorPicker(props));
             ['field, label, editor, editorProps', 'The property, its label, its editor and the editor\'s props.'],
             ['required, rules, helpText, enabled, readOnly, visible', 'Passed to the editor, each as a value or a function. `visible` hides the item.'],
             ['colSpan', 'The number of columns it spans. Use `\'all\'` for the whole row. Also per breakpoint: `{ xs: \'all\', md: 1 }`.'],
-            ['group, items, columns', 'A labeled group with its own columns, also per breakpoint. With a `field`, its items edit the object in that field.'],
+            ['group, items, columns', 'A labeled group. `columns` is its own number of columns, also per breakpoint; without it, the columns of the form around it, or as many as its `colSpan`. With a `field`, its items edit the object in that field.'],
             ['button', 'Button props. `submit: true` submits the form.'],
             ['template', 'Any component created for this item.'],
           ]}
