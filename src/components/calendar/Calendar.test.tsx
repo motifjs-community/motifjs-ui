@@ -209,4 +209,124 @@ describe('Calendar', () => {
     await settle();
     expect(title(m)).toBe('August 2026');
   });
+
+  it('numbers its weeks by the ISO week most of their days are in, whatever day they start on', async () => {
+    const s = reactive({ first: 1 as number | null });
+    let c!: Calendar;
+    page(<Calendar ref={(x: Calendar) => (c = x)} value={day(2026, 12, 30)} locale="en-GB" showWeekNumbers firstDayOfWeek={() => s.first} />);
+    await settle();
+    const weeks = () => Array.from(c.element.querySelectorAll('tbody .mx-calendar__week')).map((th) => th.textContent);
+    expect(weeks()).toEqual(['49', '50', '51', '52', '53', '1']);
+    // The Sunday before 28 December belongs to week 52, the six days after it to week 53.
+    s.first = 0;
+    await settle();
+    expect(weeks()).toEqual(['49', '50', '51', '52', '53', '1']);
+    c.goTo(day(2027, 1, 1));
+    expect(weeks()).toEqual(['53', '1', '2', '3', '4', '5']);
+    s.first = 6;
+    await settle();
+    expect(weeks()).toEqual(['53', '1', '2', '3', '4', '5']);
+    c.showWeekNumbers = false;
+    expect(weeks()).toEqual([]);
+    expect(c.element.querySelectorAll('thead th').length).toBe(7);
+  });
+
+  it('numbers no week that shows none of its days', async () => {
+    const c = new Calendar({ locale: 'en-GB', value: day(2026, 2, 3), showWeekNumbers: true, showOtherMonths: false });
+    page(c);
+    await settle();
+    const weeks = () => Array.from(c.element.querySelectorAll('tbody .mx-calendar__week')).map((th) => th.textContent);
+    expect(weeks()).toEqual(['5', '6', '7', '8', '9', '']);
+    c.showOtherMonths = true;
+    expect(weeks()).toEqual(['5', '6', '7', '8', '9', '10']);
+  });
+
+  it('selects today with its Today button only where today can be selected, and the first of the month where months are', async () => {
+    const s = reactive({ today: false, max: day(2020, 1, 10) as Date | null });
+    const now = new Date();
+    let c!: Calendar;
+    page(<Calendar ref={(x: Calendar) => (c = x)} locale="en-GB" value={day(2020, 1, 5)} max={() => s.max} showTodayButton={() => s.today} />);
+    await settle();
+    const button = () => c.element.querySelector<HTMLButtonElement>('.mx-calendar__today');
+    expect(button()).toBeNull();
+    s.today = true;
+    await settle();
+    button()!.click();
+    expect(c.value).toEqual(day(2020, 1, 5));
+    expect(c.focusedDate.toDateString()).toBe(now.toDateString());
+    s.max = null;
+    await settle();
+    button()!.click();
+    expect(c.value!.toDateString()).toBe(now.toDateString());
+    c.minView = 'year';
+    c.value = null;
+    button()!.click();
+    expect(c.value).toEqual(new Date(now.getFullYear(), now.getMonth(), 1));
+  });
+
+  it('goes from the months or the years to the month of today with its Today button', async () => {
+    let c!: Calendar;
+    page(<Calendar ref={(x: Calendar) => (c = x)} locale="en-GB" value={day(2020, 1, 5)} currentView="decade" showTodayButton />);
+    await settle();
+    c.element.querySelector<HTMLButtonElement>('.mx-calendar__today')!.click();
+    expect(c.currentView).toBe('month');
+    expect(c.element.querySelector('[aria-selected="true"]')!.textContent).toBe(String(new Date().getDate()));
+  });
+
+  it('draws a range over its days, its ends in either order, and follows them', async () => {
+    const s = reactive({ start: day(2026, 3, 30) as Date | null, end: null as Date | null });
+    let c!: Calendar;
+    page(<Calendar ref={(x: Calendar) => (c = x)} locale="en-GB" value={day(2026, 3, 10)} rangeStart={() => s.start} rangeEnd={() => s.end} />);
+    await settle();
+    const marks = () => cells(c).filter((td) => td.dataset.range).map((td) => `${td.textContent} ${td.dataset.range}`);
+    expect(marks()).toEqual(['30 single']);
+    s.end = new Date(2026, 3, 2, 18, 30);
+    await settle();
+    expect(marks()).toEqual(['30 start', '31 in', '1 in', '2 end']);
+    s.end = day(2026, 3, 28);
+    await settle();
+    expect(marks()).toEqual(['28 start', '29 in', '30 end']);
+    c.rangeStart = c.rangeEnd = null;
+    expect(marks()).toEqual([]);
+    expect(c.value).toEqual(day(2026, 3, 10));
+  });
+
+  it('tells the day pointed at once, and when the pointer leaves the days', async () => {
+    const seen: (string | null)[] = [];
+    const c = new Calendar({ locale: 'en-GB', value: day(2026, 10, 25), showWeekNumbers: true, onDayPointed: (d) => seen.push(d && d.toDateString()) });
+    page(c);
+    await settle();
+    const over = (el: Element) => el.dispatchEvent(new MouseEvent('pointerover', { bubbles: true }));
+    const cell = (text: string) => cells(c).find((td) => td.textContent === text && !td.hasAttribute('data-outside'))!;
+    over(cell('10'));
+    over(cell('10'));
+    over(cell('11'));
+    over(c.element.querySelector('tbody .mx-calendar__week')!);
+    over(cell('12'));
+    c.element.querySelector('table')!.dispatchEvent(new MouseEvent('pointerleave'));
+    expect(seen).toEqual([day(2026, 10, 10).toDateString(), day(2026, 10, 11).toDateString(), null, day(2026, 10, 12).toDateString(), null]);
+  });
+
+  it('tells each move of the Tab stop once, not the date it starts with', async () => {
+    const s = reactive({ day: day(2025, 3, 4) as Date | null });
+    const seen: string[] = [];
+    const told = (name: string) => (d: Date) => seen.push(`${name} ${d.toDateString()}`);
+    let c!: Calendar;
+    page(
+      <Calendar ref={(x: Calendar) => (c = x)} locale="en-GB" value={day(2025, 3, 4)} onFocusedDateChanged={told('value')} />,
+      <Calendar locale="en-GB" value={() => s.day} onFocusedDateChanged={told('getter')} />,
+      <Calendar locale="en-GB" x-model={() => s.day} onFocusedDateChanged={told('model')} />,
+    );
+    await settle();
+    expect(seen).toEqual([]);
+    c.focus();
+    press('ArrowRight');
+    c.goTo(day(2025, 3, 5));
+    c.goTo(day(2025, 6, 1));
+    c.element.querySelector<HTMLButtonElement>('.mx-calendar__next')!.click();
+    expect(seen).toEqual(['value Wed Mar 05 2025', 'value Sun Jun 01 2025', 'value Tue Jul 01 2025']);
+    s.day = day(2025, 4, 1);
+    await settle();
+    expect(seen.slice(3).sort()).toEqual(['getter Tue Apr 01 2025', 'model Tue Apr 01 2025']);
+  });
 });

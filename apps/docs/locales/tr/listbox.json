@@ -33,7 +33,7 @@
   "An in-memory array, searched on the client, or a `@motifx-community/data` data source, searched on the server. A data source takes precedence.": "Memory'de duran, client'ta aranan bir array ya da server'da aranan bir `@motifx-community/data` data source'u. Data source önceliklidir.",
   "A property name or a function `(item) => …`. Plain values serve as their own text and value.": "Bir property adı ya da `(item) => …` function'ı. Düz değerler kendi metinleri ve değerleri olarak kullanılır.",
   "Same as DropDown.": "DropDown ile aynı.",
-  "An icon for each item, headers between groups (in-memory items), and items that cannot be selected.": "Her item için bir ikon, gruplar arasında başlıklar (memory'deki item'lar) ve seçilemeyen item'lar.",
+  "An icon for each item, groups under their headers, in the order of their first item (in-memory items), and items that cannot be selected.": "Her item için bir ikon, başlıklarının altında toplanan, ilk item'larının sırasındaki gruplar (memory'deki item'lar) ve seçilemeyen item'lar.",
   "A single value, or an array of values.": "Tek bir değer ya da değerlerden oluşan bir array.",
   "In multiple selection, shows check boxes in front of the items. `false` draws a check mark instead, and a plain click selects only that item.": "Çoklu seçimde item'ların önünde check box gösterir. `false` onun yerine onay işareti çizer; düz tıklama da yalnızca o item'ı seçer.",
   "In multiple selection, adds a \"Select all\" row that can be checked, empty or indeterminate.": "Çoklu seçimde işaretli, boş ya da indeterminate olabilen bir \"Tümünü seç\" row'u ekler.",

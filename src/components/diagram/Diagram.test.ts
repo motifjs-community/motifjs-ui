@@ -413,6 +413,47 @@ describe('Diagram, connections', () => {
     expect(diagram.viewport).toEqual({ x: 0, y: 0, zoom: 1 });
   });
 
+  it('asks before an end moves, with the ends to be, and keeps it when it is refused', async () => {
+    const edge: DiagramEdge = { id: 'ab', source: 'a', sourcePort: 'right', target: 'b', targetPort: 'left' };
+    const reconnected = vi.fn();
+    let cancel = true;
+    // The edge as it is while asked: not written yet.
+    const asked: unknown[] = [];
+    const diagram = await laidOut({
+      edges: [edge],
+      onReconnecting: (e) => {
+        asked.push({ end: e.end, connection: { ...e.connection }, now: e.edge.target });
+        e.cancel = cancel;
+      },
+      onReconnected: reconnected,
+    });
+    const hit = diagram.element.querySelector('.mx-diagram__edge-hit')!;
+    const toC = { end: 'target', connection: { source: 'a', sourcePort: 'right', target: 'c', targetPort: 'top' }, now: 'b' };
+    drag(hit, { x: 398, y: 220 }, { x: 52, y: 302 });
+    expect(asked).toEqual([toC]);
+    expect(edge).toMatchObject({ target: 'b', targetPort: 'left' });
+    expect(reconnected).not.toHaveBeenCalled();
+    expect(diagram.canUndo).toBe(false);
+    // Dropped where it was, or beside every node: nothing moves, nothing is asked.
+    drag(hit, { x: 398, y: 220 }, { x: 402, y: 224 });
+    drag(hit, { x: 398, y: 220 }, { x: 250, y: 380 });
+    expect(asked).toHaveLength(1);
+    // With the keys too: a takes them, then its connection, then the end at b, which goes to c.
+    diagram.focus();
+    diagram.select({ nodes: ['a'] });
+    key(diagram, ']');
+    key(diagram, 'Enter');
+    key(diagram, 'ArrowLeft');
+    key(diagram, 'Enter');
+    expect(asked).toHaveLength(2);
+    expect(edge.target).toBe('b');
+    cancel = false;
+    drag(hit, { x: 398, y: 220 }, { x: 52, y: 302 });
+    expect(asked).toEqual([toC, expect.objectContaining({ end: 'target', now: 'b' }), toC]);
+    expect(edge).toMatchObject({ target: 'c', targetPort: 'top' });
+    expect(reconnected).toHaveBeenCalledTimes(1);
+  });
+
   it('never connects an input to an input or an output to an output, and draws from an input backwards', async () => {
     const edges: DiagramEdge[] = [];
     const diagram = await laidOut({ edges });
@@ -709,6 +750,18 @@ describe('Diagram, history, clipboard and alignment', () => {
     expect(edges).toHaveLength(2);
   });
 
+  it('keeps copies together under the ids the app gives them in onPasting', () => {
+    const nodes: DiagramNode[] = [{ id: 'g', x: 0, y: 0, kind: 'group', width: 300, height: 200 }, { id: 'a', x: 10, y: 40, parent: 'g' }, { id: 'b', x: 150, y: 40, parent: 'g' }];
+    const edges: DiagramEdge[] = [{ id: 'ab', source: 'a', target: 'b' }];
+    let next = 0;
+    const diagram = make({ nodes, edges, onPasting: (e) => e.nodes.forEach((n) => (n.id = `own-${++next}`)) });
+    diagram.select({ nodes: ['g'] });
+    diagram.duplicate();
+    expect(nodes.slice(3).map((n) => [n.id, n.parent])).toEqual([['own-1', undefined], ['own-2', 'own-1'], ['own-3', 'own-1']]);
+    expect(edges[1]).toMatchObject({ source: 'own-2', target: 'own-3' });
+    expect(diagram.selectedNodes.map((n) => n.id)).toContain('own-1');
+  });
+
   it('pastes what was copied, each paste a step farther, and cuts what it copies', () => {
     const nodes: DiagramNode[] = [{ id: 'a', x: 0, y: 0 }];
     const diagram = make({ nodes, gridSize: 10 });
@@ -720,6 +773,40 @@ describe('Diagram, history, clipboard and alignment', () => {
     diagram.select({ nodes: ['a'] });
     expect(diagram.cut()).toBe(true);
     expect(nodes.map((n) => n.id)).toEqual(['a-copy', 'a-copy-2']);
+  });
+
+  it('pastes the same copies a step farther each time from the browser clipboard too, and tells the copies', () => {
+    const nodes: DiagramNode[] = [{ id: 'a', x: 0, y: 0 }, { id: 'b', x: 200, y: 0 }];
+    const edges: DiagramEdge[] = [{ id: 'ab', source: 'a', target: 'b' }];
+    const pasted = vi.fn();
+    let cancel = false;
+    const diagram = make({ nodes, edges, gridSize: 10, onPasting: (e) => (e.cancel = cancel), onPasted: pasted });
+    let held = '';
+    const clipboard = (type: 'copy' | 'paste') => {
+      const e = new Event(type, { bubbles: true, cancelable: true });
+      document.dispatchEvent(Object.assign(e, { clipboardData: { getData: () => held, setData: (_: string, text: string) => (held = text) } }));
+      return e.defaultPrevented;
+    };
+    diagram.focus();
+    diagram.select({ nodes: ['a', 'b'] });
+    expect(clipboard('copy')).toBe(true);
+    expect(pasted).not.toHaveBeenCalled();
+    clipboard('paste');
+    expect(nodes.map((n) => [n.id, n.x])).toEqual([['a', 0], ['b', 200], ['a-copy', 20], ['b-copy', 220]]);
+    expect(pasted.mock.calls).toEqual([[{ nodes: [nodes[2], nodes[3]], edges: [edges[1]] }]]);
+    expect(diagram.selectedNodes).toEqual([nodes[2], nodes[3]]);
+    clipboard('paste');
+    expect(nodes.slice(4).map((n) => n.x)).toEqual([40, 240]);
+    // The same copies from a menu go on from there.
+    diagram.paste();
+    expect(nodes.slice(6).map((n) => n.x)).toEqual([60, 260]);
+    cancel = true;
+    clipboard('paste');
+    expect(nodes).toHaveLength(8);
+    expect(pasted).toHaveBeenCalledTimes(3);
+    // Text of anything else stays the browser's.
+    held = 'just a text';
+    expect(clipboard('paste')).toBe(false);
   });
 
   it('changes nothing the user does while read-only, selects and copies, and takes what the app changes', async () => {

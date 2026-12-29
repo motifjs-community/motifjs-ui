@@ -1,5 +1,5 @@
 import { Component, reactive } from '@motifx/core';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mountHost, tick } from '../../../tests/helpers';
 import { enStrings, uiLocale } from '../../core/ui-locale';
 import { TextBox } from '../textbox/TextBox';
@@ -163,5 +163,126 @@ describe('Wizard', () => {
         expect(w.steps.length).toBe(2);
         await settle();
         expect(faces(w).length).toBe(2);
+    });
+
+    it('without its stepper keeps its pages and buttons; without clickable the steps are no buttons', async () => {
+        const s = reactive({ stepper: false, clickable: false });
+        const w = new Wizard({ showStepper: () => s.stepper, clickable: () => s.clickable, linear: false, steps: [{ title: 'A' }, { title: 'B' }] });
+        page(w);
+        await settle();
+        expect([faces(w).length, pages(w).length]).toEqual([0, 1]);
+        expect(await w.next()).toBe(true);
+        s.stepper = true;
+        await settle();
+        expect(faces(w).map(f => f.tagName)).toEqual(['DIV', 'DIV']);
+        faces(w)[0].click();
+        await settle();
+        expect(w.selectedIndex).toBe(1);
+        s.clickable = true;
+        await settle();
+        expect(faces(w).map(f => f.tagName)).toEqual(['BUTTON', 'BUTTON']);
+        faces(w)[0].click();
+        await settle();
+        expect(w.selectedIndex).toBe(0);
+    });
+
+    it('names its buttons as told, the last step with finishText, and the kit texts come back without them', async () => {
+        const s = reactive({ back: 'Go back', next: 'Continue', finish: 'Send' });
+        const w = new Wizard({ previousText: () => s.back, nextText: () => s.next, finishText: () => s.finish, steps: [{ title: 'A' }, { title: 'B' }] });
+        page(w);
+        await settle();
+        const texts = () => [back(w).textContent, next(w).textContent];
+        expect(texts()).toEqual(['Go back', 'Continue']);
+        s.next = 'Onward';
+        await settle();
+        expect(texts()).toEqual(['Go back', 'Onward']);
+        await w.next();
+        expect(texts()).toEqual(['Go back', 'Send']);
+        s.finish = '';
+        w.previousText = '';
+        await settle();
+        expect(texts()).toEqual([enStrings.wizardPrevious, enStrings.wizardFinish]);
+    });
+
+    it('tells onStepChanging before the page is validated; cancel or a promise of false keeps the step', async () => {
+        const told: string[] = [];
+        let answer: 'cancel' | 'wait' | 'go' = 'cancel';
+        const w = new Wizard({
+            steps: [{ title: 'A', validate: () => (told.push('validate'), true) }, { title: 'B' }],
+            onStepChanging: e => {
+                told.push(`${e.from}>${e.to} ${e.byUser}`);
+                if (answer === 'cancel') e.cancel = true;
+                if (answer === 'wait') e.promise = Promise.resolve(false);
+            }
+        });
+        page(w);
+        await settle();
+        expect(await w.next()).toBe(false);
+        answer = 'wait';
+        expect(await w.next()).toBe(false);
+        expect(w.selectedIndex).toBe(0);
+        expect(told).toEqual(['0>1 false', '0>1 false']);
+        answer = 'go';
+        told.length = 0;
+        faces(w)[1].click();
+        await settle();
+        expect(w.selectedIndex).toBe(1);
+        expect(told).toEqual(['0>1 true', 'validate']);
+    });
+
+    it('leaves the fields of a step alone with validateFields false; its own validate is still asked', async () => {
+        let asked = 0;
+        let w!: Wizard;
+        const s = reactive({ fields: false });
+        page(
+            <Wizard ref={(x: Wizard) => (w = x)}>
+                <WizardStep title="A" validateFields={() => s.fields} validate={() => ++asked > 0}>
+                    <TextBox label="E-mail" required />
+                </WizardStep>
+                <WizardStep title="B" />
+            </Wizard>
+        );
+        await settle();
+        expect(await w.next()).toBe(true);
+        expect(asked).toBe(1);
+        await w.previous();
+        s.fields = true;
+        await settle();
+        expect(await w.next()).toBe(false);
+        expect([asked, w.steps[0].error]).toEqual([1, true]);
+    });
+
+    it('keeps the icon components of its steps when a step is added or taken away, or the steps become plain', async () => {
+        const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+        const icons = ['a', 'b', 'c'].map(name => {
+            const icon = new Component<HTMLElement>('i');
+            icon.attr.add({ 'data-name': name });
+            return icon;
+        });
+        const w = new Wizard({ steps: icons.map((icon, i) => ({ title: String(i), icon })) });
+        page(w);
+        await settle();
+        const shown = () => faces(w).map(f => f.querySelector<HTMLElement>('.mx-stepper__icon')?.dataset.name ?? f.querySelector('.mx-stepper__number')?.textContent ?? 'none');
+        expect(shown()).toEqual(['a', 'b', 'c']);
+        w.insert(0, new WizardStep({ title: 'First' }));
+        await settle();
+        expect(shown()).toEqual(['1', 'a', 'b', 'c']);
+        w.remove(w.steps[0]);
+        await settle();
+        expect(shown()).toEqual(['a', 'b', 'c']);
+        w.clickable = false;
+        await settle();
+        expect(shown()).toEqual(['a', 'b', 'c']);
+        w.remove(w.steps[1]);
+        await settle();
+        expect(shown()).toEqual(['a', 'c']);
+        expect(icons.map(icon => icon.isDisposed)).toEqual([false, true, false]);
+        w.steps[0].icon = '/other.svg';
+        await settle();
+        expect(faces(w)[0].querySelector('img')!.getAttribute('src')).toBe('/other.svg');
+        await w.dispose();
+        expect(icons.map(icon => icon.isDisposed)).toEqual([true, true, true]);
+        expect(errors).not.toHaveBeenCalled();
+        errors.mockRestore();
     });
 });

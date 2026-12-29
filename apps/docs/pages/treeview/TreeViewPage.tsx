@@ -14,14 +14,14 @@ const code = sources(import.meta.glob('./examples/*', { query: '?raw', import: '
 
 const PROPS = [
   ['items', '`Bind<readonly T[]>`', '`[]`', 'Nested items with a `children` array, or flat items with a `parentId`. A function is tracked, and items changed in place appear after `refresh()`.'],
-  ['textField, keyField, childrenField, parentField', '`Bind<ItemField<T>>`', "`'text'`, `'id'`, `'children'`, `'parentId'`", 'A property name or a function `(item) => …`. An item without a key serves as its own key. `parentField`, or items with a `parentId`, makes the list flat.'],
+  ['textField, keyField, childrenField, parentField', '`Bind<ItemField<T>>`', "`'text'`, `'id'`, `'children'`, `'parentId'`", 'A property name or a function `(item) => …`. An item without a key serves as its own key. `parentField`, or items with a `parentId` where no `childrenField` is given, makes the list flat.'],
   ['iconField, enabledField, expandedField, hasChildrenField', '`Bind<ItemField<T>>`', "`'icon'`, `'enabled'`, `'expanded'`, `'hasChildren'`", 'Per item: an icon, whether the row can be selected or checked, whether it starts expanded (changing this expands or collapses it), and whether it has children to load.'],
   ['loadChildren', '`Bind<(item) => Promise<T[]>>`', '—', 'Loads the children of a row when it is first expanded. The row shows a busy state meanwhile, and offers a retry if loading fails.'],
   ['selectionMode', "`Bind<'none' | 'single' | 'multiple'>`", "`'single'`", 'How many rows can be selected.'],
   ['value', '`Bind<unknown>`', '`null`', 'The selected key (`single`) or keys (`multiple`). `x-model` provides two-way binding.'],
   ['expandedKeys', '`Bind<unknown[]>`', '`[]`', 'The expanded rows. `onExpanded` and `onCollapsed` report changes made by the user.'],
   ['showCheckBoxes', '`Bind<boolean>`', '`false`', 'Adds a check box to every row.'],
-  ['checkRecursive', '`Bind<boolean>`', '`true`', 'Checking a parent checks its children, and a parent is indeterminate when only some are checked.'],
+  ['checkRecursive', '`Bind<boolean>`', '`true`', 'Checking a parent checks its children, and a parent is indeterminate when only some are checked. Disabled children stay as they are and do not count.'],
   ['checkedKeys', '`Bind<unknown[]>`', '`[]`', 'The checked rows. A parent is included when all its children are checked. `onCheckChanged` reports changes.'],
   ['searchEnabled', '`Bind<boolean>`', '`false`', 'Adds a search box at the top.'],
   ['searchMode', "`Bind<'contains' | 'startswith'>`", "`'contains'`", 'How the search matches row text.'],

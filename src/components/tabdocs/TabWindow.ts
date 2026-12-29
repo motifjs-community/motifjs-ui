@@ -65,7 +65,7 @@ export class TabWindow extends TabBarSettings {
     this.part.motif.on('pointerdown:capture', front);
     this.part.motif.on('focusin', front);
     // The page window changes size: the window stays in view.
-    this.stops.push(onLayout(this.part, 'page', () => measure(this.part, this.readRoom, this.keepInView)));
+    this.stops.push(onLayout(this.part, 'page', () => measure(this.part, this.readRoom, this.keepInView)), owner.followFixed());
     this.place(rect);
   }
 

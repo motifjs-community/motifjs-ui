@@ -141,6 +141,32 @@ describe('TabDocumentManager: new browser windows', () => {
     expect(w.part.element.style.getPropertyValue('--mx-tabdocs-tabs-height')).toBe('44px');
   });
 
+  it('newWindowTitle makes the title, from a text or a function, and it follows the active document', async () => {
+    document.title = 'Page';
+    const m = managerWith([['A', 'B', 'C']]);
+    const w = m.moveToNewWindow(m.groups[0])!;
+    const titleOf = async () => {
+      await settle();
+      return m.views[0].document.title;
+    };
+    expect(await titleOf()).toBe('C – Page');
+    m.activate(m.findDocument('a')!);
+    expect(await titleOf()).toBe('A – Page');
+    m.findDocument('a')!.title = 'Renamed';
+    expect(await titleOf()).toBe('Renamed – Page');
+    m.newWindowTitle = '{page}: {title}';
+    expect(await titleOf()).toBe('Page: Renamed');
+    m.newWindowTitle = (d, view) => `${d?.title} of ${view.documents.length}`;
+    expect(await titleOf()).toBe('Renamed of 3');
+    m.moveToMainWindow(m.findDocument('b')!);
+    expect(await titleOf()).toBe('Renamed of 2');
+    // Without a page title, its dash goes with it.
+    document.title = '';
+    m.newWindowTitle = '{title} – {page}';
+    expect(await titleOf()).toBe('Renamed');
+    void w;
+  });
+
   it('asks for a popup at the size of the group, beside it, with newWindowUrl', () => {
     const m = managerWith([['A', 'B']], { newWindowUrl: 'about:blank' });
     rects.set(m.groups[0].element, new DOMRect(10, 20, 500, 300));
@@ -533,6 +559,28 @@ describe('TabDocumentManager: dragging in and out of new windows', () => {
     expect(titles(w.groups[0])).toEqual(['C', 'A']);
   });
 
+  it('a tab let go past the edge of the page opens a new window there; without dragOutToNewWindow it floats', async () => {
+    const m = managerWith([['A', 'B', 'C']]);
+    inWindows = [m];
+    const out = () => {
+      rects.set(m.element, new DOMRect(0, 0, 800, 400));
+      layGroup(m.groups[0], new DOMRect(0, 0, 800, 400));
+      pointer('pointerdown', m.groups[0].element.querySelector('[role="tab"]')!, 40, 15);
+      pointer('pointermove', document.body, 60, 15);
+      pointer('pointermove', document.body, 1300, 200);
+      pointer('pointerup', document.body, 1300, 200);
+    };
+    out();
+    await settle();
+    expect(m.requests.map((r) => r.rect)).toEqual([{ x: 1252, y: 184, width: 800, height: 400 }]);
+    expect(m.findDocument('a')!.browserWindow).not.toBeNull();
+    m.dragOutToNewWindow = false;
+    out();
+    await settle();
+    expect(m.requests).toHaveLength(1);
+    expect(m.findDocument('b')!.window).not.toBeNull();
+  });
+
   it('a tab dragged within a new window reorders there; dragged past its edge it goes back to the main window', async () => {
     const m = managerWith([['A', 'B', 'C']]);
     const w = m.moveToNewWindow(m.groups[0])!;
@@ -560,5 +608,14 @@ describe('TabDocumentManager: dragging in and out of new windows', () => {
     await settle();
     expect(m.findDocument('c')!.browserWindow).toBeNull();
     expect(m.groups.filter((x) => !x.browserWindow).flatMap(titles)).toEqual(['C']);
+    // Without dragOutToNewWindow it stays.
+    m.dragOutToNewWindow = false;
+    layGroup(g, new DOMRect(0, 0, 600, 400));
+    pointer('pointerdown', tab('A'), 120, 15, view);
+    pointer('pointermove', view.document.body, 140, 15, view);
+    pointer('pointermove', view.document.body, 900, -200, view);
+    pointer('pointerup', view.document.body, 900, -200, view);
+    await settle();
+    expect(titles(g)).toEqual(['B', 'A']);
   });
 });

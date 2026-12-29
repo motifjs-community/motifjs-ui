@@ -11,7 +11,8 @@
         min-inline-size: 0;
     }
 
-    .mx-wizard[data-orientation='vertical'] {
+    /* With its stepper hidden there is one column, as lying down. */
+    .mx-wizard[data-orientation='vertical']:has(> .mx-wizard__stepper) {
         display: grid;
         grid-template-rows: minmax(0, 1fr) auto;
         grid-template-columns: auto minmax(0, 1fr);

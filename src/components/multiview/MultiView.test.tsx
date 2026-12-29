@@ -176,4 +176,30 @@ describe('MultiView', () => {
         expect(m.selectedIndex).toBe(0);
         expect(hidden(m)).toEqual([null]);
     });
+
+    it('is dragged only while swipeEnabled and enabled', async () => {
+        const s = reactive({ swipe: false });
+        const m = new MultiView({ swipeEnabled: () => s.swipe });
+        for (const title of ['A', 'B', 'C']) m.add(new View({ title }));
+        page(m);
+        await settle();
+        const drag = async (dx: number) => {
+            const at = (type: string, x: number) => m.viewport.element.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, isPrimary: true, button: 0, clientX: x, clientY: 10, pointerType: 'mouse' }));
+            at('pointerdown', 200);
+            at('pointermove', 200 + dx / 2);
+            at('pointermove', 200 + dx);
+            at('pointerup', 200 + dx);
+            await settle();
+            return m.selectedIndex;
+        };
+        expect([await drag(-150), m.element.hasAttribute('data-swipe')]).toEqual([0, false]);
+        s.swipe = true;
+        await settle();
+        expect([await drag(-150), m.element.hasAttribute('data-swipe')]).toEqual([1, true]);
+        m.enabled = false;
+        expect(await drag(-150)).toBe(1);
+        m.enabled = true;
+        m.swipeEnabled = false;
+        expect(await drag(150)).toBe(1);
+    });
 });

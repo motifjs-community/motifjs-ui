@@ -1,6 +1,6 @@
-import { Component } from '@motifx/core';
+import { Component, reactive } from '@motifx/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { mountHost, tick } from '../../../tests/helpers';
+import { mountHost, settled, tick } from '../../../tests/helpers';
 import { enStrings, uiLocale } from '../../core/ui-locale';
 import type { ReachBottomEventArgs } from './reach-bottom-event-args';
 import { ScrollView } from './ScrollView';
@@ -9,6 +9,7 @@ const hosts: Component[] = [];
 
 afterEach(async () => {
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
     for (const host of hosts.splice(0)) if (!host.isDisposed) await host.dispose();
     document.body.innerHTML = '';
     await uiLocale.use('en');
@@ -34,6 +35,34 @@ function sized(view: ScrollView, content: number, client = 100) {
 
 const pointer = (el: EventTarget, type: string, y: number, extra: PointerEventInit = {}) =>
     el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, clientX: 10, clientY: y, button: 0, pointerType: 'mouse', ...extra }));
+
+/** jsdom has no size observer: the test gives the window one, and the result tells it the height of an element. */
+function sizeNotices() {
+    const watches: { report: ResizeObserverCallback; targets: Set<Element> }[] = [];
+    vi.stubGlobal(
+        'ResizeObserver',
+        class {
+            watch: (typeof watches)[number];
+            constructor(report: ResizeObserverCallback) {
+                watches.push((this.watch = { report, targets: new Set() }));
+            }
+            observe(el: Element) {
+                this.watch.targets.add(el);
+            }
+            unobserve(el: Element) {
+                this.watch.targets.delete(el);
+            }
+            disconnect() {
+                this.watch.targets.clear();
+            }
+        }
+    );
+    return (el: Element, height: number) => {
+        const size = [{ inlineSize: 100, blockSize: height }];
+        const entry = { target: el, borderBoxSize: size, contentBoxSize: size, contentRect: new DOMRect(0, 0, 100, height) } as unknown as ResizeObserverEntry;
+        for (const watch of watches) if (watch.targets.has(el)) watch.report([entry], watch as unknown as ResizeObserver);
+    };
+}
 
 describe('ScrollView', () => {
     it('is a focusable region with its content inside, the bars as told, and scrolls programmatically', async () => {
@@ -89,6 +118,11 @@ describe('ScrollView', () => {
         expect(asked).toEqual([0]);
         last!.release();
         expect(view.isLoading).toBe(false);
+        // The panel that closed took the view up: that is no approach of the end.
+        view.element.scrollTop = 255;
+        view.element.dispatchEvent(new Event('scroll'));
+        expect(asked).toEqual([0]);
+        view.element.scrollTop = 262;
         view.element.dispatchEvent(new Event('scroll'));
         expect(asked).toEqual([0, 1]);
         last!.release(true);
@@ -203,5 +237,108 @@ describe('ScrollView', () => {
         await settle();
         expect(view.content.controls.items.indexOf(added)).toBeLessThan(view.content.controls.items.indexOf(first));
         expect(by).toHaveBeenCalledWith(expect.objectContaining({ top: 120 }));
+    });
+
+    it('shows its own texts in the panels, as they are while a pull stands or a load runs', async () => {
+        const s = reactive({ pull: 'Pull it', release: 'Let go', refreshing: 'Wait', bottom: 'More is coming' });
+        const view = new ScrollView({ pullToRefresh: true, loadOnReachBottom: true, pullDownText: () => s.pull, releaseText: () => s.release, refreshingText: () => s.refreshing, reachBottomText: () => s.bottom });
+        page(view);
+        await settle();
+        sized(view, 400);
+        const text = () => view.pullText.element.textContent;
+        expect(text()).toBe('Pull it');
+        pointer(view.element, 'pointerdown', 10);
+        pointer(window, 'pointermove', 130);
+        expect(text()).toBe('Let go');
+        s.release = 'Now let go';
+        await settle();
+        expect(text()).toBe('Now let go');
+        pointer(window, 'pointerup', 130);
+        expect(text()).toBe('Wait');
+        view.refreshingText = '';
+        expect(text()).toBe(enStrings.scrollRefreshing);
+        view.release();
+        expect(text()).toBe('Pull it');
+        expect(view.loadMore()).toBe(true);
+        expect(view.bottomText.element.textContent).toBe('More is coming');
+        s.bottom = 'Nearly there';
+        await settle();
+        expect(view.bottomText.element.textContent).toBe('Nearly there');
+    });
+
+    it('counts as at the end what is within endOffset, and looks again when it changes', async () => {
+        const s = reactive({ near: undefined as number | undefined });
+        const view = new ScrollView({ endOffset: () => s.near as number });
+        const told: boolean[] = [];
+        view.onAtEndChanged(e => told.push(e.atEnd));
+        sized(view, 1000, 300);
+        page(view);
+        await settled();
+        // Long content seen from its top.
+        expect([view.isAtEnd, told]).toEqual([false, [false]]);
+        const scrollTo = async (top: number) => {
+            view.element.scrollTop = top;
+            view.element.dispatchEvent(new Event('scroll'));
+            await settled();
+        };
+        await scrollTo(675);
+        expect(view.isAtEnd).toBe(false);
+        await scrollTo(676);
+        expect(view.isAtEnd).toBe(true);
+        s.near = 10;
+        await settled();
+        expect(view.isAtEnd).toBe(false);
+        view.endOffset = 100;
+        await settled();
+        expect(view.isAtEnd).toBe(true);
+        expect(told).toEqual([false, true, false, true]);
+    });
+
+    it('stays where it is when a load at the very end is over at once, and goes to the end to show the panel of a slower one', async () => {
+        let release: (() => void) | null = null;
+        let atOnce = true;
+        const view = new ScrollView({ loadOnReachBottom: true, onReachBottom: e => (atOnce ? e.release() : (release = e.release)) });
+        sized(view, 400, 100);
+        const to = vi.fn();
+        view.element.scrollTo = to;
+        page(view);
+        const end = async (top: number) => {
+            view.element.scrollTop = top;
+            view.element.dispatchEvent(new Event('scroll'));
+            await settled();
+        };
+        await end(300);
+        expect(to).not.toHaveBeenCalled();
+        atOnce = false;
+        await end(200);
+        await end(300);
+        expect(view.isLoading).toBe(true);
+        expect(to).toHaveBeenCalledWith(expect.objectContaining({ top: 400 }));
+        release!();
+    });
+
+    it('does not ask again by itself after a load which brought nothing; content that grew asks again', async () => {
+        let asked = 0;
+        const view = new ScrollView({ loadOnReachBottom: true, onReachBottom: e => (asked++, (e.promise = Promise.reject(new Error('offline')))) });
+        // The size notices of the content, which come from the browser.
+        const told = sizeNotices();
+        sized(view, 100, 100);
+        let rows = 60;
+        Object.defineProperty(view.content.element, 'offsetHeight', { configurable: true, get: () => rows + (view.isLoading ? 48 : 0) });
+        page(view);
+        await settled();
+        told(view.content.element, 60);
+        await settled();
+        expect([asked, view.isLoading]).toEqual([1, false]);
+        // The panel under the content came and went: the notices of both come late.
+        told(view.content.element, 108);
+        await settled();
+        told(view.content.element, 60);
+        await settled();
+        expect(asked).toBe(1);
+        rows = 90;
+        told(view.content.element, 90);
+        await settled();
+        expect(asked).toBe(2);
     });
 });

@@ -51,8 +51,11 @@ export class ColorBox extends Field<string | null, ColorBoxProps> {
     this.area('start').controls.add(parts.swatchPart);
     this.area('actions').controls.add(parts.togglePart);
     parts.togglePart.motif.on('click', () => (parts.popup?.isOpen ? this.close() : this.open()));
-    this.observeProperty<string>('placeholder', (text) => put(this.controlPart, 'placeholder', text));
-    this.observeProperty('clearButton', () => this.showClearButton(!!this.peekProperty('clearButton'), (e) => this.cleared(e), 'mx-color-box__clear'));
+    this.observeProperty<string>('placeholder', (text) => {
+      put(this.controlPart, 'placeholder', text);
+      mark(this, 'data-placeholder', !!text);
+    });
+    this.observeProperty('clearButton', () => this.showClearButton(!!this.peekProperty('clearButton'), (e) => this.empty(e), 'mx-color-box__clear'));
     for (const name of ['alpha', 'palette'] as const) this.observeProperty(name, () => this.syncPicker());
     this.controlPart.motif.on('change', (_, e) => this.typed(e));
     this.controlPart.motif.on('keydown', (_, e) => {
@@ -151,8 +154,7 @@ export class ColorBox extends Field<string | null, ColorBoxProps> {
   }
 
   clear(): void {
-    this.colorParts.unfinished = false;
-    this.commit(null);
+    this.empty();
   }
 
   protected override get controlTag(): string {
@@ -179,7 +181,7 @@ export class ColorBox extends Field<string | null, ColorBoxProps> {
 
   protected renderValue(value: string | null): void {
     const parts = this.colorParts;
-    parts.unfinished = false;
+    this.setUnfinished(false);
     this.controlPart.attr.add({ value: value ?? '' });
     css(parts.swatchPart, '--_color', value ?? 'transparent');
     mark(parts.swatchPart, 'data-empty', !value);
@@ -213,25 +215,30 @@ export class ColorBox extends Field<string | null, ColorBoxProps> {
 
   /** What is typed becomes the value when it is a color; empty text empties it. */
   private typed(e: Event): void {
-    const parts = this.colorParts;
     const text = (e.target as HTMLInputElement).value.trim();
     if (!text) {
-      parts.unfinished = false;
+      this.setUnfinished(false);
       this.commit(null, e);
       return;
     }
     const color = this.normalizeValue(text);
-    parts.unfinished = !color;
+    this.setUnfinished(!color);
     if (color) {
       this.commit(color, e);
       this.controlPart.attr.add({ value: color });
     } else if (this.isValid === false) void this.validate();
   }
 
-  private cleared(e: Event): void {
-    this.colorParts.unfinished = false;
+  /** Empties the value, and a text that is not a color with it. */
+  private empty(e?: Event): void {
     this.commit(null, e);
-    this.controlPart.attr.add({ value: '' });
+    if (this.colorParts.unfinished) this.renderValue(this.peekValue());
+  }
+
+  /** A text that is not a color is in the box too: a floating label stays over it, and it can be cleared. */
+  private setUnfinished(on: boolean): void {
+    this.colorParts.unfinished = on;
+    mark(this, 'data-filled', !this.isEmptyValue(this.peekValue()));
   }
 
   private createPopup(): Popup {

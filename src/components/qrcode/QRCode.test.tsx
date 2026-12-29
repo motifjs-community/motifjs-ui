@@ -59,8 +59,9 @@ describe('QRCode', () => {
 
     it('says when a text is too long, and recovers', async () => {
         const failed = vi.fn();
-        const code = new QRCode({ value: 'a'.repeat(4000), onEncodeFailed: failed });
-        code.onEncodeFailed(failed);
+        const code = new QRCode({ value: 'a'.repeat(4000), size: 120, onEncodeFailed: failed });
+        // Told once when it is made, not once for each of its properties.
+        expect(failed).toHaveBeenCalledTimes(1);
         page(code);
         await tick();
         expect(code.isInvalid).toBe(true);
@@ -71,7 +72,7 @@ describe('QRCode', () => {
         expect(code.modules).toBeGreaterThan(0);
         code.value = 'a'.repeat(4000);
         await tick();
-        expect(failed).toHaveBeenCalled();
+        expect(failed).toHaveBeenCalledTimes(2);
     });
 
     it('clears a place for the logo, and shows it there', async () => {

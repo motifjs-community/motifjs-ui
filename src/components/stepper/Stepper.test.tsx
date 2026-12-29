@@ -183,4 +183,19 @@ describe('Stepper', () => {
         expect(stepper.selectedIndex).toBe(0);
         expect(changes).toEqual(['0>2:false', '2>0:false']);
     });
+
+    it('shows the numbers of the steps ahead only with showNumbers; the check of a completed step and an icon stay', async () => {
+        const s = reactive({ numbers: true });
+        const st = new Stepper({ items: ['One', 'Two', { text: 'Three', icon: '/three.svg' }], value: 1, showNumbers: () => s.numbers });
+        page(st);
+        await settle();
+        const shown = () => faces(st).map(f => ['number', 'mark', 'icon'].filter(name => f.querySelector(`.mx-stepper__${name}`)).join());
+        expect(shown()).toEqual(['mark', 'number', 'icon']);
+        s.numbers = false;
+        await settle();
+        expect(shown()).toEqual(['mark', '', 'icon']);
+        st.showNumbers = true;
+        await settle();
+        expect(shown()).toEqual(['mark', 'number', 'icon']);
+    });
 });

@@ -335,6 +335,74 @@ describe('BottomSheet', () => {
     await sheet.dispose();
   });
 
+  it('topGap is what stays free above the full height, in pixels or as a length; it may change while open', async () => {
+    const s = reactive({ gap: 100 as number | string | null });
+    const sheet = new BottomSheet({ container: room(), detents: ['half', 'full'], detent: 'full', topGap: () => s.gap });
+    page(sheet);
+    await settle();
+    sheet.open();
+    await whenMeasured(sheet);
+    expect(sheet.height).toBe(700);
+    expect(sheet.element.hasAttribute('data-full')).toBe(false);
+    s.gap = 0;
+    await settle();
+    await whenMeasured(sheet);
+    expect(sheet.height).toBe(800);
+    expect(sheet.element.hasAttribute('data-full')).toBe(true);
+    sheet.topGap = 300;
+    await whenMeasured(sheet);
+    expect(sheet.height).toBe(500);
+    // More than half stays free: both heights end there.
+    sheet.topGap = 600;
+    await whenMeasured(sheet);
+    expect(sheet.height).toBe(200);
+    // A length is read from a probe in the sheet's layer, not in its content: a share is one of the whole room.
+    sheet.topGap = '25%';
+    await settle();
+    await whenMeasured(sheet);
+    const probes = sheet.element.querySelector('.mx-measure-probes')!;
+    expect(probes.parentElement).toBe(sheet.element);
+    expect(Array.from(probes.children).some((p) => (p as HTMLElement).style.blockSize === '25%')).toBe(true);
+    expect(sheet.contentPart.element.childElementCount).toBe(0);
+  });
+
+  it('stays at its height when another height comes out as tall, as with a large top gap', async () => {
+    const changes: string[] = [];
+    const sheet = new BottomSheet({ container: room(), detents: [200, 'half', 'full'], detent: 'full', topGap: 400, onDetentChanged: (e) => void changes.push(`${e.from}>${e.to}`) });
+    page(sheet);
+    await settle();
+    sheet.open();
+    await whenMeasured(sheet);
+    expect([sheet.detent, sheet.height]).toEqual(['full', 400]);
+    expect(sheet.expand()).toBe(false);
+    expect(sheet.collapse()).toBe(true);
+    await whenMeasured(sheet);
+    expect(sheet.height).toBe(200);
+    sheet.expand();
+    await whenMeasured(sheet);
+    expect(sheet.height).toBe(400);
+    expect(changes).toEqual(['full>200', '200>half']);
+  });
+
+  it('showHandle takes the handle away and brings it back; the title still drags it', async () => {
+    const s = reactive({ handle: false });
+    const sheet = new BottomSheet({ container: room(), title: 'Filters', detents: ['half', 'full'], topGap: 0, showHandle: () => s.handle });
+    page(sheet);
+    await settle();
+    sheet.open();
+    await whenMeasured(sheet);
+    expect(sheet.element.querySelector('.mx-bottom-sheet__handle')).toBe(null);
+    drag(sheet.element.querySelector('.mx-bottom-sheet__header')!, 400, [300, 200, 100]);
+    vi.restoreAllMocks();
+    expect(sheet.detent).toBe('full');
+    s.handle = true;
+    await settle();
+    expect(handle(sheet)).not.toBe(null);
+    sheet.showHandle = false;
+    await settle();
+    expect(sheet.element.querySelector('.mx-bottom-sheet__handle')).toBe(null);
+  });
+
   it('is disposed after closing when show() put it in its host', async () => {
     const box = room();
     const host = page();

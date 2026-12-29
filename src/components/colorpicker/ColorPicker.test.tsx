@@ -1,5 +1,5 @@
 import { Component, reactive } from '@motifx/core';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mountHost, tick } from '../../../tests/helpers';
 import { enStrings, uiLocale } from '../../core/ui-locale';
 import { ColorBox } from '../colorbox/ColorBox';
@@ -96,9 +96,84 @@ describe('ColorPicker', () => {
     before[0].click();
     expect(picker.value).toBe('#e03131');
   });
+
+  it('hides its inputs on request', async () => {
+    const s = reactive({ inputs: false });
+    let p!: ColorPicker;
+    page(<ColorPicker ref={(x: ColorPicker) => (p = x)} value="#3b5bdb" showInputs={() => s.inputs} />);
+    await settle();
+    expect(p.element.querySelector('.mx-color-picker__inputs')).toBeNull();
+    p.value = '#e03131';
+    s.inputs = true;
+    await settle();
+    expect(p.element.querySelector<HTMLInputElement>('.mx-color-picker__hex input')!.value).toBe('#e03131');
+    p.showInputs = false;
+    expect(p.element.querySelector('.mx-color-picker__inputs')).toBeNull();
+  });
+
+  it('takes a color from the screen where the browser can, unless eyeDropper is off', async () => {
+    const button = (p: ColorPicker) => p.element.querySelector<HTMLElement>('.mx-color-picker__pick');
+    const without = new ColorPicker();
+    page(without);
+    await settle();
+    expect(button(without)).toBeNull();
+    let open = () => Promise.resolve({ sRGBHex: '#123456' });
+    vi.stubGlobal('EyeDropper', class { open = () => open(); });
+    try {
+      const seen: unknown[] = [];
+      const p = new ColorPicker({ value: '#3b5bdb', onValueChanged: (e) => seen.push([e.value, e.byUser]) });
+      page(p);
+      await settle();
+      button(p)!.click();
+      await settle();
+      open = () => Promise.reject(new Error('closed'));
+      button(p)!.click();
+      await settle();
+      expect(p.value).toBe('#123456');
+      expect(seen).toEqual([['#123456', true]]);
+      p.eyeDropper = false;
+      expect(button(p)).toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('tells a preset clicked, the color already shown too, after the value took it', async () => {
+    const seen: unknown[] = [];
+    const p = new ColorPicker({ value: '#2b8a3e', palette: ['#2b8a3e', '#e03131', 'none'], onPresetSelected: (e) => seen.push([e.value, e.byUser, p.value]) });
+    page(p);
+    await settle();
+    for (const swatch of p.element.querySelectorAll<HTMLButtonElement>('.mx-color-picker__swatch')) swatch.click();
+    p.value = '#2b8a3e';
+    expect(seen).toEqual([
+      ['#2b8a3e', true, '#2b8a3e'],
+      ['#e03131', true, '#e03131'],
+    ]);
+  });
 });
 
 describe('ColorBox', () => {
+  it('keeps a floating label up while a placeholder or a text that is not a color is in the box, and clears that text', async () => {
+    const s = reactive({ hint: 'Pick one' });
+    let box!: ColorBox;
+    page(<ColorBox ref={(b: ColorBox) => (box = b)} labelMode="floating" placeholder={() => s.hint} clearButton />);
+    await settle();
+    const el = box.inputPart.element;
+    expect(el.placeholder).toBe('Pick one');
+    expect(box.element.hasAttribute('data-placeholder')).toBe(true);
+    s.hint = '';
+    await settle();
+    expect(el.hasAttribute('placeholder')).toBe(false);
+    expect(box.element.hasAttribute('data-placeholder')).toBe(false);
+    for (const empty of [() => box.clear(), () => box.element.querySelector<HTMLButtonElement>('.mx-color-box__clear')!.click()]) {
+      el.value = 'nope';
+      el.dispatchEvent(new Event('change'));
+      expect(box.element.hasAttribute('data-filled')).toBe(true);
+      empty();
+      expect([el.value, box.element.hasAttribute('data-filled'), await box.validate()]).toEqual(['', false, true]);
+    }
+  });
+
   it('keeps a colour typed as hex, shows its swatch, and opens the picker', async () => {
     const box = new ColorBox({ label: 'Accent', value: 'rgb(59, 91, 219)' });
     page(box);

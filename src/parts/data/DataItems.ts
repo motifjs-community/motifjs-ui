@@ -1,6 +1,7 @@
 import { Emitter, type Event as MotifEvent, type IDisposable } from '@motifx/core';
 import type { data } from '@motifx-community/data';
 import { givenList } from '../../core/given-field';
+import { gatherGroups } from '../list/gather-groups';
 import type { ItemSource } from '../list/item-source';
 import { isEmptyKey } from './empty-key';
 import type { KeyedItem } from './keyed-item';
@@ -16,10 +17,13 @@ type Source<T> = data.DataSource<T, unknown>;
  */
 export class DataItems<T> implements ItemSource<T>, IDisposable {
   private array: readonly T[] = [];
+  /** The items in memory, group by group. */
+  private ordered: readonly T[] = [];
   private shown: readonly T[] = [];
   private source: Source<T> | null = null;
   private listening: IDisposable | null = null;
   private text = '';
+  private group: ((item: T) => string | undefined) | null = null;
   private readonly changedEmitter = new Emitter<void>();
 
   /** How an item is searched in memory. */
@@ -35,11 +39,23 @@ export class DataItems<T> implements ItemSource<T>, IDisposable {
 
   readonly onChanged: MotifEvent<void> = this.changedEmitter.event;
 
+  /** The group of an item: items in memory stand together with those of their group. A data source keeps its own order. */
+  get groupOf(): ((item: T) => string | undefined) | null {
+    return this.group;
+  }
+  set groupOf(read: ((item: T) => string | undefined) | null) {
+    if (read === this.group) return;
+    this.group = read;
+    if (this.source || !this.array.length) return;
+    this.order();
+    this.changedEmitter.fire();
+  }
+
   /** Sets items in memory, read as they are now. The search runs over them here. Call it again after they change. */
   setArray(items: readonly T[]): void {
     this.detach();
     this.array = givenList(items);
-    this.filter();
+    this.order();
     this.changedEmitter.fire();
   }
 
@@ -221,14 +237,19 @@ export class DataItems<T> implements ItemSource<T>, IDisposable {
     this.source = null;
   }
 
+  private order(): void {
+    this.ordered = this.group ? gatherGroups(this.array, this.group) : this.array;
+    this.filter();
+  }
+
   private filter(): void {
     const text = foldText(this.text.trim());
     if (!text) {
-      this.shown = this.array;
+      this.shown = this.ordered;
       return;
     }
     const starts = this.searchMode === 'startswith';
-    this.shown = this.array.filter((item) => {
+    this.shown = this.ordered.filter((item) => {
       const value = foldText(this.textOf(item));
       return starts ? value.startsWith(text) : value.includes(text);
     });

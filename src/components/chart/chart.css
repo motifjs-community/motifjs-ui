@@ -7,9 +7,10 @@
 
         display: grid;
         grid-template-columns: auto minmax(0, 1fr) auto;
-        grid-template-rows: auto auto minmax(0, 1fr) auto;
+        grid-template-rows: auto auto auto minmax(0, 1fr) auto;
         grid-template-areas:
             'head head head'
+            'notice notice notice'
             'legend-top legend-top legend-top'
             'legend-start plot legend-end'
             'legend-bottom legend-bottom legend-bottom';
@@ -263,6 +264,13 @@
         align-items: center;
         justify-content: center;
         text-align: center;
+    }
+
+    /* A failed load with values from before it, or as a table: a line of its own above them. */
+    .mx-chart__notice {
+        position: static;
+        grid-area: notice;
+        justify-content: start;
     }
 
     .mx-chart__tooltip {

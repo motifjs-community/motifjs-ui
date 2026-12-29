@@ -453,7 +453,8 @@ export class Draggable extends Control<HTMLDivElement, DraggableProps> {
         for (const target of TARGETS) target.markActive(false);
         const target = s.target && !s.refused ? s.target : null;
         const args = this.args(target, e ?? undefined);
-        this.ending.fire(args);
+        // Asked only as the pointer lets go: a drag given up goes back anyway.
+        if (drop) this.ending.fire(args);
         const cancelled = !drop || args.cancel;
         if (cancelled) {
             this.pos = { ...s.from };

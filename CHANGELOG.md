@@ -19,6 +19,101 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - `FormLayout`: an item whose `colSpan` is more than the columns there are (a form of one column on a phone) takes the
   whole row. It added columns to the form, uneven ones, and the fields after it stood in them.
 - `FormLayout`: a form in another form's `template` item takes over neither its columns nor their minimum width.
+- `ComboBox`, `TagBox`, `DropDown`, `Lookup`: with a data source, Enter no longer takes a row of the search before while
+  the text typed is still searched; no row is highlighted until its rows are there.
+- `ComboBox`, `TagBox`: the list of a data source keeps its scroll and its highlight while more rows load. Each block
+  that came in moved it back.
+- `ComboBox`, `TagBox`: the list does not open by itself when the field is left, or Escape pressed, before the search
+  has run. `DropDown`: such a search no longer filters the list the next time it opens.
+- `ComboBox`, `TagBox`: a data source is not asked for a text shorter than `minSearchLength`.
+- `ComboBox`: a value cleared, or typed over, while its item is still asked for stays so; the late answer put its text
+  back.
+- `ComboBox`, `TagBox`, `DropDown`, `Lookup`: the list closes when code moves the focus elsewhere.
+- `ComboBox`, `DropDown`, `Lookup`, `ListBox`, `TagBox`: in-memory items of a group stand together under one header,
+  whatever order they are given in, for the keys and the search too. A group's header was repeated for items not sorted
+  by it. An item of no group listed after a group is not announced as part of it.
+- `ComboBox`, `TagBox`, `DropDown`, `ListBox`: a change of `searchMode` searches the list again at once. `ComboBox`,
+  `DropDown`: `enabledField` and `normalizeKey` changed while the list is open show at once.
+- `ListBox`, `TagBox`: the highlight stays on its item when the items are given again in another order.
+- `TreeView`: a disabled item stays as it is when its parent is checked or with `checkAll()`, and does not count for its
+  parent's state. It was checked with them.
+- `TreeView`: `childrenField` reads nested items also when they carry a `parentId`; their children were missing.
+  `collapse()` on a row that failed to load raises no events.
+- `Calendar`, `DateBox`, `DateRangeBox`: week numbers are right where the week does not start on Monday (they were one
+  too low from Sunday or Saturday), and a row with no day in it has none.
+- `Calendar`: the Today button goes to the month of today from the months and the years too; with `minView` `year` or
+  `decade` it selects the first of the month, as a click on a month does. `onFocusedDateChanged` no longer occurs for
+  the date the calendar starts with.
+- `DateBox`: the day it already has closes the calendar when chosen, and replaces a date not finished yet. An open list
+  of times follows `timeStep`.
+- `DateBox`, `DateRangeBox`: Enter without a change keeps the seconds, or the time, that the field does not show.
+- `DateRangeBox`: the calendars offer only the days `minDays` and `maxDays` allow once the start is picked, and every
+  day again for the next start. With `datetime`, picking new days keeps the time of both ends; the end went to midnight.
+- `DateBox`, `DateRangeBox`, `ColorBox`, `TextBox`: a floating label stays above a placeholder, a mask shown with
+  `showMask="always"`, and a date or color not finished yet; it lay over them. The clear button shows for such a text,
+  and `clear()` removes it.
+- Masked fields: a click in the selected text puts the caret at the first open place.
+- `Rating`: the preview goes at once when `preview` is turned off or the rating becomes read-only or disabled.
+- `Scheduler`: an appointment dragged by the line between two time rows keeps its place under the pointer; it jumped.
+  Let go where it was, it is not saved, and letting go after Escape is not a click.
+- `Scheduler`: `showCurrentTime`, `scrollHour` and `texts` changed after it is shown take effect, and so do `phoneView`
+  and `tabletView` in their presentation, unless the user chose another view.
+- `Scheduler`: `minDuration` holds when resizing by days with the mouse. With the keys, a move that goes on as a resize
+  raises `onResizeStart` and keeps its new group. `to` of `onTimeZoomChanging` stays between 0.5 and 4.
+- `Scheduler`: in the appointment form the recurrence takes the scheduler's `texts`, and `readOnly` and `editorProps`
+  (such as `frequencies`) of its form item.
+- `RecurrenceEditor`: a rule of a frequency not in `frequencies` shows its name in the page's language.
+- `TabDocumentManager`: a dock area leaves every group of the documents its `minGroupWidth` and `minGroupHeight`, also
+  when they change. It left room for one group, and the others went under the area.
+- `TabDocumentManager`: `menuPresentation` holds on a phone too, for the title and the rows of the document list. They
+  always opened an action sheet.
+- `TabDocumentManager`: a floating window opened smaller than it can be (a small `floatingWindowSize`, a narrow dock
+  area) has its real size in `rect` and stays inside the viewport.
+- `TabDocumentManager`: a pinned tab dragged among the others asks `onUnpinning` once when it is canceled, not twice
+  (`onPinning` the same way). A smaller `historySize` or `closedHistorySize` counts at once.
+- `TabDocumentManager`: the dock guides stand around the middle of the group and take the pointer on their whole size
+  while a document is dragged over its own group too. Their size was read from the middle guide, which does not show
+  there.
+- `TabDocumentManager`: floating windows, drop marks and dock guides are placed right inside a box with a transform, a
+  filter or `contain: layout` (a page that slides in, a drawer), and a maximized window fills the page there. They were
+  off by that box's place.
+- `Splitter`: `maxSize` holds a pane sized in percent or without a size, also when it changes. A pane follows a change
+  of its `size`, and has its size when first shown later (it got 8px).
+- `Splitter`: with `x-model`, hidden and collapsed panes keep their size, the sizes go to the right panes, and the panes
+  go on filling the splitter after a drag. A drag the browser takes away is told as one that ends.
+- `Resizable`: `keepAspectRatio` stays inside `area` and the limits; without `area` the start and top edges may go past
+  the parent; `onResizing` and `onResized` carry the event of the move, not of the press.
+- `BottomSheet`: a `topGap` in percent is a share of the page or the container (25% gave 20%). It stays at its height
+  when another height comes out as tall (`half` and `full` with a large `topGap`); it fell to its lowest.
+- `ContextMenu`: in a `BottomSheet`, a `Drawer` or another moved box it opens at the pointer; it opened off by that
+  box's position.
+- `Popover`: it is shown when `onOpened` comes, so a handler can put focus in it.
+- `MenuBar`: `hideWhenMerged` may change while merged, and a bar leaves its main bar when its `mergeScope` is disposed.
+- `AppBar`: the names of its actions and of the navigation button follow a change of the language.
+- `Draggable`: `onDragEnding` is raised only when the pointer is released, not on Escape or a cancelled pointer.
+- `ScrollView`: a load that failed or brought nothing is not asked for again by itself; it repeated without end. A load
+  that is over at once leaves the view where it is; it went to the new end and loaded on.
+- `ScrollView`: without `stickToEnd`, `isAtEnd` and `onAtEndChanged` are right from the start and when the content, the
+  view or `endOffset` changes.
+- `FileUploader`: upload progress is that of the file; the bytes of the form around it counted too, so small chunks
+  showed 100% from the first one. Set read-only later, it takes the remove buttons of its files away.
+- `FileUploader`: `onFileRemoved` occurs for the files `clear()` takes too, and for the one replaced with `multiple`
+  off.
+- `Wizard`: a vertical wizard with `showStepper` off gives its pages the whole width. `Stepper`, `Wizard`: icon
+  components stay with their steps when a step is added or removed or `clickable` changes.
+- `MultiView`, `Gallery`: with `swipeEnabled` off, a sideways finger scrolls what is around them. `Gallery`:
+  `pauseOnHover` takes effect at once when it changes while the pointer is over the gallery.
+- `Pagination`: the adaptive look is full again when a shorter text, fewer pages or fewer options fit the same room.
+- `Chart`: a load that failed is said on a line of its own above the values from before, and above the table. It was
+  written across the lines, and not at all in the table.
+- `BarGauge`: `colors`, `colorField` and `nameField` changed after the gauge is shown are drawn. The bars and the legend
+  kept the colors and names they had first.
+- `Diagram`: copies pasted again with the keys land a step farther each time, as with `paste()`; they all lay on the
+  first one. When the app gives copies ids of its own in `onPasting`, the connections between them and the group they
+  are in follow.
+- `Barcode`, `QRCode`: `onEncodeFailed` occurs once for a value that does not fit. It came once for each property when
+  the code was made.
+- `ChipGroup`: with `wrap` off, the focus ring of a chip is drawn whole; the scrolling line cut it.
 
 ## [0.1.0-beta.36] - 2026-12-29
 

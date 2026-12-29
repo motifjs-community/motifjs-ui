@@ -38,7 +38,7 @@ const PROPS = [
   ['tabletDockMode', "`Bind<'auto' | 'sheet' | 'drawer' | 'hidden'>`", "`'auto'`", 'How dock areas appear on a tablet. `auto` uses a drawer for the sides and top, and a sheet for the bottom. An area\'s own `tabletDockMode` takes precedence.'],
   ['edgeSwipe', '`Bind<boolean>`', '`true`', 'On a tablet or phone, swiping in from an edge opens the dock area there as a drawer.'],
   ['backButton', '`Bind<boolean>`', '`true`', 'On a phone, the browser\'s back action goes back through the documents once nothing is open on top.'],
-  ['menuPresentation', "`Bind<'menu' | 'sheet' | 'auto' | null>`", '`null`', 'How tab menus appear. `null` uses an action sheet on a phone, a sheet for touch on a tablet, and a menu in the desktop presentation.'],
+  ['menuPresentation', "`Bind<'menu' | 'sheet' | 'auto' | null>`", '`null`', 'How tab menus appear, on a phone those of the title and the document list too. `null` uses an action sheet on a phone, a sheet for touch on a tablet, and a menu in the desktop presentation.'],
   ['onPresentationChanging', '`(e: PresentationChangingEventArgs) => void`', '—', '`{ from, to, width, cancel }`. If canceled, the presentation stays the same until the width or the setting changes again.'],
   ['onPresentationChanged', '`(e: PresentationChangedEventArgs) => void`', '—', '`{ from, to, width }`.'],
 ];

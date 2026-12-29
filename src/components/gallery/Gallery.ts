@@ -497,17 +497,23 @@ export class Gallery extends Control<HTMLElement, GalleryProps> {
         this.timer = 0;
         if (this.isDisposed) return;
         const interval = this.slideInterval;
-        const on = this.playing && interval > 0 && this.holds.size === 0 && !mediaOf(this, REDUCED) && !document.hidden && this.looks.length > 1;
+        const on = this.playing && interval > 0 && !this.isHeld && !mediaOf(this, REDUCED) && !document.hidden && this.looks.length > 1;
         if (on) this.timer = window.setTimeout(() => void this.go((this.selectedIndex + 1) % this.looks.length, false), interval);
         put(this.viewport, 'aria-live', on ? 'off' : 'polite');
         put(this.playButton, 'aria-label', this.playing ? uiLocale.strings.galleryPause : uiLocale.strings.galleryPlay);
         mark(this, 'data-playing', this.playing && interval > 0);
     };
 
+    /** Whether something holds the slideshow now: the pointer over it only with `pauseOnHover`. */
+    get isHeld(): boolean {
+        return [...this.holds].some(reason => reason !== 'hover' || this.pauseOnHover);
+    }
+
     hold(reason: Hold, on: boolean): void {
+        const held = this.isHeld;
         if (on) this.holds.add(reason);
         else this.holds.delete(reason);
-        this.schedule();
+        if (this.isHeld !== held) this.schedule();
     }
 
     async go(to: number, byUser: boolean, event?: Event): Promise<boolean> {
@@ -563,7 +569,7 @@ export class Gallery extends Control<HTMLElement, GalleryProps> {
             this.itemClick.fire({ index, item: this.looks[index].item, source: this, event: e });
         });
         this.motif.on('pointerenter', (_, e) => {
-            if (e.pointerType === 'mouse' && this.pauseOnHover) this.hold('hover', true);
+            if (e.pointerType === 'mouse') this.hold('hover', true);
         });
         this.motif.on('pointerleave', () => this.hold('hover', false));
         this.motif.on('focusin', () => this.hold('focus', true));

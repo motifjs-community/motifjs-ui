@@ -1,6 +1,7 @@
 import { Emitter, type Bind, type Component, type ComponentBase, type Event as MotifEvent, type IBaseProp } from '@motifx/core';
 import type { data } from '@motifx-community/data';
 import { glyphPart, loose, part, removePart } from '../../core/draw-parts';
+import { focusGoesInto } from '../../core/focus';
 import { mark, put } from '../../core/part-writes';
 import { functionValue } from '../../core/function-value';
 import type { IconSource } from '../../core/icon-source';
@@ -9,6 +10,7 @@ import { DataItems } from '../../parts/data/DataItems';
 import type { NormalizeKey } from '../../parts/data/normalize-key';
 import { Field } from '../../parts/field/Field';
 import type { ItemField } from '../../parts/list/item-field';
+import { groupReader } from '../../parts/list/group-reader';
 import { OptionList } from '../../parts/list/OptionList';
 import { itemOwnValue } from '../../parts/list/item-own-value';
 import { readItemField } from '../../parts/list/read-item-field';
@@ -84,6 +86,7 @@ export class ComboBox<T = unknown, V = unknown> extends Field<V | null, ComboBox
     });
     this.observeProperty('showDropDownButton', () => this.renderArrow());
     this.observeProperty('clearButton', () => this.renderClear());
+    this.observeProperty<ItemField<T> | undefined>('groupField', (field) => (parts.items.groupOf = groupReader(field)));
     this.observeProperty('dataSource', () => this.renderSource());
     // A value field by name lets a value on no loaded page be asked for by that field.
     this.observeProperty<ItemField<T> | undefined>('valueField', (field) => (parts.items.valueField = typeof field === 'string' ? field : undefined));
@@ -91,7 +94,11 @@ export class ComboBox<T = unknown, V = unknown> extends Field<V | null, ComboBox
       parts.items.normalizeKey = rule ?? undefined;
       this.renderValue(this.peekValue());
     });
-    this.observeProperty('searchMode', (mode) => (parts.items.searchMode = mode === 'startswith' ? 'startswith' : 'contains'));
+    this.observeProperty('searchMode', (mode) => {
+      parts.items.searchMode = mode === 'startswith' ? 'startswith' : 'contains';
+      // What was searched in memory is searched again; a data source has its own operator.
+      if (parts.items.searchText && !parts.items.dataSource) parts.items.setArray(this.peekProperty<readonly T[]>('items') ?? []);
+    });
     this.observeProperty('matchWidth', (on) => {
       if (parts.popup) parts.popup.matchWidth = on !== false;
     });
@@ -100,7 +107,7 @@ export class ComboBox<T = unknown, V = unknown> extends Field<V | null, ComboBox
       this.renderValue(this.peekValue());
       if (parts.popup?.isOpen) this.drawList();
     });
-    for (const name of ['iconField', 'groupField', 'itemTemplate'] as const) {
+    for (const name of ['iconField', 'enabledField', 'itemTemplate'] as const) {
       this.observeProperty(name, () => {
         if (parts.popup?.isOpen) this.drawList();
       });
@@ -318,6 +325,8 @@ export class ComboBox<T = unknown, V = unknown> extends Field<V | null, ComboBox
 
   protected renderValue(value: V | null): void {
     const parts = this.comboParts;
+    // A later value wins, an empty one too.
+    const lookup = ++parts.lookup;
     if (value === null || value === undefined) {
       parts.chosen = undefined;
       this.showText('');
@@ -329,8 +338,7 @@ export class ComboBox<T = unknown, V = unknown> extends Field<V | null, ComboBox
       this.showText(near === undefined ? this.textOfValue(value) : this.itemText(near));
       return;
     }
-    // On no loaded page: asked by key; a later value wins.
-    const lookup = ++parts.lookup;
+    // On no loaded page: asked by key.
     this.showText(parts.chosen !== undefined && this.holderOf(value)(parts.chosen) ? this.itemText(parts.chosen) : '');
     void parts.items.find(value, (item) => this.itemValue(item)).then((item) => {
       if (lookup !== parts.lookup || this.isDisposed) return;
@@ -382,9 +390,13 @@ export class ComboBox<T = unknown, V = unknown> extends Field<V | null, ComboBox
     });
   }
 
+  /** Shows the text of the value: what was typed is over, with the search still to come for it. */
   private showText(text: string): void {
     const parts = this.comboParts;
     parts.editing = false;
+    clearTimeout(parts.timer);
+    // The open list marks the value's item.
+    parts.list?.refresh();
     if (parts.text !== text) {
       parts.text = text;
       this.controlPart.attr.add({ value: text });
@@ -408,6 +420,10 @@ export class ComboBox<T = unknown, V = unknown> extends Field<V | null, ComboBox
       if (this.focusWithin) return;
       if (this.comboParts.editing) this.finish();
     });
+    // The keys leave with the focus, wherever code sends it: the list closes too.
+    this.motif.on('focusout', (_, e: FocusEvent) => {
+      if (e.relatedTarget && !focusGoesInto(this, e)) this.comboParts.popup?.close('focus');
+    });
   }
 
   /** Puts `text` in the box as if the user typed it: the list opens and searches it. */
@@ -421,12 +437,19 @@ export class ComboBox<T = unknown, V = unknown> extends Field<V | null, ComboBox
     const parts = this.comboParts;
     parts.text = text;
     parts.editing = true;
+    // An item still asked for does not replace the text typed.
+    parts.lookup++;
     mark(this, 'data-text', !!text);
     clearTimeout(parts.timer);
+    // The rows on show are those of the text before: none is highlighted until its own are here.
+    parts.list?.setActive(-1);
+    this.pointAt();
     const run = () => {
-      void parts.items.search(text);
-      if (text.length >= (this.peekProperty<number>('minSearchLength') ?? 0)) this.open();
-      else this.close();
+      const enough = text.length >= (this.peekProperty<number>('minSearchLength') ?? 0);
+      // A data source is not asked for a text too short to open the list.
+      if (enough || !parts.items.dataSource) void parts.items.search(text);
+      if (!enough) this.close();
+      else if (this.open()) this.highlight();
     };
     const delay = this.peekProperty<number>('searchDelay') ?? (parts.items.dataSource ? 250 : 0);
     if (delay > 0) parts.timer = setTimeout(run, delay);
@@ -459,7 +482,6 @@ export class ComboBox<T = unknown, V = unknown> extends Field<V | null, ComboBox
   private choose(item: T | undefined, value: V | null, event?: Event): void {
     if (!this.editable) return;
     const parts = this.comboParts;
-    clearTimeout(parts.timer);
     parts.chosen = item;
     this.commit(value, event);
     this.showText(item !== undefined ? this.itemText(item) : this.textOfValue(value));
@@ -526,10 +548,10 @@ export class ComboBox<T = unknown, V = unknown> extends Field<V | null, ComboBox
     if (e.key !== 'Home' && e.key !== 'End' && list.handleKey(e)) this.pointAt();
   }
 
-  /** Opens with every item, as the arrow does. */
+  /** Opens with every item, as the arrow does, or with those of the text typed. */
   private openAll(): void {
     const parts = this.comboParts;
-    if (!parts.editing) void parts.items.search('');
+    void parts.items.search(parts.editing ? parts.text : '');
     this.open();
   }
 
@@ -537,14 +559,18 @@ export class ComboBox<T = unknown, V = unknown> extends Field<V | null, ComboBox
     const parts = this.comboParts;
     if (parts.popup?.isOpen) {
       this.drawList();
-      this.highlight();
+      const list = parts.list!;
+      // More rows of a data source leave the highlight, and the scroll, where they are.
+      if (!parts.items.dataSource) this.highlight();
+      else if (list.activeIndex < 0) this.highlight(!list.scrolled);
       parts.popup.place();
     }
     // The value's item may have come in.
     if (!parts.editing && this.peekValue() !== null && parts.chosen === undefined) this.renderValue(this.peekValue());
   }
 
-  private highlight(): void {
+  /** Highlights the value's item, brought into view unless `scroll` is `false`, or the first match of the text typed. */
+  private highlight(scroll = true): void {
     const parts = this.comboParts;
     const list = parts.list;
     if (!list) return;
@@ -560,8 +586,10 @@ export class ComboBox<T = unknown, V = unknown> extends Field<V | null, ComboBox
         }
       }
     }
-    if (index >= 0) list.setActive(index);
-    else if (parts.editing && parts.text && this.peekProperty('autoHighlight') !== false) list.move('first');
+    // The first match, once the rows are those of the text typed.
+    const searched = parts.items.searchText === parts.text && !parts.items.loading;
+    if (index >= 0) list.setActive(index, scroll);
+    else if (parts.editing && parts.text && searched && this.peekProperty('autoHighlight') !== false) list.move('first');
     else list.setActive(-1);
     this.pointAt();
   }
@@ -577,13 +605,12 @@ export class ComboBox<T = unknown, V = unknown> extends Field<V | null, ComboBox
     const parts = this.comboParts;
     const list = parts.list!;
     const icon = this.peekProperty<ItemField<T>>('iconField');
-    const group = this.peekProperty<ItemField<T>>('groupField');
     list.iconOf = icon === undefined ? null : (item) => readItemField(item, icon, 'icon') as IconSource | undefined;
     const template = this.peekProperty<Template<T>>('itemTemplate');
     // The template itself, so the rows are drawn again only when it changes.
     list.draw = template ?? null;
-    if (group !== undefined && !parts.items.dataSource) {
-      list.groupOf = (item) => (readItemField(item, group, 'group') as string | undefined) ?? undefined;
+    if (parts.items.groupOf && !parts.items.dataSource) {
+      list.groupOf = parts.items.groupOf;
       list.setItems(parts.items.loaded);
     } else {
       list.groupOf = null;
@@ -610,6 +637,8 @@ export class ComboBox<T = unknown, V = unknown> extends Field<V | null, ComboBox
     parts.list = list;
     put(this.controlPart, 'aria-controls', list.id);
     popup.onClosed((reason) => {
+      // Closed before the search of the text typed last ran: it does not open the list again.
+      clearTimeout(parts.timer);
       this.setProperty('opened', false);
       mark(this, 'data-open', false);
       put(this.controlPart, 'aria-expanded', 'false');

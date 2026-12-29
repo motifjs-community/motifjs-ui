@@ -95,4 +95,46 @@ describe('Rating', () => {
     expect(rating.value).toBe(null);
     expect(row(rating).getAttribute('aria-readonly')).toBe('true');
   });
+
+  it('previews the score under the pointer unless preview is off, and drops it when the user can no longer set one', async () => {
+    const s = reactive({ preview: false });
+    let r!: Rating;
+    page(<Rating ref={(x: Rating) => (r = x)} value={1} max={3} preview={() => s.preview} />);
+    await settle();
+    const point = (at: number) => items(r)[at].dispatchEvent(new MouseEvent('pointermove', { bubbles: true }));
+    const [one, three] = [['100%', '0%', '0%'], ['100%', '100%', '100%']];
+    point(2);
+    expect(fills(r)).toEqual(one);
+    s.preview = true;
+    await settle();
+    point(2);
+    expect(fills(r)).toEqual(three);
+    expect(r.value).toBe(1);
+    row(r).dispatchEvent(new MouseEvent('pointerleave'));
+    expect(fills(r)).toEqual(one);
+    point(2);
+    s.preview = false;
+    await settle();
+    expect(fills(r)).toEqual(one);
+    r.preview = true;
+    point(2);
+    r.readOnly = true;
+    expect(fills(r)).toEqual(one);
+    point(2);
+    expect(fills(r)).toEqual(one);
+  });
+
+  it('takes its shapes by name or address, and the language’s again without them', async () => {
+    const s = reactive({ icon: 'calendar' as string | null });
+    let r!: Rating;
+    page(<Rating ref={(x: Rating) => (r = x)} emptyIcon={() => s.icon} filledIcon="/heart.svg" />);
+    await settle();
+    const shape = (name: string) => r.element.style.getPropertyValue(name);
+    expect(shape('--_rating-star-icon')).toBe('var(--mx-icon-calendar)');
+    expect(shape('--_rating-fill-icon')).toBe('url("/heart.svg")');
+    s.icon = null;
+    r.filledIcon = null;
+    await settle();
+    expect([shape('--_rating-star-icon'), shape('--_rating-fill-icon')]).toEqual(['', '']);
+  });
 });

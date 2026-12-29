@@ -1,4 +1,4 @@
-import { Component, type ComponentBase } from '@motifx/core';
+import { Component, reactive, type ComponentBase } from '@motifx/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { mountHost, tick } from '../../../tests/helpers';
 import { measureNow } from '../../core/measure';
@@ -308,5 +308,68 @@ describe('MenuBar merging', () => {
     await read();
     expect(child().mergedInto).toBe(host());
     expect(child().element.isConnected).toBe(false);
+  });
+
+  it('hideWhenMerged off keeps the merged bar in its place too, and may change while merged', async () => {
+    const s = reactive({ hide: false });
+    const { host, child } = bars(MAIN(), DOC(), { hideWhenMerged: () => s.hide });
+    await settle();
+    child().merge();
+    await settle();
+    expect(child().mergedInto).toBe(host());
+    expect(child().element.isConnected).toBe(true);
+    s.hide = true;
+    await settle();
+    expect(child().mergedInto).toBe(host());
+    expect(child().element.isConnected).toBe(false);
+    child().hideWhenMerged = false;
+    await settle();
+    expect(child().element.isConnected).toBe(true);
+    child().hideWhenMerged = true;
+    child().unmerge();
+    await settle();
+    expect(child().element.isConnected).toBe(true);
+  });
+
+  it('mergeScope is the place whose focus merges the bar, also one made after the bar, and the bar leaves when it is gone', async () => {
+    const s = reactive({ second: false });
+    let host!: MenuBar;
+    let child!: MenuBar;
+    let one!: Component;
+    let two!: Component;
+    page(
+      <div>
+        <MenuBar ref={(b: MenuBar) => (host = b)} label="Main" items={MAIN()} mergeHost />
+        <section>
+          <MenuBar ref={(b: MenuBar) => (child = b)} items={DOC()} mergeInto="main" mergeWhen="focus" mergeScope={() => (s.second ? two : one)} />
+          <button class="beside">Beside</button>
+        </section>
+        <section ref={(c: Component) => (one = c)}>
+          <button class="one">One</button>
+        </section>
+        <section ref={(c: Component) => (two = c)}>
+          <button class="two">Two</button>
+        </section>
+      </div>,
+    );
+    await settle();
+    const focus = async (name: string) => {
+      document.querySelector<HTMLButtonElement>(`.${name}`)!.focus();
+      await settle();
+      return child.mergedInto === host;
+    };
+    expect(await focus('beside')).toBe(false);
+    expect(await focus('one')).toBe(true);
+    expect(await focus('two')).toBe(false);
+    s.second = true;
+    await settle();
+    expect(child.mergedInto).toBe(host);
+    expect(await focus('one')).toBe(false);
+    expect(await focus('two')).toBe(true);
+    await two.dispose();
+    await settle();
+    expect(child.mergedInto).toBe(null);
+    expect(host.mergedBars).toEqual([]);
+    expect(child.element.isConnected).toBe(true);
   });
 });

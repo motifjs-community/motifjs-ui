@@ -40,5 +40,6 @@
   "Stops an upload (the file remains, marked as canceled), removes a file, or removes all files.": "Bir upload'ı durdurur (dosya, iptal edildi işaretiyle kalır), bir dosyayı ya da bütün dosyaları kaldırır.",
   "Occurs when files are selected or dropped (`files`, `refused`). Set `cancel = true` to accept none.": "Dosyalar seçildiğinde ya da bırakıldığında tetiklenir (`files`, `refused`). Hiçbirini almamak için `cancel = true` yapın.",
   "Reports each stage of a file's upload, with `item` and `file`, and `error` on failure.": "Dosyanın upload'ındaki her aşamayı `item` ve `file` ile, hata olursa `error` ile bildirir.",
-  "Occurs when the accepted files change.": "Kabul edilen dosyalar değiştiğinde tetiklenir."
+  "Occurs when the accepted files change.": "Kabul edilen dosyalar değiştiğinde tetiklenir.",
+  "Occurs for each file that leaves the list: removed, cleared, or replaced where only one file is allowed.": "Listeden çıkan her dosya için tetiklenir: kaldırılan, temizlenen ya da tek dosyaya izin varken yenisiyle değişen."
 }

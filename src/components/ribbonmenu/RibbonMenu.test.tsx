@@ -674,6 +674,25 @@ describe('RibbonMenu', () => {
         expect(groupNodes()).toEqual(groups);
     });
 
+    it('barStart comes first in the tab row, and may change or go away', async () => {
+        const s = reactive({ part: 'one' as string | null });
+        const menu = await make({ items: tabs(), appButton: 'File', barStart: () => (s.part ? new Sheet(s.part) : null), barEnd: new Sheet('end') });
+        const bar = () => Array.from(menu.element.querySelector('.mx-ribbon-menu__bar')!.children).map(el => el.className.split('__')[1]);
+        const start = () => menu.element.querySelector('.mx-ribbon-menu__bar-start')?.textContent;
+        expect(bar().slice(0, 2)).toEqual(['bar-start', 'app']);
+        expect(start()).toBe('one');
+        s.part = 'two';
+        await settle();
+        expect(start()).toBe('two');
+        s.part = null;
+        await settle();
+        expect(bar()[0]).toBe('app');
+        menu.barStart = new Sheet('three');
+        await settle();
+        expect(bar()[0]).toBe('bar-start');
+        expect(start()).toBe('three');
+    });
+
     it('holds changes by path between beginUpdate and endUpdate, and applies them at once', async () => {
         const told: number[] = [];
         const menu = await make({ items: tabs(), onItemsChanged: (e: { items: RibbonTab[] }) => told.push(e.items.length) });

@@ -31,6 +31,7 @@ import type { DocumentShowingEventArgs } from './document-showing-event-args';
 import type { DocumentShownEventArgs } from './document-shown-event-args';
 import { DocumentTab } from './DocumentTab';
 import { DropMarks } from './DropMarks';
+import { FixedPlace } from './FixedPlace';
 import type { GroupLockedEventArgs } from './group-locked-event-args';
 import type { GroupLockingEventArgs } from './group-locking-event-args';
 import type { GroupSplitEventArgs } from './group-split-event-args';
@@ -82,7 +83,7 @@ import type { TabOpenPosition } from './tab-open-position';
 import type { TabShowDescription } from './tab-show-description';
 import type { TabShowOptions } from './tab-show-options';
 import type { TabSize } from './tab-size';
-import { TabSplit } from './TabSplit';
+import { minSizeOf, TabSplit } from './TabSplit';
 import type { TabToolbarItems } from './tab-toolbar-items';
 import { AutoHideStrip } from './AutoHideStrip';
 import { DockDropTarget } from './DockDropTarget';
@@ -307,6 +308,7 @@ interface Parts {
   drag: TabDrag | null;
   moveKeys: MoveByKeys | null;
   marks: DropMarks;
+  fixed: FixedPlace;
   layoutTarget: LayoutDropTarget | null;
   /** Asked in order, the first answer wins; the layout's own target is last. */
   targets: TabDropTarget[];
@@ -502,10 +504,12 @@ export class TabDocumentManager extends FocusContainer<HTMLDivElement, TabDocume
     parts.drag = new TabDrag(this);
     parts.moveKeys = new MoveByKeys(this, parts.drag);
     parts.windowKeys = new WindowByKeys(this);
+    this.observeProperty('historySize', () => this.trimHistory());
+    this.observeProperty('closedHistorySize', () => this.trimHistory());
     this.observeProperty('dockAreaSize', () => this.renderDock());
     this.observeProperty('dockAreaMinSize', () => this.renderDock());
     for (const name of ['presentation', 'tabletWidth', 'phoneWidth', 'tabletWhen'] as const) this.observeProperty(name, () => this.resolvePresentation());
-    for (const name of ['phoneDockMode', 'tabletDockMode', 'backButton'] as const) this.observeProperty(name, () => untracked(() => this.parts.presenter.render()));
+    for (const name of ['phoneDockMode', 'tabletDockMode', 'backButton', 'menuPresentation'] as const) this.observeProperty(name, () => untracked(() => this.parts.presenter.render()));
     this.watchSize();
     this.watchPointer();
     MANAGERS.add(this);
@@ -2409,6 +2413,11 @@ export class TabDocumentManager extends FocusContainer<HTMLDivElement, TabDocume
     this.parts.menuOpening.fire(e);
   }
 
+  /** @internal Keeps the fixed parts in the viewport while a window or a drag is there. Returns what ends it. */
+  followFixed(): () => void {
+    return this.parts.fixed.follow();
+  }
+
   /** @internal */
   get dropMarks(): DropMarks {
     return this.parts.marks;
@@ -2497,9 +2506,9 @@ export class TabDocumentManager extends FocusContainer<HTMLDivElement, TabDocume
     return kind === 'phone' ? 'sheet' : kind === 'tablet' ? 'auto' : 'menu';
   }
 
-  /** @internal A document's commands in an action sheet (the phone's title, a row of its list); focus goes back to `returnFocus`. */
-  openDocumentSheet(doc: TabDocument, group: TabGroup, byKeyboard: boolean, returnFocus: ComponentBase | null): void {
-    untracked(() => this.parts.menus?.openSheet(doc, group, byKeyboard, returnFocus));
+  /** @internal A document's commands from `source` (the phone's title, a row of its list), as `menuPresentation` says; focus goes back there. `sheet`: the open sheet `source` is in. */
+  openDocumentMenu(doc: TabDocument, group: TabGroup, byKeyboard: boolean, source: ComponentBase | null, sheet?: ComponentBase): void {
+    untracked(() => this.parts.menus?.openFrom(doc, group, byKeyboard, source, sheet));
   }
 
   /** @internal The phone's list closes a document (or hides one that may only be hidden). */
@@ -2599,7 +2608,7 @@ export class TabDocumentManager extends FocusContainer<HTMLDivElement, TabDocume
 
   /** @internal A long press let go without moving: the menu of what was pressed (a tab's document, a group's strip) at that point. */
   openMenuAt(subject: Pick<TabDragSubject, 'document' | 'group'>, x: number, y: number, source: ComponentBase): void {
-    this.parts.menus?.openAt(subject, x, y, source);
+    this.parts.menus?.openAt(subject, { x, y }, source);
   }
 
   /** @internal The group next to `group` on that side, `null` when it is at that edge of the layout. */
@@ -3321,14 +3330,22 @@ export class TabDocumentManager extends FocusContainer<HTMLDivElement, TabDocume
     const parts = this.parts;
     this.setProperty('recentDocuments', [doc, ...this.recentDocuments.filter((d) => d !== doc)]);
     if (parts.travelling || parts.history[parts.at] === doc) return;
-    const size = this.historySize;
-    parts.history = [...parts.history.slice(0, parts.at + 1), doc].slice(-Math.max(size, 1));
+    parts.history = [...parts.history.slice(0, parts.at + 1), doc];
     parts.at = parts.history.length - 1;
-    if (!size) {
-      parts.history = [];
-      parts.at = -1;
-    }
-    this.renderHistory();
+    this.trimHistory();
+  }
+
+  /** What `historySize` and `closedHistorySize` leave room for: the oldest go first, the step shown now stays. */
+  private trimHistory(): void {
+    untracked(() => {
+      const parts = this.parts;
+      const size = this.historySize;
+      const from = Math.max(0, Math.min(parts.at, parts.history.length - size));
+      parts.history = parts.history.slice(from, from + size);
+      parts.at = Math.min(parts.at - from, parts.history.length - 1);
+      parts.closed = parts.closed.slice(0, this.closedHistorySize);
+      this.renderHistory();
+    });
   }
 
   private travel(by: 1 | -1, byUser: boolean): boolean {
@@ -3485,14 +3502,15 @@ export class TabDocumentManager extends FocusContainer<HTMLDivElement, TabDocume
       return moved;
     }
     const copy = drag.copy && source.mayCopyDocument(doc);
-    const pin = strip && index !== undefined && this.pinOnDrag ? pinAt(group, doc, index) : null;
+    let pin = strip && index !== undefined && this.pinOnDrag ? pinAt(group, doc, index) : null;
     const root = doc.original ?? doc;
     const had = group.documents.find((d) => (d.original ?? d) === root);
     let result: TabDocument | null;
     if (copy) {
       result = this.openDocument(source === this ? doc : doc.makeCopy(), { group, index }, true);
     } else if (source === this) {
-      if (pin !== null && doc.pinned !== pin) this.pinBy(doc, pin, true);
+      // Refused, it is not asked again after the move.
+      if (pin !== null && doc.pinned !== pin && !this.pinBy(doc, pin, true)) pin = null;
       result = this.moveDocument(doc, group, index, true) ? doc : null;
     } else {
       result = source.moveAcross(doc, group, index, true) ? doc : null;
@@ -3957,6 +3975,8 @@ export class TabDocumentManager extends FocusContainer<HTMLDivElement, TabDocume
     this.parts.windows.push(w);
     this.controls.add(w.part);
     w.bringToFront();
+    const min = w.minSize();
+    if (rect.width < min.w || rect.height < min.h) w.place({ ...rect, width: Math.max(min.w, rect.width), height: Math.max(min.h, rect.height) });
     this.keepWindowInView(w);
     this.renderLists();
     return w;
@@ -4458,11 +4478,11 @@ export class TabDocumentManager extends FocusContainer<HTMLDivElement, TabDocume
     const min = this.dockAreaMinSize;
     const room = area.room();
     if (!(room > 0)) return Math.max(min, px);
-    const across = area.orientation === 'horizontal';
     const others = this.orderedAreas()
       .filter((a) => a !== area && !a.autoHidden && a.orientation === area.orientation)
       .reduce((sum, a) => sum + Math.min(a.rawPixels(), room), 0);
-    const keep = across ? this.minGroupWidth : this.minGroupHeight;
+    const root = this.parts.root;
+    const keep = root ? minSizeOf(root, area.orientation, this) : 0;
     return Math.max(min, Math.min(px, room - others - keep));
   }
 
@@ -5514,6 +5534,8 @@ export class TabDocumentManager extends FocusContainer<HTMLDivElement, TabDocume
 
   private renderMinSizes(): void {
     for (const group of untracked(() => this.groups)) this.sizeGroup(group);
+    // The dock areas leave the documents their smallest.
+    this.renderDock();
   }
 
   /**
@@ -5593,6 +5615,7 @@ export class TabDocumentManager extends FocusContainer<HTMLDivElement, TabDocume
       drag: null,
       moveKeys: null,
       marks: new DropMarks(this),
+      fixed: new FixedPlace(this),
       layoutTarget: null,
       targets: [],
       dropResult: null,

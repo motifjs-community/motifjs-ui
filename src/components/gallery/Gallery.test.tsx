@@ -227,4 +227,43 @@ describe('Gallery', () => {
         expect(g.element.getAttribute('aria-label')).not.toBe(enStrings.gallery);
         expect(nav(g, 'next').getAttribute('aria-label')).not.toBe(enStrings.galleryNext);
     });
+
+    it('marks itself for images that fill their slides with stretchImages, and not without it', async () => {
+        const s = reactive({ stretch: true });
+        const g = new Gallery({ items: ['a.png'], stretchImages: () => s.stretch });
+        page(g);
+        await settle();
+        expect(g.element.hasAttribute('data-stretch')).toBe(true);
+        s.stretch = false;
+        await settle();
+        expect(g.element.hasAttribute('data-stretch')).toBe(false);
+    });
+
+    it('goes on under the pointer with pauseOnHover off, also when that changes while the pointer is over it', async () => {
+        vi.useFakeTimers();
+        const s = reactive({ pause: false });
+        const g = new Gallery({ items: ['a', 'b', 'c'], slideInterval: 1000, pauseOnHover: () => s.pause });
+        page(g);
+        await settle();
+        const after = async (ms: number) => {
+            vi.advanceTimersByTime(ms);
+            await settle();
+            return g.selectedIndex;
+        };
+        pointer(g.element, 'pointerenter');
+        expect([g.isPlaying, await after(1000)]).toEqual([true, 1]);
+        s.pause = true;
+        await settle();
+        expect([g.isPlaying, await after(3000)]).toEqual([false, 1]);
+        s.pause = false;
+        await settle();
+        expect([g.isPlaying, await after(1000)]).toEqual([true, 2]);
+        g.pauseOnHover = true;
+        expect(g.isPlaying).toBe(false);
+        pointer(g.element, 'pointerleave');
+        expect(g.isPlaying).toBe(true);
+        // A finger does not hover.
+        pointer(g.element, 'pointerenter', 'touch');
+        expect(g.isPlaying).toBe(true);
+    });
 });

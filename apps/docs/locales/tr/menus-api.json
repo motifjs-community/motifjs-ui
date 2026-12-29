@@ -10,7 +10,7 @@
   "The app’s commands": "Uygulamanın komutları",
   "The commands the user can add in the customizer, each with a `key`.": "Kullanıcının özelleştirme penceresinde ekleyebileceği komutlar; her birinde bir `key` olur.",
   "The menu of a right-click offers the customizer when `customizable` is on.": "`customizable` açıkken sağ tık menüsü özelleştirme penceresini sunar.",
-  "The customizer has a Keyboard page ([ShortcutEditor](/shortcuteditor)).": "Özelleştirme penceresinde bir Klavye sayfası bulunur ([ShortcutEditor](/shortcuteditor)).",
+  "The customizer has a Keyboard page ([ShortcutEditor](/shortcuteditor)). Left out when no shortcut can be changed.": "Özelleştirme penceresinde bir Klavye sayfası bulunur ([ShortcutEditor](/shortcuteditor)). Değiştirilebilen kısayol yoksa yer almaz.",
   "The app’s bar: other bars merge their items into it.": "Uygulamanın bar'ı: diğer bar'lar item'larını buna katar.",
   "The name of the app’s bar, when there are several.": "Birden çok uygulama bar'ı varsa bu bar'ın adı.",
   "The app’s bar to merge into: its name or the bar itself.": "Birleşilecek uygulama bar'ı: adı ya da kendisi.",

@@ -2,6 +2,7 @@ import { Component, Emitter, type Bind, type ComponentBase, type Event as MotifE
 import { Control } from '../../core/control';
 import { handOver, loose, part } from '../../core/draw-parts';
 import { fillTemplate } from '../../core/fill-template';
+import { holdsFocus } from '../../core/focus';
 import { chevronEnd, chevronStart } from '../../core/glyphs';
 import { LanguageLook } from '../../core/language-look';
 import { boxOf, holderOf, isRendered, measure, onLayout, readAgain } from '../../core/measure';
@@ -49,7 +50,7 @@ const LOOK = {
  */
 export class Pagination extends Control<HTMLElement, PaginationProps> {
   private readonly changed = new Emitter<PageChangedEventArgs>();
-  private readonly look = new LanguageLook(this, LOOK, () => this.draw());
+  private readonly look = new LanguageLook(this, LOOK, () => this.redraw());
   private readonly sizeGroup: Component<HTMLDivElement>;
   private readonly sizeList: DropDown<SizeItem, number>;
   private readonly info: Component<HTMLSpanElement>;
@@ -111,14 +112,15 @@ export class Pagination extends Control<HTMLElement, PaginationProps> {
     for (const name of OWN) if (own[name] !== undefined) this.bindProperty(name, own[name]);
     if (own.value !== undefined) this.bindProperty('page', own.value);
     if (own.onPageChanged) this.onPageChanged(own.onPageChanged);
-    for (const name of OWN) this.observeProperty(name, () => this.draw());
+    // Another page or page size leaves the compact look as it is: the box or the list it was set in stays.
+    for (const name of OWN) this.observeProperty(name, () => (name === 'page' || name === 'pageSize' ? this.draw() : this.redraw()));
     for (const name of ['page', 'pageSize'] as const) {
       this.observeProperty(name, () => {
         if (this.ready) this.changed.fire({ page: this.current, pageSize: this.size, byUser: false, source: this });
       });
     }
     // Its texts and numbers are the kit's language's.
-    onLanguage(this, () => this.draw());
+    onLanguage(this, () => this.redraw());
     this.motif.setDisposable(this.look.watch());
     this.motif.setDisposable(() => this.changed.dispose());
     this.ready = true;
@@ -314,6 +316,15 @@ export class Pagination extends Control<HTMLElement, PaginationProps> {
       this.draw(false);
     }
   };
+
+  /**
+   * What it shows changed, and the width it needs with it: the full look is tried again, in the same room too. Not
+   * while the focus is in it: a page box being typed in stays where it is.
+   */
+  private redraw(): void {
+    if (!holdsFocus(this)) this.narrowRoom = 0;
+    this.draw();
+  }
 
   /** Draws it as it is now; `fit` again afterwards unless the drawing is the fit's own. */
   private draw(refit = true): void {

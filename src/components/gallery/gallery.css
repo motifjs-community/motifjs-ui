@@ -19,8 +19,12 @@
         position: relative;
         overflow: hidden;
         min-inline-size: 0;
-        touch-action: pan-y;
         user-select: none;
+    }
+
+    /* A finger moves the slides sideways only where they can be dragged; else it scrolls what is around them. */
+    .mx-gallery[data-swipe] > .mx-gallery__viewport {
+        touch-action: pan-y;
     }
 
     .mx-gallery__track {

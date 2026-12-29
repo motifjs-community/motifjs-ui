@@ -67,7 +67,6 @@ export class AppBar extends Control<HTMLElement, AppBarProps> {
         this.contentHost = part<HTMLDivElement>(this.row, 'div', 'mx-app-bar__content');
         this.actionsHost = part<HTMLDivElement>(this.row, 'div', 'mx-app-bar__actions');
         this.toolbar = new Toolbar({
-            label: () => this.actionsText,
             items: () => this.actions,
             overflow: () => this.overflow
         });
@@ -87,7 +86,8 @@ export class AppBar extends Control<HTMLElement, AppBarProps> {
         this.observeProperty('logo', () => this.drawLogo());
         this.observeProperty('actions', () => this.drawActions());
         this.observeProperty('content', () => this.placeContent());
-        onLanguage(this, () => this.drawNavigation());
+        this.observeProperty('actionsLabel', () => this.drawLabels());
+        onLanguage(this, () => this.drawLabels());
         // A hidden bar comes back for the keyboard, or focus would be out of sight.
         this.motif.on('focusin', () => mark(this, 'data-hidden', false));
         this.motif.setDisposable(() => {
@@ -225,7 +225,6 @@ export class AppBar extends Control<HTMLElement, AppBarProps> {
             this.navigationButton = new Button({
                 variant: 'ghost',
                 icon: () => glyph(this.navigationGlyph),
-                hint: () => this.navigationLabel,
                 onclick: (e: Event) => this.navigationClick.fire({ navigation: this.navigation, originalEvent: e, source: this })
             });
             this.navigationButton.class.add('mx-app-bar__navigation');
@@ -236,6 +235,13 @@ export class AppBar extends Control<HTMLElement, AppBarProps> {
             mark(this.navigationButton, 'data-back', this.navigation === 'back');
         }
         this.drawStart();
+        this.drawLabels();
+    }
+
+    // Written, not bound: no binding reads the kit's words, so a change of the language draws them again.
+    drawLabels(): void {
+        this.toolbar.label = this.actionsText;
+        if (this.navigationButton) this.navigationButton.hint = this.navigationLabel;
     }
 
     drawLogo(): void {

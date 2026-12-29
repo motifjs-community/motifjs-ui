@@ -724,8 +724,10 @@ export class OverlayPanel<TProps extends OverlayPanelProps = OverlayPanelProps> 
   private placeStrays(): void {
     const parts = this.parts;
     for (const control of [...this.controls.items]) {
-      // A control moves to the content area as its child; core places it there.
-      if (control !== parts.scrimPart && control !== parts.panelPart) parts.bodyPart.controls.add(control);
+      // A control moves to the content area as its child; core places it there. The probes of its lengths stay: a share
+      // (`25%`) is one of the room the panel opens in.
+      if (control === parts.scrimPart || control === parts.panelPart || control.class.has('mx-measure-probes')) continue;
+      parts.bodyPart.controls.add(control);
     }
   }
 

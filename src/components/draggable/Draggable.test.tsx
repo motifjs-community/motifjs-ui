@@ -112,6 +112,54 @@ describe('Draggable', () => {
         expect(d.element.hasAttribute('data-landing')).toBe(false);
     });
 
+    it('onDragEnding comes as the pointer lets go, before the drop, and may send it back; Escape and the keys do not ask', async () => {
+        const m = reactive({ at: null as { x: number; y: number } | null });
+        let d!: Draggable;
+        let t!: DropTarget;
+        let refuse = true;
+        const told: string[] = [];
+        page(
+            <div>
+                <Draggable
+                    ref={(x: Draggable) => (d = x)}
+                    group="cards"
+                    x-model={() => m.at}
+                    onDragEnding={e => {
+                        told.push(`ending ${e.x},${e.y} ${e.target === t} ${d.isDragging}`);
+                        e.cancel = refuse;
+                    }}
+                    onDragEnded={e => told.push(`ended ${e.x},${e.y} ${e.dropped}`)}
+                />
+                <DropTarget ref={(x: DropTarget) => (t = x)} group="cards" onDropped={() => told.push('dropped')} />
+            </div>
+        );
+        await settle();
+        rect(d.element, 0, 0, 50, 50);
+        rect(t.element, 40, 40, 60, 60);
+        const drag = (end: () => void) => {
+            pointer(d.element, 'pointerdown', 10, 10);
+            pointer(window, 'pointermove', 60, 50);
+            measureNow(d);
+            end();
+        };
+        drag(() => pointer(window, 'pointerup', 60, 50));
+        expect(told).toEqual(['ending 50,40 true false', 'ended 0,0 false']);
+        expect(d.element.style.translate).toBe('');
+        expect(m.at).toBe(null);
+        refuse = false;
+        told.length = 0;
+        drag(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })));
+        drag(() => pointer(window, 'pointercancel', 60, 50));
+        expect(told).toEqual(['ended 0,0 false', 'ended 0,0 false']);
+        told.length = 0;
+        drag(() => pointer(window, 'pointerup', 60, 50));
+        expect(told).toEqual(['ending 50,40 true false', 'dropped', 'ended 50,40 true']);
+        expect(m.at).toEqual({ x: 50, y: 40 });
+        told.length = 0;
+        key(d.element, 'ArrowRight');
+        expect(told).toEqual(['ended 60,40 false']);
+    });
+
     it('stays under the pointer when the page scrolls during a drag, the pointer at rest too, and inside its room, which scrolls with it', async () => {
         // A window that lays pages out.
         Object.defineProperty(window, 'ResizeObserver', { configurable: true, value: class { observe() {} unobserve() {} disconnect() {} } });

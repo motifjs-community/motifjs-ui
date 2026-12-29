@@ -609,19 +609,23 @@ export class AppointmentEditor<T> implements DragHost<T> {
           {
             field: 'recurrenceRule',
             colSpan: 'all',
+            // Its accessible name is the editor's own.
+            label: '',
+            editor: (props) => {
+              const editor = new RecurrenceEditor(props);
+              this.recurrence = { editor, data };
+              return editor;
+            },
+            editorProps: {
+              class: 'mx-scheduler__recurrence',
+              start: () => (data.start instanceof Date ? data.start : null),
+              allDay: () => !!data.allDay,
+              timeZone: () => (data.startTimeZone ? String(data.startTimeZone) : model.zone.name || null),
+              locale: () => this.host.locale(),
+              firstDayOfWeek: () => this.host.firstDayOfWeek(),
+              texts: () => this.host.scheduler.texts,
+            },
             visible: () => editing.allowRecurrence && !!this.host.fields().recurrenceRule && !exception,
-            template: () => (
-              <RecurrenceEditor
-                ref={(r: RecurrenceEditor) => (this.recurrence = { editor: r, data })}
-                class="mx-scheduler__recurrence"
-                x-model={() => data.recurrenceRule}
-                start={() => (data.start instanceof Date ? data.start : null)}
-                allDay={() => !!data.allDay}
-                timeZone={() => (data.startTimeZone ? String(data.startTimeZone) : model.zone.name || null)}
-                locale={() => this.host.locale()}
-                firstDayOfWeek={() => this.host.firstDayOfWeek()}
-              />
-            ),
           },
         ],
       ],
@@ -968,7 +972,7 @@ export class AppointmentEditor<T> implements DragHost<T> {
       const draft: Draft<T> = { item, ...time, copy: false, invalid: false };
       if (!this.starting(mode, draft, true)) return true;
       current = this.keyDraft = { mode, draft, from: piece.group, group: piece.group };
-    }
+    } else if (current.mode !== mode && !this.starting(mode, current.draft, true)) return true;
     const { draft } = current;
     const model = this.host.model;
     if (groupStep) {
@@ -988,7 +992,7 @@ export class AppointmentEditor<T> implements DragHost<T> {
       const end = zone.addDays(new Date(draft.end.getTime() + minutes), days);
       next = { ...draft, end: new Date(Math.max(end.getTime(), draft.start.getTime() + least)) };
     }
-    next.resources = mode === 'move' ? model.movedValues(item, model.state.groups[current.from] ?? null, model.state.groups[current.group] ?? null) : null;
+    if (mode === 'move') next.resources = model.movedValues(item, model.state.groups[current.from] ?? null, model.state.groups[current.group] ?? null);
     next.invalid = !this.over(mode, next, true);
     current.mode = mode;
     current.draft = next;
@@ -1148,6 +1152,9 @@ export class AppointmentEditor<T> implements DragHost<T> {
       await this.add({ ...this.copyOf(draft.item), ...time }, true);
       return;
     }
+    // Let go where it was: nothing to save.
+    const was = this.host.model.timeOf(draft.item);
+    if (was && !e.resources && e.allDay === was.allDay && sameValue(e.start, was.start) && sameValue(e.end, was.end)) return;
     if (await this.update(draft.item, time, true)) {
       const when = e.allDay
         ? this.host.view.format.range('day', e.start, e.end)

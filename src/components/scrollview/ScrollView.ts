@@ -68,6 +68,10 @@ export class ScrollView extends Control<HTMLDivElement, ScrollViewProps> {
     endTop = 0;
     /** The content's height as its last size notice told it: where the end is, without a read. */
     contentHeight = 0;
+    /** Where the last scroll left the view: only a scroll that goes down comes nearer to the end. */
+    scrolledTop = 0;
+    /** The content's height, without the panel below it, when more was last asked for. */
+    askedHeight = -1;
     /** A `stick` waits for the end of the task. */
     stickQueued = false;
 
@@ -125,10 +129,15 @@ export class ScrollView extends Control<HTMLDivElement, ScrollViewProps> {
         onLayout(this.content, 'size', size => {
             this.contentHeight = size.height;
             this.stickTo(size.height);
-            this.check();
+            this.checkEnd();
+            if (this.canLoad()) measure(this, this.readGrown, this.checkGrown);
         });
         // A view that gets shorter (an on-screen keyboard) keeps its end in sight too.
-        onLayout(this, 'size', () => this.stickTo(this.contentHeight));
+        onLayout(this, 'size', () => {
+            this.stickTo(this.contentHeight);
+            this.checkEnd();
+        });
+        this.observeProperty<number>('endOffset', () => measure(this, this.readBox, this.noteEnd));
         this.observeProperty<boolean>('stickToEnd', on => {
             if (on) this.stickTo(this.contentHeight);
         });
@@ -348,6 +357,7 @@ export class ScrollView extends Control<HTMLDivElement, ScrollViewProps> {
 
     /** Shows the panel at the end and raises `onReachBottom`; `atEnd` when the view stood at the very end. */
     startLoad(atEnd: boolean): void {
+        this.askedHeight = boxOf(this.content).offsetHeight;
         this.loading = true;
         mark(this, 'data-loading', true);
         kept(this.bottomPanel, true);
@@ -371,7 +381,8 @@ export class ScrollView extends Control<HTMLDivElement, ScrollViewProps> {
     readonly readHeight = (): number => boxOf(this).scrollHeight;
 
     readonly writeEnd = (height: number): void => {
-        scrollBoxTo(this, { top: height });
+        // Loaded by now, the end is below what came: the view stays where it is.
+        if (this.loading) scrollBoxTo(this, { top: height });
     };
     /**
      * Content was added: a view stuck to the end goes to the new end at the end of this task, before the frame is
@@ -398,16 +409,20 @@ export class ScrollView extends Control<HTMLDivElement, ScrollViewProps> {
         if (this.atEnd && this.peekProperty('stickToEnd') && height > this.endTop) scrollBoxTo(this, { top: height });
     }
     /**
-     * Notes whether the view stands at the end, from a box read for the scroll. A view at the end that went down stays
-     * there: it went to the end it knew, and content that grew before the notice of that scroll came does not take it
-     * away.
+     * Notes whether the view stands at the end, from a box read for the scroll. A view stuck to the end that went down
+     * stays there: it went to the end it knew, and content that grew before the notice of that scroll came does not take
+     * it away.
      */
-    noteEnd(box: Box): void {
+    readonly noteEnd = (box: Box): void => {
         if (box.clientHeight === 0) return;
         const near = this.roomBelow(box) <= (this.peekProperty<number | undefined>('endOffset') ?? 24);
         const down = box.scrollTop > this.endTop;
         this.endTop = box.scrollTop;
-        this.setAtEnd(near || (this.atEnd && down));
+        this.setAtEnd(near || (this.atEnd && down && !!this.peekProperty('stickToEnd')));
+    };
+    /** The content or the view got another size: a view not stuck to the end may stand at it now, or no more. */
+    checkEnd(): void {
+        if (!this.peekProperty('stickToEnd')) measure(this, this.readBox, this.noteEnd);
     }
     setAtEnd(atEnd: boolean): void {
         if (this.atEnd === atEnd) return;
@@ -443,13 +458,15 @@ export class ScrollView extends Control<HTMLDivElement, ScrollViewProps> {
 
     handleScroll(): void {
         const box = boxOf(this);
+        const down = box.scrollTop > this.scrolledTop;
+        this.scrolledTop = box.scrollTop;
         mark(this, 'data-scrolling', true);
         if (this.scrollTimer) clearTimeout(this.scrollTimer);
         this.scrollTimer = setTimeout(() => mark(this, 'data-scrolling', false), 800);
         // Whether it is at the end is known before anyone hears of the scroll: a listener may act on it.
         this.noteEnd(box);
         this.scrolled.fire({ top: box.scrollTop, left: box.rtl ? -box.scrollStart : box.scrollStart, source: this });
-        this.checkRoom(box);
+        if (down) this.checkRoom(box);
     }
 
     /** Looks at the position with the next frame, and requests more data near the end. */
@@ -458,6 +475,13 @@ export class ScrollView extends Control<HTMLDivElement, ScrollViewProps> {
     }
 
     readonly readBox = (): Box => boxOf(this);
+
+    readonly readGrown = (): { box: Box; height: number } => ({ box: boxOf(this), height: boxOf(this.content).offsetHeight });
+
+    /** The content's size changed: the same height as when more was asked for is a load that brought nothing, and its panel gone. */
+    readonly checkGrown = ({ box, height }: { box: Box; height: number }): void => {
+        if (height !== this.askedHeight) this.checkRoom(box);
+    };
 
     readonly checkRoom = (box: Box): void => {
         // Not laid out yet (or hidden): nothing is near anything.

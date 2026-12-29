@@ -2,6 +2,7 @@ import { Component, reactive } from '@motifx/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { mountHost, settled, tick } from '../../../tests/helpers';
 import { measureNow } from '../../core/measure';
+import { css } from '../../core/part-writes';
 import { enStrings, uiLocale } from '../../core/ui-locale';
 import { Resizable } from './Resizable';
 
@@ -108,6 +109,86 @@ describe('Resizable', () => {
         refuse = true;
         key(r.grip.element, 'ArrowDown');
         expect(r.element.style.blockSize).toBe('110px');
+    });
+
+    // A box of 200 × 100 at (100, 50) of a room of 600 × 250, positioned there.
+    const placed = async (r: Resizable) => {
+        await settle();
+        measured(r, 200, 100);
+        const el = r.element;
+        el.style.position = 'absolute';
+        const room = el.parentElement!;
+        Object.defineProperty(room, 'clientWidth', { value: 600 });
+        Object.defineProperty(room, 'clientHeight', { value: 250 });
+        return (edge: string, dx: number, dy: number) => {
+            for (const [name, value] of Object.entries({ 'inline-size': '200px', 'block-size': '100px', left: '100px', top: '50px' })) css(r, name, value);
+            const handle = handles(r).find(h => h.dataset.edge === edge)!;
+            pointer(handle, 'pointerdown', 0, 0);
+            pointer(handle, 'pointermove', dx / 2, dy / 2);
+            pointer(handle, 'pointermove', dx, dy);
+            pointer(handle, 'pointerup', dx, dy);
+            return [el.style.left, el.style.top, el.style.inlineSize, el.style.blockSize].map(parseFloat);
+        };
+    };
+
+    it('keeps the aspect ratio inside the area and the limits, whichever side meets them first', async () => {
+        let r!: Resizable;
+        page(
+            <div>
+                <Resizable ref={(x: Resizable) => (r = x)} keepAspectRatio area="parent" />
+            </div>
+        );
+        const drag = await placed(r);
+        // The room is 200 below the top and 300 left of the end: the height stops a wide drag, the width a tall one.
+        expect(drag('end', 380, 0)).toEqual([100, 50, 400, 200]);
+        expect(drag('bottom-end', 900, 0)).toEqual([100, 50, 400, 200]);
+        expect(drag('start', -400, 0)).toEqual([0, 50, 300, 150]);
+        expect(drag('top-start', -400, -400)).toEqual([0, 0, 300, 150]);
+        r.maxHeight = 120;
+        expect(drag('end', 380, 0)).toEqual([100, 50, 240, 120]);
+        expect(drag('bottom', 0, 380)).toEqual([100, 50, 240, 120]);
+        r.minWidth = 160;
+        expect(drag('bottom', 0, -90)).toEqual([100, 50, 160, 80]);
+    });
+
+    it('without an area nothing holds a positioned box: its start and top edges go past its parent', async () => {
+        let r!: Resizable;
+        page(
+            <div>
+                <Resizable ref={(x: Resizable) => (r = x)} />
+            </div>
+        );
+        const drag = await placed(r);
+        expect(drag('top-start', -140, -90)).toEqual([-40, -40, 340, 190]);
+        r.area = 'parent';
+        expect(drag('top-start', -140, -90)).toEqual([0, 0, 300, 150]);
+    });
+
+    it('onResizing tells the size at every move of a drag and at a key, with the event that made it, before onResized', async () => {
+        let r!: Resizable;
+        const told: string[] = [];
+        page(
+            <div>
+                <Resizable
+                    ref={(x: Resizable) => (r = x)}
+                    maxWidth={280}
+                    onResizeStarting={e => told.push(`start ${e.width}x${e.height} ${e.event!.type}`)}
+                    onResizing={e => told.push(`ing ${e.edge} ${e.width}x${e.height} ${e.byUser} ${e.event!.type}`)}
+                    onResized={e => told.push(`ed ${e.width}x${e.height} ${e.event!.type}`)}
+                />
+            </div>
+        );
+        const drag = await placed(r);
+        drag('end', 120, 0);
+        measureNow(r);
+        expect(told).toEqual(['start 200x100 pointerdown', 'ing end 260x100 true pointermove', 'ing end 280x100 true pointermove', 'ed 280x100 pointerup']);
+        told.length = 0;
+        key(r.grip.element, 'ArrowDown');
+        measureNow(r);
+        expect(told).toEqual(['start 280x100 keydown', 'ing bottom-end 280x110 true keydown', 'ed 280x110 keydown']);
+        told.length = 0;
+        r.size = { width: 220, height: 90 };
+        expect(told).toEqual([]);
     });
 
     it('keeps the edge under the pointer when the page scrolls during a drag, the pointer at rest too: in the flow, and positioned', async () => {

@@ -662,6 +662,51 @@ describe('FilterBuilder', () => {
     expect(rowText(rows(b)[0])).toBe('Or');
   });
 
+  it('adds and removes with the keys of addKeys and removeKeys, in place of Insert and Delete', async () => {
+    const s = reactive({ add: ['+', 'n'] });
+    const removing = vi.fn();
+    let b!: FilterBuilder;
+    page(<FilterBuilder ref={(x: FilterBuilder) => (b = x)} fields={fields} value={data.and(data.where('city', '=', 'Ankara'), data.where('city', '=', 'Bursa'))} addKeys={() => s.add} removeKeys={['Backspace']} onItemRemoving={removing} />);
+    await settle();
+    face(rows(b)[1], 'field').focus();
+    press('Delete');
+    press('Insert');
+    await settle();
+    expect(rows(b)).toHaveLength(3);
+    // With Ctrl or Alt the key is another one's.
+    expect(press('n', { ctrlKey: true })).toBe(false);
+    expect(press('n')).toBe(true);
+    await settle();
+    expect(rows(b)).toHaveLength(4);
+    s.add = ['Insert'];
+    await settle();
+    press('+');
+    await settle();
+    expect(rows(b)).toHaveLength(4);
+
+    // The root stays, and in a value editor the key edits the text.
+    face(rows(b)[0], 'group').focus();
+    press('Backspace');
+    face(rows(b)[1], 'value').click();
+    await settle();
+    expect(document.activeElement!.tagName).toBe('INPUT');
+    press('Backspace');
+    press('Escape');
+    await settle();
+    expect(removing).not.toHaveBeenCalled();
+    face(rows(b)[1], 'field').focus();
+    press('Backspace');
+    await settle();
+    expect(removing).toHaveBeenCalledTimes(1);
+    expect(removing.mock.calls[0][0]).toMatchObject({ byUser: true });
+    expect(rows(b)).toHaveLength(3);
+    b.enabled = false;
+    b.removeKeys = ['x'];
+    face(rows(b)[1], 'field').dispatchEvent(new KeyboardEvent('keydown', { key: 'x', bubbles: true, cancelable: true }));
+    await settle();
+    expect(rows(b)).toHaveLength(3);
+  });
+
   it('is disabled with enabled: false', async () => {
     const b = new FilterBuilder({ fields, value: data.where('city', '=', 'A'), enabled: false });
     page(b);

@@ -13,7 +13,7 @@ const PROPS = [
   ['textField, valueField, iconField, groupField, enabledField', '`Bind<ItemField<T>>`', '—', 'Same as DropDown. Groups apply to in-memory items.'],
   ['normalizeKey', '`Bind<NormalizeKey>`', '—', 'Same as DropDown.'],
   ['searchMode', "`Bind<'contains' | 'startswith'>`", "`'contains'`", 'How in-memory items are matched.'],
-  ['minSearchLength', '`Bind<number>`', '`0`', 'The number of characters to type before the list opens.'],
+  ['minSearchLength', '`Bind<number>`', '`0`', 'The number of characters to type before the list opens and a data source is asked.'],
   ['searchDelay', '`Bind<number>`', '`0` / `250`', 'The delay, in milliseconds, between the last keystroke and the search (in memory / with a data source).'],
   ['acceptCustomValue', '`Bind<boolean>`', '`false`', 'Text that matches no item becomes the value. Otherwise, the field reverts to the selected item.'],
   ['autoHighlight', '`Bind<boolean>`', '`true`', 'Highlights the first match, so Enter accepts it.'],

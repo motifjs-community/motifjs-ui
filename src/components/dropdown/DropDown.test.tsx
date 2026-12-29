@@ -286,6 +286,40 @@ describe('DropDown', () => {
     expect(d.value).toBe(3);
   });
 
+  it('lists the options of a group together, whatever order they are given in, for the keys and the search too', async () => {
+    const people = [
+      { id: 1, name: 'Ada', team: 'Core' },
+      { id: 2, name: 'Linus', team: 'Tools' },
+      { id: 3, name: 'Grace', team: 'Core' },
+      { id: 4, name: 'Ken', team: 'Tools' },
+      { id: 5, name: 'Gina', team: 'Core' },
+    ];
+    type Person = (typeof people)[number];
+    const d = new DropDown<Person, number>({ items: people, textField: 'name', valueField: 'id', groupField: 'team', value: 5, searchEnabled: true });
+    const texts = () => options(d).map((o) => o.textContent);
+    const headers = () => Array.from(d.element.querySelectorAll('.mx-list__header')).map((h) => h.textContent);
+    page(d);
+    await settle();
+    d.open();
+    await settle();
+    expect(headers()).toEqual(['Core', 'Tools']);
+    expect(texts()).toEqual(['Ada', 'Grace', 'Gina', 'Linus', 'Ken']);
+    expect(active(d)).toBe('Gina');
+    const search = d.element.querySelector<HTMLInputElement>('.mx-drop-down__search input')!;
+    press(search, 'ArrowDown');
+    expect(active(d)).toBe('Linus');
+    d.groupField = (p: Person) => p.name[0];
+    await settle();
+    expect(headers()).toEqual(['A', 'L', 'G', 'K']);
+    expect(texts()).toEqual(['Ada', 'Linus', 'Grace', 'Gina', 'Ken']);
+    expect(active(d)).toBe('Linus');
+    d.groupField = 'team';
+    search.value = 'i';
+    search.dispatchEvent(new InputEvent('input', { bubbles: true }));
+    await settle();
+    expect(texts()).toEqual(['Gina', 'Linus']);
+  });
+
   it('searches inside the list with a search box', async () => {
     let d!: DropDown<string, string>;
     page(<DropDown ref={(x: DropDown<string, string>) => (d = x)} items={CITIES} searchEnabled />);
@@ -306,6 +340,137 @@ describe('DropDown', () => {
     d.open();
     await settle();
     expect(options(d).length).toBe(5);
+  });
+
+  it('matches the start of the text with searchMode, and searches the open list again when it changes', async () => {
+    const s = reactive({ mode: 'startswith' as 'contains' | 'startswith' });
+    let d!: DropDown<string, string>;
+    page(<DropDown ref={(x: DropDown<string, string>) => (d = x)} items={['Ankara', 'Antalya', 'İstanbul']} searchEnabled searchMode={() => s.mode} />);
+    await settle();
+    d.open();
+    const search = d.element.querySelector<HTMLInputElement>('.mx-drop-down__search input')!;
+    search.value = 'an';
+    search.dispatchEvent(new InputEvent('input', { bubbles: true }));
+    await settle();
+    const texts = () => options(d).map((o) => o.textContent);
+    expect(texts()).toEqual(['Ankara', 'Antalya']);
+    s.mode = 'contains';
+    await settle();
+    expect(texts()).toEqual(['Ankara', 'Antalya', 'İstanbul']);
+    d.searchMode = 'startswith';
+    await settle();
+    expect(texts()).toEqual(['Ankara', 'Antalya']);
+    expect(active(d)).toBe('Ankara');
+  });
+
+  it('follows enabledField and normalizeKey while the list is open', async () => {
+    const towns = [{ id: 'A  ', name: 'Ankara', off: false }, { id: 'B  ', name: 'Bursa', off: true }];
+    const d = new DropDown<(typeof towns)[number], string>({ items: towns, textField: 'name', valueField: 'id', value: 'B' });
+    page(d);
+    await settle();
+    d.open();
+    await settle();
+    const marks = () => options(d).map((o) => [o.getAttribute('aria-disabled'), o.getAttribute('aria-selected')]);
+    expect(marks()).toEqual([[null, 'false'], [null, 'false']]);
+    d.enabledField = (town: (typeof towns)[number]) => !town.off;
+    d.normalizeKey = (key: unknown) => (typeof key === 'string' ? key.trimEnd() : key);
+    await settle();
+    expect(marks()).toEqual([[null, 'false'], ['true', 'true']]);
+    expect(shownText(d)).toBe('Bursa');
+  });
+
+  it('tells once when the list opens, already open then, and not when it cannot open', async () => {
+    const opened = vi.fn();
+    let d!: DropDown<string, string>;
+    page(<DropDown ref={(x: DropDown<string, string>) => (d = x)} items={CITIES} onOpened={() => opened(d.opened)} />);
+    await settle();
+    d.readOnly = true;
+    expect(d.open()).toBe(false);
+    d.element.querySelector<HTMLElement>('.mx-field__box')!.click();
+    expect(opened).not.toHaveBeenCalled();
+    d.readOnly = false;
+    display(d).focus();
+    press(display(d), 'ArrowDown');
+    expect(d.open()).toBe(true);
+    expect(opened.mock.calls).toEqual([[true]]);
+    press(display(d), 'Escape');
+    d.opened = true;
+    expect(opened).toHaveBeenCalledTimes(2);
+  });
+
+  it('closes the list when code moves the focus elsewhere, not when it goes nowhere or stays in the box', async () => {
+    const closed = vi.fn();
+    const c = new DropDown<string, string>({ items: CITIES, clearButton: true, value: 'Bursa', onClosed: closed });
+    page(c);
+    await settle();
+    const other = document.body.appendChild(document.createElement('button'));
+    const field = display(c);
+    c.focus();
+    c.open();
+    expect(document.activeElement).toBe(field);
+    c.element.querySelector<HTMLElement>('.mx-drop-down__clear')!.focus();
+    expect(document.activeElement).not.toBe(field);
+    expect(c.opened).toBe(true);
+    field.focus();
+    field.blur();
+    expect(c.opened).toBe(true);
+    c.focus();
+    other.focus();
+    expect(c.opened).toBe(false);
+    expect(closed.mock.calls).toEqual([['focus']]);
+    // Focus stays where the code put it.
+    expect(document.activeElement).toBe(other);
+  });
+
+  it('highlights no row of the search before while a data source is searched, and starts anew the next time it opens', async () => {
+    type Item = { id: number; text: string };
+    let waiting: (() => void)[] = [];
+    class Slow extends data.ArrayAdapter<Item, number> {
+      protected override async loadRows(options: data.LoadOptions) {
+        await new Promise<void>((done) => waiting.push(done));
+        return super.loadRows(options);
+      }
+    }
+    const answer = async () => {
+      for (const done of waiting.splice(0)) done();
+      for (let i = 0; i < 4; i++) await settle();
+    };
+    const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+    const source = new data.DataSource<Item, number>({ adapter: new Slow({ data: [{ id: 1, text: 'Ada' }, { id: 2, text: 'Bob' }, { id: 3, text: 'Bea' }], key: 'id' }), loadMode: 'all', searchFields: ['text'] });
+    const d = new DropDown<Item, number>({ dataSource: source, valueField: 'id', searchEnabled: true, searchDelay: 10 });
+    page(d);
+    await answer();
+    d.open();
+    await settle();
+    expect(active(d)).toBe('Ada');
+    const search = d.element.querySelector<HTMLInputElement>('.mx-drop-down__search input')!;
+    const type = (text: string) => {
+      search.value = text;
+      search.dispatchEvent(new InputEvent('input', { bubbles: true }));
+    };
+    type('b');
+    press(search, 'Enter');
+    expect(d.value).toBeNull();
+    await wait(20);
+    expect(source.status).toBe('loading');
+    expect(active(d)).toBeUndefined();
+    press(search, 'Enter');
+    expect(d.value).toBeNull();
+    await answer();
+    expect(active(d)).toBe('Bob');
+    // Typed and taken back: the rows on show are the right ones after all.
+    type('be');
+    expect(active(d)).toBeUndefined();
+    type('b');
+    await wait(20);
+    expect(active(d)).toBe('Bob');
+    // Closed before the next search ran: the list opens with every row, and that search does not come after.
+    type('be');
+    d.close();
+    d.open();
+    await wait(20);
+    await answer();
+    expect(options(d).map((o) => o.textContent)).toEqual(['Ada', 'Bob', 'Bea']);
   });
 
   it('says when there is nothing to pick, in the reader’s language', async () => {

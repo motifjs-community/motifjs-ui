@@ -10,7 +10,7 @@
   "The value of the selected item. `x-model` binds it.": "Seçili item'ın değeri. `x-model` onu bağlar.",
   "Same as DropDown. Groups apply to in-memory items.": "DropDown ile aynı. Gruplar memory'deki item'lara uygulanır.",
   "How in-memory items are matched.": "Memory'deki item'ların nasıl eşleştirildiği.",
-  "The number of characters to type before the list opens.": "Liste açılmadan önce yazılması gereken karakter sayısı.",
+  "The number of characters to type before the list opens and a data source is asked.": "Liste açılmadan ve data source'a sorulmadan önce yazılması gereken karakter sayısı.",
   "Text that matches no item becomes the value. Otherwise, the field reverts to the selected item.": "Hiçbir item'la eşleşmeyen metin değerin kendisi olur. Bu prop yoksa field seçili item'a geri döner.",
   "Highlights the first match, so Enter accepts it.": "İlk eşleşmeyi highlight eder; Enter de onu kabul eder.",
   "The arrow that opens all items, and the button that clears the value.": "Bütün item'ları açan ok ve değeri temizleyen button.",

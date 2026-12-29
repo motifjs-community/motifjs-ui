@@ -17,7 +17,7 @@ const PROPS = [
   ['afterClose', "`Bind<'recent' | 'left' | 'right'>`", "`'recent'`", 'Which tab becomes active when the active tab closes: the most recently used tab, or a neighbor.'],
   ['activation', "`Bind<'auto' | 'manual'>`", "`'auto'`", 'With `auto`, the arrow keys activate the tab they reach. With `manual`, Enter or Space activates it.'],
   ['minGroupWidth, minGroupHeight', '`Bind<number>`', '`160`, `100`', 'The minimum size of a group, in pixels. A splitter stops there.'],
-  ['resizeStep', '`Bind<number>`', '`10`', 'How far a splitter key moves a splitter, in pixels.'],
+  ['resizeStep', '`Bind<number>`', '`10`', 'How far a splitter key moves a splitter, and an arrow key a floating window moved by keys, in pixels.'],
   ['groupActions', '`Bind<boolean>`', '`true`', 'The split, maximize and "…" buttons at the end of each strip.'],
   ['maximizeOnDoubleClick', '`Bind<boolean>`', '`true`', 'Double-clicking a tab maximizes its group or restores the groups. On a preview tab, it keeps the tab open instead.'],
   ['keyPreset', "`Bind<'auto' | 'browser' | 'desktop'>`", "`'auto'`", 'The default keys: keys a browser tab lets through, or those of a desktop editor. `auto` uses the desktop keys in an installed app.'],

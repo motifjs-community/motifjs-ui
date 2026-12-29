@@ -12,11 +12,15 @@ const PROPS = [
   ['disabledDates', '`Bind<(date) => boolean>`', '—', 'Days that cannot be selected.'],
   ['locale', '`Bind<string>`', "From the page", 'Sets the month and day names and the first day of the week.'],
   ['firstDayOfWeek', '`Bind<number | null>`', 'From the locale', '0 (Sunday) through 6 (Saturday).'],
-  ['showWeekNumbers', '`Bind<boolean>`', '`false`', 'Shows ISO week numbers before each week.'],
+  ['showWeekNumbers', '`Bind<boolean>`', '`false`', 'Shows ISO week numbers before each week. Where the week does not start on Monday, it is the week most of the days are in.'],
   ['showOtherMonths', '`Bind<boolean>`', '`true`', 'Shows days from the previous and next months.'],
   ['showTodayButton', '`Bind<boolean>`', '`false`', 'Shows a Today button below the grid.'],
   ['currentView', "`Bind<'month' | 'year' | 'decade'>`", "`'month'`", 'The current view. The title zooms out, and a selection zooms in.'],
   ['minView', '`Bind<CalendarView>`', "`'month'`", 'The view a selection is made in: `year` selects a month, and `decade` selects a year.'],
+  ['rangeStart, rangeEnd', '`Bind<Date | null>`', '`null`', 'A range drawn over the days: its ends and the days between. The value is still one day.'],
+  ['onValueChanged', 'event', '', 'Occurs when the selected date changes, by the user or programmatically (`byUser`).'],
+  ['onDayPointed', 'event', '', 'Occurs when the pointer moves over a day, or leaves the days (`null`).'],
+  ['onFocusedDateChanged', 'event', '', 'Occurs when the Tab stop moves to another date. Its month or year is the one on screen.'],
 ];
 
 const KEYS = [

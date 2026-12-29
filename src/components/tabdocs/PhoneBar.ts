@@ -40,7 +40,7 @@ export class PhoneBar {
     this.part = loose<HTMLDivElement>('div', 'mx-tabdocs__phone-bar');
     this.part.attr.add({ role: 'toolbar' });
     const titlePart = (this.title = part<HTMLButtonElement>(this.part, 'button', 'mx-tabdocs__phone-title'));
-    titlePart.attr.add({ type: 'button', 'aria-haspopup': 'dialog' });
+    titlePart.attr.add({ type: 'button' });
     this.icon = part<HTMLSpanElement>(titlePart, 'span', 'mx-tabdocs__icon');
     this.icon.attr.add({ 'aria-hidden': 'true' });
     this.label = part<HTMLSpanElement>(titlePart, 'span', 'mx-tabdocs__phone-label');
@@ -81,6 +81,7 @@ export class PhoneBar {
     }
     text(this.label, doc ? doc.title : m.textOf('tabDocsEmpty'));
     kept(this.unsaved, !!doc?.dirty);
+    put(this.title, 'aria-haspopup', m.menuPresentationNow === 'menu' ? 'menu' : 'dialog');
     put(this.title, 'aria-label', doc ? m.textOf('tabDocsPhoneTitle', { title: doc.title }) : m.textOf('tabDocsEmpty'));
     mark(this.title, 'disabled', !doc);
     // Not `visible`: the button is built here, outside the component tree, and stays in place.
@@ -107,10 +108,10 @@ export class PhoneBar {
     else if (!this.part.isDisposed) void this.part.dispose();
   }
 
-  /** The commands of the document shown, as an action sheet. */
+  /** The commands of the document shown. */
   private openCommands(byKeyboard: boolean): void {
     const doc = this.presenter.phoneDocument;
-    if (doc?.group) this.manager.openDocumentSheet(doc, doc.group, byKeyboard, this.title);
+    if (doc?.group) this.manager.openDocumentMenu(doc, doc.group, byKeyboard, this.title);
   }
 
   private key(e: KeyboardEvent): void {

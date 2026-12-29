@@ -99,6 +99,36 @@ describe('SpeedDial', () => {
         expect(main.getAttribute('aria-label')).not.toBe(enStrings.actions);
     });
 
+    it('openGlyph is the main button’s glyph while the actions are open, not with a single action; closeOnAction off keeps them open', async () => {
+        const s = reactive({ openGlyph: 'minus', close: false });
+        let d!: SpeedDial;
+        page(<SpeedDial ref={(x: SpeedDial) => (d = x)} position="inline" glyph="pencil" openGlyph={() => s.openGlyph} closeOnAction={() => s.close} actions={[{ text: 'A', glyph: 'save' }, { text: 'B' }]} />);
+        await settle();
+        const glyph = () => d.main.element.querySelector('.mx-speed-dial__main-glyph')!.getAttribute('data-icon');
+        expect(glyph()).toBe('pencil');
+        d.main.element.click();
+        await settle();
+        expect(glyph()).toBe('minus');
+        s.openGlyph = 'check';
+        await settle();
+        expect(glyph()).toBe('check');
+        d.openGlyph = 'trash';
+        expect(glyph()).toBe('trash');
+        actions(d)[0].click();
+        await settle();
+        expect(d.isOpen).toBe(true);
+        s.close = true;
+        await settle();
+        actions(d)[0].click();
+        await settle();
+        expect(d.isOpen).toBe(false);
+        expect(glyph()).toBe('pencil');
+        d.open = true;
+        d.actions = [{ text: 'A', glyph: 'save' }];
+        await settle();
+        expect(glyph()).not.toBe('trash');
+    });
+
     it('the keys: an arrow on the main button opens the fan on the first action, the arrows move, Escape closes and comes back', async () => {
         let d!: SpeedDial;
         const told: string[] = [];

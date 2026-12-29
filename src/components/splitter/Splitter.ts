@@ -33,6 +33,11 @@ interface Handle {
     afterGlyph: Component<HTMLSpanElement>;
 }
 
+// Whether a pane's own size is a share: a percentage, or none.
+function isShare(size: number | string | null): boolean {
+    return typeof size === 'string' ? size.trim().endsWith('%') : size === null;
+}
+
 interface Drag {
     handle: number;
     a: number;
@@ -252,19 +257,28 @@ export class Splitter extends Control<HTMLDivElement, SplitterProps> {
     }
 
     // The sizes as given (the `sizes` prop, else each pane's own) become the layout: pixels stay pixels, a share
-    // is a share, and the panes without one divide what the shares leave.
+    // is a share, and the panes without one divide what the shares leave. Pixels given to every pane, as a move writes
+    // them, are weights for the panes without pixels of their own: they go on filling the splitter. A pane out of sight,
+    // told as 0, keeps the size it had.
     readSizes(): void {
         const given = this.peekProperty<readonly (number | string | null)[] | null | undefined>('sizes');
-        const panes = this.shownPanes();
-        const raw = panes.map((pane, i) => (given && given[i] !== undefined ? given[i] : pane.size));
+        const before = this.lay;
+        const away = (pane: SplitPane) => pane.collapsed || !pane.visible;
+        const keeps = (pane: SplitPane, i: number) => given?.[i] === 0 && away(pane);
+        const raw = this.panes.map((pane, i) => (given && given[i] !== undefined && !keeps(pane, i) ? given[i] : pane.size));
         const shares = raw.map(r => (typeof r === 'string' && r.trim().endsWith('%') ? parseFloat(r) : NaN));
-        const free = raw.filter((r, i) => (r === null || r === undefined) && Number.isNaN(shares[i])).length;
-        const taken = shares.filter(s => !Number.isNaN(s)).reduce((a, b) => a + b, 0);
-        const each = free ? Math.max(1, 100 - taken) / free : 0;
-        this.lay.clear();
-        panes.forEach((pane, i) => {
+        const shown = raw.map((_, i) => i).filter(i => this.panes[i].visible);
+        const free = shown.filter(i => raw[i] === null || raw[i] === undefined).length;
+        const taken = shown.filter(i => !Number.isNaN(shares[i])).reduce((sum, i) => sum + shares[i], 0);
+        const each = Math.max(1, 100 - taken) / Math.max(1, free);
+        const filled = this.panes.every((pane, i) => away(pane) || typeof raw[i] === 'number');
+        this.lay = new Map();
+        this.panes.forEach((pane, i) => {
             const r = raw[i];
-            if (typeof r === 'number') this.lay.set(pane, { px: Math.max(0, r), fr: 0 });
+            const had = before.get(pane);
+            if (had && keeps(pane, i)) this.lay.set(pane, had);
+            else if (typeof r === 'number' && filled && isShare(pane.size)) this.lay.set(pane, { px: null, fr: r });
+            else if (typeof r === 'number') this.lay.set(pane, { px: Math.max(0, r), fr: 0 });
             else if (typeof r === 'string' && !Number.isNaN(shares[i])) this.lay.set(pane, { px: null, fr: Math.max(0, shares[i]) });
             else if (typeof r === 'string' && !Number.isNaN(parseFloat(r))) this.lay.set(pane, { px: Math.max(0, parseFloat(r)), fr: 0 });
             else this.lay.set(pane, { px: null, fr: each });
@@ -272,17 +286,37 @@ export class Splitter extends Control<HTMLDivElement, SplitterProps> {
     }
 
     tracks(panes: SplitPane[]): string {
-        const out: string[] = [];
-        panes.forEach((pane, i) => {
-            if (i > 0) out.push(HANDLE);
-            const lay = this.lay.get(pane) ?? { px: null, fr: 1 };
+        const layOf = (pane: SplitPane): Lay => this.lay.get(pane) ?? { px: null, fr: 1 };
+        const frOf = (pane: SplitPane): number => Math.max(0.0001, layOf(pane).fr);
+        const pixels = new Map<SplitPane, string>();
+        for (const pane of panes) {
+            const { px } = layOf(pane);
             const min = `${pane.minSize}px`;
             const max = pane.maxSize;
-            if (pane.collapsed) out.push('0px');
-            else if (lay.px !== null) out.push(max === null ? `max(${min}, ${lay.px}px)` : `clamp(${min}, ${lay.px}px, ${Math.max(pane.minSize, max)}px)`);
-            else out.push(`minmax(${min}, ${Math.max(0.0001, lay.fr)}fr)`);
-        });
-        return out.join(' ');
+            if (pane.collapsed) pixels.set(pane, '0px');
+            else if (px !== null) pixels.set(pane, max === null ? `max(${min}, ${px}px)` : `clamp(${min}, ${px}px, ${Math.max(pane.minSize, max)}px)`);
+        }
+        // What one fr is worth when shares have a maximum: the room of the shares over their sum, then, as each limit is
+        // reached (the smallest for its share first), what the limited ones leave over the sum of the others. The largest holds.
+        let left = panes.filter(pane => !pixels.has(pane));
+        const limited = left.filter(pane => pane.maxSize !== null).sort((a, b) => a.maxSize! / frOf(a) - b.maxSize! / frOf(b));
+        const room = ['100%', `${panes.length - 1} * ${HANDLE}`, ...[...pixels.values()].filter(px => px !== '0px')].join(' - ');
+        const sum = () => left.reduce((total, pane) => total + frOf(pane), 0);
+        const worth = [`(${room}) / ${sum()}`];
+        let held = 0;
+        for (const pane of limited) {
+            left = left.filter(other => other !== pane);
+            held += pane.maxSize!;
+            if (left.length) worth.push(`((${room}) - ${held}px) / ${sum()}`);
+        }
+        return panes
+            .map(pane => {
+                const px = pixels.get(pane);
+                if (px !== undefined) return px;
+                const share = limited.includes(pane) ? `min(${pane.maxSize}px, ${frOf(pane)} * max(${worth.join(', ')}))` : `${frOf(pane)}fr`;
+                return `minmax(${pane.minSize}px, ${share})`;
+            })
+            .join(` ${HANDLE} `);
     }
 
     relayout(): void {
@@ -403,12 +437,20 @@ export class Splitter extends Control<HTMLDivElement, SplitterProps> {
         });
     }
 
-    // Before a handle moves, every share becomes its pixels, so the move changes only the two panes beside it.
+    // Before a handle moves, every share becomes its pixels, so the move changes only the two panes beside it. The share
+    // of a pane out of sight is counted the same way, so it comes back as large.
     freeze(panes: SplitPane[], measured: number[]): void {
+        const shares = new Set(panes.filter(pane => !pane.collapsed && this.lay.get(pane)?.px === null));
+        let before = 0;
+        let now = 0;
         panes.forEach((pane, i) => {
-            const lay = this.lay.get(pane);
-            if (lay && lay.px === null && !pane.collapsed) lay.fr = Math.max(0.0001, measured[i]);
+            if (!shares.has(pane)) return;
+            const lay = this.lay.get(pane)!;
+            before += lay.fr;
+            now += measured[i];
+            lay.fr = Math.max(0.0001, measured[i]);
         });
+        if (before > 0 && now > 0) for (const [pane, lay] of this.lay) if (lay.px === null && !shares.has(pane)) lay.fr *= now / before;
     }
 
     // Pane `handle` gets `a` of the `total` the two panes share, within their limits; the next pane the rest.
@@ -553,7 +595,7 @@ export class Splitter extends Control<HTMLDivElement, SplitterProps> {
             bar.attr.add({ releasePointerCapture: e.pointerId });
             mark(bar, 'data-dragging', false);
         }
-        if (e.type !== 'pointerup') return;
+        // Taken away (`pointercancel`) too: the panes stay as the drag left them.
         const sizes = this.allSizes(this.shownPanes(), drag.measured);
         this.tell(this.resized, drag.handle, sizes, e);
         this.bindings.writeModel(sizes);

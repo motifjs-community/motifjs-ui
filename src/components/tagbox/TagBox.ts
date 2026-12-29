@@ -13,6 +13,7 @@ import { pressedFocusable } from '../../parts/field/pressed-focusable';
 import type { ItemField } from '../../parts/list/item-field';
 import type { OptionChosenEventArgs } from '../../parts/list/option-chosen-event-args';
 import type { OptionParts } from '../../parts/list/option-parts';
+import { groupReader } from '../../parts/list/group-reader';
 import { OptionList } from '../../parts/list/OptionList';
 import { itemOwnValue } from '../../parts/list/item-own-value';
 import { readItemField } from '../../parts/list/read-item-field';
@@ -51,7 +52,7 @@ const OWN = [
 const FUNCTIONS = ['textField', 'valueField', 'normalizeKey', 'iconField', 'groupField', 'enabledField', 'itemTemplate', 'tagTemplate', 'customValue'] as const;
 
 /** Props the open list depends on. */
-const LIST_LOOK = ['selectAll', 'hideSelected', 'maxSelected', 'textField', 'iconField', 'groupField', 'enabledField', 'itemTemplate'] as const;
+const LIST_LOOK = ['selectAll', 'hideSelected', 'maxSelected', 'textField', 'iconField', 'enabledField', 'itemTemplate'] as const;
 
 /** Props the tags depend on. */
 const TAG_LOOK = ['maxTags', 'tagTemplate', 'textField', 'placeholder'] as const;
@@ -143,8 +144,13 @@ export class TagBox<T = unknown, V = unknown> extends Field<V[], TagBoxProps<T, 
     );
     parts.items.textOf = (item) => this.itemText(item);
     parts.known.valueOf = (item) => this.itemValue(item);
+    this.observeProperty<ItemField<T> | undefined>('groupField', (field) => (parts.items.groupOf = groupReader(field)));
     this.observeProperty('dataSource', () => this.renderSource());
-    this.observeProperty('searchMode', (mode) => (parts.items.searchMode = mode === 'startswith' ? 'startswith' : 'contains'));
+    this.observeProperty('searchMode', (mode) => {
+      parts.items.searchMode = mode === 'startswith' ? 'startswith' : 'contains';
+      // What was searched in memory is searched again; a data source has its own operator.
+      if (parts.items.searchText && !parts.items.dataSource) parts.items.setArray(this.peekProperty<readonly T[]>('items') ?? []);
+    });
     this.observeProperty('showDropDownButton', () => this.renderArrow());
     this.observeProperty('clearButton', () => this.renderClear());
     this.observeProperty('matchWidth', (on) => {
@@ -714,6 +720,8 @@ export class TagBox<T = unknown, V = unknown> extends Field<V[], TagBoxProps<T, 
     parts.list = list;
     put(this.controlPart, 'aria-controls', list.id);
     popup.onClosed((reason) => {
+      // Closed before the search of the text typed last ran: it does not open the list again.
+      clearTimeout(parts.timer);
       this.setProperty('opened', false);
       mark(this, 'data-open', false);
       put(this.controlPart, 'aria-expanded', 'false');
@@ -729,7 +737,7 @@ export class TagBox<T = unknown, V = unknown> extends Field<V[], TagBoxProps<T, 
     const list = parts.list;
     if (!list) return;
     const icon = this.peekProperty<ItemField<T>>('iconField');
-    const group = this.peekProperty<ItemField<T>>('groupField');
+    const group = parts.items.groupOf;
     const withAll = !!this.peekProperty('selectAll');
     list.iconOf = icon === undefined ? null : (row) => (row === selectAllRow ? undefined : (readItemField(row as T, icon, 'icon') as IconSource | undefined));
     // The list writes the items' texts itself; a template, or a "Select all" row to mark, is drawn here. The drawing is
@@ -749,8 +757,7 @@ export class TagBox<T = unknown, V = unknown> extends Field<V[], TagBoxProps<T, 
       parts.sourceCount = parts.rows.count;
     } else {
       parts.sourceCount = -1;
-      list.groupOf =
-        group === undefined ? null : (row) => (row === selectAllRow ? undefined : ((readItemField(row as T, group, 'group') as string | undefined) ?? undefined));
+      list.groupOf = group && ((row) => (row === selectAllRow ? undefined : group(row as T)));
       let shown = parts.items.loaded;
       if (this.peekProperty('hideSelected')) shown = shown.filter((item) => !this.isChosen(item));
       list.setItems(withAll && shown.length ? [selectAllRow, ...shown] : shown);
@@ -782,7 +789,8 @@ export class TagBox<T = unknown, V = unknown> extends Field<V[], TagBoxProps<T, 
     const parts = this.tagParts;
     if (parts.popup?.isOpen) {
       this.drawList(false);
-      this.highlight();
+      // More rows of a data source leave the highlight, and the scroll, where they are.
+      if (!parts.items.dataSource || parts.list!.activeIndex < 0) this.highlight();
       parts.popup.place();
     }
     // Items of the tags may have come in or changed: a tag draws its label again only when its item did.
@@ -821,12 +829,20 @@ export class TagBox<T = unknown, V = unknown> extends Field<V[], TagBoxProps<T, 
     const list = parts.list;
     if (!list) return;
     const auto = this.peekProperty<boolean>('autoHighlight') ?? !this.peekProperty('acceptCustomValue');
-    if (parts.text && auto) {
+    // The first match, once the rows are those of the text typed.
+    const searched = parts.items.searchText === parts.text && !parts.items.loading;
+    if (parts.text && auto && searched) {
       list.move('first');
       if (list.activeItem === selectAllRow) list.move(1);
     } else if (!parts.moved) {
       list.setActive(-1);
     }
+    this.pointAt();
+  }
+
+  /** The rows on show are those of the text before: none is highlighted until its own are here. */
+  private unmark(): void {
+    this.tagParts.list?.setActive(-1);
     this.pointAt();
   }
 
@@ -873,7 +889,6 @@ export class TagBox<T = unknown, V = unknown> extends Field<V[], TagBoxProps<T, 
   /** After a choice: the text and the search start again; the list stays open unless `closeOnSelect`. */
   private chosenDone(): void {
     const parts = this.tagParts;
-    clearTimeout(parts.timer);
     parts.moved = false;
     if (parts.text) this.clearText();
     if (this.peekProperty('closeOnSelect')) this.close();
@@ -882,9 +897,11 @@ export class TagBox<T = unknown, V = unknown> extends Field<V[], TagBoxProps<T, 
   /** Empties the input, and the search with it. */
   private clearText(): void {
     const parts = this.tagParts;
+    clearTimeout(parts.timer);
     parts.text = '';
     this.controlPart.attr.add({ value: '' });
     mark(this, 'data-text', false);
+    this.unmark();
     void parts.items.search('');
   }
 
@@ -948,7 +965,10 @@ export class TagBox<T = unknown, V = unknown> extends Field<V[], TagBoxProps<T, 
     });
     // Leaving with text typed starts the text and the search again.
     this.motif.on('focusout', (_, e: FocusEvent) => {
-      if (parts.text && !focusGoesInto(this, e)) this.clearText();
+      if (focusGoesInto(this, e)) return;
+      if (parts.text) this.clearText();
+      // The keys leave with the focus, wherever code sends it: the list closes too.
+      if (e.relatedTarget) parts.popup?.close('focus');
     });
   }
 
@@ -966,24 +986,23 @@ export class TagBox<T = unknown, V = unknown> extends Field<V[], TagBoxProps<T, 
     parts.moved = false;
     mark(this, 'data-text', !!text);
     clearTimeout(parts.timer);
+    this.unmark();
     const run = () => {
-      void parts.items.search(text);
-      if (text.length >= (this.peekProperty<number>('minSearchLength') ?? 0)) {
-        if (!this.open()) return;
-        this.highlight();
-      } else {
-        this.close();
-      }
+      const enough = text.length >= (this.peekProperty<number>('minSearchLength') ?? 0);
+      // A data source is not asked for a text too short to open the list.
+      if (enough || !parts.items.dataSource) void parts.items.search(text);
+      if (!enough) this.close();
+      else if (this.open()) this.highlight();
     };
     const delay = this.peekProperty<number>('searchDelay') ?? (parts.items.dataSource ? 250 : 0);
     if (delay > 0) parts.timer = setTimeout(run, delay);
     else run();
   }
 
-  /** Opens with every item, as the arrow does. */
+  /** Opens with every item, as the arrow does, or with those of the text typed. */
   private openAll(): void {
     const parts = this.tagParts;
-    if (!parts.text && parts.items.searchText) void parts.items.search('');
+    void parts.items.search(parts.text);
     this.open();
   }
 

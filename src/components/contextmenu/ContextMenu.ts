@@ -390,7 +390,8 @@ export class ContextMenu extends Control<HTMLDivElement, ContextMenuProps> {
     css(parts.anchor, 'top', `${start.y}px`);
     parts.follow = { part: at, x: start.x - box.left, y: start.y - box.top, left: box.left, top: box.top };
     parts.returnFocus = returnFocus;
-    popup.open(parts.anchor);
+    // At the point itself: a panel around the menu that is moved (a drawer, a bottom sheet) moves the anchor with it.
+    popup.open(parts.anchor, { at: start });
     this.setProperty('targetPart', at);
     this.setProperty('opened', true);
     this.startClosing(popup);
@@ -544,11 +545,12 @@ export class ContextMenu extends Control<HTMLDivElement, ContextMenuProps> {
     }
     follow.left = read.box.left;
     follow.top = read.box.top;
-    css(parts.anchor, 'left', `${follow.left + follow.x}px`);
-    css(parts.anchor, 'top', `${follow.top + follow.y}px`);
+    const at = { x: follow.left + follow.x, y: follow.top + follow.y };
+    css(parts.anchor, 'left', `${at.x}px`);
+    css(parts.anchor, 'top', `${at.y}px`);
     // Placed by where the anchor is now, not where it was when the popup heard the scroll: the popup measures itself
     // after the anchor moved, the one layout read on purpose.
-    readAgain(() => parts.popup?.place());
+    readAgain(() => parts.popup?.open(parts.anchor, { at }));
   }
 }
 

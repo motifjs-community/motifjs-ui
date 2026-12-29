@@ -11,6 +11,13 @@ import { SplitSash } from './SplitSash';
 import type { TabDocumentManager } from './TabDocumentManager';
 import { TabGroup } from './TabGroup';
 
+/** The smallest size of a node of the layout along `orientation`: a group's own, a split's by what is in it. */
+export function minSizeOf(item: LayoutItem, orientation: LayoutOrientation, manager: TabDocumentManager): number {
+  if (item instanceof TabGroup) return orientation === 'vertical' ? manager.minGroupHeight : manager.minGroupWidth;
+  const sizes = item.children.map((c) => minSizeOf(c, orientation, manager));
+  return item.orientation === orientation ? sizes.reduce((a, b) => a + b, 0) : Math.max(0, ...sizes);
+}
+
 /**
  * A branch of the layout: groups or other splits side by side (`horizontal`) or one under the
  * other, each with its share of the room, a splitter between each two.
@@ -112,10 +119,8 @@ export class TabSplit implements SashOwner {
   }
 
   /** The smallest size of a child along this split. */
-  minSize(item: LayoutItem): number {
-    if (item instanceof TabGroup) return this.orientation === 'vertical' ? this.manager.minGroupHeight : this.manager.minGroupWidth;
-    const sizes = item.children.map((c) => this.minSize(c));
-    return item.orientation === this.orientation ? sizes.reduce((a, b) => a + b, 0) : Math.max(0, ...sizes);
+  private minSize(item: LayoutItem): number {
+    return minSizeOf(item, this.orientation, this.manager);
   }
 
   /** Puts the children and splitters in place and gives each child its share. */

@@ -41,7 +41,7 @@ export class InputMask {
       ['compositionend', () => this.takeInput()],
       ['focus', () => this.focused()],
       ['blur', () => this.show()],
-      ['mouseup', () => this.clampCaret()],
+      ['mouseup', () => this.clampSoon()],
       ['keyup', () => this.clampCaret()],
     ];
     for (const [name, handler] of on) void this.field.motif.on(name as 'click', handler);
@@ -163,7 +163,11 @@ export class InputMask {
 
   private focused(): void {
     this.show();
-    // The click that focused the input places the caret after this.
+    this.clampSoon();
+  }
+
+  /** A turn later: a click places the caret after focus, and lets go of a selection it was made in after mouseup. */
+  private clampSoon(): void {
     clearTimeout(this.caretTimer);
     this.caretTimer = setTimeout(() => this.clampCaret());
   }

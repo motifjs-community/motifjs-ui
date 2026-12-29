@@ -30,7 +30,8 @@ const MEMBERS = [
     ['upload(item?)', '`Promise<void>`', 'Uploads the waiting files, or one of them. This is what `manual` mode calls.'],
     ['abort(item?), remove(item), clear()', '`void`', 'Stops an upload (the file remains, marked as canceled), removes a file, or removes all files.'],
     ['onFilesAdded', 'event', 'Occurs when files are selected or dropped (`files`, `refused`). Set `cancel = true` to accept none.'],
-    ['onFileRemoved, onUploadStarted, onProgress, onUploaded, onUploadError, onUploadAborted', 'event', 'Reports each stage of a file\'s upload, with `item` and `file`, and `error` on failure.'],
+    ['onFileRemoved', 'event', 'Occurs for each file that leaves the list: removed, cleared, or replaced where only one file is allowed.'],
+    ['onUploadStarted, onProgress, onUploaded, onUploadError, onUploadAborted', 'event', 'Reports each stage of a file\'s upload, with `item` and `file`, and `error` on failure.'],
     ['onValueChanged', 'event', 'Occurs when the accepted files change.']
 ];
 

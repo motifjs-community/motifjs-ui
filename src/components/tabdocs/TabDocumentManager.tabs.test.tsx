@@ -177,6 +177,28 @@ describe('TabDocumentManager: pinning', () => {
     void b;
   });
 
+  it('onUnpinning asks before a tab is unpinned, by code or by its pin mark, and only then', async () => {
+    const keep = { on: true };
+    const log: string[] = [];
+    const m = manager({
+      onUnpinning: (e) => {
+        log.push(`${e.document.title} ${e.byUser} ${e.group === m.groups[0]}`);
+        e.cancel = keep.on;
+      },
+    });
+    const a = m.open(doc('A'))!;
+    expect(m.unpin(a)).toBe(true);
+    m.pin(a);
+    expect(log).toEqual([]);
+    expect(m.unpin(a)).toBe(false);
+    expect(a.pinned).toBe(true);
+    keep.on = false;
+    await settle();
+    header(m, 'A').querySelector<HTMLElement>('.mx-tabdocs__pin')!.click();
+    expect(a.pinned).toBe(false);
+    expect(log).toEqual(['A false true', 'A true true']);
+  });
+
   it('keeps pinned tabs before the others when moving; a pinned document opens among them', () => {
     const m = manager();
     const [a, b, c] = ['A', 'B', 'C'].map((t) => m.open(doc(t), { index: 99 })!);
@@ -551,6 +573,48 @@ describe('TabDocumentManager: recently used, history, reopening', () => {
     void a;
   });
 
+  it("the recent list shows the group's documents, or with recentListScope those of every group", async () => {
+    const m = manager();
+    m.open(doc('A'));
+    const right = m.split(m.groups[0], 'right')!;
+    for (const t of ['B', 'C']) m.open(doc(t), { group: right });
+    m.showRecentList();
+    await settle();
+    expect(options(m)).toEqual(['C', 'B']);
+    press('Escape');
+    m.recentListScope = 'all';
+    m.showRecentList();
+    await settle();
+    expect(options(m)).toEqual(['C', 'B', 'A']);
+  });
+
+  it('remembers historySize activated and closedHistorySize closed documents, and drops the rest when they get smaller', async () => {
+    const size = reactive({ back: 4, closed: 3 });
+    const m = manager({ historySize: () => size.back, closedHistorySize: () => size.closed });
+    const docs = ['A', 'B', 'C', 'D', 'E'].map((t) => m.open(doc(t))!);
+    const back = () => {
+      let steps = 0;
+      while (m.goBack()) steps++;
+      return steps;
+    };
+    // The active one counts: B, C, D, E.
+    expect([back(), m.activeDocument?.title]).toEqual([3, 'B']);
+    while (m.goForward());
+    size.back = 2;
+    await settle();
+    expect([back(), m.activeDocument?.title]).toEqual([1, 'D']);
+    size.back = 0;
+    await settle();
+    expect([m.canGoBack, m.canGoForward]).toEqual([false, false]);
+    for (const d of docs.slice(0, 4)) await m.close(d);
+    expect(m.closedDocuments.map((d) => d.title)).toEqual(['D', 'C', 'B']);
+    size.closed = 1;
+    await settle();
+    expect(m.closedDocuments.map((d) => d.title)).toEqual(['D']);
+    m.closedHistorySize = 0;
+    expect(m.reopenClosed()).toBeNull();
+  });
+
   it('goes back and forward over the documents activated, across groups', () => {
     const m = manager();
     const a = m.open(doc('A'))!;
@@ -627,6 +691,28 @@ describe('TabDocumentManager: locked groups', () => {
     expect(titles(m, 0)).toContain('E');
     m.unlock(first);
     expect(log).toEqual(['locking 0', 'locked 0', 'locking 1', 'locked 1', 'unlocked 0']);
+  });
+
+  it('onUnlocking asks before a group is unlocked, by code or by its lock mark', async () => {
+    const keep = { on: true };
+    const log: string[] = [];
+    const m = manager({
+      onUnlocking: (e) => {
+        log.push(`${e.group.index} ${e.byUser}`);
+        e.cancel = keep.on;
+      },
+    });
+    const g = m.groups[0];
+    expect(m.unlock(g)).toBe(true);
+    m.lock(g);
+    expect(log).toEqual([]);
+    expect(g.unlock()).toBe(false);
+    expect(g.locked).toBe(true);
+    keep.on = false;
+    await settle();
+    g.element.querySelector<HTMLElement>('.mx-tabdocs__actions [title="Unlock group"]')!.click();
+    expect(g.locked).toBe(false);
+    expect(log).toEqual(['0 false', '0 true']);
   });
 
   it('shows a lock mark that unlocks, and is saved', async () => {

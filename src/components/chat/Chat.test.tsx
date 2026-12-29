@@ -1,6 +1,7 @@
-import { Component } from '@motifx/core';
+import { Component, reactive } from '@motifx/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mountHost, settled, tick } from '../../../tests/helpers';
+import { measureNow } from '../../core/measure';
 import { enStrings, uiLocale } from '../../core/ui-locale';
 import { Chart } from '../chart/Chart';
 import { Chat } from './Chat';
@@ -14,6 +15,7 @@ import type { ChatChartPart } from './chat-part';
 import type { ChatProps } from './chat-props';
 import type { ChatFormSchema } from './chat-request';
 import { ChatTurnView } from './chat-turn-view';
+import { ChatComposer } from './ChatComposer';
 import type { ChatReply } from './ChatReply';
 
 const hosts: Component[] = [];
@@ -557,6 +559,29 @@ describe('ChatComposer', () => {
     press(chat, 'Tab', { shiftKey: true });
     press(chat, 'Tab', { shiftKey: true });
     expect(chat.composer.mode).toBe('ask');
+  });
+
+  it('grows its box to maxRows lines, eight unless told, then scrolls', async () => {
+    const s = reactive({ rows: undefined as number | undefined });
+    const composer = new ChatComposer({ maxRows: (() => s.rows) as () => number });
+    hosts.push(mountHost(composer));
+    const box = $(composer, 'textarea') as HTMLTextAreaElement;
+    Object.assign(box.style, { lineHeight: '20px', paddingBlock: '0px' });
+    let lines = 12;
+    Object.defineProperty(box, 'scrollHeight', { get: () => lines * 20 });
+    const size = async () => {
+      box.dispatchEvent(new InputEvent('input', { bubbles: true }));
+      await settled();
+      measureNow(composer);
+      return [box.style.blockSize, box.style.overflowY];
+    };
+    expect(await size()).toEqual(['160px', 'auto']);
+    s.rows = 3;
+    expect(await size()).toEqual(['60px', 'auto']);
+    composer.maxRows = 15;
+    expect(await size()).toEqual(['240px', 'hidden']);
+    lines = 1;
+    expect(await size()).toEqual(['20px', 'hidden']);
   });
 
   it('names its box by the placeholder, and keeps the name while a reply is written', () => {

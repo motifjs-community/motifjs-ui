@@ -177,6 +177,10 @@ export class MenuBar extends Control<HTMLDivElement, MenuBarProps> {
       parts.scope = given ?? null;
       this.watchMerge();
     });
+    this.observeProperty<boolean>('hideWhenMerged', (on) => {
+      if (parts.mergedHost) kept(this, on === false);
+      else this.watchMerge();
+    });
     this.observeProperty<boolean>('focusOnF10', (on) => this.renderF10(!!on));
     this.observeProperty<boolean>('openOnHover', (on) => {
       if (parts.list) parts.list.openOnHover = on !== false;
@@ -531,8 +535,8 @@ export class MenuBar extends Control<HTMLDivElement, MenuBarProps> {
     const when = this.peekProperty<MenuBarMergeWhen>('mergeWhen') ?? 'shown';
     // A bar that merges when shown waits hidden from the start, before it is in the page and before its place is
     // known, so it is never drawn in its place first; any other bar is shown there unless merged.
-    const hides = !!into && when === 'shown' && this.peekProperty('hideWhenMerged') !== false;
-    if (!parts.mergedHost) kept(this, !hides);
+    const hides = () => !!into && when === 'shown' && this.peekProperty('hideWhenMerged') !== false;
+    if (!parts.mergedHost) kept(this, !hides());
     if (!into) {
       this.unmerge();
       return;
@@ -558,6 +562,9 @@ export class MenuBar extends Control<HTMLDivElement, MenuBarProps> {
     };
     stops.push(() => stopView?.());
     followWindow();
+    // A place that goes away for good takes the bar out of the main bar, wherever the bar itself is.
+    void place.motif.on('x:disposed', leave);
+    stops.push(() => void place.motif.off('x:disposed', leave));
     if (when === 'shown') {
       // Its place, not the bar: the bar itself is hidden while merged. Read in the window's next frame, then merged or left.
       // Until then the bar waits hidden (above), so it is never drawn in its place before it merges: it is shown there
@@ -571,8 +578,8 @@ export class MenuBar extends Control<HTMLDivElement, MenuBarProps> {
             return;
           }
           mergeHosts.stopWaiting(this);
-          this.leave(!hides);
-          if (hides) kept(this, false);
+          this.leave(!hides());
+          if (hides()) kept(this, false);
         });
       // The tree tells at once whether the place is shown: merged when built, before the bar is in the page; the frame's
       // read only confirms it (a place hidden by CSS alone, as in a folded dock area, is found out there).

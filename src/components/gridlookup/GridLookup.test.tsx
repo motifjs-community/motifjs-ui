@@ -279,6 +279,20 @@ describe('GridLookup', () => {
     expect(display(field).getAttribute('aria-expanded')).toBe('true');
   });
 
+  it('gives the popup the size of popupWidth and popupHeight, as values or functions, and its own again without', async () => {
+    const s = reactive({ width: '700px' });
+    const field = await make({ dataSource: server().source, popupWidth: () => s.width, popupHeight: '50vh' });
+    const size = () => ['--_wanted-width', '--_wanted-height'].map((name) => field.element.style.getPropertyValue(name));
+    expect(size()).toEqual(['700px', '50vh']);
+    s.width = '40rem';
+    await settle();
+    field.popupHeight = '300px';
+    expect(size()).toEqual(['40rem', '300px']);
+    field.popupWidth = '';
+    field.popupHeight = undefined as never;
+    expect(size()).toEqual(['', '']);
+  });
+
   it('empties with the clear button, and with Escape on the closed field', async () => {
     const field = await make({ dataSource: server().source, value: 2, clearButton: true });
     (field.element.querySelector('.mx-drop-down__clear') as HTMLElement).click();

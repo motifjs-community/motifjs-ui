@@ -122,4 +122,23 @@ describe('LoadPanel', () => {
         panel.element.click();
         expect(panel.isShown).toBe(false);
     });
+
+    it('names its Cancel button with cancelText, and with the kit text without it', async () => {
+        const s = reactive({ cancel: 'Stop the job' });
+        const box = new Component<HTMLDivElement>('div');
+        page(box);
+        const panel = new LoadPanel({ target: box, cancelable: true, cancelText: () => s.cancel });
+        hosts.push(panel);
+        panel.show();
+        await settle();
+        expect(panel.cancelButton.element.textContent).toBe('Stop the job');
+        s.cancel = 'Leave it';
+        await settle();
+        expect(panel.cancelButton.element.textContent).toBe('Leave it');
+        await uiLocale.use('tr');
+        expect(panel.cancelButton.element.textContent).toBe('Leave it');
+        panel.cancelText = '';
+        await settle();
+        expect(panel.cancelButton.element.textContent).toBe(uiLocale.strings.cancel);
+    });
 });

@@ -531,6 +531,99 @@ describe('TextBox', () => {
     expect(input(b).value).toBe('06 XY 99');
   });
 
+  it('selects its text on focus when asked, and lets the next click place the caret', async () => {
+    const s = reactive({ select: false });
+    let b!: TextBox;
+    page(<TextBox ref={(x: TextBox) => (b = x)} value="hello" selectOnFocus={() => s.select} />);
+    await settle();
+    const selected = () => [input(b).selectionStart, input(b).selectionEnd];
+    input(b).setSelectionRange(2, 2);
+    b.focus();
+    await settle();
+    expect(selected()).toEqual([2, 2]);
+    input(b).blur();
+    s.select = true;
+    await settle();
+    b.focus();
+    await settle();
+    expect(selected()).toEqual([0, 5]);
+    // The end of the click that brought focus keeps the selection, the next one does not.
+    const release = () => input(b).dispatchEvent(new MouseEvent('mouseup', { bubbles: true, cancelable: true }));
+    expect(release()).toBe(false);
+    expect(release()).toBe(true);
+  });
+
+  it('passes inputMode and spellcheck to its input, and takes them away again', async () => {
+    const s = reactive({ mode: 'numeric' as 'numeric' | 'tel' });
+    let b!: TextBox;
+    page(<TextBox ref={(x: TextBox) => (b = x)} inputMode={() => s.mode} spellcheck={false} />, new TextBox());
+    await settle();
+    expect(input(b).getAttribute('inputmode')).toBe('numeric');
+    expect(input(b).getAttribute('spellcheck')).toBe('false');
+    s.mode = 'tel';
+    b.spellcheck = true;
+    await settle();
+    expect(input(b).getAttribute('inputmode')).toBe('tel');
+    expect(input(b).getAttribute('spellcheck')).toBe('true');
+    b.inputMode = null;
+    expect(input(b).hasAttribute('inputmode')).toBe(false);
+    expect(document.querySelectorAll('input')[1].hasAttribute('spellcheck')).toBe(false);
+  });
+
+  it('shows maskPlaceholder in the open places, none when it is empty, and types the same', async () => {
+    const s = reactive({ mark: '#' });
+    let b!: TextBox;
+    page(<TextBox ref={(x: TextBox) => (b = x)} mask="(000) 000" maskPlaceholder={() => s.mark} value="12" />);
+    await settle();
+    expect(input(b).value).toBe('(12#) ###');
+    s.mark = '';
+    await settle();
+    expect(input(b).value).toBe('(12) ');
+    input(b).focus();
+    input(b).setSelectionRange(5, 5);
+    typeKeys(b, '34');
+    expect(input(b).value).toBe('(123) 4');
+    expect(b.value).toBe('1234');
+    b.maskPlaceholder = '_';
+    expect(input(b).value).toBe('(123) 4__');
+  });
+
+  it('shows an empty mask always or only with focus, and keeps a floating label over it', async () => {
+    const s = reactive({ show: 'always' as 'always' | 'focus' });
+    let b!: TextBox;
+    page(<TextBox ref={(x: TextBox) => (b = x)} label="Phone" labelMode="floating" mask="00-00" showMask={() => s.show} />);
+    await settle();
+    expect(input(b).value).toBe('__-__');
+    expect(b.value).toBe('');
+    expect(b.element.hasAttribute('data-placeholder')).toBe(true);
+    s.show = 'focus';
+    await settle();
+    expect(input(b).value).toBe('');
+    expect(b.element.hasAttribute('data-placeholder')).toBe(false);
+    input(b).focus();
+    expect(input(b).value).toBe('__-__');
+    input(b).blur();
+    expect(input(b).value).toBe('');
+    b.showMask = 'always';
+    b.mask = '';
+    expect(b.element.hasAttribute('data-placeholder')).toBe(false);
+  });
+
+  it('puts the caret at the first open place of the mask after a click in its selected text', async () => {
+    let b!: TextBox;
+    page(<TextBox ref={(x: TextBox) => (b = x)} mask="(000) 000" />);
+    await settle();
+    const turn = () => new Promise((done) => setTimeout(done, 5));
+    input(b).focus();
+    await turn();
+    input(b).select();
+    input(b).dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
+    // The browser lets go of the selection only after mouseup.
+    input(b).setSelectionRange(6, 6);
+    await turn();
+    expect(input(b).selectionStart).toBe(1);
+  });
+
   describe.each(dataKinds)('%s data', (_, make) => {
     it('reads its buttons as they are, again on refresh(), and gives back the very button', async () => {
       const clicked: unknown[] = [];

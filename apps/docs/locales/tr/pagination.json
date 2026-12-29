@@ -22,7 +22,7 @@
   "The first, previous, next and last buttons.": "İlk, önceki, sonraki ve son button'ları.",
   "The number of page buttons on each side of the current page.": "Geçerli page'in iki yanındaki page button'larının sayısı.",
   "`full`, `compact` (a page number box and a drop-down of sizes), or `adaptive`, which is compact when the full layout does not fit.": "`full`, `compact` (page numarası kutusu ve boyutların drop-down'ı) ya da tam layout sığmadığında compact'e dönen `adaptive`.",
-  "Custom information text. `{page}`, `{count}` and `{total}` are replaced with their values.": "Özel bilgi metni. `{page}`, `{count}` ve `{total}` yerlerine değerleri yazılır.",
+  "Custom information text. `{page}`, `{count}` and `{total}` are replaced with their values. Not shown in the compact look.": "Özel bilgi metni. `{page}`, `{count}` ve `{total}` yerlerine değerleri yazılır. Dar görünümde gösterilmez.",
   "The accessible name. If a page has several, each one needs its own.": "Accessible name. Bir sayfada birkaç tane varsa her birine kendi adını verin.",
   "Occurs when the page or the page size changes (`page`, `pageSize`), either by the user or programmatically (`byUser`).": "Page ya da page boyutu değiştiğinde tetiklenir (`page`, `pageSize`). Değişiklik kullanıcıdan da gelebilir, programmatic olarak da yapılabilir (`byUser`).",
   "Goes to a page, starting from 1, as a click would.": "1'den başlayan numarayla bir page'e gider; tıklamayla aynı etkiyi yapar.",

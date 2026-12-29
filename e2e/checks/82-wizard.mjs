@@ -56,6 +56,17 @@ export default async function ({ page, base, check, axeSource }) {
     });
     check('standing, the pages sit beside the stepper', layout.beside && layout.sameTop, JSON.stringify(layout));
 
+    // Without its stepper (as `showStepper` off leaves it) the pages have the whole width.
+    const alone = await vertical.evaluate(el => {
+        const nav = el.querySelector('.mx-wizard__stepper');
+        const next = nav.nextSibling;
+        nav.remove();
+        const out = [el.querySelector('.mx-wizard__pages').getBoundingClientRect().width, el.clientWidth];
+        el.insertBefore(nav, next);
+        return out;
+    });
+    check('standing without a stepper, the pages take the whole width', Math.abs(alone[0] - alone[1]) <= 1, alone.join('/'));
+
     // Finishing that waits: a wrong code is refused, the right one finishes.
     const custom = page.locator('section[aria-labelledby="custom"]');
     await custom.getByRole('textbox', { name: 'Gift code' }).fill('nope');

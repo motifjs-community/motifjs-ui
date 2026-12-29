@@ -133,6 +133,113 @@ describe('TreeView', () => {
     expect(texts(plain)).toEqual(['One', 'Two']);
   });
 
+  it('reads its fields by other names, given later too, and childrenField before a parentId on the items', async () => {
+    const people = [
+      { id: 1, text: 'Ada', parentId: null, team: [{ id: 2, text: 'Bob', parentId: 1, away: false }, { id: 3, text: 'Cy', parentId: 1, away: true }], shown: true },
+      { id: 4, text: 'Dee', parentId: null, team: [{ id: 5, text: 'Eve', parentId: 4 }], shown: false },
+    ];
+    const s = reactive({ children: 'none' });
+    let t!: TreeView<any>;
+    page(<TreeView ref={(x: TreeView<any>) => (t = x)} items={people} childrenField={() => s.children} expandedField="shown" selectionMode="multiple" />);
+    await settle();
+    expect(texts(t)).toEqual(['Ada', 'Dee']);
+    expect(rows(t)[0].hasAttribute('aria-expanded')).toBe(false);
+    s.children = 'team';
+    await settle();
+    expect(texts(t)).toEqual(['Ada', 'Bob', 'Cy', 'Dee']);
+    expect(rows(t).map((r) => r.getAttribute('aria-expanded'))).toEqual(['true', null, null, 'false']);
+    t.enabledField = (p: { away?: boolean }) => !p.away;
+    await settle();
+    expect(row(t, 'Cy').getAttribute('aria-disabled')).toBe('true');
+    click(part(row(t, 'Cy'), 'text'));
+    expect(t.value).toEqual([]);
+    t.selectAll();
+    expect(t.value).toEqual([1, 2, 4, 5]);
+    t.childrenField = (p: { team?: unknown[] }) => p.team?.slice(0, 1);
+    await settle();
+    expect(texts(t)).toEqual(['Ada', 'Bob', 'Dee']);
+  });
+
+  it('follows another expandedField, each row only when its field changes', async () => {
+    const items = reactive([{ id: 'a', text: 'a', open: false, children: [{ id: 'b', text: 'b' }] }]);
+    const collapsing = vi.fn();
+    const t = new TreeView<any>({ items: () => items, expandedField: 'open', onCollapsing: collapsing });
+    page(t);
+    await settle();
+    expect(texts(t)).toEqual(['a']);
+    items[0].open = true;
+    t.refresh();
+    await settle();
+    expect(texts(t)).toEqual(['a', 'b']);
+    // Closed by the user, it stays closed while the field says what it said.
+    click(part(row(t, 'a'), 'expander'));
+    t.refresh();
+    await settle();
+    expect(texts(t)).toEqual(['a']);
+    expect(collapsing).toHaveBeenCalledTimes(1);
+    items[0].open = false;
+    t.refresh();
+    await settle();
+    items[0].open = true;
+    t.refresh();
+    await settle();
+    expect(texts(t)).toEqual(['a', 'b']);
+  });
+
+  it('asks onCollapsing before a row closes, by the user or from code, and keeps it open when cancelled', async () => {
+    const seen: [unknown, boolean, string | undefined][] = [];
+    const collapsed = vi.fn();
+    let keep = true;
+    const t = new TreeView<Folder>({
+      items: files(),
+      expandedKeys: ['src', 'lib', 'docs'],
+      onCollapsing: (e: TreeViewExpandingEventArgs<Folder>) => {
+        seen.push([e.key, e.byUser, e.event?.type]);
+        e.cancel = keep;
+      },
+      onCollapsed: collapsed,
+    });
+    page(t);
+    await settle();
+    const all = texts(t);
+    click(part(row(t, 'src'), 'expander'));
+    row(t, 'docs').focus();
+    press('ArrowLeft');
+    expect(t.collapse('lib')).toBe(false);
+    await settle();
+    expect(texts(t)).toEqual(all);
+    expect(t.expandedKeys).toEqual(['src', 'lib', 'docs']);
+    expect(collapsed).not.toHaveBeenCalled();
+    expect(seen).toEqual([['src', true, 'click'], ['docs', true, 'keydown'], ['lib', false, undefined]]);
+    keep = false;
+    press('ArrowLeft');
+    expect(collapsed).toHaveBeenCalledTimes(1);
+    expect(t.expandedKeys).toEqual(['src', 'lib']);
+    // A row closed already is not asked about.
+    expect(t.collapse('docs')).toBe(true);
+    press('ArrowLeft');
+    expect(seen).toHaveLength(4);
+  });
+
+  it('marks a leaf with hasChildrenField under loadChildren, and asks nothing about a row that failed to load', async () => {
+    const collapsing = vi.fn();
+    const load = vi.fn(async () => {
+      throw new Error('offline');
+    });
+    const items = [{ id: 'a', text: 'a', kids: 2 }, { id: 'b', text: 'b', kids: 0 }, { id: 'c', text: 'c', kids: 1 }];
+    const t = new TreeView<(typeof items)[number]>({ items, loadChildren: (item: (typeof items)[number]) => (void item, load()), hasChildrenField: (item: (typeof items)[number]) => item.kids > 0, onCollapsing: collapsing });
+    page(t);
+    await settle();
+    expect(rows(t).map((r) => r.getAttribute('aria-expanded'))).toEqual(['false', null, 'false']);
+    expect(t.expand('b')).toBe(false);
+    expect(load).not.toHaveBeenCalled();
+    t.expand('a');
+    await settle();
+    expect(row(t, 'a').hasAttribute('data-error')).toBe(true);
+    t.collapse('a');
+    expect(collapsing).not.toHaveBeenCalled();
+  });
+
   it('follows a getter and the functions in an item', async () => {
     const s = reactive({ extra: true, name: 'src' });
     const items = files();
@@ -484,6 +591,56 @@ describe('TreeView', () => {
     t.showCheckBoxes = false;
     expect(row(t, 'src').hasAttribute('aria-checked')).toBe(false);
     expect(part(row(t, 'src'), 'check')).toBeNull();
+  });
+
+  it('leaves a disabled item as it is when its parent or all are checked, and counts it for no parent', async () => {
+    const items = [
+      {
+        id: 'a',
+        text: 'A',
+        children: [
+          { id: 'a1', text: 'A1' },
+          { id: 'a2', text: 'A2', enabled: false },
+          { id: 'a3', text: 'A3', enabled: false, children: [{ id: 'a31', text: 'A31' }, { id: 'a32', text: 'A32', enabled: false }] },
+        ],
+      },
+      { id: 'b', text: 'B', enabled: false },
+      { id: 'c', text: 'C', children: [{ id: 'c1', text: 'C1', enabled: false }] },
+    ];
+    const t = new TreeView<(typeof items)[number]>({ items, showCheckBoxes: true, selectionMode: 'multiple', expandedKeys: ['a', 'a3', 'c'] });
+    const state = (text: string) => row(t, text).getAttribute('aria-checked');
+    page(t);
+    await settle();
+    click(part(row(t, 'A'), 'check'));
+    // A disabled branch shows the state of the items below it that can be checked.
+    expect(t.checkedKeys).toEqual(['a', 'a1', 'a3', 'a31']);
+    expect([state('A'), state('A2'), state('A3'), state('A32')]).toEqual(['true', 'false', 'true', 'false']);
+    click(part(row(t, 'A31'), 'check'));
+    expect(state('A')).toBe('mixed');
+    click(part(row(t, 'A'), 'check'));
+    click(part(row(t, 'A'), 'check'));
+    expect(t.checkedKeys).toEqual([]);
+    // Nothing below C can be checked: C alone is.
+    click(part(row(t, 'C'), 'check'));
+    expect(t.checkedKeys).toEqual(['c']);
+    click(part(row(t, 'C'), 'check'));
+    expect(t.checkedKeys).toEqual([]);
+    t.checkAll();
+    expect(t.checkedKeys).toEqual(['a', 'a1', 'a3', 'a31', 'c']);
+    // Code that names it checks it, and its parent leaves it so.
+    t.checkedKeys = ['b'];
+    t.check('a2');
+    expect(t.checkedKeys).toEqual(['a2', 'b']);
+    expect(state('A')).toBe('false');
+    t.check('a');
+    t.uncheck('a');
+    expect(t.checkedKeys).toEqual(['a2', 'b']);
+    t.checkRecursive = false;
+    t.uncheckAll();
+    t.checkAll();
+    expect(t.checkedKeys).toEqual(['a', 'a1', 'a31', 'c']);
+    t.selectAll();
+    expect(t.value).toEqual(['a', 'a1', 'a31', 'c']);
   });
 
   it('filters rows with their parents, from a search box or programmatically', async () => {

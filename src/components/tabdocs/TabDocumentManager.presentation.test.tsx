@@ -576,6 +576,52 @@ describe('TabDocumentManager presentations', () => {
     expect(m.findDocument('b')!.pinned).toBe(true);
   });
 
+  it('menuPresentation says how the tab menus appear, in every presentation', async () => {
+    const m = layout([['A', 'B']], { menuPresentation: 'sheet' });
+    const asSheet = () => [...m.element.querySelectorAll('.mx-action-sheet[data-open]')].length;
+    const asMenu = () => [...m.element.querySelectorAll<HTMLElement>('.mx-popup')].filter((p) => !p.hidden).length;
+    const shut = async () => {
+      key(document.activeElement ?? document.body, 'Escape');
+      await until(() => !asSheet() && !asMenu());
+    };
+    const rightClick = () => m.element.querySelector('[role="tab"]')!.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2, clientX: 9, clientY: 9 }));
+    await settle();
+    rightClick();
+    await until(() => asSheet() > 0);
+    expect([asSheet(), asMenu()]).toEqual([1, 0]);
+    await shut();
+    m.menuPresentation = null;
+    await settle();
+    rightClick();
+    await until(() => asMenu() > 0);
+    expect([asSheet(), asMenu()]).toEqual([0, 1]);
+    await shut();
+    m.presentation = 'phone';
+    m.menuPresentation = 'menu';
+    await settle();
+    const asked: (string | boolean | undefined)[] = [];
+    m.onContextMenuOpening((e) => asked.push(e.document?.title, e.byKeyboard));
+    const title = bar(m).querySelector<HTMLElement>('.mx-tabdocs__phone-title')!;
+    expect(title.getAttribute('aria-haspopup')).toBe('menu');
+    title.click();
+    await settle();
+    expect([asSheet(), asMenu()]).toEqual([0, 1]);
+    await shut();
+    key(title, 'ContextMenu');
+    await settle();
+    expect([asSheet(), asMenu()]).toEqual([0, 1]);
+    expect(asked).toEqual(['B', false, 'B', true]);
+    [...m.element.querySelectorAll<HTMLElement>('.mx-menu__item')].find((i) => i.textContent?.startsWith('Pin'))!.click();
+    expect(m.findDocument('b')!.pinned).toBe(true);
+    // A row of the list too, the menu in its sheet: what is outside the sheet is inert.
+    m.showDocumentList();
+    await settle();
+    key(m.element.querySelector('.mx-tabdocs__list-open')!, 'ContextMenu');
+    await settle();
+    expect(asMenu()).toBe(1);
+    expect([...m.element.querySelectorAll<HTMLElement>('.mx-popup')].find((p) => !p.hidden)!.closest('.mx-tabdocs__phone-list')).not.toBeNull();
+  });
+
   it('goes away cleanly in a tablet or a phone presentation, with its sheets, drawers and list', async () => {
     const errors = vi.spyOn(console, 'error');
     for (const presentation of ['tablet', 'phone'] as const) {

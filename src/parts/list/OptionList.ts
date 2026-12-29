@@ -17,7 +17,8 @@ import { readItemField } from './read-item-field';
 import { onLanguage } from '../../core/on-language';
 import { foldText } from '../../core/fold-text';
 
-type Row = { header: string } | { index: number };
+/** A header, or an item: `loose` for one of no group. */
+type Row = { header: string } | { index: number; loose?: boolean };
 
 /** An option, kept while its item is listed (an item not loaded yet: while its index is in view). */
 type OptionEntry<T> = { kind: 'option'; item: T | undefined; index: number; at: Signal<number> };
@@ -153,9 +154,14 @@ export class OptionList<T = unknown> extends Component<HTMLDivElement> {
     this.state.value = ++this.stateCount;
   }
 
-  /** Sets the items as they are now. Set them again after they change. */
+  /** Sets the items as they are now. Set them again after they change: the highlight stays on its item. */
   setItems(given: readonly T[]): void {
     const items = givenList(given);
+    const active = this.activeItem;
+    if (active !== undefined && items[this.active] !== active) {
+      const at = items.indexOf(active);
+      if (at >= 0) this.active = at;
+    }
     this.size = items.length;
     this.itemAt = (index) => items[index];
     this.ensure = null;
@@ -169,7 +175,7 @@ export class OptionList<T = unknown> extends Component<HTMLDivElement> {
         const next = this.groupOf!(item);
         if (next !== group && next !== undefined) rows.push({ header: next });
         group = next;
-        rows.push({ index });
+        rows.push(next === undefined ? { index, loose: true } : { index });
       });
       if (rows.length > items.length) this.rows = rows;
     }
@@ -216,6 +222,11 @@ export class OptionList<T = unknown> extends Component<HTMLDivElement> {
 
   itemOf(index: number): T | undefined {
     return this.itemAt(index);
+  }
+
+  /** Whether a long list is scrolled away from its start. */
+  get scrolled(): boolean {
+    return this.windowed && this.viewTop > 0;
   }
 
   /** The id of the list's element, for the owner's `aria-controls`. */
@@ -371,6 +382,10 @@ export class OptionList<T = unknown> extends Component<HTMLDivElement> {
         }));
         entries.push(group);
       } else {
+        if (group && row.loose) {
+          group.options.value = options;
+          group = null;
+        }
         const option = this.optionAt(keys, row.index);
         shown.push(option);
         (group ? options : entries).push(option);

@@ -47,6 +47,7 @@ export interface FileUploaderProps extends FieldProps<readonly File[]> {
     showFileList?: Bind<boolean>;
     /** Occurs when files are selected or dropped. This event is cancelable. */
     onFilesAdded?: (e: FilesAddedEventArgs) => void;
+    /** Occurs for each file that leaves the list: removed, cleared, or replaced where only one file is allowed. */
     onFileRemoved?: (e: UploadEventArgs) => void;
     onUploadStarted?: (e: UploadEventArgs) => void;
     onProgress?: (e: UploadEventArgs) => void;

@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { mountHost } from '../../../tests/helpers';
 import { measureNow } from '../../core/measure';
 import { Gauge } from './Gauge';
+import type { GaugeMarker } from './gauge-marker';
 import type { GaugeProps } from './gauge-props';
 
 const hosts: ComponentBase[] = [];
@@ -135,6 +136,27 @@ describe('Gauge', () => {
         const gauge = make({ type: 'linear', value: 40, marker: 'needle' });
         expect($(gauge, '.mx-gauge__needle').getAttribute('d')).toBeNull();
         expect($(gauge, '.mx-gauge__marker').getAttribute('d')).toBeTruthy();
+    });
+
+    it('draws the marks in the shape of markShape, unless a mark has its own', async () => {
+        const s = reactive({ shape: undefined as GaugeMarker | undefined });
+        const gauge = make({ value: 50, marks: [{ value: 20 }, { value: 80, shape: 'circle' }], markShape: (() => s.shape) as () => GaugeMarker });
+        const marks = () => [...gauge.element.querySelectorAll<SVGElement>('[data-shape]')];
+        const shapes = () => marks().map(m => m.dataset.shape);
+        expect(shapes()).toEqual(['triangle', 'circle']);
+        const drawn = marks().map(m => m.innerHTML);
+        s.shape = 'line';
+        await settle();
+        measureNow(gauge);
+        expect(shapes()).toEqual(['line', 'circle']);
+        expect(marks()[0].innerHTML).not.toBe(drawn[0]);
+        expect(marks()[1].innerHTML).toBe(drawn[1]);
+        // A bar has no middle for a needle to turn on: it points as a triangle.
+        gauge.type = 'linear';
+        gauge.markShape = 'needle';
+        await settle();
+        measureNow(gauge);
+        expect(shapes()).toEqual(['triangle', 'circle']);
     });
 
     it('marks other values and reads them with the value', () => {

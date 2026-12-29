@@ -46,6 +46,8 @@ interface Face {
     number: Component<HTMLSpanElement>;
     mark: Component<HTMLSpanElement>;
     icon: ComponentBase | null;
+    /** The icon as the item gives it. */
+    iconSource: IconSource | null;
     position: Component<HTMLSpanElement>;
     label: Component<HTMLSpanElement>;
     description: Component<HTMLSpanElement>;
@@ -134,6 +136,11 @@ export class Stepper extends Control<HTMLElement, StepperProps> {
     }
 
     previousIndex = -1;
+
+    // Going away: the icons go with their steps.
+    override onDisposing(): void {
+        this.ready = false;
+    }
 
     /** What the items say, in order; followed where it is read in a binding. */
     get looks(): Look[] {
@@ -386,19 +393,20 @@ export class Stepper extends Control<HTMLElement, StepperProps> {
         const description = part<HTMLSpanElement>(texts, 'span', 'mx-stepper__description');
         const note = part<HTMLSpanElement>(texts, 'span', 'mx-stepper__note');
         const state = part<HTMLSpanElement>(texts, 'span', 'mx-sr-only');
-        const face: Face = { host, indicator, number, mark, icon: null, position, label, description, note, state };
+        const face: Face = { host, indicator, number, mark, icon: null, iconSource: null, position, label, description, note, state };
         slot.face = face;
         host.motif.setDisposable(() => {
             if (slot.face === face) slot.face = null;
         });
-        indicator.bindings.list(
-            () => {
-                void this.revision.value;
-                const icon = this.lookOf(slot.item.value).icon;
-                return icon ? [icon] : [];
-            },
-            (icon: IconSource) => this.makeIcon(slot, face, icon)
-        );
+        indicator.bindings.watch(() => {
+            void this.revision.value;
+            const icon = this.lookOf(slot.item.value).icon;
+            untracked(() => this.drawIcon(slot, face, icon));
+        });
+        // The step goes, its icon stays with the item where another step or another face of this one shows it next.
+        void indicator.motif.on('x:disposing', () => {
+            if (this.ready && face.icon?.parent === indicator && this.isIconShown(face.icon)) void indicator.controls.detach(face.icon);
+        });
         // What the item says: only its own item is followed.
         host.bindings.watch(() => {
             void this.revision.value;
@@ -425,16 +433,34 @@ export class Stepper extends Control<HTMLElement, StepperProps> {
         return host;
     }
 
-    makeIcon(slot: Slot, face: Face, source: IconSource): ComponentBase {
+    /** The icon of the item a step shows now: an item that moved to another step takes its icon component along. */
+    drawIcon(slot: Slot, face: Face, source: IconSource | null): void {
+        if (source === face.iconSource) {
+            return;
+        }
+        const old = face.icon;
+        face.iconSource = source;
+        face.icon = null;
+        if (old?.parent === face.indicator && !this.isIconShown(old)) {
+            void old.dispose();
+        }
+        if (!source) {
+            return;
+        }
         const icon = typeof source === 'string' ? iconImage(source) : source;
         icon.class.add('mx-stepper__icon');
         face.icon = icon;
         icon.motif.setDisposable(() => {
             if (face.icon === icon) face.icon = null;
         });
+        face.indicator.controls.add(icon);
         // An icon component of the app's can come back hidden from an earlier step.
-        untracked(() => kept(icon, !this.isMarked(slot.index)));
-        return icon;
+        kept(icon, !this.isMarked(slot.index));
+    }
+
+    /** Whether an item there is now has this icon. */
+    isIconShown(icon: ComponentBase): boolean {
+        return this.looks.some(look => look.icon === icon);
     }
 
     isMarked(index: number): boolean {

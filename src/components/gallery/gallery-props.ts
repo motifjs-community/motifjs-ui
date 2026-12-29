@@ -19,7 +19,7 @@ export interface GalleryProps extends ControlProps {
     showIndicator?: Bind<boolean>;
     /**
      * The time each slide stays in a slideshow, in milliseconds. The default, `0`, turns it off. The slideshow pauses on
-     * hover, while focus is inside, while out of view and when the user prefers reduced motion.
+     * hover, while focus is inside, while the page is hidden and when the user prefers reduced motion.
      */
     slideInterval?: Bind<number>;
     /** Pauses the slideshow while the pointer is over the gallery. The default is `true`. */

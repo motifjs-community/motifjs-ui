@@ -4,6 +4,7 @@ import { mountHost, tick } from '../../../tests/helpers';
 import { Button } from '../button/Button';
 import { TextBox } from '../textbox/TextBox';
 import { Grid } from './Grid';
+import type { LayoutSpace } from './layout-space';
 import { trackCount, trackList } from './track-list';
 
 let hosts: Component[] = [];
@@ -104,6 +105,28 @@ describe('Grid', () => {
     expect(grid.cellOf(late)).toEqual({ row: 4, column: 2, columnSpan: 2 });
     grid.columns = undefined;
     expect(grid.element.style.gridTemplateColumns).toBe('');
+  });
+
+  it('writes the space between rows apart from the one between columns, and flows in a line of text', async () => {
+    const s = reactive({ rowGap: 'lg' as LayoutSpace | undefined, inline: true });
+    const grid = new Grid({ columns: 2, gap: 'md', rowGap: (() => s.rowGap) as () => LayoutSpace, inline: () => s.inline });
+    page(grid);
+    const space = (name: string) => grid.element.style.getPropertyValue(name);
+    expect([space('--_gap'), space('--_row-gap'), space('--_column-gap')]).toEqual(['var(--mx-layout-space-md)', 'var(--mx-layout-space-lg)', '']);
+    expect(grid.element.hasAttribute('data-inline')).toBe(true);
+    // No space is a space of its own; none given leaves `gap`.
+    s.rowGap = 0;
+    s.inline = false;
+    await tick();
+    expect(space('--_row-gap')).toBe('0px');
+    expect(grid.element.hasAttribute('data-inline')).toBe(false);
+    s.rowGap = undefined;
+    await tick();
+    expect(space('--_row-gap')).toBe('');
+    grid.rowGap = { xs: 4 };
+    grid.inline = true;
+    expect(space('--_row-gap')).toBe('4px');
+    expect(grid.element.hasAttribute('data-inline')).toBe(true);
   });
 
   it('spans no more columns than there are, but where more are made as needed', () => {

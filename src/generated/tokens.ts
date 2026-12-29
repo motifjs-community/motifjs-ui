@@ -1395,6 +1395,8 @@ export const componentTokens = {
   'checkbox.mark.icon': { cssVar: '--mx-checkbox-mark-icon', type: 'icon', layer: 'component' },
   'checkbox.dash.icon': { cssVar: '--mx-checkbox-dash-icon', type: 'icon', layer: 'component' },
   'chip-group.gap': { cssVar: '--mx-chip-group-gap', type: 'dimension', layer: 'component' },
+  'chip-group.line-chip.chip.focus.glow': { cssVar: '--mx-chip-group-line-chip-chip-focus-glow', type: 'shadow', layer: 'component' },
+  'chip-group.line-chip.chip.focus.outline-offset': { cssVar: '--mx-chip-group-line-chip-chip-focus-outline-offset', type: 'dimension', layer: 'component' },
   'chip.variant': { cssVar: '--mx-chip-variant', type: 'keyword', layer: 'component' },
   'chip.check': { cssVar: '--mx-chip-check', type: 'keyword', layer: 'component' },
   'chip.height.sm': { cssVar: '--mx-chip-height-sm', type: 'dimension', layer: 'component' },

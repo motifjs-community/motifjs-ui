@@ -331,7 +331,10 @@ export class RecurrenceEditor extends Control<HTMLDivElement, RecurrenceEditorPr
     put(this, 'aria-label', this.text || t('recurrenceRepeat'));
 
     this.list(e.frequency, this.frequencies.map((f) => ({ value: f, text: t(FREQUENCY_TEXTS[f]) })));
-    field(e.frequency, t('recurrenceRepeat'), s.frequency, true);
+    // A rule of a frequency not offered: the field names it, with nothing chosen in the list.
+    const offered = this.frequencies.includes(s.frequency);
+    e.frequency.placeholder = offered ? '' : t(FREQUENCY_TEXTS[s.frequency]);
+    field(e.frequency, t('recurrenceRepeat'), offered ? s.frequency : null, true);
 
     field(e.interval, t('recurrenceEvery'), s.interval, repeats);
     const units = repeats ? UNITS[s.frequency as RecurrenceFrequency] : null;

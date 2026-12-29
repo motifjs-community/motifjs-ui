@@ -97,6 +97,30 @@ describe('TreeList', () => {
     await list.dispose();
   });
 
+  it('reads nested rows from childrenField, a name or a function, also when the rows carry a parentId', async () => {
+    const people = () => [
+      { id: 1, parentId: null, name: 'Ada', size: 1, team: [{ id: 2, parentId: 1, name: 'Bob', size: 2, team: [{ id: 3, parentId: 2, name: 'Cy', size: 3 }] }] },
+      { id: 4, parentId: null, name: 'Dee', size: 4, team: [] },
+    ];
+    for (const childrenField of ['team', (row: any) => row.team] as const) {
+      const list = make({ rows: people() as never, childrenField, autoExpandAll: true });
+      await settle();
+      expect(names(list)).toEqual(['Ada', 'Bob', 'Cy', 'Dee']);
+      expect(list.getNode(3)).toMatchObject({ level: 2, parentKey: 2 });
+      expect(rowOf(list, 'Dee').hasAttribute('aria-expanded')).toBe(false);
+      await list.dispose();
+    }
+    // A moved row goes into the children of its new parent, under the same name.
+    const rows = people();
+    const list = make({ rows: rows as never, childrenField: 'team' });
+    await settle();
+    await list.moveNode(4, 3);
+    await settle();
+    expect(rows).toHaveLength(1);
+    expect((rows[0].team[0] as any).team[0].team.map((r: { id: number }) => r.id)).toEqual([4]);
+    await list.dispose();
+  });
+
   it('takes the parent from parentField, with rootValue for the roots', async () => {
     const rows = [
       { id: 1, boss: 0, name: 'Root A', size: 1 },

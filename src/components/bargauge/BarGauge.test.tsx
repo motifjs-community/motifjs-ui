@@ -49,6 +49,38 @@ describe('BarGauge', () => {
         expect(JSON.stringify(rows)).toBe(copy);
     });
 
+    it('draws in colors of its own, in the order of the values, which a row with a color goes before', async () => {
+        const s = reactive({ colors: ['red', 'green'] as string[] | null });
+        const rows = [{ v: 10 }, { v: 20, color: 'blue' }, { v: 30 }];
+        const gauge = make({ data: rows, valueField: 'v', colorField: 'color', colors: () => s.colors, legend: true });
+        const colors = (selector: string) => all(gauge, selector).map(b => (b as SVGElement).style.getPropertyValue('--_bar'));
+        // Past the colors given, the chart colors go on.
+        expect(colors('.mx-bar-gauge__bar')).toEqual(['red', 'blue', 'var(--_bar-gauge-series-3)']);
+        expect(colors('.mx-bar-gauge__swatch')).toEqual(['red', 'blue', 'var(--_bar-gauge-series-3)']);
+        s.colors = ['yellow', 'green', 'black'];
+        await settle();
+        measureNow(gauge);
+        expect(colors('.mx-bar-gauge__bar')).toEqual(['yellow', 'blue', 'black']);
+        expect(colors('.mx-bar-gauge__swatch')).toEqual(['yellow', 'blue', 'black']);
+        for (const none of [null, ['']]) {
+            gauge.colors = none;
+            await settle();
+            measureNow(gauge);
+            expect(colors('.mx-bar-gauge__bar')).toEqual(['var(--_bar-gauge-series-1)', 'blue', 'var(--_bar-gauge-series-3)']);
+        }
+    });
+
+    it('reads the names and the colors of its rows again from another field', async () => {
+        const gauge = make<any>({ data: [{ v: 10, en: 'North', tr: 'Kuzey', on: 'red' }], valueField: 'v', nameField: 'en', legend: true, label: 'Sales' });
+        gauge.nameField = 'tr';
+        gauge.colorField = 'on';
+        await settle();
+        measureNow(gauge);
+        expect(all(gauge, '.mx-bar-gauge__entry')[0].textContent).toBe('Kuzey: 10');
+        expect(gauge.element.getAttribute('aria-label')).toBe('Sales: Kuzey: 10');
+        expect((all(gauge, '.mx-bar-gauge__bar')[0] as SVGElement).style.getPropertyValue('--_bar')).toBe('red');
+    });
+
     it('reads a field and writes a value through functions', () => {
         const gauge = make({ data: [{ v: 2.5 }], valueField: (r: { v: number }) => r.v * 2, format: (v: number) => `${v} mm` });
         expect(all(gauge, '.mx-bar-gauge__labels text')[0].textContent).toBe('5 mm');

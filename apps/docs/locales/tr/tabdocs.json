@@ -52,7 +52,7 @@
   "Which tab becomes active when the active tab closes: the most recently used tab, or a neighbor.": "Aktif tab kapandığında hangi tab'ın aktif olacağı: en son kullanılan tab ya da komşusu.",
   "With `auto`, the arrow keys activate the tab they reach. With `manual`, Enter or Space activates it.": "`auto` ile ok tuşları ulaştıkları tab'ı etkinleştirir. `manual` ile Enter ya da Space etkinleştirir.",
   "The minimum size of a group, in pixels. A splitter stops there.": "Group'un minimum boyutu, piksel olarak. Splitter orada durur.",
-  "How far a splitter key moves a splitter, in pixels.": "Splitter tuşlarının splitter'ı taşıdığı mesafe, piksel olarak.",
+  "How far a splitter key moves a splitter, and an arrow key a floating window moved by keys, in pixels.": "Splitter tuşlarının splitter'ı, ok tuşlarının da klavyeyle taşınan yüzen pencereyi kaydırdığı mesafe, piksel olarak.",
   "The split, maximize and \"…\" buttons at the end of each strip.": "Her şeridin sonundaki bölme, büyütme ve \"…\" button'ları.",
   "Double-clicking a tab maximizes its group or restores the groups. On a preview tab, it keeps the tab open instead.": "Tab'a çift tıklamak group'unu büyütür ya da group'ları geri getirir. Önizleme tab'ında ise bunun yerine tab'ı açık tutar.",
   "The default keys: keys a browser tab lets through, or those of a desktop editor. `auto` uses the desktop keys in an installed app.": "Varsayılan tuşlar: tarayıcı sekmesinin geçirdiği tuşlar ya da masaüstü editörünün tuşları. `auto`, kurulu uygulamada masaüstü tuşlarını kullanır.",

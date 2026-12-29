@@ -172,6 +172,18 @@ describe('ChipGroup', () => {
     expect(values).toEqual([['a', 'b'], ['b'], 'c', null]);
   });
 
+  it('wraps unless told to stay on one line', async () => {
+    const s = reactive({ wrap: undefined as boolean | undefined });
+    const group = new ChipGroup({ wrap: (() => s.wrap) as () => boolean });
+    page(group);
+    expect(group.element.hasAttribute('data-wrap')).toBe(false);
+    s.wrap = false;
+    await settle();
+    expect(group.element.dataset.wrap).toBe('false');
+    group.wrap = true;
+    expect(group.element.hasAttribute('data-wrap')).toBe(false);
+  });
+
   it('counts the chips of a JSX list as it changes, and gives chips back their own role without selection', async () => {
     const s = reactive({ tags: [{ name: 'red' }, { name: 'green' }] });
     let group!: ChipGroup;

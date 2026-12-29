@@ -241,6 +241,292 @@ describe('TagBox', () => {
     expect(tagTexts(c).length).toBe(5);
   });
 
+  it('takes values equal once normalized as one with normalizeKey, in memory and while the list is open', async () => {
+    const codes = [{ id: 'A  ', name: 'Alpha' }, { id: 'B  ', name: 'Beta' }];
+    const c = new TagBox<(typeof codes)[number], string>({ items: codes, textField: 'name', valueField: 'id', value: ['A', 'B'] });
+    page(c);
+    await settle();
+    expect(tagTexts(c)).toEqual(['A', 'B']);
+    c.open();
+    await settle();
+    expect(checked(c)).toEqual([]);
+    c.normalizeKey = (key: unknown) => (typeof key === 'string' ? key.trimEnd() : key);
+    await settle();
+    expect(tagTexts(c)).toEqual(['Alpha', 'Beta']);
+    expect(checked(c)).toEqual(['Alpha', 'Beta']);
+    expect(c.selectedItems).toEqual(codes);
+    // Taken out by its item, and added once.
+    option(c, 'Alpha').click();
+    expect(c.value).toEqual(['B']);
+    c.normalizeKey = undefined as never;
+    await settle();
+    expect(tagTexts(c)).toEqual(['B']);
+    const numbers = new TagBox<{ id: number; name: string }, unknown>({ items: [{ id: 1, name: 'One' }], textField: 'name', valueField: 'id', value: ['1'], normalizeKey: String });
+    page(numbers);
+    await settle();
+    expect(tagTexts(numbers)).toEqual(['One']);
+
+    // The same rule for the rows of a data source.
+    const source = new data.DataSource<(typeof codes)[number], string>({ adapter: new data.ArrayAdapter({ data: codes, key: 'id' }) });
+    const remote = new TagBox<(typeof codes)[number], string>({ dataSource: source, textField: 'name', valueField: 'id', value: ['b'], normalizeKey: (key: unknown) => String(key).trimEnd().toLowerCase() });
+    page(remote);
+    await settle(20);
+    expect(tagTexts(remote)).toEqual(['Beta']);
+    remote.open();
+    await settle(20);
+    expect(checked(remote)).toEqual(['Beta']);
+    option(remote, 'Beta').click();
+    expect(remote.value).toEqual([]);
+  });
+
+  it('keeps the highlight while more rows of a searched data source load', async () => {
+    const source = new data.DataSource<Row, number>({ adapter: new data.ArrayAdapter({ data: ROWS, key: 'id' }), loadMode: 'blocks', pageSize: 20, searchFields: ['name'] });
+    const c = new TagBox<Row, number>({ dataSource: source, textField: 'name', valueField: 'id', searchDelay: 0 });
+    page(c);
+    await settle(20);
+    const input = c.inputPart.element;
+    input.focus();
+    type(c, 'row');
+    await settle(20);
+    expect(input.getAttribute('aria-activedescendant')).toMatch(/-0$/);
+    for (let i = 0; i < 17; i++) press(input, 'ArrowDown');
+    expect(source.rowAt(25)).toBeUndefined();
+    await new Promise((done) => setTimeout(done, 30));
+    await settle(20);
+    expect(source.rowAt(25)).toBeDefined();
+    expect(input.getAttribute('aria-activedescendant')).toMatch(/-17$/);
+    // A row chosen starts the text and the search again, with nothing highlighted.
+    press(input, 'Enter');
+    await settle(20);
+    expect(c.value).toEqual([18]);
+    expect(input.hasAttribute('aria-activedescendant')).toBe(false);
+  });
+
+  it('draws the icon of an item in the list with iconField, also when it is given later', async () => {
+    const items = [{ name: 'a', pic: 'a.png' }, { name: 'b', pic: undefined }];
+    const c = new TagBox<(typeof items)[number], string>({ items, textField: 'name', valueField: 'name', selectAll: true });
+    page(c);
+    await settle();
+    c.open();
+    await settle();
+    const icons = () => options(c).map((o) => o.querySelector('.mx-list__icon img')?.getAttribute('src') ?? null);
+    expect(icons()).toEqual([null, null, null]);
+    c.iconField = 'pic';
+    await settle();
+    expect(icons()).toEqual([null, 'a.png', null]);
+    c.iconField = (item: (typeof items)[number]) => `${item.name}.svg`;
+    await settle();
+    expect(icons()).toEqual([null, 'a.svg', 'b.svg']);
+  });
+
+  it('lists the items of a group together, whatever order they are given in, without the chosen ones too', async () => {
+    const people = [
+      { id: 1, name: 'Ada', team: 'Core' },
+      { id: 2, name: 'Linus', team: 'Tools' },
+      { id: 3, name: 'Grace', team: 'Core' },
+      { id: 4, name: 'Ken', team: 'Tools' },
+      { id: 5, name: 'Gina', team: 'Core' },
+    ];
+    type Person = (typeof people)[number];
+    const c = new TagBox<Person, number>({ items: people, textField: 'name', valueField: 'id', groupField: 'team', value: [3], hideSelected: true });
+    const headers = () => Array.from(c.element.querySelectorAll('.mx-list__header')).map((h) => h.textContent);
+    page(c);
+    await settle();
+    c.open();
+    await settle();
+    expect(headers()).toEqual(['Core', 'Tools']);
+    expect(texts(c)).toEqual(['Ada', 'Gina', 'Linus', 'Ken']);
+    press(c.inputPart.element, 'ArrowDown');
+    press(c.inputPart.element, 'ArrowDown');
+    press(c.inputPart.element, 'ArrowDown');
+    expect(active(c)).toBe('Linus');
+    c.groupField = undefined as never;
+    await settle();
+    expect(texts(c)).toEqual(['Ada', 'Linus', 'Ken', 'Gina']);
+    expect(active(c)).toBe('Linus');
+  });
+
+  it('matches the start of the text with searchMode, and searches the open list again when it changes', async () => {
+    const s = reactive({ mode: 'startswith' as 'contains' | 'startswith' });
+    let c!: TagBox<string, string>;
+    page(<TagBox ref={(x: TagBox<string, string>) => (c = x)} items={SKILLS} searchMode={() => s.mode} />);
+    await settle();
+    c.inputPart.element.focus();
+    type(c, 'script');
+    await settle();
+    expect(texts(c)).toEqual([]);
+    s.mode = 'contains';
+    await settle();
+    expect(texts(c)).toEqual(['JavaScript', 'TypeScript']);
+    expect(active(c)).toBe('JavaScript');
+    c.searchMode = 'startswith';
+    await settle();
+    expect(texts(c)).toEqual([]);
+  });
+
+  it('opens the list from typing once minSearchLength characters are there; the arrow opens it at any time', async () => {
+    const s = reactive({ min: 2 });
+    const opened = vi.fn();
+    let c!: TagBox<string, string>;
+    page(<TagBox ref={(x: TagBox<string, string>) => (c = x)} items={SKILLS} minSearchLength={() => s.min} onOpened={() => opened(c.opened)} />);
+    await settle();
+    c.inputPart.element.focus();
+    type(c, 's');
+    expect(c.opened).toBe(false);
+    type(c, 'sc');
+    expect(c.opened).toBe(true);
+    type(c, 'scr');
+    expect(opened.mock.calls).toEqual([[true]]);
+    type(c, 's');
+    expect(c.opened).toBe(false);
+    s.min = 1;
+    await settle();
+    type(c, 'st');
+    expect(c.opened).toBe(true);
+    s.min = 5;
+    await settle();
+    type(c, '');
+    expect(c.opened).toBe(false);
+    c.element.querySelector<HTMLButtonElement>('.mx-tag-box__arrow')!.click();
+    await settle();
+    expect(texts(c)).toEqual(SKILLS);
+    expect(opened).toHaveBeenCalledTimes(3);
+    c.close();
+    c.readOnly = true;
+    expect(c.open()).toBe(false);
+    expect(opened).toHaveBeenCalledTimes(3);
+  });
+
+  it('asks a data source nothing for a text shorter than minSearchLength', async () => {
+    const asked: string[] = [];
+    class Watched extends data.ArrayAdapter<Row, number> {
+      protected override loadRows(options: data.LoadOptions): Promise<data.LoadResult<Row>> {
+        asked.push(JSON.stringify(options.filter ?? null));
+        return super.loadRows(options);
+      }
+    }
+    const source = new data.DataSource<Row, number>({ adapter: new Watched({ data: ROWS, key: 'id' }), loadMode: 'blocks', pageSize: 20, searchFields: ['name'] });
+    const c = new TagBox<Row, number>({ dataSource: source, textField: 'name', valueField: 'id', searchDelay: 0, minSearchLength: 3 });
+    page(c);
+    await settle(20);
+    asked.length = 0;
+    type(c, '0');
+    await settle(20);
+    type(c, '02');
+    await settle(20);
+    expect(asked).toEqual([]);
+    expect(c.opened).toBe(false);
+    type(c, '029');
+    await settle(20);
+    expect(asked.length).toBe(1);
+    expect(c.opened).toBe(true);
+    // Shorter again closes the list, and the text searched last is not asked for twice.
+    type(c, '02');
+    await settle(20);
+    expect(c.opened).toBe(false);
+    type(c, '029');
+    await settle(20);
+    expect(asked.length).toBe(1);
+    expect(c.opened).toBe(true);
+    // The arrow asks for the text whatever its length.
+    type(c, '02');
+    press(c.inputPart.element, 'ArrowDown');
+    await settle(20);
+    expect(asked.length).toBe(2);
+    expect(c.opened).toBe(true);
+  });
+
+  it('opens from a click in the field, or with openOnFieldClick off only from the arrow, the keys and typing', async () => {
+    const c = new TagBox<string, string>({ items: SKILLS, value: ['CSS'] });
+    page(c);
+    await settle();
+    const box = c.element.querySelector<HTMLElement>('.mx-field__box')!;
+    c.inputPart.element.click();
+    expect(c.opened).toBe(true);
+    c.close();
+    // A click on a tag is not one in the field.
+    tags(c)[0].click();
+    expect(c.opened).toBe(false);
+    c.openOnFieldClick = false;
+    c.inputPart.element.click();
+    box.click();
+    expect(c.opened).toBe(false);
+    c.element.querySelector<HTMLButtonElement>('.mx-tag-box__arrow')!.click();
+    expect(c.opened).toBe(true);
+    c.close();
+    press(c.inputPart.element, 'ArrowDown');
+    expect(c.opened).toBe(true);
+    c.close();
+    type(c, 'r');
+    expect(c.opened).toBe(true);
+  });
+
+  it('takes no row of the search before with Enter while a data source is searched, and does not open for a text left', async () => {
+    let waiting: (() => void)[] = [];
+    class Slow extends data.ArrayAdapter<Row, number> {
+      protected override async loadRows(options: data.LoadOptions) {
+        await new Promise<void>((done) => waiting.push(done));
+        return super.loadRows(options);
+      }
+    }
+    const answer = async () => {
+      for (const done of waiting.splice(0)) done();
+      await settle(20);
+    };
+    const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+    const source = new data.DataSource<Row, number>({ adapter: new Slow({ data: ROWS.slice(0, 30), key: 'id' }), loadMode: 'all', searchFields: ['name'] });
+    const c = new TagBox<Row, number>({ dataSource: source, textField: 'name', valueField: 'id', searchDelay: 10 });
+    const other = new TagBox<string, string>({ items: SKILLS });
+    page(c, other);
+    await answer();
+    const input = c.inputPart.element;
+    input.focus();
+    type(c, '2');
+    await wait(20);
+    expect(c.opened).toBe(true);
+    expect(active(c)).toBeUndefined();
+    press(input, 'Enter');
+    expect(c.value).toEqual([]);
+    await answer();
+    expect(active(c)).toBe('Row 0002');
+    type(c, '25');
+    press(input, 'Enter');
+    expect(c.value).toEqual([]);
+    press(input, 'Escape');
+    await wait(20);
+    expect(c.opened).toBe(false);
+    type(c, '27');
+    other.inputPart.element.focus();
+    await wait(20);
+    await answer();
+    expect(input.value).toBe('');
+    expect(c.opened).toBe(false);
+  });
+
+  it('closes the list when code moves the focus elsewhere, not when it goes nowhere or stays in the box', async () => {
+    const closed = vi.fn();
+    const c = new TagBox<string, string>({ items: SKILLS, clearButton: true, value: ['CSS'], onClosed: closed });
+    page(c);
+    await settle();
+    const other = document.body.appendChild(document.createElement('button'));
+    const field = c.inputPart.element;
+    c.focus();
+    c.open();
+    expect(document.activeElement).toBe(field);
+    c.element.querySelector<HTMLElement>('.mx-tag-box__clear')!.focus();
+    expect(document.activeElement).not.toBe(field);
+    expect(c.opened).toBe(true);
+    field.focus();
+    field.blur();
+    expect(c.opened).toBe(true);
+    c.focus();
+    other.focus();
+    expect(c.opened).toBe(false);
+    expect(closed.mock.calls).toEqual([['focus']]);
+    // Focus stays where the code put it.
+    expect(document.activeElement).toBe(other);
+  });
+
   it('adds typed text as a tag with acceptCustomValue', async () => {
     const s = reactive({ tags: [] as string[] });
     let c!: TagBox<string, string>;

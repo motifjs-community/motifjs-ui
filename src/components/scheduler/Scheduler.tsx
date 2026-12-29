@@ -210,6 +210,7 @@ const MODEL_STEPS: Partial<Record<(typeof OWN)[number], ModelStep>> = {
 /** How far two fingers zoom the time scale, out and in. */
 const ZOOM_MIN = 0.5;
 const ZOOM_MAX = 4;
+const limitZoom = (zoom: number) => Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, zoom));
 
 const DEFAULT_EDITING: SchedulerEditing = {
   allowAdding: true,
@@ -408,6 +409,8 @@ interface Parts<T> {
   /** The view it had before a presentation changed it, and the one it changed to. */
   viewBefore: string | null;
   viewSet: string | null;
+  /** The view shown when the presentation was last applied: another one now is the user's or the app's choice. */
+  viewThen: string | null;
   /** The cell a finger pressed was the one selected already: letting it go opens the form. */
   tapAgain: boolean;
 }
@@ -883,7 +886,7 @@ export class Scheduler<T = Record<string, unknown>> extends Control<HTMLDivEleme
   /** The zoom level of the time scale, from 0.5 to 4. */
   get timeZoom(): number {
     const value = Number(this.getProperty<number | undefined>('timeZoom') ?? 1);
-    return Number.isFinite(value) ? Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, value)) : 1;
+    return Number.isFinite(value) ? limitZoom(value) : 1;
   }
   set timeZoom(value: Bind<number>) {
     this.assignProperty('timeZoom', value, Number);
@@ -1391,9 +1394,9 @@ export class Scheduler<T = Record<string, unknown>> extends Control<HTMLDivEleme
     for (const [name, step] of Object.entries(MODEL_STEPS)) this.observeProperty(name, () => parts.model.update(step));
     this.observeProperty('resources', () => parts.resources.listChanged());
     // What the parts drawn by hand show of the options and the texts: each draws itself again, nothing follows it.
-    for (const name of ['editing', 'recurrenceMarks', 'dimPast'] as const) this.observeProperty(name, () => this.drawAgain());
-    // Another locale (its own, or the kit's language): the first day of the week, the formats and the texts.
-    this.observeProperty('locale', () => this.languageChanged());
+    for (const name of ['editing', 'recurrenceMarks', 'dimPast', 'showCurrentTime'] as const) this.observeProperty(name, () => this.drawAgain());
+    // Another locale (its own, or the kit's language) or texts of its own: the first day of the week, the formats and the texts.
+    for (const name of ['locale', 'texts'] as const) this.observeProperty(name, () => this.languageChanged());
     // A template given or taken away: each part drawn by hand that uses it fills its content again.
     for (const name of ['appointmentTemplate', 'dataCellTemplate', 'dateCellTemplate', 'timeCellTemplate', 'resourceHeaderTemplate'] as const)
       this.observeProperty(name, () => this.drawAgain());
@@ -1412,7 +1415,12 @@ export class Scheduler<T = Record<string, unknown>> extends Control<HTMLDivEleme
     for (const name of ['dataSource', 'remoteFiltering'] as const) this.observeProperty(name, () => this.filterSource());
     this.observeProperty('keys', () => this.bindKeys(this.keys));
     this.modelChanged('layout');
+    this.observeProperty('scrollHour', () => this.scrollOnShow());
     for (const name of ['presentation', 'tabletWidth', 'phoneWidth', 'tabletWhen'] as const) this.observeProperty(name, () => this.resolvePresentation());
+    // The view of the presentation shown changed: it is shown, unless another was chosen meanwhile.
+    for (const name of ['phoneView', 'tabletView'] as const) {
+      this.observeProperty(name, () => untracked(() => this.currentView === parts.viewThen && this.showViewOf(parts.version.presentation)));
+    }
     this.watchPointer();
     this.watchPrint();
     this.watchSize();
@@ -1634,10 +1642,11 @@ export class Scheduler<T = Record<string, unknown>> extends Control<HTMLDivEleme
     return self[PARTS];
   }
 
-  /** The language or the locale changed: the weeks are laid out again from their first day, and everything drawn again. */
+  /** The language, the locale or the texts changed: the weeks are laid out again from their first day, and everything drawn again. */
   private languageChanged(): void {
     if (this.isDisposed) return;
     this.parts.model.update('groups');
+    this.drawStates();
     this.drawAgain();
   }
 
@@ -1746,6 +1755,7 @@ export class Scheduler<T = Record<string, unknown>> extends Control<HTMLDivEleme
       gridScroll: { share: null, column: null },
       viewBefore: null,
       viewSet: null,
+      viewThen: null,
       tapAgain: false,
       events: {
         adding: new Emitter(),
@@ -1818,11 +1828,11 @@ export class Scheduler<T = Record<string, unknown>> extends Control<HTMLDivEleme
       rtl: () => isRtl(this),
       zoom: () => this.timeZoom,
       zoomChanging: (from, to) => {
-        const e: TimeZoomChangingEventArgs<T> = { from, to, cancel: false, source: this };
+        const e: TimeZoomChangingEventArgs<T> = { from, to: limitZoom(to), cancel: false, source: this };
         parts.timeZoomChanging.fire(e);
         return !e.cancel;
       },
-      setZoom: (zoom) => this.changeProperty('timeZoom', Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, zoom))),
+      setZoom: (zoom) => this.changeProperty('timeZoom', limitZoom(zoom)),
       zoomChanged: (from, to) => parts.timeZoomChanged.fire({ from, to, source: this }),
       swiping: (x, next, ready) => this.drawSwipe(x, next, ready),
       step: (by) => this.step(by, true),
@@ -2074,7 +2084,7 @@ export class Scheduler<T = Record<string, unknown>> extends Control<HTMLDivEleme
     queueMicrotask(() => !this.isDisposed && parts.contentReady.fire({ range, appointments: shown, source: this }));
   }
 
-  /** When a view with hours shows (not on every date), it scrolls to `scrollHour`: the work start, or now on today. */
+  /** When a view with hours shows (not on every date) or `scrollHour` changes, it scrolls to `scrollHour`: the work start, or now on today. */
   private scrollOnShow(): void {
     const view = this.resolveView();
     const hour = this.scrollHour;
@@ -2145,11 +2155,11 @@ export class Scheduler<T = Record<string, unknown>> extends Control<HTMLDivEleme
     parts.viewSet = parts.viewBefore = null;
     const name = this.presentationView(kind);
     const before = this.currentView;
-    if (!name || name === before) return;
-    if (this.changeView(name, false)) {
+    if (name && name !== before && this.changeView(name, false)) {
       parts.viewBefore = before;
       parts.viewSet = name;
     }
+    parts.viewThen = this.currentView;
   }
 
   /** The view a presentation asks for, by name or type, among the views; a phone without it shows a day. */
@@ -2431,21 +2441,23 @@ export class Scheduler<T = Record<string, unknown>> extends Control<HTMLDivEleme
     const along = kind === 'timeline' ? ticks.length : slots.length;
     const placeAt = (line: number, at: number): CellPlace =>
       kind === 'timeline' ? { column: st.rows[line].first + ticks[at].day.index, slot: ticks[at].slot } : { column: st.columns[line].index, slot: slots[at] };
-    const holds = (rect: Rect) => point.x >= rect.left && point.x < rect.right && point.y >= rect.top && point.y < rect.bottom;
+    // The line over a row of cells is the row's own: a point on it is in the cell below it.
+    const rowOf = (cell: ComponentBase) => cell.parent ?? cell;
+    const across = (rect: Rect) => point.x >= rect.left && point.x < rect.right;
+    const down = (rect: Rect) => point.y >= rect.top && point.y < rect.bottom;
     const lines = kind === 'timeline' ? st.rows.length : st.columns.length;
     for (let line = 0; line < lines; line++) {
       // A line not built has no cells: its first two places tell (a day column may have no all-day cell).
       const probe = (along > 0 ? view.cellAt(placeAt(line, 0)) : null) ?? (along > 1 ? view.cellAt(placeAt(line, 1)) : null);
       if (!probe) continue;
-      const rect = rectOf(probe);
-      if (kind === 'timeline' ? point.y < rect.top || point.y >= rect.bottom : point.x < rect.left || point.x >= rect.right) continue;
+      if (kind === 'timeline' ? !down(rectOf(rowOf(probe))) : !across(rectOf(probe))) continue;
       const cells = new Map<ComponentBase, CellPlace>();
       for (let at = 0; at < along; at++) {
         const place = placeAt(line, at);
         const cell = view.cellAt(place);
         if (cell) cells.set(cell, place);
       }
-      const cell = componentAt(point, [...cells.keys()], { rects: (one) => (holds(rectOf(one)) ? visibleRectOf(one) : null) });
+      const cell = componentAt(point, [...cells.keys()], { rects: (one) => (across(rectOf(one)) && down(rectOf(rowOf(one))) ? visibleRectOf(rowOf(one)) : null) });
       if (cell) return { place: cells.get(cell)!, cell };
     }
     return null;

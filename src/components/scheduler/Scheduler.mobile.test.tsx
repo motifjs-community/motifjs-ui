@@ -4,6 +4,8 @@ import { mount, mountHost } from '../../../tests/helpers';
 import { whenMeasured } from '../../core/measure';
 import { windowStack } from '../../core/window-stack';
 import { Scheduler } from './Scheduler';
+import type { TimeZoomChangedEventArgs } from './time-zoom-changed-event-args';
+import type { TimeZoomChangingEventArgs } from './time-zoom-changing-event-args';
 import { SchedulerTouch } from './view/SchedulerTouch';
 import type { TouchHost } from './view/touch-host';
 
@@ -131,6 +133,36 @@ describe('Scheduler: presentation', () => {
     s.phoneWidth = 560;
     await settle();
     expect(s.currentPresentation).toBe('phone');
+  });
+
+  it('tabletWidth is the width below which it is a tablet, also when set later', async () => {
+    screen(true);
+    wide(820);
+    const s = make({ tabletWidth: 820 });
+    await settle();
+    await whenMeasured(s);
+    expect(s.currentPresentation).toBe('desktop');
+    s.tabletWidth = 821;
+    await settle();
+    expect(s.currentPresentation).toBe('tablet');
+    s.tabletWidth = 700;
+    await settle();
+    expect(s.currentPresentation).toBe('desktop');
+  });
+
+  it('phoneView set while it is a phone shows that view, unless the user chose another', async () => {
+    const s = make({ presentation: 'phone', currentView: 'day', phoneView: null });
+    await settle();
+    s.phoneView = 'month';
+    await settle();
+    expect(s.currentView).toBe('month');
+    s.phoneView = null;
+    await settle();
+    expect(s.currentView).toBe('day');
+    s.currentView = 'week';
+    s.phoneView = 'month';
+    await settle();
+    expect(s.currentView).toBe('week');
   });
 
   it('opens the tooltip in an action sheet and the form in a bottom sheet, as on a phone', async () => {
@@ -290,6 +322,42 @@ describe('Scheduler: a finger', () => {
     g.scroller.dispatchEvent(move);
     expect(g.root.hasAttribute('data-touch')).toBe(false);
     g.stop();
+  });
+
+  it('onTimeZoomChanging comes once a pinch, before the zoom, which stays between 0.5 and 4; canceled, it stays', async () => {
+    const seen: string[] = [];
+    let refuse = false;
+    const s = make({
+      timeZoom: 3,
+      onTimeZoomChanging: (e: TimeZoomChangingEventArgs<Meeting>) => {
+        seen.push(`${e.from}>${e.to} at ${e.source.timeZoom}`);
+        e.cancel = refuse;
+      },
+      onTimeZoomChanged: (e: TimeZoomChangedEventArgs<Meeting>) => seen.push(`changed ${e.from}>${e.to}`),
+    });
+    await settle();
+    const cells = s.element.querySelector('.mx-scheduler__cells')!;
+    const pinch = (from: number, to: number) => {
+      const fingers = (apart: number) => [
+        { x: 100, y: 200, id: 1 },
+        { x: 100, y: 200 + apart, id: 2 },
+      ];
+      touch('touchstart', cells, fingers(from));
+      touch('touchmove', cells, fingers(to));
+      touch('touchmove', cells, fingers(to));
+      touch('touchend', cells, fingers(to));
+    };
+    pinch(100, 200);
+    expect(seen).toEqual(['3>4 at 3', 'changed 3>4']);
+    pinch(300, 10);
+    expect(seen.slice(2)).toEqual(['4>0.5 at 4', 'changed 4>0.5']);
+    refuse = true;
+    pinch(100, 200);
+    expect(seen.slice(4)).toEqual(['0.5>1 at 0.5']);
+    expect(s.timeZoom).toBe(0.5);
+    s.timeZoom = 2;
+    await settle();
+    expect(seen).toHaveLength(5);
   });
 
   it('the zoom is a setting kept between 0.5 and 4, written on the scheduler', async () => {

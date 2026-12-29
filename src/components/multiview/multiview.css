@@ -17,6 +17,10 @@
         position: relative;
         overflow: hidden;
         min-inline-size: 0;
+    }
+
+    /* A finger moves the views sideways only where they can be dragged; else it scrolls what is around them. */
+    .mx-multi-view[data-swipe] > .mx-multi-view__viewport {
         touch-action: pan-y;
     }
 

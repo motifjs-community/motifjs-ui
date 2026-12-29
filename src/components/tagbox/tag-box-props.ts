@@ -20,14 +20,17 @@ export interface TagBoxProps<T, V> extends FieldProps<V[]> {
    */
   normalizeKey?: Bind<NormalizeKey>;
   iconField?: Bind<ItemField<T>>;
-  /** Applies to in-memory items only. */
+  /**
+   * The items of a group appear together under its name, the groups in the order of their first item. Items of no
+   * group stand together without a name. Applies to in-memory items only: a data source keeps its order, without groups.
+   */
   groupField?: Bind<ItemField<T>>;
   enabledField?: Bind<ItemField<T>>;
   /** Displayed when no item is selected. */
   placeholder?: Bind<string>;
   /** The default is `'contains'` for in-memory items. A data source uses its own `searchOperator`. */
   searchMode?: Bind<'contains' | 'startswith'>;
-  /** The number of characters to type before the list opens. The default is `0`. */
+  /** The number of characters to type before the list opens and a data source is asked. The default is `0`. */
   minSearchLength?: Bind<number>;
   /**
    * The delay, in milliseconds, between the last keystroke and the search. The default is `0` in memory and `250` with a

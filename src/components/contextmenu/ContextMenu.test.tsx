@@ -221,6 +221,88 @@ describe('ContextMenu', () => {
     expect(shown(menu)).toBe(true);
   });
 
+  it('openOnHover opens and closes submenus with the pointer; off, only a click or a key does; it may change while open', async () => {
+    const s = reactive({ hover: false });
+    const zone = new Component<HTMLDivElement>('div');
+    const menu = new ContextMenu({ target: zone, openOnHover: () => s.hover, items: [{ text: 'Sub', items: [{ text: 'Deep' }] }, { text: 'Two' }] });
+    page(zone, menu);
+    await settle();
+    rightClick(zone.element);
+    await settle();
+    const wait = () => new Promise((resolve) => setTimeout(resolve, 400));
+    const over = async (el: Element) => {
+      el.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' }));
+      el.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+      el.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse' }));
+      await wait();
+      return items(menu)[0].getAttribute('aria-expanded');
+    };
+    expect(await over(items(menu)[0])).toBe('false');
+    s.hover = true;
+    await settle();
+    expect(await over(items(menu)[1])).toBe('false');
+    expect(await over(items(menu)[0])).toBe('true');
+    expect(await over(items(menu)[1])).toBe('false');
+    s.hover = false;
+    await settle();
+    items(menu)[0].click();
+    await settle();
+    expect(items(menu)[0].getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('onClosed comes once when it closes, with the reason, before the item clicked; not when it was closed already', async () => {
+    const told: string[] = [];
+    const zone = new Component<HTMLDivElement>('div');
+    const menu: ContextMenu = new ContextMenu({ target: zone, items: [{ text: 'One' }], onClosed: (reason) => void told.push(`${reason} ${menu.opened}`), onItemClick: (e) => void told.push(String(e.item.text)) });
+    page(zone, menu);
+    await settle();
+    const open = async () => {
+      rightClick(zone.element);
+      await settle();
+      expect(menu.opened).toBe(true);
+    };
+    menu.close();
+    expect(told).toEqual([]);
+    await open();
+    press('Escape');
+    await open();
+    document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    await open();
+    menu.close();
+    menu.close();
+    await open();
+    items(menu)[0].click();
+    await settle();
+    expect(told).toEqual(['escape false', 'outside false', 'code false', 'code false', 'One']);
+  });
+
+  it('opens at the pointer, and goes along with a scroll, inside a panel that moves what is fixed in it (a drawer, a bottom sheet)', async () => {
+    const menu = new ContextMenu({ items: [{ text: 'One' }] });
+    const box = new Component<HTMLDivElement>('div');
+    page(<div class="panel" />, box, menu);
+    menu.target = box;
+    await settle();
+    // A panel with `translate` holds its fixed parts: the anchor stands from the panel's corner, not the window's.
+    const anchor = menu.element.querySelector<HTMLElement>('.mx-context-menu__anchor')!;
+    anchor.getBoundingClientRect = () => new DOMRect(300 + (parseFloat(anchor.style.left) || 0), 200 + (parseFloat(anchor.style.top) || 0), 1, 1);
+    let top = 210;
+    box.element.getBoundingClientRect = () => new DOMRect(310, top, 200, 50);
+    const at = () => [popupOf(menu)!.style.left, popupOf(menu)!.style.top];
+    rightClick(box.element, 340, 230);
+    await settle();
+    expect(at()).toEqual(['340px', '230px']);
+    await mounted();
+    top = 190;
+    document.dispatchEvent(new Event('scroll'));
+    document.dispatchEvent(new Event('scrollend'));
+    measureNow(menu);
+    expect(at()).toEqual(['340px', '210px']);
+    menu.close();
+    menu.open({ x: 20, y: 40 });
+    await settle();
+    expect(at()).toEqual(['20px', '40px']);
+  });
+
   it('closes once the element it opened on is scrolled out of the box that holds it', async () => {
     const menu = new ContextMenu({ items: [{ text: 'One' }] });
     let holder!: Component<HTMLElement>;

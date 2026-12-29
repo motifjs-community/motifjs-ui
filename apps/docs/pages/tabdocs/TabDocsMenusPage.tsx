@@ -30,7 +30,7 @@ const PROPS = [
   ['openListScope, recentListScope', "`Bind<'group' | 'all'>`", "`'group'`", 'Whether the "…" list and the recently used list show the group\'s documents or those of every group.'],
   ['toolbarItems', '`(group) => ToolbarItem[]`', '', 'Application buttons in every group\'s toolbar, created once per group (text, `icon`, `hint`, `tone`, `visible`, `enabled`, `click` …).'],
   ['newDocument', '`(group) => TabDocument | TabDocumentOptions | null`', '', 'Creates a new document when the empty strip is double-clicked, and for the strip menu.'],
-  ['historySize', '`Bind<number>`', '`50`', 'The number of activated documents `goBack` remembers. 0 disables the history.'],
+  ['historySize', '`Bind<number>`', '`50`', 'The number of activated documents `goBack` remembers, the active one included. 0 disables the history.'],
   ['closedHistorySize', '`Bind<number>`', '`10`', 'The number of closed documents `reopenClosed` remembers. 0 disables it. Only documents whose content can be recreated (a `content` function, the `factory` or a copy) are kept.'],
   ['keyPreset', "`Bind<'auto' | 'browser' | 'desktop'>`", "`'auto'`", 'The default keys (see Keyboard). `auto` uses the desktop keys when the page runs as an installed app.'],
   ['groupActions', '`Bind<boolean>`', '`true`', 'The split, maximize and "…" buttons.'],

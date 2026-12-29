@@ -158,6 +158,7 @@ export class BarGauge<T = any> extends Control<HTMLDivElement, BarGaugeProps<T>>
         for (const name of OWN) if (own[name] !== undefined) this.bindProperty(name, FUNCTIONS.includes(name) ? functionValue(own[name]) : own[name]);
         for (const name of OWN) {
             if (name === 'data' || name === 'valueField' || name === 'baseValue') this.observeProperty(name, () => this.moveTo());
+            else if (name === 'nameField' || name === 'colorField' || name === 'colors') this.observeProperty(name, () => this.readAgain());
             else this.observeProperty(name, () => this.again());
         }
         onLanguage(this, () => this.again());
@@ -294,7 +295,7 @@ export class BarGauge<T = any> extends Control<HTMLDivElement, BarGaugeProps<T>>
             return {
                 value: Number.isFinite(number) ? number : null,
                 name: String(field(row, nameField) ?? ''),
-                color: typeof own === 'string' && own ? own : colors[i] ?? `var(--_bar-gauge-series-${(i % SERIES) + 1})`
+                color: typeof own === 'string' && own ? own : colors[i] || `var(--_bar-gauge-series-${(i % SERIES) + 1})`
             };
         });
     }
@@ -305,6 +306,12 @@ export class BarGauge<T = any> extends Control<HTMLDivElement, BarGaugeProps<T>>
 
     again(): void {
         if (isInPage(this)) measure(this, this.readLook, this.drawLook);
+    }
+
+    /** Other names or colors of the same values: the bars stay where they are. */
+    readAgain(): void {
+        if (this.drawn) this.bars = this.read();
+        this.again();
     }
 
     /** New values: a bar that is new grows from the base value. */

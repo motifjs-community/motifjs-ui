@@ -261,4 +261,25 @@ describe('OtpInput', () => {
         expect(document.activeElement).toBe(otp.inputPart.element);
         expect(otp.cells[0].boxPart.element.hasAttribute('data-active')).toBe(true);
     });
+
+    it('writes its separator and autocomplete, and follows them', async () => {
+        const s = reactive({ separator: '/', complete: 'off' });
+        let otp!: OtpInput;
+        page(<OtpInput ref={(o: OtpInput) => (otp = o)} groupSize={2} separator={() => s.separator} autoComplete={() => s.complete} />);
+        await tick();
+        const seps = () => Array.from(otp.element.querySelectorAll('.mx-otp-input__separator')).map(e => e.textContent);
+        expect(seps()).toEqual(['/', '/']);
+        expect(otp.inputPart.element.autocomplete).toBe('off');
+        s.separator = '·';
+        s.complete = 'one-time-code';
+        await tick();
+        expect(seps()).toEqual(['·', '·']);
+        expect(otp.inputPart.element.autocomplete).toBe('one-time-code');
+        // One set while no group shows it is there once there are groups.
+        otp.groupSize = null;
+        otp.separator = '+';
+        otp.groupSize = 3;
+        await tick();
+        expect(seps()).toEqual(['+']);
+    });
 });

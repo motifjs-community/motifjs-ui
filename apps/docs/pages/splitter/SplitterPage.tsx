@@ -12,7 +12,7 @@ const PROPS = [
     ['resizable', '`Bind<boolean>`', '`true`', 'Lets users drag handles and move them with the keyboard. A pane\'s own `resizable` takes precedence.'],
     ['collapsible', '`Bind<boolean>`', '`false`', 'Lets every pane be collapsed from its adjacent handle. A pane\'s own `collapsible` takes precedence.'],
     ['step', '`Bind<number>`', '`10`', 'The distance an arrow key moves a handle, in pixels.'],
-    ['sizes', '`Bind<readonly (number | string | null)[] | null>`', '`null`', 'The pane sizes in order (pixels, a percentage or `null`). When set, they replace each pane\'s own `size`. After a drag or key press, the sizes in pixels are written to `x-model`.']
+    ['sizes', '`Bind<readonly (number | string | null)[] | null>`', '`null`', 'The pane sizes in order (pixels, a percentage or `null`). When set, they replace each pane\'s own `size`. After a drag or key press, the sizes in pixels are written to `x-model`. A pane that is out of sight keeps its size.']
 ];
 
 const PANE_PROPS = [
@@ -82,7 +82,7 @@ import { Splitter, SplitPane } from '@motifx-community/ui';
 
             <Section anchor="ways" title="Pixels, percentages and remaining space">
                 <p>
-                    <Rich text="Each `SplitPane` sets its `size`. A pixel value stays fixed when the splitter resizes, a percentage (`'30%'`) divides the space available to percentages, and a pane without a size takes an equal part of what remains. `minSize` and `maxSize` limit the handles. Drag a handle, or focus it and use the arrow keys, Home and End." />
+                    <Rich text="Each `SplitPane` sets its `size`. A pixel value stays fixed when the splitter resizes, a percentage (`'30%'`) divides the space available to percentages, and a pane without a size takes an equal part of what remains. `minSize` and `maxSize` limit a pane in pixels, whatever its size is given in. Drag a handle, or focus it and use the arrow keys, Home and End." />
                 </p>
                 <Example stack files={code('Basic.tsx')}>
                     <Basic />

@@ -1,7 +1,7 @@
 import { Component, reactive } from '@motifx/core';
 import { data } from '@motifx-community/data';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { mount } from '../../../tests/helpers';
+import { mount, settled } from '../../../tests/helpers';
 import { windowStack } from '../../core/window-stack';
 import { TimeZone } from '../../parts/dates/time-zone';
 import { formatRuleDate } from '../../parts/recurrence/format-rule-date';
@@ -384,6 +384,84 @@ describe('RecurrenceEditor', () => {
     expect(byWeekday.checked).toBe(true);
     expect(weekdayShown()).toBe(true);
     await editor.dispose();
+  });
+
+  it('frequencies are the options of the repeat list, in order; a rule of another one still shows its name', async () => {
+    const changes: string[] = [];
+    const editor = mount(
+      new RecurrenceEditor({ value: 'FREQ=WEEKLY;BYDAY=MO', frequencies: ['weekly', 'daily'], start: new Date(2026, 9, 26, 9), locale: 'en-GB', onValueChanged: (e) => changes.push(e.value) }),
+    );
+    await tick();
+    const repeat = editor.element.querySelector<HTMLElement>('.mx-recurrence-editor__frequency')!;
+    const options = async () => {
+      repeat.querySelector<HTMLElement>('[role="combobox"]')!.click();
+      await settled();
+      return [...document.querySelectorAll<HTMLElement>('[role="option"]')];
+    };
+    const names = (list: HTMLElement[]) => list.map((o) => o.textContent);
+    const list = await options();
+    expect(names(list)).toEqual(['Weekly', 'Daily']);
+    list[1].click();
+    await settled();
+    expect(changes).toEqual(['FREQ=DAILY']);
+    editor.value = 'FREQ=YEARLY';
+    await tick();
+    expect(repeat.textContent).toContain('Yearly');
+    editor.value = '';
+    await tick();
+    expect(repeat.textContent).toContain('Does not repeat');
+    editor.frequencies = ['never', 'monthly'];
+    await tick();
+    expect(names(await options())).toEqual(['Does not repeat', 'Monthly']);
+    await editor.dispose();
+  });
+
+  it('summary shows the line in words, readOnly keeps every choice, texts name them; each also when set later', async () => {
+    const editor = mount(
+      new RecurrenceEditor({ value: 'FREQ=WEEKLY;BYDAY=MO;COUNT=4', summary: false, readOnly: true, texts: { recurrenceEnds: 'Until when' }, start: new Date(2026, 9, 26, 9), firstDayOfWeek: 1, locale: 'en-GB' }),
+    );
+    await tick();
+    const q = <E extends HTMLElement>(selector: string) => [...editor.element.querySelectorAll<E>(`.mx-recurrence-editor__${selector}`)];
+    const days = () => q<HTMLButtonElement>('day').map((d) => d.disabled || d.getAttribute('aria-disabled') === 'true');
+    const locked = () => [...q<HTMLInputElement>('interval input'), ...q<HTMLInputElement>('count input')].map((i) => i.readOnly);
+    expect(q('summary')).toHaveLength(0);
+    expect(days()).toEqual(Array(7).fill(true));
+    expect(locked()).toEqual([true, true]);
+    q('day')[2].click();
+    await tick();
+    expect(editor.value).toBe('FREQ=WEEKLY;BYDAY=MO;COUNT=4');
+    expect(q('end')[0].textContent).toContain('Until when');
+    editor.summary = true;
+    editor.readOnly = false;
+    editor.texts = { recurrenceEnds: 'Stops' };
+    await tick();
+    expect(q('summary')[0].textContent).toBe('Every week on Monday, 4 times');
+    expect(days()).toEqual(Array(7).fill(false));
+    expect(locked()).toEqual([false, false]);
+    expect(q('end')[0].textContent).toContain('Stops');
+    q('day')[2].click();
+    await tick();
+    expect(editor.value).toBe('FREQ=WEEKLY;COUNT=4;BYDAY=MO,WE');
+    await editor.dispose();
+  });
+
+  it("in the appointment form it takes the scheduler's texts, and what its form item sets", async () => {
+    const list = reactive([series()]);
+    const s = make({
+      appointments: list,
+      seriesEdit: 'series',
+      texts: { recurrenceRepeat: 'Again' },
+      editing: { form: { items: ['text', { field: 'recurrenceRule', readOnly: (f: { isNew: boolean }) => !f.isNew, editorProps: { summary: false } }] } },
+    });
+    await tick();
+    const opening = s.showAppointmentForm(list[0]);
+    await settle();
+    const editor = document.querySelector<HTMLElement>('.mx-scheduler__form .mx-scheduler__recurrence')!;
+    expect(editor.getAttribute('aria-label')).toBe('Again');
+    expect(editor.querySelector<HTMLInputElement>('.mx-recurrence-editor__interval input')!.readOnly).toBe(true);
+    expect(editor.querySelector('.mx-recurrence-editor__summary')).toBeNull();
+    [...document.querySelectorAll<HTMLButtonElement>('.mx-scheduler__form-buttons button')].find((b) => b.textContent === 'Cancel')!.click();
+    await opening;
   });
 
   it('"on a date" stays chosen: it comes with a date three months after the start', async () => {

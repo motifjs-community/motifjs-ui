@@ -9,7 +9,7 @@ import { boxOf, isInPage, measure, onLayout, type Box } from "../../core/measure
 import { nextId } from "../../core/next-id";
 import { isElement } from "../../core/node-kind";
 import { onLanguage } from "../../core/on-language";
-import { css, kept, mark, put, text } from "../../core/part-writes";
+import { callNow, css, kept, mark, put, text } from "../../core/part-writes";
 import { takePress } from "../../core/press-taken";
 import { uiLocale } from "../../core/ui-locale";
 import { placeNear } from "../../parts/popup/place-near";
@@ -268,9 +268,9 @@ export class Popover extends Control<HTMLDivElement, PopoverProps> {
             this.placedItself = true;
         }
         this.drawContent();
-        // The browser shows it a moment later; focus moves in once it is open (its `toggle` event).
+        // Shown at once, so an `onOpened` handler finds it there; focus moves in after it (its `toggle` event).
         if (hasPopover) {
-            this.attr.add({ showPopover: true });
+            callNow(this, 'showPopover');
         } else {
             kept(this, true);
         }
@@ -299,7 +299,7 @@ export class Popover extends Control<HTMLDivElement, PopoverProps> {
         this.opened = false;
         this.stopListening();
         if (hasPopover) {
-            this.attr.add({ showPopover: false });
+            callNow(this, 'hidePopover');
         } else {
             kept(this, false);
         }

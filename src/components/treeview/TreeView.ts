@@ -519,10 +519,13 @@ export class TreeView<T = unknown> extends Control<HTMLDivElement, TreeViewProps
     this.check(key, false);
   }
 
+  /** Checks every known row that can be checked. */
   checkAll(): void {
     const parts = this.parts;
-    for (const node of parts.model.walk()) parts.checked.add(node.key);
-    untracked(() => this.checksChanged(null, false));
+    untracked(() => {
+      for (const node of parts.model.walk()) if (this.enabledOf(node.item)) parts.checked.add(node.key);
+      this.checksChanged(null, false);
+    });
   }
 
   uncheckAll(): void {
@@ -705,6 +708,7 @@ export class TreeView<T = unknown> extends Control<HTMLDivElement, TreeViewProps
       children: (item) => ownField(item, this.peekProperty<ItemField<T>>('childrenField'), 'children'),
       parent: (item) => ownField(item, this.peekProperty<ItemField<T>>('parentField'), 'parentId'),
       hasChildren: (item) => ownField(item, this.peekProperty<ItemField<T>>('hasChildrenField'), 'hasChildren'),
+      enabled: (item) => this.enabledOf(item),
     };
   }
 
@@ -772,7 +776,8 @@ export class TreeView<T = unknown> extends Control<HTMLDivElement, TreeViewProps
     const parts = this.parts;
     const items = this.items;
     for (const name of FUNCTIONS) void this.getProperty(name);
-    const flat = this.peekProperty('parentField') !== undefined || givenList(items).some((item) => ownField(item, undefined, 'parentId') !== undefined);
+    // Nested when `childrenField` says so, whatever else the items carry.
+    const flat = this.peekProperty('parentField') !== undefined || (this.peekProperty('childrenField') === undefined && givenList(items).some((item) => ownField(item, undefined, 'parentId') !== undefined));
     parts.model.read(items, this.fields(), flat, !!this.peekProperty('loadChildren'));
     return this.touch(parts.model.roots);
   }
@@ -882,7 +887,8 @@ export class TreeView<T = unknown> extends Control<HTMLDivElement, TreeViewProps
   private setOpen(node: TreeNode<T>, open: boolean, byUser: boolean, event?: Event): boolean {
     const parts = this.parts;
     if (open && !parts.model.hasChildren(node, parts.shown)) return false;
-    if (this.isOpen(node) === open && parts.busy.get(node.key) !== 'error') return true;
+    // A row that failed to load is closed: it can be opened again.
+    if (this.isOpen(node) === open && !(open && parts.busy.get(node.key) === 'error')) return true;
     const e: TreeViewExpandingEventArgs<T> = { item: node.item, key: node.key, cancel: false, byUser, source: this, event };
     (open ? parts.expanding : parts.collapsing).fire(e);
     if (e.cancel) return false;

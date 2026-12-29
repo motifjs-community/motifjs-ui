@@ -31,6 +31,7 @@ const PICKER_PROPS = [
   ['showInputs', '`Bind<boolean>`', '`true`', 'Shows the hex and red, green and blue inputs.'],
   ['eyeDropper', '`Bind<boolean>`', '`true`', 'Shows a button that picks a color from the screen, in browsers that support EyeDropper.'],
   ['onValueChanged', '`ColorChangedEventArgs`', '', 'Occurs when the color changes (`value`), either through user input or programmatically (`byUser`).'],
+  ['onPresetSelected', '`ColorChangedEventArgs`', '', 'Occurs when a preset color is clicked, also when it is the color already shown.'],
 ];
 
 const FUNCTIONS = [

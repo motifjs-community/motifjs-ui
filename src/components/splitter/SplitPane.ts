@@ -31,7 +31,7 @@ export class SplitPane extends Panel {
         for (const name of OWN) if (own[name] !== undefined) this.bindProperty(name, own[name]);
         const made = own.content?.();
         if (made) this.controls.add(...(Array.isArray(made) ? made : [made as ComponentBase]));
-        for (const name of OWN) this.observeProperty(name, () => this.owner?.paneChanged());
+        for (const name of OWN) this.observeProperty(name, () => (name === 'size' ? this.owner?.sizeChanged() : this.owner?.paneChanged()));
         this.motif.setDisposable(() => this.owner?.paneGone(this));
     }
 

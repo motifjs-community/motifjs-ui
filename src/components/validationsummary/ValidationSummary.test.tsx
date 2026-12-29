@@ -1,5 +1,5 @@
-import { Component } from '@motifx/core';
-import { afterEach, describe, expect, it } from 'vitest';
+import { Component, reactive } from '@motifx/core';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mountHost, tick } from '../../../tests/helpers';
 import { enStrings, uiLocale } from '../../core/ui-locale';
 import { ValidationGroup } from '../../parts/validation/ValidationGroup';
@@ -64,6 +64,33 @@ describe('ValidationSummary', () => {
         group.reset();
         await settle();
         expect(s.element.hasAttribute('data-empty')).toBe(true);
+    });
+
+    it('tells a press on a line and leaves focus where it is with focusOnClick off', async () => {
+        const group = new ValidationGroup();
+        const on = reactive({ focus: false });
+        const clicked = vi.fn();
+        let s!: ValidationSummary;
+        let name!: TextBox;
+        page(
+            <div>
+                <ValidationSummary ref={(x: ValidationSummary) => (s = x)} group={group} focusOnClick={() => on.focus} onItemClick={clicked} />
+                <TextBox ref={(x: TextBox) => (name = x)} label="Name" required validationGroup={group} />
+            </div>
+        );
+        await settle();
+        await group.validate({ focus: false });
+        await settle();
+        const line = s.element.querySelector<HTMLButtonElement>('.mx-validation-summary__item')!;
+        line.focus();
+        line.click();
+        expect(clicked).toHaveBeenCalledTimes(1);
+        expect(clicked.mock.calls[0][0].target).toBe(name);
+        expect(document.activeElement).toBe(line);
+        on.focus = true;
+        await settle();
+        line.click();
+        expect(document.activeElement).toBe(name.element.querySelector('input'));
     });
 
     it('keeps a line, and the focus on it, while other fields change; a line that goes hands focus to its neighbour', async () => {

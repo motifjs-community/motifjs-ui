@@ -1,6 +1,7 @@
 import { Emitter, untracked, type Bind, type Component, type ComponentBase, type Event as MotifEvent, type IBaseProp } from '@motifx/core';
 import type { data } from '@motifx-community/data';
 import { glyphPart, loose, part, partBefore, removePart } from '../../core/draw-parts';
+import { focusGoesInto } from '../../core/focus';
 import { flag, kept, mark, put, text as writeText } from '../../core/part-writes';
 import { follow } from '../../core/follow';
 import { functionValue } from '../../core/function-value';
@@ -420,6 +421,10 @@ export abstract class DropField<T, V, TProps extends DropFieldProps<T, V> = Drop
   private listen(): void {
     const parts = this.dropParts;
     this.controlPart.motif.on('keydown', (_, e) => this.fieldKeyDown(e));
+    // The keys leave with the focus, wherever code sends it: the popup closes too.
+    this.motif.on('focusout', (_, e: FocusEvent) => {
+      if (e.relatedTarget && !focusGoesInto(this, e)) parts.popup?.close('focus');
+    });
     // The box's buttons (the clear button, the buttons given) do their own work.
     const onButton = (e: Event) => this.boxButtons.some((button) => button.motif.isEventFrom(e));
     // A click anywhere else in the box toggles the list; focus stays on the field.

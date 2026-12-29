@@ -40,6 +40,8 @@ export class Barcode extends Control<HTMLDivElement, BarcodeProps> {
     model: BarcodeModel | null = null;
     invalid = false;
     languageHeight = 64;
+    /** Every property is there: the value is encoded once with all of them, so a value that does not fit is told once. */
+    ready = false;
 
     constructor(props?: IBaseProp<BarcodeProps>) {
         super('div', props);
@@ -57,12 +59,14 @@ export class Barcode extends Control<HTMLDivElement, BarcodeProps> {
         for (const name of OWN) if (own[name] !== undefined) this.bindProperty(name, own[name]);
         if (own.onEncodeFailed) this.onEncodeFailed(own.onEncodeFailed);
 
-        for (const name of ['value', 'format', 'checkDigit', 'margin', 'moduleWidth', 'height'] as const) this.observeProperty(name, () => this.render());
+        for (const name of ['value', 'format', 'checkDigit'] as const) this.observeProperty(name, () => this.render());
+        for (const name of ['margin', 'moduleWidth', 'height'] as const) this.observeProperty(name, () => this.drawBars());
         this.observeProperty('showText', () => this.drawText());
         this.observeProperty('label', () => this.drawName());
         onLanguage(this, () => this.drawName());
         this.motif.setDisposable(onLookChange(this, () => measure(this, this.readHeight, this.useHeight)));
         this.motif.setDisposable(() => this.encodeFailed.dispose());
+        this.ready = true;
         this.render();
     }
 
@@ -182,6 +186,7 @@ export class Barcode extends Control<HTMLDivElement, BarcodeProps> {
     }
 
     render(): void {
+        if (!this.ready) return;
         const value = this.value;
         let model: BarcodeModel | null = null;
         let failed = false;

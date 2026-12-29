@@ -80,10 +80,12 @@ interface PointerInit {
   pointerType?: string;
   ctrlKey?: boolean;
   altKey?: boolean;
+  shiftKey?: boolean;
+  metaKey?: boolean;
 }
 
 function pointer(type: string, target: EventTarget, x: number, y: number, init: PointerInit = {}) {
-  const e = new MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, button: 0, ctrlKey: !!init.ctrlKey, altKey: !!init.altKey });
+  const e = new MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, button: 0, ctrlKey: !!init.ctrlKey, altKey: !!init.altKey, shiftKey: !!init.shiftKey, metaKey: !!init.metaKey });
   Object.defineProperty(e, 'pointerId', { value: 1 });
   Object.defineProperty(e, 'pointerType', { value: init.pointerType ?? 'mouse' });
   target.dispatchEvent(e);
@@ -240,6 +242,78 @@ describe('TabDocumentManager: dragging a tab', () => {
     expect(titles(m, 0)).toEqual(['A']);
   });
 
+  it('the edge zones of a group are dropEdgeSize deep, in pixels or as a share', async () => {
+    const m = managerWith([['A', 'B'], ['C']], { dropEdgeSize: 40 });
+    lay(m);
+    const seen: (string | null)[] = [];
+    m.onDragOver((e) => seen.push(e.target === 'group' ? e.side : e.target));
+    // C's content: 400…800 across, 30…400 down.
+    const at = (...points: [number, number][]) => {
+      seen.length = 0;
+      for (const [x, y] of points) pointer('pointermove', document.body, x, y);
+      return [...seen];
+    };
+    drag(header(m, 'A'), [[60, 15]], { hold: true });
+    expect(at([439, 215], [441, 215], [600, 69], [600, 71])).toEqual(['left', 'center', 'up', 'center']);
+    m.dropEdgeSize = '25%';
+    expect(at([499, 215], [501, 215], [600, 122], [600, 123])).toEqual(['left', 'center', 'up', 'center']);
+    key('Escape');
+  });
+
+  it('the band along the layout is layoutEdgeSize deep; 0 leaves none', async () => {
+    const m = managerWith([['A', 'B'], ['C']], { layoutEdgeSize: 40 });
+    lay(m);
+    const seen: string[] = [];
+    m.onDragOver((e) => seen.push(`${e.target} ${e.side}`));
+    drag(header(m, 'A'), [[60, 15]], { hold: true });
+    seen.length = 0;
+    pointer('pointermove', document.body, 761, 215);
+    pointer('pointermove', document.body, 759, 215);
+    m.layoutEdgeSize = 0;
+    pointer('pointermove', document.body, 799, 215);
+    expect(seen).toEqual(['edge right', 'group right', 'group right']);
+    key('Escape');
+  });
+
+  it('a press becomes a drag once the pointer moved dragThreshold pixels', async () => {
+    const m = managerWith([['A', 'B']], { dragThreshold: 20 });
+    lay(m);
+    const log = record(m);
+    drag(header(m, 'A'), [[59, 34]]);
+    expect(log).toEqual([]);
+    drag(header(m, 'A'), [[60, 15]], { hold: true });
+    expect(m.dragging?.document?.title).toBe('A');
+    key('Escape');
+    m.dragThreshold = 3;
+    drag(header(m, 'A'), [[40, 18]], { hold: true });
+    expect(m.dragging?.document?.title).toBe('A');
+    key('Escape');
+  });
+
+  it('a strip scrolls while the drag is near its end, unless dragAutoScroll is off; Escape scrolls it back', async () => {
+    const m = managerWith([['A', 'B', 'C', 'D', 'E']], { dragAutoScroll: false });
+    lay(m, new DOMRect(0, 0, 300, 400));
+    const row = m.element.querySelector<HTMLElement>('.mx-tabdocs__row')!;
+    for (const [name, value] of Object.entries({ scrollWidth: 400, clientWidth: 240, clientHeight: 30, scrollHeight: 30 })) Object.defineProperty(row, name, { value, configurable: true });
+    m.activate(m.findDocument('a')!);
+    const near = async () => {
+      row.scrollLeft = 0;
+      drag(header(m, 'A'), [
+        [60, 15],
+        [236, 15],
+      ], { hold: true });
+      for (let i = 0; i < 40 && !row.scrollLeft; i++) await new Promise((r) => setTimeout(r, 5));
+      return row.scrollLeft;
+    };
+    expect(await near()).toBe(0);
+    key('Escape');
+    m.dragAutoScroll = true;
+    expect(await near()).toBeGreaterThan(0);
+    key('Escape');
+    await settle();
+    expect(row.scrollLeft).toBe(0);
+  });
+
   it('across the border between pinned and other tabs pins or unpins, unless told not to', async () => {
     const m = managerWith([['P1', 'P2', 'A', 'B']]);
     m.pin(m.findDocument('p1')!);
@@ -266,6 +340,25 @@ describe('TabDocumentManager: dragging a tab', () => {
     ]);
     expect(titles(m)).toEqual(['B', 'P2', 'A', 'P1']);
     expect(m.findDocument('a')!.pinned).toBe(false);
+  });
+
+  it('dragged out of the pinned ones, onUnpinning asks once and may keep it pinned', async () => {
+    const m = managerWith([['P1', 'P2', 'A']]);
+    m.pin(m.findDocument('p1')!);
+    m.pin(m.findDocument('p2')!);
+    lay(m);
+    const asked: string[] = [];
+    m.onUnpinning((e) => {
+      asked.push(`${e.document.title} ${e.byUser}`);
+      e.cancel = true;
+    });
+    drag(header(m, 'P1'), [
+      [60, 15],
+      [300, 15],
+    ]);
+    expect(asked).toEqual(['P1 true']);
+    expect(m.findDocument('p1')!.pinned).toBe(true);
+    expect(titles(m)).toEqual(['P2', 'P1', 'A']);
   });
 
   it('copies with Ctrl held when the document may be open twice, and moves otherwise', async () => {
@@ -296,6 +389,38 @@ describe('TabDocumentManager: dragging a tab', () => {
       { ctrlKey: true },
     );
     expect([titles(m, 0), titles(m, 1)]).toEqual([['A'], ['C', 'A', 'B']]);
+  });
+
+  it('copyModifier names the key that copies, or none does', async () => {
+    const m = managerWith([['A', 'B'], ['C']], { allowDuplicate: true, copyModifier: 'shift' });
+    lay(m);
+    const copies = (init: PointerInit) => {
+      drag(header(m, 'A'), [[60, 15], [600, 215]], { ...init, hold: true });
+      const copy = m.dragging!.copy;
+      key('Escape');
+      return copy;
+    };
+    expect([copies({ shiftKey: true }), copies({ ctrlKey: true }), copies({})]).toEqual([true, false, false]);
+    m.copyModifier = 'alt';
+    expect([copies({ altKey: true }), copies({ shiftKey: true })]).toEqual([true, false]);
+    m.copyModifier = 'meta';
+    expect([copies({ metaKey: true }), copies({ altKey: true })]).toEqual([true, false]);
+    m.copyModifier = 'none';
+    expect([copies({ ctrlKey: true }), copies({ metaKey: true })]).toEqual([false, false]);
+  });
+
+  it('resting on a tab activates nothing without dragHoverActivate', async () => {
+    vi.useFakeTimers();
+    const m = managerWith([['A', 'B'], ['C', 'D']], { dragHoverActivate: false, dragHoverDelay: 300 });
+    m.activate(m.findDocument('c')!);
+    lay(m);
+    drag(header(m, 'A'), [
+      [60, 15],
+      [500, 15],
+    ], { hold: true });
+    vi.advanceTimersByTime(1000);
+    expect(m.groups[1].activeDocument?.title).toBe('C');
+    key('Escape');
   });
 
   it('Escape cancels and puts back what resting on a tab activated', async () => {

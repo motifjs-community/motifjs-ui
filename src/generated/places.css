@@ -387,6 +387,12 @@
     --_field-box-readonly-invalid-focus-shadow: var(--mx-checkbox-field-box-readonly-invalid-focus-shadow, 0px 0px 0px 0px rgb(0 0 0 / 0));
   }
 
+  /* chip-group: line-chip — A chip in a group on one line, which scrolls: the focus ring lies inside the chip, where the box does not cut it. */
+  .mx-chip-group[data-wrap='false'] > .mx-chip {
+    --_chip-chip-focus-glow: var(--mx-chip-group-line-chip-chip-focus-glow, var(--mx-focus-ring-halo-inset));
+    --_chip-chip-focus-outline-offset: var(--mx-chip-group-line-chip-chip-focus-outline-offset, calc(var(--mx-focus-ring-width) * -1));
+  }
+
   /* combo-box: field — The combo box's own box. */
   .mx-combo-box {
     --_combo-box-field-variant--lilac: var(--_mx-language-lilac) filled;

@@ -588,6 +588,22 @@
     translate: -50% 0;
   }
 
+  /* As large as the box the fixed parts are placed in: the viewport, unless something around the manager is moved or contained. */
+  .mx-tabdocs__fixed {
+    position: fixed;
+    inset: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  /* That box's sides from the viewport's (the manager writes them). */
+  .mx-tabdocs__drop,
+  .mx-tabdocs__insert,
+  .mx-tabdocs__guide,
+  .mx-tabdocs__window {
+    margin: var(--_fixed-margin, 0);
+  }
+
   /* Floating windows: fixed in the viewport, stacked in the order of the page's window stack; the
      place and size come from --_x, --_y, --_w, --_h (the manager writes them). A group's strip is
      the title the window moves by. */

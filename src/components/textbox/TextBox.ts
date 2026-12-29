@@ -74,7 +74,7 @@ export class TextBox extends Field<string, TextBoxProps> {
 
     this.observeProperty('type', () => this.renderType());
     this.observeProperty('passwordReveal', () => this.renderType());
-    this.observeProperty<string>('placeholder', (text) => this.renderPlaceholder(text));
+    this.observeProperty('placeholder', () => this.renderPlaceholder());
     this.observeProperty('maxLength', () => this.renderMaxLength());
     this.observeProperty('showCounter', () => this.renderCounter());
     this.observeProperty('clearButton', () => this.renderClear());
@@ -359,9 +359,11 @@ export class TextBox extends Field<string, TextBoxProps> {
     put(this.controlPart, name, value);
   }
 
-  private renderPlaceholder(text: string | undefined): void {
+  /** A placeholder, or a mask always shown, is in the empty box: a floating label stays over it. */
+  private renderPlaceholder(): void {
+    const text = this.peekProperty<string>('placeholder');
     this.setAttribute('placeholder', text);
-    mark(this, 'data-placeholder', !!text);
+    mark(this, 'data-placeholder', !!text || (!!this.textParts.mask && this.peekProperty('showMask') === 'always'));
   }
 
   private renderMaxLength(): void {
@@ -445,6 +447,7 @@ export class TextBox extends Field<string, TextBoxProps> {
       this.renderValue(this.peekValue());
     }
     this.renderType();
+    this.renderPlaceholder();
     this.renderMaxLength();
     // The value takes the shape of the new mask.
     const shaped = this.readInput();

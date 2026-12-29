@@ -52,6 +52,7 @@ export class Rating extends Field<number | null, RatingProps> {
     this.observeProperty('tone', () => this.renderTone());
     this.observeProperty<string | null>('emptyIcon', (icon) => css(this, '--_rating-star-icon', maskOf(icon)));
     this.observeProperty<string | null>('filledIcon', (icon) => css(this, '--_rating-fill-icon', maskOf(icon)));
+    this.observeProperty('preview', () => this.point(null));
     // The value is said in the kit's language.
     onLanguage(this, () => this.renderValue(this.peekValue()));
     row.motif.on('pointermove', (_, e) => this.point(e));
@@ -117,6 +118,10 @@ export class Rating extends Field<number | null, RatingProps> {
     control.attr.add({ role: 'slider', 'aria-valuemin': '0' });
     put(control, 'tabindex', '0');
     return control;
+  }
+
+  protected override editableChanged(editable: boolean): void {
+    if (!editable) this.point(null);
   }
 
   protected emptyValue(): number | null {

@@ -2,6 +2,14 @@
   "chip-group": {
     "gap": {
       "$value": "{space.2}"
+    },
+    "line-chip": {
+      "chip": {
+        "focus": {
+          "glow": { "$value": "{focus.ring.halo-inset}" },
+          "outline-offset": { "$value": "calc({focus.ring.width} * -1)" }
+        }
+      }
     }
   }
 }

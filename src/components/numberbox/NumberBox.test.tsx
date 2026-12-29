@@ -422,4 +422,37 @@ describe('NumberBox', () => {
     expect(await n.validate()).toBe(false);
     expect(message(n)).toBe('This field is required.');
   });
+
+  it('adds largeStep with PageUp and PageDown', async () => {
+    const s = reactive({ large: 25 });
+    let n!: NumberBox;
+    page(<NumberBox ref={(x: NumberBox) => (n = x)} value={100} step={2} largeStep={() => s.large} />);
+    await settle();
+    input(n).focus();
+    press(input(n), 'PageUp');
+    expect(n.value).toBe(125);
+    s.large = 0.5;
+    await settle();
+    press(input(n), 'PageDown');
+    expect(n.value).toBe(124.5);
+    press(input(n), 'ArrowUp');
+    expect(n.value).toBe(126.5);
+    n.largeStep = 0;
+    expect(n.largeStep).toBe(20);
+    press(input(n), 'PageDown');
+    expect(n.value).toBe(106.5);
+  });
+
+  it('selects the plain number on focus when asked, and lets the next click place the caret', async () => {
+    let n!: NumberBox;
+    page(<NumberBox ref={(x: NumberBox) => (n = x)} locale="en" value={1234.5} format={{ style: 'currency', currency: 'EUR' }} selectOnFocus />);
+    await settle();
+    n.focus();
+    await settle();
+    expect(input(n).value).toBe('1234.5');
+    expect([input(n).selectionStart, input(n).selectionEnd]).toEqual([0, 6]);
+    const release = () => input(n).dispatchEvent(new MouseEvent('mouseup', { bubbles: true, cancelable: true }));
+    expect(release()).toBe(false);
+    expect(release()).toBe(true);
+  });
 });

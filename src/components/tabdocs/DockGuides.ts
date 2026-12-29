@@ -36,13 +36,15 @@ export class DockGuides {
   show(group: TabGroup | null, sides: readonly TabDropSide[], docks: readonly TabDockSide[], host: ComponentBase = this.manager): void {
     // The boxes are read before anything is written; the guides' size is a style read.
     const rtl = isRtl(host);
+    // Right to left, a group's start (`left`) is on the right: the guide on the screen's left stands for its end.
+    const mirrored = <S extends TabDropSide | TabDockSide>(side: S): S => (rtl && (side === 'left' || side === 'right') ? ((side === 'left' ? 'right' : 'left') as S) : side);
     const outer = rectOf(host);
     const box = group && sides.length ? rectOf(group.panelsPart) : null;
     if (host !== this.host) {
       this.hide();
       this.host = host;
     }
-    const { size, gap } = this.guideSize();
+    const { size, gap } = this.guideSize(docks.length ? this.edgeGuide(mirrored(docks[0])) : box ? this.crossGuide(mirrored(sides[0])) : null);
     this.shown = [];
     const mx = outer.left + outer.width / 2 - size / 2;
     const my = outer.top + outer.height / 2 - size / 2;
@@ -54,8 +56,8 @@ export class DockGuides {
     };
     const edges: { guide: Component<HTMLDivElement>; place: TabDockSide; dock: TabDockSide }[] = [];
     for (const place of EDGES) {
-      const dock = rtl && (place === 'left' || place === 'right') ? (place === 'left' ? 'right' : 'left') : place;
-      const guide = this.guide(this.edges, place, place === 'top' ? 'up' : place === 'bottom' ? 'down' : place, 'edge');
+      const dock = mirrored(place);
+      const guide = this.edgeGuide(place);
       if (docks.includes(dock)) edges.push({ guide, place, dock });
       else kept(guide, false);
     }
@@ -81,9 +83,8 @@ export class DockGuides {
         down: [cx, cy + arm],
       };
       for (const place of CROSS) {
-        // Right to left, a group's start (`left`) is on the right: the guide on the screen's left stands for its end.
-        const side = rtl && (place === 'left' || place === 'right') ? (place === 'left' ? 'right' : 'left') : place;
-        const guide = this.guide(this.cross, place, place, 'cross');
+        const side = mirrored(place);
+        const guide = this.crossGuide(place);
         if (!sides.includes(side)) {
           kept(guide, false);
           continue;
@@ -133,6 +134,14 @@ export class DockGuides {
     this.shown.push({ guide, box: { left, top, right: left + size, bottom: top + size, width: size, height: size }, hit });
   }
 
+  private edgeGuide(place: TabDockSide): Component<HTMLDivElement> {
+    return this.guide(this.edges, place, place === 'top' ? 'up' : place === 'bottom' ? 'down' : place, 'edge');
+  }
+
+  private crossGuide(place: TabDropSide): Component<HTMLDivElement> {
+    return this.guide(this.cross, place, place, 'cross');
+  }
+
   /** A guide, made the first time; it goes along to the window the guides show in now, alive. */
   private guide<K extends string>(map: Map<K, Component<HTMLDivElement>>, key: K, mark: TabDropSide, kind: string): Component<HTMLDivElement> {
     let guide = map.get(key);
@@ -147,9 +156,14 @@ export class DockGuides {
     return guide;
   }
 
-  /** How big a guide is and how far apart they stand: their style's (the gap), 32 and 8 pixels where nothing is laid out. */
-  private guideSize(): { size: number; gap: number } {
-    const style = styleOf(this.guide(this.cross, 'center', 'center', 'cross'), ['inline-size', 'width', 'column-gap']);
+  /**
+   * How big a guide is and how far apart they stand: the style of `guide`, one that shows now (a hidden one is out of the
+   * page and has none); 32 and 8 pixels where nothing is laid out.
+   */
+  private guideSize(guide: Component<HTMLDivElement> | null): { size: number; gap: number } {
+    if (!guide) return { size: 32, gap: 8 };
+    kept(guide, true);
+    const style = styleOf(guide, ['inline-size', 'width', 'column-gap']);
     const width = parseFloat(style['inline-size'] || style.width);
     const size = width > 0 ? width : 32;
     const gap = parseFloat(style['column-gap']);

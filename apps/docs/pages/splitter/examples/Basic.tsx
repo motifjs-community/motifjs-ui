@@ -10,8 +10,8 @@ export default function Basic() {
             <SplitPane minSize={120} padding="md" text="Messages">
                 <p class="sp-note">Messages take what the others leave.</p>
             </SplitPane>
-            <SplitPane size="30%" minSize={100} padding="md" text="Preview">
-                <p class="sp-note">Preview, three tenths of the room the shares divide.</p>
+            <SplitPane size="30%" minSize={100} maxSize={360} padding="md" text="Preview">
+                <p class="sp-note">Preview, three tenths of the room the shares divide, never over 360 px.</p>
             </SplitPane>
         </Splitter>
     );

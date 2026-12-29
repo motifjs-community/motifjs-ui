@@ -3,7 +3,7 @@ import { glyphPart, loose, part, removePart } from "../../core/draw-parts";
 import { isFocused } from "../../core/focus";
 import { functionValue } from "../../core/function-value";
 import { onLanguage } from "../../core/on-language";
-import { put } from "../../core/part-writes";
+import { mark, put } from "../../core/part-writes";
 import { uiLocale } from "../../core/ui-locale";
 import { addDays } from "../../parts/dates/add-days";
 import { addMonths } from "../../parts/dates/add-months";
@@ -46,6 +46,8 @@ interface Parts {
     presetList: OptionList<DateRangePreset> | null;
     // 0: the next pick is the start, 1: the end.
     stage: 0 | 1;
+    // The end before the start was picked: the end picked next takes its time.
+    endBefore: Date | null;
     opened: Emitter<void>;
     closed: Emitter<PopupCloseReason>;
 }
@@ -81,8 +83,7 @@ export class DateRangeBox extends Field<DateRange, DateRangeBoxProps> {
             this.renderNames();
         });
         this.observeProperty<string>('text', () => this.renderNames());
-        this.observeProperty<string>('startPlaceholder', p => put(this.rangeParts.startPart, 'placeholder', p || null));
-        this.observeProperty<string>('endPlaceholder', p => put(this.rangeParts.endPart, 'placeholder', p || null));
+        for (const name of ['startPlaceholder', 'endPlaceholder'] as const) this.observeProperty(name, () => this.renderPlaceholders());
         this.observeProperty('clearButton', () => this.renderClear());
         this.observeProperty('showPickerButton', () => this.renderToggle());
         this.observeProperty('displayFormat', () => this.renderValue(this.peekValue()));
@@ -267,6 +268,7 @@ export class DateRangeBox extends Field<DateRange, DateRangeBoxProps> {
         this.fillPopup();
         const [start, end] = this.peekValue();
         parts.stage = start && !end ? 1 : 0;
+        parts.endBefore = null;
         this.syncPicker();
         popup.open(this.boxPart, { returnFocus: parts.startPart });
         this.setProperty('opened', true);
@@ -285,8 +287,9 @@ export class DateRangeBox extends Field<DateRange, DateRangeBoxProps> {
     }
 
     clear(): void {
-        this.rangeParts.unfinished = [false, false];
         this.commit([null, null]);
+        // The text of a date not finished yet goes too.
+        if (this.unfinished) this.renderValue(this.peekValue());
     }
 
     protected override get controlTag(): string {
@@ -319,7 +322,7 @@ export class DateRangeBox extends Field<DateRange, DateRangeBoxProps> {
 
     protected renderValue(value: DateRange): void {
         const parts = this.rangeParts;
-        parts.unfinished = [false, false];
+        this.setUnfinished(false, false);
         parts.startMask.setRaw(value[0] ? dateToDigits(value[0], parts.pattern) : '');
         parts.endMask.setRaw(value[1] ? dateToDigits(value[1], parts.pattern) : '');
         this.showDisplayText();
@@ -375,6 +378,7 @@ export class DateRangeBox extends Field<DateRange, DateRangeBoxProps> {
                 calendars: [],
                 presetList: null,
                 stage: 0,
+                endBefore: null,
                 opened: new Emitter(),
                 closed: new Emitter()
             };
@@ -437,15 +441,36 @@ export class DateRangeBox extends Field<DateRange, DateRangeBoxProps> {
         const value = this.peekValue();
         const other = value[side === 0 ? 1 : 0];
         const digits = mask.raw;
+        const now = value[side];
+        const setSide = (on: boolean) => (side === 0 ? this.setUnfinished(on, parts.unfinished[1]) : this.setUnfinished(parts.unfinished[0], on));
+        // The text still says the date: what it does not show, such as the seconds, stays.
+        if (now && digits === dateToDigits(now, parts.pattern)) {
+            setSide(false);
+            return;
+        }
         if (!digits) {
-            parts.unfinished[side] = false;
+            setSide(false);
             this.commit(side === 0 ? [null, other] : [other, null], e);
             return;
         }
-        const date = mask.complete ? digitsToDate(digits, parts.pattern, value[side] ?? dayStart(new Date())) : null;
-        parts.unfinished[side] = !date;
+        const date = mask.complete ? digitsToDate(digits, parts.pattern, now ?? dayStart(new Date())) : null;
+        setSide(!date);
         if (date) this.commit(side === 0 ? [date, other] : [other, date], e);
         else if (parts.unfinished[side] && this.isValid === false) void this.validate();
+    }
+
+    // The text of a date not finished yet is in the box too: a floating label stays over it, and it can be cleared.
+    setUnfinished(start: boolean, end: boolean): void {
+        this.rangeParts.unfinished = [start, end];
+        mark(this, 'data-filled', !this.isEmptyValue(this.peekValue()));
+    }
+
+    renderPlaceholders(): void {
+        const start = this.peekProperty<string>('startPlaceholder');
+        const end = this.peekProperty<string>('endPlaceholder');
+        put(this.rangeParts.startPart, 'placeholder', start);
+        put(this.rangeParts.endPart, 'placeholder', end);
+        mark(this, 'data-placeholder', !!start || !!end);
     }
 
     // Not being edited: the dates in `displayFormat`.
@@ -472,7 +497,7 @@ export class DateRangeBox extends Field<DateRange, DateRangeBoxProps> {
         }
         if (!parts.toggle) {
             const toggle = part<HTMLButtonElement>(this.area('actions'), 'button', 'mx-field__button mx-date-range-box__toggle');
-            toggle.attr.add({ type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false' });
+            toggle.attr.add({ type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': String(!!parts.popup?.isOpen) });
             toggle.motif.on('click', () => {
                 if (parts.popup?.isOpen) this.close();
                 else this.open();
@@ -590,17 +615,19 @@ export class DateRangeBox extends Field<DateRange, DateRangeBoxProps> {
     picked(day: Date, event?: Event): void {
         if (!this.editable) return;
         const parts = this.rangeParts;
-        const [start] = this.peekValue();
-        const keepTime = (from: Date | null) => (this.peekProperty<DateKind>('type') === 'datetime' && from ? new Date(day.getFullYear(), day.getMonth(), day.getDate(), from.getHours(), from.getMinutes(), from.getSeconds()) : dayStart(day));
+        const [start, end] = this.peekValue();
+        const at = (date: Date, time: Date | null) => (this.peekProperty<DateKind>('type') === 'datetime' && time ? new Date(date.getFullYear(), date.getMonth(), date.getDate(), time.getHours(), time.getMinutes(), time.getSeconds()) : dayStart(date));
         parts.unfinished = [false, false];
+        // The stage first: the calendars, drawn as the value changes, offer the days of the next pick.
         if (parts.stage === 0 || !start) {
-            this.commit([keepTime(start), null], event);
             parts.stage = 1;
+            parts.endBefore = end;
+            this.commit([at(day, start), null], event);
             return;
         }
-        const end = keepTime(this.peekValue()[1]);
-        this.commit(dayStart(day) < dayStart(start) ? [dayStart(day), start] : [start, end], event);
+        const time = end ?? parts.endBefore;
         parts.stage = 0;
+        this.commit(dayStart(day) < dayStart(start) ? [at(day, start), at(start, time ?? start)] : [start, at(day, time)], event);
         if (this.peekProperty<boolean | undefined>('closeOnComplete') !== false) this.close();
     }
 

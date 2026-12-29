@@ -93,7 +93,7 @@ export interface TabDocumentManagerProps extends ControlProps {
   minGroupWidth?: Bind<number>;
   /** The minimum height of a group, in pixels. The default is 100. */
   minGroupHeight?: Bind<number>;
-  /** How far a splitter key moves a splitter, in pixels. The default is 10. */
+  /** How far a splitter key moves a splitter, and an arrow key a floating window moved by keys, in pixels. The default is 10. */
   resizeStep?: Bind<number>;
   /** Shows the split, maximize and "…" buttons and the lock mark in each group's toolbar. The default is `true`. */
   groupActions?: Bind<boolean>;

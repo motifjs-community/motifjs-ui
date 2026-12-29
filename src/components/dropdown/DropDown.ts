@@ -5,6 +5,8 @@ import { functionValue } from '../../core/function-value';
 import type { IconSource } from '../../core/icon-source';
 import { uiLocale } from '../../core/ui-locale';
 import type { ItemField } from '../../parts/list/item-field';
+import { gatherGroups } from '../../parts/list/gather-groups';
+import { groupReader } from '../../parts/list/group-reader';
 import { OptionList } from '../../parts/list/OptionList';
 import type { OptionParts } from '../../parts/list/option-parts';
 import { givenList } from '../../core/given-field';
@@ -20,6 +22,9 @@ const OWN = ['searchEnabled', 'searchMode', 'searchDelay'] as const;
 
 /** Props whose value may be a function of its own. */
 const FUNCTIONS = ['iconField', 'groupField', 'enabledField', 'itemTemplate'] as const;
+
+/** Props the open list depends on. */
+const LIST_LOOK = ['textField', 'normalizeKey', 'iconField', 'groupField', 'enabledField', 'searchMode', 'itemTemplate', 'optionDrawer'] as const;
 
 type Template<T> = ((item: T, host: ComponentBase<HTMLElement>) => (() => void) | void) | null;
 
@@ -132,6 +137,8 @@ export class DropDown<T = unknown, V = unknown> extends DropField<T, V, DropDown
     const source = this.dataItems;
     parts.filter = '';
     parts.search?.clear();
+    // Emptying the box asks for no search of its own, nor does one left from before the list closed.
+    clearTimeout(parts.timer);
     if (source.dataSource && source.searchText) void source.search('');
     this.watchList();
   }
@@ -141,7 +148,7 @@ export class DropDown<T = unknown, V = unknown> extends DropField<T, V, DropDown
     const list = parts.list!;
     const selected = list.count ? this.indexOfValue() : -1;
     if (selected >= 0) list.setActive(selected);
-    else list.move('first');
+    else this.pointAtFirst();
     this.pointAt(list.activeIndex);
     if (parts.search) parts.search.focus();
     if (search && parts.search) {
@@ -170,10 +177,17 @@ export class DropDown<T = unknown, V = unknown> extends DropField<T, V, DropDown
     if (list.activeIndex < 0) {
       const at = this.indexOfValue();
       if (at >= 0) list.setActive(at);
-      else list.move('first');
+      else this.pointAtFirst();
     }
     this.pointAt(list.activeIndex);
     this.popupPart!.place();
+  }
+
+  /** Highlights the first row; none while a data source loads, as it may still show the rows of the search before. */
+  private pointAtFirst(): void {
+    const list = this.listParts.list!;
+    if (this.dataItems.loading) list.setActive(-1);
+    else list.move('first');
   }
 
   private get listParts(): Parts<T> {
@@ -183,19 +197,18 @@ export class DropDown<T = unknown, V = unknown> extends DropField<T, V, DropDown
 
   private indexOfValue(): number {
     const holds = this.holderOf(this.peekValue());
-    const list = this.listParts.list;
-    if (this.dataItems.dataSource && list) {
-      for (let i = 0; i < list.count; i++) {
-        const item = list.itemOf(i);
-        if (item !== undefined && holds(item)) return i;
-      }
-      return -1;
+    const list = this.listParts.list!;
+    for (let i = 0; i < list.count; i++) {
+      const item = list.itemOf(i);
+      if (item !== undefined && holds(item)) return i;
     }
-    return this.visibleItems().findIndex(holds);
+    return -1;
   }
 
-  private visibleItems(): readonly T[] {
-    const items = givenList(this.peekProperty<readonly T[]>('items'));
+  /** The items in memory the list shows: group by group, those the search box finds. */
+  private visibleItems(groupOf: OptionList<T>['groupOf']): readonly T[] {
+    const given = givenList(this.peekProperty<readonly T[]>('items'));
+    const items = groupOf ? gatherGroups(given, groupOf) : given;
     const filter = foldText(this.listParts.filter.trim());
     if (!filter) return items;
     const starts = this.peekProperty('searchMode') === 'startswith';
@@ -278,10 +291,14 @@ export class DropDown<T = unknown, V = unknown> extends DropField<T, V, DropDown
         parts.filter = e.value;
         if (source.dataSource) {
           clearTimeout(parts.timer);
+          // The rows on show are those of the text before: none is highlighted until its own are here.
+          parts.list!.setActive(-1);
+          this.pointAt(-1);
           const delay = this.peekProperty<number>('searchDelay') ?? 250;
           parts.timer = setTimeout(() => {
-            parts.list?.setActive(-1);
             void source.search(e.value);
+            this.pointAtFirst();
+            this.pointAt(parts.list!.activeIndex);
           }, delay);
           return;
         }
@@ -316,7 +333,7 @@ export class DropDown<T = unknown, V = unknown> extends DropField<T, V, DropDown
     parts.stopList = follow(
       this,
       'list',
-      () => [this.items, this.getProperty('textField'), this.getProperty('iconField'), this.getProperty('groupField'), this.getProperty('itemTemplate'), this.getProperty('optionDrawer')],
+      () => [this.items, ...LIST_LOOK.map((name) => this.getProperty(name))],
       (looks) => {
         // A `reState()` that finds the same items and fields leaves the list as it is.
         const same = parts.listShown?.length === looks.length && looks.every((v, i) => Object.is(v, parts.listShown![i]));
@@ -332,9 +349,7 @@ export class DropDown<T = unknown, V = unknown> extends DropField<T, V, DropDown
     const parts = this.listParts;
     const list = parts.list!;
     const icon = this.peekProperty<ItemField<T>>('iconField');
-    const group = this.peekProperty<ItemField<T>>('groupField');
     list.iconOf = icon === undefined ? null : (item) => readItemField(item, icon, 'icon') as IconSource | undefined;
-    list.groupOf = group === undefined ? null : (item) => (readItemField(item, group, 'group') as string | undefined) ?? undefined;
     // A subclass's drawer gets the option's parts; the app's template gets the item and its place only.
     const drawer = this.peekProperty<OptionDrawer<T> | undefined>('optionDrawer');
     const template = this.peekProperty<Template<T>>('itemTemplate');
@@ -349,11 +364,7 @@ export class DropDown<T = unknown, V = unknown> extends DropField<T, V, DropDown
       list.setSource(this.dataItems);
       return;
     }
-    const active = list.activeItem;
-    list.setItems(this.visibleItems());
-    if (active !== undefined) {
-      const at = this.visibleItems().indexOf(active);
-      if (at >= 0) list.setActive(at, false);
-    }
+    list.groupOf = groupReader(this.peekProperty<ItemField<T>>('groupField'));
+    list.setItems(this.visibleItems(list.groupOf));
   }
 }

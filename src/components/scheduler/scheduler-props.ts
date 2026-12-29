@@ -95,11 +95,14 @@ export interface SchedulerProps<T> extends ControlProps, SchedulerTemplates<T> {
   cellDuration?: Bind<number>;
   /** Shows the all-day panel above the day columns. The default is `true`. */
   allDayPanel?: Bind<boolean>;
-  /** The number of lines the all-day panel shows before "+N more". The default is 3. */
+  /**
+   * The number of lines the all-day panel shows before "+N more". A number in `maxAppointmentsPerCell` takes
+   * precedence. The default is 3.
+   */
   allDayLines?: Bind<number>;
   /**
-   * The number of appointments in a month cell or a timeline row before "+N more". `'auto'` shows as
-   * many as fit, and a timeline row grows. The default is `'auto'`.
+   * The number of appointments in a month cell, a timeline row or the all-day panel before "+N more".
+   * `'auto'` shows as many as fit, a timeline row grows, and the all-day panel shows `allDayLines`. The default is `'auto'`.
    */
   maxAppointmentsPerCell?: Bind<number | 'auto'>;
   /** The number of days the agenda shows, starting from the displayed date. The default is 7. */
@@ -119,8 +122,8 @@ export interface SchedulerProps<T> extends ControlProps, SchedulerTemplates<T> {
   /** Dims appointments that have ended. The default is `false`. */
   dimPast?: Bind<boolean>;
   /**
-   * The hour the day columns scroll to when shown. The default is the work start, or the current time
-   * later in the day.
+   * The hour the day columns and a timeline of hours scroll to when shown, and when this is set. The
+   * default is the work start, or the current time later in the day.
    */
   scrollHour?: Bind<number | null>;
   /** Shows the toolbar with today, previous, next, the date and the views. The default is `true`. */
@@ -170,7 +173,10 @@ export interface SchedulerProps<T> extends ControlProps, SchedulerTemplates<T> {
   /** Strings that override `uiLocale`. */
   texts?: Bind<Partial<UiStrings>>;
   keys?: Bind<Partial<SchedulerKeys>>;
-  /** Announces a new date or view to screen readers. The default is `true`. */
+  /**
+   * Announces to screen readers a new date or view, and what was done: an appointment added, moved or deleted, a
+   * failed save, an import. The default is `true`.
+   */
   announce?: Bind<boolean>;
   /**
    * What the user can change: `false` for nothing, `true` (the default) for everything, or each switch

@@ -203,7 +203,7 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
   /** The place of the selected line the keys are on, a point of its own or a run of a right-angled line, by its order along it. */
   private keyBend: { edge: string; index: number } | null = null;
   /** How many times the same copies were pasted: each paste lands a step farther. */
-  private pastes = { of: null as unknown, count: 0 };
+  private pastes = { of: '', count: 0 };
   /**
    * What the diagram's commands read to be on or off; reactive, for the menus and toolbars that name them. `typing`
    * while focus is in a text field of a node.
@@ -1686,9 +1686,11 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
    * at each paste of the same copies), after `onPasting`. They become the selection, and a step of the history.
    */
   private pasteCopies(source: { nodes: readonly DiagramNode[]; edges: readonly DiagramEdge[] }, byUser: boolean): boolean {
-    const data = JSON.parse(JSON.stringify({ nodes: source.nodes, edges: source.edges })) as { nodes: N[]; edges: E[] };
+    const text = JSON.stringify({ nodes: source.nodes, edges: source.edges });
+    const data = JSON.parse(text) as { nodes: N[]; edges: E[] };
     if (!data.nodes.length) return false;
-    this.pastes = this.pastes.of === source ? { of: source, count: this.pastes.count + 1 } : { of: source, count: 1 };
+    // By their text: the browser's clipboard gives the same copies as new objects at each paste.
+    this.pastes = this.pastes.of === text ? { of: text, count: this.pastes.count + 1 } : { of: text, count: 1 };
     const away = (this.gridSize > 0 ? this.gridSize : 10) * 2 * this.pastes.count;
     const nodeIds = new Set(this.nodes.map((n) => n.id));
     const renamed = new Map<string, string>();
@@ -1713,9 +1715,17 @@ export class Diagram<N extends DiagramNode = DiagramNode, E extends DiagramEdge 
       // Its points stand as far away as its nodes.
       if (edge.points) edge.points = edge.points.map((p) => ({ x: p.x + away, y: p.y + away }));
     }
+    const ids = data.nodes.map((n) => n.id);
     const args = { nodes: data.nodes, edges, cancel: false };
     this.pastingEmitter.fire(args);
     if (args.cancel) return false;
+    // A copy the app gave an id of its own: what names it goes with it, unless the app wrote that too.
+    const own = new Map(data.nodes.map((n, i) => [ids[i], n.id]));
+    for (const node of data.nodes) if (node.parent !== undefined) node.parent = own.get(node.parent) ?? node.parent;
+    for (const edge of edges) {
+      edge.source = own.get(edge.source) ?? edge.source;
+      edge.target = own.get(edge.target) ?? edge.target;
+    }
     this.putBack(
       data.nodes.map((item) => ({ item, at: Infinity })),
       edges.map((item) => ({ item, at: Infinity })),

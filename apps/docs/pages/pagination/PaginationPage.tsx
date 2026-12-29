@@ -16,7 +16,7 @@ const PROPS = [
   ['showNavigation', '`Bind<boolean>`', '`true`', 'The first, previous, next and last buttons.'],
   ['neighbors', '`Bind<number>`', '`1`', 'The number of page buttons on each side of the current page.'],
   ['mode', '`Bind<PaginationMode>`', "`'adaptive'`", '`full`, `compact` (a page number box and a drop-down of sizes), or `adaptive`, which is compact when the full layout does not fit.'],
-  ['infoText', '`Bind<string>`', "`''`", 'Custom information text. `{page}`, `{count}` and `{total}` are replaced with their values.'],
+  ['infoText', '`Bind<string>`', "`''`", 'Custom information text. `{page}`, `{count}` and `{total}` are replaced with their values. Not shown in the compact look.'],
   ['label', '`Bind<string>`', 'The kit string “Pages”', 'The accessible name. If a page has several, each one needs its own.'],
 ];
 

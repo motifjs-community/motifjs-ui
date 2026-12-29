@@ -312,6 +312,73 @@ describe('TabDocumentManager: floating windows', () => {
     expect([w.rect.x, w.rect.y]).toEqual([5000, -50]);
   });
 
+  it('floats at floatingWindowSize when it is set, by code and by a drag, and at the size of the group without it', async () => {
+    const m = managerWith([['A', 'B', 'C', 'D']], { floatingWindowSize: { width: 320, height: 240 } });
+    lay(m);
+    expect(m.float(m.findDocument('a')!)!.rect).toEqual({ x: 32, y: 32, width: 320, height: 240 });
+    lay(m);
+    drag(header(m, 'B'), [
+      [60, 15],
+      [300, 450],
+    ]);
+    expect(m.findDocument('b')!.window!.rect).toEqual({ x: 252, y: 434, width: 320, height: 240 });
+    m.floatingWindowSize = null;
+    lay(m);
+    expect(m.float(m.findDocument('c')!)!.rect).toMatchObject({ width: 800, height: 400 });
+  });
+
+  it('a window opens no smaller than its style allows, and its rect says so', async () => {
+    const style = document.createElement('style');
+    style.textContent = '.mx-tabdocs__window { min-inline-size: 256px; min-block-size: 144px; }';
+    document.body.append(style);
+    const m = managerWith([['A', 'B']], { floatingWindowSize: { width: 100, height: 50 } });
+    lay(m);
+    const w = m.float(m.findDocument('a')!)!;
+    expect(w.rect).toEqual({ x: 32, y: 32, width: 256, height: 144 });
+    // Kept in view at the size it has.
+    const v = m.float(m.findDocument('b')!, { x: 1000, y: 10, width: 100, height: 50 })!;
+    expect(v.rect).toEqual({ x: 1024 - 256, y: 10, width: 256, height: 144 });
+  });
+
+  it('keeps windows and drop marks in the viewport where a moved box around the manager holds its fixed parts', async () => {
+    // The box, as the part that fills it reads it; the viewport of jsdom is 1024 × 768.
+    let box = new DOMRect(0, 0, 1024, 768);
+    const reads = vi.fn();
+    vi.mocked(Element.prototype.getBoundingClientRect).mockImplementation(function (this: Element) {
+      if (!this.classList.contains('mx-tabdocs__fixed')) return rects.get(this) ?? new DOMRect();
+      reads();
+      return box;
+    });
+    const m = managerWith([['A', 'B'], ['C']]);
+    lay(m);
+    const margin = () => m.element.style.getPropertyValue('--_fixed-margin');
+    const w = m.float(m.findDocument('a')!, { x: 300, y: 200, width: 320, height: 240 })!;
+    // Held by the viewport, nothing is written.
+    expect(margin()).toBe('');
+    // A page that slides in: followed until it holds still, and read no more then.
+    box = new DOMRect(400, 60, 600, 400);
+    window.dispatchEvent(new Event('transitionend'));
+    await vi.waitFor(() => expect(margin()).toBe('-60px -24px -308px -400px'));
+    box = new DOMRect(120, 60, 600, 400);
+    await vi.waitFor(() => expect(margin()).toBe('-60px -304px -308px -120px'));
+    expect(w.rect).toEqual({ x: 300, y: 200, width: 320, height: 240 });
+    await vi.waitFor(async () => {
+      const before = reads.mock.calls.length;
+      await new Promise((done) => setTimeout(done, 60));
+      expect(reads.mock.calls.length).toBe(before);
+    }, 5000);
+    // Without a window it is not followed; a drag reads it again.
+    await m.closeWindow(w);
+    box = new DOMRect(0, 0, 1024, 768);
+    window.dispatchEvent(new Event('transitionend'));
+    await new Promise((done) => setTimeout(done, 60));
+    expect(margin()).toBe('-60px -304px -308px -120px');
+    lay(m);
+    drag(header(m, 'B'), [[60, 15], [500, 200]], { hold: true });
+    expect(margin()).toBe('0px 0px 0px 0px');
+    key('Escape');
+  });
+
   it('keeps a window inside the room a measure read, reading none itself', async () => {
     const m = managerWith([['A', 'B']]);
     lay(m);
@@ -409,6 +476,21 @@ describe('TabDocumentManager: floating windows', () => {
     expect(m.floatingWindows).toEqual([]);
     expect(titles(m.groups[0])).toEqual(['B', 'A']);
   });
+
+  it('without dockOnDoubleClick a double click there leaves the window, and makes a new document as in any strip', async () => {
+    const m = managerWith([['A', 'B']], { dockOnDoubleClick: false });
+    lay(m);
+    const w = m.float(m.findDocument('a')!)!;
+    const twice = () => w.groups[0].element.querySelector('.mx-tabdocs__strip')!.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    twice();
+    expect(m.floatingWindows).toEqual([w]);
+    m.newDocument = () => doc('New');
+    twice();
+    expect(titles(w.groups[0])).toEqual(['A', 'New']);
+    m.dockOnDoubleClick = true;
+    twice();
+    expect(m.floatingWindows).toEqual([]);
+  });
 });
 
 describe('TabDocumentManager: dock areas', () => {
@@ -481,6 +563,24 @@ describe('TabDocumentManager: dock areas', () => {
     expect(area.resize('25%')).toBe(true);
     expect(area.pixels()).toBe(200);
     expect(sash.getAttribute('aria-valuenow')).toBe('25');
+  });
+
+  it('leaves every group of the documents its smallest, not one of them', async () => {
+    const m = managerWith([['A', 'T'], ['B']], { minGroupHeight: 80 });
+    m.moveGroup(m.groups[1], m.groups[0], 'down');
+    rects.set(m.element, new DOMRect(0, 0, 800, 400));
+    m.dock(m.findDocument('t')!, 'bottom');
+    const area = m.dockArea('bottom')!;
+    area.resize(1000);
+    // Two groups one above the other, 80 each.
+    expect(area.pixels()).toBe(240);
+    m.split(m.findDocument('b')!.group!, 'right');
+    expect(area.part.element.style.blockSize).toBe('240px');
+    m.split(m.findDocument('b')!.group!, 'down');
+    expect(area.part.element.style.blockSize).toBe('160px');
+    // A new smallest size counts at once.
+    m.minGroupHeight = 60;
+    expect(area.part.element.style.blockSize).toBe('220px');
   });
 
   it('keeps its splitter under the pointer when the page scrolls during a drag, the pointer at rest too', async () => {
@@ -667,6 +767,18 @@ describe('TabDocumentManager: auto hide', () => {
     expect(area.isOpen).toBe(true);
     strip(m, 'left').dispatchEvent(new MouseEvent('pointerleave'));
     vi.advanceTimersByTime(600);
+    expect(area.isOpen).toBe(false);
+    // Another delay holds both ways.
+    m.autoHideDelay = 100;
+    tab.dispatchEvent(new MouseEvent('pointerover', { bubbles: true }));
+    vi.advanceTimersByTime(90);
+    expect(area.isOpen).toBe(false);
+    vi.advanceTimersByTime(20);
+    expect(area.isOpen).toBe(true);
+    strip(m, 'left').dispatchEvent(new MouseEvent('pointerleave'));
+    vi.advanceTimersByTime(90);
+    expect(area.isOpen).toBe(true);
+    vi.advanceTimersByTime(20);
     expect(area.isOpen).toBe(false);
     m.autoHideHover = false;
     tab.dispatchEvent(new MouseEvent('pointerover', { bubbles: true }));

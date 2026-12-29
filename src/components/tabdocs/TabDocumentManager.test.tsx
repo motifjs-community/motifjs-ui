@@ -42,6 +42,18 @@ function press(key: string, init: KeyboardEventInit = {}) {
   return e.defaultPrevented;
 }
 
+/** Two groups in a split 500 long, as a browser lays them out: at their shares, never under `min`. */
+function laidOut(m: TabDocumentManager, min: number) {
+  const box = (i: number) => {
+    const share = (m.saveLayout().root as TabLayoutSplit).sizes[0];
+    const first = Math.min(Math.max(500 * share, min), 500 - min);
+    const length = i ? 500 - first : first;
+    return new DOMRect(0, 0, length, length);
+  };
+  m.groups.forEach((g, i) => (g.element.getBoundingClientRect = () => box(i)));
+  return () => m.groups.map((g) => Math.round(g.element.getBoundingClientRect().height));
+}
+
 const titles = (m: TabDocumentManager, g = 0) => m.groups[g].documents.map((d) => d.title);
 const headers = (m: TabDocumentManager, g = 0) => Array.from(m.groups[g].element.querySelectorAll<HTMLElement>('[role="tab"]'));
 const shown = (m: TabDocumentManager, g = 0) => Array.from(m.groups[g].element.querySelectorAll<HTMLElement>('[role="tabpanel"]')).filter((p) => !p.hidden);
@@ -399,6 +411,66 @@ describe('TabDocumentManager: groups', () => {
     m.onLayoutChanging((e) => (e.cancel = e.change === 'resize'));
     expect(m.resizeGroup(g1, '20%')).toBe(false);
     m.element.querySelector<HTMLElement>('[role="separator"]')!.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+  });
+
+  it('a splitter stops at minGroupHeight, the value of the moment', async () => {
+    const least = reactive({ height: 60 });
+    const m = manager({ minGroupHeight: () => least.height, minGroupWidth: 200 });
+    m.split(m.groups[0], 'down');
+    const heights = laidOut(m, 0);
+    const sash = m.element.querySelector<HTMLElement>('[role="separator"]')!;
+    sash.focus();
+    press('Home');
+    expect(heights()).toEqual([60, 440]);
+    expect(m.groups[0].element.style.getPropertyValue('--_min-height')).toBe('60px');
+    least.height = 140;
+    await settle();
+    expect(m.groups[0].element.style.getPropertyValue('--_min-height')).toBe('140px');
+    press('End');
+    expect(heights()).toEqual([360, 140]);
+    m.minGroupHeight = 100;
+    press('End');
+    expect(heights()).toEqual([400, 100]);
+  });
+
+  it('a splitter key moves a splitter by resizeStep', async () => {
+    const step = reactive({ by: 25 });
+    const m = manager({ resizeStep: () => step.by });
+    m.split(m.groups[0], 'right');
+    const widths = laidOut(m, 0);
+    m.element.querySelector<HTMLElement>('[role="separator"]')!.focus();
+    press('ArrowRight');
+    expect(widths()).toEqual([275, 225]);
+    step.by = 50;
+    await settle();
+    press('ArrowLeft');
+    expect(widths()).toEqual([225, 275]);
+    m.resizeStep = 5;
+    press('ArrowLeft');
+    expect(widths()).toEqual([220, 280]);
+  });
+
+  it('a double click on a tab maximizes its group and restores the groups, while maximizeOnDoubleClick', async () => {
+    const on = reactive({ value: true });
+    const m = manager({ maximizeOnDoubleClick: () => on.value });
+    m.open(doc('A'));
+    m.split(m.groups[0], 'right');
+    const changes: string[] = [];
+    m.onLayoutChanged((e) => changes.push(`${e.change} ${e.byUser}`));
+    const twice = () => headers(m)[0].dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    twice();
+    expect(m.maximizedGroup).toBe(m.groups[0]);
+    twice();
+    expect(m.maximizedGroup).toBeNull();
+    expect(changes).toEqual(['maximize true', 'restore true']);
+    on.value = false;
+    await settle();
+    twice();
+    expect(m.maximizedGroup).toBeNull();
+    // A preview tab is kept open either way.
+    m.findDocument('a')!.preview = true;
+    twice();
+    expect(m.findDocument('a')!.preview).toBe(false);
   });
 
   it('maximizes a group and restores the others', () => {

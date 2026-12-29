@@ -756,6 +756,23 @@ describe('MxForm', () => {
   });
 });
 
+describe('MxForm alert', () => {
+  it('is an alert dialog while `alert` is on, modal or not', async () => {
+    const s = reactive({ alert: false });
+    const host = page();
+    const form = new MxForm({ title: 'Connection lost', alert: () => s.alert });
+    form.show(host);
+    await settle();
+    expect(form.element.getAttribute('role')).toBe('dialog');
+    s.alert = true;
+    await settle();
+    expect(form.element.getAttribute('role')).toBe('alertdialog');
+    expect(form.element.getAttribute('aria-modal')).not.toBe('true');
+    form.alert = false;
+    expect(form.element.getAttribute('role')).toBe('dialog');
+  });
+});
+
 describe('messageBox and confirm', () => {
   it('shows a modal alert with named buttons and resolves with the one pressed', async () => {
     const host = page();

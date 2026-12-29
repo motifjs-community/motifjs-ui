@@ -56,6 +56,32 @@ describe('Sparkline', () => {
         expect(d(spark, '.mx-sparkline__line')?.match(/M/g)).toHaveLength(2);
     });
 
+    it('curves the line when smooth, through every value and never past them', async () => {
+        const s = reactive({ smooth: true });
+        const spark = make({ data: [1, 9, 2, 2, 8], smooth: () => s.smooth });
+        const places = spark.places.map(p => [p.x, p.y].map(v => Math.round(v * 10) / 10));
+        const curve = d(spark, '.mx-sparkline__line')!;
+        // Each curve ends at a value; its two handles stay between that value and the one before.
+        const curves = [...curve.matchAll(/C([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+)/g)].map(m => m.slice(1).map(Number));
+        expect(curves.map(c => c.slice(4))).toEqual(places.slice(1));
+        curves.forEach((c, i) => {
+            const [low, high] = [places[i][1], places[i + 1][1]].sort((a, b) => a - b);
+            for (const y of [c[1], c[3]]) {
+                expect(y).toBeGreaterThanOrEqual(low);
+                expect(y).toBeLessThanOrEqual(high);
+            }
+        });
+        s.smooth = false;
+        await settle();
+        measureNow(spark);
+        expect(d(spark, '.mx-sparkline__line')).toMatch(/^M[^C]*L[^C]*$/);
+        spark.type = 'area';
+        spark.smooth = true;
+        await settle();
+        measureNow(spark);
+        expect(d(spark, '.mx-sparkline__area')).toMatch(/C.*L.*Z$/);
+    });
+
     it('draws bars from zero, and wins and losses apart', () => {
         const bars = make({ type: 'bar', data: [3, -2, 4] });
         expect(d(bars, '.mx-sparkline__area')?.match(/M/g)).toHaveLength(3);

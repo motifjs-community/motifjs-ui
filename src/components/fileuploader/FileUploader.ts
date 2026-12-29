@@ -116,7 +116,10 @@ export class FileUploader extends Field<readonly File[], FileUploaderProps> {
         this.observeProperty<string>('accept', accept => put(parts.inputPart, 'accept', accept || null));
         for (const name of ['text', 'selectText', 'dropText', 'uploadText', 'uploadMode', 'allowDrop'] as const) this.observeProperty(name, () => this.drawTexts());
         this.observeProperty<boolean>('showFileList', () => this.drawList());
-        this.observeProperty<boolean>('readOnly', () => this.drawTexts());
+        this.observeProperty<boolean>('readOnly', () => {
+            this.drawTexts();
+            this.drawList();
+        });
         // A button may not carry aria-required (the field writes it on its control): the list says what is missing.
         this.observeProperty('required', () => put(parts.selectPart, 'aria-required', null));
         onLanguage(this, () => {
@@ -311,12 +314,10 @@ export class FileUploader extends Field<readonly File[], FileUploaderProps> {
             return;
         }
         const fresh: UploadItem[] = kept.map(file => ({ file, status: 'ready', progress: 0, response: null, message: '' }));
-        if (single) {
-            for (const item of parts.items) this.stop(item);
-            parts.items = [];
-        }
+        const gone = single ? this.takeAll() : [];
         parts.items.push(...fresh, ...refused);
         this.commit(single ? kept : [...taken, ...kept], event);
+        this.tellRemoved(gone);
         this.drawList();
         if (this.uploadMode === 'instant') for (const item of fresh) void this.uploadItem(item);
     }
@@ -343,17 +344,29 @@ export class FileUploader extends Field<readonly File[], FileUploaderProps> {
         this.stop(item);
         parts.items.splice(at, 1);
         if (item.status !== 'invalid') this.commit(this.peekValue().filter(f => f !== item.file), event);
-        this.fileRemoved.fire({ item, file: item.file, source: this });
+        this.tellRemoved([item]);
         this.drawList();
     }
 
     /** Removes every file. */
     clear(): void {
-        const parts = this.uploadParts;
-        for (const item of parts.items) this.stop(item);
-        parts.items = [];
+        const gone = this.takeAll();
         this.commit([]);
+        this.tellRemoved(gone);
         this.drawList();
+    }
+
+    /** Empties the list, its uploads stopped; returns what was in it. */
+    takeAll(): UploadItem[] {
+        const parts = this.uploadParts;
+        const gone = parts.items;
+        for (const item of gone) this.stop(item);
+        parts.items = [];
+        return gone;
+    }
+
+    tellRemoved(items: readonly UploadItem[]): void {
+        for (const item of items) this.fileRemoved.fire({ item, file: item.file, source: this });
     }
 
     protected override get controlTag(): string {
@@ -629,7 +642,8 @@ export class FileUploader extends Field<readonly File[], FileUploaderProps> {
             xhr.open(this.peekProperty<string>('uploadMethod') || 'POST', url);
             for (const [name, value] of Object.entries(this.peekProperty<Record<string, string> | null>('uploadHeaders') ?? {})) xhr.setRequestHeader(name, value);
             if (piece) xhr.setRequestHeader('Content-Range', `bytes ${piece.start}-${piece.end}/${file.size}`);
-            xhr.upload.addEventListener('progress', e => loaded(e.loaded));
+            // The form goes with the bytes of the file: the share of it that is sent is the file's.
+            xhr.upload.addEventListener('progress', e => loaded(e.total ? (e.loaded / e.total) * blob.size : 0));
             xhr.addEventListener('load', () => {
                 if (xhr.status >= 200 && xhr.status < 300) {
                     let body: unknown = xhr.responseText;

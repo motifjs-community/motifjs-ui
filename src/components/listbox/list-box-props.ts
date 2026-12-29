@@ -20,7 +20,10 @@ export interface ListBoxProps<T, V> extends FieldProps<V | V[] | null> {
    */
   normalizeKey?: Bind<NormalizeKey>;
   iconField?: Bind<ItemField<T>>;
-  /** Applies to in-memory items only. */
+  /**
+   * The items of a group appear together under its name, the groups in the order of their first item. Items of no
+   * group stand together without a name. Applies to in-memory items only: a data source keeps its order, without groups.
+   */
   groupField?: Bind<ItemField<T>>;
   enabledField?: Bind<ItemField<T>>;
   /** With `'single'` (the default), the value is one value. With `'multiple'`, it is an array. */

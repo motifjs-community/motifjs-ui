@@ -151,6 +151,28 @@ describe('AppBar', () => {
         expect(bar.element.hasAttribute('data-lifted')).toBe(false);
     });
 
+    it('names its actions: the kit’s words in the language of the kit, or its own actionsLabel, which may change', async () => {
+        const s = reactive({ label: '' });
+        const bar = new AppBar({ title: 'Orders', navigation: 'back', actions: [{ text: 'Save' }], actionsLabel: () => s.label });
+        page(bar);
+        await tick();
+        const name = () => bar.actionsHost.element.querySelector('[role="toolbar"]')!.getAttribute('aria-label');
+        expect(name()).toBe(enStrings.appBarActions);
+        uiLocale.strings = { ...enStrings, appBarActions: 'Eylemler', back: 'Geri' };
+        await tick();
+        expect(name()).toBe('Eylemler');
+        expect(bar.navigationButton!.hint).toBe('Geri');
+        s.label = 'Order actions';
+        await tick();
+        expect(name()).toBe('Order actions');
+        uiLocale.strings = enStrings;
+        await tick();
+        expect(name()).toBe('Order actions');
+        bar.actionsLabel = '';
+        await tick();
+        expect(name()).toBe(enStrings.appBarActions);
+    });
+
     it('stops watching when the behavior is none', async () => {
         const box = new Component<HTMLDivElement>('div');
         page(box);

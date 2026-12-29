@@ -14,6 +14,8 @@ const PROPS = [
     ['reachBottomOffset', '`Bind<number>`', '`100`', 'The distance from the end, in pixels, at which `onReachBottom` is raised.'],
     ['pullDownText, releaseText, refreshingText', '`Bind<string>`', 'The kit strings', 'The pull panel text: while pulling, once far enough, and while refreshing.'],
     ['reachBottomText', '`Bind<string>`', 'The kit string “Loading…”', 'The text below the content while more data loads.'],
+    ['stickToEnd', '`Bind<boolean>`', '`false`', 'Keeps a view that stands at the end at the end while its content grows, as in a log or a chat. Scrolled away, it stays where it is until it comes back to the end.'],
+    ['endOffset', '`Bind<number>`', '`24`', 'How near the end, in pixels, counts as at the end.'],
     ['label', '`Bind<string>`', "`''`", 'The accessible name of the scrolling region.']
 ];
 
@@ -21,12 +23,17 @@ const MEMBERS = [
     ['onPullDown', 'event', 'Occurs when the content is pulled down and released. Load the new data and call `release()`, or set `promise` and the panel closes when it settles.'],
     ['onReachBottom', 'event', 'Occurs when the content is scrolled near its end. Load more data and call `release()`. `release(true)` signals that there is no more data, and the view stops requesting. A `promise` also releases it.'],
     ['onScrolled', 'event', 'Occurs when the position changes: `top`, `left`.'],
+    ['onAtEndChanged', 'event', 'Occurs when the view comes to the end of its content or leaves it (`atEnd`), by the user or by code.'],
     ['scrollTo(where, smooth?)', '`void`', 'Scrolls to a top position, or to `{ top, left }`. `smooth` animates the scroll.'],
     ['scrollBy({ top, left }, smooth?)', '`void`', 'Scrolls by a distance.'],
     ['scrollToElement(target, smooth?)', '`void`', 'Scrolls a component of the content into view.'],
+    ['scrollToEnd(smooth?)', '`void`', 'Scrolls to the end of the content.'],
+    ['stick()', '`void`', 'Tells a view with `stickToEnd` that content was added, so it goes to the new end before the next frame is drawn.'],
+    ['holdPosition(part, change)', '`void`', 'Runs `change`, which adds or removes content above `part`, and keeps `part` where it was on screen.'],
     ['refresh(), release()', '`void`', 'Starts a refresh as a pull would, or ends it.'],
     ['loadMore(), update()', '`boolean` / `void`', 'Requests more data now, or checks the position again after the content changes.'],
     ['scrollTop, scrollLeft', 'read-only', 'The current scroll position.'],
+    ['isAtEnd', 'read-only', 'Indicates whether the view stands at the end of its content, within `endOffset`.'],
     ['isRefreshing, isLoading', 'read-only', 'Indicates that a refresh or a load is in progress.'],
     ['content', 'read-only', 'The element that holds the children, between the two panels.']
 ];
@@ -35,7 +42,7 @@ const BEHAVIOUR = [
     ['Scrolling', 'The box scrolls with the mouse wheel, the keyboard when focused, touch, and code. `direction` locks the other axis, and the page behind does not continue scrolling when the content ends.'],
     ['Scrollbars', 'These are the design system scrollbars. With `onScroll`, the thumb appears while the content moves and hides shortly after. With `onHover`, it appears while the pointer is over the view or focus is inside it. `always` keeps it visible, and `never` hides it while the content still scrolls.'],
     ['Pull to refresh', 'From the top, with a finger or the pointer, the content moves down with increasing resistance, and the panel above it prompts the user to pull and then release. Releasing far enough starts a refresh, and the spinner runs until `release()` or the promise. A short pull returns to its position.'],
-    ['Load more', 'Within `reachBottomOffset` of the end, `onReachBottom` is raised once, and the panel below the content is shown meanwhile. After release, the next approach raises it again, until `release(true)`. Content that does not fill the box requests more immediately, and again as it grows.'],
+    ['Load more', 'Within `reachBottomOffset` of the end, `onReachBottom` is raised once, and the panel below the content is shown meanwhile. After release, the next approach raises it again, until `release(true)`. Content that does not fill the box requests more immediately, and again as it grows. A load that failed or brought nothing is not repeated by itself: scroll toward the end again, or call `loadMore()`.'],
     ['Texts', 'The kit strings in the kit language, unless the text props override them.']
 ];
 

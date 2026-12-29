@@ -173,6 +173,135 @@ describe('Splitter', () => {
         }
     });
 
+    it('maxSize holds a pane whatever its size is given in; what it leaves goes to the panes without a limit', async () => {
+        const m = reactive({ max: 200 as number | null });
+        let s!: Splitter;
+        page(
+            <Splitter ref={(x: Splitter) => (s = x)}>
+                <SplitPane size={300} maxSize={() => m.max} />
+                <SplitPane size="40%" minSize={50} maxSize={100} />
+                <SplitPane size="20%" maxSize={150} />
+                <SplitPane />
+            </Splitter>
+        );
+        await settle();
+        const room = '(100% - 3 * var(--_splitter-size) - clamp(0px, 300px, 200px))';
+        // The share of each grows with the room until the first, then the second limit is reached.
+        const share = `max(${room} / 100, (${room} - 100px) / 60, (${room} - 250px) / 40)`;
+        expect(tracks(s)).toBe(['clamp(0px, 300px, 200px)', `minmax(50px, min(100px, 40 * ${share}))`, `minmax(0px, min(150px, 20 * ${share}))`, 'minmax(0px, 40fr)'].join(' var(--_splitter-size) '));
+        m.max = null;
+        await settle();
+        expect(tracks(s).startsWith('max(0px, 300px)')).toBe(true);
+        s.panes[1].maxSize = s.panes[2].maxSize = null;
+        expect(tracks(s)).toContain('minmax(50px, 40fr) var(--_splitter-size) minmax(0px, 20fr) var(--_splitter-size) minmax(0px, 40fr)');
+        // The keys and the pointer stop at the limit, of the pane after the handle too.
+        s.panes[2].maxSize = 150;
+        widths(s, [300, 200, 100, 200]);
+        key(handles(s)[1], 'End');
+        expect(s.panes[2].owner!.lay.get(s.panes[2])!.fr).toBe(0.0001);
+        key(handles(s)[1], 'Home');
+        expect(s.lay.get(s.panes[2])!.fr).toBe(150);
+    });
+
+    it('onResizing tells the sizes at every move of a drag, before onResized and x-model; the keys tell only onResized', async () => {
+        const m = reactive({ sizes: null as readonly (number | string | null)[] | null });
+        let s!: Splitter;
+        const told: string[] = [];
+        page(
+            <Splitter
+                ref={(x: Splitter) => (s = x)}
+                x-model={() => m.sizes}
+                onResizing={e => told.push(`ing ${e.handle}:${e.sizes.join('/')} ${e.byUser} ${e.event!.type} ${m.sizes}`)}
+                onResized={e => told.push(`ed ${e.handle}:${e.sizes.join('/')}`)}
+            >
+                <SplitPane size={300} />
+                <SplitPane minSize={250} />
+                <SplitPane size={100} />
+            </Splitter>
+        );
+        await settle();
+        widths(s, [300, 300, 100]);
+        const [bar] = handles(s);
+        pointer(bar, 'pointerdown', 305, 50);
+        expect(told).toEqual([]);
+        pointer(bar, 'pointermove', 325, 50);
+        pointer(bar, 'pointermove', 400, 50);
+        pointer(bar, 'pointerup', 400, 50);
+        expect(told).toEqual(['ing 0:320/280/100 true pointermove null', 'ing 0:350/250/100 true pointermove null', 'ed 0:350/250/100']);
+        expect(m.sizes).toEqual([350, 250, 100]);
+        told.length = 0;
+        key(bar, 'ArrowLeft');
+        s.sizes = [100, 200, 300];
+        expect(told).toEqual(['ed 0:290/310/100']);
+    });
+
+    it('a pointer taken away ends the drag as letting go does: the panes stay, and the sizes are told', async () => {
+        const m = reactive({ sizes: null as readonly (number | string | null)[] | null });
+        let s!: Splitter;
+        const told: string[] = [];
+        page(
+            <Splitter ref={(x: Splitter) => (s = x)} x-model={() => m.sizes} onResized={e => told.push(e.sizes.join('/'))}>
+                <SplitPane size={300} />
+                <SplitPane />
+            </Splitter>
+        );
+        await settle();
+        widths(s, [300, 400]);
+        const [bar] = handles(s);
+        pointer(bar, 'pointerdown', 305, 50);
+        pointer(bar, 'pointermove', 325, 50);
+        pointer(bar, 'pointercancel', 325, 50);
+        expect(told).toEqual(['320/380']);
+        expect(m.sizes).toEqual([320, 380]);
+    });
+
+    it('a pane takes another size when its own changes, and the size it was given when it is first shown', async () => {
+        let s!: Splitter;
+        page(
+            <Splitter ref={(x: Splitter) => (s = x)}>
+                <SplitPane size={200} visible={false} />
+                <SplitPane />
+                <SplitPane size="50%" />
+            </Splitter>
+        );
+        await settle();
+        s.panes[0].visible = true;
+        expect(tracks(s)).toMatch(/^max\(0px, 200px\) .*50fr.*50fr\)$/);
+        s.panes[1].size = 120;
+        expect(tracks(s)).toMatch(/200px.*max\(0px, 120px\).*50fr\)$/);
+    });
+
+    it('sizes from x-model: a pane out of sight keeps its size, and the panes without pixels of their own still fill the splitter', async () => {
+        const m = reactive({ sizes: null as readonly (number | string | null)[] | null });
+        let s!: Splitter;
+        page(
+            <Splitter ref={(x: Splitter) => (s = x)} x-model={() => m.sizes}>
+                <SplitPane size={200} visible={false} />
+                <SplitPane size="25%" collapsible />
+                <SplitPane size="25%" />
+                <SplitPane size="50%" />
+                <SplitPane size={90} />
+            </Splitter>
+        );
+        await settle();
+        s.collapse(1);
+        // jsdom lays nothing out: the two shares divide 600.
+        widths(s, [0, 0, 200, 400, 90]);
+        key(handles(s)[1], 'ArrowRight');
+        await settle();
+        expect(m.sizes).toEqual([0, 0, 210, 390, 90]);
+        expect(tracks(s)).toMatch(/^0px .*minmax\(0px, 210fr\).*minmax\(0px, 390fr\).*max\(0px, 90px\)$/);
+        // The collapsed pane's quarter, in what the shares count in now; the hidden one's pixels.
+        s.expand(1);
+        expect(tracks(s).startsWith('minmax(0px, 200fr)')).toBe(true);
+        s.panes[0].visible = true;
+        expect(tracks(s).startsWith('max(0px, 200px)')).toBe(true);
+        // A pixel beside a pane without a size stays a pixel.
+        m.sizes = [100, 150, null, null, 80];
+        await settle();
+        expect(tracks(s)).toMatch(/100px.*max\(0px, 150px\).*fr.*fr.*80px/);
+    });
+
     it('disposed with its panes, nothing is drawn again and nothing fails', async () => {
         const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
         const warns = vi.spyOn(console, 'warn').mockImplementation(() => {});

@@ -283,13 +283,16 @@ export class BottomSheet extends OverlayPanel<BottomSheetProps> {
     return this.stopsIn(this.readRoom());
   }
 
-  /** The heights in `room`, the lowest first; none taller than full. */
+  /** The heights in `room`, the lowest first; none taller than full. Of those as tall as each other one stays: the height it is at, else the first. */
   private stopsIn(room: Room): Stop[] {
     const full = Math.max(0, room.height - room.gap);
     const out: Stop[] = [];
+    const now = this.peekProperty<BottomSheetDetent>('detent') ?? this.detents[0];
     for (const detent of this.detents) {
       const px = Math.min(full, Math.max(0, this.heightOf(detent, room, full)));
-      if (!out.some((s) => Math.abs(s.px - px) < 1)) out.push({ detent, px });
+      const same = out.find((s) => Math.abs(s.px - px) < 1);
+      if (!same) out.push({ detent, px });
+      else if (sameDetent(detent, now)) same.detent = detent;
     }
     return out.sort((a, b) => a.px - b.px);
   }

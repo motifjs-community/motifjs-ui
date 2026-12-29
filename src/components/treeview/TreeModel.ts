@@ -85,7 +85,8 @@ export class TreeModel<T> {
   /**
    * Synchronizes the checked keys with the tree and returns the state of each node. With
    * `recursive`, the children of a checked node are checked, and a parent is checked when all its
-   * children are, or mixed when some are.
+   * children are, or mixed when some are. A disabled node is checked only by its own key, and counts for no parent;
+   * with children that can be checked it shows their state, as any parent.
    */
   checkStates(checked: Set<unknown>, recursive: boolean): Map<TreeNode<T>, TreeCheckState> {
     const states = new Map<TreeNode<T>, TreeCheckState>();
@@ -93,11 +94,13 @@ export class TreeModel<T> {
       for (const node of this.walk()) states.set(node, checked.has(node.key) ? 'checked' : 'unchecked');
       return states;
     }
-    const visit = (node: TreeNode<T>, inherited: boolean): TreeCheckState => {
-      const on = inherited || checked.has(node.key);
-      let state: TreeCheckState = on ? 'checked' : 'unchecked';
-      if (node.children?.length) {
-        const below = node.children.map((child) => visit(child, on));
+    /** The state of a node, `null` for one that counts for no parent. */
+    const visit = (node: TreeNode<T>, inherited: boolean): TreeCheckState | null => {
+      const own = checked.has(node.key);
+      const enabled = this.isEnabled(node);
+      let state: TreeCheckState = own || (inherited && enabled) ? 'checked' : 'unchecked';
+      const below = (node.children ?? []).map((child) => visit(child, inherited || own)).filter((s) => s !== null);
+      if (below.length) {
         if (below.every((s) => s === 'checked')) state = 'checked';
         else if (below.every((s) => s === 'unchecked')) state = 'unchecked';
         else state = 'mixed';
@@ -105,20 +108,31 @@ export class TreeModel<T> {
       if (state === 'checked') checked.add(node.key);
       else checked.delete(node.key);
       states.set(node, state);
-      return state;
+      return enabled || below.length ? state : null;
     };
     for (const root of this.roots) visit(root, false);
     return states;
   }
 
-  /** Checks or unchecks a node. With `recursive`, its children change with it and its parents are updated. */
+  /**
+   * Checks or unchecks a node. With `recursive`, its children change with it, except the disabled ones, and its parents
+   * are updated.
+   */
   setChecked(node: TreeNode<T>, on: boolean, checked: Set<unknown>, recursive: boolean): void {
-    const nodes = recursive ? [...this.walk([node])] : [node];
-    for (const n of nodes) {
-      if (on) checked.add(n.key);
-      else checked.delete(n.key);
-    }
+    /** Whether the node changed, or one below it: a disabled one between them follows. */
+    const change = (n: TreeNode<T>): boolean => {
+      let changes = n === node || this.isEnabled(n);
+      if (recursive) for (const child of n.children ?? []) if (change(child)) changes = true;
+      if (changes && on) checked.add(n.key);
+      else if (changes) checked.delete(n.key);
+      return changes;
+    };
+    change(node);
     if (recursive && !on) for (let p = node.parent; p; p = p.parent) checked.delete(p.key);
+  }
+
+  private isEnabled(node: TreeNode<T>): boolean {
+    return this.fields?.enabled?.(node.item) !== false;
   }
 
   private create(item: T, parent: TreeNode<T> | null): TreeNode<T> {

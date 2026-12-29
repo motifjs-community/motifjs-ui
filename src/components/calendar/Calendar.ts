@@ -68,6 +68,9 @@ interface Parts {
  * <Calendar x-model={() => this.form.day} min={new Date()} disabledDates={(d) => d.getDay() === 0} />
  */
 export class Calendar extends Control<HTMLDivElement, CalendarProps> {
+  /** @internal The user chose a date, the one already selected too: a box closes its calendar then. */
+  chosen: ((event: Event) => void) | null = null;
+
   constructor(props?: IBaseProp<CalendarProps>) {
     super('div', props);
     const own = (this.props ?? {}) as CalendarProps;
@@ -79,7 +82,10 @@ export class Calendar extends Control<HTMLDivElement, CalendarProps> {
     const parts = this.parts;
     // A new value, from wherever it comes, shows its month.
     this.observeProperty<Date | null>('value', (value) => {
-      if (value) parts.focused = dayStart(value);
+      if (!value) return;
+      parts.focused = dayStart(value);
+      // The value it starts with is where the Tab stop is, not a move of it.
+      if (!this.isBuilt) parts.lastFocused = +parts.focused;
     });
     for (const name of DRAWN) this.observeProperty(name, () => this.render());
     // The kit's language: the month's names, the first day of the week.
@@ -380,7 +386,15 @@ export class Calendar extends Control<HTMLDivElement, CalendarProps> {
       put(th, 'abbr', long.format(day));
       text(th, short.format(day));
     });
-    if (weeks) grid.rowHeads.forEach((th, row) => text(th, String(isoWeek(addDays(start, row * 7)))));
+    if (weeks) {
+      // The row's Thursday: most of its days are in that ISO week, whatever day the row starts on.
+      const thursday = (4 - firstDay + 7) % 7;
+      const last = new Date(focused.getFullYear(), focused.getMonth() + 1, 0);
+      grid.rowHeads.forEach((th, row) => {
+        const day = addDays(start, row * 7);
+        text(th, !others && day > last ? '' : String(isoWeek(addDays(day, thursday))));
+      });
+    }
     grid.cells.forEach((td, i) => {
       const day = addDays(start, i);
       const outside = day.getMonth() !== focused.getMonth();
@@ -544,8 +558,17 @@ export class Calendar extends Control<HTMLDivElement, CalendarProps> {
       text(today, uiLocale.strings.today);
       today.motif.on('click', (_, e) => {
         const day = dayStart(new Date());
+        // From the months or the years too, today is where a date is selected.
+        const minView = this.peekProperty<CalendarView>('minView') ?? 'month';
+        parts.view = minView;
         this.goTo(day);
-        if (this.canChoose(day)) this.choose(day, e);
+        if (minView === 'month') {
+          if (this.canChoose(day)) this.choose(day, e);
+          return;
+        }
+        // Where a month or a year is selected, today's gives the first day, as its cell does.
+        const first = new Date(day.getFullYear(), day.getMonth(), 1);
+        if (this.canChooseIn(first)) this.choose(first, e);
       });
       parts.today = today;
     } else if (!on && parts.today) {
@@ -594,10 +617,12 @@ export class Calendar extends Control<HTMLDivElement, CalendarProps> {
 
   private choose(date: Date, event: Event): void {
     const previous = this.peekProperty<Date | null>('value') ?? null;
-    if (sameDay(previous, date) && this.parts.view === 'month') return;
-    this.changeProperty('value', date);
-    this.bindings.writeModel(date);
-    this.parts.valueChanged.fire({ value: date, previousValue: previous, byUser: true, source: this, event });
+    if (!sameDay(previous, date) || this.parts.view !== 'month') {
+      this.changeProperty('value', date);
+      this.bindings.writeModel(date);
+      this.parts.valueChanged.fire({ value: date, previousValue: previous, byUser: true, source: this, event });
+    }
+    this.chosen?.(event);
   }
 
   private keyDown(e: KeyboardEvent): void {

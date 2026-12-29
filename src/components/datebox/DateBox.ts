@@ -1,7 +1,7 @@
 import { Emitter, type Bind, type Component, type ComponentBase, type Event as MotifEvent, type IBaseProp } from '@motifx/core';
 import { clearParts, glyphPart, loose, part, removePart } from '../../core/draw-parts';
 import { focusOn, isFocused } from '../../core/focus';
-import { put } from '../../core/part-writes';
+import { mark, put } from '../../core/part-writes';
 import { functionValue } from '../../core/function-value';
 import { uiLocale } from '../../core/ui-locale';
 import type { DateKind } from '../../parts/dates/date-kind';
@@ -36,7 +36,7 @@ const OWN = [
   'showPickerButton',
 ] as const;
 
-const PICKER = ['min', 'max', 'disabledDates', 'locale', 'firstDayOfWeek', 'showWeekNumbers', 'showTodayButton'] as const;
+const PICKER = ['min', 'max', 'disabledDates', 'locale', 'timeStep', 'firstDayOfWeek', 'showWeekNumbers', 'showTodayButton'] as const;
 
 const PARTS = Symbol('mx.datebox');
 
@@ -73,7 +73,10 @@ export class DateBox extends Field<Date | null, DateBoxProps> {
     for (const name of ['type', 'locale', 'showSeconds'] as const) this.observeProperty(name, () => this.renderPattern());
     // The kit's language: the date's pattern and how it is written.
     onLanguage(this, () => this.renderPattern());
-    this.observeProperty<string>('placeholder', (text) => put(this.controlPart, 'placeholder', text || null));
+    this.observeProperty<string>('placeholder', (text) => {
+      put(this.controlPart, 'placeholder', text);
+      mark(this, 'data-placeholder', !!text);
+    });
     this.observeProperty('clearButton', () => this.renderClear());
     this.observeProperty('showPickerButton', () => this.renderToggle());
     this.observeProperty('displayFormat', () => this.renderValue(this.peekValue()));
@@ -235,8 +238,13 @@ export class DateBox extends Field<Date | null, DateBoxProps> {
   }
 
   clear(): void {
-    this.dateParts.unfinished = false;
-    this.commit(null);
+    this.empty();
+  }
+
+  /** Empties the value, and the text of a date not finished yet with it. */
+  private empty(e?: Event): void {
+    this.commit(null, e);
+    if (this.dateParts.unfinished) this.renderValue(this.peekValue());
   }
 
   protected override get controlTag(): string {
@@ -263,7 +271,7 @@ export class DateBox extends Field<Date | null, DateBoxProps> {
 
   protected renderValue(value: Date | null): void {
     const parts = this.dateParts;
-    parts.unfinished = false;
+    this.setUnfinished(false);
     parts.mask.setRaw(value ? dateToDigits(value, parts.pattern) : '');
     this.showDisplayText();
     this.syncPicker();
@@ -332,9 +340,7 @@ export class DateBox extends Field<Date | null, DateBoxProps> {
       } else if (e.key === 'Escape' && this.peekProperty('clearButton') && !this.peekProperty('readOnly') && (this.peekValue() || this.dateParts.unfinished)) {
         e.preventDefault();
         e.stopPropagation();
-        this.dateParts.unfinished = false;
-        this.commit(null, e);
-        this.dateParts.mask.setRaw('');
+        this.empty(e);
       } else if (e.key === 'Enter') {
         this.typed(e);
       }
@@ -345,15 +351,27 @@ export class DateBox extends Field<Date | null, DateBoxProps> {
   private typed(e: Event): void {
     const parts = this.dateParts;
     const digits = parts.mask.raw;
+    const value = this.peekValue();
+    // The text still says the value: what it does not show, such as the seconds, stays.
+    if (value && digits === dateToDigits(value, parts.pattern)) {
+      this.setUnfinished(false);
+      return;
+    }
     if (!digits) {
-      parts.unfinished = false;
+      this.setUnfinished(false);
       this.commit(null, e);
       return;
     }
-    const date = parts.mask.complete ? digitsToDate(digits, parts.pattern, this.peekValue() ?? dayStart(new Date())) : null;
-    parts.unfinished = !date;
+    const date = parts.mask.complete ? digitsToDate(digits, parts.pattern, value ?? dayStart(new Date())) : null;
+    this.setUnfinished(!date);
     if (date) this.commit(date, e);
     else if (parts.unfinished && this.isValid === false) void this.validate();
+  }
+
+  /** The text of a date not finished yet is in the box too: a floating label stays over it, and it can be cleared. */
+  private setUnfinished(on: boolean): void {
+    this.dateParts.unfinished = on;
+    mark(this, 'data-filled', !this.isEmptyValue(this.peekValue()));
   }
 
   /** Not being edited: the value in `displayFormat`. */
@@ -375,7 +393,7 @@ export class DateBox extends Field<Date | null, DateBoxProps> {
     const time = this.peekProperty<DateKind>('type') === 'time';
     if (!parts.toggle) {
       const toggle = part<HTMLButtonElement>(this.area('actions'), 'button', 'mx-field__button mx-date-box__toggle');
-      toggle.attr.add({ type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false' });
+      toggle.attr.add({ type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': String(!!parts.popup?.isOpen) });
       toggle.motif.on('click', () => {
         if (this.dateParts.popup?.isOpen) this.close();
         else this.open();
@@ -388,16 +406,7 @@ export class DateBox extends Field<Date | null, DateBoxProps> {
   }
 
   private renderClear(): void {
-    const parts = this.dateParts;
-    this.showClearButton(
-      !!this.peekProperty('clearButton'),
-      (e) => {
-        parts.unfinished = false;
-        this.commit(null, e);
-        parts.mask.setRaw('');
-      },
-      'mx-date-box__clear',
-    );
+    this.showClearButton(!!this.peekProperty('clearButton'), (e) => this.empty(e), 'mx-date-box__clear');
   }
 
   private createPopup(): Popup {
@@ -429,8 +438,13 @@ export class DateBox extends Field<Date | null, DateBoxProps> {
         const date = kind === 'datetime' && previous ? new Date(day.getFullYear(), day.getMonth(), day.getDate(), previous.getHours(), previous.getMinutes(), previous.getSeconds()) : dayStart(day);
         parts.unfinished = false;
         this.commit(date, e.event);
-        if (kind === 'date') this.close();
       });
+      calendar.chosen = () => {
+        if (!this.editable) return;
+        // The day the value already is: the text of a date not finished yet gives way to it.
+        if (parts.unfinished) this.renderValue(this.peekValue());
+        if (kind === 'date') this.close();
+      };
       popup.controls.add(calendar);
       parts.calendar = calendar;
     }

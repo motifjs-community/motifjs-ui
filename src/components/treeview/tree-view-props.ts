@@ -29,13 +29,16 @@ export interface TreeViewProps<T> extends ControlProps {
   /** The default is `'children'`. */
   childrenField?: Bind<ItemField<T>>;
   /**
-   * For flat items, the key of the parent. The default is `'parentId'`. Setting it, or items with a `parentId`, makes
-   * the list flat.
+   * For flat items, the key of the parent. The default is `'parentId'`. Setting it, or items with a `parentId` where no
+   * `childrenField` is given, makes the list flat.
    */
   parentField?: Bind<ItemField<T>>;
   /** The default is `'icon'`: an image address or a component, a new one for each row (a function field builds it). */
   iconField?: Bind<ItemField<T>>;
-  /** The default is `'enabled'`. With `false` in this field, the row cannot be selected or checked. */
+  /**
+   * The default is `'enabled'`. With `false` in this field, the row cannot be selected or checked, and stays as it
+   * is when its parent or all rows are checked. Code that names it (`check(key)`, `checkedKeys`) still checks it.
+   */
   enabledField?: Bind<ItemField<T>>;
   /** The default is `'expanded'`. A change in this field expands or collapses the row. */
   expandedField?: Bind<ItemField<T>>;
@@ -51,7 +54,10 @@ export interface TreeViewProps<T> extends ControlProps {
   expandedKeys?: Bind<readonly unknown[]>;
   /** Adds a check box to every row. */
   showCheckBoxes?: Bind<boolean>;
-  /** Checking a parent checks its children, and a parent is mixed when only some are checked. The default is `true`. */
+  /**
+   * Checking a parent checks its children, and a parent is mixed when only some are checked. Disabled children stay as
+   * they are and do not count. The default is `true`.
+   */
   checkRecursive?: Bind<boolean>;
   /** The checked keys. `onCheckChanged` reports changes. */
   checkedKeys?: Bind<readonly unknown[]>;

@@ -10,6 +10,18 @@ export default async function ({ page, base, check, axeSource }) {
     check('a handle is a separator with its pane and its share', (await handles.nth(0).getAttribute('role')) === 'separator' && (await handles.nth(0).getAttribute('aria-orientation')) === 'vertical' && (await handles.nth(0).getAttribute('aria-controls')) === (await basic.locator(':scope > .mx-splitter__pane').nth(0).getAttribute('id')) && (await handles.nth(0).getAttribute('aria-label')) === 'Resize');
     check('the Tab order runs pane, handle, pane, handle, pane', (await basic.evaluate(el => Array.from(el.children).map(c => (c.classList.contains('mx-splitter__handle') ? 'h' : 'p')).join(''))) === 'phphp');
 
+    // Far wider, the share stops at its most and the pane without a size takes the rest.
+    const wide = await basic.evaluate(el => {
+        // The page holds it to its column (max-inline-size), so the least size is what widens it.
+        const was = el.style.minInlineSize;
+        el.style.minInlineSize = '2000px';
+        const out = Array.from(el.querySelectorAll(':scope > .mx-splitter__pane')).map(p => Math.round(p.getBoundingClientRect().width));
+        const all = Math.round(el.getBoundingClientRect().width - Array.from(el.querySelectorAll(':scope > .mx-splitter__handle')).reduce((sum, h) => sum + h.getBoundingClientRect().width, 0));
+        el.style.minInlineSize = was;
+        return { out, all };
+    });
+    check('in 2000 px the share stops at its maxSize, 360, and the middle pane takes the rest', wide.out[0] === 220 && wide.out[2] === 360 && Math.abs(wide.out[1] - (wide.all - 580)) <= 4, JSON.stringify(wide));
+
     // A drag moves the handle: the first pane grows, the second shrinks, the third keeps its room.
     await basic.scrollIntoViewIfNeeded();
     const bar = await handles.nth(0).boundingBox();

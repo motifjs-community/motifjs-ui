@@ -11,6 +11,7 @@ import { Field } from '../../parts/field/Field';
 import type { ItemField } from '../../parts/list/item-field';
 import type { OptionChosenEventArgs } from '../../parts/list/option-chosen-event-args';
 import type { OptionParts } from '../../parts/list/option-parts';
+import { groupReader } from '../../parts/list/group-reader';
 import { OptionList } from '../../parts/list/OptionList';
 import { itemOwnValue } from '../../parts/list/item-own-value';
 import { readItemField } from '../../parts/list/read-item-field';
@@ -42,7 +43,7 @@ const OWN = [
 const FUNCTIONS = ['textField', 'valueField', 'normalizeKey', 'iconField', 'groupField', 'enabledField', 'itemTemplate'] as const;
 
 /** Props the drawn rows depend on. */
-const LOOK = ['selectionMode', 'showCheckBoxes', 'selectAll', 'textField', 'iconField', 'groupField', 'enabledField', 'itemTemplate', 'noItemsText'] as const;
+const LOOK = ['selectionMode', 'showCheckBoxes', 'selectAll', 'textField', 'iconField', 'enabledField', 'itemTemplate', 'noItemsText'] as const;
 
 const PARTS = Symbol('mx.listbox');
 
@@ -87,8 +88,15 @@ export class ListBox<T = unknown, V = unknown> extends Field<V | V[] | null, Lis
     const parts = this.listParts;
     parts.items.textOf = (item) => this.itemText(item);
     parts.known.valueOf = (item) => this.itemValue(item);
+    this.observeProperty<ItemField<T> | undefined>('groupField', (field) => (parts.items.groupOf = groupReader(field)));
     this.observeProperty('dataSource', () => this.renderSource());
-    this.observeProperty('searchMode', (mode) => (parts.items.searchMode = mode === 'startswith' ? 'startswith' : 'contains'));
+    this.observeProperty('searchMode', (mode) => {
+      parts.items.searchMode = mode === 'startswith' ? 'startswith' : 'contains';
+      // What was searched in memory is searched again; a data source has its own operator.
+      if (!parts.items.searchText || parts.items.dataSource) return;
+      parts.list.setActive(-1);
+      parts.items.setArray(this.peekProperty<readonly T[]>('items') ?? []);
+    });
     this.observeProperty('searchEnabled', () => this.renderSearch());
     this.observeProperty<number | string | null>('height', (height) => this.renderHeight(height));
     this.observeProperty<ListSelectionMode>('selectionMode', (mode) => put(this, 'data-selection-mode', mode ?? 'single'));
@@ -475,7 +483,7 @@ export class ListBox<T = unknown, V = unknown> extends Field<V | V[] | null, Lis
     const list = parts.list;
     const multiple = this.isMultiple();
     const icon = this.peekProperty<ItemField<T>>('iconField');
-    const group = this.peekProperty<ItemField<T>>('groupField');
+    const group = parts.items.groupOf;
     const withAll = multiple && !!this.peekProperty('selectAll');
     mark(this, 'data-check-boxes', multiple && this.peekProperty('showCheckBoxes') !== false);
     list.multiple = multiple;
@@ -490,8 +498,7 @@ export class ListBox<T = unknown, V = unknown> extends Field<V | V[] | null, Lis
       parts.sourceCount = parts.rows.count;
     } else {
       parts.sourceCount = -1;
-      list.groupOf =
-        group === undefined ? null : (row) => (row === selectAllRow ? undefined : ((readItemField(row as T, group, 'group') as string | undefined) ?? undefined));
+      list.groupOf = group && ((row) => (row === selectAllRow ? undefined : group(row as T)));
       const shown = parts.items.loaded;
       list.setItems(withAll && shown.length ? [selectAllRow, ...shown] : shown);
     }

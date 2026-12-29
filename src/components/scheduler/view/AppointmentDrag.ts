@@ -200,6 +200,16 @@ export class AppointmentDrag<T> {
       e.preventDefault();
       e.stopPropagation();
       this.cancel();
+      // The pointer is still down: letting it go is the end of the drag, not a click.
+      const stops = [
+        onDocument(this.host.root(), 'pointerup', () => {
+          this.endedAt = Date.now();
+          done();
+        }),
+        // Let go where the page hears nothing: the next press is one of its own.
+        onDocument(this.host.root(), 'pointerdown', () => done()),
+      ];
+      const done = () => stops.forEach((stop) => stop());
     } else if ((e.key === 'Control' || e.key === 'Meta') && this.last) {
       this.last.copy = true;
       this.follow();
@@ -304,12 +314,14 @@ export class AppointmentDrag<T> {
     const day = cell.day;
     /** The day of the cell at the clock time of `time`. */
     const at = (time: Date) => zone.date(zone.wall(day) + (zone.wall(time) - zone.wall(zone.dayStart(time))));
+    /** Whether enough is left: a day of an all-day one, the least of a timed one. */
+    const fits = (start: Date, end: Date) => (press.allDay ? end > start : end.getTime() - start.getTime() >= least);
     if (press.mode === 'end') {
       const end = press.allDay ? zone.addDays(day, 1) : at(press.end);
-      return { start: press.start, end: end <= press.start ? (press.allDay ? zone.addDays(zone.dayStart(press.start), 1) : press.end) : end, allDay: press.allDay };
+      return { start: press.start, end: fits(press.start, end) ? end : press.allDay ? zone.addDays(zone.dayStart(press.start), 1) : press.end, allDay: press.allDay };
     }
     const start = press.allDay ? day : at(press.start);
-    return { start: start >= press.end ? press.start : start, end: press.end, allDay: press.allDay };
+    return { start: fits(start, press.end) ? start : press.start, end: press.end, allDay: press.allDay };
   }
 
   /** A time on the snap step from the day's start on the clock (`up`: the step that has it, its end). */

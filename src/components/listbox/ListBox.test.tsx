@@ -238,6 +238,113 @@ describe('ListBox', () => {
     expect(texts(c)).toEqual(['Apple', 'Cherry', 'Pear', 'Melon', 'Grape']);
   });
 
+  it('lists the items of a group together, whatever order they are given in, and keeps the highlight on its item', async () => {
+    const people = [
+      { id: 1, name: 'Ada', team: 'Core' },
+      { id: 2, name: 'Linus', team: 'Tools' },
+      { id: 3, name: 'Grace', team: 'Core' },
+      { id: 4, name: 'Ken', team: 'Tools' },
+      { id: 5, name: 'Gina', team: 'Core' },
+    ];
+    type Person = Partial<(typeof people)[number]>;
+    const c = new ListBox<Person, number>({ items: people, textField: 'name', valueField: 'id', groupField: 'team', selectionMode: 'multiple', selectAll: true, searchEnabled: true });
+    const headers = () => Array.from(c.element.querySelectorAll('.mx-list__header')).map((h) => h.textContent);
+    page(c);
+    await settle();
+    expect(headers()).toEqual(['Core', 'Tools']);
+    expect(texts(c)).toEqual(['Select all', 'Ada', 'Grace', 'Gina', 'Linus', 'Ken']);
+    listOf(c).focus();
+    press(listOf(c), 'End');
+    expect(active(c)).toBe('Ken');
+    press(listOf(c), 'ArrowUp');
+    expect(active(c)).toBe('Linus');
+    // The items given stay as they were.
+    expect(people.map((p) => p.id)).toEqual([1, 2, 3, 4, 5]);
+    c.groupField = undefined as never;
+    await settle();
+    expect(headers()).toEqual([]);
+    expect(texts(c)).toEqual(['Select all', 'Ada', 'Linus', 'Grace', 'Ken', 'Gina']);
+    expect(active(c)).toBe('Linus');
+    c.groupField = (p: Person) => p.name![0];
+    await settle();
+    expect(headers()).toEqual(['A', 'L', 'G', 'K']);
+    expect(texts(c)).toEqual(['Select all', 'Ada', 'Linus', 'Grace', 'Gina', 'Ken']);
+    c.groupField = 'team';
+    c.items = [...people, { id: 6, name: 'Zoe' }, { id: 7, name: 'Lena', team: 'Tools' }, { id: 8, name: 'Eve' }];
+    await settle();
+    expect(texts(c)).toEqual(['Select all', 'Ada', 'Grace', 'Gina', 'Linus', 'Ken', 'Lena', 'Zoe', 'Eve']);
+    // Those of no group are in none.
+    expect(option(c, 'Lena').parentElement!.getAttribute('role')).toBe('group');
+    expect(option(c, 'Zoe').parentElement).toBe(listOf(c));
+    const search = c.searchBox!.inputPart.element;
+    search.value = 'in';
+    search.dispatchEvent(new InputEvent('input', { bubbles: true }));
+    await settle();
+    expect(texts(c)).toEqual(['Select all', 'Gina', 'Linus']);
+  });
+
+  it('matches the start of the text with searchMode, and searches again when it changes', async () => {
+    const s = reactive({ mode: 'startswith' as 'contains' | 'startswith' });
+    let c!: ListBox<string, string>;
+    page(<ListBox ref={(x: ListBox<string, string>) => (c = x)} items={CITIES} searchEnabled searchMode={() => s.mode} />);
+    await settle();
+    const search = c.searchBox!.inputPart.element;
+    search.value = 'an';
+    search.dispatchEvent(new InputEvent('input', { bubbles: true }));
+    await settle();
+    expect(texts(c)).toEqual(['Ankara', 'Antalya']);
+    s.mode = 'contains';
+    await settle();
+    expect(texts(c)).toEqual(['Ankara', 'Antalya', 'İstanbul']);
+    c.searchMode = 'startswith';
+    await settle();
+    expect(texts(c)).toEqual(['Ankara', 'Antalya']);
+  });
+
+  it('leaves the match to the searchOperator of a data source', async () => {
+    const make = (searchOperator?: 'startswith') =>
+      new ListBox<Fruit, number>({
+        dataSource: new data.DataSource<Fruit, number>({ adapter: new data.ArrayAdapter({ data: FRUITS, key: 'id' }), searchFields: ['name'], searchOperator }),
+        textField: 'name',
+        valueField: 'id',
+        searchEnabled: true,
+        searchDelay: 0,
+        searchMode: searchOperator ? 'contains' : 'startswith',
+      });
+    const [all, starts] = [make(), make('startswith')];
+    page(all, starts);
+    await settle(20);
+    for (const c of [all, starts]) {
+      const search = c.searchBox!.inputPart.element;
+      search.value = 'e';
+      search.dispatchEvent(new InputEvent('input', { bubbles: true }));
+    }
+    await settle(20);
+    expect(texts(all)).toEqual(['Apple', 'Cherry', 'Pear', 'Melon', 'Grape']);
+    expect(texts(starts)).toEqual([]);
+  });
+
+  it('takes values equal once normalized as one with normalizeKey, in memory, given later too', async () => {
+    const codes = [{ id: 'A  ', name: 'Alpha' }, { id: 'B  ', name: 'Beta' }, { id: 'C  ', name: 'Gamma' }];
+    const c = new ListBox<(typeof codes)[number], string>({ items: codes, textField: 'name', valueField: 'id', selectionMode: 'multiple', value: ['A', 'B'] });
+    page(c);
+    await settle();
+    expect(selected(c)).toEqual([]);
+    c.normalizeKey = (key: unknown) => (typeof key === 'string' ? key.trimEnd() : key);
+    await settle();
+    expect(selected(c)).toEqual(['Alpha', 'Beta']);
+    expect(c.selectedItems).toEqual(codes.slice(0, 2));
+    // Taken out by its item; "all" adds only the ones not there.
+    click(option(c, 'Alpha'));
+    expect(c.value).toEqual(['B']);
+    await c.selectAllItems();
+    expect(c.value).toEqual(['B', 'A  ', 'C  ']);
+    const numbers = new ListBox<{ id: number; name: string }, unknown>({ items: [{ id: 1, name: 'One' }], textField: 'name', valueField: 'id', value: '1', normalizeKey: String });
+    page(numbers);
+    await settle();
+    expect(selected(numbers)).toEqual(['One']);
+  });
+
   it('draws only the rows in view from a data source in blocks and searches it', async () => {
     const source = new data.DataSource<Row, number>({
       adapter: new data.ArrayAdapter({ data: ROWS, key: 'id' }),

@@ -44,19 +44,19 @@ const PROPS = [
   ['startDayHour / endDayHour', '`Bind<number>`', '0 / 24', 'The hours shown in the day columns.'],
   ['cellDuration', '`Bind<number>`', '30', 'The duration of a cell, in minutes.'],
   ['allDayPanel', '`Bind<boolean>`', '`true`', 'Shows the all-day and multi-day panel above the hours.'],
-  ['allDayLines', '`Bind<number>`', '3', 'The number of lines the all-day panel shows before "+N more".'],
-  ['maxAppointmentsPerCell', "`Bind<number \\| 'auto'>`", "`'auto'`", 'The number of appointments in a month day before "+N more". `auto` shows as many as fit.'],
+  ['allDayLines', '`Bind<number>`', '3', 'The number of lines the all-day panel shows before "+N more". A number in `maxAppointmentsPerCell` takes precedence.'],
+  ['maxAppointmentsPerCell', "`Bind<number \\| 'auto'>`", "`'auto'`", 'The number of appointments in a month day, a timeline row or the all-day panel before "+N more". `auto` shows as many as fit, and `allDayLines` in the all-day panel.'],
   ['overlapMode', "`Bind<'columns' \\| 'cascade'>`", "`'columns'`", 'Shows overlapping appointments side by side, or stacked with a slight offset.'],
   ['isHoliday', '`Bind<(date) => boolean>`', '—', 'Days marked as holidays.'],
   ['showCurrentTime', '`Bind<boolean>`', '`true`', 'Shows a line at the current time.'],
   ['dimPast', '`Bind<boolean>`', '`false`', 'Dims appointments that have ended.'],
-  ['scrollHour', '`Bind<number | null>`', 'Work start', 'The hour the day columns scroll to. By default, this is the work start, or the current time later in the day.'],
+  ['scrollHour', '`Bind<number | null>`', 'Work start', 'The hour the day columns and a timeline of hours scroll to, when shown and when it is set. By default, this is the work start, or the current time later in the day.'],
   ['toolbar', '`Bind<boolean>`', '`true`', 'Shows the toolbar with today, previous, next, the date and the views.'],
   ['locale', '`Bind<string>`', "From the page", 'Dates, times and the week.'],
   ['appointmentTemplate', '`Bind<(context) => Component>`', '—', 'Customizes an appointment\'s content: `{ appointment, start, end, text, time, allDay, view }`.'],
   ['texts', '`Bind<Partial<UiStrings>>`', '—', 'Strings that override `uiLocale`.'],
   ['keys', '`Bind<Partial<SchedulerKeys>>`', 'see Keyboard', 'The key bindings. An empty list disables a binding.'],
-  ['announce', '`Bind<boolean>`', '`true`', 'Announces a new date or view to screen readers.'],
+  ['announce', '`Bind<boolean>`', '`true`', 'Announces to screen readers a new date or view, and what was done: an appointment added, moved or deleted, a failed save, an import.'],
 ];
 
 const EVENTS = [
@@ -167,7 +167,7 @@ import { Scheduler } from '@motifx-community/ui';
               'The time grid is a `grid`, as are the all-day panel and the month, with one Tab stop. Each cell is named by its day and time and has `aria-selected`.',
             ],
             ['Appointments', 'Buttons in their own group after the cells, named by their time, text and day ("continues" when they span days).'],
-            ['Changes', 'A new date or view is announced in a polite live region (`announce`).'],
+            ['Changes', 'A new date or view, and what was done to an appointment, is announced in a polite live region (`announce`).'],
             ['Loading', '`aria-busy` while the data source loads. A failed load is an alert with Retry.'],
           ]}
         />

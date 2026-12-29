@@ -138,6 +138,28 @@ describe('DateBox', () => {
     expect(b.element.querySelector('.mx-calendar__today')).not.toBeNull();
   });
 
+  it('closes on the day it already has too, which replaces a date not finished yet', async () => {
+    const s = reactive({ day: day(2026, 10, 25) as Date | null });
+    let changes = 0;
+    let b!: DateBox;
+    page(<DateBox ref={(x: DateBox) => (b = x)} locale="en-GB" x-model={() => s.day} onValueChanged={(e) => e.byUser && changes++} />);
+    await settle();
+    const text = b.inputPart.element.value;
+    b.open();
+    press(document.activeElement!, 'Enter');
+    expect(popupShown(b)).toBe(false);
+    b.inputPart.element.focus();
+    b.inputPart.element.setSelectionRange(0, text.length);
+    typeKeys(b, '1');
+    press(b.inputPart.element, 'Enter');
+    expect(b.inputPart.element.value).not.toBe(text);
+    b.open();
+    press(document.activeElement!, 'Enter');
+    expect(popupShown(b)).toBe(false);
+    expect(b.inputPart.element.value).toBe(text);
+    expect([s.day, changes]).toEqual([day(2026, 10, 25), 0]);
+  });
+
   it('picks a time from a list, and both with type="datetime"', async () => {
     const s = reactive({ at: new Date(2026, 9, 25, 10, 0) as Date | null });
     let b!: DateBox;
@@ -182,5 +204,82 @@ describe('DateBox', () => {
     expect(b.value).toBeNull();
     b.showPickerButton = false;
     expect(b.element.querySelector('.mx-date-box__toggle')).toBeNull();
+  });
+
+  it('types the seconds with showSeconds, and keeps those it does not show until the time is changed', async () => {
+    const s = reactive({ seconds: false });
+    let b!: DateBox;
+    page(<DateBox ref={(x: DateBox) => (b = x)} locale="tr-TR" type="time" showSeconds={() => s.seconds} value={new Date(2026, 0, 1, 10, 20, 30)} />);
+    await settle();
+    const el = b.inputPart.element;
+    expect(el.value).toBe('10:20');
+    el.focus();
+    press(el, 'Enter');
+    expect(b.value).toEqual(new Date(2026, 0, 1, 10, 20, 30));
+    s.seconds = true;
+    await settle();
+    expect(el.value).toBe('10:20:30');
+    el.select();
+    typeKeys(b, '112233');
+    expect(b.value).toEqual(new Date(2026, 0, 1, 11, 22, 33));
+    b.showSeconds = false;
+    el.select();
+    typeKeys(b, '1122');
+    expect(b.value).toEqual(new Date(2026, 0, 1, 11, 22, 33));
+    el.select();
+    typeKeys(b, '1123');
+    expect(b.value).toEqual(new Date(2026, 0, 1, 11, 23, 0));
+  });
+
+  it('hands the first day of the week, the week numbers and the Today button to its calendar, open or not', async () => {
+    const s = reactive({ first: 0 as number | null, weeks: true });
+    let b!: DateBox;
+    page(<DateBox ref={(x: DateBox) => (b = x)} locale="en-GB" firstDayOfWeek={() => s.first} showWeekNumbers={() => s.weeks} value={day(2026, 10, 25)} />);
+    await settle();
+    b.open();
+    const heads = () => Array.from(b.element.querySelectorAll('.mx-calendar thead th')).map((th) => th.getAttribute('abbr'));
+    expect(heads()).toEqual([null, 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']);
+    expect(b.element.querySelector('.mx-calendar__today')).toBeNull();
+    s.first = null;
+    s.weeks = false;
+    b.showTodayButton = true;
+    await settle();
+    expect(heads()[0]).toBe('Monday');
+    b.element.querySelector<HTMLButtonElement>('.mx-calendar__today')!.click();
+    expect(b.value!.toDateString()).toBe(new Date().toDateString());
+    expect(popupShown(b)).toBe(false);
+  });
+
+  it('offers a time every timeStep minutes', async () => {
+    const s = reactive({ step: 90 });
+    let b!: DateBox;
+    page(<DateBox ref={(x: DateBox) => (b = x)} locale="en-GB" type="time" timeStep={() => s.step} />);
+    await settle();
+    b.open();
+    await settle();
+    const times = () => Array.from(b.element.querySelectorAll('[role="option"]')).map((o) => o.textContent);
+    expect(times().slice(0, 3)).toEqual(['00:00', '01:30', '03:00']);
+    s.step = 60;
+    await settle();
+    expect(times().length).toBe(24);
+  });
+
+  it('keeps a floating label up while a placeholder or a date not finished yet is in the box, and clears that date', async () => {
+    const b = new DateBox({ locale: 'tr-TR', labelMode: 'floating', placeholder: 'When', clearButton: true });
+    page(b);
+    await settle();
+    expect(b.element.hasAttribute('data-placeholder')).toBe(true);
+    b.placeholder = '';
+    expect(b.element.hasAttribute('data-placeholder')).toBe(false);
+    const el = b.inputPart.element;
+    const empties = [() => b.clear(), () => press(el, 'Escape'), () => b.element.querySelector<HTMLButtonElement>('.mx-date-box__clear')!.click()];
+    for (const empty of empties) {
+      el.focus();
+      typeKeys(b, '2510');
+      expect(b.element.hasAttribute('data-filled')).toBe(true);
+      empty();
+      el.blur();
+      expect([b.unfinished, b.element.hasAttribute('data-filled'), el.value]).toEqual([false, false, '']);
+    }
   });
 });

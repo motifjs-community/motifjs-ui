@@ -220,6 +220,67 @@ describe('Drawer', () => {
     expect(drawer.isOpen).toBe(true);
   });
 
+  it('edgeSize is how far from its edge that swipe may start, on either side; 24 by default', async () => {
+    const s = reactive({ edge: undefined as number | undefined, side: 'left' as 'left' | 'right' });
+    const box = room();
+    const drawer = sized(new Drawer({ container: box, edgeSwipe: true, side: () => s.side, edgeSize: () => s.edge! }));
+    page(drawer);
+    await settle();
+    let at = 1000;
+    /** A long, slow swipe inward from `inset` pixels inside the edge. */
+    const opens = async (inset: number) => {
+      const [x, way] = s.side === 'left' ? [inset, 1] : [400 - inset, -1];
+      at += 2000;
+      touch(box.element, 'touchstart', x, 300, at);
+      touch(box.element, 'touchmove', x + 40 * way, 300, at + 200);
+      touch(box.element, 'touchmove', x + 220 * way, 300, at + 800);
+      touch(box.element, 'touchend', x + 220 * way, 300, at + 1100);
+      await whenMeasured(drawer);
+      const open = drawer.isOpen;
+      drawer.close();
+      return open;
+    };
+    expect([await opens(24), await opens(25)]).toEqual([true, false]);
+    s.side = 'right';
+    await settle();
+    expect([await opens(24), await opens(25)]).toEqual([true, false]);
+    s.edge = 80;
+    await settle();
+    expect([await opens(80), await opens(81)]).toEqual([true, false]);
+    drawer.edgeSize = 10;
+    expect([await opens(10), await opens(11)]).toEqual([true, false]);
+  });
+
+  it('flickSpeed is how fast a finger opens or closes it however short the way; slower, half the way decides', async () => {
+    const s = reactive({ flick: undefined as number | undefined });
+    const box = room();
+    const drawer = sized(new Drawer({ container: box, edgeSwipe: true, flickSpeed: () => s.flick! }));
+    page(drawer);
+    await settle();
+    let at = 1000;
+    /** A swipe of 60 pixels at `speed`, inward from the edge or back toward it. Returns whether it is open after. */
+    const swipe = async (speed: number, inward: boolean) => {
+      at += 2000;
+      const [el, x, way] = inward ? [box.element, 5, 1] : [drawer.panelPart.element, 200, -1];
+      touch(el, 'touchstart', x, 300, at);
+      for (let i = 1; i <= 6; i++) touch(el, 'touchmove', x + 10 * i * way, 300, at + Math.round((10 * i) / speed));
+      touch(el, 'touchend', x + 60 * way, 300, at + Math.round(60 / speed));
+      await whenMeasured(drawer);
+      return drawer.isOpen;
+    };
+    expect(await swipe(0.3, true)).toBe(false);
+    expect(await swipe(0.5, true)).toBe(true);
+    expect(await swipe(0.3, false)).toBe(true);
+    expect(await swipe(0.5, false)).toBe(false);
+    s.flick = 1;
+    await settle();
+    expect(await swipe(0.5, true)).toBe(false);
+    expect(await swipe(2, true)).toBe(true);
+    expect(await swipe(0.5, false)).toBe(true);
+    drawer.flickSpeed = 0.2;
+    expect(await swipe(0.3, false)).toBe(false);
+  });
+
   it('lets onOpening refuse a swipe from the edge', async () => {
     const box = room();
     const drawer = sized(new Drawer({ container: box, edgeSwipe: true, onOpening: (e) => (e.cancel = true) }));

@@ -88,6 +88,8 @@ export class Chart<T = any> extends Control<HTMLDivElement, ChartProps<T>> {
     area: Component<HTMLDivElement>;
     surface: Component<HTMLDivElement>;
     message: Component<HTMLDivElement>;
+    /** Says a load failed where the plot cannot: over the values from before, and over the table. */
+    notice: Component<HTMLDivElement>;
     status: Component<HTMLDivElement>;
     plot: PlotView;
     cartesian: ChartPlot;
@@ -144,6 +146,8 @@ export class Chart<T = any> extends Control<HTMLDivElement, ChartProps<T>> {
             onclick: () => this.resetZoom()
         });
         this.tools.controls.add(this.resetButton, this.modeButton);
+
+        this.notice = part<HTMLDivElement>(this, 'div', 'mx-chart__message mx-chart__notice');
 
         this.area = part<HTMLDivElement>(this, 'div', 'mx-chart__area-box');
         this.surface = part<HTMLDivElement>(this.area, 'div', 'mx-chart__plot');
@@ -551,10 +555,13 @@ export class Chart<T = any> extends Control<HTMLDivElement, ChartProps<T>> {
         mark(this, 'data-loading', busy);
         put(this, 'aria-busy', busy ? 'true' : null);
         const failed = source?.status === 'error';
-        const words = failed ? uiLocale.strings.chartFailed : model.any || busy ? '' : this.emptyText || uiLocale.strings.chartEmpty;
+        const noticed = failed && (model.any || table);
+        const words = noticed ? '' : failed ? uiLocale.strings.chartFailed : model.any || busy ? '' : this.emptyText || uiLocale.strings.chartEmpty;
         text(this.message, words);
         mark(this, 'data-empty', !model.any && !busy);
         kept(this.message, !!words);
+        text(this.notice, noticed ? uiLocale.strings.chartFailed : '');
+        kept(this.notice, noticed);
 
         const surface = this.surface;
         put(surface, 'aria-label', uiLocale.text('chartPlot', { name }));

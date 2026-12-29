@@ -113,7 +113,7 @@ const EVENTS = [
     ['onColumnChecked', '`{ node, column, checked, byUser }`', 'Occurs after the box of a column of a table was ticked or cleared, by the user or by `setColumnChecked`.'],
     ['onEdgeReshaping', '`{ edge, cancel }`', 'Occurs when the user starts to move, add or remove a point of a connection’s line. Set `cancel` to keep the line as it is.'],
     ['onEdgeReshaped', '`{ edge, previous }`', 'Occurs after the user moved, added or removed points of a connection’s line. `previous` holds the points it had before.'],
-    ['onPasting', '`{ nodes, edges, cancel }`', 'Occurs before copies are added by a paste or a duplicate. They are new objects with new ids; change their fields, such as an id of the app’s own, or set `cancel`.'],
+    ['onPasting', '`{ nodes, edges, cancel }`', 'Occurs before copies are added by a paste or a duplicate. They are new objects with new ids; change their fields, such as an id of the app’s own (the connections and the groups of a node follow its new id), or set `cancel`.'],
     ['onPasted', '`{ nodes, edges }`', 'Occurs after copies were added to `nodes` and `edges`. They are the selection.'],
     ['onHistoryChanged', '`{ reason, change, canUndo, canRedo }`', "Occurs whenever the history changes. `reason` is `'add'`, `'undo'`, `'redo'` or `'clear'`. After an undo or a redo, `nodes`, `edges` and their objects already match the diagram, so this is the event to save the diagram on."],
     ['onNodeClick', '`{ node, event, byKeyboard, at, cancel }`', 'Occurs when the user clicks a node; a press selects it before the click, so `cancel` has nothing to keep. Not after a drag, and not from the ports, the resize handles or the text editor. `at` is where it was on the page, in pixels.'],

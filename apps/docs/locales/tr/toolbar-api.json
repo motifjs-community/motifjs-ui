@@ -38,6 +38,6 @@
   "What the user changed, as `onCustomized` reported it, to restore.": "Kullanıcının değiştirdikleri; geri yüklemek için, `onCustomized`'ın bildirdiği biçimde.",
   "The app’s commands": "Uygulamanın komutları",
   "The menu of a right-click offers the customizer when `customizable` is on.": "`customizable` açıkken sağ tık menüsü özelleştirme penceresini sunar.",
-  "The customizer has a Keyboard page ([ShortcutEditor](/shortcuteditor)).": "Özelleştirme penceresinde bir Klavye sayfası bulunur ([ShortcutEditor](/shortcuteditor)).",
+  "The customizer has a Keyboard page ([ShortcutEditor](/shortcuteditor)). Left out when no shortcut can be changed.": "Özelleştirme penceresinde bir Klavye sayfası bulunur ([ShortcutEditor](/shortcuteditor)). Değiştirilebilen kısayol yoksa yer almaz.",
   "Shape": "Biçim"
 }

@@ -3,6 +3,10 @@ import { data } from '@motifx-community/data';
 import { afterEach, describe, expect, it } from 'vitest';
 import { mount } from '../../../tests/helpers';
 import { parseICalendar } from '../../parts/icalendar/parse-icalendar';
+import type { ICalendarExportedEventArgs } from './icalendar-exported-event-args';
+import type { ICalendarExportingEventArgs } from './icalendar-exporting-event-args';
+import type { ICalendarImportedEventArgs } from './icalendar-imported-event-args';
+import type { ICalendarImportingEventArgs } from './icalendar-importing-event-args';
 import { Scheduler } from './Scheduler';
 
 interface Booking {
@@ -178,5 +182,47 @@ describe('Scheduler: iCalendar', () => {
     expect(source.rows.map((r) => r.text)).toEqual(['From a file']);
     t.onICalendarImporting((e) => (e.cancel = true));
     expect(await t.importICalendar(text)).toBeNull();
+  });
+
+  it('tells what was written once it is, and what became of each event of a file; canceled, neither', async () => {
+    const seen: string[] = [];
+    const names = (list: readonly Partial<Booking>[]) => list.map((b) => b.text).join('+');
+    const written: string[] = [];
+    let refuse = false;
+    const list = reactive([
+      { id: 'a@x', text: 'Known', startDate: new Date(Date.UTC(2026, 9, 28, 9)), endDate: new Date(Date.UTC(2026, 9, 28, 10)) },
+      { id: 'b@x', text: 'Other', startDate: new Date(Date.UTC(2026, 9, 29, 9)), endDate: new Date(Date.UTC(2026, 9, 29, 10)) },
+    ] as Booking[]);
+    const s = make({
+      appointments: list,
+      onAppointmentAdding: (e: { appointment: Partial<Booking>; cancel?: boolean }) => (e.cancel = e.appointment.text === 'Refused'),
+      onICalendarExporting: (e: ICalendarExportingEventArgs<Booking>) => {
+        e.appointments = e.appointments.filter((b) => b.text !== 'Other');
+        e.cancel = refuse;
+      },
+      onICalendarExported: (e: ICalendarExportedEventArgs<Booking>) => {
+        written.push(e.text);
+        seen.push(`exported ${names(e.appointments)} ${e.source === s}`);
+      },
+      onICalendarImporting: (e: ICalendarImportingEventArgs<Booking>) => {
+        e.appointments = e.appointments.filter((b) => b.text !== 'Filtered');
+        e.cancel = refuse;
+      },
+      onICalendarImported: (e: ICalendarImportedEventArgs<Booking>) =>
+        seen.push(`imported +${names(e.added)} ~${names(e.updated)} !${names(e.failed)} of ${list.length} ${e.source === s}`),
+    });
+    await tick();
+    const text = s.exportICalendar();
+    expect(written).toEqual([text]);
+    const event = (uid: string, summary: string) => ['BEGIN:VEVENT', `UID:${uid}`, 'DTSTART:20261028T110000Z', 'DTEND:20261028T120000Z', `SUMMARY:${summary}`, 'END:VEVENT'];
+    const file = ['BEGIN:VCALENDAR', ...event('a@x', 'Known, later'), ...event('n@x', 'New'), ...event('r@x', 'Refused'), ...event('f@x', 'Filtered'), 'END:VCALENDAR'].join('\r\n');
+    const result = (await s.importICalendar(file))!;
+    expect(seen).toEqual(['exported Known true', 'imported +New ~Known, later !Refused of 3 true']);
+    expect([result.added.length, result.updated.length, result.failed.length]).toEqual([1, 1, 1]);
+    expect(result.updated[0]).toBe(list[0]);
+    refuse = true;
+    expect(s.exportICalendar()).toBeNull();
+    expect(await s.importICalendar(file)).toBeNull();
+    expect(seen).toHaveLength(2);
   });
 });

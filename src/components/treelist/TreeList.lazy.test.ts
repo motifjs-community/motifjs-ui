@@ -97,6 +97,42 @@ describe('TreeList on demand', () => {
     await list.dispose();
   });
 
+  it('asks hasChildrenField whether a row has an arrow before its rows load', async () => {
+    const asked: number[] = [];
+    const folders = [
+      { id: 1, parentId: null, name: 'Many', count: 2 },
+      { id: 2, parentId: null, name: 'None', count: 0 },
+    ];
+    const list = make({
+      rows: folders as Item[],
+      hasChildrenField: (row) => (row as unknown as { count: number }).count > 0,
+      loadChildren: async (row) => {
+        asked.push(row.id);
+        return [{ id: 10, name: 'Below', count: 0 }, { id: 11, name: 'Deeper', count: 1 }] as unknown as Item[];
+      },
+    });
+    await settle();
+    expect(list.getNode(1)!.hasChildren).toBe(true);
+    expect(list.getNode(2)!.hasChildren).toBe(false);
+    expect(rowOf(list, 'Many').getAttribute('aria-expanded')).toBe('false');
+    expect(rowOf(list, 'None').hasAttribute('aria-expanded')).toBe(false);
+    expect(list.expandRow(2)).toBe(false);
+    list.expandRow(1);
+    await settle();
+    expect(asked).toEqual([1]);
+    expect(names(list)).toEqual(['Many', 'Below', 'Deeper', 'None']);
+    expect(rowOf(list, 'Below').hasAttribute('aria-expanded')).toBe(false);
+    expect(rowOf(list, 'Deeper').getAttribute('aria-expanded')).toBe('false');
+    await list.dispose();
+
+    const source = new data.DataSource<Item, number>({ adapter: new data.ArrayAdapter({ data: [{ id: 1, name: 'Yes', branch: true }, { id: 2, name: 'No', branch: false }] as unknown as Item[], key: 'id' }), loadMode: 'blocks' });
+    const remote = make({ dataSource: source, hasChildrenField: 'branch' });
+    await settle();
+    expect(rowOf(remote, 'Yes').getAttribute('aria-expanded')).toBe('false');
+    expect(rowOf(remote, 'No').hasAttribute('aria-expanded')).toBe(false);
+    await remote.dispose();
+  });
+
   it('marks a row whose rows failed to load, says so, and tries again when it opens again', async () => {
     const errors: unknown[] = [];
     let fail = true;

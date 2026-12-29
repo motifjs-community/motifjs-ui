@@ -9751,6 +9751,20 @@
     "value": "0.5rem"
   },
   {
+    "name": "chip-group.line-chip.chip.focus.glow",
+    "cssVar": "--mx-chip-group-line-chip-chip-focus-glow",
+    "type": "shadow",
+    "ref": "focus.ring.halo-inset",
+    "value": "inset 0px 0px 0px 3px rgb(255 255 255 / 0.7)"
+  },
+  {
+    "name": "chip-group.line-chip.chip.focus.outline-offset",
+    "cssVar": "--mx-chip-group-line-chip-chip-focus-outline-offset",
+    "type": "dimension",
+    "ref": null,
+    "value": "calc(2px * -1)"
+  },
+  {
     "name": "chip.variant",
     "cssVar": "--mx-chip-variant",
     "type": "keyword",

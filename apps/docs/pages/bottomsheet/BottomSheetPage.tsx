@@ -23,6 +23,7 @@ const PROPS = [
   ['dragContent', '`Bind<boolean>`', '`true`', 'Lets a finger on the content drag the sheet when the content cannot scroll in that direction: down from its top, or up while the sheet is not at its tallest.'],
   ['swipeToClose', '`Bind<boolean>`', '`true`', 'Closes the sheet when it is dragged or flicked below its lowest height.'],
   ['flickSpeed', '`Bind<number>`', '`0.4`', 'The speed at which a flick moves to the next height, in pixels per millisecond.'],
+  ['topGap', '`Bind<number | string | null>`', '`null`', 'The space above it at full height, in pixels or as a CSS length. `0` fills the screen, with square top corners.'],
   ['closeOnEscape, closeOnScrim', '`Bind<boolean>`', '`true`', 'Closes the sheet on Escape and on a click on the scrim.'],
   ['closeOnBack', '`Bind<boolean>`', '`true`', "Closes the sheet with the browser's back action (the Android back button or back gesture). It adds one history entry while open and removes it when closed another way, so no entry is left behind."],
   ['focusOnOpen', '`Bind<boolean>`', 'When modal', 'Moves focus in on open: to `[autofocus]`, the first field, the first control, or the panel.'],

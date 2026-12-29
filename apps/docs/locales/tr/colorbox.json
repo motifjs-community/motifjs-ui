@@ -40,5 +40,6 @@
   "Shows a button that picks a color from the screen, in browsers that support EyeDropper.": "EyeDropper destekleyen tarayıcılarda ekrandan renk alan bir button gösterir.",
   "Occurs when the color changes (`value`), either through user input or programmatically (`byUser`).": "Renk, kullanıcı girişiyle ya da programmatic olarak değiştiğinde tetiklenir (`value`, `byUser`).",
   "Parses `#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`, `rgb(…)` and `rgba(…)`.": "`#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`, `rgb(…)` ve `rgba(…)` biçimlerini ayrıştırır.",
-  "Returns `#rrggbb`, or `#rrggbbaa` when the color is not opaque.": "`#rrggbb` döndürür; renk opak değilse `#rrggbbaa`."
+  "Returns `#rrggbb`, or `#rrggbbaa` when the color is not opaque.": "`#rrggbb` döndürür; renk opak değilse `#rrggbbaa`.",
+  "Occurs when a preset color is clicked, also when it is the color already shown.": "Hazır renklerden birine tıklanınca tetiklenir; zaten gösterilen renk olsa da."
 }

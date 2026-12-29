@@ -79,6 +79,8 @@ interface Session {
   windowStart: TabRect | null;
   /** The managers whose targets were told where the pointer is. */
   followed: Set<TabDocumentManager>;
+  /** What ends keeping the marks of the managers it can reach in the viewport. */
+  stopFixed: (() => void)[];
   modifiers: { ctrlKey: boolean; altKey: boolean; shiftKey: boolean; metaKey: boolean };
 }
 
@@ -188,6 +190,7 @@ export class TabDrag {
       modifiers: { ctrlKey: false, altKey: false, shiftKey: false, metaKey: false },
       windowStart: w ? { ...w.rect } : null,
       followed: new Set(),
+      stopFixed: m.dragPeers().map((peer) => peer.followFixed()),
     };
     m.dragStarted(subject);
     if (dragged) mark(dragged, 'data-dragging', true);
@@ -241,6 +244,7 @@ export class TabDrag {
     clearTimeout(s.hover?.timer);
     s.asked?.();
     s.stopEdge?.();
+    for (const stop of s.stopFixed) stop();
     this.ghost.hide();
     if (s.shownIn && s.shownSpace) s.shownIn.marksIn(s.shownSpace).hide();
     for (const peer of s.followed) for (const t of peer.dropTargets) t.follow?.(null, s.subject);

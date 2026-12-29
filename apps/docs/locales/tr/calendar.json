@@ -18,7 +18,7 @@
   "Days outside these limits cannot be selected, and the arrow keys stop there.": "Bu sınırların dışındaki günler seçilemez; ok tuşları da sınırda durur.",
   "Days that cannot be selected.": "Seçilemeyen günler.",
   "Sets the month and day names and the first day of the week.": "Ay ve gün adlarını, bir de haftanın ilk gününü belirler.",
-  "Shows ISO week numbers before each week.": "Her haftanın önünde ISO hafta numarasını gösterir.",
+  "Shows ISO week numbers before each week. Where the week does not start on Monday, it is the week most of the days are in.": "Her haftanın önünde ISO hafta numarasını gösterir. Hafta pazartesi başlamıyorsa günlerin çoğunun içinde olduğu haftanın numarasıdır.",
   "Shows days from the previous and next months.": "Önceki ve sonraki ayların günlerini de gösterir.",
   "Shows a Today button below the grid.": "Grid'in altında bir Bugün button'ı gösterir.",
   "The current view. The title zooms out, and a selection zooms in.": "Geçerli view. Başlık uzaklaştırır, seçim yakınlaştırır.",
@@ -26,5 +26,9 @@
   "The day with the Tab stop, whose month is on screen.": "Tab stop'u taşıyan gün; onun ayı ekrandadır.",
   "Shows the month of a date.": "Bir tarihin ayını gösterir.",
   "Indicates whether a day can be selected.": "Bir günün seçilip seçilemeyeceğini söyler.",
-  "Sets focus on the day with the Tab stop.": "Focus'u, Tab stop'u taşıyan güne verir."
+  "Sets focus on the day with the Tab stop.": "Focus'u, Tab stop'u taşıyan güne verir.",
+  "A range drawn over the days: its ends and the days between. The value is still one day.": "Günlerin üzerine çizilen aralık: uçları ve aradaki günler. Value yine tek gündür.",
+  "Occurs when the selected date changes, by the user or programmatically (`byUser`).": "Seçili tarih değişince tetiklenir; kullanıcıdan ya da koddan (`byUser`).",
+  "Occurs when the pointer moves over a day, or leaves the days (`null`).": "Pointer bir günün üzerine gelince ya da günlerden ayrılınca (`null`) tetiklenir.",
+  "Occurs when the Tab stop moves to another date. Its month or year is the one on screen.": "Tab durağı başka bir tarihe geçince tetiklenir. Ekrandaki ay ya da yıl onunkidir."
 }

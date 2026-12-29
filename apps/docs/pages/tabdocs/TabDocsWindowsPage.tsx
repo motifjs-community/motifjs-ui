@@ -33,7 +33,7 @@ const LIMITS = [
 const PROPS = [
   ['allowNewWindow', '`Bind<boolean>`', '`true`', 'Allows documents, groups and floating windows to move into new windows. A document\'s own `allowNewWindow` takes precedence.'],
   ['newWindowUrl', '`Bind<string>`', '`\'about:blank\'`', 'The page a new window opens, on the page\'s own origin (an empty page of the application). The move waits for it to load.'],
-  ['newWindowTitle', '`Bind<string | ((doc, window) => string)>`', '`\'{title} – {page}\'`', 'The window\'s title. `{title}` is the title of the active document and `{page}` is the page title, and it stays up to date.'],
+  ['newWindowTitle', '`Bind<string | ((doc, window) => string)>`', '`\'{title} – {page}\'`', 'The window\'s title. `{title}` is the title of the active document and `{page}` is the page title. It follows the active document; a new page title shows with the next change. A function gets `null` for `doc` while the window has no documents.'],
   ['newWindowSize', '`Bind<{ width, height } | null>`', '`null`', 'The initial size of a new window. `null` uses the size of what moves into it.'],
   ['newWindowFallback', "`Bind<'float' | 'none'>`", "`'float'`", 'What happens when the browser does not open a window: a floating window in the page, or nothing.'],
   ['newWindowCloseAction', "`Bind<'back' | 'close'>`", "`'back'`", 'Whether a new window\'s documents return to the main window (into their original group) or close when it closes. `onWindowClosing` can change this each time.'],

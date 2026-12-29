@@ -209,6 +209,43 @@ describe('Chart', () => {
         expect($$(chart, '.mx-chart__tooltip-row')[0]).toBe(rows[0]);
     });
 
+    it('follows the pointer with a line across lines and areas, unless the crosshair is off', async () => {
+        const s = reactive({ crosshair: undefined as boolean | undefined });
+        const LINE = [{ type: 'line', yField: 'a' }] as const;
+        const chart = make({ series: [...LINE], crosshair: (() => s.crosshair) as () => boolean });
+        const cross = (c: Chart) => $(c, '.mx-chart__crosshair').getAttribute('d');
+        const point = (c: Chart, at: number) => $(c, '.mx-chart__plot').dispatchEvent(new PointerEvent('pointermove', { clientX: c.plot.order[at].at, clientY: 60, bubbles: true }));
+        expect(cross(chart)).toBeNull();
+        point(chart, 1);
+        const second = cross(chart);
+        expect(second).toMatch(/^M[\d.]+ [\d.]+v[\d.]+$/);
+        point(chart, 2);
+        expect(cross(chart)).toMatch(/v/);
+        expect(cross(chart)).not.toBe(second);
+        $(chart, '.mx-chart__plot').dispatchEvent(new PointerEvent('pointerleave'));
+        expect(cross(chart)).toBeNull();
+        // Off, the values under the pointer still show.
+        s.crosshair = false;
+        await settle();
+        point(chart, 1);
+        expect(cross(chart)).toBeNull();
+        expect($$(chart, '.mx-chart__active-dot')).toHaveLength(1);
+        chart.crosshair = true;
+        await settle();
+        point(chart, 1);
+        expect(cross(chart)).toBe(second);
+        // Bars have none: the bar under the pointer is marked.
+        const bars = make();
+        point(bars, 1);
+        expect(cross(bars)).toBeNull();
+    });
+
+    it('lays the crosshair across a chart on its side', () => {
+        const chart = make({ series: [{ type: 'area', yField: 'a' }], horizontal: true });
+        $(chart, '.mx-chart__plot').dispatchEvent(new PointerEvent('pointermove', { clientX: 100, clientY: chart.plot.order[1].at, bubbles: true }));
+        expect($(chart, '.mx-chart__crosshair').getAttribute('d')).toMatch(/^M[\d.]+ [\d.]+h[\d.]+$/);
+    });
+
     it('writes names from data as text', () => {
         const chart = make({ series: [{ yField: 'a', name: '<img src=x onerror=alert(1)>' }] });
         key($(chart, '.mx-chart__plot'), 'ArrowRight');
@@ -329,6 +366,60 @@ describe('Chart', () => {
         await source.load();
         await settle();
         expect(chart.model?.categories).toHaveLength(3);
+    });
+
+    it('tells each load that fails, once, and says so in the plot until one succeeds', async () => {
+        class Server extends data.ArrayAdapter<(typeof ROWS)[number], string> {
+            down = true;
+            override load(options: Parameters<data.ArrayAdapter<(typeof ROWS)[number], string>['load']>[0]) {
+                return this.down ? Promise.reject(new Error('down')) : super.load(options);
+            }
+        }
+        const adapter = new Server({ data: ROWS, key: 'month' });
+        const source = new data.DataSource({ adapter });
+        const failed = vi.fn();
+        const chart = make({ data: undefined, dataSource: source, onDataError: failed });
+        await vi.waitFor(() => expect(failed).toHaveBeenCalledTimes(1));
+        expect(failed).toHaveBeenCalledWith({ error: source.error, source: chart });
+        await settle();
+        const message = () => $(chart, '.mx-chart__message')?.textContent ?? '';
+        expect(message()).toBe(uiLocale.strings.chartFailed);
+        // Drawn again, the same failure is not told again; another load that fails is.
+        chart.refresh();
+        await settle();
+        expect(failed).toHaveBeenCalledTimes(1);
+        await source.reload();
+        expect(failed).toHaveBeenCalledTimes(2);
+        adapter.down = false;
+        await source.reload();
+        await settle();
+        expect(failed).toHaveBeenCalledTimes(2);
+        expect(message()).toBe('');
+    });
+
+    it('says that a load failed above the values from before, in the plot and in the table', async () => {
+        class Server extends data.ArrayAdapter<(typeof ROWS)[number], string> {
+            down = false;
+            override load(options: Parameters<data.ArrayAdapter<(typeof ROWS)[number], string>['load']>[0]) {
+                return this.down ? Promise.reject(new Error('down')) : super.load(options);
+            }
+        }
+        const adapter = new Server({ data: ROWS, key: 'month' });
+        const source = new data.DataSource({ adapter });
+        const chart = make({ data: undefined, dataSource: source });
+        await vi.waitFor(() => expect(source.status).toBe('ready'));
+        adapter.down = true;
+        await source.reload();
+        await settle();
+        const said = () => [$(chart, '.mx-chart__notice')?.textContent ?? '', $(chart, '.mx-chart__plot > .mx-chart__message')?.textContent ?? ''];
+        expect(said()).toEqual([uiLocale.strings.chartFailed, '']);
+        chart.mode = 'table';
+        await settle();
+        expect(said()[0]).toBe(uiLocale.strings.chartFailed);
+        adapter.down = false;
+        await source.reload();
+        await settle();
+        expect(said()).toEqual(['', '']);
     });
 
     it('stops listening to a source when it goes', async () => {

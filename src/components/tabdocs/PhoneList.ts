@@ -399,7 +399,7 @@ export class PhoneList {
       e.preventDefault();
       // A finger's long press: the lift and its drop handle it.
       if (this.gesture || this.dragged) return;
-      untracked(() => this.manager.openDocumentSheet(doc, doc.group!, e.button !== 2 && e.clientX === 0 && e.clientY === 0, this.rows.get(doc)?.open ?? null));
+      untracked(() => this.manager.openDocumentMenu(doc, doc.group!, e.button !== 2 && e.clientX === 0 && e.clientY === 0, this.rows.get(doc)?.open ?? null, this.sheet.contentPart));
     });
     // The touchmove listener is there before a finger lands: only then can a swipe or a drag keep the list still.
     s.motif.on('touchstart:passive', (_, e: TouchEvent | undefined) => e && this.touchStart(e));
@@ -465,11 +465,11 @@ export class PhoneList {
         void this.closeDocument(doc);
         break;
       case 'ContextMenu':
-        if (doc.group) this.manager.openDocumentSheet(doc, doc.group, true, row.open);
+        if (doc.group) this.manager.openDocumentMenu(doc, doc.group, true, row.open, this.sheet.contentPart);
         break;
       case 'F10':
         if (!e.shiftKey) return;
-        if (doc.group) this.manager.openDocumentSheet(doc, doc.group, true, row.open);
+        if (doc.group) this.manager.openDocumentMenu(doc, doc.group, true, row.open, this.sheet.contentPart);
         break;
       default:
         return;
@@ -513,7 +513,7 @@ export class PhoneList {
     if (!this.manager.mayMoveFromList(gesture.doc)) {
       // A document that may not move: the long press opens its commands.
       this.endGesture();
-      if (gesture.doc.group) this.manager.openDocumentSheet(gesture.doc, gesture.doc.group, false, gesture.row.open);
+      if (gesture.doc.group) this.manager.openDocumentMenu(gesture.doc, gesture.doc.group, false, gesture.row.open, this.sheet.contentPart);
       return;
     }
     gesture.mode = 'drag';
@@ -643,7 +643,7 @@ export class PhoneList {
     if (canceled || !moved) {
       if (from && moved) placeBefore(from.list, row, from.next);
       this.render();
-      if (!canceled && g.doc.group) this.manager.openDocumentSheet(g.doc, g.doc.group, false, g.row.open);
+      if (!canceled && g.doc.group) this.manager.openDocumentMenu(g.doc, g.doc.group, false, g.row.open, this.sheet.contentPart);
       return;
     }
     const list = row.parent;

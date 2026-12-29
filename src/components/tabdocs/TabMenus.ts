@@ -1,5 +1,6 @@
 import { untracked, type ComponentBase } from '@motifx/core';
 import { focusOn } from '../../core/focus';
+import { isRtl, rectOf, type Point } from '../../core/measure';
 import type { MenuItem } from '../../parts/menu/menu-item';
 import { ActionSheet } from '../actionsheet/ActionSheet';
 import { ContextMenu } from '../contextmenu/ContextMenu';
@@ -68,6 +69,8 @@ export class TabMenus {
   private readonly others = new Set<ContextMenu>();
   /** The action sheet a phone shows a document's commands in (from its title, or its row in the list). */
   private sheet: ActionSheet | null = null;
+  /** The menu of the phone's list, in its sheet: it goes with it. */
+  private sheetMenu: ContextMenu | null = null;
   /** What a menu opened by `openAt` is for: an opening made by code has no event that tells. */
   private given: Pick<TabDragSubject, 'document' | 'group'> | null = null;
 
@@ -85,21 +88,24 @@ export class TabMenus {
     };
   }
 
-  /** Opens the menu of a tab's document, or of a group's strip without one, at a point: a long press let go where it started. */
-  openAt(subject: Pick<TabDragSubject, 'document' | 'group'>, x: number, y: number, source: ComponentBase): boolean {
+  /**
+   * Opens the menu of a tab's document, or of a group's strip without one, at a point (a long press let go where it
+   * started), or from the keys (`null`) at `source`.
+   */
+  openAt(subject: Pick<TabDragSubject, 'document' | 'group'>, at: Point | null, source: ComponentBase, menu = this.menu): boolean {
     this.given = subject;
     try {
-      return this.menu.open({ x, y }, source);
+      return menu.open(at ?? source, source);
     } finally {
       this.given = null;
     }
   }
 
-  private create(target: ContextMenuTarget): ContextMenu {
+  private create(target: ContextMenuTarget | null, host: ComponentBase = this.manager): ContextMenu {
     // A sheet on a phone, a sheet for a finger on a tablet, a menu on a desktop (or as `menuPresentation` says).
     const menu = new ContextMenu({ target, presentation: () => this.manager.menuPresentationNow });
     menu.onOpening((e) => untracked(() => this.opening(e, menu)));
-    this.manager.controls.add(menu);
+    host.controls.add(menu);
     return menu;
   }
 
@@ -189,8 +195,20 @@ export class TabMenus {
     );
   }
 
+  /**
+   * A document's commands from the phone's title or a row of its list (`source`): a sheet, unless `menuPresentation`
+   * says otherwise. What is outside an open `sheet` takes no press: a menu opened from a row is in it.
+   */
+  openFrom(doc: TabDocument, group: TabGroup, byKeyboard: boolean, source: ComponentBase | null, sheet?: ComponentBase): boolean {
+    if (!source || this.manager.menuPresentationNow === 'sheet') return this.openSheet(doc, group, byKeyboard, source);
+    if (sheet && (!this.sheetMenu || this.sheetMenu.isDisposed)) this.sheetMenu = this.create(null, sheet);
+    const box = rectOf(source);
+    const at = byKeyboard ? null : { x: isRtl(source) ? box.right : box.left, y: box.bottom };
+    return this.openAt({ document: doc, group }, at, source, sheet ? this.sheetMenu! : this.menu);
+  }
+
   /** A document's commands in an action sheet, asking `onContextMenuOpening` first as a tab's menu does. */
-  openSheet(doc: TabDocument, group: TabGroup, byKeyboard: boolean, returnFocus: ComponentBase | null): boolean {
+  private openSheet(doc: TabDocument, group: TabGroup, byKeyboard: boolean, returnFocus: ComponentBase | null): boolean {
     const m = this.manager;
     if (!m.contextMenu) return false;
     const args: TabContextMenuEventArgs = { document: doc, group, items: this.forTab(doc, group), byKeyboard, cancel: false, source: m };

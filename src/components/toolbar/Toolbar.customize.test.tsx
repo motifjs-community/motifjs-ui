@@ -1,4 +1,4 @@
-import { Component } from '@motifx/core';
+import { Component, reactive } from '@motifx/core';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { mountHost, tick } from '../../../tests/helpers';
 import { whenMeasured } from '../../core/measure';
@@ -227,6 +227,33 @@ describe('Toolbar customization', () => {
     rightClick(buttonOf(bar, 'Save'));
     await settle();
     expect(commands().map(label)).toEqual(['Pin']);
+  });
+
+  it('customizerKeyboard puts the keyboard page of the app’s shortcuts in the customizer, or leaves it out', async () => {
+    removers.push(appCommands.add({ key: 'print', text: '&Print', shortcut: 'Ctrl+P', run: () => {} }));
+    const s = reactive({ keyboard: true });
+    let bar!: Toolbar;
+    page(<Toolbar ref={(b: Toolbar) => (bar = b)} label="Format" items={items()} customizable customizerKeyboard={() => s.keyboard} />);
+    await settle();
+    const pages = async () => {
+      bar.openCustomizer();
+      await settle();
+      const names = Array.from(document.querySelectorAll('.mx-customizer__pages .mx-tabs__tab')).map((el) => el.textContent);
+      await customizerGone();
+      return names;
+    };
+    const customizerGone = async () => {
+      document.querySelector('dialog[open]')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+      await settle();
+    };
+    const all = await pages();
+    expect(all).toContain('Keyboard');
+    s.keyboard = false;
+    await settle();
+    expect(await pages()).toEqual(all.filter((name) => name !== 'Keyboard'));
+    bar.customizerKeyboard = true;
+    await settle();
+    expect(await pages()).toEqual(all);
   });
 
   it('opens a customizer for a flat list: separators instead of groups, what a button shows, and commands added after the selection', async () => {

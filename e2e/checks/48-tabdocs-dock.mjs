@@ -106,6 +106,27 @@ export default async function ({ page, base, check, speed, axeSource, box }) {
   await page.keyboard.press('Escape');
   await page.mouse.up();
 
+  // Inside a moved box, which holds the fixed parts instead of the viewport: the guides stand around the group's middle
+  // as before, and a window is seen where the pointer let it go.
+  await m.evaluate((el) => (el.closest('section').style.transform = 'translate(40px, 30px)'));
+  await still(m);
+  const movedPanels = await box(m.locator('.mx-tabdocs__group').first().locator('.mx-tabdocs__panels'));
+  const middle = centre(movedPanels);
+  await drag(await grab(tabOf(m, 'app.ts')), middle, { hold: true });
+  shown = await guides();
+  const [toLeft, toRight, toUp, toDown] = ['left', 'right', 'up', 'down'].map((side) => shown[`cross:${side}`]);
+  check('in a moved box the guides stand around the middle of the group', !!toLeft && Math.abs((toLeft.x + toRight.x) / 2 - middle.x) <= 1.5 && Math.abs((toUp.y + toDown.y) / 2 - middle.y) <= 1.5, JSON.stringify({ middle, toLeft, toUp }));
+  // Away from the manager and its guides: it floats there.
+  const manager = await box(m);
+  const away = { x: manager.x + 120, y: Math.max(20, manager.y - 60) };
+  await page.mouse.move(away.x, away.y, { steps: 8 });
+  await page.waitForTimeout(180);
+  await page.mouse.up();
+  const floated = m.locator('.mx-tabdocs__window');
+  await floated.waitFor({ timeout: 2000 }).catch(() => {});
+  const seen = (await floated.count()) ? await still(floated) : null;
+  check('…and a window let go outside is under the pointer', !!seen && away.x >= seen.x - 1 && away.x <= seen.x + seen.width + 1 && away.y >= seen.y - 1 && away.y <= seen.y + 60, JSON.stringify({ away, seen }));
+
   // Each guide of the cross over the documents' group, each one from a fresh page.
   for (const side of ['left', 'right', 'up', 'down']) {
     m = await open();

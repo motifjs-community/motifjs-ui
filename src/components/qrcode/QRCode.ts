@@ -36,6 +36,8 @@ export class QRCode extends Control<HTMLDivElement, QRCodeProps> {
     matrix: QrMatrix | null = null;
     image: CodeImage | null = null;
     invalid = false;
+    /** Every property is there: the text is encoded once with all of them, so a text that is too long is told once. */
+    ready = false;
 
     constructor(props?: IBaseProp<QRCodeProps>) {
         super('div', props);
@@ -59,6 +61,7 @@ export class QRCode extends Control<HTMLDivElement, QRCodeProps> {
         this.observeProperty('label', () => this.drawName());
         onLanguage(this, () => this.drawName());
         this.motif.setDisposable(() => this.encodeFailed.dispose());
+        this.ready = true;
         this.render();
     }
 
@@ -141,6 +144,7 @@ export class QRCode extends Control<HTMLDivElement, QRCodeProps> {
     }
 
     render(): void {
+        if (!this.ready) return;
         const text = this.value;
         let matrix: QrMatrix | null = null;
         let failed = false;

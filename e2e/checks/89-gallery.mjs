@@ -92,6 +92,10 @@ export default async function ({ page, base, check, axeSource }) {
     await page.waitForTimeout(450);
     check('the keys stop when the last pane is in view', (await current(wide)) === 4 && (await wide.locator('.mx-gallery__nav[data-direction="next"]').getAttribute('aria-disabled')) === 'true');
 
+    // A finger is kept from scrolling sideways only where it drags the slides.
+    const touch = await page.evaluate(() => ['.mx-gallery[data-swipe]', '.ga-plans'].map(s => getComputedStyle(document.querySelector(`${s} > .mx-gallery__viewport`)).touchAction));
+    check('a finger scrolls what is around a gallery that is not dragged', touch.join('/') === 'pan-y/auto', touch.join('/'));
+
     // Any content: a press on the pane is told, the button in it is its own.
     const plans = page.locator('.ga-plans');
     await plans.scrollIntoViewIfNeeded();

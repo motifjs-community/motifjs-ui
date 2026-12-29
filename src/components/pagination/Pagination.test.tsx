@@ -1,6 +1,6 @@
 import { Component, reactive } from '@motifx/core';
 import { afterEach, describe, expect, it } from 'vitest';
-import { mountHost, tick } from '../../../tests/helpers';
+import { mountHost, settled, tick } from '../../../tests/helpers';
 import { enStrings, uiLocale } from '../../core/ui-locale';
 import { Pagination } from './Pagination';
 
@@ -113,5 +113,69 @@ describe('Pagination', () => {
     expect(p.element.textContent).toContain('of 1,200');
     await uiLocale.use('tr');
     expect(p.element.textContent).toContain('1.200');
+  });
+
+  it('fills infoText with the page, the pages and the items in the kit language, and leaves what it does not know', async () => {
+    const s = reactive({ text: '{page} / {count}, {total} orders {other}' });
+    const p = new Pagination({ mode: 'full', total: 12000, page: 1100, infoText: () => s.text });
+    page(p);
+    await settle();
+    const info = () => p.element.querySelector('.mx-pagination__info')?.textContent;
+    expect(info()).toBe('1,100 / 1,200, 12,000 orders {other}');
+    p.page = 1101;
+    await uiLocale.use('tr');
+    expect(info()).toBe('1.101 / 1.200, 12.000 orders {other}');
+    await uiLocale.use('en');
+    s.text = '';
+    await settle();
+    expect(info()).toBe('Page 1,101 of 1,200 (12,000 items)');
+  });
+
+  it('shows `neighbors` pages on each side, and as many buttons near an end', async () => {
+    const s = reactive({ n: 0 });
+    const p = new Pagination({ mode: 'full', pageCount: 20, page: 10, neighbors: () => s.n });
+    page(p);
+    await settle();
+    expect(pageTexts(p)).toEqual(['1', '…', '10', '…', '20']);
+    s.n = 2;
+    await settle();
+    expect(pageTexts(p)).toEqual(['1', '…', '8', '9', '10', '11', '12', '…', '20']);
+    p.page = 1;
+    await settle();
+    expect(pageTexts(p)).toEqual(['1', '2', '3', '4', '5', '6', '…', '20']);
+  });
+
+  it('comes back from the compact look when what it shows got short enough for the same room', async () => {
+    const s = reactive({ text: 'x'.repeat(80) });
+    const p = new Pagination({ total: 1000, page: 5, infoText: () => s.text });
+    const host = page(p);
+    // jsdom lays nothing out: a letter of the text is 10 pixels wide, the rest 300.
+    Object.defineProperty(host.element, 'clientWidth', { configurable: true, get: () => 600 });
+    Object.defineProperty(p.element, 'scrollWidth', { configurable: true, get: () => 300 + (p.element.querySelector('.mx-pagination__info')?.textContent?.length ?? 0) * 10 });
+    p.element.getClientRects = () => [new DOMRect(0, 0, 600, 30)] as unknown as DOMRectList;
+    await settled();
+    expect(p.compact).toBe(true);
+    s.text = '{page} / {count}';
+    await settled();
+    expect(p.compact).toBe(false);
+    p.infoText = 'y'.repeat(40);
+    await settled();
+    expect(p.compact).toBe(true);
+    p.showInfo = false;
+    await settled();
+    expect(p.compact).toBe(false);
+    p.showInfo = true;
+    await settled();
+    expect(p.compact).toBe(true);
+    // Its page box is being typed in: it stays where it is, whatever else changes.
+    const box = p.element.querySelector<HTMLInputElement>('.mx-pagination__number input')!;
+    box.focus();
+    p.infoText = '';
+    await settled();
+    expect([p.compact, document.activeElement === box]).toEqual([true, true]);
+    box.blur();
+    p.total = 900;
+    await settled();
+    expect(p.compact).toBe(false);
   });
 });

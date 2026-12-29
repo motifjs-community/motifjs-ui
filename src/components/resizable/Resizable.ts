@@ -6,7 +6,6 @@ import { onLanguage } from "../../core/on-language";
 import { css, kept, mark, put, text } from "../../core/part-writes";
 import { uiLocale } from "../../core/ui-locale";
 import { followPointer } from "../../parts/window/follow-pointer";
-import { resizeBox } from "../../parts/window/resize-box";
 import { resizeFrame } from "../../parts/window/resize-frame";
 import type { WindowBox } from "../../parts/window/window-box";
 import type { ResizeEventArgs } from "./resize-event-args";
@@ -231,7 +230,7 @@ export class Resizable extends Control<HTMLDivElement, ResizableProps> {
         const room = area ? boxOf(area) : null;
         return {
             box: { x, y, w: own.offsetWidth, h: own.offsetHeight },
-            room: room ? { w: room.clientWidth, h: room.clientHeight } : { w: Number.POSITIVE_INFINITY, h: Number.POSITIVE_INFINITY },
+            room: room ? { w: room.clientWidth, h: room.clientHeight } : null,
             positioned,
             rtl: own.rtl,
         };
@@ -250,30 +249,29 @@ export class Resizable extends Control<HTMLDivElement, ResizableProps> {
     // The box the pointer asks for: within the limits and the room, and keeping its shape when told.
     next(edge: ResizeEdge, from: ResizeStart, dx: number, dy: number): WindowBox {
         const { minW, minH, maxW, maxH } = this.limits();
+        const { room } = from;
         const start = from.box;
         const side = this.physical(edge, from.rtl);
-        const box = resizeBox(side, start, dx, dy, { w: minW, h: minH }, from.room);
-        box.w = Math.min(box.w, maxW);
-        box.h = Math.min(box.h, maxH);
+        // A positioned box keeps the edge across from the one dragged; one in the flow stays where its line starts.
+        const left = from.positioned ? side.includes('start') : from.rtl;
+        const up = from.positioned && side.includes('top');
+        // The most it may get: its maximum, and the room its area leaves on the side it grows to.
+        const mostW = Math.min(maxW, room ? (left ? start.x + start.w : room.w - start.x) : Number.POSITIVE_INFINITY);
+        const mostH = Math.min(maxH, room ? (up ? start.y + start.h : room.h - start.y) : Number.POSITIVE_INFINITY);
+        const across = side.includes('start') ? -dx : side.includes('end') ? dx : null;
+        const down = side.includes('top') ? -dy : side.includes('bottom') ? dy : null;
+        let w = across === null ? Math.min(start.w, maxW) : Math.min(Math.max(start.w + across, minW), mostW);
+        let h = down === null ? Math.min(start.h, maxH) : Math.min(Math.max(start.h + down, minH), mostH);
         if (this.keepAspectRatio && start.h > 0 && start.w > 0) {
-            const ratio = start.w / start.h;
-            const corner = edge.includes('-');
-            const byWidth = corner ? Math.abs(box.w - start.w) / start.w >= Math.abs(box.h - start.h) / start.h : edge === 'start' || edge === 'end';
-            if (byWidth) box.h = Math.min(Math.max(box.w / ratio, minH), maxH);
-            else box.w = Math.min(Math.max(box.h * ratio, minW), maxW);
-            if (byWidth) box.w = box.h * ratio;
-            else box.h = box.w / ratio;
+            const wide = w / start.w;
+            const tall = h / start.h;
+            // The side that changed more leads; both stay within what they may get.
+            const scale = Math.abs(wide - 1) >= Math.abs(tall - 1) ? wide : tall;
+            const by = Math.min(Math.max(scale, minW / start.w, minH / start.h), mostW / start.w, mostH / start.h);
+            w = start.w * by;
+            h = start.h * by;
         }
-        if (from.positioned) {
-            if (side.includes('start')) box.x = start.x + start.w - box.w;
-            if (side.includes('top')) box.y = start.y + start.h - box.h;
-        } else {
-            box.x = start.x;
-            box.y = start.y;
-        }
-        box.w = Math.round(box.w);
-        box.h = Math.round(box.h);
-        return box;
+        return { x: left && from.positioned ? start.x + start.w - w : start.x, y: up ? start.y + start.h - h : start.y, w: Math.round(w), h: Math.round(h) };
     }
 
     applyBox(box: WindowBox, positioned: boolean): void {
@@ -303,17 +301,17 @@ export class Resizable extends Control<HTMLDivElement, ResizableProps> {
         put(this, 'data-edge', edge);
         if (handle) mark(handle, 'data-active', true);
         let drawn = from.box;
-        followPointer(on, e, (dx, dy) => {
+        followPointer(on, e, (dx, dy, ev) => {
             const box = this.next(edge, from, dx, dy);
             drawn = box;
             this.applyBox(box, from.positioned);
-            this.resizing.fire(this.args(edge, box, e));
-        }, () => {
+            this.resizing.fire(this.args(edge, box, ev));
+        }, ev => {
             mark(this, 'data-resizing', false);
             holdText(this, false);
             put(this, 'data-edge', null);
             if (handle) mark(handle, 'data-active', false);
-            this.finish(edge, e);
+            this.finish(edge, ev);
         }, () => this.frameOf(from, drawn));
     }
 

@@ -11,7 +11,7 @@ const PROPS = [
   ['customization', '`Bind<ToolbarCustomization | null>`', '`null`', 'What the user changed, as `onCustomized` reported it, to restore.'],
   ['commands', '`Bind<readonly ToolbarItem[]>`', 'The app’s commands', 'The commands the user can add, each with a `key`.'],
   ['customizer', '`Bind<boolean>`', '`true`', 'The menu of a right-click offers the customizer when `customizable` is on.'],
-  ['customizerKeyboard', '`Bind<boolean>`', '`true`', 'The customizer has a Keyboard page ([ShortcutEditor](/shortcuteditor)).'],
+  ['customizerKeyboard', '`Bind<boolean>`', '`true`', 'The customizer has a Keyboard page ([ShortcutEditor](/shortcuteditor)). Left out when no shortcut can be changed.'],
   ['acceptCommands', '`Bind<boolean>`', '`true`', 'A customizable toolbar takes commands sent from the menus of the page.'],
   ['enabled / disabled, visible, tabStop, tabIndex', 'see Control', '', '`enabled={false}` disables every control inside.'],
 ];

@@ -3,6 +3,14 @@
     "$description": "Chip group: chips in a row that wraps; none, one or several of them selected.",
     "$selector": ".mx-chip-group",
     "$layout": ".mx-chip-group",
+    "$places": {
+      "line-chip": {
+        "$description": "A chip in a group on one line, which scrolls: the focus ring lies inside the chip, where the box does not cut it.",
+        "selector": ".mx-chip-group[data-wrap='false'] > .mx-chip",
+        "part": "chip",
+        "tokens": ["chip.focus.glow", "chip.focus.outline-offset"]
+      }
+    },
     "gap": { "$type": "dimension", "$description": "The space between chips, across and along." }
   }
 }
