@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- Icons: `print`, `zoom-in`, `hand`, `bookmark` and `pages`, each with a helper in `core/glyphs` (`printMark`,
+  `zoomInMark`, `handMark`, `bookmarkMark`, `pagesMark`), and `zoomOutMark` for the `zoom-out` that was there.
+
 ### Fixed
 
 - `Grid`: a child whose `columnSpan` is more than the columns there are (a grid of one column on a phone) takes the

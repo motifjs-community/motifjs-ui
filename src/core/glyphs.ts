@@ -177,3 +177,20 @@ export const parameterMark = (): Component<HTMLSpanElement> => glyph('parameter'
 
 /** ƒx: a formula. */
 export const functionMark = (): Component<HTMLSpanElement> => glyph('function');
+
+export const printMark = (): Component<HTMLSpanElement> => glyph('print');
+
+/** A magnifier with a plus: closer. */
+export const zoomInMark = (): Component<HTMLSpanElement> => glyph('zoom-in');
+
+/** A magnifier with a minus: farther. */
+export const zoomOutMark = (): Component<HTMLSpanElement> => glyph('zoom-out');
+
+/** An open hand: take hold of the page and drag it to scroll. */
+export const handMark = (): Component<HTMLSpanElement> => glyph('hand');
+
+/** A ribbon: a marked place, a document's outline. */
+export const bookmarkMark = (): Component<HTMLSpanElement> => glyph('bookmark');
+
+/** Two small pages with their numbers: thumbnails (`copy` is one sheet over another). */
+export const pagesMark = (): Component<HTMLSpanElement> => glyph('pages');
