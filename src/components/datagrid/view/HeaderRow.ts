@@ -130,7 +130,7 @@ export class HeaderRow<T> extends Component<HTMLDivElement> {
     const desired: ComponentBase[] = [];
     visible.forEach((field, i) => {
       if (!drawn.has(field)) return;
-      if (!this.cells.has(field)) this.addColumn(field);
+      if (!this.cells.has(field)) this.makeHeader(field);
       const cell = this.cells.get(field);
       if (!cell) return;
       desired.push(cell);
@@ -207,13 +207,18 @@ export class HeaderRow<T> extends Component<HTMLDivElement> {
   /** A column added at run time gets its header (placed by the next `arrange`). */
   addColumn(field: string) {
     if (this.cells.has(field) || !this.indicator || !this.grid.columnWindow.has(field)) return;
+    // Before the drop indicator.
+    this.controls.insert(this.controls.items.indexOf(this.indicator), this.makeHeader(field));
+  }
+
+  /** A column's header with what it shows now, not placed yet. */
+  private makeHeader(field: string): ComponentBase {
     const col = this.grid.columns.get(field);
     const cell = this.cell(col);
-    // Before the drop indicator.
-    this.controls.insert(this.controls.items.indexOf(this.indicator), cell);
     const title = col.headerCell ? this.titleParts.get(field) : undefined;
     if (title) this.ownTitle(col, title);
     untracked(() => (field === SELECT_FIELD ? this.drawSelect() : this.drawCell(field)));
+    return cell;
   }
 
   /** A column removed loses its header, and its own header content. */

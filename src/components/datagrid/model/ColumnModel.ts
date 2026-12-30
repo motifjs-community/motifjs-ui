@@ -275,9 +275,7 @@ export class ColumnModel<T> {
 
   /** Whether `feature` is on for at least one visible column. */
   canAny(feature: keyof ColumnFeatures): boolean {
-    let any = false;
-    for (const f of this.visible()) any = this.can(f, feature) || any;
-    return any;
+    return this.visible().some((f) => this.can(f, feature));
   }
 
   /** Whether a cell can be edited in `row`: the column's own value or row function, else the grid's setting (columns with a `value` reader only when they say so). */

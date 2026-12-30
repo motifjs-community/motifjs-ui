@@ -184,8 +184,11 @@ export default async function ({ page, base, check, speed, axeSource }) {
         const times = [];
         const drawing = [];
         let texts = 0;
+        // The cells there as the drawing starts: near the side edge the columns scroll, and the cells of one that comes in
+        // are written.
+        const there = new Set(vp.querySelectorAll('.mx-data-grid__row:not([hidden]) > .mx-data-grid__cell'));
         const watch = new MutationObserver((list) => {
-          for (const m of list) if (m.type === 'characterData' || (m.type === 'childList' && m.target.classList?.contains('mx-data-grid__cell'))) texts++;
+          for (const m of list) if ((m.type === 'characterData' || m.type === 'childList') && there.has((m.target.nodeType === 3 ? m.target.parentElement : m.target)?.closest('.mx-data-grid__cell'))) texts++;
         });
         let last = 0;
         let start = 0;

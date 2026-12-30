@@ -170,6 +170,74 @@ describe('DataGrid virtual columns', () => {
     expect(sheet.columns).toHaveLength(COLUMNS + 1);
   });
 
+  it('hands the cells of the columns out of view to the ones that come in: a row makes no more than it shows', async () => {
+    const { grid, scrollTo } = make({ settings: { columnRenderingMode: 'virtual', rowStatus: false, filterRow: true, searchPanel: true, cellSelection: 'multiple' } });
+    await settle();
+    const filterRow = (grid as any).filterRow;
+    const row = (grid as any).body.rowAt(0);
+    grid.filters = { c2: { value: '1.2' }, c19: { op: 'startswith', value: '1' } } as any;
+    grid.searchText = '1.2';
+    await settle();
+    const filterCell = (field: string) => grid.element.querySelector<HTMLElement>(`.mx-data-grid__row--filter > [data-field="${field}"]`)!;
+    const was = [...filterRow.filterCells.values()];
+    for (const at of [1000, 2000, 3200, 1500, 0, 2000]) {
+      await scrollTo(at);
+      const shown = rowFields(grid) as string[];
+      // Every cell shows its own column: the text, the search marks, the filter and the names.
+      for (const field of shown) {
+        const cell = firstRow(grid).querySelector<HTMLElement>(`[data-field="${field}"]`)!;
+        const text = field === 'id' ? firstRow(grid).querySelector('[data-field="id"]')!.textContent! : `1.${field.slice(1)}`;
+        expect(cell.textContent).toBe(text);
+        expect(cell.querySelectorAll('mark').length).toBe(text.includes('1.2') ? 1 : 0);
+        if (field === 'id') continue;
+        const input = filterCell(field).querySelector('input')!;
+        expect(input.value).toBe(field === 'c2' ? '1.2' : field === 'c19' ? '1' : '');
+        expect(filterCell(field).querySelector('.mx-data-grid__condition')!.getAttribute('aria-label')).toContain(`Column ${field.slice(1)} `);
+      }
+      expect(new Set(shown).size).toBe(shown.length);
+      expect(filterCell(shown[3]).parentElement!.children.length).toBe(shown.length);
+      // At most 13 columns and the id are in view at once.
+      expect([...row.cellParts.keys()].filter((field) => fields.includes(field)).length).toBeLessThanOrEqual(13);
+      expect(filterRow.filterCells.size).toBeLessThanOrEqual(14);
+    }
+    expect([...filterRow.filterCells.values()].filter((cell) => was.includes(cell)).length).toBe(was.length);
+  });
+
+  it('keeps the cells an app draws in or is told of for their own columns', async () => {
+    const own = makeColumns().map((c) => ('field' in c && c.field === 'c1' ? { ...c, cell: () => 'mine', filterEditor: () => null } : c)) as GridColumnItem<Row>[];
+    const { grid, scrollTo } = make({ columns: own, settings: { columnRenderingMode: 'virtual', rowStatus: false, filterRow: true } });
+    await settle();
+    const mine = firstRow(grid).querySelector('[data-field="c1"]');
+    await scrollTo(2000);
+    expect(firstRow(grid).textContent).not.toContain('mine');
+    await scrollTo(0);
+    expect(firstRow(grid).querySelector('[data-field="c1"]')).toBe(mine);
+    expect(mine!.textContent).toBe('mine');
+  });
+
+  it('Tab in the filter row goes to the next column’s editor, though it is out of view', async () => {
+    const { grid, scrollTo } = make({ settings: { columnRenderingMode: 'virtual', rowStatus: false, filterRow: true } });
+    await settle();
+    const fieldOfFocus = () => (document.activeElement?.closest('[data-field]') as HTMLElement | null)?.dataset.field;
+    const inputOf = (field: string) => grid.element.querySelector<HTMLInputElement>(`.mx-data-grid__row--filter > [data-field="${field}"] input`)!;
+    inputOf('c3').focus();
+    await settle();
+    await scrollTo(2000);
+    expect(fieldOfFocus()).toBe('c3');
+    key(document.activeElement!, 'Tab');
+    await settle();
+    expect([fieldOfFocus(), document.activeElement!.tagName]).toEqual(['c4', 'INPUT']);
+    key(document.activeElement!, 'Tab', { shiftKey: true });
+    await settle();
+    expect(fieldOfFocus()).toBe('c3');
+    // On and on, past the columns that had cells.
+    for (let i = 0; i < 20; i++) {
+      key(document.activeElement!, 'Tab');
+      await settle();
+    }
+    expect([fieldOfFocus(), document.activeElement!.tagName]).toEqual(['c23', 'INPUT']);
+  });
+
   it('draws only the cells that come into view, and a cell out of view as things are when it comes back', async () => {
     const prepared: string[] = [];
     const { grid, scrollTo } = make({

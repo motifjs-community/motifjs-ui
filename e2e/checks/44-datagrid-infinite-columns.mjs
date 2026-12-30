@@ -172,6 +172,27 @@ export default async function ({ page, base, check, speed, axeSource }) {
   }, cols);
   check('datagrid virtual columns: each drawn cell sits under its header, aria-colindex stays the column\'s own', lined.bad.length === 0 && lined.heads < 30 && lined.bands >= 1 && lined.index === '72', JSON.stringify(lined));
 
+  // Tab in the filter row goes to the next column's editor, though the rows were scrolled far from it meanwhile; the
+  // editors are those of the columns that went out of view, handed on.
+  await cvp.evaluate((el) => (el.scrollLeft = 0));
+  await framesDrawn(page);
+  await page.locator(`${cols} .mx-data-grid__row--filter [data-field="s3"] input`).click();
+  await cvp.evaluate((el) => (el.scrollLeft = 9000));
+  await framesDrawn(page);
+  const editors = await page.locator(`${cols} .mx-data-grid__row--filter input`).count();
+  await page.keyboard.press('Tab');
+  await framesDrawn(page);
+  const tabbed = await page.evaluate((g) => {
+    const r = document.activeElement.getBoundingClientRect();
+    const v = document.querySelector(`${g} .mx-data-grid__viewport`).getBoundingClientRect();
+    return { field: document.activeElement.closest('[data-field]')?.dataset.field, tag: document.activeElement.tagName, inView: r.left >= v.left && r.right <= v.right };
+  }, cols);
+  check(
+    'datagrid virtual columns: Tab in the filter row goes to the next column, out of view, and shows it; one editor a column drawn',
+    tabbed.field === 's4' && tabbed.tag === 'INPUT' && tabbed.inView && editors < 30,
+    `${JSON.stringify(tabbed)}, ${editors} editors`,
+  );
+
   // The keyboard reaches the last column: it gets its cells and scrolls into view.
   await cvp.evaluate((el) => (el.scrollLeft = 0));
   await page.waitForTimeout(100);

@@ -18,6 +18,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   still not selected on the way.
 - `Scheduler`: while an appointment is dragged only the rows or the day columns it is, was or belongs in are laid out
   and drawn, not the whole view; a timeline scrolled along writes only the cells that come in.
+- `DataGrid`, `TreeList`: with virtual columns, scrolling sideways costs less: a cell and a filter editor of a column that
+  goes out of view goes to one that comes in, so a grid makes as many as it shows. Cells of a column's own (`cell`,
+  `filterEditor`, `lookup`), and the cells of a grid with `onCellPrepared` or `onRowPrepared`, stay with their column. The
+  second editor of a number or date filter is made with the "between" condition.
 - `Scheduler`: opens faster, a timeline most of all: each cell and appointment is made once. A timeline's rows come once
   its sizes are measured, a frame after the bar.
 - `Scheduler`: `onContentReady` no longer occurs as a drag starts and ends, with the dragged appointment missing from
@@ -25,6 +29,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Fixed
 
+- `DataGrid`: with virtual columns, Tab in the filter row goes to the next column's editor also when it is out of view. It
+  skipped to a column in view.
 - `Scheduler`: in a week of many groups scrolled along, a dragged appointment goes to the day under the pointer. It went
   to a day of another group, out of view.
 - `Scheduler`: in a timeline, a move to another row taken back with Escape, or not allowed there, leaves the appointment

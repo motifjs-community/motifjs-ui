@@ -4028,11 +4028,15 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
     return cols.isBand(field) ? (cols.leavesIn(field, cols.visible())[0] ?? '') : field;
   }
 
+  /** The column Tab goes to in the filter row, while it is given its cells. */
+  private tabTarget: string | null = null;
+
   /** Works out the columns that get cells (virtual columns); whether that changed. */
   private findColumns(visible: readonly string[]): boolean {
     const { model } = this;
     const keep = [this.keptColumn()];
     if (this.editTarget) keep.push(this.editTarget.field);
+    if (this.tabTarget) keep.push(this.tabTarget);
     return model.columnWindow.update(visible, this.columnsStart, model.state.width, keep);
   }
 
@@ -7091,20 +7095,27 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
 
   /** Tab between the editors of the filter row; past its ends focus leaves the grid. */
   private filterTab(cell: FilterCell<T>, editor: FilterCell<T>['editors'][number], dir: 1 | -1) {
-    const all: { cell: FilterCell<T>; editor: FilterCell<T>['editors'][number] }[] = [];
-    for (const field of this.model.columns.visible()) {
-      const c = this.filterCell(field);
-      if (c && this.model.columns.can(field, 'filterRow')) for (const ed of c.shownEditors()) all.push({ cell: c, editor: ed });
+    const own = cell.shownEditors();
+    const beside = own[own.indexOf(editor) + dir];
+    if (beside) {
+      beside.focus();
+      return;
     }
-    const at = all.findIndex((x) => x.editor === editor);
-    const next = all[at + dir];
-    if (next) {
-      this.revealColumn(next.cell.field);
-      next.editor.focus();
-    } else {
-      focusOn(cell.part, { preventScroll: true });
-      this.moveFocusOut(dir > 0);
+    const cols = this.model.columns;
+    const fields = cols.visible().filter((field) => cols.can(field, 'filterRow'));
+    for (let at = fields.indexOf(cell.field) + dir; at >= 0 && at < fields.length; at += dir) {
+      // A virtual column out of view gets its cells first, beside those of the column focus is still in.
+      this.tabTarget = fields[at];
+      this.updateColumns();
+      this.tabTarget = null;
+      const next = this.filterCell(fields[at])?.shownEditors().at(dir > 0 ? 0 : -1);
+      if (!next) continue;
+      this.revealColumn(fields[at]);
+      next.focus();
+      return;
     }
+    focusOn(cell.part, { preventScroll: true });
+    this.moveFocusOut(dir > 0);
   }
 
   /** The id, row object and grid index of a row the app gives (default: the active row). */

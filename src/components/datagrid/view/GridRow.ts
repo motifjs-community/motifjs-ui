@@ -215,30 +215,72 @@ export class GridRow<T> {
     const desired: Component<HTMLDivElement>[] = [];
     // Made now or put back: a cell out of the row is not drawn.
     const entered = new Set<string>();
-    visible.forEach((field, i) => {
-      if (!drawn.has(field)) return;
-      const cell = this.cellParts.get(field) ?? this.makeCell(field);
-      if (cell.parent !== this.part) entered.add(field);
-      desired.push(cell);
-      put(cell, 'aria-colindex', String(i + 1));
-    });
+    const rest: Component<HTMLDivElement>[] = [];
+    const free = drawn.all ? null : this.freeCells();
     for (const [field, cell] of this.cellParts) {
       if (shown.has(field) && drawn.has(field)) continue;
-      // A cell taken out before stays as it was left: going over every cell the row ever made, on each frame of a
-      // sideways scroll, would cost more the farther the scroll went.
+      // A cell taken out before stays as it was left.
       if (!drawn.all && cell.parent !== this.part) continue;
       put(cell, 'aria-colindex', null);
       if (drawn.all) {
         if (cell.parent !== this.part) entered.add(field);
-        desired.push(cell);
-      } else this.part.controls.silentDetach(cell);
+        rest.push(cell);
+      } else {
+        this.part.controls.silentDetach(cell);
+        if (free && this.isPlain(field)) free.push(field);
+      }
     }
+    visible.forEach((field, i) => {
+      if (!drawn.has(field)) return;
+      const cell = this.cellParts.get(field) ?? (free && this.takeCell(field, free)) ?? this.makeCell(field);
+      if (cell.parent !== this.part) entered.add(field);
+      desired.push(cell);
+      put(cell, 'aria-colindex', String(i + 1));
+    });
+    desired.push(...rest);
     orderControls(this.part, desired);
     if (entered.size)
       untracked(() => {
         this.drawCells(entered);
         this.drawRanges(entered);
       });
+  }
+
+  /**
+   * The columns whose cell is out of the row and can go to a column that comes in (`takeCell`): a row makes as many
+   * cells as columns are in view, however far it is scrolled. `null` while the app is given the cells
+   * (`onCellPrepared`): what it writes on one is for that column.
+   */
+  private freeCells(): string[] | null {
+    const ev = this.model.events;
+    if (ev.listened(ev.cellPrepared) || ev.listened(ev.rowPrepared)) return null;
+    return [...this.cellParts].filter(([field, cell]) => cell.parent !== this.part && this.isPlain(field)).map(([field]) => field);
+  }
+
+  /** Whether a column's cell holds nothing but the grid's own text. */
+  private isPlain(field: string): boolean {
+    const text = this.texts.get(field);
+    return !!text && !this.checks.has(field) && !this.model.columns.get(field).lookup && this.treePart?.parent !== text.parent;
+  }
+
+  /** A cell of a column out of the row goes to one that comes in; it is drawn once it is in the row. */
+  private takeCell(field: string, free: string[]): Component<HTMLDivElement> | null {
+    const { columns } = this.model;
+    if (!free.length || columns.isInternal(field)) return null;
+    const col = columns.get(field);
+    if (col.cell || col.lookup) return null;
+    const was = free.pop()!;
+    const cell = this.cellParts.get(was)!;
+    this.cellParts.delete(was);
+    this.cellParts.set(field, cell);
+    this.texts.set(field, this.texts.get(was)!);
+    this.texts.delete(was);
+    const marked = this.marked.get(was);
+    this.marked.delete(was);
+    if (marked) this.marked.set(field, marked);
+    this.shownTexts.delete(was);
+    put(cell, 'data-field', field);
+    return cell;
   }
 
   /** Keys of a lookup source came: the lookup cells that show one of them are drawn again (all of them for `null`). */

@@ -6,7 +6,8 @@ import { orderControls } from '../../../core/order-controls';
 
 /**
  * The filter row under the header: a cell per column, built when the row first shows; a column's
- * editors are created the first time its cell is needed. Cells are components carrying
+ * editors are created the first time its cell is needed. While columns are virtual, the cell of a column that went out of
+ * view goes to one of the same kind that comes in, with its editors. Cells are components carrying
  * `data-field`, so the grid's per-column sheet pins and hides them with the headers, and the
  * editors are children of their cell.
  */
@@ -48,20 +49,22 @@ export class FilterRow<T> extends Component<HTMLDivElement> {
     const drawn = this.grid.columnWindow;
     const shown = new Set(visible);
     const desired: Component<HTMLDivElement>[] = [];
+    const rest: Component<HTMLDivElement>[] = [];
+    for (const [field, cell] of this.cellParts) {
+      if (shown.has(field) && drawn.has(field)) continue;
+      put(cell, 'aria-colindex', null);
+      if (drawn.all) rest.push(cell);
+      else if (cell.parent === this) this.controls.silentDetach(cell);
+    }
+    const free = drawn.all ? [] : [...this.filterCells.values()].filter((cell) => cell.part.parent !== this);
     visible.forEach((field, i) => {
       if (!drawn.has(field)) return;
-      this.makeCell(field);
+      if (!this.cellParts.has(field) && !this.takeCell(field, free)) this.makeCell(field, false);
       const cell = this.cellParts.get(field)!;
       desired.push(cell);
       put(cell, 'aria-colindex', String(i + 1));
     });
-    for (const [field, cell] of this.cellParts) {
-      if (shown.has(field) && drawn.has(field)) continue;
-      put(cell, 'aria-colindex', null);
-      if (drawn.all) desired.push(cell);
-      else if (cell.parent === this) this.controls.silentDetach(cell);
-    }
-    orderControls(this, desired);
+    orderControls(this, [...desired, ...rest]);
     this.makeCells(visible);
   }
 
@@ -78,19 +81,38 @@ export class FilterRow<T> extends Component<HTMLDivElement> {
     });
   }
 
+  /** One of the cells out of the row (`free`) goes to a column that comes in, when its editors fit it; whether there was one. */
+  private takeCell(field: string, free: FilterCell<T>[]): boolean {
+    const grid = this.grid;
+    if (!free.length || grid.columns.isInternal(field) || !grid.columns.can(field, 'filterRow')) return false;
+    const kind = FilterCell.kindOf(grid, field);
+    if (kind === null) return false;
+    const at = free.findIndex((cell) => FilterCell.kindOf(grid, cell.field) === kind);
+    if (at < 0) return false;
+    const [filter] = free.splice(at, 1);
+    this.filterCells.delete(filter.field);
+    this.cellParts.delete(filter.field);
+    this.filterCells.set(field, filter);
+    this.cellParts.set(field, filter.part);
+    put(filter.part, 'data-field', field);
+    filter.moveTo(field);
+    return true;
+  }
+
   /** A column's cell (one added at run time too; placed by the next `arrange`). */
   addColumn(field: string) {
     if (this.isConfigured) this.makeCell(field);
   }
 
-  private makeCell(field: string) {
+  /** A column's cell, at the end of the row (`add`) or placed by who asked for it. */
+  private makeCell(field: string, add = true) {
     if (this.cellParts.has(field)) return;
     const part = new Component<HTMLDivElement>('div');
     part.class.add('mx-data-grid__filter-cell');
     part.attr.add({ role: 'gridcell', 'data-field': field });
     put(part, 'tabindex', '-1');
     this.cellParts.set(field, part);
-    this.controls.add(part);
+    if (add) this.controls.add(part);
   }
 
   /** A column removed, or recreated: its cell and editors go. */

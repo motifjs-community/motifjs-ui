@@ -104,9 +104,7 @@ export class ColumnMenu<T> {
 
   /** Whether the menu of a column or band would have anything in it. */
   hasEntries(field: string): boolean {
-    let any = false;
-    for (const item of this.items(field)) any = readField(item, 'visible') !== false || any;
-    return any;
+    return this.items(field).some((item) => readField(item, 'visible') !== false);
   }
 
   /** The list of columns: a check item per data column, which shows or hides it and keeps the menu open. */

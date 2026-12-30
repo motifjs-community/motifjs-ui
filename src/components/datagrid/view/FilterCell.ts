@@ -48,7 +48,8 @@ export class FilterCell<T> {
 
   constructor(
     private readonly model: GridModel<T>,
-    readonly field: string,
+    /** The column it filters now. */
+    public field: string,
     /** The cell's component: the editors' box is its child. */
     readonly part: Component<HTMLDivElement>,
   ) {
@@ -60,12 +61,13 @@ export class FilterCell<T> {
     holder.class.add('mx-data-grid__filter');
     const condition = col.type === 'boolean' || col.lookup ? null : this.createCondition();
     this.conditionPart = condition;
-    const get =() => model.filters.get(field) ?? ({} as ColumnFilter);
-    const set = (change: Partial<ColumnFilter>, typed: boolean) => model.filters.update(field, change, typed);
-    const title = () => model.columns.title(field);
-    const between = () => model.filters.operator(field) === 'between';
+    // Of the column it filters now (`moveTo`).
+    const get = () => model.filters.get(this.field) ?? ({} as ColumnFilter);
+    const set = (change: Partial<ColumnFilter>, typed: boolean) => model.filters.update(this.field, change, typed);
+    const title = () => model.columns.title(this.field);
+    const between = () => model.filters.operator(this.field) === 'between';
     const blank = () => {
-      const op = model.filters.operator(field);
+      const op = model.filters.operator(this.field);
       return op === 'isblank' || op === 'isnotblank';
     };
     const common = { labelMode: 'hidden' as const, size: 'sm' as const, tabStop: false };
@@ -75,39 +77,43 @@ export class FilterCell<T> {
     else if (col.lookup) this.editors.push(this.lookupList(firstLabel, get, set));
     else switch (col.type) {
       case 'number':
-        for (const key of ['value', 'value2'] as const) {
-          const editor = new NumberBox({
-            ...common,
-            showSpinButtons: false,
-            align: 'end',
-            onValueChanged: (e) => e.byUser && set({ [key]: e.value }, true),
-          });
-          this.drawers.push(() => {
+        this.pair(
+          (key) =>
+            new NumberBox({
+              ...common,
+              showSpinButtons: false,
+              align: 'end',
+              onValueChanged: (e) => e.byUser && set({ [key]: e.value }, true),
+            }),
+          (editor, key) => {
             editor.label = key === 'value' ? firstLabel() : secondLabel();
             editor.locale = model.formatter.locale;
             editor.visible = key === 'value' ? !blank() : between();
             handOver(editor, num(get()[key]));
-          });
-          this.editors.push(editor);
-        }
+          },
+          between,
+        );
         break;
       case 'date':
-      case 'datetime':
-        for (const key of ['value', 'value2'] as const) {
-          const editor = new DateBox({
-            ...common,
-            type: col.type,
-            onValueChanged: (e) => e.byUser && set({ [key]: e.value }, false),
-          });
-          this.drawers.push(() => {
+      case 'datetime': {
+        const type = col.type;
+        this.pair(
+          (key) =>
+            new DateBox({
+              ...common,
+              type,
+              onValueChanged: (e) => e.byUser && set({ [key]: e.value }, false),
+            }),
+          (editor, key) => {
             editor.label = key === 'value' ? firstLabel() : secondLabel();
             editor.locale = model.formatter.locale;
             editor.visible = key === 'value' ? !blank() : between();
             handOver(editor, data.toDate(get()[key]));
-          });
-          this.editors.push(editor);
-        }
+          },
+          between,
+        );
         break;
+      }
       case 'list':
         if (typeof col.options === 'function') {
           this.editors.push(this.askedList(firstLabel, get, set));
@@ -150,19 +156,54 @@ export class FilterCell<T> {
       }
     }
     if (condition) holder.controls.add(condition);
-    for (const editor of this.editors) {
-      editor.attr.add({ 'data-in-filter': '' });
-      holder.controls.add(editor);
-    }
+    for (const editor of this.editors) this.place(editor);
     if (this.custom) {
       this.custom.attr.add({ 'data-in-filter': '' });
       holder.controls.add(this.custom);
     }
     this.drawers.push(() => {
-      this.hidden = !model.columns.can(field, 'filterRow');
+      this.hidden = !model.columns.can(this.field, 'filterRow');
       kept(holder, !this.hidden);
     });
     this.draw();
+  }
+
+  /**
+   * What the cells of columns alike share, so that one can be handed to another (`moveTo`); `null` for a column whose
+   * editor is its own: its content, or a list that asks for its choices.
+   */
+  static kindOf<T>(model: GridModel<T>, field: string): string | null {
+    const col = model.columns.get(field);
+    if (col.filterEditor || col.lookup || (col.type === 'list' && typeof col.options === 'function')) return null;
+    return col.type ?? 'text';
+  }
+
+  /** The cell goes to another column of the same kind: its editors show that column's filter. */
+  moveTo(field: string) {
+    this.field = field;
+    this.draw();
+  }
+
+  /** The editor of the value, and the one of the second value ("between"), which is made when it first shows. */
+  private pair<E extends Field<any>>(make: (key: 'value' | 'value2') => E, draw: (editor: E, key: 'value' | 'value2') => void, between: () => boolean) {
+    const first = make('value');
+    this.editors.push(first);
+    let second: E | null = null;
+    this.drawers.push(() => {
+      draw(first, 'value');
+      if (!second && between()) {
+        second = make('value2');
+        this.editors.push(second);
+        this.place(second);
+      }
+      if (second) draw(second, 'value2');
+    });
+  }
+
+  /** Puts an editor at the end of the cell. */
+  private place(editor: Field<any>) {
+    editor.attr.add({ 'data-in-filter': '' });
+    this.holder.controls.add(editor);
   }
 
   /** Draws the editors and the condition as the column's filter is now. */
