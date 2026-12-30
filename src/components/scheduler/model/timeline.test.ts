@@ -218,6 +218,83 @@ describe('timeline layout', () => {
     m.dispose();
   });
 
+  it('a draft taken back leaves its row, and its appointment is in its own row again; a copy leaves it there', async () => {
+    const items = [
+      { id: 1, text: 'A', startDate: at(26, 9), endDate: at(26, 10), roomId: 1 },
+      { id: 2, text: 'B', startDate: at(26, 9), endDate: at(26, 10), roomId: 2 },
+    ];
+    const { m, state } = model(items, { groups: ['roomId'] }, byRoom);
+    const texts = () => m.state.rows.map((row) => row.pieces.map((p) => p.text).join());
+    const put = async (draft: Draft<Item> | null) => {
+      state.draft = draft;
+      m.updateDraft();
+      await tick();
+      return texts();
+    };
+    const away: Draft<Item> = { item: items[0], start: at(26, 12), end: at(26, 13), allDay: false, copy: false, invalid: false, resources: { roomId: 2 } };
+    expect(await put(away)).toEqual(['', 'B,A']);
+    expect(await put({ ...away, copy: true })).toEqual(['A', 'B,A']);
+    expect(await put(away)).toEqual(['', 'B,A']);
+    expect(await put(null)).toEqual(['A', 'B']);
+    m.dispose();
+  });
+
+  it('a draft alone is told as one, with the rows to draw; the appointments shown stay the same', async () => {
+    const items = [1, 2, 3].map((id) => ({ id, text: String(id), startDate: at(26, 9), endDate: at(26, 10), roomId: (id % 2) + 1 }));
+    const { m, state } = model(items, { groups: ['roomId'] }, byRoom);
+    const told: string[] = [];
+    m.onChanged((change) => told.push(change));
+    const shown = m.shown();
+    state.draft = { item: items[1], start: at(27, 9), end: at(27, 10), allDay: false, copy: false, invalid: false };
+    m.updateDraft();
+    await tick();
+    expect([told, [...m.movedRows]]).toEqual([['draft'], [0]]);
+    expect(m.shown()).toBe(shown);
+    expect(shown.length).toBe(3);
+    // Asked for with anything else, everything is drawn.
+    m.updateDraft();
+    m.update('layout');
+    await tick();
+    expect(told).toEqual(['draft', 'layout']);
+    // The row's height was measured anew meanwhile: every row is laid out.
+    state.lines = { lane: 30, gap: 2, min: 30 };
+    m.updateDraft();
+    await tick();
+    expect(told[2]).toBe('layout');
+    m.dispose();
+  });
+
+  it.each(['week', 'timelineWeek', 'month'] as const)('in the %s a draft alone places the same as everything placed anew', async (type) => {
+    // The same numbers every run.
+    let seed = 7;
+    const pick = (n: number) => (seed = (seed * 48271) % 2147483647) % n;
+    const time = () => at(25 + pick(8), pick(24), pick(4) * 15);
+    const span = (start: Date, days = pick(6) === 0) => new Date(start.getTime() + (days ? 20 + pick(40) : 1 + pick(6)) * 3_600_000);
+    const items: Item[] = Array.from({ length: 40 }, (_, i) => {
+      const startDate = time();
+      return { id: i + 1, text: `T${i + 1}`, startDate, endDate: span(startDate), allDay: pick(8) === 0, roomId: pick(5) === 0 ? ([1, 2] as unknown as number) : 1 + pick(2) };
+    });
+    const settings = { type, groups: ['roomId'], allDayPanel: true, startDayHour: 6, endDayHour: 20 };
+    const { m, state } = model(items, settings, byRoom);
+    const placed = (of: SchedulerModel<Item>) =>
+      JSON.stringify({ timed: of.state.timed, day: of.state.allDay.pieces, more: of.state.allDay.more, lanes: of.state.allDay.lanes, rows: of.state.rows.map((r) => [r.pieces, r.height]), weeks: of.state.weeks.map((w) => [w.pieces, w.lanes]) }, (key, value) => (key === 'version' ? undefined : value));
+    await tick();
+    for (let round = 0; round < 60; round++) {
+      const start = time();
+      state.draft = pick(6) === 0 ? null : { item: items[round % 9 < 6 ? 3 : pick(40)], start, end: span(start), allDay: pick(9) === 0, copy: pick(4) === 0, invalid: pick(3) === 0, resources: pick(2) ? { roomId: 1 + pick(2) } : null };
+      m.updateDraft();
+      await tick();
+      const fresh = model(items, settings, byRoom);
+      fresh.state.draft = state.draft;
+      fresh.m.update();
+      await tick();
+      expect(placed(m), `round ${round}`).toBe(placed(fresh.m));
+      expect(m.shownTimed().length).toBe(m.state.timed.length);
+      fresh.m.dispose();
+    }
+    m.dispose();
+  });
+
   it('nested groups: a row per inner item, the outer item named on its first row', async () => {
     const { m } = model([], { groups: ['roomId', 'ownerId'] }, [
       { field: 'roomId', items: rooms },

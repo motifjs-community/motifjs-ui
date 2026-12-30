@@ -144,7 +144,7 @@ describe('DataGrid: selecting rows by dragging', () => {
     const body = grid.element.querySelector('.mx-data-grid__body')!;
     const selecting = new Event('selectstart', { bubbles: true, cancelable: true });
     cellOf(grid, 3, 'name').dispatchEvent(selecting);
-    expect([selecting.defaultPrevented, document.documentElement.hasAttribute('data-mx-text-hold'), body.hasAttribute('data-drag-select')]).toEqual([true, true, false]);
+    expect([selecting.defaultPrevented, body.hasAttribute('data-drag-select')]).toEqual([true, false]);
     expect(rowEl(grid, 2).hasAttribute('data-selected')).toBe(true);
     expect([cellOf(grid, 1, 'mx:select').dataset.run, cellOf(grid, 1, 'id').dataset.run, cellOf(grid, 4, 'city').dataset.run]).toEqual(['top start', 'top', 'bottom end']);
     // Let go where the pointer is: the selection ends at the place the release reports.

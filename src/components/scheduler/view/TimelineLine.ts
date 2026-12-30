@@ -44,6 +44,8 @@ export class TimelineLine<T> extends Component<HTMLDivElement, Props<T>> {
   /** Its parts are created (in `onConfigured`): until then a draw has nothing to draw on. */
   private made = false;
   private readonly id = ++made;
+  /** All of the row is being drawn: the cells that stay are written again too. */
+  private whole = false;
   /** Something changed while the row was off screen. */
   private stale = false;
   private ticks: TimeTick[] = [];
@@ -101,10 +103,22 @@ export class TimelineLine<T> extends Component<HTMLDivElement, Props<T>> {
     return this.row.key;
   }
 
+  /** The row's place among the rows. */
+  get rowIndex(): number {
+    return this.row.index;
+  }
+
   /** The row again, after the layout: its place in the model may be another object of the same key. */
   show(row: TimelineRow<T>): void {
     this.row = row;
     this.draw();
+  }
+
+  /** Its appointments only, and its height for them: one being moved came, went or moved in it. Its cells show what they did. */
+  drawPieces(): void {
+    if (this.isDisposed || !this.made) return;
+    css(this, 'block-size', `${this.row.height}px`);
+    this.showPieces();
   }
 
   override onConfigured(): void {
@@ -167,7 +181,10 @@ export class TimelineLine<T> extends Component<HTMLDivElement, Props<T>> {
       track,
       (tick) => String(tick.index),
       (tick) => this.makeCell(tick),
-      (c, tick) => this.cells.add(tick.index, tick, c),
+      // A cell that stays shows what it did, unless its time is another or all of the row is drawn.
+      (c, tick) => {
+        if (this.whole || this.cells.keyOf(tick.index) !== tick) this.cells.add(tick.index, tick, c);
+      },
       () => 0,
       (c, key) => this.cells.delete(Number(key), c),
     );
@@ -196,7 +213,7 @@ export class TimelineLine<T> extends Component<HTMLDivElement, Props<T>> {
           this.stale = true;
           return;
         }
-        if (change === 'focus') this.writeFocus(false);
+        if (change === 'focus') this.writeFocus();
         else if (change === 'window') this.drawWindow();
         else if (change === 'now') this.drawNow();
       }),
@@ -226,9 +243,10 @@ export class TimelineLine<T> extends Component<HTMLDivElement, Props<T>> {
     flag(this, 'data-first', row.index === 0);
     css(this, 'block-size', `${row.height}px`);
     this.heads.show((row.group?.path ?? []).map((resource, level) => ({ level, resource })));
+    this.whole = true;
     this.drawWindow();
-    this.cells.writeLook();
-    this.writeFocus(true);
+    this.whole = false;
+    this.noteFocus();
   }
 
   /** Its cell showing a place, while it is built (only the cells in the window are). */
@@ -260,15 +278,20 @@ export class TimelineLine<T> extends Component<HTMLDivElement, Props<T>> {
 
   /** What the window shows along the time: the cells, the boxes, "+N more", the line at the time it is now. */
   private drawWindow(): void {
-    const { host, row } = this;
-    const model = host.model;
-    this.ticks = model.shownTicks();
-    this.pieces = row.pieces.filter((piece) => model.ticksShown(piece.from, piece.span));
+    this.ticks = this.host.model.shownTicks();
     this.cellParts.show(this.ticks);
+    this.showPieces();
+    this.drawNow();
+  }
+
+  /** Its appointments in the window, and "+N more". */
+  private showPieces(): void {
+    const { row } = this;
+    const model = this.host.model;
+    this.pieces = row.pieces.filter((piece) => model.ticksShown(piece.from, piece.span));
     this.boxes.show(this.pieces);
     const per = this.per();
     this.mores.show(row.more.filter((more) => model.ticksShown(more.day * per, per)));
-    this.drawNow();
   }
 
   private drawNow(): void {
@@ -315,19 +338,23 @@ export class TimelineLine<T> extends Component<HTMLDivElement, Props<T>> {
    * The focus or the selection moved: the cells it left and the one it is on; every cell of the row while a range is
    * selected on it (a selection stays in its anchor's row).
    */
-  private writeFocus(all: boolean): void {
+  private writeFocus(): void {
+    const { ranged, lit } = this;
+    this.noteFocus();
+    if (this.ranged || ranged) this.cells.writeFocus();
+    else this.cells.writeFocus([...lit, ...this.lit]);
+  }
+
+  /** Keeps which of its cells the focus is on, and whether a range is selected on it: what the next move writes again. */
+  private noteFocus(): void {
     const st = this.host.model.state;
     const row = this.row;
     const mine = (column: number) => column >= row.first && column < row.first + st.days.length;
     const idOf = (column: number, slot: number) => (column - row.first) * this.per() + (dayCells(this.host.model.view.type) ? 0 : slot);
     const { column, slot } = st.focus;
     const anchor = st.anchor;
-    const now = mine(column) ? [idOf(column, slot)] : [];
-    const range = !!anchor && (anchor.column !== column || anchor.slot !== slot) && mine(anchor.column);
-    if (all || range || this.ranged) this.cells.writeFocus();
-    else this.cells.writeFocus([...this.lit, ...now]);
-    this.ranged = range;
-    this.lit = now;
+    this.lit = mine(column) ? [idOf(column, slot)] : [];
+    this.ranged = !!anchor && (anchor.column !== column || anchor.slot !== slot) && mine(anchor.column);
   }
 
   private makeCell(tick: TimeTick): Component<HTMLDivElement> {

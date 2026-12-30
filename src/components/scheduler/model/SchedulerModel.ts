@@ -60,10 +60,11 @@ export type ModelStep = (typeof STEPS)[number];
 
 /**
  * What changed, told to the views (`onChanged`): `layout` after a step ran (the days, the columns,
- * the pieces; the focus may have moved with them), `focus` when the focus or the selection moved,
+ * the pieces; the focus may have moved with them), `draft` when only an appointment being moved went
+ * elsewhere (its pieces and the ones around them), `focus` when the focus or the selection moved,
  * `window` when a big view's window moved, `now` when the clock moved on.
  */
-export type ModelChange = 'layout' | 'focus' | 'window' | 'now';
+export type ModelChange = 'layout' | 'draft' | 'focus' | 'window' | 'now';
 
 /** What the model reads from its scheduler, when it works its state out. Nothing is followed: the scheduler says what changed with `update`. */
 export interface SchedulerModelOptions<T> {
@@ -218,6 +219,10 @@ export class SchedulerModel<T> {
   /** The first step to work out again (`STEPS.length`: none), and whether a run is waiting. */
   private dirty: number = STEPS.length;
   private queued = false;
+  /** More than the draft was asked for: the next layout places everything (`updateDraft`). */
+  private whole = true;
+  /** The timeline rows a draft's layout placed again. */
+  private movedNow: ReadonlySet<number> = new Set();
   /** The view's settings as read for the code running now (see `view`). */
   private viewNow: ResolvedView | null = null;
   private started = false;
@@ -230,8 +235,8 @@ export class SchedulerModel<T> {
   /** The groups each appointment read is in, and the groups by their key. */
   private groupsCache = new WeakMap<Entry<T>, { version: number; list: number[] }>();
   private groupIndex: { key: string; version: number; keys: Map<string, number> } = { key: '', version: 0, keys: new Map() };
-  /** What the timeline was last laid out for: a draft alone lays out only the rows it touches. */
-  private laid: { revision: number; settings: string; draft: Entry<T> | null } = { revision: -1, settings: '', draft: null };
+  /** What was last laid out, and with which draft (`moved`: the id of the appointment it moves): a draft alone lays out only the rows or the columns it touches. */
+  private laid: { revision: number; settings: string; draft: Entry<T> | null; moved: string | null } = { revision: -1, settings: '', draft: null, moved: null };
 
   constructor(private readonly options: SchedulerModelOptions<T>) {
     this.occurrences = new Occurrences<T>({
@@ -298,6 +303,16 @@ export class SchedulerModel<T> {
    * appointments, a measure, a drag): once, in the next microtask, however many ask before then.
    */
   update(step: ModelStep = 'groups'): void {
+    this.whole = true;
+    this.ask(step);
+  }
+
+  /** Asks for the layout again because the draft alone changed: only what it is, was or belongs in is placed. */
+  updateDraft(): void {
+    this.ask('layout');
+  }
+
+  private ask(step: ModelStep): void {
     this.viewNow = null;
     this.dirty = Math.min(this.dirty, STEPS.indexOf(step));
     if (this.queued || !this.started) return;
@@ -316,7 +331,14 @@ export class SchedulerModel<T> {
     untracked(() => {
       for (let i = from; i < STEPS.length; i++) this.work(STEPS[i]);
     });
-    this.tell('layout');
+    const change = this.whole ? 'layout' : 'draft';
+    this.whole = false;
+    this.tell(change);
+  }
+
+  /** The timeline rows (by index) placed again when a draft alone changed (`onChanged` tells `draft`). */
+  get movedRows(): ReadonlySet<number> {
+    return this.movedNow;
   }
 
   /** Calls `listener` with what changed (see `ModelChange`); returns the function that stops it. */
@@ -1199,6 +1221,12 @@ export class SchedulerModel<T> {
       const byGroup = this.byGroup(groups, view, moved, shows ? extra : null);
       const of = (group: SchedulerGroup | null) => (group ? (byGroup[group.index] ?? []) : entries);
       const strip = new Set<string>();
+      const last = this.laid;
+      const now = { draft: shows ? extra : null, moved };
+      // A draft alone changes where it was and is, and where its appointment is without it (the one it leaves, and the
+      // one it goes back to when the move is taken back).
+      const touched = [last.draft, now.draft, ...[last.moved, moved].map((id) => (id ? (this.baseById.get(id) ?? null) : null))].filter((e) => e !== null);
+      const toStrip = (e: Entry<T>) => view.allDayPanel && (e.allDay || e.we - e.ws >= DAY);
       if (kind === 'timeline') {
         this.state.timed = [];
         this.placeStrip(this.state.allDay, () => [], strip, room.allDay, view);
@@ -1217,30 +1245,30 @@ export class SchedulerModel<T> {
           days[0],
           groups.length,
         ].join('|');
-        const laid = this.laid;
-        // A draft alone changes the rows it was and is in, and the ones the appointment left.
         let only: Set<number> | null = null;
-        if (laid.revision === revision && laid.settings === settings) {
+        if (last.revision === revision && last.settings === settings) {
           only = new Set<number>();
-          for (const entry of [laid.draft, shows ? extra : null, moved ? (this.baseById.get(moved) ?? null) : null]) {
-            if (!entry) continue;
+          for (const entry of touched) {
             if (!groups.length) only.add(0);
             else for (const g of this.groupsOf(entry, groups, view)) only.add(g);
           }
         }
-        this.laid = { revision, settings, draft: shows ? extra : null };
+        this.laid = { revision, settings, ...now };
+        // Not only the draft after all (its settings read otherwise): the views draw everything.
+        if (!only) this.whole = true;
+        else this.movedNow = only;
         for (const row of rows) {
           if (only && !only.has(row.index)) continue;
           const list = of(row.group);
           const mark = this.markOf(row, list);
-          const last = this.rowMarks.get(row);
-          if (!only && last && last.settings === settings && last.mark === mark && sameList(last.items, list.map((e) => e.item))) continue;
+          const was = this.rowMarks.get(row);
+          if (!only && was && was.settings === settings && was.mark === mark && sameList(was.items, list.map((e) => e.item))) continue;
           this.placeLine(row, list, view, metrics!);
           this.rowMarks.set(row, { settings, mark, items: list.map((e) => e.item) });
         }
         this.clearAgenda();
       } else {
-        this.laid = { revision: -1, settings: '', draft: null };
+        this.laid = { revision: -1, settings: '', ...now };
         const timed = new Set<string>();
         if (kind === 'agenda') {
           this.state.timed = [];
@@ -1251,8 +1279,11 @@ export class SchedulerModel<T> {
           this.placeStrip(this.state.allDay, () => [], strip, room.allDay, view);
           this.state.weeks.forEach((week) => this.placeStrip(week, of, strip, room.month, view));
           this.clearAgenda();
+        } else if (!this.whole && !touched.some((e) => toStrip(e))) {
+          this.moveTimed(columns, touched, of, toStrip, view, mode);
+          this.kindsNow = null;
+          return;
         } else {
-          const toStrip = (e: Entry<T>) => view.allDayPanel && (e.allDay || e.we - e.ws >= DAY);
           const split = new Map<SchedulerGroup | null, { strip: Entry<T>[]; timed: Entry<T>[] }>();
           const parts = (group: SchedulerGroup | null) => {
             let part = split.get(group);
@@ -1281,13 +1312,70 @@ export class SchedulerModel<T> {
       }
       for (const id of this.stripCache.keys()) if (!strip.has(id)) this.drop(this.stripCache, id);
       const grouped = groups.length > 0;
-      const shown = entries.filter((e) => !e.draft && (!grouped || this.groupsOf(e, groups, view).length > 0)).map((e) => e.item);
-      if (!sameList(this.shownRaw, shown)) {
-        this.shownRaw = shown;
-        this.state.shownVersion++;
+      // One being moved is shown all along: where it goes changes when it is let go.
+      if (this.whole) {
+        const shown = this.base.filter((e) => !grouped || this.groupsOf(e, groups, view).length > 0).map((e) => e.item);
+        if (!sameList(this.shownRaw, shown)) {
+          this.shownRaw = shown;
+          this.state.shownVersion++;
+        }
       }
       this.kindsNow = null;
     });
+  }
+
+  /**
+   * A draft alone changed, among the hours of the day columns: only the columns the entries `touched` are in (the draft
+   * where it was and is, its appointment without it) are placed again; the all-day row and the other columns stay.
+   */
+  private moveTimed(
+    columns: SchedulerColumn[],
+    touched: Entry<T>[],
+    of: (group: SchedulerGroup | null) => Entry<T>[],
+    toStrip: (entry: Entry<T>) => boolean,
+    view: ResolvedView,
+    mode: OverlapMode,
+  ): void {
+    const groups = this.state.groups;
+    const where = touched.map((entry) => ({ entry, groups: groups.length ? new Set(this.groupsOf(entry, groups, view)) : null }));
+    const again = columns.filter((column) =>
+      where.some((one) => (!one.groups || (column.group !== null && one.groups.has(column.group.index))) && onDay(one.entry, column.day.wall)),
+    );
+    if (!again.length) return;
+    const were = new Map<number, TimedPiece<T>[]>(again.map((column) => [column.index, []]));
+    const { pieces, columns: at } = this.timedRaw;
+    pieces.forEach((piece, i) => were.get(at[i])?.push(piece));
+    const moving = new Set(touched.map((entry) => entry.id));
+    const counts = new Map<string, number>();
+    const seen = new Set<string>();
+    const placed = new Map<number, TimedPiece<T>[]>();
+    for (const column of again) {
+      // The other appointments of the column stay in it: each keeps the piece it has there. The one moving counts its own anew.
+      for (const { id } of were.get(column.index)!) {
+        const cut = id.lastIndexOf('@');
+        if (!moving.has(id.slice(0, cut))) counts.set(id.slice(0, cut), Number(id.slice(cut + 1)));
+      }
+      const timed = of(column.group).filter((entry) => !toStrip(entry));
+      placed.set(column.index, this.placeColumn(column, timed, view, mode, seen, counts));
+    }
+    const nextPieces: TimedPiece<T>[] = [];
+    const nextAt: number[] = [];
+    let from = 0;
+    for (const column of columns) {
+      const own = placed.get(column.index);
+      for (; from < pieces.length && at[from] === column.index; from++) {
+        if (own) continue;
+        nextPieces.push(pieces[from]);
+        nextAt.push(column.index);
+      }
+      for (const piece of own ?? []) {
+        nextPieces.push(piece);
+        nextAt.push(column.index);
+      }
+    }
+    this.timedRaw = { pieces: nextPieces, columns: nextAt };
+    this.state.timed = nextPieces;
+    for (const list of were.values()) for (const { id } of list) if (!seen.has(id)) this.drop(this.timedCache, id);
   }
 
   /** The appointments read, by the group they are in: recreated when they or the groups change; a draft changes only its own groups. */
@@ -1478,7 +1566,7 @@ export class SchedulerModel<T> {
     const spans: (TimedSpan & { entry: Entry<T>; s: Date; e: Date; last: number })[] = [];
     for (const entry of entries) {
       const zero = entry.we === entry.ws;
-      if (!(entry.ws < dayEnd && (entry.we > day || (zero && entry.ws >= day)))) continue;
+      if (!onDay(entry, day)) continue;
       const s = entry.start < dayStarts ? dayStarts : entry.start;
       const e = entry.end > dayEnds ? dayEnds : entry.end;
       const wallStart = (Math.max(entry.ws, day) - day) / MINUTE;
@@ -1955,6 +2043,11 @@ function sameHead(key: string, a: unknown, b: unknown): boolean {
     return x.field === y.field && sameValue(x.value, y.value) && x.text === y.text && x.color === y.color;
   }
   return false;
+}
+
+/** Whether some of an entry is on a day (a wall clock day's start); one with no length is on the day it is at. */
+function onDay<T>(entry: Entry<T>, day: number): boolean {
+  return entry.ws < day + DAY && (entry.we > day || (entry.we === entry.ws && entry.ws >= day));
 }
 
 /** A timed appointment that ends on the day it starts (wall clock times). */

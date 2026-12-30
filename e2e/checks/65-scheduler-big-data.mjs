@@ -193,6 +193,44 @@ export default async function ({ page, base, check, speed, axeSource }) {
   numbers.weekBack = await scrolling(body, -40, 0, 120);
   numbers.weekDown = await scrolling(body, 0, 20, 60);
   for (const way of ['Along', 'Back', 'Down']) speed(`the week, scrolling ${way.toLowerCase()}: 30 fps or more`, numbers[`week${way}`].fps >= 30, JSON.stringify(numbers[`week${way}`]));
+  // Scrolled along, one dragged is under the pointer: the cells of a big view are kept by their place in it, not by day.
+  for (const left of [0, 3000, 20000]) {
+    await body.evaluate((el, left) => ((el.scrollLeft = left), (el.scrollTop = el.scrollHeight / 3)), left);
+    await page.waitForTimeout(300);
+    await framesDrawn(page);
+    const from = await w.evaluate((el) => {
+      const area = el.querySelector('.mx-scheduler__scroll').getBoundingClientRect();
+      for (const item of el.querySelectorAll('.mx-scheduler__layer .mx-scheduler__appointment')) {
+        const b = item.getBoundingClientRect();
+        const x = b.left + b.width / 2;
+        const y = b.top + b.height / 2;
+        if (x < area.left + 120 || x > area.right - 260 || y < area.top + 10 || y > Math.min(area.bottom, innerHeight) - 60) continue;
+        if (document.elementFromPoint(x, y)?.closest('.mx-scheduler__appointment') === item) return { x, y, column: Number(item.style.getPropertyValue('--_column')) };
+      }
+      return null;
+    });
+    check(`the week scrolled along by ${left}: one to take hold of`, !!from);
+    if (!from) continue;
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    await page.mouse.move(from.x + 180, from.y + 30, { steps: 6 });
+    await framesDrawn(page);
+    const over = await w.evaluate((el, [x, y]) => {
+      const cell = [...el.querySelectorAll('.mx-scheduler__cells [data-cell]')].find((c) => {
+        const r = c.getBoundingClientRect();
+        return x >= r.left && x < r.right && y >= r.top && y < r.bottom;
+      });
+      return { cell: Number(cell?.dataset.cell.split(':')[0]), draft: [...el.querySelectorAll('.mx-scheduler__appointment[data-draft]')].map((b) => Number(b.style.getPropertyValue('--_column'))) };
+    }, [from.x + 180, from.y + 30]);
+    check(`the week scrolled along by ${left}: one dragged is in the day under the pointer`, over.cell > from.column && over.draft.includes(over.cell), JSON.stringify({ from: from.column, ...over }));
+    await page.keyboard.press('Escape');
+    await page.mouse.up();
+    await framesDrawn(page);
+    const back = await w.evaluate((el, column) => ({ drafts: el.querySelectorAll('[data-draft]').length, there: [...el.querySelectorAll('.mx-scheduler__layer .mx-scheduler__appointment')].some((b) => Number(b.style.getPropertyValue('--_column')) === column) }), from.column);
+    check(`the week scrolled along by ${left}: taken back it is in its day again`, back.drafts === 0 && back.there, JSON.stringify(back));
+  }
+  await body.evaluate((el) => (el.scrollLeft = 0));
+  await framesDrawn(page);
   numbers.weekDrag = await dragging(w);
   speed('the week, dragging: 25 fps or more', numbers.weekDrag.fps >= 25, JSON.stringify(numbers.weekDrag));
   for (const theme of ['light', 'dark']) {

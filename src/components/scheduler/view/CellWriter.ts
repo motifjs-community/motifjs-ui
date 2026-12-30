@@ -26,6 +26,11 @@ export class CellWriter<K> {
     });
   }
 
+  /** What a cell was last added with. */
+  keyOf(id: number): K | undefined {
+    return this.cells.get(id)?.key;
+  }
+
   /** Every cell went (they are recreated). */
   clear(): void {
     this.cells.clear();

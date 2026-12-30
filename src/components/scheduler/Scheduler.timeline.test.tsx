@@ -154,6 +154,48 @@ describe('Scheduler timeline', () => {
     expect(boxIn(rowsOf(s)[1]).length).toBe(1);
   });
 
+  it('a move taken back with Escape leaves the row it went to, and the appointment is in its own row again', async () => {
+    const s = make({ views: ['timelineDay'], appointments: [{ id: 1, text: 'Install', startDate: at(28, 9), endDate: at(28, 10), roomId: 1 }] });
+    await settle();
+    const counts = () => rowsOf(s).map((row) => boxIn(row).length);
+    boxIn(rowsOf(s)[0])[0].focus();
+    key(boxIn(rowsOf(s)[0])[0], 'ArrowDown');
+    await settle();
+    expect(counts()).toEqual([0, 1]);
+    key(boxIn(rowsOf(s)[1])[0], 'Escape');
+    await settle();
+    expect(counts()).toEqual([1, 0]);
+  });
+
+  it('while an appointment moves only the rows it is and was in are drawn, and none of their cells', async () => {
+    const many = Array.from({ length: 6 }, (_, i) => ({ id: i + 1, text: `Room ${i + 1}` }));
+    const s = make({
+      views: ['timelineWeek'],
+      resources: [{ field: 'roomId', label: 'Room', items: many }],
+      appointments: many.map(({ id }) => ({ id, text: `Job ${id}`, startDate: at(26, 9), endDate: at(26, 10), roomId: id })),
+    });
+    await settle();
+    const seen = new Set<string>();
+    const watch = new MutationObserver((records) => {
+      for (const { target } of records) {
+        const el = target as Element;
+        seen.add(el.matches('[data-cell]') ? 'a cell' : `row ${rowsOf(s).indexOf(el.closest<HTMLElement>('.mx-scheduler__line')!)}`);
+      }
+    });
+    watch.observe(s.element.querySelector('.mx-scheduler__line-scroll')!, { subtree: true, attributes: true, childList: true });
+    const box = boxIn(rowsOf(s)[2])[0];
+    box.focus();
+    key(box, 'ArrowRight');
+    await settle();
+    expect(boxIn(rowsOf(s)[2])[0].style.getPropertyValue('--_from')).toBe('2');
+    expect([...seen]).toEqual(['row 2']);
+    seen.clear();
+    key(box, 'ArrowDown');
+    await settle();
+    watch.disconnect();
+    expect([...seen].sort()).toEqual(['row 2', 'row 3']);
+  });
+
   it('a view’s own template wins over the scheduler’s; null there turns it off', async () => {
     const s = make({
       views: [{ type: 'timelineDay', resourceHeaderTemplate: null }, { type: 'timelineWeek', name: 'week' }],

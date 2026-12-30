@@ -11,8 +11,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Icons: `print`, `zoom-in`, `hand`, `bookmark` and `pages`, each with a helper in `core/glyphs` (`printMark`,
   `zoomInMark`, `handMark`, `bookmarkMark`, `pagesMark`), and `zoomOutMark` for the `zoom-out` that was there.
 
+### Changed
+
+- Drags start faster on a full page, in every component that has them: no style is written on the page's root as one
+  starts and ends (`data-mx-text-hold` on `<html>` is gone), which had the browser work out every element again. Text is
+  still not selected on the way.
+- `Scheduler`: while an appointment is dragged only the rows or the day columns it is, was or belongs in are laid out
+  and drawn, not the whole view; a timeline scrolled along writes only the cells that come in.
+- `Scheduler`: `onContentReady` no longer occurs as a drag starts and ends, with the dragged appointment missing from
+  `appointments`: it is shown all along.
+
 ### Fixed
 
+- `Scheduler`: in a week of many groups scrolled along, a dragged appointment goes to the day under the pointer. It went
+  to a day of another group, out of view.
+- `Scheduler`: in a timeline, a move to another row taken back with Escape, or not allowed there, leaves the appointment
+  in its own row. It was gone from the view until the next change.
 - `Grid`: a child whose `columnSpan` is more than the columns there are (a grid of one column on a phone) takes the
   whole row. It added columns to the grid, narrow or without any width, and the children after it stood in them. More
   columns are still made as needed without `columns`, with `autoColumns` and with a `flow` by column.

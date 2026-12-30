@@ -9,11 +9,12 @@ const docs = new WeakMap<ComponentBase, Document>();
 /**
  * While a drag runs, no text is selected in its page. A part whose text can be selected (`--mx-text-select: text`)
  * starts a selection on the press, before the press is known to be a drag: when the drag of `part` starts (`on`), that
- * selection is dropped, and until it ends `data-mx-text-hold` on the page's root (base.css) and a cancelled
- * `selectstart` keep the pointer from selecting anything it passes. Called with the drag's own state, as its mark is:
- * again with the same value changes nothing, and drags at once end the hold with the last. Letting go of the pointer
- * ends every hold of the page too, so a part taken away mid-drag does not keep it. Inputs and editors keep their own
- * selection.
+ * selection is dropped, and until it ends a cancelled `selectstart` keeps the pointer from selecting anything it
+ * passes: with no selection left, the browser asks again (`selectstart`) at its next move. No style does it: a
+ * `user-select` on the page's root has the browser work out the style of every element again as each drag starts and
+ * ends. Called with the drag's own state, as its mark is: again with the same value changes nothing, and drags at once
+ * end the hold with the last. Letting go of the pointer ends every hold of the page too, so a part taken away mid-drag
+ * does not keep it. Inputs and editors keep their own selection.
  */
 export function holdText(part: ComponentBase, on: boolean): void {
   if (!on) {
@@ -28,8 +29,10 @@ export function holdText(part: ComponentBase, on: boolean): void {
   if (docs.has(part)) return;
   const doc = windowOf(part)?.document ?? (typeof document === 'undefined' ? null : document);
   if (!doc) return;
+  // The caret the press put down goes too: while there is one, the browser takes the selection for begun and goes on with
+  // it without asking. The caret of a field that has focus is that field's.
   const selection = doc.getSelection();
-  if (selection && !selection.isCollapsed && !insideField(selection.anchorNode)) selection.removeAllRanges();
+  if (selection?.rangeCount && !insideField(selection.anchorNode) && !(selection.isCollapsed && insideField(doc.activeElement))) selection.removeAllRanges();
   let held = holds.get(doc);
   if (!held) {
     const quiet = (e: Event) => {
@@ -40,14 +43,12 @@ export function holdText(part: ComponentBase, on: boolean): void {
       doc.removeEventListener('selectstart', quiet, true);
       doc.removeEventListener('pointerup', stop, true);
       doc.removeEventListener('pointercancel', stop, true);
-      doc.documentElement.removeAttribute('data-mx-text-hold');
       for (const p of parts) docs.delete(p);
       holds.delete(doc);
     };
     doc.addEventListener('selectstart', quiet, true);
     doc.addEventListener('pointerup', stop, true);
     doc.addEventListener('pointercancel', stop, true);
-    doc.documentElement.setAttribute('data-mx-text-hold', '');
     held = { parts, stop };
     holds.set(doc, held);
   }

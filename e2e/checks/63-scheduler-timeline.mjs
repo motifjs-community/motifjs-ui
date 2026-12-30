@@ -118,6 +118,20 @@ export default async function ({ page, base, check, axeSource, box }) {
   await page.waitForTimeout(300);
   check('dragged to the row below, the job goes to that person', (await boxOf(5).count()) === 1 && (await boxOf(4).count()) === 0, `${await boxOf(4).count()} / ${await boxOf(5).count()}`);
 
+  // To the next row and back with Escape: it is where it was, and in no other row.
+  r = await box(boxOf(5));
+  const next = await box(s.locator('.mx-scheduler__line').nth(6));
+  await page.mouse.move(r.left + r.width / 2, r.top + r.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(r.left + r.width / 2, next.top + next.height / 2, { steps: 8 });
+  await framesDrawn(page);
+  const away = [await boxOf(5).count(), await boxOf(6).count()];
+  await page.keyboard.press('Escape');
+  await page.mouse.up();
+  await framesDrawn(page);
+  const home = [await boxOf(5).count(), await boxOf(6).count()];
+  check('taken back with Escape, a job is in its own row again', away.join() === '0,1' && home.join() === '1,0', JSON.stringify({ away, home }));
+
   // Its end: a cell on.
   const resized = boxOf(5);
   await resized.evaluate((el) => el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }));

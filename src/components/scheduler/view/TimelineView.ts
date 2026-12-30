@@ -158,8 +158,16 @@ export class TimelineView<T> extends Component<HTMLDivElement, Props<T>> impleme
   /** What the model tells is drawn: the rows and the scale follow the window and the focus themselves; the rest draws the view again. */
   private changed(change: ModelChange): void {
     if (this.isDisposed || change === 'focus' || change === 'window' || change === 'now') return;
+    if (change === 'draft') return this.drawMoved();
     if (change === 'layout') this.giveChanged();
     this.draw();
+  }
+
+  /** An appointment being moved went elsewhere: only the rows it is, was or belongs in are drawn, and only their appointments. */
+  private drawMoved(): void {
+    this.giveChanged();
+    const rows = this.props.host.model.movedRows;
+    for (const line of this.shownLines) if (rows.has(line.rowIndex)) line.drawPieces();
   }
 
   /** All of the view, as the model has it now. */

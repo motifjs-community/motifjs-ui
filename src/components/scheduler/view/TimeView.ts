@@ -154,6 +154,7 @@ export class TimeView<T> extends Component<HTMLDivElement, Props<T>> implements 
     if (change === 'focus') return this.writeFocus(false);
     if (change === 'now') return this.drawLayer();
     if (change === 'window') return this.drawWindow();
+    if (change === 'draft') return this.drawPieces();
     this.draw();
   }
 
@@ -161,7 +162,10 @@ export class TimeView<T> extends Component<HTMLDivElement, Props<T>> implements 
   cellAt(place: CellPlace): ComponentBase | null {
     if (!this.made) return null;
     const parts = this.parts;
-    const key = String(place.column);
+    // A big view has a cell per column built, each for the column that falls on it now.
+    const at = this.placeOf(place.column);
+    if (this.columnAt(at)?.index !== place.column) return null;
+    const key = String(at);
     if (place.slot < 0) return parts.allDayCells?.get(key) ?? null;
     const row = parts.rows?.get(String(place.slot));
     return (row && parts.rowCells.get(row)?.get(key)) ?? null;
@@ -189,7 +193,7 @@ export class TimeView<T> extends Component<HTMLDivElement, Props<T>> implements 
     css(parts.body, '--_columns', columns);
     css(parts.body, '--_rows', String(st.slots.length));
     kept(parts.allDay, model.view.allDayPanel);
-    css(parts.allDay, '--_lines', String(Math.max(1, Math.min(st.allDay.lanes, host.allDayLines() + 1))));
+    this.drawLines();
     text(parts.allDayLabel, t('schedulerAllDay'));
     put(parts.allDayGrid, 'aria-label', t('schedulerAllDay'));
     put(parts.bars, 'aria-label', `${t('schedulerAllDay')}, ${t('schedulerAppointments')}`);
@@ -218,12 +222,28 @@ export class TimeView<T> extends Component<HTMLDivElement, Props<T>> implements 
   /** What the window shows of the heads, the all-day bars and the layer. */
   private drawShown(): void {
     const model = this.host.model;
-    const st = model.state;
-    const parts = this.parts;
-    parts.dates.show(model.shownHeads(st.dates));
-    parts.barBoxes.show(st.allDay.pieces.filter((piece) => model.columnsShown(piece.first, piece.span)));
-    parts.mores.show(model.shownColumns());
+    this.parts.dates.show(model.shownHeads(model.state.dates));
+    this.drawBars();
     this.drawLayer();
+  }
+
+  /** The appointments only: one being moved went elsewhere, the cells and the heads show what they did. */
+  private drawPieces(): void {
+    this.drawLines();
+    this.drawBars();
+    this.drawLayer();
+  }
+
+  /** The lines the all-day row is as tall as. */
+  private drawLines(): void {
+    css(this.parts.allDay, '--_lines', String(Math.max(1, Math.min(this.host.model.state.allDay.lanes, this.host.allDayLines() + 1))));
+  }
+
+  /** The all-day bars, and "+N more" of each day. */
+  private drawBars(): void {
+    const model = this.host.model;
+    this.parts.barBoxes.show(model.state.allDay.pieces.filter((piece) => model.columnsShown(piece.first, piece.span)));
+    this.parts.mores.show(model.shownColumns());
   }
 
   /** The appointments over the cells, and the line at the time it is now. */

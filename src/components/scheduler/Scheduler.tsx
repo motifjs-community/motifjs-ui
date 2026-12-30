@@ -1804,7 +1804,7 @@ export class Scheduler<T = Record<string, unknown>> extends Control<HTMLDivEleme
       say: (text) => this.say(text),
       setDraft: (next) => {
         draft.value = next;
-        model.update('layout');
+        model.updateDraft();
         // A finger lifted it: once let go it stays selected, with its handles.
         if (next?.touch) this.setTouchSelected(model.idOf(next.item));
       },
