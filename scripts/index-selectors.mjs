@@ -75,14 +75,21 @@ export function indexSelector(text) {
   return out.every((one) => String(specificity(parse(one))) === weight) ? out : [text];
 }
 
-/** A stylesheet with its selectors written so that the browser can index them. */
-export function indexSelectors(css) {
-  const root = postcss.parse(css);
+function indexRules(root) {
   root.walkRules((rule) => {
     if (rule.parent.type === 'atrule' && /keyframes$/.test(rule.parent.name)) return;
     const was = rule.selectors;
     const now = was.flatMap(indexSelector);
     if (now.length !== was.length) rule.selector = now.join(', ');
   });
+}
+
+/** A stylesheet with its selectors written so that the browser can index them. */
+export function indexSelectors(css) {
+  const root = postcss.parse(css);
+  indexRules(root);
   return root.toString();
 }
+
+/** The same for a build that takes the CSS from the source (the docs): its pages are as fast as an app's. */
+export const indexSelectorsPlugin = { postcssPlugin: 'index-selectors', OnceExit: indexRules };

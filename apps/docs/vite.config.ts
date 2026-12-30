@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import { dirname } from 'node:path';
 import { fileURLToPath, URL } from 'node:url';
 import { defineConfig, searchForWorkspaceRoot } from 'vite';
+import { indexSelectorsPlugin } from '../../scripts/index-selectors.mjs';
 
 const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 // The design system may be a linked sibling checkout (file:../motifjs-design-system):
@@ -28,6 +29,8 @@ export default defineConfig({
     // One @motifx/core only.
     dedupe: ['@motifx/core'],
   },
+  // The kit's CSS as the package ships it (scripts/build-css.mjs), not only as it is written.
+  css: { postcss: { plugins: [indexSelectorsPlugin] } },
   // The dependency scan turns pages with `import.meta.glob` into plain JS. With the compiler's
   // default (`jsx: 'preserve'`) their JSX stays in and the scan fails; the scan only reads
   // imports, so any JSX form that needs no import of its own will do. The compiler adds the

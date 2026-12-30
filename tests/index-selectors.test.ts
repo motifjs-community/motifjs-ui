@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import postcss from 'postcss';
 import { describe, expect, it } from 'vitest';
-import { indexSelector, indexSelectors, isIndexed } from '../scripts/index-selectors.mjs';
+import { indexSelector, indexSelectors, indexSelectorsPlugin, isIndexed } from '../scripts/index-selectors.mjs';
 import { steps } from './selector-steps';
 
 /** Rules tried on every element as they are: a list whose choices differ in specificity, or what only `:has()` can tell. */
@@ -36,6 +36,8 @@ describe('the selectors of the shipped CSS', () => {
   it('the rules keep their order and declarations; keyframes and comments stay', () => {
     const css = '/* one */\n@layer x {\n  :where(.a, .b) {\n    color: red;\n  }\n  .c {\n    color: blue;\n  }\n}\n@keyframes k {\n  from, to {\n    opacity: 0;\n  }\n}\n';
     expect(indexSelectors(css)).toBe(css.replace(':where(.a, .b)', ':where(.a), :where(.b)'));
+    // The docs take the CSS from the source: their build does the same.
+    expect(postcss([indexSelectorsPlugin]).process(css, { from: undefined }).css).toBe(indexSelectors(css));
   });
 
   it('the kit ships no rule that is tried on every element, but for the ones named here', () => {

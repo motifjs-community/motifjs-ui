@@ -4,3 +4,5 @@ export function isIndexed(text: string): boolean;
 export function indexSelector(text: string): string[];
 /** A stylesheet with its selectors written so that the browser can index them. */
 export function indexSelectors(css: string): string;
+/** The same for a build that takes the CSS from the source (the docs): its pages are as fast as an app's. */
+export const indexSelectorsPlugin: import('postcss').Plugin;
