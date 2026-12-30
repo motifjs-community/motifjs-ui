@@ -3,6 +3,7 @@ import { mount, settled } from '../../../tests/helpers';
 import { DataGrid } from './DataGrid';
 import type { DataGridProps } from './data-grid-props';
 import type { GridColumn } from './grid-column';
+import { GridRow } from './view/GridRow';
 
 type Row = { id: number; name: string; amount: number; day: string };
 
@@ -35,6 +36,49 @@ afterEach(() => {
   document.body.innerHTML = '';
   localStorage.clear();
   vi.restoreAllMocks();
+});
+
+describe('drawing the rows', () => {
+  it('draws a row once as it comes', async () => {
+    const drawn = vi.spyOn(GridRow.prototype, 'drawCells');
+    const looks = vi.spyOn(GridRow.prototype, 'drawLook');
+    const grid = make({ settings: {} });
+    await settle();
+    const shown = grid.element.querySelectorAll('.mx-data-grid__body > .mx-data-grid__row:not([hidden])').length;
+    expect(shown).toBeGreaterThan(9);
+    expect(drawn.mock.calls.length).toBe(shown);
+    expect(looks.mock.calls.length).toBe(shown);
+  });
+
+  it('draws again what is told after the layout of the same turn', async () => {
+    const grid = make({ settings: { selection: 'multiple' } });
+    await settle();
+    const model = (grid as any).model;
+    const row = () => grid.element.querySelector('.mx-data-grid__body > .mx-data-grid__row:not([hidden])')!;
+    // Another reaction of the turn, after the grid's own: it selects the row once the rows were laid out again.
+    const drawn = vi.spyOn(GridRow.prototype, 'draw');
+    let drawnBefore = 0;
+    const stop = model.notices.before(() => {
+      if (drawnBefore || !drawn.mock.calls.length) return;
+      drawnBefore = drawn.mock.calls.length;
+      grid.selectedKeys = [20];
+    });
+    grid.sort = [{ field: 'id', dir: 'desc' }];
+    await settle();
+    stop();
+    expect(drawnBefore).toBeGreaterThan(9);
+    expect(row().querySelector('[data-field="name"]')!.textContent).toBe('Name 20');
+    expect(row().getAttribute('aria-selected')).toBe('true');
+  });
+
+  it('draws nothing again for sizes read that are the same', async () => {
+    const grid = make({ settings: {} });
+    await settle();
+    const drawn = vi.spyOn(GridRow.prototype, 'drawCells');
+    (grid as any).measure();
+    await settle();
+    expect(drawn).not.toHaveBeenCalled();
+  });
 });
 
 describe('layout kept in the browser', () => {

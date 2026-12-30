@@ -438,6 +438,8 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
     onLayout(this, 'look', () => {
       this.widths.clear();
       model.actionSets.resize();
+      // The sizes may be the same: the rows and the column measure their buttons again all the same.
+      if (model.columns.actionsWanted()) model.notices.tell('actions');
       this.measureSizes();
     });
     this.body = new GridBody<T>(model, () => this.viewportPart, this.widths, {
@@ -3845,10 +3847,19 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
     // The mark of infinite mode sits over the last rows, above the totals and the scroll bar.
     css(this, '--_more-bottom', `${sizes.frame + foot}px`);
     const viewport = Math.max(0, sizes.height - head - foot);
-    if (viewport !== state.viewport) state.viewport = viewport;
-    if (sizes.width !== state.width) state.width = sizes.width;
-    if (viewport > 0 && !state.measured) state.measured = true;
-    this.model.stateChanged('viewport', 'width', 'measured');
+    // Only what is another size is told: the cells draw again for the first measure.
+    if (viewport !== state.viewport) {
+      state.viewport = viewport;
+      this.model.stateChanged('viewport');
+    }
+    if (sizes.width !== state.width) {
+      state.width = sizes.width;
+      this.model.stateChanged('width');
+    }
+    if (viewport > 0 && !state.measured) {
+      state.measured = true;
+      this.model.stateChanged('measured');
+    }
     const h = this.model.fixedRowHeight ?? sizes.row;
     if (h > 0 && h !== state.rowHeight) {
       // Another density: the action buttons are measured again.

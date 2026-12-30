@@ -22,6 +22,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   goes out of view goes to one that comes in, so a grid makes as many as it shows. Cells of a column's own (`cell`,
   `filterEditor`, `lookup`), and the cells of a grid with `onCellPrepared` or `onRowPrepared`, stay with their column. The
   second editor of a number or date filter is made with the "between" condition.
+- `DataGrid`, `TreeList`: each row is drawn once as it comes, and a grid that changes size does not draw its cells again.
+  Rows were drawn two or three times on the way.
 - `Scheduler`: opens faster, a timeline most of all: each cell and appointment is made once. A timeline's rows come once
   its sizes are measured, a frame after the bar.
 - `Scheduler`: `onContentReady` no longer occurs as a drag starts and ends, with the dragged appointment missing from

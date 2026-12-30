@@ -93,7 +93,6 @@ export class GridRow<T> {
     // The grid's own columns always have their cells; a virtual column gets them while it is drawn.
     for (const field of model.columns.state.order) if (model.columns.isInternal(field) || model.columnWindow.has(field)) this.part.controls.add(this.makeCell(field));
     if (model.columns.actionsWanted()) this.actions = new RowActions<T>(this.cellParts.get(ACTIONS_FIELD)!, widths);
-    this.draw();
   }
 
   /** The cell component of `field`, while the row has that cell. */
@@ -137,8 +136,17 @@ export class GridRow<T> {
     return null;
   }
 
+  /** The changes told when all of the row was last drawn (`GridNotices.count`). */
+  private drawnAt = -1;
+
+  /** Whether nothing was told since all of the row was drawn. */
+  get isDrawn(): boolean {
+    return this.drawnAt === this.model.notices.count;
+  }
+
   /** Draws all of the row as it is. */
   draw() {
+    this.drawnAt = this.model.notices.count;
     untracked(() => {
       this.drawLook();
       this.drawCells();

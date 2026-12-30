@@ -8,9 +8,12 @@ export class GridNotices {
   private readonly listeners = new Set<(told: ReadonlySet<string>) => void>();
   private readonly first = new Set<(told: ReadonlySet<string>) => void>();
   private queued = false;
+  /** How many changes were told so far: what was drawn at this count has seen them all. */
+  count = 0;
 
   /** Tells that `name` changed; the listeners hear it with the rest told in the same turn. */
   tell(name: string): void {
+    this.count++;
     this.told.add(name);
     if (this.queued) return;
     this.queued = true;

@@ -1026,6 +1026,8 @@ export class GridBody<T> extends Component<HTMLDivElement> {
     untracked(() => {
       if (look || cells || ranges || actions) {
         for (const row of this.byIndex.values()) {
+          // Drawn by the layout the same change asked for.
+          if (row.isDrawn) continue;
           if (look) row.drawLook();
           if (cells) row.drawCells();
           if (ranges) row.drawRanges();

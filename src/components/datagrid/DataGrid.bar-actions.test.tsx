@@ -413,6 +413,23 @@ describe('DataGrid actions in the bars', () => {
     await grid.dispose();
   });
 
+  it('measures the buttons again in another look, the sizes of the grid staying the same', async () => {
+    let wide = 30;
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(function (this: HTMLElement) {
+      return this.classList.contains('mx-data-grid__action') ? wide : 0;
+    });
+    const grid = await make({ actions: ['remove'], settings: { actionsDisplay: 'menu' } });
+    const cols = (grid as any).model.columns;
+    expect(cols.width('mx:actions')).toBe(30);
+    wide = 44;
+    document.documentElement.setAttribute('data-theme', 'dark');
+    await settle();
+    document.documentElement.removeAttribute('data-theme');
+    expect(cols.width('mx:actions')).toBe(44);
+    expect(rowIds(grid, 0)).toEqual(['more']);
+    await grid.dispose();
+  });
+
   it('holds the bar actions in one "Actions" menu button in the menu display', async () => {
     const grid = await make({ actions: [approve(), print()], settings: { selection: 'multiple', actionsLocation: 'bottom', actionsDisplay: 'menu' } });
     grid.selectedKeys = [1, 2];
