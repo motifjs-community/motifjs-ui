@@ -18,6 +18,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   still not selected on the way.
 - `Scheduler`: while an appointment is dragged only the rows or the day columns it is, was or belongs in are laid out
   and drawn, not the whole view; a timeline scrolled along writes only the cells that come in.
+- `Scheduler`: opens faster, a timeline most of all: each cell and appointment is made once. A timeline's rows come once
+  its sizes are measured, a frame after the bar.
 - `Scheduler`: `onContentReady` no longer occurs as a drag starts and ends, with the dragged appointment missing from
   `appointments`: it is shown all along.
 

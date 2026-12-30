@@ -160,7 +160,7 @@ describe('Scheduler', () => {
     for (const view of ['week', 'timelineDay']) {
       st.line = true;
       const s = make({ currentDate: new Date(), views: [view], showCurrentTime: () => st.line });
-      await tick();
+      await settled();
       const lines = () => [...s.element.querySelectorAll<HTMLElement>('.mx-scheduler__now')].filter((line) => !line.hidden).length;
       expect(lines()).toBe(1);
       st.line = false;

@@ -151,7 +151,7 @@ export class TimeView<T> extends Component<HTMLDivElement, Props<T>> implements 
   // drawn again, one that comes in is created); the clock what is in the layer; the focus its cells.
   private changed(change: ModelChange): void {
     if (this.isDisposed) return;
-    if (change === 'focus') return this.writeFocus(false);
+    if (change === 'focus') return this.writeFocus();
     if (change === 'now') return this.drawLayer();
     if (change === 'window') return this.drawWindow();
     if (change === 'draft') return this.drawPieces();
@@ -203,12 +203,13 @@ export class TimeView<T> extends Component<HTMLDivElement, Props<T>> implements 
     if (!parts.rows) this.makeRows();
     const template = untracked(() => host.cellTemplate());
     if (template !== this.cellTemplate) this.fillCells(template);
-    this.drawCells();
+    this.writer.writeAll(() => {
+      this.drawCells();
+      this.movePlaces();
+    });
+    this.noteFocus();
     parts.heads.draw();
     this.drawShown();
-    this.writer.writeLook();
-    this.movePlaces();
-    this.writeFocus(true);
   }
 
   /** The window moved along the columns: the places that show another column, and the parts it shows. */
@@ -429,16 +430,18 @@ export class TimeView<T> extends Component<HTMLDivElement, Props<T>> implements 
   }
 
   /** The cells the focus left and the one it is on; every cell while a range is selected. */
-  private writeFocus(all: boolean): void {
-    const st = this.host.model.state;
-    const { column, slot } = st.focus;
-    const anchor = st.anchor;
-    const now = [this.idOf(this.placeOf(column), slot)];
-    const range = !!anchor && (anchor.column !== column || anchor.slot !== slot);
-    if (all || range || this.ranged) this.writer.writeFocus();
-    else this.writer.writeFocus([...this.lit, ...now]);
-    this.ranged = range;
-    this.lit = now;
+  private writeFocus(): void {
+    const { ranged, lit } = this;
+    this.noteFocus();
+    if (this.ranged || ranged) this.writer.writeFocus();
+    else this.writer.writeFocus([...lit, ...this.lit]);
+  }
+
+  /** Keeps the cell the focus is on, and whether a range is selected: what the next move writes again. */
+  private noteFocus(): void {
+    const { focus, anchor } = this.host.model.state;
+    this.lit = [this.idOf(this.placeOf(focus.column), focus.slot)];
+    this.ranged = !!anchor && (anchor.column !== focus.column || anchor.slot !== focus.slot);
   }
 
   private focused(column: number, slot: number): boolean {

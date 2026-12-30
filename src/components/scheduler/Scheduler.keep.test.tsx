@@ -1,6 +1,6 @@
 import { Component } from '@motifx/core';
 import { afterEach, describe, expect, it } from 'vitest';
-import { mount } from '../../../tests/helpers';
+import { mount, settled } from '../../../tests/helpers';
 import { Scheduler } from './Scheduler';
 
 interface Job {
@@ -17,7 +17,8 @@ const tick = async () => {
 };
 const settle = async () => {
   for (let i = 0; i < 4; i++) await tick();
-  await new Promise((done) => setTimeout(done, 0));
+  // A timeline is built once its sizes are measured.
+  await settled(1);
   for (let i = 0; i < 4; i++) await tick();
 };
 const made: Scheduler<Job>[] = [];

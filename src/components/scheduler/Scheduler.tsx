@@ -1391,15 +1391,20 @@ export class Scheduler<T = Record<string, unknown>> extends Control<HTMLDivEleme
     parts.model.start();
     this.makeRoot();
     this.motif.setDisposable(parts.model.onChanged((change) => this.modelChanged(change)));
-    for (const [name, step] of Object.entries(MODEL_STEPS)) this.observeProperty(name, () => parts.model.update(step));
-    this.observeProperty('resources', () => parts.resources.listChanged());
+    // A property is told as it is observed, too: the model has started with these and everything is drawn once below, so
+    // only what changes after that is acted on.
+    let opened = false;
+    const onChange = (names: readonly string[], act: () => void) => {
+      for (const name of names) this.observeProperty(name, () => opened && act());
+    };
+    for (const [name, step] of Object.entries(MODEL_STEPS)) onChange([name], () => parts.model.update(step));
+    onChange(['resources'], () => parts.resources.listChanged());
     // What the parts drawn by hand show of the options and the texts: each draws itself again, nothing follows it.
-    for (const name of ['editing', 'recurrenceMarks', 'dimPast', 'showCurrentTime'] as const) this.observeProperty(name, () => this.drawAgain());
+    onChange(['editing', 'recurrenceMarks', 'dimPast', 'showCurrentTime'], () => this.drawAgain());
     // Another locale (its own, or the kit's language) or texts of its own: the first day of the week, the formats and the texts.
-    for (const name of ['locale', 'texts'] as const) this.observeProperty(name, () => this.languageChanged());
+    onChange(['locale', 'texts'], () => this.languageChanged());
     // A template given or taken away: each part drawn by hand that uses it fills its content again.
-    for (const name of ['appointmentTemplate', 'dataCellTemplate', 'dateCellTemplate', 'timeCellTemplate', 'resourceHeaderTemplate'] as const)
-      this.observeProperty(name, () => this.drawAgain());
+    onChange(['appointmentTemplate', 'dataCellTemplate', 'dateCellTemplate', 'timeCellTemplate', 'resourceHeaderTemplate'], () => this.drawAgain());
     const language = uiLocale.onChanged(() => this.languageChanged());
     this.motif.setDisposable(() => language.dispose());
     // A resource kind's field given as a function (`useColorAsDefault: () => …`) is the developer's live value: followed
@@ -1412,15 +1417,14 @@ export class Scheduler<T = Record<string, unknown>> extends Control<HTMLDivEleme
     });
     this.motif.setDisposable(every(() => parts.model.setNow(Date.now()), 30_000));
     this.observeProperty('dataSource', () => this.followSource(this.dataSource));
-    for (const name of ['dataSource', 'remoteFiltering'] as const) this.observeProperty(name, () => this.filterSource());
+    onChange(['dataSource', 'remoteFiltering'], () => this.filterSource());
     this.observeProperty('keys', () => this.bindKeys(this.keys));
     this.modelChanged('layout');
-    this.observeProperty('scrollHour', () => this.scrollOnShow());
-    for (const name of ['presentation', 'tabletWidth', 'phoneWidth', 'tabletWhen'] as const) this.observeProperty(name, () => this.resolvePresentation());
+    onChange(['scrollHour'], () => this.scrollOnShow());
+    onChange(['presentation', 'tabletWidth', 'phoneWidth', 'tabletWhen'], () => this.resolvePresentation());
     // The view of the presentation shown changed: it is shown, unless another was chosen meanwhile.
-    for (const name of ['phoneView', 'tabletView'] as const) {
-      this.observeProperty(name, () => untracked(() => this.currentView === parts.viewThen && this.showViewOf(parts.version.presentation)));
-    }
+    onChange(['phoneView', 'tabletView'], () => untracked(() => this.currentView === parts.viewThen && this.showViewOf(parts.version.presentation)));
+    opened = true;
     this.watchPointer();
     this.watchPrint();
     this.watchSize();

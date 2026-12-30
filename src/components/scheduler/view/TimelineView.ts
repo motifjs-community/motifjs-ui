@@ -74,6 +74,8 @@ export class TimelineView<T> extends Component<HTMLDivElement, Props<T>> impleme
   private readonly size = { tick: 0, head: 0 };
   /** The rows the virtual list keeps off screen, by the row's own number. */
   private readonly away: Record<number, boolean> = {};
+  /** The sizes were measured: the scale and the rows are built once they are, for the cells in view and as wide as they stay. */
+  private sized = false;
   /** The rows' heights the virtual list was last given. */
   private given = '';
   /** The sizes are measured (the rows know their heights): the virtual list asks for them only then. */
@@ -176,22 +178,19 @@ export class TimelineView<T> extends Component<HTMLDivElement, Props<T>> impleme
     const host = this.props.host;
     const model = host.model;
     const st = model.state;
-    css(this.timeline, '--_tick', `${this.size.tick}px`);
-    css(this.timeline, '--_ticks', String(st.ticks.length));
-    css(this.timeline, '--_levels', String(st.groups[0]?.path.length ?? 0));
+    this.drawSize();
     const cellTemplate = untracked(() => host.cellTemplate());
     const was = this.madeFor;
     // Made again only when it turns virtual or back; another cell template fills the same cells again.
-    if (!was || was.virtual !== model.virtual) {
-      this.make(model.virtual, cellTemplate);
-      return;
-    }
-    if (was.cellTemplate !== cellTemplate) {
+    if (!was || was.virtual !== model.virtual) this.make(model.virtual, cellTemplate);
+    else if (was.cellTemplate !== cellTemplate) {
       was.cellTemplate = cellTemplate;
       for (const line of this.shownLines) line.fillCells(cellTemplate);
     }
     if (this.scroller) put(this.scroller, 'aria-label', host.text('schedulerTimes'));
-    this.scale?.draw();
+    if (!this.sized) return;
+    if (this.scale) this.scale.draw();
+    else this.makeScale();
     if (this.lines) this.lines.show(st.rows);
     else {
       const byKey = new Map(st.rows.map((row) => [row.key, row]));
@@ -200,6 +199,21 @@ export class TimelineView<T> extends Component<HTMLDivElement, Props<T>> impleme
         if (row) line.show(row);
       }
     }
+  }
+
+  /** How wide a cell is, how many there are and how many levels the groups have: everything under it is placed by them. */
+  private drawSize(): void {
+    const st = this.props.host.model.state;
+    css(this.timeline, '--_tick', `${this.size.tick}px`);
+    css(this.timeline, '--_ticks', String(st.ticks.length));
+    css(this.timeline, '--_levels', String(st.groups[0]?.path.length ?? 0));
+  }
+
+  /** The head with the scale, at the top of the scroll box. */
+  private makeScale(): void {
+    if (!this.sized || !this.scroller || this.scale) return;
+    this.scale = new TimelineScale<T>({ host: this.props.host });
+    this.scroller.controls.add(0, this.scale);
   }
 
   /** The cell showing a place, while it is built: a big timeline builds only the cells and rows in view. */
@@ -225,11 +239,11 @@ export class TimelineView<T> extends Component<HTMLDivElement, Props<T>> impleme
     return [...this.shownLines].filter((line) => line.parent !== null);
   }
 
-  /** The scroll box with the scale and the rows, virtual or not. */
+  /** The scroll box for the scale and the rows, virtual or not; `draw` puts them in it. */
   private make(virtual: boolean, cellTemplate: ((context: CellTemplateContext) => ComponentBase) | null): void {
     const host = this.props.host;
-    const st = host.model.state;
     this.madeFor = { virtual, cellTemplate };
+    this.scale = null;
     this.timeline.controls.clear();
     this.shownLines.clear();
     this.lines = null;
@@ -250,8 +264,7 @@ export class TimelineView<T> extends Component<HTMLDivElement, Props<T>> impleme
       onLayout(box, 'size', () => this.measureSizes());
       this.scroller = box;
       host.setScroller(box);
-      this.scale = new TimelineScale<T>({ host });
-      box.controls.add(this.scale);
+      this.makeScale();
     };
     if (!virtual) {
       const box = new Component<HTMLDivElement>('div');
@@ -264,7 +277,6 @@ export class TimelineView<T> extends Component<HTMLDivElement, Props<T>> impleme
         (part, row) => part.show(row),
         () => 1,
       );
-      this.lines.show(st.rows);
       return;
     }
     const list = new Virtualization<TimelineRow<T>>({
@@ -276,6 +288,7 @@ export class TimelineView<T> extends Component<HTMLDivElement, Props<T>> impleme
       autoRefresh: false,
       dataRequest: async () => {
         await this.ready;
+        const st = host.model.state;
         const rows = st.rows.slice();
         this.given = st.rows.map((row) => `${row.key}:${row.height}`).join('|');
         return { items: rows, totalCount: rows.length, hasMore: false };
@@ -326,9 +339,19 @@ export class TimelineView<T> extends Component<HTMLDivElement, Props<T>> impleme
       if (at > 0 && !this.wanted) this.wanted = { tick: at, row: null, reveal: false };
     }
     this.size.head = headWidth;
-    if (changed) this.draw();
     host.setLineMetrics({ lane: sizes.lane, gap: sizes.gap, min: sizes.min });
-    // Resolved after the layout has the heights: its flush is queued already.
+    if (!this.sized) {
+      // The rows as tall as the sizes say and the cells of the place it opens at: what is built now stays.
+      const start = this.wanted && !this.wanted.reveal ? (this.wanted.tick ?? 0) : width > 0 ? sizes.start / width : 0;
+      if (width > 0 && room > 0) {
+        const visible = this.visibleTicks(sizes.room, width);
+        host.model.setWindow(Math.floor(Math.min(start, Math.max(0, count - visible + 1))) - visible, visible * 3);
+      }
+      host.model.flush();
+      this.sized = true;
+      this.draw();
+    } else if (changed) this.drawSize();
+    // Resolved once the layout has the heights.
     this.measured();
     // Scrolled in the next round, once the cells have their width on the page.
     if (this.wanted) measure(this, this.readScroller, this.scrollWanted);
@@ -348,12 +371,17 @@ export class TimelineView<T> extends Component<HTMLDivElement, Props<T>> impleme
     // A row the scroll could not reach (the virtual list is not that tall yet) is built by the list itself.
     if (box && revealed && this.rows && (revealed.top < box.scrollTop - revealed.head || revealed.top > box.scrollTop + box.clientHeight)) this.rows.scrollToIndex(revealed.row);
     if (!box || !(tick > 0)) return;
-    const visible = Math.max(1, Math.ceil((box.clientWidth - this.size.head) / tick) + 1);
+    const visible = this.visibleTicks(box.clientWidth, tick);
     const first = Math.floor(box.scrollStart / tick);
     const want = first - visible;
     const now = model.state.window;
     if (now.count !== visible * 3 || Math.abs(now.first - Math.max(0, want)) >= STEP) model.setWindow(want, visible * 3);
   };
+
+  /** How many cells along the time are in view, one cut at each end. */
+  private visibleTicks(room: number, tick: number): number {
+    return Math.max(1, Math.ceil((room - this.size.head) / tick) + 1);
+  }
 
   /** Gives the virtual list the rows (and their heights); focus stays on the cell or appointment it was on. */
   private give(): void {

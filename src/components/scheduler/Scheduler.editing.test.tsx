@@ -209,7 +209,7 @@ describe('Scheduler editing', () => {
     layOut();
     const list: Meeting[] = [{ id: 1, text: 'Repair', startDate: at(12, 9), endDate: at(15, 9) }];
     const s = make({ appointments: list, views: ['timelineMonth'], minDuration: 2 * 24 * 60 });
-    await tick();
+    await settled();
     const days = (day: number) => ({ clientX: (day - 1) * 20 + 10, clientY: 10 });
     const edge = (name: string) => boxes(s)[0].querySelector(`.mx-scheduler__resize[data-edge="${name}"]`)!;
     await drag(edge('end'), days(15), days(13));

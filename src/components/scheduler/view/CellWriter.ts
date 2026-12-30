@@ -3,11 +3,13 @@ import { CellAttributes } from './CellAttributes';
 
 /**
  * The cells of a big grid, written once when they are created and again only when what they show changes: a cell
- * has no bindings of its own (thousands of them would each follow the same few values), the view calls `writeLook`
- * or `writeFocus` from one watch of those values, and listens once for all its cells (`placeOf`).
+ * has no bindings of its own (thousands of them would each follow the same few values), the view calls `writeAll`
+ * or `writeFocus` when one of those values changed, and listens once for all its cells (`placeOf`).
  */
 export class CellWriter<K> {
   private readonly cells = new Map<number, { key: K; c: ComponentBase }>();
+  /** The cells written since `writeAll` began. */
+  private written: Set<number> | null = null;
 
   constructor(
     /** Writes what the cell shows: its place, its day and time, its words. */
@@ -20,6 +22,7 @@ export class CellWriter<K> {
   add(id: number, key: K, c: ComponentBase): void {
     untracked(() => {
       this.cells.set(id, { key, c });
+      this.written?.add(id);
       const cell = new CellAttributes(c);
       this.look(key, cell);
       this.focus(key, cell);
@@ -55,6 +58,7 @@ export class CellWriter<K> {
   write(id: number): void {
     const cell = this.cells.get(id);
     if (!cell) return;
+    this.written?.add(id);
     untracked(() => {
       const attributes = new CellAttributes(cell.c);
       this.look(cell.key, attributes);
@@ -62,8 +66,14 @@ export class CellWriter<K> {
     });
   }
 
-  writeLook(): void {
-    untracked(() => this.cells.forEach(({ key, c }) => this.look(key, new CellAttributes(c))));
+  /** Every cell again, once: `make` brings the cells that came and moves the ones that show something else, which writes them already. */
+  writeAll(make: () => void): void {
+    const written = (this.written = new Set<number>());
+    make();
+    this.written = null;
+    this.cells.forEach((_, id) => {
+      if (!written.has(id)) this.write(id);
+    });
   }
 
   /** The focus and the selection again: of every cell, or (`ids`) of those only. */

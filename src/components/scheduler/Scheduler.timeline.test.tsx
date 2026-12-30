@@ -1,6 +1,6 @@
 import { reactive } from '@motifx/core';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { mount } from '../../../tests/helpers';
+import { mount, settled } from '../../../tests/helpers';
 import { windowStack } from '../../core/window-stack';
 import { Scheduler } from './Scheduler';
 
@@ -19,7 +19,8 @@ const tick = async () => {
 };
 const settle = async () => {
   for (let i = 0; i < 4; i++) await tick();
-  await new Promise((done) => setTimeout(done, 0));
+  // A timeline is built once its sizes are measured.
+  await settled(1);
   for (let i = 0; i < 4; i++) await tick();
 };
 const made: Scheduler<Job>[] = [];
@@ -84,6 +85,25 @@ describe('Scheduler timeline', () => {
     expect(boxIn(rows[1])[0].style.getPropertyValue('--_from')).toBe(String(2 * 10 + 6));
     const label = rows[1].querySelector('[data-cell="9:6"]')!.getAttribute('aria-label');
     expect(label).toMatch(/^Bosphorus, Wednesday,? 28 October 2026, 14:00/);
+  });
+
+  it('opens with everything made once: no cell, box or head of the scale is written again', async () => {
+    const seen: string[] = [];
+    const watch = new MutationObserver((records) => {
+      for (const { target, type, attributeName, oldValue } of records) {
+        const el = target as Element;
+        if (type === 'attributes' && el.matches('.mx-scheduler__cell, .mx-scheduler__appointment, .mx-scheduler__scale-cell')) seen.push(`${el.className} ${attributeName} ${oldValue}`);
+      }
+    });
+    const s = make({ views: ['timelineWeek'], appointments: [{ id: 1, text: 'Install', startDate: at(26, 9), endDate: at(26, 11), roomId: 1 }] });
+    watch.observe(s.element, { subtree: true, attributes: true, attributeOldValue: true });
+    // The sizes come first: until then there is nothing to place.
+    expect(rowsOf(s).length).toBe(0);
+    await settle();
+    watch.disconnect();
+    expect(rowsOf(s).length).toBe(2);
+    expect(boxIn(rowsOf(s)[0]).length).toBe(1);
+    expect(seen).toEqual([]);
   });
 
   it('the cells’ keys: along the time and to the row below; past the last cell the view moves on', async () => {
