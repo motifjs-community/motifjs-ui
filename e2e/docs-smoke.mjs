@@ -119,6 +119,13 @@ for (let i = 0; ; i++) {
 let passed = 0;
 const failures = [];
 const slower = [];
+// A wait that a check started and did not get to await fails on its own, and would end the round: it is one more failure.
+process.on('unhandledRejection', (e) => {
+  const from = /[\\/]checks[\\/]([^\\/]+\.mjs:\d+)/.exec(e?.stack)?.[1] ?? 'a check';
+  const text = `${from}: a wait left behind failed — ${String(e).slice(0, 600)}`;
+  failures.push(text);
+  console.log(`FAIL  ${text}`);
+});
 
 /**
  * The boxes of several elements at one moment, to compare where they are. Read one after another they are of different
