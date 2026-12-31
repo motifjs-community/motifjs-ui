@@ -12,6 +12,7 @@
 //   --slow[=n]   slows the processor down n times (4)
 //   --jobs=n     checks run side by side, each in a browser of its own (3); those that measure speed or use the
 //                clipboard run alone, after the others
+//   --limit=n    minutes a check may take (10): one that hangs fails then, and the round goes on
 //   --base=url   a site that is running already, in place of the build in apps/docs/dist
 // Env (all optional):
 //   CHROME_PATH  path to Chrome (default: the installed one)
@@ -34,13 +35,16 @@ const valueOf = (name, otherwise) => option(name)?.split('=').slice(1).join('=')
 const names = args.filter((a) => !a.startsWith('--'));
 const slow = option('slow') ? Number(valueOf('slow', 4)) : 1;
 const jobs = Number(valueOf('jobs', 3));
+const limit = Number(valueOf('limit', 10));
 const stop = (text) => {
   console.error(text);
   process.exit(1);
 };
-const unknown = args.find((a) => a.startsWith('--') && !/^--(slow|jobs|base)(=|$)/.test(a));
-if (unknown) stop(`Unknown option ${unknown}: --slow[=n], --jobs=n, --base=url.`);
+const unknown = args.find((a) => a.startsWith('--') && !/^--(slow|jobs|limit|base)(=|$)/.test(a));
+if (unknown) stop(`Unknown option ${unknown}: --slow[=n], --jobs=n, --limit=n, --base=url.`);
 if (!(slow >= 1) || !(jobs >= 1)) stop('--slow and --jobs take a number, 1 or more.');
+// In milliseconds a limit has to fit the timer, which else ends at once.
+if (!(limit > 0 && limit * 60_000 <= 2 ** 31 - 1)) stop('--limit takes a number of minutes, more than 0 and at most 35791.');
 
 const require = createRequire(import.meta.url);
 const pwPath = process.env.PW_CORE ?? 'playwright-core';
@@ -128,13 +132,17 @@ const boxes = async (...locs) => {
 /** Runs one part in a page of its own (its own storage, clock and scripts) and prints what it found together. */
 async function run(browser, name, part) {
   const lines = [];
+  // What a part that was stopped still finds is not counted.
+  let over = false;
   const check = (text, ok, extra = '') => {
+    if (over) return;
     if (ok) passed++;
     else failures.push(`${name}: ${text}${extra ? ` — ${extra}` : ''}`);
     lines.push(`${ok ? 'PASS' : 'FAIL'}  ${text}${extra ? ` — ${extra}` : ''}`);
   };
   // A limit of speed: a slowed machine is told what it reached.
   const speed = (text, ok, extra = '') => {
+    if (over) return;
     if (ok || slow === 1) return check(text, ok, extra);
     slower.push(`${name}: ${text}${extra ? ` — ${extra}` : ''}`);
     lines.push(`SLOW  ${text}${extra ? ` — ${extra}` : ''}`);
@@ -149,15 +157,24 @@ async function run(browser, name, part) {
     if ((m.type() === 'warning' || m.type() === 'error') && /\[motifjs\]|MJX\d/.test(m.text())) motifNotes.push(`${new URL(page.url()).pathname}: ${m.text().slice(0, 160)}`);
   });
   const started = Date.now();
-  try {
+  let timer;
+  const late = new Promise((_, fail) => (timer = setTimeout(() => fail(new Error(`stopped: still running after ${limit} min`)), limit * 60_000)));
+  const work = async () => {
     if (slow > 1) await (await page.context().newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: slow });
     await part({ page, base, check, speed, slow, axeSource, box: (loc) => loc.evaluate((el) => el.getBoundingClientRect().toJSON()), boxes });
+  };
+  try {
+    await Promise.race([work(), late]);
   } catch (e) {
     check('ran to the end', false, String(e).slice(0, 600));
+  } finally {
+    clearTimeout(timer);
   }
   check('no uncaught page errors', pageErrors.length === 0, pageErrors.slice(0, 3).join(' | '));
   check('no MotifJS warnings', motifNotes.length === 0, motifNotes.slice(0, 3).join(' | '));
-  await page.context().close().catch(() => {});
+  over = true;
+  // Its own contexts too, which a part that was stopped leaves open.
+  await Promise.all(browser.contexts().map((c) => c.close().catch(() => {})));
   console.log(`== ${name} (${((Date.now() - started) / 1000).toFixed(1)} s)\n${lines.join('\n')}`);
 }
 

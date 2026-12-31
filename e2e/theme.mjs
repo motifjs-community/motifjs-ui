@@ -5,7 +5,11 @@
 /** Waits until the colour transitions running in the page (or a window it opened) have ended. */
 export async function coloursSettled(page) {
   // `getAnimations()` brings the styles up to date first: the transitions a switch just started are among them.
-  await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a instanceof CSSTransition).map((a) => a.finished.catch(() => {}))));
+  const fades = await page.evaluateHandle(() => document.getAnimations().filter((a) => a instanceof CSSTransition));
+  // Their state is asked for, not `finished`: in what the browser leaves out (`content-visibility`) they end without
+  // telling. The time between two looks is taken here, for a check may hold the page's own clock.
+  while (await fades.evaluate((all) => all.some((a) => a.playState === 'running'))) await new Promise((r) => setTimeout(r, 20));
+  await fades.dispose();
 }
 
 /** Gives the page `theme` (`null`: its own again) and waits until the colour transitions it started have ended. */
