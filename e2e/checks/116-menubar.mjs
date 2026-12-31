@@ -143,9 +143,7 @@ export default async function ({ page, base, check, axeSource }) {
     await page.locator('.mx-tabdocs__tab').filter({ hasText: 'Letter' }).click();
     await page.waitForTimeout(400);
     check('another document made active brings its own', (await tops(studio)).join(',') === 'File,View,Format,Help', (await tops(studio)).join(','));
-    const popupPromise = page.context().waitForEvent('page');
-    await page.getByRole('button', { name: 'Move the active document into a new window' }).click();
-    const popup = await popupPromise;
+    const [popup] = await Promise.all([page.context().waitForEvent('page'), page.getByRole('button', { name: 'Move the active document into a new window' }).click()]);
     await popup.waitForLoadState('load');
     await page.waitForTimeout(800);
     check('in a browser window of its own the document is still shown, so it keeps merging beside the one shown here', (await tops(studio)).join(',') === 'File,View,Format,Image,Help', (await tops(studio)).join(','));
