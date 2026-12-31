@@ -133,13 +133,14 @@ export class ActionSets<T> {
       if (m.inRow) rows++;
       if (m.never) nevers++;
     }
-    // Told only when the counts changed: a row drawn again with the same actions changes nothing.
     if (this.marks.inRow === rows && this.marks.never === nevers) return;
+    // Told only when the first such row comes or the last one goes: how many there are changes nothing drawn.
+    const turned = this.marks.inRow > 0 !== rows > 0 || this.marks.never > 0 !== nevers > 0;
     untracked(() => {
       this.marks.inRow = rows;
       this.marks.never = nevers;
     });
-    this.tell();
+    if (turned) this.tell();
   }
 
   /** What the bars act on now, by `actionsTarget`. Reactive. */

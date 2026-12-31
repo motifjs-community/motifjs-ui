@@ -250,6 +250,43 @@ describe('DataGrid row actions', () => {
     await grid.dispose();
   });
 
+  it('tells its views when the first row with an action comes and the last one goes, not as their number changes', async () => {
+    const having = new Set<number>();
+    const keeping = new Set<number>();
+    const row: GridAction<Row> = { ...print, location: 'row' };
+    const stays: GridAction<Row> = { ...mail, location: 'row', menu: 'never' };
+    const grid = await make({ actions: (r) => [...(having.has(r.id) ? [row] : []), ...(keeping.has(r.id) ? [stays] : [])], settings: { actionsLocation: 'toolbar' } });
+    const sets = (grid as any).model.actionSets;
+    const notify = vi.spyOn(sets, 'notify');
+    // The width the buttons need is told on its own.
+    vi.spyOn(sets, 'markNeed').mockImplementation(() => {});
+    /** Draws the rows again: the times the views were told, and whether the column shows. */
+    const draw = async () => {
+      notify.mockClear();
+      grid.repaintRows([1, 2, 3]);
+      await settle();
+      return [notify.mock.calls.length, visibleHeaders(grid).includes('mx:actions')];
+    };
+    expect(await draw()).toEqual([0, false]);
+    having.add(1);
+    expect(await draw()).toEqual([1, true]);
+    having.add(2);
+    expect(await draw()).toEqual([0, true]);
+    having.delete(1);
+    expect(await draw()).toEqual([0, true]);
+    // The same for the actions that never go into the menu, in rows that count already.
+    keeping.add(2);
+    expect(await draw()).toEqual([1, true]);
+    having.add(3);
+    keeping.add(3);
+    expect(await draw()).toEqual([0, true]);
+    keeping.clear();
+    expect(await draw()).toEqual([1, true]);
+    having.clear();
+    expect(await draw()).toEqual([1, false]);
+    await grid.dispose();
+  });
+
   it('writes its texts from uiLocale', async () => {
     await uiLocale.use('tr');
     const grid = await make({ actions: ['remove'] });
