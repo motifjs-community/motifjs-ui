@@ -336,8 +336,8 @@ export interface GridSettings extends ColumnFeatures {
    */
   tooltipDelay: number;
   /**
-   * The rows rendered above and below the visible ones, so that a quick scroll shows no gap. More rows
-   * cost more per scroll. The default is `4`.
+   * The rows rendered above and below the visible ones, twice as many on the side the rows scroll to, so
+   * that a quick scroll shows fewer gaps. More rows cost more per scroll. The default is `4`.
    */
   extraRows: number;
   /**

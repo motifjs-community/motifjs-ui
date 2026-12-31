@@ -24,6 +24,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   second editor of a number or date filter is made with the "between" condition.
 - `DataGrid`, `TreeList`: each row is drawn once as it comes, and a grid that changes size does not draw its cells again.
   Rows were drawn two or three times on the way.
+- `DataGrid`, `TreeList`: a quick scroll shows fewer empty strips on screens at 150 % scale and above, phones among them:
+  twice the `extraRows` are drawn on the side the rows scroll to.
 - `Scheduler`: opens faster, a timeline most of all: each cell and appointment is made once. A timeline's rows come once
   its sizes are measured, a frame after the bar.
 - `Scheduler`: `onContentReady` no longer occurs as a drag starts and ends, with the dragged appointment missing from

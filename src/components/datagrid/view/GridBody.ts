@@ -60,6 +60,10 @@ export class GridBody<T> extends Component<HTMLDivElement> {
   private readonly expandDrawn = new WeakSet<GridRow<T>>();
   private virtualTop = 0;
   private expectedScrollTop = -1;
+  /** The way the rows last scrolled (1 down, -1 up): twice the extra rows wait there; 0 before any scroll and after a jump. */
+  private way = 0;
+  /** The scroll `way` was told from, and where the rows were laid out last. */
+  private wayFrom = { scroll: 0, virtual: 0 };
   /** The viewport as last read (how far it is scrolled down and sideways, its inner width), with the scrolls the body wrote since. */
   private lastView = { top: 0, left: 0, width: 0 };
   /**
@@ -1084,6 +1088,19 @@ export class GridBody<T> extends Component<HTMLDivElement> {
     this.relayout(immediate);
   }
 
+  /**
+   * Notes the way the rows scroll. It stays while they rest and when they are laid out again where they are: evened out
+   * at rest, each notch of a slow wheel would draw the rows ahead anew. After a jump past a whole view it is unknown.
+   */
+  private noteWay(g: ScrollGeometry, scrollTop: number) {
+    const from = this.wayFrom;
+    const moved = this.virtualTop - from.virtual;
+    // Less than a pixel is the rounding of a scroll written, no way.
+    const scrolled = Math.abs(scrollTop - from.scroll) >= 1;
+    if (scrolled && moved) this.way = Math.abs(moved) > g.viewport ? 0 : Math.sign(moved);
+    this.wayFrom = { scroll: scrolled ? scrollTop : from.scroll, virtual: this.virtualTop };
+  }
+
   private layout(view: GridBody<T>['lastView'], immediate: boolean) {
     const grid = this.grid;
     const data = grid.data;
@@ -1101,11 +1118,18 @@ export class GridBody<T> extends Component<HTMLDivElement> {
       if (this.expectedScrollTop < 0 || Math.abs(scrollTop - this.expectedScrollTop) > 1) this.virtualTop = g.virtualFromScroll(scrollTop);
       this.expectedScrollTop = -1;
       this.virtualTop = Math.max(0, Math.min(g.maxVirtualTop, this.virtualTop));
-      if (this.wrapping) scrollTop = this.keepAnchor(g, scrollTop);
+      this.noteWay(g, scrollTop);
+      if (this.wrapping) {
+        const held = this.keepAnchor(g, scrollTop);
+        // Moved with the rows that came out another height, not scrolled.
+        if (held !== scrollTop) this.wayFrom = { scroll: held, virtual: this.virtualTop };
+        scrollTop = held;
+      }
       const vis = g.visibleRange(this.virtualTop);
       const extra = Math.max(0, Math.floor(grid.settings.get('extraRows')));
-      start = Math.max(0, vis.first - extra);
-      end = Math.min(g.total, vis.end + extra);
+      // Twice as many where the scroll goes; the other side keeps its own for a turn back.
+      start = Math.max(0, vis.first - (this.way < 0 ? 2 * extra : extra));
+      end = Math.min(g.total, vis.end + (this.way > 0 ? 2 * extra : extra));
       const vt = this.virtualTop;
       top = (i) => g.rowTop(i, scrollTop, vt);
       const need = Math.ceil(g.viewport / g.rowHeight) + 1;

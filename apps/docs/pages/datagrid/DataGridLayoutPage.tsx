@@ -65,7 +65,7 @@ const SETTINGS = [
   ['rowStatusWidth, selectionColumnWidth', '`28`, `36`', 'The widths of the row status column and the check box column.'],
   ['resizeStep, resizeFineStep', '`10`, `1`', 'The number of pixels one arrow key resizes a column (“Width” in the column menu), and with Shift.'],
   ['tooltipDelay', '`500`', 'The delay in milliseconds before a cell\'s tooltip appears under the pointer (keyboard focus shows it immediately).'],
-  ['extraRows', '`4`', 'The rows rendered above and below the visible ones, so that a quick scroll shows no gap. More rows cost more per scroll.'],
+  ['extraRows', '`4`', 'The rows rendered above and below the visible ones, twice as many on the side the rows scroll to, so that a quick scroll shows fewer gaps. More rows cost more per scroll.'],
   ['loadMoreDistance, preloadEnabled, loadMoreIndicator', '`0`, `false`, `true`', 'For infinite mode: the rows left below the view when the next page loads, a page loaded ahead (in virtual mode, one on each side), and the “Loading more rows…” indicator with Retry. See [Infinite scrolling](/datagrid/scrolling#infinite).'],
   ['columnRenderingMode, extraColumns', "`'standard'`, `2`", 'With `virtual`, only the visible scrolling columns and `extraColumns` on each side have cells. A column\'s own `columnRenderingMode` takes precedence. See [Virtual columns](/datagrid/scrolling#virtual-columns).'],
   ['renderAsync, columnRenderingThreshold, columnRenderingDelay', "`'auto'`, `300`, `300`", 'Whether virtual columns coming into view are rendered during scrolling, once scrolling stops, or once it stops when rendering took longer than the threshold (ms), and the idle time before they are rendered (ms).'],
