@@ -46,6 +46,7 @@ function layOut() {
 afterEach(async () => {
   for (const s of made.splice(0)) await s.dispose();
   vi.restoreAllMocks();
+  vi.useRealTimers();
 });
 
 describe('Scheduler', () => {
@@ -173,6 +174,8 @@ describe('Scheduler', () => {
   });
 
   it('scrolls the hours to scrollHour when shown and when it is set, not when the date changes', async () => {
+    // The week it goes on to is not this one: with today in it, no hour set goes to the time it is now.
+    vi.useFakeTimers({ toFake: ['Date'], now: at(28, 15) });
     layOut();
     const s = make({ scrollHour: 6, startDayHour: 2 });
     await settled();
