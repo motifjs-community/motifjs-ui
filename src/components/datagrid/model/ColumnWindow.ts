@@ -2,6 +2,9 @@ import type { GridSettings } from '../grid-settings';
 import type { ColumnModel } from './ColumnModel';
 import type { Switches } from './Switches';
 
+/** How many columns out of view keep their cells while the rows scroll sideways and none comes in. */
+const MOST_LATE = 2;
+
 /**
  * The columns that get cells while some columns are virtual (`columnRenderingMode: 'virtual'`): the
  * pinned ones, the scrolling ones in view with `extraColumns` more on each side, the ones kept (the
@@ -36,13 +39,15 @@ export class ColumnWindow<T> {
 
   /**
    * Works the columns out again for rows scrolled `start` pixels sideways (from the inline start) in
-   * a viewport `width` pixels wide; `true` when other columns get cells now.
+   * a viewport `width` pixels wide; `true` when other columns get cells now. `late`, for a scroll: while none comes in,
+   * up to `MOST_LATE` columns that go out of view stay as they are, and go with the next change.
    */
-  update(visible: readonly string[], start: number, width: number, keep: readonly string[]): boolean {
+  update(visible: readonly string[], start: number, width: number, keep: readonly string[], late = false): boolean {
     const next = this.everything ? null : this.find(visible, start, width, keep);
     const now = this.drawn;
     const same = next === null || now === null ? next === now : next.size === now.size && [...next].every((f) => now.has(f));
     if (same) return false;
+    if (late && next && now && now.size - next.size <= MOST_LATE && [...next].every((f) => now.has(f))) return false;
     this.drawn = next;
     return true;
   }

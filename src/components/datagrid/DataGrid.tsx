@@ -4052,13 +4052,13 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
   /** The column Tab goes to in the filter row, while it is given its cells. */
   private tabTarget: string | null = null;
 
-  /** Works out the columns that get cells (virtual columns); whether that changed. */
-  private findColumns(visible: readonly string[]): boolean {
+  /** Works out the columns that get cells (virtual columns); whether that changed. `late`: as in `ColumnWindow.update`. */
+  private findColumns(visible: readonly string[], late = false): boolean {
     const { model } = this;
     const keep = [this.keptColumn()];
     if (this.editTarget) keep.push(this.editTarget.field);
     if (this.tabTarget) keep.push(this.tabTarget);
-    return model.columnWindow.update(visible, this.columnsStart, model.state.width, keep);
+    return model.columnWindow.update(visible, this.columnsStart, model.state.width, keep, late);
   }
 
   /** Puts the cells of the header, the filter row, the rows and the totals in display order, with the columns drawn. */
@@ -4071,9 +4071,9 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
   }
 
   /** While columns are virtual, the columns that came into view get their cells. */
-  private updateColumns() {
+  private updateColumns(late = false) {
     const visible = untracked(() => this.model.columns.visible());
-    if (!untracked(() => this.findColumns(visible))) return;
+    if (!untracked(() => this.findColumns(visible, late))) return;
     const started = performance.now();
     untracked(() => this.arrangeColumns(visible));
     this.columnsTook = performance.now() - started;
@@ -4099,7 +4099,7 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
       this.columnsTimer = setTimeout(() => {
         if (!this.isDisposed) this.updateColumns();
       }, Math.max(0, settings.get('columnRenderingDelay')));
-    } else this.updateColumns();
+    } else this.updateColumns(true);
   };
 
   /** Scrolls sideways, with the window's next reads, so the column is not under the sticky columns. */

@@ -87,7 +87,7 @@ export interface Order {
 
 ## Virtual columns
 
-With `settings.columnRenderingMode: 'virtual'`, only the visible scrolling columns and `extraColumns` on each side have cells. The other columns keep their position in the layout and receive cells as they come into view. This example shows 100,000 hours of 200 sensors, in bands of 20, with the hour and the sum pinned. Turn off “Virtual columns” to see the same grid with every column rendered.
+With `settings.columnRenderingMode: 'virtual'`, only the visible scrolling columns and `extraColumns` on each side have cells. The other columns keep their position in the layout and receive cells as they come into view. Up to two columns that scrolled out of view can keep their cells until the next one comes in. This example shows 100,000 hours of 200 sensors, in bands of 20, with the hour and the sum pinned. Turn off “Virtual columns” to see the same grid with every column rendered.
 
 ```tsx
 import { reactive } from '@motifx/core';
@@ -140,7 +140,7 @@ export default function VirtualColumns() {
 
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
-| `settings.columnRenderingMode` | `Bind<'standard' \| 'virtual'>` | `'standard'` | With `'virtual'`, only the visible scrolling columns and `extraColumns` on each side have cells. Pinned columns always have them. |
+| `settings.columnRenderingMode` | `Bind<'standard' \| 'virtual'>` | `'standard'` | With `'virtual'`, only the visible scrolling columns and `extraColumns` on each side have cells. Pinned columns always have them. Up to two columns that scrolled out of view can keep their cells until the next one comes in. |
 | `column.columnRenderingMode` | `Bind<'standard' \| 'virtual'>` | The grid's value | A column's own setting. `'standard'` keeps its cells while it is out of view (for cell content with its own state), and `'virtual'` releases only that column. |
 | `settings.extraColumns` | `Bind<number>` | `2` | The columns rendered beyond the visible ones on each side, so that a quick sideways scroll shows no gap. |
 | `settings.renderAsync` | `Bind<boolean \| 'auto'>` | `'auto'` | Whether columns coming into view are rendered during scrolling (`false`), once scrolling stops (`true`), or once it stops when rendering takes longer than the threshold. |
@@ -155,7 +155,7 @@ export default function VirtualColumns() {
 | `Layout` | Resizing, moving (including dragging a header past columns without cells), pinning and hiding work as usual, and “Fit all columns” renders every column while measuring them. |
 | `Assistive technology` | Cells keep their `aria-colindex` and the grid its `aria-colcount`, so a screen reader still announces column 120 of 202. |
 | `Export, copy` | CSV, Excel and PDF write every column, including those without cells, and copying reads the values rather than the cells. |
-| `Events` | `onCellPrepared` and `onRowPrepared` run as cells are created, so they run again after a sideways scroll. |
+| `Events` | `onCellPrepared` and `onRowPrepared` run as cells are created, so they run again for a column that gets its cells back after a sideways scroll. |
 
 ## Wrapping text
 

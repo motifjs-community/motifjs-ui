@@ -360,7 +360,8 @@ export interface GridSettings extends ColumnFeatures {
    * With `'virtual'`, only the scrolling columns in view (and `extraColumns` on each side) have cells, in
    * every row, the header and the filter, group and summary rows. Pinned columns, the active column and
    * the columns that set `columnRenderingMode: 'standard'` always have them. With `'standard'`, every
-   * column has its cells. A column's own value takes precedence. The default is `'standard'`.
+   * column has its cells. A column's own value takes precedence. Up to two columns that scrolled out of
+   * view can keep their cells until the next one comes in. The default is `'standard'`.
    */
   columnRenderingMode: 'standard' | 'virtual';
   /**

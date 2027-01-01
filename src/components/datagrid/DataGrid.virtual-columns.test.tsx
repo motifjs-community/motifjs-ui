@@ -428,6 +428,60 @@ describe('DataGrid virtual columns', () => {
     expect(rowFields(grid)).toEqual(['id', ...fields.slice(18, 30)]);
   });
 
+  it('leaves a column that goes out of view its cells until one comes in, as the rows scroll in small steps', async () => {
+    const prepared: string[] = [];
+    // Drawn at once whatever the machine takes.
+    const settings = { columnRenderingMode: 'virtual' as const, rowStatus: false, renderAsync: false };
+    const { grid, scrollNow } = make({ settings, onCellPrepared: (e) => e.rowIndex === 0 && prepared.push(e.field) });
+    await settle();
+    scrollNow(2000);
+    const at2000 = ['id', ...fields.slice(17, 30)];
+    expect(rowFields(grid)).toEqual(at2000);
+    const cell = firstRow(grid).querySelector('[data-field="c17"]');
+    // 80 px on c17 is out of view and none comes in; back again, it was never gone.
+    prepared.length = 0;
+    for (const at of [2020, 2080, 2000, 2080]) {
+      scrollNow(at);
+      expect([headerFields(grid), rowFields(grid)]).toEqual([at2000, at2000]);
+    }
+    expect(firstRow(grid).querySelector('[data-field="c17"]')).toBe(cell);
+    expect(prepared).toEqual([]);
+    // c30 comes in: c17 goes.
+    scrollNow(2100);
+    expect([headerFields(grid), rowFields(grid)]).toEqual([['id', ...fields.slice(18, 31)], ['id', ...fields.slice(18, 31)]]);
+    expect(prepared).toEqual(['c30']);
+    // A row never holds more than the 13 columns a place between two edges needs, and the id.
+    for (let at = 2100; at <= 3000; at += 20) {
+      scrollNow(at);
+      expect(rowFields(grid).length).toBeLessThanOrEqual(14);
+    }
+    // A jump is exact.
+    scrollNow(1180);
+    expect(rowFields(grid)).toEqual(['id', ...fields.slice(9, 21)]);
+  });
+
+  it('gives cells to exactly the columns in view again once the active cell moves or a width changes', async () => {
+    const { grid, scrollNow } = make({ settings: { columnRenderingMode: 'virtual', rowStatus: false, renderAsync: false } });
+    await settle();
+    const late = async () => {
+      scrollNow(2000);
+      scrollNow(2080);
+      await settle();
+      expect(rowFields(grid)).toContain('c17');
+    };
+    await late();
+    grid.columnOption('c22', 'width', 150);
+    await settle();
+    expect([headerFields(grid), rowFields(grid)]).toEqual([['id', ...fields.slice(18, 30)], ['id', ...fields.slice(18, 30)]]);
+    grid.columnOption('c22', 'width', 100);
+    await settle();
+    await late();
+    grid.focusCell(0, 'c24');
+    await settle();
+    // The id was drawn as the active column.
+    expect([headerFields(grid), rowFields(grid)]).toEqual([fields.slice(18, 30), fields.slice(18, 30)]);
+  });
+
   it('still resizes, moves and fits columns, also those without cells', async () => {
     const { grid } = make();
     await settle();
