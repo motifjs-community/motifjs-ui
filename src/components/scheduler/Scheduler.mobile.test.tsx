@@ -76,6 +76,7 @@ afterEach(async () => {
   while (windowStack.top()) windowStack.remove(windowStack.top()!);
   document.body.innerHTML = '';
   vi.restoreAllMocks();
+  vi.useRealTimers();
   delete (window as { matchMedia?: unknown }).matchMedia;
 });
 
@@ -90,12 +91,24 @@ describe('Scheduler: presentation', () => {
     expect(shown(s, '.mx-scheduler__view-button')).toBe(false);
     expect(shown(s, '.mx-scheduler__step')).toBe(false);
     expect(shown(s, '.mx-scheduler__today-icon')).toBe(true);
-    expect(s.element.querySelector('.mx-scheduler__title')!.textContent).toBe('October');
     s.presentation = 'desktop';
     await settle();
     expect(s.currentView).toBe('week');
     expect(shown(s, '.mx-scheduler__view-button')).toBe(true);
     expect(shown(s, '.mx-scheduler__view-menu')).toBe(false);
+  });
+
+  it('as on a phone the title is the month, with its year when that is not this year', async () => {
+    const title = async (now: Date) => {
+      vi.useFakeTimers({ toFake: ['Date'], now });
+      const s = make({ presentation: 'phone' });
+      await settle();
+      return s.element.querySelector('.mx-scheduler__title')!.textContent;
+    };
+    expect(await title(at(28, 10))).toBe('October');
+    expect(await title(new Date(2026, 11, 31, 23, 59))).toBe('October');
+    expect(await title(new Date(2027, 0, 1))).toBe('October 2026');
+    expect(await title(new Date(2025, 11, 31, 23, 59))).toBe('October 2026');
   });
 
   it('keeps the view the user chose as on a phone; a phone without an agenda shows a day', async () => {
