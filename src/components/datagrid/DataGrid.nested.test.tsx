@@ -239,6 +239,53 @@ describe('a grid inside a grid', () => {
     await grid.dispose();
   });
 
+  it('tells its rows their own width, never that of the grid around it: its columns flex or not', async () => {
+    const inside: DataGrid<Row>[] = [];
+    const grid = sized(
+      mount(
+        new DataGrid<Row>({
+          rowKey: 'id',
+          rows: makeRows(),
+          rowHeight: 36,
+          locale: 'en-US',
+          settings: { rowStatus: false },
+          columns: [
+            { field: 'field_1', title: 'F1', width: 1600 },
+            { field: 'field_2', title: 'F2', width: 160 },
+          ],
+          masterDetail: {
+            enabled: true,
+            template: (ctx) => {
+              const inner = new DataGrid<Row>({
+                rowKey: 'id',
+                rows: makeRows(3),
+                rowHeight: 36,
+                locale: 'en-US',
+                settings: { rowStatus: false },
+                columns: [
+                  { field: 'field_2', title: 'F2', width: 140, flex: ctx.key === 1 ? 1 : 0 },
+                  { field: 'n', title: 'N', width: 140 },
+                ],
+              });
+              inside.push(inner);
+              return inner;
+            },
+          },
+        }),
+      ),
+    );
+    await settle();
+    grid.expandRow(1);
+    grid.expandRow(2);
+    await settle();
+    // What the nearest box that says it says: the value the rows take.
+    const width = (row: HTMLElement) => row.closest<HTMLElement>('[style*="--_row-width"]')!.style.getPropertyValue('--_row-width');
+    const rowOf = (one: DataGrid<Row>) => own(one, '.mx-data-grid__body > .mx-data-grid__row')[0];
+    expect(Number.parseFloat(width(rowOf(grid)))).toBeGreaterThan(1760);
+    expect(inside.map((one) => width(rowOf(one)))).toEqual(['max-content', '280px']);
+    await grid.dispose();
+  });
+
   it('wraps the cells of a column that wraps and lets its data rows grow, not its other rows nor a grid inside', async () => {
     const s = reactive({ wrap: true });
     let inside: DataGrid<Row> | null = null;
@@ -495,6 +542,12 @@ describe("the grid's selectors", () => {
     ]);
     // The stripe itself is over a row's plain tint.
     expect(wins(stripe, tints.find((rule) => rule.selector === '.mx-data-grid__row')!)).toBe(true);
+  });
+
+  it('give the copy of a dragged row no width of the grid around: it stands outside the view that says it', () => {
+    const rules = Array.from(gridCss.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)).map(([, selector, body]) => ({ selector: selector.trim(), body }));
+    expect(rules.find((rule) => rule.selector === '.mx-data-grid__row')!.body).toContain('inline-size: var(--_row-width, max-content);');
+    expect(rules.find((rule) => rule.selector === '.mx-data-grid__ghost-rows')!.body).toContain('--_row-width: initial;');
   });
 
   it("draw a row's fill under its parts from what the row unit shares, never by inheriting the row's own background", () => {

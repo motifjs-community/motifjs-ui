@@ -3370,7 +3370,7 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
         const align = new Map<string, string>();
         for (const f of visible) align.set(f, cols.align(f));
         const wrap = new Set(visible.filter((f) => cols.wraps(f)));
-        if (this.shell) css(this.shell.vp, '--_columns', cols.template(visible));
+        if (this.shell) this.writeTracks(this.shell.vp, visible);
         this.styles.update(visible, cols.stickyOffsets(visible), align, cols.hasBands ? cols.shownBands(visible) : [], cols.anyVirtual(visible), wrap);
         // Rows as tall as their cells: the body measures them, the widths and the columns told so they are measured again.
         this.body.setWrap(wrap.size > 0, `${visible.join('\n')}|${cols.template(visible)}|${[...wrap].join('\n')}`);
@@ -3501,9 +3501,19 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
     this.styles.attach(this);
     this.motif.setDisposable(() => this.styles.detach());
     this.measureSizes();
-    css(shell.vp, '--_columns', this.model.columns.template(this.model.columns.visible()));
+    this.writeTracks(shell.vp, this.model.columns.visible());
     this.body.relayout(true);
     this.syncTabStop();
+  }
+
+  /**
+   * The columns' tracks, and how wide a row is with them. Always both: a grid in the details of a row would take what it
+   * does not write from the grid around it.
+   */
+  private writeTracks(viewport: ComponentBase, visible: string[]) {
+    const cols = this.model.columns;
+    css(viewport, '--_columns', cols.template(visible));
+    css(viewport, '--_row-width', cols.rowWidth(visible));
   }
 
   override onDisposing() {
@@ -3531,7 +3541,7 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
     this.viewportPart = viewport;
     scrollContain(viewport);
     // The columns from the first frame: rows drawn before the template would stack in one column.
-    css(viewport, '--_columns', this.model.columns.template(this.model.columns.visible()));
+    this.writeTracks(viewport, this.model.columns.visible());
     // Out of sight until the grid's own sheet (hidden and sticky columns, alignment) is in the page and the rows are laid out for the sizes read.
     mark(this, 'data-settling', true);
     this.motif.setDisposable(this.dragSelect.holdTouch(viewport));

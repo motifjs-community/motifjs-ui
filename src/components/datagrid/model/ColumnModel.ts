@@ -537,6 +537,15 @@ export class ColumnModel<T> {
   }
 
   /**
+   * How wide a row of the given visible fields is: its columns together, so the browser does not work it out from every
+   * track, or `max-content` while one of them flexes (`template`).
+   */
+  rowWidth(visible: readonly string[]): string {
+    if (visible.some((f) => (this.state.flex[f] ?? 0) > 0 && !this.sideOf(f))) return 'max-content';
+    return `${visible.reduce((sum, f) => sum + this.width(f), 0)}px`;
+  }
+
+  /**
    * The grid line a visible column's cells start at. The columns pinned to the end count from the end, so they keep to
    * the end edge with or without the room before them (`template`).
    */

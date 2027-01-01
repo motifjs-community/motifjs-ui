@@ -22,6 +22,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   goes out of view goes to one that comes in, so a grid makes as many as it shows. Cells of a column's own (`cell`,
   `filterEditor`, `lookup`), and the cells of a grid with `onCellPrepared` or `onRowPrepared`, stay with their column. The
   second editor of a number or date filter is made with the "between" condition.
+- `DataGrid`, `TreeList`: a grid of many columns scrolls faster, sideways and down: while no column flexes, a row is given
+  its width instead of the browser working it out from every column in every row.
 - `DataGrid`, `TreeList`: each row is drawn once as it comes, and a grid that changes size does not draw its cells again.
   Rows were drawn two or three times on the way.
 - `DataGrid`, `TreeList`: a quick scroll shows fewer empty strips on screens at 150 % scale and above, phones among them:

@@ -43,6 +43,27 @@ describe('ColumnModel', () => {
     expect(cols.lineOf('total', cols.visible())).toBe(5);
   });
 
+  it('gives a row the width of its columns together, and leaves it to the browser while one of them flexes', () => {
+    const cols = new ColumnModel([...defs, { field: 'rate', title: 'Rate', width: 90 }]);
+    const width = () => cols.rowWidth(cols.visible());
+    // `name` flexes, beside columns pinned to the start and the end.
+    expect(width()).toBe('max-content');
+    // Pinned, it does not. `note` is hidden.
+    cols.setSticky('name', 'start');
+    expect(cols.template(cols.visible())).toBe('80px 200px 140px 90px minmax(0px, 1fr) 120px');
+    expect(width()).toBe('630px');
+    cols.setSticky('name', null);
+    expect(width()).toBe('max-content');
+    // Resized, it flexes no more.
+    cols.resize('name', 250);
+    expect(width()).toBe('680px');
+    cols.setHidden('city', true);
+    expect(width()).toBe('540px');
+    cols.setHidden('note', false);
+    expect(width()).toBe('680px');
+    expect(cols.rowWidth([])).toBe('0px');
+  });
+
   it('computes sticky offsets from both edges', () => {
     const cols = new ColumnModel(defs);
     cols.setSticky('city', 'start');

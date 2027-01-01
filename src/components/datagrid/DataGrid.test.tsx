@@ -292,6 +292,29 @@ describe('DataGrid', () => {
     await grid.dispose();
   });
 
+  it('tells the rows how wide they are together with the columns, also when a column is resized while scrolled sideways', async () => {
+    const wide: GridColumn<Row>[] = [
+      { field: 'id', title: 'Id', width: 80, sticky: 'start' },
+      { field: 'name', title: 'Name', width: 900 },
+      { field: 'amount', title: 'Amount', type: 'number', width: 300, sticky: 'end' },
+    ];
+    const grid = mount(new DataGrid<Row>({ rowKey: 'id', columns: wide, rows: makeRows(5), rowHeight: 36, settings: { rowStatus: false } }));
+    const { vp } = layout(grid);
+    const width = () => vp.style.getPropertyValue('--_row-width');
+    // From the first frame.
+    expect(width()).toBe('1280px');
+    await settle();
+    vp.scrollLeft = 200;
+    vp.dispatchEvent(new Event('scroll'));
+    grid.columnOption('name', 'width', 1000);
+    await settle();
+    expect([width(), vp.style.getPropertyValue('--_columns')]).toEqual(['1380px', '80px 1000px minmax(0px, 1fr) 300px']);
+    grid.columnOption('name', 'hidden', true);
+    await settle();
+    expect(width()).toBe('380px');
+    await grid.dispose();
+  });
+
   it('moves and hides columns through the model and renumbers the cells', async () => {
     const grid = mount(new DataGrid<Row>({ rowKey: 'id', columns, rows: makeRows(5) }));
     layout(grid);

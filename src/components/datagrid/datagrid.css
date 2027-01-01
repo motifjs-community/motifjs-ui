@@ -94,7 +94,7 @@
 
     display: grid;
     grid-template-columns: var(--_columns);
-    inline-size: max-content;
+    inline-size: var(--_row-width, max-content);
     min-inline-size: 100%;
     block-size: var(--_row-height);
   }
@@ -795,7 +795,10 @@
     translate: 0 -50%;
   }
 
+  /* The copy stands outside the rows' view: in a grid inside another it would take the row width of the grid around. */
   .mx-data-grid__ghost-rows {
+    --_row-width: initial;
+
     overflow: hidden;
   }
 

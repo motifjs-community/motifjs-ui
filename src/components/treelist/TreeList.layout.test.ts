@@ -88,6 +88,18 @@ describe('TreeList layout', () => {
     list.dispose();
   });
 
+  it('tells its rows how wide they are, as the columns are resized', async () => {
+    const list = make({ columns: [{ field: 'name', title: 'Name', width: 300, flex: 1 }, { field: 'id', title: 'Id', width: 100 }], settings: { rowStatus: false } });
+    await settle();
+    const width = () => (list.element.querySelector('.mx-data-grid__viewport') as HTMLElement).style.getPropertyValue('--_row-width');
+    expect(width()).toBe('max-content');
+    // Resized, the column flexes no more.
+    list.columnOption('name', 'width', 360);
+    await settle();
+    expect(width()).toBe('460px');
+    list.dispose();
+  });
+
   it('loads the open rows of a tree read on demand, level by level', async () => {
     const below: Record<number, Item[]> = {
       1: [{ id: 2, parentId: 1, name: 'A one', hasChildren: true }],
