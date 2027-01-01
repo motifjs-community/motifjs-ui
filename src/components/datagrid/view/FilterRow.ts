@@ -48,15 +48,17 @@ export class FilterRow<T> extends Component<HTMLDivElement> {
     if (!this.isConfigured) return;
     const drawn = this.grid.columnWindow;
     const shown = new Set(visible);
+    const draws = (field: string) => shown.has(field) && drawn.has(field);
     const desired: Component<HTMLDivElement>[] = [];
     const rest: Component<HTMLDivElement>[] = [];
     for (const [field, cell] of this.cellParts) {
-      if (shown.has(field) && drawn.has(field)) continue;
+      if (draws(field)) continue;
       put(cell, 'aria-colindex', null);
       if (drawn.all) rest.push(cell);
       else if (cell.parent === this) this.controls.silentDetach(cell);
     }
-    const free = drawn.all ? [] : [...this.filterCells.values()].filter((cell) => cell.part.parent !== this);
+    // A column that comes back now keeps its own cell.
+    const free = drawn.all ? [] : [...this.filterCells.values()].filter((cell) => cell.part.parent !== this && !draws(cell.field));
     visible.forEach((field, i) => {
       if (!drawn.has(field)) return;
       if (!this.cellParts.has(field) && !this.takeCell(field, free)) this.makeCell(field, false);

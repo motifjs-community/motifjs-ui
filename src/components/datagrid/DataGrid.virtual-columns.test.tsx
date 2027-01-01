@@ -56,6 +56,24 @@ const headerFields = (grid: DataGrid<any>) => [...grid.element.querySelectorAll<
 const firstRow = (grid: DataGrid<any>) => grid.element.querySelector<HTMLElement>('.mx-data-grid__body > .mx-data-grid__row:not([hidden])')!;
 const rowFields = (grid: DataGrid<any>) => [...firstRow(grid).children].map((c) => (c as HTMLElement).dataset.field);
 const bodyCells = (grid: DataGrid<any>) => grid.element.querySelectorAll('.mx-data-grid__body > .mx-data-grid__row:not([hidden]) > .mx-data-grid__cell').length;
+/** Each column with a header has its own cell in every row and in the filter row, in the order of the headers. */
+function expectEveryCell(grid: DataGrid<any>) {
+  const shown = headerFields(grid) as string[];
+  const index = (field: string) => String(field === 'id' ? 1 : Number(field.slice(1)) + 2);
+  const cellsOf = (row: Element) => [...row.children] as HTMLElement[];
+  const filters = cellsOf(grid.element.querySelector('.mx-data-grid__row--filter')!);
+  expect(filters.map((c) => [c.dataset.field, c.getAttribute('aria-colindex')])).toEqual(shown.map((field) => [field, index(field)]));
+  for (const cell of filters) {
+    const name = cell.dataset.field === 'id' ? 'Id' : `Column ${cell.dataset.field!.slice(1)}`;
+    expect(cell.querySelector('.mx-data-grid__condition')!.getAttribute('aria-label')).toContain(`${name} `);
+  }
+  const rows = [...grid.element.querySelectorAll('.mx-data-grid__body > .mx-data-grid__row:not([hidden])')];
+  expect(rows.length).toBeGreaterThan(5);
+  rows.forEach((row, r) => {
+    const own = shown.map((field) => [field, index(field), field === 'id' ? String(r + 1) : `${r + 1}.${field.slice(1)}`]);
+    expect(cellsOf(row).map((c) => [c.dataset.field, c.getAttribute('aria-colindex'), c.textContent])).toEqual(own);
+  });
+}
 const key = (el: Element, k: string, init: KeyboardEventInit = {}) => el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...init }));
 
 afterEach(() => {
@@ -209,6 +227,45 @@ describe('DataGrid virtual columns', () => {
       expect(filterRow.filterCells.size).toBeLessThanOrEqual(14);
     }
     expect([...filterRow.filterCells.values()].filter((cell) => was.includes(cell)).length).toBe(was.length);
+  });
+
+  it.each([
+    [200, 0, 400],
+    [400, 0, 700],
+    [700, 0, 1300],
+    [1000, 0, 2000],
+    [2980, 3280, 2700],
+  ])('gives every column in view its cell after scrolling to %i, %i and %i', async (...stops) => {
+    const { grid, scrollNow } = make({ settings: { columnRenderingMode: 'virtual', rowStatus: false, renderAsync: false, filterRow: true } });
+    await settle();
+    for (const at of stops) {
+      scrollNow(at);
+      expectEveryCell(grid);
+    }
+  });
+
+  it('gives every column in view its cell on a long way of jumps and small steps, and makes no more cells than it shows', async () => {
+    const { grid, scrollNow } = make({ settings: { columnRenderingMode: 'virtual', rowStatus: false, renderAsync: false, filterRow: true } });
+    await settle();
+    const made = (cells: Map<string, unknown>) => [...cells.keys()].filter((field) => fields.includes(field)).length;
+    let seed = 7;
+    const pick = (n: number) => (seed = (seed * 48271) % 2147483647) % n;
+    const end = 80 + COLUMNS * 100 - 800;
+    let at = 0;
+    for (let i = 0; i < 120; i++) {
+      // More columns to show now and then: cells are made on the way too.
+      const extra = 2 + Math.floor(i / 20);
+      if (grid.settings.extraColumns !== extra) {
+        grid.settings.extraColumns = extra;
+        await settle();
+      }
+      at = pick(3) ? Math.min(end, Math.max(0, at + pick(600) - 300)) : pick(end + 1);
+      scrollNow(at);
+      expectEveryCell(grid);
+      // At most 9 columns are in view at once, and the extra ones on each side.
+      expect(made((grid as any).body.rowAt(0).cellParts)).toBeLessThanOrEqual(9 + 2 * extra);
+      expect(made((grid as any).filterRow.cellParts)).toBeLessThanOrEqual(9 + 2 * extra);
+    }
   });
 
   it('keeps the cells an app draws in or is told of for their own columns', async () => {

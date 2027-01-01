@@ -246,4 +246,33 @@ export default async function ({ page, base, check, speed, axeSource }) {
 
   const axe2 = await page.evaluate(async () => (await window.axe.run(document.querySelector('section[aria-labelledby="virtual-columns"]'))).violations.map((v) => `${v.id}: ${v.nodes.length}`));
   check('datagrid virtual columns: axe clean', axe2.length === 0, axe2.join('; '));
+
+  // Out, back to the start and out again on a page just opened, while the rows have made few cells: a column that comes
+  // back keeps its cell, also when the columns after it need one more than are free. The last stop shows a part of a
+  // column on both sides, the most columns at once (90 px each, 190 px pinned).
+  await page.goto(base + 'datagrid/scrolling', { waitUntil: 'load' });
+  await page.locator(cols).scrollIntoViewIfNeeded();
+  await page.waitForSelector(`${cols} .mx-data-grid__body > .mx-data-grid__row:not([hidden])`);
+  const room = (await cvp.evaluate((el) => el.clientWidth)) - 190;
+  const stops = [];
+  for (const left of [450, 0, Math.round(810 - (room % 90) / 2)]) {
+    const came = await sideways(left);
+    stops.push(
+      await page.evaluate(
+        ([g, left, came]) => {
+          const at = (row) => [...row.querySelectorAll(':scope > [data-field]')].map((c) => `${c.dataset.field}:${c.getAttribute('aria-colindex')}`);
+          const heads = at(document.querySelector(`${g} .mx-data-grid__row--header:not(.mx-data-grid__row--band)`));
+          const without = (row) => heads.filter((h) => !at(row).includes(h));
+          const rows = [...document.querySelectorAll(`${g} .mx-data-grid__body > .mx-data-grid__row:not([hidden])`)];
+          return { left, came, heads: heads.length, rows: rows.length, rowsLack: [...new Set(rows.flatMap(without))], filterLacks: without(document.querySelector(`${g} .mx-data-grid__row--filter`)) };
+        },
+        [cols, left, came],
+      ),
+    );
+  }
+  check(
+    'datagrid virtual columns: after scrolling out, back and out again every column with a header has its cell in each row and in the filter row',
+    stops.every((s) => s.came && s.heads > 5 && s.rows > 5 && !s.rowsLack.length && !s.filterLacks.length),
+    JSON.stringify(stops),
+  );
 }

@@ -220,13 +220,14 @@ export class GridRow<T> {
   arrange(visible: string[]) {
     const drawn = this.model.columnWindow;
     const shown = new Set(visible);
+    const draws = (field: string) => shown.has(field) && drawn.has(field);
     const desired: Component<HTMLDivElement>[] = [];
     // Made now or put back: a cell out of the row is not drawn.
     const entered = new Set<string>();
     const rest: Component<HTMLDivElement>[] = [];
-    const free = drawn.all ? null : this.freeCells();
+    const free = drawn.all ? null : this.freeCells(draws);
     for (const [field, cell] of this.cellParts) {
-      if (shown.has(field) && drawn.has(field)) continue;
+      if (draws(field)) continue;
       // A cell taken out before stays as it was left.
       if (!drawn.all && cell.parent !== this.part) continue;
       put(cell, 'aria-colindex', null);
@@ -256,13 +257,13 @@ export class GridRow<T> {
 
   /**
    * The columns whose cell is out of the row and can go to a column that comes in (`takeCell`): a row makes as many
-   * cells as columns are in view, however far it is scrolled. `null` while the app is given the cells
-   * (`onCellPrepared`): what it writes on one is for that column.
+   * cells as columns are in view, however far it is scrolled. A column that comes back now (`draws`) keeps its own.
+   * `null` while the app is given the cells (`onCellPrepared`): what it writes on one is for that column.
    */
-  private freeCells(): string[] | null {
+  private freeCells(draws: (field: string) => boolean): string[] | null {
     const ev = this.model.events;
     if (ev.listened(ev.cellPrepared) || ev.listened(ev.rowPrepared)) return null;
-    return [...this.cellParts].filter(([field, cell]) => cell.parent !== this.part && this.isPlain(field)).map(([field]) => field);
+    return [...this.cellParts].filter(([field, cell]) => cell.parent !== this.part && !draws(field) && this.isPlain(field)).map(([field]) => field);
   }
 
   /** Whether a column's cell holds nothing but the grid's own text. */
