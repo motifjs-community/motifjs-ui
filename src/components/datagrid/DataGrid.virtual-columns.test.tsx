@@ -1,5 +1,6 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mount, settled } from '../../../tests/helpers';
+import { measureNow } from '../../core/measure';
 import { DataGrid } from './DataGrid';
 import type { DataGridProps } from './data-grid-props';
 import type { GridColumnItem } from './grid-column-item';
@@ -42,6 +43,12 @@ function make(props: Partial<DataGridProps<Row>> = {}) {
       vp.dispatchEvent(new Event('scroll'));
       await settle();
     },
+    /** Scrolls and reads the scroll at once, for a test that holds the timers. */
+    scrollNow(px: number) {
+      vp.scrollLeft = px;
+      vp.dispatchEvent(new Event('scroll'));
+      measureNow(grid);
+    },
   };
 }
 
@@ -52,6 +59,7 @@ const bodyCells = (grid: DataGrid<any>) => grid.element.querySelectorAll('.mx-da
 const key = (el: Element, k: string, init: KeyboardEventInit = {}) => el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...init }));
 
 afterEach(() => {
+  vi.useRealTimers();
   document.body.innerHTML = '';
 });
 
@@ -326,6 +334,41 @@ describe('DataGrid virtual columns', () => {
     grid.settings.renderAsync = 'auto';
     await scrollTo(3000);
     expect(headerFields(grid)).toContain('c30');
+  });
+
+  it('waits for the sideways scrolling to stop when drawing the columns took longer than the threshold, and each scroll starts the wait again', async () => {
+    // Any time is longer than -1: no machine draws quickly enough for 'auto' to draw at once.
+    const { grid, scrollNow } = make({ settings: { columnRenderingMode: 'virtual', rowStatus: false, renderAsync: 'auto', columnRenderingThreshold: -1, columnRenderingDelay: 400 } });
+    await settle();
+    const first = ['id', ...fields.slice(0, 10)];
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    scrollNow(2000);
+    expect(headerFields(grid)).toEqual(first);
+    vi.advanceTimersByTime(399);
+    expect(headerFields(grid)).toEqual(first);
+    scrollNow(3000);
+    vi.advanceTimersByTime(399);
+    expect(headerFields(grid)).toEqual(first);
+    expect(rowFields(grid)).toEqual(first);
+    vi.advanceTimersByTime(1);
+    expect(headerFields(grid)).toEqual(['id', ...fields.slice(27, 40)]);
+    expect(rowFields(grid)).toEqual(['id', ...fields.slice(27, 40)]);
+  });
+
+  it('gives cells to exactly the columns in view and the extra ones once the scrolling stops, with renderAsync', async () => {
+    const { grid, scrollNow } = make({ settings: { columnRenderingMode: 'virtual', rowStatus: false, renderAsync: true, columnRenderingDelay: 400 } });
+    await settle();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    for (const at of [500, 1200, 2000]) scrollNow(at);
+    expect(headerFields(grid)).toEqual(['id', ...fields.slice(0, 10)]);
+    vi.advanceTimersByTime(400);
+    expect(headerFields(grid)).toEqual(['id', ...fields.slice(17, 30)]);
+    expect(rowFields(grid)).toEqual(['id', ...fields.slice(17, 30)]);
+    // 80 px on c17 leaves and none comes in: it does not stay behind.
+    scrollNow(2080);
+    vi.advanceTimersByTime(400);
+    expect(headerFields(grid)).toEqual(['id', ...fields.slice(18, 30)]);
+    expect(rowFields(grid)).toEqual(['id', ...fields.slice(18, 30)]);
   });
 
   it('still resizes, moves and fits columns, also those without cells', async () => {
