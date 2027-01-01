@@ -49,7 +49,7 @@
   "Shows a line at the current time.": "Geçerli saatte bir çizgi gösterir.",
   "Dims appointments that have ended.": "Bitmiş appointment'ları soluklaştırır.",
   "Work start": "Mesai başlangıcı",
-  "The hour the day columns and a timeline of hours scroll to, when shown and when it is set. By default, this is the work start, or the current time later in the day.": "Gün column'larının ve saatlik timeline'ın açılışta ve değer verilince kaydırıldığı saat. Varsayılanı mesai başlangıcıdır; gün ilerlediyse geçerli saattir.",
+  "The hour the day columns and a timeline of hours scroll to, when shown and when it is set. By default, this is the work start or, when today is shown later in the day, an hour before the current time.": "Gün column'larının ve saatlik timeline'ın açılışta ve değer verilince kaydırıldığı saat. Varsayılanı mesai başlangıcıdır; bugün görünüyorsa ve gün ilerlediyse geçerli saatten bir saat öncesidir.",
   "Shows the toolbar with today, previous, next, the date and the views.": "Bugün, önceki, sonraki, tarih ve view'ları içeren toolbar'ı gösterir.",
   "Dates, times and the week.": "Tarihler, saatler ve hafta.",
   "Customizes an appointment's content: `{ appointment, start, end, text, time, allDay, view }`.": "Appointment'ın içeriğini özelleştirir: `{ appointment, start, end, text, time, allDay, view }`.",

@@ -123,7 +123,7 @@ export interface SchedulerProps<T> extends ControlProps, SchedulerTemplates<T> {
   dimPast?: Bind<boolean>;
   /**
    * The hour the day columns and a timeline of hours scroll to when shown, and when this is set. The
-   * default is the work start, or the current time later in the day.
+   * default is the work start or, when today is shown later in the day, an hour before the current time.
    */
   scrollHour?: Bind<number | null>;
   /** Shows the toolbar with today, previous, next, the date and the views. The default is `true`. */

@@ -357,7 +357,7 @@ Dates and times come from `Intl` using `locale` (12 or 24-hour clock, first day 
 | `isHoliday` | `Bind<(date) => boolean>` | — | Days marked as holidays. |
 | `showCurrentTime` | `Bind<boolean>` | `true` | Shows a line at the current time. |
 | `dimPast` | `Bind<boolean>` | `false` | Dims appointments that have ended. |
-| `scrollHour` | `Bind<number \| null>` | Work start | The hour the day columns scroll to. By default, this is the work start, or the current time later in the day. |
+| `scrollHour` | `Bind<number \| null>` | Work start | The hour the day columns scroll to. By default, this is the work start or, when today is shown later in the day, an hour before the current time. |
 | `toolbar` | `Bind<boolean>` | `true` | Shows the toolbar with today, previous, next, the date and the views. |
 | `locale` | `Bind<string>` | From the page | Dates, times and the week. |
 | `appointmentTemplate` | `Bind<(context) => Component>` | — | Customizes an appointment's content: `{ appointment, start, end, text, time, allDay, view }`. |
