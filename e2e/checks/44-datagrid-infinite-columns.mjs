@@ -156,9 +156,33 @@ export default async function ({ page, base, check, speed, axeSource }) {
     `sideways ${framesText(virtualSide, frameMs)}, down ${framesText(virtualDown, frameMs)}`,
   );
 
+  /**
+   * Scrolls sideways to `left` and waits for the columns there: once drawing them took over 300 ms, on a busy machine, the
+   * grid draws the next ones only 300 ms after the scroll stops (`renderAsync`). Whether they came.
+   */
+  const sideways = async (left) => {
+    await cvp.evaluate((el, x) => (el.scrollLeft = x), left);
+    const came = await page
+      .waitForFunction(
+        ([g, x]) => {
+          const el = document.querySelector(`${g} .mx-data-grid__viewport`);
+          const { left, width } = el.getBoundingClientRect();
+          const at = [...el.querySelectorAll('.mx-data-grid__row--header:not(.mx-data-grid__row--band) > [data-field]')].find((h) => {
+            const r = h.getBoundingClientRect();
+            return r.left <= left + width / 2 && r.right > left + width / 2;
+          });
+          return Math.abs(el.scrollLeft - x) < 1 && !!at && !!el.querySelector(`.mx-data-grid__body > .mx-data-grid__row:not([hidden]) [data-field="${at.dataset.field}"]`);
+        },
+        [cols, left],
+        { timeout: 5000 },
+      )
+      .then(() => true, () => false);
+    await framesDrawn(page);
+    return came;
+  };
+
   // The cells drawn sit under their headers, the band over its columns drawn.
-  await cvp.evaluate((el) => (el.scrollLeft = 6000));
-  await framesDrawn(page);
+  await sideways(6000);
   const lined = await page.evaluate((g) => {
     const rect = (el) => el.getBoundingClientRect();
     const heads = [...document.querySelectorAll(`${g} .mx-data-grid__row--header:not(.mx-data-grid__row--band) > [data-field]`)];
@@ -174,11 +198,9 @@ export default async function ({ page, base, check, speed, axeSource }) {
 
   // Tab in the filter row goes to the next column's editor, though the rows were scrolled far from it meanwhile; the
   // editors are those of the columns that went out of view, handed on.
-  await cvp.evaluate((el) => (el.scrollLeft = 0));
-  await framesDrawn(page);
+  await sideways(0);
   await page.locator(`${cols} .mx-data-grid__row--filter [data-field="s3"] input`).click();
-  await cvp.evaluate((el) => (el.scrollLeft = 9000));
-  await framesDrawn(page);
+  const far = await sideways(9000);
   const editors = await page.locator(`${cols} .mx-data-grid__row--filter input`).count();
   await page.keyboard.press('Tab');
   await framesDrawn(page);
@@ -189,14 +211,12 @@ export default async function ({ page, base, check, speed, axeSource }) {
   }, cols);
   check(
     'datagrid virtual columns: Tab in the filter row goes to the next column, out of view, and shows it; one editor a column drawn',
-    tabbed.field === 's4' && tabbed.tag === 'INPUT' && tabbed.inView && editors < 30,
-    `${JSON.stringify(tabbed)}, ${editors} editors`,
+    far && tabbed.field === 's4' && tabbed.tag === 'INPUT' && tabbed.inView && editors < 30,
+    `${JSON.stringify(tabbed)}, ${editors} editors${far ? '' : ', the columns scrolled to never came'}`,
   );
 
   // The keyboard reaches the last column: it gets its cells and scrolls into view.
-  await cvp.evaluate((el) => (el.scrollLeft = 0));
-  await page.waitForTimeout(100);
-  await framesDrawn(page);
+  await sideways(0);
   await page.locator(`${cols} .mx-data-grid__body [data-field="s1"]`).first().click();
   await page.keyboard.press('End');
   await page.waitForTimeout(150);
