@@ -2,7 +2,7 @@ import type { Bind, ComponentBase, IBaseProp } from '@motifx/core';
 import { Control } from '../../core/control';
 import type { ControlSize } from '../../core/control-size';
 import { LanguageLook } from '../../core/language-look';
-import { holderOf, isRtl, measure, styleOf } from '../../core/measure';
+import { holderOf, isInPage, isRtl, measure, styleOf } from '../../core/measure';
 import { onLanguage } from '../../core/on-language';
 import { css, mark, put, text as writeText } from '../../core/part-writes';
 import { uiLocale } from '../../core/ui-locale';
@@ -44,6 +44,8 @@ export class Badge extends Control<HTMLSpanElement, BadgeProps> {
 
   /** A tone, look or size not given is the design language's. */
   private readonly look = new LanguageLook(this, { tone: '--_badge-tone', variant: '--_badge-variant' }, () => this.renderLook());
+  /** The anchor whose frame was read last; held loosely, a badge kept aside keeps no element that is gone. */
+  private edgesOf: WeakRef<ComponentBase> | null = null;
 
   constructor(props?: IBaseProp<BadgeProps>) {
     super(props);
@@ -128,6 +130,17 @@ export class Badge extends Control<HTMLSpanElement, BadgeProps> {
     return count > max ? `${format.format(max)}+` : format.format(count);
   }
 
+  // Before the first paint: core tells `onMounted` later, in slices, and the badge would jump into its line.
+  override onConfigured(): void {
+    this.markHolder();
+  }
+
+  /** Put back in the page, maybe in another element. A list does this as it scrolls: in the same one nothing is measured. */
+  override onActivated(): void {
+    this.markHolder();
+    if (this.peekProperty('position') && this.edgesOf?.deref() !== this.findAnchor()) measure(this, this.readEdges, this.writeEdges);
+  }
+
   override onMounted(): void {
     this.look.read();
     this.renderLook();
@@ -171,12 +184,16 @@ export class Badge extends Control<HTMLSpanElement, BadgeProps> {
     put(this, 'data-size', this.peekProperty<ControlSize>('size') ?? 'md');
     const position = this.peekProperty<BadgePosition | null>('position') ?? null;
     put(this, 'data-position', position);
-    // What it is on a corner of is its anchor.
-    const anchor = this.findAnchor();
-    if (anchor && position) {
-      anchor.class.add('mx-badge-anchor');
-      measure(this, this.readEdges, this.writeEdges);
-    }
+    this.markHolder();
+    if (position && this.parent) measure(this, this.readEdges, this.writeEdges);
+  }
+
+  /**
+   * Tells the element the badge sits in what it is: the anchor of a badge on its corner, or the text around one in the
+   * line. The class is never taken away: another badge may sit there too, and what `mx-badge-line` gives only badges read.
+   */
+  private markHolder(): void {
+    this.findAnchor()?.class.add(this.peekProperty('position') ? 'mx-badge-anchor' : 'mx-badge-line');
   }
 
   /** The component the badge sits in: its parent, or the nearest one above it with an element (a fragment has none). */
@@ -187,7 +204,10 @@ export class Badge extends Control<HTMLSpanElement, BadgeProps> {
   /** The anchor's frame: the badge sits on its outer corner, not inside its border. */
   private readonly readEdges = (): [string, string][] | null => {
     const anchor = this.findAnchor();
-    if (!anchor) return null;
+    // Out of the page there is nothing to read: a badge taken out, alone or with what holds it, asks again when it is put
+    // back. An anchor that comes into the page later by itself is not read.
+    if (!anchor || !isInPage(anchor)) return null;
+    this.edgesOf = new WeakRef(anchor);
     const style = styleOf(anchor, ['border-top-width', 'border-bottom-width', 'border-left-width', 'border-right-width']);
     const rtl = isRtl(anchor);
     return [

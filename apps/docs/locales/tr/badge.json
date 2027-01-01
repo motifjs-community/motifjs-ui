@@ -11,6 +11,7 @@
   "A count is formatted in the kit language (`uiLocale`) and updates when the language changes: “1,234” in English and “1.234” in Turkish.": "Sayı kit dilinde (`uiLocale`) formatlanır ve dil değişince güncellenir: İngilizcede “1,234”, Türkçede “1.234”.",
   "The badge. `data-tone`, `data-variant`, `data-size`, `data-position`, `data-dot`, `data-empty`.": "Badge. `data-tone`, `data-variant`, `data-size`, `data-position`, `data-dot`, `data-empty`.",
   "The element a corner badge is attached to (`position: relative`).": "Köşe badge'inin bağlandığı element (`position: relative`).",
+  "The element an inline badge stands in. The badge adds it; markup of your own with `.mx-badge` adds it to the parent, so that the badge stands on the line of the text.": "Satır içi badge'in içinde durduğu element. Badge bunu kendisi ekler; `.mx-badge` ile elle yazdığınız markup'ta parent'a siz ekleyin ki badge metnin satırında dursun.",
   "Unit: the badge at rest (solid, standard), in each appearance and tone (`accent` … `danger`, `subtle-*`, `outline-*`) and as a `dot`.": "Unit: durağan haldeki badge (solid, standard), her görünümdeki ve tone'daki badge (`accent` … `danger`, `subtle-*`, `outline-*`) ve `dot` hali.",
   "The badge and the dot, per size.": "Size'a göre badge ve nokta.",
   "The offset of a corner badge from the corner.": "Köşe badge'inin köşeye göre offset'i.",

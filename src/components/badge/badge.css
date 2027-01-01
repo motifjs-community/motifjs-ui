@@ -28,8 +28,9 @@
 
   /* In a line of text the badge sits in the middle of the line: an empty piece of that text, as tall as its line, in
      the middle of the badge gives the badge its baseline, which stands on the text's. The line keeps its height and
-     the text its place; `vertical-align: middle` would set it on half the height of a small letter instead. */
-  :where(:has(> .mx-badge:not([data-position]))) {
+     the text its place; `vertical-align: middle` would set it on half the height of a small letter instead. The badge
+     writes the class on what it stands in: `:has()` would be tried on every element as elements come and go. */
+  :where(.mx-badge-line) {
     --_around-font-size: 1em;
     --_around-line-height: 1lh;
   }

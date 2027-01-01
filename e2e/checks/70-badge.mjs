@@ -7,6 +7,20 @@ export default async function ({ page, base, check, axeSource, boxes }) {
   check('a count shows, named by its label', (await inbox.textContent()) === '4' && (await inbox.getAttribute('aria-label')) === '4 unread');
   await ways.getByRole('button', { name: 'Add one' }).click();
   check('it follows a count given as a function', (await inbox.textContent()) === '5');
+
+  // In a line of text: the middle of the badge is on the middle of the text beside it ("Inbox", "Search").
+  const lines = await ways.locator('.mx-badge').evaluateAll((badges) =>
+    badges.map((badge) => {
+      const texts = document.createTreeWalker(badge.parentElement, NodeFilter.SHOW_TEXT);
+      while (texts.nextNode()) if (texts.currentNode.data.trim() && !badge.contains(texts.currentNode)) break;
+      const text = document.createRange();
+      text.selectNodeContents(texts.currentNode);
+      const [t, b] = [text, badge].map((e) => e.getBoundingClientRect());
+      return { text: text.toString().trim(), off: b.top + b.height / 2 - (t.top + t.height / 2) };
+    }),
+  );
+  check('a badge in a line of text stands on the middle of the line', lines.map((l) => l.text).join() === 'Inbox,Search' && lines.every((l) => Math.abs(l.off) < 1), JSON.stringify(lines));
+
   await ways.getByRole('button', { name: 'Read all' }).click();
   check('at 0 it hides', !(await inbox.isVisible()));
 

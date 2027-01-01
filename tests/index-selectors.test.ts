@@ -5,14 +5,13 @@ import { describe, expect, it } from 'vitest';
 import { indexSelector, indexSelectors, indexSelectorsPlugin, isIndexed } from '../scripts/index-selectors.mjs';
 import { steps } from './selector-steps';
 
-/** Rules tried on every element as they are: a list whose choices differ in specificity, or what only `:has()` can tell. */
+/** Rules tried on every element as they are: a list whose choices differ in specificity. */
 const TRIED_EVERYWHERE = [
   ':is(.mx-button__chevron, .mx-button__arrow > .mx-glyph)',
   ":is(.mx-data-grid__row[data-loading] > .mx-data-grid__cell, .mx-data-grid__cell[data-lookup='loading'])::after",
   ':is(.mx-tabdocs__sash:hover, .mx-tabdocs__sash:focus-visible, .mx-tabdocs[data-resizing] .mx-tabdocs__sash:focus)::before',
   ":is(.mx-tabdocs__split[data-orientation='vertical'] > .mx-tabdocs__sash, .mx-tabdocs__area-sash[aria-orientation='horizontal'])::before",
   ":is(.mx-tabdocs__split[data-orientation='vertical'] > .mx-tabdocs__sash, .mx-tabdocs__area-sash[aria-orientation='horizontal']):is(:hover, :focus-visible, .mx-tabdocs[data-resizing] :focus)::before",
-  ':where(:has(> .mx-badge:not([data-position])))',
 ];
 
 describe('the selectors of the shipped CSS', () => {

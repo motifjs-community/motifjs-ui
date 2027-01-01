@@ -45,6 +45,7 @@ const A11Y = [
 const HOOKS = [
   ['.mx-badge', 'The badge. `data-tone`, `data-variant`, `data-size`, `data-position`, `data-dot`, `data-empty`.'],
   ['.mx-badge-anchor', 'The element a corner badge is attached to (`position: relative`).'],
+  ['.mx-badge-line', 'The element an inline badge stands in. The badge adds it; markup of your own with `.mx-badge` adds it to the parent, so that the badge stands on the line of the text.'],
 ];
 
 const TOKENS = [

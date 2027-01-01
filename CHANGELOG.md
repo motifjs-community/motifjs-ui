@@ -30,6 +30,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   Rows were drawn two or three times on the way.
 - `DataGrid`, `TreeList`: a quick scroll shows fewer empty strips on screens at 150 % scale and above, phones among them:
   twice the `extraRows` are drawn on the side the rows scroll to.
+- `Badge`: whatever takes elements in and out of the page (a grid that scrolls, a list) costs less style work: a rule tried
+  on every element of the page is gone. An inline badge marks the element it stands in with `mx-badge-line` instead; markup
+  of your own with the class `mx-badge` adds `mx-badge-line` to the parent, or the badge no longer stands on the line of
+  the text.
 - `Scheduler`: opens faster, a timeline most of all: each cell and appointment is made once. A timeline's rows come once
   its sizes are measured, a frame after the bar.
 - `Scheduler`: `onContentReady` no longer occurs as a drag starts and ends, with the dragged appointment missing from
@@ -39,6 +43,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 - `DataGrid`: with virtual columns, Tab in the filter row goes to the next column's editor also when it is out of view. It
   skipped to a column in view.
+- `Badge`: a corner badge moved into another element sits on the corner of that one. It went to a corner further out.
 - `Scheduler`: in a week of many groups scrolled along, a dragged appointment goes to the day under the pointer. It went
   to a day of another group, out of view.
 - `Scheduler`: in a timeline, a move to another row taken back with Escape, or not allowed there, leaves the appointment
