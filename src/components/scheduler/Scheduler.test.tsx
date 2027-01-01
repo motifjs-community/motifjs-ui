@@ -194,6 +194,21 @@ describe('Scheduler', () => {
     expect(scroll.scrollTop).toBe(7 * 40);
   });
 
+  it('without a scrollHour, opens at the work start; later in the day, an hour before now when today is shown', async () => {
+    layOut();
+    const openedAt = async (now: Date) => {
+      vi.useFakeTimers({ toFake: ['Date'], now });
+      const s = make();
+      await settled();
+      return s.element.querySelector<HTMLElement>('.mx-scheduler__scroll')!.scrollTop / 40;
+    };
+    expect(await openedAt(at(28, 8, 30))).toBe(9);
+    expect(await openedAt(at(28, 9, 30))).toBe(9);
+    expect(await openedAt(at(28, 15, 30))).toBe(14);
+    // The week shown is not this one.
+    expect(await openedAt(at(28 + 7, 15, 30))).toBe(9);
+  });
+
   it('a view can be refused, and a view of its own settings wins over the scheduler', async () => {
     const told: string[] = [];
     const s = make({
