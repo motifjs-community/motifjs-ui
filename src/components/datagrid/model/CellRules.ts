@@ -90,7 +90,7 @@ export class CellRules<T> {
     const again = before && before.round < 0 && sameValue(before.value, value) ? before.again + 1 : 0;
     const run = { value, round: this.round, again, done: Promise.resolve('') };
     run.done = this.checkNow(col, value, row, context).then((message) => {
-      // A later check has started: this answer says nothing of the value now.
+      // A later check has started, or the column has other rules: this answer says nothing of the value now.
       if (byField.get(col.field) !== run) return '';
       byField.delete(col.field);
       this.keep(rowId, col, run, message);
@@ -126,6 +126,11 @@ export class CellRules<T> {
         found.again = 0;
       }
     }
+  }
+
+  /** A column has other rules now: what the ones before found goes, and what they still have to answer is not taken. */
+  rulesChanged(field: string) {
+    for (const byField of [...this.results.values(), ...this.running.values()]) byField.delete(field);
   }
 
   /** A rule of the column runs on every round, not only for a new value. */

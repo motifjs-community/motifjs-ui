@@ -1788,6 +1788,7 @@ export class GridModel<T> {
       this.tellFeatures(field);
       this.startFilterValues(col);
       this.takenOut.delete(field);
+      this.checkAgain(field);
       const at = readField(col, 'groupIndex');
       if (typeof at === 'number' && at >= 0) this.groupBy(field, at);
     }
@@ -1867,6 +1868,20 @@ export class GridModel<T> {
     if (this.saveMode === 'batch' || row === this.data.tracker.currentRow || this.leaving.has(rowId)) return;
     if (this.edit(rowId)?.saving) this.sending.set(row, true);
     else void this.commit(rowId);
+  }
+
+  /** A column has other rules now: the values entered in it are checked against them, and its messages follow. */
+  checkAgain(field: string) {
+    const { tracker } = this.data;
+    this.rules.rulesChanged(field);
+    this.written++;
+    for (const row of new Set([...tracker.pendingRows(), ...tracker.failedRows()])) {
+      const rowId = this.rowIdOf(row);
+      const rec = this.edit(rowId)!;
+      // What the server answered stays until the row is sent again.
+      if (rec.saving || rec.failed || rec.removed || !(this.isChanged(rowId, field) || rec.errors[field])) continue;
+      this.checkValue(rowId, row, field);
+    }
   }
 
   /** A column reads its rows another way now (`type`, `value`, `lookup` …): its texts and the rows are requested again. */

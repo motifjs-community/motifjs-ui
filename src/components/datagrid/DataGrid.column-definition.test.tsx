@@ -1405,3 +1405,133 @@ describe('DataGrid: what was entered in a column taken out', () => {
     });
   }
 });
+
+describe('DataGrid: other rules for a column with values entered', () => {
+  const atLeast = (min: number) => [{ type: 'range' as const, min }];
+  const said = (grid: DataGrid<Row>, row: number) => grid.getCellPart(row, 'amount')!.element.dataset.error;
+  const ways: [string, (grid: DataGrid<Row>, min: number) => void, boolean?][] = [
+    ['validationRules', (g, min) => g.columnOption('amount', 'validationRules', atLeast(min))],
+    ['validationRules, TreeList', (g, min) => g.columnOption('amount', 'validationRules', atLeast(min)), true],
+    ['another definition', (g, min) => g.columnOption('amount', { title: 'Sum', validationRules: atLeast(min) })],
+    ['a column added again', (g, min) => (g.deleteColumn('amount'), g.addColumn(amount({ validationRules: atLeast(min) })))],
+  ];
+  for (const [what, change, tree] of ways) {
+    it(`checks them again at once, and saves by those rules (${what})`, async () => {
+      const { grid, sent } = await editable({}, tree);
+      grid.cellValue(0, 'amount', 5);
+      grid.cellValue(1, 'amount', -5);
+      await settle();
+      expect([said(grid, 0), said(grid, 1)]).toEqual([undefined, 'Enter 0 or more.']);
+      change(grid, 10);
+      await settle();
+      expect([said(grid, 0), said(grid, 1)]).toEqual(['Enter 10 or more.', 'Enter 10 or more.']);
+      expect(await grid.saveChanges()).toEqual({ saved: 0, failed: 2 });
+      change(grid, -10);
+      await settle();
+      expect([said(grid, 0), said(grid, 1), grid.errorCount]).toEqual([undefined, undefined, 0]);
+      expect(await grid.saveChanges()).toEqual({ saved: 2, failed: 0 });
+      expect(sent).toEqual([{ amount: 5 }, { amount: -5 }]);
+      await grid.dispose();
+    });
+  }
+
+  for (const [passed, min, result] of [[true, 10, { saved: 0, failed: 1 }], [false, 0, { saved: 1, failed: 0 }]] as const) {
+    it(`takes no answer of a rule the column had before (it ${passed ? 'passed' : 'did not pass'})`, async () => {
+      const answers: ((ok: boolean) => void)[] = [];
+      const rule = { type: 'async' as const, validationCallback: () => new Promise<boolean>((done) => answers.push(done)) };
+      const { grid, sent } = await editable({ columns: withRule({ validationRules: [rule] }) });
+      grid.cellValue(0, 'amount', 5);
+      const saved = grid.saveChanges();
+      await settle();
+      grid.columnOption('amount', 'validationRules', atLeast(min));
+      await settle();
+      const now = said(grid, 0);
+      answers.forEach((done) => done(passed));
+      expect(await saved).toEqual(result);
+      await settle();
+      expect([sent.length, now, said(grid, 0)]).toEqual(passed ? [0, 'Enter 10 or more.', 'Enter 10 or more.'] : [1, undefined, undefined]);
+      await grid.dispose();
+    });
+  }
+
+  // This held before too.
+  it('leaves a row marked to be deleted as it is, and deletes it', async () => {
+    const removed: number[] = [];
+    class Removing extends data.ArrayAdapter<Row, number> {
+      protected override removeRow(key: number) {
+        removed.push(key);
+        return super.removeRow(key);
+      }
+    }
+    const source = new data.DataSource<Row, number>({ adapter: new Removing({ data: makeRows(), key: 'id' }) });
+    const { grid } = await editable({ rows: undefined, dataSource: source });
+    grid.cellValue(1, 'amount', 5);
+    await settle();
+    expect(await grid.deleteRow((grid as any).model.rowAt(1))).toBe(true);
+    grid.columnOption('amount', 'validate', () => 'Too few.');
+    await settle();
+    expect(grid.errorCount).toBe(0);
+    expect(await grid.saveChanges()).toEqual({ saved: 1, failed: 0 });
+    expect(removed).toEqual([2]);
+    await grid.dispose();
+    source.dispose();
+  });
+
+  it('checks them against another `validate` too', async () => {
+    const { grid, sent } = await editable({ columns: withRule({ validationRules: [] }) });
+    grid.cellValue(0, 'amount', 5);
+    await settle();
+    grid.columnOption('amount', 'validate', (v: unknown) => ((v as number) < 10 ? 'Too few.' : null));
+    await settle();
+    expect(said(grid, 0)).toBe('Too few.');
+    grid.columnOption('amount', 'validate', undefined);
+    await settle();
+    expect(said(grid, 0)).toBeUndefined();
+    expect(await grid.saveChanges()).toEqual({ saved: 1, failed: 0 });
+    expect(sent).toEqual([{ amount: 5 }]);
+    await grid.dispose();
+  });
+
+  it('shows no message a former rule answers with later', async () => {
+    let answer!: (ok: boolean) => void;
+    const rule = { type: 'async' as const, validationCallback: () => new Promise<boolean>((done) => (answer = done)) };
+    const { grid } = await editable({ columns: withRule({ validationRules: [rule] }) });
+    grid.cellValue(0, 'amount', 5);
+    await settle();
+    grid.columnOption('amount', 'validationRules', atLeast(0));
+    await settle();
+    answer(false);
+    await settle();
+    expect([said(grid, 0), grid.errorCount]).toEqual([undefined, 0]);
+    await grid.dispose();
+  });
+
+  it('checks a field left empty in a new row when it gets its rule while the save waits', async () => {
+    let answer!: (ok: boolean) => void;
+    const slow = { type: 'async' as const, validationCallback: () => new Promise<boolean>((done) => (answer = done)) };
+    const given = withRule().map((c) => ((c as { field: string }).field === 'city' ? { ...c, validationRules: [slow] } : c)) as DataGridProps<Row>['columns'];
+    const { grid, sent } = await editable({ columns: given });
+    await grid.addRow({ name: 'New', city: 'X' });
+    const saved = grid.saveChanges();
+    await settle();
+    grid.columnOption('amount', 'validationRules', [{ type: 'required' }]);
+    answer(true);
+    expect(await saved).toEqual({ saved: 0, failed: 1 });
+    expect(sent).toEqual([]);
+    await grid.dispose();
+  });
+
+  it('takes the message of a field left empty away with its rule', async () => {
+    const { grid, sent } = await editable({ columns: withRule({ required: true, validationRules: [] }) });
+    await grid.addRow({ name: 'New' });
+    expect((await grid.saveChanges()).failed).toBe(1);
+    await settle();
+    expect(said(grid, 9)).toBe('This field is required.');
+    grid.columnOption('amount', 'required', false);
+    await settle();
+    expect(said(grid, 9)).toBeUndefined();
+    expect(await grid.saveChanges()).toEqual({ saved: 1, failed: 0 });
+    expect(sent).toEqual([{ name: 'New' }]);
+    await grid.dispose();
+  });
+});

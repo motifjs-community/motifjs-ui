@@ -65,6 +65,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   and the rest is saved. It was sent unchecked, or kept its row from being saved. What is typed in the column's open
   editor, or in the adaptive detail, counts as entered; it was lost. When the column goes while a row is being sent and the
   server refuses its value, the rest of the row is sent once more (not with `saveMode: 'batch'`).
+- `DataGrid`, `TreeList`: other rules for a column (`columnOption(field, 'validationRules', …)`, or the column added again)
+  check the values entered in it again at once. What the former rules had found still counted: it kept valid rows from
+  being saved and let others through.
 - `Badge`: a corner badge moved into another element sits on the corner of that one. It went to a corner further out.
 - `Scheduler`: in a week of many groups scrolled along, a dragged appointment goes to the day under the pointer. It went
   to a day of another group, out of view.

@@ -252,6 +252,8 @@ const MOVE_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'H
 
 /** Column options that are the grid's state, not fields of the column's definition. */
 const COLUMN_STATE = new Set<string>(['width', 'visible', 'hidden', 'flex', 'sticky', 'visibleIndex', 'sortOrder', 'sortIndex', 'groupIndex', 'filterValues', 'filterType']);
+/** Fields of a definition the values entered are checked by. */
+const COLUMN_CHECKS = new Set<string>(['required', 'validate', 'validationRules']);
 /** Fields of a definition the rows are read, sorted, filtered or grouped by. */
 const COLUMN_DATA = new Set<string>(['type', 'value', 'compare', 'sortField', 'textFrom', 'lookup', 'calculateGroupValue', 'groupCompare']);
 
@@ -1958,6 +1960,7 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
       if (lost && inFilter !== null) this.filterRow.refocus(field, inFilter);
       if (cols.state.width[field] !== undefined) cols.state.width[field] = cols.clampWidth(field, cols.state.width[field]);
       if (Object.keys(change).some((n) => COLUMN_DATA.has(n))) model.columnReadChanged(field);
+      if (Object.keys(change).some((n) => COLUMN_CHECKS.has(n))) model.checkAgain(field);
       this.body.repaint();
     }
     this.stopWatching(field);
