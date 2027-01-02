@@ -68,6 +68,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - `DataGrid`, `TreeList`: other rules for a column (`columnOption(field, 'validationRules', …)`, or the column added again)
   check the values entered in it again at once. What the former rules had found still counted: it kept valid rows from
   being saved and let others through.
+- `DataGrid`, `TreeList`: with `editMode: 'popup'`, Cancel, Escape, the close button, `cancelEditData()`,
+  `discardChanges()` and whatever else closes the form without saving (a sort, another page) give up what is typed in the
+  field that has focus too. It stayed in the row and went with the next save; a new row given up left a change that could
+  not be saved, and after a change of the data source it went into the new row with the same key. An async `setCellValue`
+  is no longer called for a value given up, in the `'form'` mode either. When `onEditCanceling` keeps the edits and a
+  sort, a search, another page or `refresh()` closes the window all the same, the value is sent at once with `saveMode`
+  `'wait'` and `'background'`; it stayed unsaved.
 - `Badge`: a corner badge moved into another element sits on the corner of that one. It went to a corner further out.
 - `Scheduler`: in a week of many groups scrolled along, a dragged appointment goes to the day under the pointer. It went
   to a day of another group, out of view.

@@ -1117,6 +1117,7 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
   discardChanges() {
     const rows = this.model.data.tracker.pendingRows();
     if (!this.canDrop(rows)) return;
+    this.formEdit?.form.end(true);
     this.closeForm(false);
     this.closeEditor();
     this.model.setSession(null);
@@ -4374,6 +4375,7 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
     const { model } = this;
     const rows = [model.edit(fe.rowId)?.row ?? fe.row];
     if (!this.canDrop(rows)) return false;
+    fe.form.end(true);
     const shutting = this.closeForm(false, closing);
     if (model.state.session === fe.rowId) model.setSession(null);
     if (this.pendingInvalid === fe.rowId) this.pendingInvalid = null;
@@ -4399,6 +4401,7 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
     const fe = this.formEdit;
     if (!fe) return null;
     this.formEdit = null;
+    fe.form.end();
     const hadFocus = holdsFocus(fe.form);
     const win = fe.window;
     let shutting: MxForm | null = null;

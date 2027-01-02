@@ -432,3 +432,182 @@ describe('popup mode', () => {
     await grid.dispose();
   });
 });
+
+/** A browser lets focus out of a modal window only as it closes it, a turn after the grid is done, and out of elements as they are taken out; jsdom never does. */
+function closesAsBrowsersDo() {
+  const letOut = (from: Node) => {
+    const at = document.activeElement;
+    if (at && from.contains(at)) at.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: null }));
+  };
+  vi.spyOn(HTMLDialogElement.prototype, 'close').mockImplementation(function (this: HTMLDialogElement) {
+    this.removeAttribute('open');
+    letOut(this);
+  });
+  const { removeChild } = Node.prototype;
+  vi.spyOn(Node.prototype, 'removeChild').mockImplementation(function (this: Node, child: Node) {
+    letOut(child);
+    return removeChild.call(this, child);
+  } as typeof removeChild);
+}
+
+/** Types into a field without leaving it. What it returns is called once focus leaves the form. */
+function typeIn(root: Element, name: string, value: string) {
+  const el = input(root, name);
+  el.focus();
+  el.value = value;
+  el.dispatchEvent(new Event('input', { bubbles: true }));
+  const left = vi.fn();
+  root.addEventListener('focusout', left);
+  return left;
+}
+
+describe('the field being typed in as the window closes', () => {
+  afterEach(() => vi.restoreAllMocks());
+  /** The form, in its window or among the rows. */
+  const formOf = (grid: DataGrid<any>) => popup() ?? formRow(grid);
+  const gone = (grid: DataGrid<any>, left: () => void) =>
+    vi.waitFor(() => {
+      expect(formOf(grid)).toBeNull();
+      expect(left).toHaveBeenCalled();
+    });
+  const open = async (props: Partial<DataGridProps<Row>> = {}, { isNew = false, editMode = 'popup' as 'popup' | 'form' } = {}) => {
+    closesAsBrowsersDo();
+    const made = make({ saveMode: 'batch', ...props, settings: { editable: true, addRows: true, editMode, confirmDelete: false } });
+    await settle();
+    if (isNew) await made.grid.addRow();
+    else made.grid.editRow(1);
+    await vi.waitFor(() => expect(document.activeElement).toBe(input(formOf(made.grid)!, 'name')));
+    return made;
+  };
+  const ways: Record<string, (grid: DataGrid<any>, win: Element) => void> = {
+    Cancel: (_, win) => button(win, 'Cancel').click(),
+    Escape: (_, win) => void key(input(win, 'name'), 'Escape'),
+    'the close button': (_, win) => (win.querySelector('.mx-form__close') as HTMLElement).click(),
+    'cancelEditData()': (grid) => grid.cancelEditData(),
+    'discardChanges()': (grid) => grid.discardChanges(),
+    'a sort': (grid) => grid.columnOption('amount', 'sortOrder', 'desc'),
+    'deleteColumn()': (grid) => grid.deleteColumn('amount'),
+  };
+  const givenUp = [...Object.keys(ways).map((way) => [way, 'batch'] as const), ['Cancel', 'wait'] as const, ['Cancel', 'background'] as const];
+  it.each(givenUp)('is given up with the rest by %s (%s)', async (way, saveMode) => {
+    const { grid, adapter } = await open({ saveMode });
+    const left = typeIn(popup()!, 'name', 'Given up');
+    ways[way](grid, popup()!);
+    await gone(grid, left);
+    expect(grid.hasChanges).toBe(false);
+    expect(await grid.saveChanges()).toEqual({ saved: 0, failed: 0 });
+    expect(adapter.calls).toEqual([]);
+    await grid.dispose();
+  });
+
+  it('leaves no message and no row behind', async () => {
+    const { grid } = await open();
+    let left = typeIn(popup()!, 'amount', 'abc');
+    button(popup()!, 'Cancel').click();
+    await gone(grid, left);
+    expect(grid.goToNextError()).toBe(false);
+    await grid.addRow();
+    await vi.waitFor(() => expect(popup()).not.toBeNull());
+    left = typeIn(popup()!, 'name', 'Given up');
+    button(popup()!, 'Cancel').click();
+    await gone(grid, left);
+    expect([grid.hasChanges, grid.total]).toEqual([false, 5]);
+    await grid.dispose();
+  });
+
+  it('is not written into the rows of another data source', async () => {
+    const { grid } = await open();
+    const left = typeIn(popup()!, 'name', 'Old rows');
+    const next = new TestRows({ data: makeRows(5), key: 'id' });
+    grid.props.dataSource = new data.DataSource<Row, number>({ adapter: next, loadMode: 'all' });
+    grid.reState();
+    await gone(grid, left);
+    expect(grid.hasChanges).toBe(false);
+    await grid.dispose();
+  });
+
+  it('leaves nothing of a new row deleted with its window open', async () => {
+    const { grid, adapter } = await open({}, { isNew: true });
+    const left = typeIn(popup()!, 'name', 'Gone');
+    await grid.deleteRow();
+    await gone(grid, left);
+    expect([grid.hasChanges, grid.total]).toEqual([false, 5]);
+    expect(adapter.calls).toEqual([]);
+    await grid.dispose();
+  });
+
+  it('leaves nothing of a saved row deleted with its window open', async () => {
+    const { grid, adapter } = await open({ saveMode: 'wait' });
+    const left = typeIn(popup()!, 'name', 'Gone');
+    expect(await grid.deleteRow()).toBe(true);
+    await gone(grid, left);
+    expect([grid.hasChanges, grid.total]).toEqual([false, 4]);
+    expect(adapter.calls).toEqual(['remove 2']);
+    await grid.dispose();
+  });
+
+  // This held before too.
+  it.each(['batch', 'wait'] as const)('is sent once by Save (%s)', async (saveMode) => {
+    const { grid, adapter } = await open({ saveMode });
+    const left = typeIn(popup()!, 'name', 'Saved');
+    button(popup()!, 'Save').click();
+    await gone(grid, left);
+    expect(await grid.saveChanges()).toEqual({ saved: 0, failed: 0 });
+    expect(adapter.calls).toEqual(['update 2 {"name":"Saved"}']);
+    expect(grid.hasChanges).toBe(false);
+    await grid.dispose();
+  });
+
+  // This held before too in `form` mode.
+  it.each(['popup', 'form'] as const)('is sent once when onEditCanceling keeps the edits and a sort closes the form (%s)', async (editMode) => {
+    const { grid, adapter } = await open({ saveMode: 'wait', onEditCanceling: (e) => (e.cancel = true) }, { editMode });
+    const left = typeIn(formOf(grid)!, 'name', 'Kept');
+    grid.columnOption('amount', 'sortOrder', 'desc');
+    await gone(grid, left);
+    await vi.waitFor(() => expect(grid.hasChanges).toBe(false));
+    expect(await grid.saveChanges()).toEqual({ saved: 0, failed: 0 });
+    expect(adapter.calls).toEqual(['update 2 {"name":"Kept"}']);
+    await grid.dispose();
+  });
+
+  // This held before too.
+  it('is kept when onEditCanceling keeps the edits and the window has to close', async () => {
+    const { grid } = await open({ onEditCanceling: (e) => (e.cancel = true) });
+    const left = typeIn(popup()!, 'name', 'Kept');
+    grid.columnOption('amount', 'title', 'Total');
+    await gone(grid, left);
+    expect(grid.changes.updated.map((c) => c.changed)).toEqual([{ name: 'Kept' }]);
+    await grid.dispose();
+  });
+
+  // This held before too.
+  it('is kept when typed while the row is sent', async () => {
+    let answer!: () => void;
+    const { grid, adapter } = await open({ saveMode: 'wait' });
+    vi.spyOn(adapter as unknown as { updateRow(key: number, changes: Partial<Row>): Promise<Partial<Row>> }, 'updateRow').mockImplementation((_, changes) => new Promise((done) => (answer = () => done(changes))));
+    const win = popup()!;
+    typeIn(win, 'name', 'Sent');
+    button(win, 'Save').click();
+    await vi.waitFor(() => expect(answer).toBeTypeOf('function'));
+    const left = typeIn(win, 'amount', '77');
+    answer();
+    await gone(grid, left);
+    expect(grid.changes.updated.map((c) => c.changed)).toEqual([{ amount: 77 }]);
+    await grid.dispose();
+  });
+
+  it.each([
+    ['Cancel', 'popup'],
+    ['discardChanges()', 'popup'],
+    ['Cancel', 'form'],
+    ['discardChanges()', 'form'],
+  ] as const)('does not ask an async setCellValue for a value given up by %s (%s)', async (way, editMode) => {
+    const set = vi.fn(async (values: Record<string, unknown>, value: unknown) => void (values.name = value));
+    const { grid } = await open({ columns: [columns[0], { ...columns[1], setCellValue: set as never }, columns[2]] }, { editMode });
+    const left = typeIn(formOf(grid)!, 'name', 'Given up');
+    ways[way](grid, formOf(grid)!);
+    await gone(grid, left);
+    expect(set).not.toHaveBeenCalled();
+    await grid.dispose();
+  });
+});

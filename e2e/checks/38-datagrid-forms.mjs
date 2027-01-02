@@ -1,4 +1,4 @@
-/** Real-browser checks of the datagrid's edit forms: the form in place of a row with its fields, a message, Save writing the row, Escape, the rows below moved by the form's height in the frame it shows, grows or shrinks in, the modal window and focus coming back, a new row in the window, an async rule, and axe. */
+/** Real-browser checks of the datagrid's edit forms: the form in place of a row with its fields, a message, Save writing the row, Escape, the rows below moved by the form's height in the frame it shows, grows or shrinks in, the modal window and focus coming back, what is being typed given up with it, a new row in the window, an async rule, and axe. */
 
 import { useTheme } from '../theme.mjs';
 
@@ -146,6 +146,37 @@ export default async function ({ page, base, check, axeSource }) {
   const returned = await page.evaluate(() => ({ row: document.activeElement.closest('[role="row"]')?.getAttribute('aria-rowindex'), field: document.activeElement.dataset?.field }));
   const amount = await page.locator(`${row(popup, 2)} [data-field="amount"]`).textContent();
   check('datagrid forms: Enter saves in the window and focus comes back to the cell', returned.row === '4' && returned.field === 'customer' && amount === '123.45', `${JSON.stringify(returned)} · ${amount}`);
+
+  // Given up with the field still being typed in: the browser lets focus out of it only as the window closes, and the
+  // row stays as it was. A real click on the close button takes focus first, so that one is clicked without it.
+  const customerCell = page.locator(`${row(popup, 2)} [data-field="customer"]`);
+  const wayOut = {
+    Escape: () => page.keyboard.press('Escape'),
+    Cancel: () => page.locator(`${win} .mx-data-grid__form-buttons button`, { hasText: 'Cancel' }).click(),
+    'the close button': () => page.locator(`${win} .mx-form__close`).evaluate((el) => el.click()),
+  };
+  const wasCustomer = await customerCell.textContent();
+  for (const [way, leave] of Object.entries(wayOut)) {
+    await customerCell.click();
+    await page.keyboard.press('F2');
+    await page.waitForSelector(win);
+    await page.locator(`${win} .mx-data-grid__form-field[data-field="customer"] input`).click();
+    await page.keyboard.press('Control+a');
+    await page.keyboard.type('given up');
+    await leave();
+    await page.waitForSelector(win, { state: 'detached', timeout: 5000 });
+    const text = await customerCell.textContent();
+    check(`datagrid forms: ${way} gives up the field being typed in with the window`, text === wasCustomer, `${wasCustomer} → ${text}`);
+  }
+  // Another field saved after that: what was given up does not go with it.
+  await customerCell.click();
+  await page.keyboard.press('F2');
+  await page.waitForSelector(win);
+  await page.locator(`${win} .mx-data-grid__form-field[data-field="amount"] input`).fill('234.56');
+  await page.locator(`${win} .mx-data-grid__form-buttons button`, { hasText: 'Save' }).click();
+  await page.waitForSelector(win, { state: 'detached', timeout: 5000 });
+  const savedRow = { customer: await customerCell.textContent(), amount: await page.locator(`${row(popup, 2)} [data-field="amount"]`).textContent() };
+  check('datagrid forms: a save after that leaves the field given up as it was', savedRow.customer === wasCustomer && savedRow.amount === '234.56', JSON.stringify(savedRow));
 
   // A new row in the window: the toolbar's "New row".
   const before = await page.locator(`${popup} .mx-data-grid__count`).textContent();

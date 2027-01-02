@@ -1,5 +1,5 @@
 import { data } from '@motifx-community/data';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mount, settled } from '../../../tests/helpers';
 import type { GridColumn } from '../datagrid/grid-column';
 import { TreeList } from './TreeList';
@@ -130,6 +130,39 @@ describe('TreeList editing', () => {
     await settle();
     expect(server.rows.find((r) => r.id === 10)?.parentId).toBe(4);
     expect(names(list)).toEqual(['Root A', 'A one', 'A one one', 'Root B', 'B new']);
+    await list.dispose();
+  });
+});
+
+describe('TreeList in a window', () => {
+  const proto = HTMLDialogElement.prototype;
+  const own = { showModal: proto.showModal, close: proto.close };
+  afterEach(() => void Object.assign(proto, own));
+
+  it('gives up the field being typed in with Cancel', async () => {
+    proto.showModal = function () {
+      this.setAttribute('open', '');
+    };
+    // A browser lets focus out of a modal window only as it closes it.
+    const left = vi.fn();
+    proto.close = function () {
+      this.removeAttribute('open');
+      this.contains(document.activeElement) && document.activeElement!.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+      left();
+    };
+    const given = flat();
+    const list = make({ rows: given, saveMode: 'batch', settings: { editable: true, editMode: 'popup' } });
+    await settle();
+    list.editRow(1);
+    const name = () => document.querySelector<HTMLInputElement>('dialog[open] [data-field="name"] input')!;
+    await vi.waitFor(() => expect(document.activeElement).toBe(name()));
+    name().value = 'Given up';
+    name().dispatchEvent(new Event('input', { bubbles: true }));
+    [...document.querySelectorAll<HTMLButtonElement>('dialog[open] button')].find((b) => b.textContent?.trim() === 'Cancel')!.click();
+    await vi.waitFor(() => expect(left).toHaveBeenCalled());
+    expect(list.hasChanges).toBe(false);
+    expect(await list.saveChanges()).toEqual({ saved: 0, failed: 0 });
+    expect(given[1].name).toBe('A one');
     await list.dispose();
   });
 });

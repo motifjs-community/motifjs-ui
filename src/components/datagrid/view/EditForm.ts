@@ -47,6 +47,8 @@ export class EditForm<T> extends Component<HTMLDivElement> {
   private readonly isNew: boolean;
   /** The `items` option the fields were laid out from, as text; `null` before the first time. */
   private itemsFrom: string | null = null;
+  /** It closes: nothing more is written into the draft, also when the window lets focus go later. */
+  private ended = false;
 
   constructor(
     private readonly model: GridModel<T>,
@@ -165,6 +167,7 @@ export class EditForm<T> extends Component<HTMLDivElement> {
 
   /** Writes a field's value into the row's draft. `false` when its editor cannot read what it holds. */
   keep(field: string): boolean {
+    if (this.ended) return true;
     const p = this.placed.get(field);
     const ed = p?.editor;
     const { model, rowId, row } = this;
@@ -188,6 +191,12 @@ export class EditForm<T> extends Component<HTMLDivElement> {
   keepAll(): string | null {
     for (const field of this.placed.keys()) if (!this.keep(field)) return field;
     return null;
+  }
+
+  /** It closes: what is typed in the field that has focus is kept now, or not at all when the edits are `dropped`. */
+  end(dropped = false) {
+    if (!dropped) for (const [field, p] of this.placed) if (holdsFocus(p.holder)) this.keep(field);
+    this.ended = true;
   }
 
   /** The editor of a field. */
