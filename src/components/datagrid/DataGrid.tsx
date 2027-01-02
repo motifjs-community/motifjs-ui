@@ -1746,8 +1746,9 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
     if (this.menu.opened) this.menu.close();
     this.stopWatching(field);
     model.forgetColumn(field);
-    this.removeCells(field);
+    const lost = this.removeCells(field);
     model.removeColumn(field);
+    if (lost) this.focusActive(false);
     model.keepLayout();
     model.events.tell(model.events.optionChanged, () => ({ name: 'columns', value: model.columnFields(), previous }));
   }

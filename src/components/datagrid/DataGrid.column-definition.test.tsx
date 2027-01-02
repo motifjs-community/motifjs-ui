@@ -39,6 +39,7 @@ const type = (input: HTMLInputElement, text: string) => {
   input.setRangeText(text, input.selectionStart!, input.selectionEnd!, 'end');
   input.dispatchEvent(new Event('input', { bubbles: true }));
 };
+const told = (grid: DataGrid<Row>) => (grid as any).model.notices.flush();
 
 afterEach(() => {
   document.body.innerHTML = '';
@@ -273,6 +274,110 @@ describe('DataGrid: the flex of a column', () => {
       expect(grid.columnOption('name', 'flex')).toBe(0);
       expect(viewport(grid).style.getPropertyValue('--_columns')).not.toContain('fr');
     }
+    await grid.dispose();
+  });
+});
+
+describe('DataGrid: a column taken out while something shows it', () => {
+  for (const editMode of ['form', 'popup'] as const) {
+    it(`closes the edit form (${editMode})`, async () => {
+      const grid = await make({ settings: { editable: true, editMode } });
+      grid.editRow(1);
+      await settle();
+      const { form } = (grid as any).formEdit;
+      grid.deleteColumn('name');
+      expect(() => told(grid)).not.toThrow();
+      // The field loses focus as its window closes.
+      expect(form.keep('name')).toBe(true);
+      await settle();
+      expect(grid.element.querySelector('.mx-data-grid__form')).toBeNull();
+      await grid.dispose();
+    });
+  }
+
+  it('takes its field out of the adaptive details that edit it', async () => {
+    const grid = await make({ columns: columns().map((c) => ({ ...c, width: 300 })), saveMode: 'batch', settings: { editable: true, columnHidingEnabled: true } });
+    const field = (name: string) => grid.element.querySelector<HTMLElement>(`.mx-data-grid__adaptive-row:not([hidden]) .mx-data-grid__form-field[data-field="${name}"]`);
+    grid.expandAdaptiveDetailRow(1);
+    await settle();
+    const input = field('amount')!.querySelector('input')!;
+    input.focus();
+    type(input, '5');
+    grid.deleteColumn('amount');
+    expect(() => told(grid)).not.toThrow();
+    await settle();
+    expect(field('amount')).toBeNull();
+    expect(field('city')).not.toBeNull();
+    await grid.dispose();
+  });
+
+  it('lets the cell ranges over it go', async () => {
+    const grid = await make({ settings: { cellSelection: 'multiple' } });
+    grid.cellRanges = [{ from: { rowIndex: 0, field: 'city' }, to: { rowIndex: 2, field: 'amount' } }];
+    await settle();
+    grid.deleteColumn('name');
+    await settle();
+    expect(grid.cellRanges).toHaveLength(1);
+    grid.deleteColumn('amount');
+    expect(() => told(grid)).not.toThrow();
+    expect(grid.cellRanges).toEqual([]);
+    await grid.dispose();
+  });
+
+  it('lets a cell range go that it lies within', async () => {
+    const grid = await make({ settings: { cellSelection: 'multiple' } });
+    grid.cellRanges = [{ from: { rowIndex: 0, field: 'name' }, to: { rowIndex: 2, field: 'amount' } }];
+    await settle();
+    grid.deleteColumn('city');
+    await settle();
+    expect(grid.cellRanges).toEqual([]);
+    await grid.dispose();
+  });
+
+  it('lets a cell range go that starts or ends at it, without it among its columns', async () => {
+    const grid = await make({ settings: { cellSelection: 'multiple' } });
+    for (const [from, to, gone] of [['name', 'amount', 'name'], ['city', 'amount', 'amount']]) {
+      grid.cellRanges = [{ from: { rowIndex: 0, field: from }, to: { rowIndex: 2, field: to }, fields: ['city'] }];
+      await settle();
+      expect(grid.cellRanges).toHaveLength(1);
+      grid.deleteColumn(gone);
+      expect(grid.cellRanges).toEqual([]);
+      await settle();
+    }
+    await grid.dispose();
+  });
+
+  it('gives focus to the cell active then', async () => {
+    const grid = await make();
+    grid.focusCell(1, 'name');
+    await settle();
+    grid.deleteColumn('name');
+    await settle();
+    expect(document.activeElement).toBe(grid.getCellPart(1, 'id')!.element);
+    await grid.dispose();
+  });
+
+  it('leaves focus in the editor of a cell of another column', async () => {
+    const grid = await make({ settings: { editable: true } });
+    grid.editCell(1, 'name');
+    await settle();
+    const input = grid.getCellPart(1, 'name')!.element.querySelector('input')!;
+    expect(document.activeElement).toBe(input);
+    grid.deleteColumn('amount');
+    await settle();
+    expect(document.activeElement).toBe(input);
+    await grid.dispose();
+  });
+
+  it('does not take focus from elsewhere', async () => {
+    const grid = await make();
+    const box = document.body.appendChild(document.createElement('input'));
+    grid.focusCell(1, 'name');
+    await settle();
+    box.focus();
+    grid.deleteColumn('name');
+    await settle();
+    expect(document.activeElement).toBe(box);
     await grid.dispose();
   });
 });

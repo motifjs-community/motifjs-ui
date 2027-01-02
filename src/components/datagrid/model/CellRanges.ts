@@ -217,7 +217,7 @@ export class CellRanges<T> {
     return this.list.length > 0 && this.apply([]);
   }
 
-  /** The rows changed under the ranges (another sort, filter, grouping, page, data): they go, without asking. */
+  /** The rows changed under the ranges (another sort, filter, grouping, page, data), or a column of theirs goes: they go, without asking. */
   reset() {
     if (!this.list.length) return;
     this.list = [];

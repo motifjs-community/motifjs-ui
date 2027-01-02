@@ -1701,13 +1701,15 @@ export class GridModel<T> {
     return added;
   }
 
-  /** A column is about to go: its sort, grouping and filter go first, without asking (the column is gone). */
+  /** A column is about to go: its sort, grouping, filter and the cell ranges over it go first, without asking (the column is gone). */
   forgetColumn(field: string) {
     const st = this.state;
     const sort = st.sort.filter((s) => s.field !== field);
     if (sort.length !== st.sort.length) this.setSort(sort, false, false);
     if (this.groups.isGrouped(field)) this.setGroup(this.groups.without(field), false, false);
     this.filters.drop(field);
+    const over = this.cellRanges.entries.some((range) => range.anchor.field === field || range.extent.field === field || range.fields.includes(field));
+    if (over) this.cellRanges.reset();
   }
 
   /** Takes a column out, after `forgetColumn` and after its cells went. */

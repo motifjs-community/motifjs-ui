@@ -166,8 +166,8 @@ export class EditForm<T> extends Component<HTMLDivElement> {
   keep(field: string): boolean {
     const p = this.placed.get(field);
     const ed = p?.editor;
-    if (!p || !ed || this.readOnly(p)) return true;
     const { model, rowId, row } = this;
+    if (!p || !ed || this.readOnly(p) || !model.columns.defs.has(field)) return true;
     const r = ed.read();
     if (!r.ok) {
       model.setError(row, field, r.message);
@@ -315,7 +315,8 @@ export class EditForm<T> extends Component<HTMLDivElement> {
   private follow() {
     const { model, rowId, row } = this;
     for (const [field, p] of this.placed) {
-      if (!p.editor) continue;
+      // Its column may be gone already (deleteColumn): the form closes, or is laid out again, after this.
+      if (!p.editor || !model.columns.defs.has(field)) continue;
       const now = model.value(rowId, row, model.columns.get(field));
       if (sameValue(now, p.value)) continue;
       const focused = holdsFocus(p.holder);
