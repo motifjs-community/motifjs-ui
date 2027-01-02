@@ -1946,8 +1946,12 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
     cols.replace(next);
     // Only the title is followed where it shows; anything else makes the column's cells again.
     if (Object.keys(change).some((n) => n !== 'title')) {
-      this.removeCells(field);
+      // Focus in a filter editor goes to the new one in its place, for the typing to go on.
+      const inFilter = this.filterRow.focusedPart(field);
+      const lost = this.removeCells(field);
       this.placeColumn(field);
+      if (lost) this.focusActive(false);
+      if (lost && inFilter !== null) this.filterRow.refocus(field, inFilter);
       if (cols.state.width[field] !== undefined) cols.state.width[field] = cols.clampWidth(field, cols.state.width[field]);
       if (Object.keys(change).some((n) => COLUMN_DATA.has(n))) model.columnReadChanged(field);
       this.body.repaint();
@@ -1965,11 +1969,14 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
     this.totalRow.addColumn(field);
   }
 
-  private removeCells(field: string) {
+  /** Takes a column's cells out. Whether focus went with the active cell: the caller gives it to the one active then. */
+  private removeCells(field: string): boolean {
+    const active = this.tabbable && !this.tabbable.isDisposed && holdsFocus(this.tabbable) ? this.tabbable : null;
     this.header.removeColumn(field);
     this.filterRow.removeColumn(field);
     this.body.removeColumn(field);
     this.totalRow.removeColumn(field);
+    return !!active && !holdsFocus(active);
   }
 
   /**
@@ -3332,7 +3339,7 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
       () => {
         const cols = model.columns;
         const visible = cols.visible();
-        return [visible.join('\n'), visible.map((f) => cols.zoneOf(f)).join('\n'), JSON.stringify(cols.hasBands ? cols.shownBands(visible) : []), model.showsFilterRow()];
+        return [cols.state.revision, visible.join('\n'), visible.map((f) => cols.zoneOf(f)).join('\n'), JSON.stringify(cols.hasBands ? cols.shownBands(visible) : []), model.showsFilterRow()];
       },
       () => {
         // Focus in the active cell, as it was before the change.

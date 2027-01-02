@@ -8,7 +8,7 @@ import type { DropDownItem } from '../../dropdown/drop-down-item';
 import { NumberBox } from '../../numberbox/NumberBox';
 import { TextBox } from '../../textbox/TextBox';
 import { Field } from '../../../parts/field/Field';
-import { focusFirstIn } from '../../../core/focus';
+import { focusFirstIn, focusOn, holdsFocus } from '../../../core/focus';
 import type { FilterEditorContext } from '../filter-editor-context';
 import type { ColumnFilter } from '../column-filter';
 import type { GridFilterValue } from '../grid-filter-value';
@@ -239,6 +239,21 @@ export class FilterCell<T> {
     editor.focus();
     if (typed !== undefined && (editor instanceof TextBox || editor instanceof NumberBox)) editor.typeText(typed);
     return true;
+  }
+
+  /** What in the cell has focus: an editor, by its place, or the condition button; `null` for neither. */
+  focusedPart(): number | 'condition' | null {
+    if (this.conditionPart && holdsFocus(this.conditionPart)) return 'condition';
+    const at = this.editors.findIndex((editor) => holdsFocus(editor));
+    return at < 0 ? null : at;
+  }
+
+  /** Focuses the same part (`focusedPart`) of this cell, when it shows one; no other takes its place. */
+  refocus(part: number | 'condition') {
+    if (this.hidden) return;
+    if (part !== 'condition') {
+      if (this.editors[part]?.visible) this.editors[part].focus();
+    } else if (this.conditionPart) focusOn(this.conditionPart);
   }
 
   dispose() {

@@ -43,6 +43,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 - `DataGrid`: with virtual columns, Tab in the filter row goes to the next column's editor also when it is out of view. It
   skipped to a column in view.
+- `DataGrid`, `TreeList`: a column given another definition with `columnOption` (`format`, `type`, `cell` …), or taken out
+  and added again at once, stays in its place and keeps its filter editor and `aria-colindex`. It went to the end of the
+  rows. Keyboard focus in a column given another definition stays there, and typing in its filter goes on; focus left the
+  grid.
 - `Badge`: a corner badge moved into another element sits on the corner of that one. It went to a corner further out.
 - `Scheduler`: in a week of many groups scrolled along, a dragged appointment goes to the day under the pointer. It went
   to a day of another group, out of view.

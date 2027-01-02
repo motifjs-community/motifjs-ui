@@ -132,6 +132,17 @@ export class FilterRow<T> extends Component<HTMLDivElement> {
     return this.cellParts.get(field);
   }
 
+  /** What in a column's cell has focus (`FilterCell.focusedPart`). */
+  focusedPart(field: string): number | 'condition' | null {
+    return this.filterCells.get(field)?.focusedPart() ?? null;
+  }
+
+  /** Focuses the same part of a column's new cell, its editors made now when they are not yet. */
+  refocus(field: string, part: number | 'condition') {
+    this.makeCells([field]);
+    this.filterCells.get(field)?.refocus(part);
+  }
+
   /** The column of the cell an event came from. */
   fieldFrom(e: Event): string | undefined {
     if (!this.motif.isEventFrom(e)) return undefined;

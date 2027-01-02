@@ -126,10 +126,26 @@ export default async function ({ page, base, check, axeSource }) {
   const after = await headers();
   const unfiltered = (await shownIds(cols)).length;
   check('datagrid columns: deleteColumn takes the column out with its filter', !after.includes('city') && unfiltered > filtered && (await page.locator(`${rows(cols)} [data-field="city"]`).count()) === 0, `${after.join(',')} · ${filtered} → ${unfiltered} rows`);
+  // The header and the filter row as they stand on screen, by field.
+  const onScreen = () =>
+    page.evaluate(
+      (g) =>
+        ['header', 'filter'].map((row) =>
+          [...document.querySelectorAll(`${g} .mx-data-grid__row--${row} > [data-field]`)]
+            .filter((c) => c.offsetParent !== null)
+            .sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left)
+            .map((c) => `${c.dataset.field} ${c.getAttribute('aria-colindex')}`)
+            .join(', '),
+        ),
+      cols,
+    );
+  const stood = await onScreen();
   await page.getByRole('button', { name: 'Amount in euros' }).click();
   await page.waitForFunction((g) => document.querySelector(`${g} [role="columnheader"][data-field="amount"] .mx-data-grid__title`)?.textContent === 'Amount (€)', cols);
   const euro = await page.locator(`${rows(cols)} [data-field="amount"]`).first().textContent();
   check('datagrid columns: columnOption changes the title and the format live', euro.startsWith('€'), euro);
+  const stand = await onScreen();
+  check('datagrid columns: a column given another format stays in its place', stand.join() === stood.join(), `${stood[0]} → ${stand[0]}`);
 
   // The header filter: a date tree, a month picked filters; a number range filters.
   await page.goto(base + 'datagrid/filtering#intervals', { waitUntil: 'load' });
