@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mount, settled } from '../../../tests/helpers';
 import { TreeList, type TreeListProps } from '../treelist';
 import { DataGrid } from './DataGrid';
@@ -289,8 +289,8 @@ describe('DataGrid: a column taken out while something shows it', () => {
       expect(() => told(grid)).not.toThrow();
       // The field loses focus as its window closes.
       expect(form.keep('name')).toBe(true);
-      await settle();
-      expect(grid.element.querySelector('.mx-data-grid__form')).toBeNull();
+      // A window goes a frame after it closes, and settled() does not see that frame as work to wait for.
+      await vi.waitFor(() => expect(grid.element.querySelector('.mx-data-grid__form, .mx-data-grid__form-row')).toBeNull());
       await grid.dispose();
     });
   }
