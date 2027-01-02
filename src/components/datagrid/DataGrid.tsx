@@ -1842,7 +1842,7 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
         model.keepActiveFieldVisible();
         break;
       case 'flex':
-        cols.state.flex[field] = Math.max(0, Number(value) || 0);
+        cols.setFlex(field, Number(value));
         break;
       case 'sticky':
         cols.setSticky(field, (value as 'start' | 'end' | null) ?? null);

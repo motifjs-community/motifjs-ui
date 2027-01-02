@@ -47,6 +47,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   and added again at once, stays in its place and keeps its filter editor and `aria-colindex`. It went to the end of the
   rows. Keyboard focus in a column given another definition stays there, and typing in its filter goes on; focus left the
   grid.
+- `DataGrid`, `TreeList`: `columnOption(field, 'flex', …)` takes effect at once.
 - `Badge`: a corner badge moved into another element sits on the corner of that one. It went to a corner further out.
 - `Scheduler`: in a week of many groups scrolled along, a dragged appointment goes to the day under the pointer. It went
   to a day of another group, out of view.

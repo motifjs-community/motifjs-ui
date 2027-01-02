@@ -250,3 +250,29 @@ describe('DataGrid: another definition of a column', () => {
     await grid.dispose();
   });
 });
+
+describe('DataGrid: the flex of a column', () => {
+  it('lets a column flex, and stop, with columnOption', async () => {
+    const grid = await make();
+    const tracks = () => viewport(grid).style.getPropertyValue('--_columns');
+    grid.columnOption('name', 'flex', 1);
+    await settle();
+    expect(tracks()).toContain('minmax(110px, 1fr)');
+    grid.columnOption('name', 'flex', 0);
+    await settle();
+    expect(tracks()).not.toContain('fr');
+    await grid.dispose();
+  });
+
+  it('takes a negative number, or none, as 0', async () => {
+    const grid = await make();
+    for (const share of [-2, NaN]) {
+      grid.columnOption('name', 'flex', 1);
+      grid.columnOption('name', 'flex', share);
+      await settle();
+      expect(grid.columnOption('name', 'flex')).toBe(0);
+      expect(viewport(grid).style.getPropertyValue('--_columns')).not.toContain('fr');
+    }
+    await grid.dispose();
+  });
+});

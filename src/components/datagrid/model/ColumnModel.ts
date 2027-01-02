@@ -598,6 +598,12 @@ export class ColumnModel<T> {
     return w;
   }
 
+  /** Gives a column a share of the room left over (0: it keeps its width). */
+  setFlex(field: string, share: number): void {
+    this.state.flex[field] = Math.max(0, share || 0);
+    this.tell();
+  }
+
   /**
    * The flexing columns before `field`: dragged alone (`'widget'`), its edge stays under the pointer only while they keep
    * their widths, since in a grid they fill they would give it room and it would grow toward them.
