@@ -27,9 +27,13 @@ interface Checked {
   value: unknown;
   round: number;
   message: string;
-  /** A rule of the column runs on every round, not only for a new value. */
   always: boolean;
+  /** Times it was asked again because another value of the row changed, since a save began to wait for the row. */
+  again: number;
 }
+
+/** How often a value is checked again while a save waits, because others of its row change. It only stops a rule that writes another value each time it is asked; a user who keeps changing the row meanwhile does not get there. */
+const MAX_AGAIN = 10;
 
 const textOf = (v: unknown) => (v === null || v === undefined ? '' : String(v));
 
@@ -48,7 +52,7 @@ export class CellRules<T> {
   round = 0;
   private readonly results = new Map<string, Map<string, Checked>>();
   /** Checks still running, so the same value is not checked twice at once. */
-  private readonly running = new Map<string, Map<string, { value: unknown; round: number; done: Promise<string> }>>();
+  private readonly running = new Map<string, Map<string, { value: unknown; round: number; again: number; done: Promise<string> }>>();
 
   constructor(private readonly text: (key: keyof UiStrings) => string) {}
 
@@ -77,15 +81,19 @@ export class CellRules<T> {
   check(rowId: string, col: GridColumn<T>, value: unknown, row: T, context: data.RowCheckContext<T>): Promise<string> {
     let byField = this.running.get(rowId);
     const same = byField?.get(col.field);
-    if (same && sameValue(same.value, value)) {
+    if (same && sameValue(same.value, value) && (same.round >= 0 || !this.always(col))) {
       same.round = this.round;
       return same.done;
     }
     if (!byField) this.running.set(rowId, (byField = new Map()));
-    const run = { value, round: this.round, done: Promise.resolve('') };
+    const before = same ?? this.results.get(rowId)?.get(col.field);
+    const again = before && before.round < 0 && sameValue(before.value, value) ? before.again + 1 : 0;
+    const run = { value, round: this.round, again, done: Promise.resolve('') };
     run.done = this.checkNow(col, value, row, context).then((message) => {
-      if (byField.get(col.field) === run) byField.delete(col.field);
-      this.keep(rowId, col, value, run.round, message);
+      // A later check has started: this answer says nothing of the value now.
+      if (byField.get(col.field) !== run) return '';
+      byField.delete(col.field);
+      this.keep(rowId, col, run, message);
       return message;
     });
     byField.set(col.field, run);
@@ -103,12 +111,32 @@ export class CellRules<T> {
     }
   }
 
-  private keep(rowId: string, col: GridColumn<T>, value: unknown, round: number, message: string) {
-    const rules = col.validationRules ?? [];
+  /** Another value of the row changed: the rules that run on every check of the row (`compare`, `reevaluate`) are asked again before it is sent. */
+  otherChanged(rowId: string, field: string) {
+    for (const byField of [this.results.get(rowId), this.running.get(rowId)]) {
+      for (const [other, found] of byField ?? []) if (other !== field && found.again < MAX_AGAIN) found.round = -1;
+    }
+  }
+
+  /** A save begins to wait for the row: its values may be checked again as often as before, and one that reached its limit is not known any more. */
+  waitStarts(rowId: string) {
+    for (const byField of [this.results.get(rowId), this.running.get(rowId)]) {
+      for (const found of byField?.values() ?? []) {
+        if (found.again >= MAX_AGAIN) found.round = -1;
+        found.again = 0;
+      }
+    }
+  }
+
+  /** A rule of the column runs on every round, not only for a new value. */
+  private always(col: GridColumn<T>): boolean {
+    return !!col.validationRules?.some((r) => r.type === 'compare' || (r.type === 'async' ? r.reevaluate !== false : 'reevaluate' in r && !!r.reevaluate));
+  }
+
+  private keep(rowId: string, col: GridColumn<T>, { value, round, again }: { value: unknown; round: number; again: number }, message: string) {
     let byField = this.results.get(rowId);
     if (!byField) this.results.set(rowId, (byField = new Map()));
-    const always = rules.some((r) => r.type === 'compare' || (r.type === 'async' ? r.reevaluate !== false : 'reevaluate' in r && !!r.reevaluate));
-    byField.set(col.field, { value, round, message, always });
+    byField.set(col.field, { value, round, message, always: this.always(col), again });
   }
 
   private async checkNow(col: GridColumn<T>, value: unknown, row: T, context: data.RowCheckContext<T>): Promise<string> {

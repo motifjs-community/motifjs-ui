@@ -57,6 +57,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   for a key the source of a hidden `lookup` column does not have. The row tells the message, with the column's title where
   no cell shows it (`gridColumnMessage`), and "Next error" and a save that stops go to the row. An empty value of a new row
   is still no entry in such a column.
+- `DataGrid`, `TreeList`: a save waits for the check of a value written while it waits (an async `setCellValue`, another
+  edit) and goes by the last value; a rule that looks at other fields (`compare`, `reevaluate`) is asked again when one of
+  them changes. A value that does not pass was sent. When the data source changes meanwhile, the save ends and nothing is
+  written into the new rows.
 - `Badge`: a corner badge moved into another element sits on the corner of that one. It went to a corner further out.
 - `Scheduler`: in a week of many groups scrolled along, a dragged appointment goes to the day under the pointer. It went
   to a day of another group, out of view.

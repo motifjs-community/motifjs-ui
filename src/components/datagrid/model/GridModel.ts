@@ -227,6 +227,12 @@ export class GridModel<T> {
   private readonly settling = new Map<string, Set<Promise<unknown>>>();
   /** Cells waiting for their `setCellValue`, by row id. */
   private readonly busyCells = new Map<string, Set<string>>();
+  /** The ids of the rows whose checks are waited for before they are sent, with the number of saves that wait. */
+  private readonly waiting = new Map<string, number>();
+  /** Ends each wait for that work: the data is given again, and its rows go. */
+  private readonly waits = new Set<() => void>();
+  /** Grows with each value written into a row and each row added: a save that waited checks again. */
+  private written = 0;
   /** The filters the rows have now, to put back when `onFilterChanging` cancels new ones. */
   private appliedFilters: GridFilters = {};
   /** The filter value, its own conditions and whether it applied, as the rows have them now. */
@@ -361,6 +367,9 @@ export class GridModel<T> {
       this.removing.clear();
       this.rules.forget();
       this.rowChecks.clear();
+      this.settling.clear();
+      this.busyCells.clear();
+      this.waiting.clear();
       const st = this.state;
       st.added = 0;
       st.session = null;
@@ -402,6 +411,7 @@ export class GridModel<T> {
       this.listenToData();
       this.summaries.connect(this.data);
       this.syncPin();
+      for (const end of [...this.waits]) end();
     });
   }
 
@@ -879,6 +889,7 @@ export class GridModel<T> {
     } finally {
       this.initialRow = null;
     }
+    this.written++;
     const rowId = this.rowIdOf(row);
     for (const [field, value] of Object.entries(values ?? {})) {
       const col = this.columns.defs.get(field);
@@ -1081,7 +1092,9 @@ export class GridModel<T> {
   /** Writes an edited value into the row's draft (the row's own value is no edit) and checks the field at once. */
   setValue(rowId: string, row: T, field: string, value: unknown, index = -1) {
     const tracker = this.data.tracker;
+    const before = tracker.getValue(row, field);
     tracker.setValue(row, field, value ?? null);
+    this.valueWritten(rowId, field, !sameValue(before, tracker.getValue(row, field)));
     if (index >= 0) this.lastSeen.set(rowId, { index, generation: this.generation });
     const col = this.columns.defs.get(field);
     if (!col || this.columns.isInternal(field)) return;
@@ -1094,6 +1107,13 @@ export class GridModel<T> {
     }
     if (col.lookup && !data.isEmpty(value)) this.checkKey(rowId, row, col, value);
     if (this.rules.has(col)) this.checkRules(rowId, row, col, shown, entered);
+  }
+
+  /** A value of the row was written: what was found before for the row is found again before it is sent, and when the value changed, so is what was found for the fields whose rules look at the others. */
+  private valueWritten(rowId: string, field: string, changed = true) {
+    this.written++;
+    if (changed) this.rules.otherChanged(rowId, field);
+    this.rowChecks.delete(rowId);
   }
 
   /** The values entered in a row and not saved yet, by field: a copy of its draft (the row itself does not hold them). */
@@ -1149,10 +1169,13 @@ export class GridModel<T> {
       return;
     }
     const values: Record<string, unknown> = { [field]: value };
+    const source = this.data;
     const write = () => {
+      // The data was given again while the value came: its row went with it.
+      if (this.data !== source) return;
       for (const [f, v] of Object.entries(values)) this.setValue(rowId, row, f, v, index);
     };
-    const fail = (error: unknown) => this.setError(row, field, (error as Error | undefined)?.message || this.text('invalid'));
+    const fail = (error: unknown) => this.data === source && this.setError(row, field, (error as Error | undefined)?.message || this.text('invalid'));
     let result: void | Promise<void>;
     try {
       const set = col.setCellValue;
@@ -1168,15 +1191,69 @@ export class GridModel<T> {
     this.settle(rowId, (result as Promise<void>).then(write, fail), field);
   }
 
-  /** The work a row waits for before it is sent (an async `setCellValue`, a lookup key being checked), or `null`. */
-  whenSettled(rowId: string): Promise<void> | null {
-    const wait = this.settling.get(rowId);
-    return wait?.size ? Promise.all(wait).then(() => undefined) : null;
+  /**
+   * The work rows wait for before they are sent (an async `setCellValue`, a lookup key or a rule being checked), with
+   * the work that starts in turn, or `null`. It ends at once when the data is given again.
+   */
+  whenSettled(rowIds: readonly string[]): Promise<void> | null {
+    const works = rowIds.flatMap((id) => [...(this.settling.get(id) ?? [])]);
+    if (!works.length) return null;
+    const source = this.data;
+    let end!: () => void;
+    const ended = new Promise<void>((resolve) => this.waits.add((end = resolve)));
+    return Promise.race([ended, Promise.all(works)])
+      .finally(() => this.waits.delete(end))
+      .then(() => (this.data === source ? this.whenSettled(rowIds) : null) ?? undefined);
+  }
+
+  /**
+   * Checks rows about to be sent and waits for their work, until what they hold then is checked: a value written
+   * meanwhile is checked too. `null` when nothing is waited for; `false` when the data was given again meanwhile, so
+   * nothing is left to send.
+   */
+  private whenChecked(rowIds: () => readonly string[]): Promise<boolean> | null {
+    const check = () => {
+      const ids = rowIds();
+      for (const id of ids) if (!this.edit(id)?.removed) this.validate(id, false);
+      return this.whenSettled(ids);
+    };
+    const source = this.data;
+    const begun = rowIds();
+    // A rule that writes the row as it answers may start a save of it: only the first wait for a row starts its count.
+    for (const id of begun) if (!this.waiting.has(id)) this.rules.waitStarts(id);
+    const first = check();
+    if (!first) return null;
+    for (const id of begun) this.waiting.set(id, (this.waiting.get(id) ?? 0) + 1);
+    const wait = async () => {
+      for (let work: Promise<void> | null = first; work; work = check()) {
+        const { written } = this;
+        const { round } = this.rules;
+        await work;
+        if (this.data !== source) return false;
+        // Nothing to check but what was checked just now.
+        if (written === this.written && round === this.rules.round) break;
+      }
+      return true;
+    };
+    return wait().finally(() => {
+      // Other data: its rows may have the same ids.
+      if (this.data !== source) return;
+      for (const id of begun) {
+        const left = this.waiting.get(id)! - 1;
+        if (left) this.waiting.set(id, left);
+        else this.waiting.delete(id);
+      }
+    });
   }
 
   /** A value that comes later (a pasted text the lookup source is asked about): the cell is busy until then, then it is written or shows the message. */
   writeLater(rowId: string, row: T, field: string, value: Promise<EditorValue>, index = -1) {
-    const work = value.then((r) => (r.ok ? this.writeCell(rowId, row, field, r.value, index) : this.setError(row, field, r.message)));
+    const source = this.data;
+    const work = value.then((r) => {
+      if (this.data !== source) return;
+      if (r.ok) this.writeCell(rowId, row, field, r.value, index);
+      else this.setError(row, field, r.message);
+    });
     this.settle(rowId, work, field);
   }
 
@@ -1236,21 +1313,14 @@ export class GridModel<T> {
 
   /** The user left the row: it is sent according to the save mode, after the work it waits for. `true` when the grid may go on at once, else whether the save worked. */
   commit(rowId: string): true | Promise<boolean> {
-    const wait = this.settling.get(rowId);
-    if (wait?.size) {
-      return Promise.all(wait).then(() => {
-        if (this.validate(rowId, false) !== null) return false;
-        const result = this.commit(rowId);
-        return result === true ? true : result;
-      });
-    }
+    // Rules not checked yet for these values start now; the row is sent once they are done.
+    const wait = this.settling.has(rowId) || this.hasRules() ? this.whenChecked(() => [rowId]) : null;
+    return wait ? wait.then((ready) => !ready || this.send(rowId)) : this.send(rowId);
+  }
+
+  private send(rowId: string): true | Promise<boolean> {
     const rec = this.edit(rowId);
     if (!rec) return true;
-    // Rules not checked yet for these values start now; the row is sent once they are done.
-    if (!rec.removed && this.hasRules()) {
-      this.validate(rowId, false);
-      if (this.settling.get(rowId)?.size) return this.commit(rowId);
-    }
     this.checking = rowId;
     let result: boolean | Promise<boolean>;
     try {
@@ -1281,12 +1351,8 @@ export class GridModel<T> {
   async saveChanges(): Promise<{ saved: number; failed: number }> {
     // Every row to send is checked first, so that the rules not checked yet run and are waited for.
     this.rules.round++;
-    for (const row of this.data.tracker.pendingRows()) {
-      const rowId = this.rowIdOf(row);
-      if (!this.edit(rowId)?.removed) this.validate(rowId, false);
-    }
-    const waits = [...this.settling.values()].flatMap((set) => [...set]);
-    if (waits.length) await Promise.all(waits);
+    const wait = this.whenChecked(() => [...new Set([...this.data.tracker.pendingRows().map((row) => this.rowIdOf(row)), ...this.settling.keys()])]);
+    if (wait && !(await wait)) return { saved: 0, failed: 0 };
     const result = await this.data.tracker.saveChanges();
     if (result.saved) this.announce(this.text('gridChangesSaved', { count: this.formatter.count(result.saved) }));
     return result;
@@ -1294,27 +1360,17 @@ export class GridModel<T> {
 
   /** Sends one row's changes now, whatever the save mode (Save on a row in batch mode); the other rows keep theirs. */
   async saveRow(rowId: string): Promise<{ saved: number; failed: number }> {
-    const rec = this.edit(rowId);
-    if (!rec) return { saved: 0, failed: 0 };
-    // The rules not checked yet run first and are waited for, as in saveChanges.
-    this.rules.round++;
-    if (!rec.removed) this.validate(rowId, false);
-    const wait = this.settling.get(rowId);
-    if (wait?.size) await Promise.all(wait);
-    const result = await this.data.tracker.saveRows([rec.row]);
-    if (result.saved) this.announce(this.text('gridRowSaved'));
-    return result;
+    return this.saveRows([rowId]);
   }
 
   /** Sends the changes of several rows now, together (one request when the adapter saves in batches), whatever the save mode. */
   async saveRows(rowIds: readonly string[]): Promise<{ saved: number; failed: number }> {
-    const recs = rowIds.map((id) => this.edit(id)).filter((rec) => rec !== undefined);
-    if (!recs.length) return { saved: 0, failed: 0 };
+    // The rules not checked yet run first and are waited for, as in saveChanges.
     this.rules.round++;
-    for (const rec of recs) if (!rec.removed) this.validate(this.rowIdOf(rec.row), false);
-    const waits = rowIds.flatMap((id) => [...(this.settling.get(id) ?? [])]);
-    if (waits.length) await Promise.all(waits);
-    const result = await this.data.tracker.saveRows(recs.map((rec) => rec.row));
+    const wait = this.whenChecked(() => rowIds);
+    if (wait && !(await wait)) return { saved: 0, failed: 0 };
+    const rows = rowIds.map((id) => this.edit(id)?.row).filter((row) => row !== undefined);
+    const result = await this.data.tracker.saveRows(rows);
     if (result.saved) this.announce(result.saved === 1 ? this.text('gridRowSaved') : this.text('gridChangesSaved', { count: this.formatter.count(result.saved) }));
     return result;
   }
@@ -2363,7 +2419,7 @@ export class GridModel<T> {
     }
     const done = () => {
       set.delete(work);
-      if (!set.size) this.settling.delete(rowId);
+      if (!set.size && this.settling.get(rowId) === set) this.settling.delete(rowId);
       if (field && this.busyCells.get(rowId)?.delete(field)) {
         untracked(() => this.state.edits++);
         this.stateChanged('edits');

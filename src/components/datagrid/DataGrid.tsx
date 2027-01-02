@@ -6576,7 +6576,7 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
     for (const rowId of result.rowIds) {
       if (rowId === activeId) continue;
       // A pasted lookup text the source is asked about is written once it is a key.
-      const wait = model.whenSettled(rowId);
+      const wait = model.whenSettled([rowId]);
       if (wait) void wait.then(() => !this.isDisposed && model.state.session !== rowId && save(rowId));
       else save(rowId);
     }
