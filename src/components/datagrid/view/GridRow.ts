@@ -252,6 +252,8 @@ export class GridRow<T> {
       untracked(() => {
         this.drawCells(entered);
         this.drawRanges(entered);
+        // The tree column had no cell in the row until now: the arrow goes into it.
+        if (this.model.tree && this.index >= 0 && !this.treePart?.parent) this.drawTree();
       });
   }
 
@@ -325,6 +327,8 @@ export class GridRow<T> {
     this.shownTexts.delete(field);
     this.checks.delete(field);
     this.hints.delete(field);
+    // The tree's arrow is the row's: the next first column takes it.
+    if (cell && this.treePart?.parent === cell) cell.controls.silentDetach(this.treePart);
     // Its own content goes with it.
     if (cell?.parent) cell.parent.controls.remove(cell);
     else if (cell && !cell.isDisposed) void cell.dispose({ skipLeaveTransition: true });
@@ -332,6 +336,8 @@ export class GridRow<T> {
 
   dispose() {
     this.model.actionSets.markRow(this, false, false);
+    // An arrow without a cell to stand in is not among the row's parts.
+    if (this.treePart && !this.treePart.parent && !this.treePart.isDisposed) void this.treePart.dispose({ skipLeaveTransition: true });
     if (this.part.parent) this.part.parent.controls.remove(this.part);
     else if (!this.part.isDisposed) void this.part.dispose({ skipLeaveTransition: true });
   }

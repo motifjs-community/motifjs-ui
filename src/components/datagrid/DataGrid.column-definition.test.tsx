@@ -381,3 +381,140 @@ describe('DataGrid: a column taken out while something shows it', () => {
     await grid.dispose();
   });
 });
+
+describe('TreeList: the arrows after a change of their column', () => {
+  /** 1 and 5 with three rows below each, 9 alone. */
+  const branches = (): Row[] => makeRows().map((row) => ({ ...row, parent: row.id % 4 === 1 ? null : row.id - ((row.id - 1) % 4) }));
+  const makeTree = (props: Partial<TreeListProps<Row>> = {}) => make({ rows: branches(), expandedKeys: [1], ...props } as Partial<DataGridProps<Row>>, true) as unknown as Promise<TreeList<Row>>;
+  const rowsOf = (list: TreeList<Row>) => [...list.element.querySelectorAll<HTMLElement>(dataRow)].sort((a, b) => Number(a.getAttribute('aria-rowindex')) - Number(b.getAttribute('aria-rowindex')));
+  /** The column the rows have their arrow in: one each, at the start of the cell. */
+  const arrows = (list: TreeList<Row>) => [...new Set(rowsOf(list).map((row) => [...row.querySelectorAll<HTMLElement>('.mx-data-grid__tree')].map((tree) => `${tree.parentElement!.dataset.field}${tree.previousSibling ? ' not first' : ''}`).join()))].join(' | ');
+  const toggle = (list: TreeList<Row>, row: number) => rowsOf(list)[row].querySelector<HTMLElement>('.mx-data-grid__tree-toggle')!;
+
+  it('gives them to the next column once theirs is taken out', async () => {
+    const list = await makeTree();
+    expect(arrows(list)).toBe('id');
+    list.deleteColumn('id');
+    await settle();
+    expect(rowsOf(list)).toHaveLength(6);
+    expect(arrows(list)).toBe('name');
+    toggle(list, 0).click();
+    await settle();
+    expect(rowsOf(list)).toHaveLength(3);
+    // The rows that show again were out of use, or are shown for the first time.
+    toggle(list, 0).click();
+    await settle();
+    toggle(list, 4).click();
+    await settle();
+    expect(rowsOf(list)).toHaveLength(9);
+    expect(arrows(list)).toBe('name');
+    await list.dispose();
+  });
+
+  it('gives them to the rows out of use while their column is taken out', async () => {
+    const list = await makeTree();
+    list.collapseRow(1);
+    await settle();
+    list.deleteColumn('id');
+    await settle();
+    list.expandRow(1);
+    await settle();
+    expect(rowsOf(list)).toHaveLength(6);
+    expect(arrows(list)).toBe('name');
+    await list.dispose();
+  });
+
+  it('gives them on while columns are virtual, also from out of view', async () => {
+    const more = Array.from({ length: 30 }, (_, i) => ({ field: `c${i}` as keyof Row & string, title: `c${i}`, width: 100 }));
+    const list = await makeTree({ columns: [...columns(), ...more], settings: { columnRenderingMode: 'virtual' } });
+    const scrollTo = async (px: number) => {
+      const vp = viewport(list as unknown as DataGrid<Row>);
+      vp.scrollLeft = px;
+      vp.dispatchEvent(new Event('scroll'));
+      await settle();
+    };
+    list.deleteColumn('id');
+    await settle();
+    expect(arrows(list)).toBe('name');
+    list.focusCell(0, 'c20');
+    await scrollTo(1800);
+    expect(arrows(list)).toBe('');
+    list.deleteColumn('name');
+    await settle();
+    await scrollTo(0);
+    expect(arrows(list)).toBe('city');
+    await list.dispose();
+  });
+
+  it('keeps them through another definition, and a column taken out and added again at once', async () => {
+    const list = await makeTree();
+    list.columnOption('id', 'format', exclaimed);
+    await settle();
+    expect(arrows(list)).toBe('id');
+    list.deleteColumn('id');
+    list.addColumn({ field: 'id', title: 'id', width: 110 }, 0);
+    await settle();
+    expect(arrows(list)).toBe('id');
+    toggle(list, 0).click();
+    await settle();
+    expect(rowsOf(list)).toHaveLength(3);
+    await list.dispose();
+  });
+
+  it('hands them on until no column is left, and to the next one added', async () => {
+    const list = await makeTree();
+    for (const [gone, next] of [['id', 'name'], ['name', 'city'], ['city', 'amount'], ['amount', '']]) {
+      list.deleteColumn(gone);
+      await settle();
+      expect(arrows(list)).toBe(next);
+    }
+    list.addColumn({ field: 'city', title: 'city', width: 110 });
+    await settle();
+    expect(arrows(list)).toBe('city');
+    await list.dispose();
+  });
+
+  it('shows in the next column what loads and what failed', async () => {
+    let fail!: (error: Error) => void;
+    const list = await makeTree({ rows: branches().filter((row) => row.parent === null), loadChildren: () => new Promise<Row[]>((_, no) => (fail = no)) });
+    list.expandRow(1);
+    await settle();
+    list.deleteColumn('id');
+    await settle();
+    expect(arrows(list)).toBe('name');
+    expect(toggle(list, 0).dataset.state).toBe('loading');
+    expect(toggle(list, 0).querySelector('.mx-data-grid__tree-spinner:not([hidden])')).not.toBeNull();
+    fail(new Error('no'));
+    await settle();
+    expect(toggle(list, 0).dataset.state).toBe('failed');
+    list.deleteColumn('name');
+    await settle();
+    expect(arrows(list)).toBe('city');
+    expect(toggle(list, 0).querySelector('.mx-data-grid__tree-error:not([hidden])')).not.toBeNull();
+    await list.dispose();
+  });
+
+  it('disposes those without a column with the grid', async () => {
+    const list = await makeTree();
+    const parts = ((list as any).body.pool as any[]).map((row) => row.treePart).filter(Boolean);
+    expect(parts.length).toBeGreaterThan(5);
+    for (const { field } of columns()) list.deleteColumn(field);
+    await settle();
+    expect(parts.every((part) => !part.parent && !part.isDisposed)).toBe(true);
+    await list.dispose();
+    await settle();
+    expect(parts.every((part) => part.isDisposed)).toBe(true);
+  });
+
+  it('leaves the rows of a grid without a tree as they are', async () => {
+    const more = Array.from({ length: 30 }, (_, i) => ({ field: `c${i}` as keyof Row & string, title: `c${i}`, width: 100 }));
+    const grid = await make({ columns: [...columns(), ...more], settings: { columnRenderingMode: 'virtual' } });
+    viewport(grid).scrollLeft = 1800;
+    viewport(grid).dispatchEvent(new Event('scroll'));
+    await settle();
+    expect(cells(grid, dataRow)).toContain('c16 21');
+    expect(grid.element.querySelectorAll(dataRow)).toHaveLength(9);
+    expect(grid.element.querySelector(`${dataRow}[aria-level]`)).toBeNull();
+    await grid.dispose();
+  });
+});
