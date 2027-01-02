@@ -4791,13 +4791,14 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
     return this.model.columns.visibleData().find((f) => errors[f]) ?? '';
   }
 
-  /** Moves to the cell of a message (`field` `''`: the row's status cell, else the active column). */
+  /** Moves to the cell of a message (`field` `''`, or one without a cell: the row's status cell, else the active column). */
   private focusError(rowId: string, field: string) {
     const { model } = this;
     const i = model.indexOfKey(rowId, model.state.activeRow);
     if (i < 0) return;
-    const status = model.columns.visible().includes(STATUS_FIELD) ? STATUS_FIELD : '';
-    this.setActive(i, field || status || model.state.activeField);
+    const shown = model.columns.visible();
+    const status = shown.includes(STATUS_FIELD) ? STATUS_FIELD : '';
+    this.setActive(i, (shown.includes(field) ? field : this.firstErrorField(rowId)) || status || model.state.activeField);
     this.focusActive(true);
   }
 

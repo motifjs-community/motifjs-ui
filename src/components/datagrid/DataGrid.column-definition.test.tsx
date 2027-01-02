@@ -1,5 +1,8 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { data } from '@motifx-community/data';
 import { mount, settled } from '../../../tests/helpers';
+import { uiLocale } from '../../core/ui-locale';
+import tr from '../../locales/tr.json';
 import { TreeList, type TreeListProps } from '../treelist';
 import { DataGrid } from './DataGrid';
 import type { DataGridProps } from './data-grid-props';
@@ -40,6 +43,16 @@ const type = (input: HTMLInputElement, text: string) => {
   input.dispatchEvent(new Event('input', { bubbles: true }));
 };
 const told = (grid: DataGrid<Row>) => (grid as any).model.notices.flush();
+
+beforeAll(() => {
+  const proto = HTMLDialogElement.prototype as HTMLDialogElement & Record<string, unknown>;
+  proto.showModal = function (this: HTMLDialogElement) {
+    this.setAttribute('open', '');
+  };
+  proto.close = function (this: HTMLDialogElement) {
+    this.removeAttribute('open');
+  };
+});
 
 afterEach(() => {
   document.body.innerHTML = '';
@@ -515,6 +528,234 @@ describe('TreeList: the arrows after a change of their column', () => {
     expect(cells(grid, dataRow)).toContain('c16 21');
     expect(grid.element.querySelectorAll(dataRow)).toHaveLength(9);
     expect(grid.element.querySelector(`${dataRow}[aria-level]`)).toBeNull();
+    await grid.dispose();
+  });
+});
+
+const MIN = { type: 'range', min: 0 } as const;
+const amount = (more: object = {}) => ({ field: 'amount' as const, title: 'Amount', width: 110, type: 'number' as const, validationRules: [MIN], ...more });
+const withRule = (more?: object) => columns().map((c) => (c.field === 'amount' ? amount(more) : c)) as DataGridProps<Row>['columns'];
+/** Gives a text input the whole text, as typing it does. */
+const put = (input: HTMLInputElement, text: string) => ((input.value = ''), type(input, text));
+const typeInto = (grid: DataGrid<Row>, row: number, field: string, text: string) => (grid.editCell(row, field), put(grid.getCellPart(row, field)!.element.querySelector('input')!, text));
+/** A grid to edit, whose amounts start at 0, and what its saves sent. */
+const editable = async (props: Partial<DataGridProps<Row>> = {}, tree = false) => {
+  const sent: unknown[] = [];
+  const grid = await make({ columns: withRule(), saveMode: 'batch', onSaving: (e) => void sent.push(...e.changes.map((c) => c.type !== 'remove' && { ...c.data })), ...props, settings: { editable: true, ...props.settings } }, tree);
+  return { grid, sent };
+};
+
+describe('DataGrid: a value entered in a column that is hidden, grouped or no longer editable', () => {
+  const said = (grid: DataGrid<Row>, row: number) => grid.getCellPart(row, 'mx:status')!.element.dataset.error;
+  const hide = (grid: DataGrid<Row>) => grid.columnOption('amount', 'visible', false);
+  const lock = (grid: DataGrid<Row>) => grid.columnOption('amount', 'editable', false);
+  const ways: [string, (grid: DataGrid<Row>) => void, string, boolean?][] = [
+    ['hidden', hide, 'Amount: Enter 0 or more.'],
+    ['hidden, TreeList', hide, 'Amount: Enter 0 or more.', true],
+    ['grouped', (g) => g.columnOption('amount', 'groupIndex', 0), 'Amount: Enter 0 or more.'],
+    ['not editable', lock, 'Enter 0 or more.'],
+    ['not editable, TreeList', lock, 'Enter 0 or more.', true],
+  ];
+
+  for (const [what, change, message, tree] of ways) {
+    it(`is checked before it is saved, and the row tells its message (${what})`, async () => {
+      const { grid, sent } = await editable({}, tree);
+      grid.cellValue(1, 'amount', -5);
+      grid.cellValue(2, 'amount', 5);
+      await settle();
+      change(grid);
+      await settle();
+      expect(said(grid, grid.getRowIndexByKey(2))).toBe(message);
+      expect(await grid.saveChanges()).toEqual({ saved: 1, failed: 1 });
+      await settle();
+      expect([sent, grid.errorCount]).toEqual([[{ amount: 5 }], 1]);
+      expect(grid.goToNextError()).toBe(true);
+      await settle();
+      expect([grid.focusedRowIndex, said(grid, grid.focusedRowIndex)]).toEqual([grid.getRowIndexByKey(2), message]);
+      await grid.dispose();
+    });
+  }
+
+  for (const saveMode of ['wait', 'background'] as const) {
+    it(`keeps the row from being left, with focus on its status cell (${saveMode})`, async () => {
+      const { grid, sent } = await editable({ saveMode });
+      typeInto(grid, 1, 'amount', '-5');
+      hide(grid);
+      await settle();
+      grid.focusCell(3, 'name');
+      await settle();
+      expect(sent).toEqual([]);
+      expect([grid.focusedRowIndex, grid.activeField, said(grid, 1)]).toEqual([1, 'mx:status', 'Amount: Enter 0 or more.']);
+      expect(document.activeElement).toBe(grid.getCellPart(1, 'mx:status')!.element);
+      await grid.dispose();
+    });
+  }
+
+  for (const editMode of ['form', 'popup'] as const) {
+    it(`tells the message in a form that has no field for it (${editMode})`, async () => {
+      const { grid, sent } = await editable({ form: { items: ['name'] } });
+      grid.cellValue(1, 'amount', -5);
+      await settle();
+      hide(grid);
+      grid.settings.editMode = editMode;
+      await settle();
+      grid.editRow(1);
+      await settle();
+      const form = (editMode === 'popup' ? document.querySelector('dialog.mx-data-grid__popup[open]') : grid.element)!;
+      expect(await grid.saveEditData()).toBe(false);
+      await settle();
+      expect(sent).toEqual([]);
+      expect([...form.querySelectorAll('.mx-data-grid__form-message:not([hidden])')].map((m) => m.textContent)).toEqual(['Amount: Enter 0 or more.']);
+      await grid.dispose();
+    });
+  }
+
+  it('tells the message above the form when the app gives its field no editor', async () => {
+    const { grid } = await editable({ settings: { editMode: 'form' }, onEditorPreparing: (e) => void (e.cancel = e.field === 'amount') });
+    grid.cellValue(1, 'amount', -5);
+    hide(grid);
+    await settle();
+    grid.editRow(1);
+    await settle();
+    expect(grid.element.querySelector('.mx-data-grid__form-message:not([hidden])')?.textContent).toBe('Amount: Enter 0 or more.');
+    await grid.dispose();
+  });
+
+  it('goes from one such row to the next with "Next error", and saves the rows without a message', async () => {
+    const { grid, sent } = await editable();
+    for (const row of [1, 4]) grid.cellValue(row, 'amount', -5);
+    grid.cellValue(6, 'name', 'N');
+    await settle();
+    hide(grid);
+    await settle();
+    const rows: number[] = [];
+    for (let i = 0; i < 3; i++) {
+      expect(grid.goToNextError()).toBe(true);
+      await settle();
+      rows.push(grid.focusedRowIndex);
+    }
+    expect(rows).toEqual([1, 4, 1]);
+    expect(await grid.saveChanges()).toEqual({ saved: 1, failed: 2 });
+    expect([sent, said(grid, 1), said(grid, 4)]).toEqual([[{ name: 'N' }], 'Amount: Enter 0 or more.', 'Amount: Enter 0 or more.']);
+    await grid.dispose();
+  });
+
+  it('tells the message in the language of the page', async () => {
+    const before = uiLocale.strings;
+    uiLocale.strings = tr;
+    try {
+      const { grid } = await editable({ columns: withRule({ title: 'Tutar' }) });
+      grid.cellValue(1, 'amount', -5);
+      hide(grid);
+      await settle();
+      expect(said(grid, 1)).toBe('Tutar: 0 veya daha büyük bir değer girin.');
+      await grid.dispose();
+    } finally {
+      uiLocale.strings = before;
+    }
+  });
+
+  it('puts focus on a cell with a message before the status cell', async () => {
+    const { grid, sent } = await editable({ saveMode: 'wait', onRowValidating: (e) => void (e.errors.name = 'Too short.') });
+    typeInto(grid, 1, 'amount', '-5');
+    hide(grid);
+    await settle();
+    grid.focusCell(3, 'city');
+    await settle();
+    expect([sent, grid.focusedRowIndex, grid.activeField, said(grid, 1)]).toEqual([[], 1, 'name', 'Amount: Enter 0 or more.']);
+    await grid.dispose();
+  });
+
+  it('leaves the message to the row while the adaptive detail is open', async () => {
+    const { grid } = await editable({ settings: { columnHidingEnabled: true }, columns: withRule().map((c) => ((c as { field: string }).field === 'city' ? { ...c, validate: () => 'No such city.' } : c)) as DataGridProps<Row>['columns'] });
+    Object.defineProperty(viewport(grid), 'clientWidth', { configurable: true, get: () => 300 });
+    (grid as any).measure();
+    await settle();
+    grid.cellValue(1, 'city', 'X');
+    grid.columnOption('city', 'visible', false);
+    await settle();
+    grid.expandAdaptiveDetailRow(2);
+    await settle();
+    expect(grid.element.querySelector('.mx-data-grid__form-field[data-field="amount"]')).not.toBeNull();
+    expect([said(grid, 1), grid.element.querySelector('.mx-data-grid__form-message:not([hidden])')]).toEqual(['city: No such city.', null]);
+    await grid.dispose();
+  });
+
+  it("tells the server's messages for it with its title, and those of a field without a column not at all", async () => {
+    const fields = { amount: 'Too few.', note: 'No note.' };
+    class Refusing extends data.ArrayAdapter<Row, number> {
+      protected override updateRow = () => Promise.reject(data.DataError.create('MJD201', { operation: 'save', fields }, 'Refused.'));
+    }
+    const source = new data.DataSource<Row, number>({ adapter: new Refusing({ data: makeRows(), key: 'id' }) });
+    const { grid } = await editable({ rows: undefined, dataSource: source });
+    grid.cellValue(1, 'amount', 5);
+    hide(grid);
+    expect(await grid.saveChanges()).toEqual({ saved: 0, failed: 1 });
+    await settle();
+    expect(said(grid, 1)).toBe('Refused. Amount: Too few.');
+    // Other rules for the column say nothing of the server's answer.
+    grid.columnOption('amount', 'validationRules', [{ type: 'range', min: 1 }]);
+    await settle();
+    expect(said(grid, 1)).toBe('Refused. Amount: Too few.');
+    await grid.dispose();
+    source.dispose();
+  });
+
+  it('is checked when it empties a field, but an empty one of a new row is no entry where the user cannot fill it in', async () => {
+    const ways = [{ hidden: true }, { editable: false }, { groupIndex: 0 }];
+    for (const way of ways) {
+      const { grid, sent } = await editable({ columns: withRule({ ...way, required: true, validationRules: [{ type: 'required' }] }) });
+      for (const empty of [null, undefined, '']) await grid.addRow({ name: 'New', amount: empty as never });
+      expect(await grid.saveChanges()).toEqual({ saved: 3, failed: 0 });
+      expect(sent.length).toBe(3);
+      grid.cellValue(grid.getRowIndexByKey(1), 'amount', null);
+      expect(await grid.saveChanges()).toEqual({ saved: 0, failed: 1 });
+      expect(sent.length).toBe(3);
+      await grid.dispose();
+    }
+  });
+
+  // This held before too.
+  it('saves a new root row of a tree whose hidden parent column has a rule', async () => {
+    const parent = { field: 'parent', title: 'Parent', width: 110, hidden: true, validationRules: [{ type: 'required' as const }] };
+    const { grid, sent } = await editable({ columns: [...withRule(), parent] as DataGridProps<Row>['columns'] }, true);
+    await grid.addRow({ name: 'Root', parent: null });
+    expect(await grid.saveChanges()).toEqual({ saved: 1, failed: 0 });
+    expect(sent).toEqual([{ name: 'Root', parent: null }]);
+    await grid.dispose();
+  });
+
+  it('keeps the message beside one of the row, whether or not the app listens', async () => {
+    for (const onRowValidating of [undefined, () => {}]) {
+      const { grid, sent } = await editable({ validateRow: () => 'Not today.', onRowValidating });
+      grid.cellValue(1, 'amount', -5);
+      hide(grid);
+      await grid.saveChanges();
+      await settle();
+      expect([sent, said(grid, 1)]).toEqual([[], 'Not today. Amount: Enter 0 or more.']);
+      await grid.dispose();
+    }
+  });
+
+  // These held before too.
+  it("gives the row the app's messages for it", async () => {
+    for (const props of [{ validateRow: () => ({ amount: 'Too few.' }) }, { onRowValidating: (e) => void (e.errors.amount = 'Too few.') }] as Partial<DataGridProps<Row>>[]) {
+      const { grid, sent } = await editable(props);
+      grid.cellValue(1, 'amount', 5);
+      hide(grid);
+      await grid.saveChanges();
+      await settle();
+      expect([sent, said(grid, 1)]).toEqual([[], 'Too few.']);
+      await grid.dispose();
+    }
+  });
+
+  it('leaves alone what was not entered: a value the row came with, a required one of a new row', async () => {
+    const { grid, sent } = await editable({ rows: makeRows().map((row) => ({ ...row, amount: -1 })), columns: withRule({ required: true, hidden: true }) });
+    grid.cellValue(1, 'name', 'N');
+    await grid.addRow({ name: 'New' });
+    expect(await grid.saveChanges()).toEqual({ saved: 2, failed: 0 });
+    expect(sent).toEqual([{ name: 'N' }, { name: 'New' }]);
     await grid.dispose();
   });
 });

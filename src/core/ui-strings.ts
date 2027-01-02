@@ -179,6 +179,7 @@ export interface UiStrings {
   gridSave: string;
   gridCancelEdit: string;
   gridRowInvalid: string;
+  gridColumnMessage: string;
   gridConfirmDelete: string;
   gridConfirmDeleteRows: string;
   gridConfirmDeleteTitle: string;

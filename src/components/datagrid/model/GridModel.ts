@@ -1043,11 +1043,24 @@ export class GridModel<T> {
     return hasKeys(rec.draft) ? 'changed' : '';
   }
 
-  /** The row's own message, or the first field message. */
+  /** The row's own message with those of the columns no cell shows, or the first field message. */
   rowMessage(rowId: string | undefined): string {
     const errors = this.edit(rowId)?.errors;
     if (!errors) return '';
-    return errors[''] || Object.values(errors).find(Boolean) || '';
+    const shown = this.columns.visible();
+    return this.messagesBeside(rowId, (field) => shown.includes(field)) || Object.values(errors).find(Boolean) || '';
+  }
+
+  /** The row's own message, then those of its columns that are not shown in their place, each with the column's title. */
+  messagesBeside(rowId: string | undefined, shown: (field: string) => boolean): string {
+    const cols = this.columns;
+    const messages: string[] = [];
+    for (const [field, message] of Object.entries(this.edit(rowId)?.errors ?? {})) {
+      if (!message) continue;
+      if (field === '') messages.unshift(message);
+      else if (cols.defs.has(field) && !shown(field)) messages.push(this.text('gridColumnMessage', { title: cols.title(field), message }));
+    }
+    return messages.join(' ');
   }
 
   /** A new row nobody typed into: leaving it drops it. The empty pinned row is one. */
@@ -2247,9 +2260,11 @@ export class GridModel<T> {
   private checkRow(row: T, context: data.RowCheckContext<T> & { readonly changed: readonly string[] }): Record<string, string> {
     const rowId = this.checking ?? this.rowIdOf(row);
     const fields = this.columns.listedData().filter((f) => this.columns.canFill(f, row, context.isNew));
+    // A value entered is checked wherever its column is now: hidden, in the grouping or no longer editable. An empty one of a new row is no entry there: the user cannot fill it in.
+    const aside = context.changed.filter((f) => !fields.includes(f) && this.columns.defs.has(f) && !this.columns.isInternal(f) && !(context.isNew && data.isEmpty(context.getValue(f))));
     const found: Record<string, string> = {};
     let waiting = false;
-    for (const field of fields) {
+    for (const field of [...fields, ...aside]) {
       if (!context.isNew && !context.changed.includes(field)) continue;
       const col = this.columns.get(field);
       const value = this.value(rowId, row, col);
@@ -2276,7 +2291,7 @@ export class GridModel<T> {
       }
     }
     const errors: Record<string, string> = {};
-    for (const field of fields) if (found[field]) errors[field] = found[field];
+    for (const field of [...fields, ...aside]) if (found[field]) errors[field] = found[field];
     if (whole) errors[''] = whole;
     if (!this.events.listened(this.events.rowValidating)) return errors;
     // `onRowValidating` comes once the cells are checked, once per round; its answer is kept for the round.
@@ -2301,7 +2316,8 @@ export class GridModel<T> {
     const toRow = (message: string) => (out[''] = out[''] ? `${out['']} ${message}` : message);
     for (const [field, message] of Object.entries(e.errors)) {
       if (!message) continue;
-      if (field !== '' && fields.includes(field)) out[field] = message;
+      // The grid's own message keeps its column; one the app gives a cell the user cannot fill goes to the row.
+      if (field !== '' && (fields.includes(field) || (aside.includes(field) && message === errors[field]))) out[field] = message;
       else toRow(message);
     }
     if (e.errorText && !out['']?.includes(e.errorText)) toRow(e.errorText);

@@ -77,7 +77,7 @@ export interface Order {
 
 ## Validation rules
 
-A column's `validationRules` are validated with the kit's validation rules as a value is entered, and again before its row is saved. `required` and `validate` still run before them. Rules run in order, and `async` rules run last, together. The row waits for their results, with its cell shown as busy in the meantime. A value is not validated twice: only `reevaluate` (on for `async`) and `compare` rules run on every validation of the row. `onRowValidating` occurs after the cells, for the row as a whole. Messages appear in the cells, the form and the window. In this example, the server rejects a customer whose name contains “test”.
+A column's `validationRules` are validated with the kit's validation rules as a value is entered, and again before its row is saved. `required` and `validate` still run before them. Rules run in order, and `async` rules run last, together. The row waits for their results, with its cell shown as busy in the meantime. A value is not validated twice: only `reevaluate` (on for `async`) and `compare` rules run on every validation of the row. `onRowValidating` occurs after the cells, for the row as a whole. Messages appear in the cells, the form and the window. An entered value is validated even if its column has since been hidden, grouped or made not editable: the row is not saved and shows the message, with the column's title when no cell shows it. In this example, the server rejects a customer whose name contains “test”.
 
 ```tsx
 /** An order, as stored by the sample server. */

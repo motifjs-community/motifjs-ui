@@ -117,9 +117,6 @@ export class EditForm<T> extends Component<HTMLDivElement> {
     if (this.isDisposed) return;
     untracked(() => {
       const { model, rowId, settings, layout } = this;
-      const text = model.edit(rowId)?.errors[''] ?? '';
-      writeText(this.message, text);
-      kept(this.message, !!text);
       const given = settings.get('items');
       const from = JSON.stringify(given ?? null);
       if (from !== this.itemsFrom) {
@@ -142,6 +139,10 @@ export class EditForm<T> extends Component<HTMLDivElement> {
         if (p.drawsLabelMode && 'labelMode' in editor) editor.labelMode = labelMode;
         if (p.drawsError && 'error' in editor) editor.error = model.error(rowId, field) || null;
       }
+      // The message of a column without a field here; beside the rows (the adaptive detail) the row shows it itself.
+      const text = model.editsInForm ? model.messagesBeside(rowId, (field) => !!this.placed.get(field)?.editor) : (model.edit(rowId)?.errors[''] ?? '');
+      writeText(this.message, text);
+      kept(this.message, !!text);
       this.follow();
     });
   }

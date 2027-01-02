@@ -166,6 +166,7 @@
   "gridSave": "Kaydet",
   "gridCancelEdit": "Vazgeç",
   "gridRowInvalid": "Bu satır kaydedilemez.",
+  "gridColumnMessage": "{title}: {message}",
   "gridConfirmDelete": "Bu kaydı silmek istediğinizden emin misiniz?",
   "gridConfirmDeleteRows": "Bu {count, number} kaydı silmek istediğinizden emin misiniz?",
   "gridConfirmDeleteTitle": "Sil",

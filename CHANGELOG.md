@@ -52,6 +52,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   longer throws. A cell selection over the column goes with it, and keyboard focus goes to the active cell.
 - `TreeList`: after `deleteColumn` of the column with the arrows, the next column has them. It threw, and the rows lost
   their arrows.
+- `DataGrid`, `TreeList`: a value entered in a column that was then hidden, grouped or made not editable is checked before
+  it is saved, in the cells and in the forms. It was sent unchecked, so a save that went through before may stop now: also
+  for a key the source of a hidden `lookup` column does not have. The row tells the message, with the column's title where
+  no cell shows it (`gridColumnMessage`), and "Next error" and a save that stops go to the row. An empty value of a new row
+  is still no entry in such a column.
 - `Badge`: a corner badge moved into another element sits on the corner of that one. It went to a corner further out.
 - `Scheduler`: in a week of many groups scrolled along, a dragged appointment goes to the day under the pointer. It went
   to a day of another group, out of view.
