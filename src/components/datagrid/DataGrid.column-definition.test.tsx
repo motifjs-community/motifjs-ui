@@ -1,4 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { reactive } from '@motifx/core';
 import { data } from '@motifx-community/data';
 import { mount, settled } from '../../../tests/helpers';
 import { uiLocale } from '../../core/ui-locale';
@@ -758,4 +759,649 @@ describe('DataGrid: a value entered in a column that is hidden, grouped or no lo
     expect(sent).toEqual([{ name: 'N' }, { name: 'New' }]);
     await grid.dispose();
   });
+});
+
+describe('DataGrid: what was entered in a column taken out', () => {
+  /** Rows a server keeps: it answers once `gate` has, and refuses the fields `refuse` gives messages for. */
+  class Served extends data.ArrayAdapter<Row, number> {
+    calls: unknown[] = [];
+    gate: Promise<void> | null = null;
+    refuse: (values: Partial<Row>) => Record<string, string> | null = () => null;
+
+    private async answer(values: Partial<Row>) {
+      this.calls.push({ ...values });
+      if (this.gate) await this.gate;
+      const fields = this.refuse(values);
+      if (fields) throw data.DataError.create('MJD201', { operation: 'save', fields }, 'Refused.');
+    }
+
+    protected override async updateRow(key: number, changes: Partial<Row>) {
+      await this.answer(changes);
+      return super.updateRow(key, changes);
+    }
+
+    protected override async insertRow(values: Partial<Row>) {
+      await this.answer(values);
+      return super.insertRow({ ...values, id: 100 + this.calls.length });
+    }
+  }
+  const served = async (props: Partial<DataGridProps<Row>> = {}) => {
+    const adapter = new Served({ data: makeRows(), key: 'id' });
+    const source = new data.DataSource<Row, number>({ adapter, loadMode: 'all' });
+    const { grid } = await editable({ rows: undefined, dataSource: source, ...props });
+    const dispose = async () => (await grid.dispose(), source.dispose());
+    /** Holds the answers back until the function given is called. */
+    const hold = () => {
+      let open!: () => void;
+      adapter.gate = new Promise<void>((done) => (open = done));
+      return open;
+    };
+    return { grid, adapter, hold, dispose };
+  };
+  const noAmount = (values: Partial<Row>) => ('amount' in values ? { amount: 'No amount.' } : null);
+
+  for (const tree of [false, true]) {
+    it(`sends the values that passed and lets the ones with a message go (${tree ? 'TreeList' : 'DataGrid'})`, async () => {
+      const { grid, sent } = await editable({}, tree);
+      grid.cellValue(0, 'amount', 5);
+      grid.cellValue(1, 'amount', -5);
+      grid.cellValue(1, 'name', 'N');
+      grid.cellValue(2, 'amount', -5);
+      await settle();
+      expect(grid.errorCount).toBe(2);
+      grid.deleteColumn('amount');
+      await settle();
+      expect([grid.changes.count, grid.errorCount]).toEqual([2, 0]);
+      expect(await grid.saveChanges()).toEqual({ saved: 2, failed: 0 });
+      expect(sent).toEqual([{ amount: 5 }, { name: 'N' }]);
+      await grid.dispose();
+    });
+  }
+
+  it('does so when the rows are saved in the same turn, before the rules are done', async () => {
+    const { grid, sent } = await editable();
+    grid.cellValue(0, 'amount', -5);
+    grid.deleteColumn('amount');
+    expect(await grid.saveChanges()).toEqual({ saved: 0, failed: 0 });
+    grid.addColumn(amount());
+    grid.cellValue(0, 'amount', -5);
+    await settle();
+    grid.deleteColumn('amount');
+    expect(await grid.saveChanges()).toEqual({ saved: 0, failed: 0 });
+    expect([sent, grid.hasChanges]).toEqual([[], false]);
+    await grid.dispose();
+  });
+
+  it('does so for a rule that answers after the column went, while the save waits', async () => {
+    let asked = 0;
+    let answer!: (ok: boolean) => void;
+    const rule = { type: 'async' as const, validationCallback: () => (asked++ ? new Promise<boolean>((done) => (answer = done)) : true) };
+    const { grid, sent } = await editable({ columns: withRule({ validationRules: [rule] }) });
+    grid.cellValue(0, 'amount', -5);
+    await settle();
+    const saved = grid.saveChanges();
+    grid.deleteColumn('amount');
+    await settle();
+    answer(false);
+    expect(await saved).toEqual({ saved: 0, failed: 0 });
+    expect(sent).toEqual([]);
+    await grid.dispose();
+  });
+
+  it('sends what else the row has when the column goes while the save waits for another row', async () => {
+    let answer!: (ok: boolean) => void;
+    const slow = { type: 'async' as const, validationCallback: () => new Promise<boolean>((done) => (answer = done)) };
+    const given = withRule().map((c) => ((c as { field: string }).field === 'city' ? { ...c, validationRules: [slow] } : c)) as DataGridProps<Row>['columns'];
+    const { grid, sent } = await editable({ columns: given, onRowValidating: () => {} });
+    grid.cellValue(0, 'amount', -5);
+    grid.cellValue(0, 'name', 'N');
+    await settle();
+    grid.cellValue(1, 'city', 'X');
+    const saved = grid.saveChanges();
+    await settle();
+    grid.deleteColumn('amount');
+    await settle();
+    answer(true);
+    expect(await saved).toEqual({ saved: 2, failed: 0 });
+    expect(sent).toEqual([{ name: 'N' }, { city: 'X' }]);
+    await grid.dispose();
+  });
+
+  it('leaves the row with what else it has when it is saved as it is left', async () => {
+    const { grid, sent } = await editable({ saveMode: 'wait' });
+    grid.editCell(1, 'name');
+    put(grid.getCellPart(1, 'name')!.element.querySelector('input')!, 'N');
+    grid.editCell(1, 'amount');
+    put(grid.getCellPart(1, 'amount')!.element.querySelector('input')!, '-5');
+    grid.closeEditCell();
+    await settle();
+    grid.deleteColumn('amount');
+    await settle();
+    expect(sent).toEqual([]);
+    grid.focusCell(3, 'name');
+    await settle();
+    expect(sent).toEqual([{ name: 'N' }]);
+    await grid.dispose();
+  });
+
+  it('sends what else a row has that was left with the message', async () => {
+    const { grid, sent } = await editable({ saveMode: 'wait', sort: [{ field: 'amount', dir: 'asc' }] });
+    grid.editCell(1, 'name');
+    put(grid.getCellPart(1, 'name')!.element.querySelector('input')!, 'N');
+    grid.editCell(1, 'amount');
+    put(grid.getCellPart(1, 'amount')!.element.querySelector('input')!, '-5');
+    grid.closeEditCell();
+    await settle();
+    // Its sort goes with the column, which leaves the row.
+    grid.deleteColumn('amount');
+    await settle();
+    expect([sent, grid.hasChanges]).toEqual([[{ name: 'N' }], false]);
+    await grid.dispose();
+  });
+
+  it('lets a key go that the lookup source turns out not to have after the column went', async () => {
+    type Person = { id: number; name: string };
+    const answers: (() => void)[] = [];
+    class People extends data.ArrayAdapter<Person, number> {
+      protected override async loadRows(options: data.LoadOptions): Promise<data.LoadResult<Person>> {
+        await new Promise<void>((done) => answers.push(done));
+        return super.loadRows(options);
+      }
+    }
+    const people = new data.DataSource<Person, number>({ adapter: new People({ data: [{ id: 1, name: 'Ada' }], key: 'id' }), loadMode: 'page' });
+    const answer = () => answers.splice(0).forEach((done) => done());
+    const { grid, sent } = await editable({ rows: makeRows().map((row) => ({ ...row, amount: 1 })), columns: withRule({ validationRules: [], lookup: { dataSource: people, valueField: 'id', textField: 'name' } }) });
+    answer();
+    await settle();
+    grid.cellValue(0, 'name', 'N');
+    grid.cellValue(0, 'amount', 77);
+    await settle();
+    grid.deleteColumn('amount');
+    await settle();
+    expect(answers.length).toBe(1);
+    answer();
+    await settle();
+    expect(grid.errorCount).toBe(0);
+    expect(await grid.saveChanges()).toEqual({ saved: 1, failed: 0 });
+    expect(sent).toEqual([{ name: 'N' }]);
+    await grid.dispose();
+    people.dispose();
+  });
+
+  it('lets a refused value go that is written once more after the column went', async () => {
+    const writes: (() => void)[] = [];
+    const { grid } = await editable({ columns: withRule({ setCellValue: () => new Promise<void>((done) => writes.push(done)) }) });
+    grid.cellValue(0, 'amount', -5);
+    writes[0]();
+    await settle();
+    expect(grid.errorCount).toBe(1);
+    grid.cellValue(0, 'amount', -5);
+    grid.deleteColumn('amount');
+    await settle();
+    writes[1]();
+    await settle();
+    expect([grid.errorCount, grid.hasChanges]).toEqual([0, false]);
+    await grid.dispose();
+  });
+
+  // This held before too.
+  it('keeps all of it for a column added again at once', async () => {
+    const { grid, sent } = await editable();
+    grid.cellValue(0, 'amount', 5);
+    grid.cellValue(1, 'amount', -5);
+    await settle();
+    grid.deleteColumn('amount');
+    grid.addColumn(amount());
+    await settle();
+    expect([grid.cellValue(0, 'amount'), grid.cellValue(1, 'amount'), grid.errorCount]).toEqual([5, -5, 1]);
+    expect(await grid.saveChanges()).toEqual({ saved: 1, failed: 1 });
+    expect(sent).toEqual([{ amount: 5 }]);
+    await grid.dispose();
+  });
+
+  it('keeps what is typed in an editor still open, when it can be read', async () => {
+    const { grid, sent } = await editable();
+    for (const [row, text] of [[0, '5'], [1, 'abc']] as const) {
+      grid.editCell(row, 'amount');
+      await settle();
+      put(grid.getCellPart(row, 'amount')!.element.querySelector('input')!, text);
+      grid.deleteColumn('amount');
+      await settle();
+      grid.addColumn(amount());
+      await settle();
+    }
+    expect([grid.changes.count, grid.errorCount]).toEqual([1, 0]);
+    expect(await grid.saveChanges()).toEqual({ saved: 1, failed: 0 });
+    expect(sent).toEqual([{ amount: 5 }]);
+    await grid.dispose();
+  });
+
+  it('checks such a value by the rules the column had last', async () => {
+    let write!: () => void;
+    const { grid, sent } = await editable({ columns: withRule({ setCellValue: () => new Promise<void>((done) => (write = done)) }) });
+    grid.cellValue(0, 'amount', 5);
+    grid.cellValue(0, 'name', 'N');
+    grid.columnOption('amount', 'validationRules', [{ type: 'range', min: 10 }]);
+    grid.deleteColumn('amount');
+    await settle();
+    write();
+    expect(await grid.saveChanges()).toEqual({ saved: 1, failed: 0 });
+    expect(sent).toEqual([{ name: 'N' }]);
+    await grid.dispose();
+  });
+
+  for (const open of [false, true]) {
+    it(`checks a value its column writes only after it went (${open ? 'typed in the open editor' : 'written before'})`, async () => {
+      let write!: () => void;
+      const setCellValue = (values: Partial<Row>, value: unknown) => new Promise<void>((done) => (write = () => ((values.amount = value as number), done())));
+      const { grid, sent } = await editable({ columns: withRule({ setCellValue, validate: open ? (v: unknown) => ((v as number) < 0 ? 'no' : null) : undefined }) });
+      if (open) {
+        grid.editCell(0, 'amount');
+        put(grid.getCellPart(0, 'amount')!.element.querySelector('input')!, '-5');
+      } else grid.cellValue(0, 'amount', -5);
+      grid.deleteColumn('amount');
+      await settle();
+      write();
+      await settle();
+      expect(grid.errorCount).toBe(0);
+      expect(await grid.saveChanges()).toEqual({ saved: 0, failed: 0 });
+      expect([sent, grid.hasChanges]).toEqual([[], false]);
+      await grid.dispose();
+    });
+  }
+
+  // This held before too.
+  it('keeps a value entered while the one before it is being checked', async () => {
+    const answers: (() => void)[] = [];
+    const rule = { type: 'async' as const, validationCallback: ({ value }: { value: unknown }) => new Promise<boolean>((done) => answers.push(() => done((value as number) >= 0))) };
+    const answer = async () => {
+      for (let i = 0; i < 3; i++) {
+        answers.splice(0).forEach((done) => done());
+        await settle();
+      }
+    };
+    const { grid, sent } = await editable({ columns: withRule({ validationRules: [rule] }) });
+    grid.cellValue(0, 'amount', -5);
+    await answer();
+    const saved = grid.saveChanges();
+    grid.cellValue(0, 'amount', 7);
+    grid.deleteColumn('amount');
+    await answer();
+    expect(await saved).toEqual({ saved: 1, failed: 0 });
+    expect(sent).toEqual([{ amount: 7 }]);
+    await grid.dispose();
+  });
+
+  for (const [what, before, added] of [
+    ['before the column went', true, false],
+    ['after it', false, false],
+    ['in a new row', true, true],
+  ] as [string, boolean, boolean][]) {
+    it(`lets a value the server refused go, and the row with it when it has no other (${what})`, async () => {
+      const refuse = () => Promise.reject(data.DataError.create('MJD201', { operation: 'save', fields: { amount: 'no' } }, 'no'));
+      class Refusing extends data.ArrayAdapter<Row, number> {
+        protected override updateRow = refuse;
+        protected override insertRow = refuse;
+      }
+      const source = new data.DataSource<Row, number>({ adapter: new Refusing({ data: makeRows(), key: 'id' }) });
+      const { grid } = await editable({ rows: undefined, dataSource: source });
+      if (added) await grid.addRow({ amount: 5 });
+      else grid.cellValue(0, 'amount', 5);
+      const saved = grid.saveChanges();
+      if (before) await saved;
+      grid.deleteColumn('amount');
+      expect((await saved).failed).toBe(1);
+      await settle();
+      expect([grid.hasChanges, grid.errorCount]).toEqual([false, 0]);
+      await grid.dispose();
+      source.dispose();
+    });
+  }
+
+  it('sends a new row the server refused without the value it refused', async () => {
+    const inserted: unknown[] = [];
+    class Refusing extends data.ArrayAdapter<Row, number> {
+      protected override insertRow(values: Partial<Row>): Promise<Row> {
+        inserted.push({ ...values });
+        return 'amount' in values ? Promise.reject(data.DataError.create('MJD201', { operation: 'save', fields: { amount: 'no' } }, 'no')) : Promise.resolve({ ...values, id: 100 } as Row);
+      }
+    }
+    const source = new data.DataSource<Row, number>({ adapter: new Refusing({ data: makeRows(), key: 'id' }) });
+    const { grid } = await editable({ rows: undefined, dataSource: source });
+    await grid.addRow({ name: 'New', amount: 5 });
+    expect((await grid.saveChanges()).failed).toBe(1);
+    grid.deleteColumn('amount');
+    await settle();
+    expect(await grid.saveChanges()).toEqual({ saved: 1, failed: 0 });
+    expect(inserted).toEqual([{ name: 'New', amount: 5 }, { name: 'New' }]);
+    await grid.dispose();
+    source.dispose();
+  });
+
+  it('puts back what a new row started with for the value refused in it', async () => {
+    const { grid, adapter, dispose } = await served({ newRow: { create: () => ({ amount: 10 }) } });
+    adapter.refuse = (values) => (values.amount === 99 ? { amount: 'Too many.' } : null);
+    await grid.addRow({ name: 'New', amount: 99 });
+    for (let i = 0; i < 2; i++) expect((await grid.saveChanges()).failed).toBe(1);
+    grid.deleteColumn('amount');
+    await settle();
+    expect(await grid.saveChanges()).toEqual({ saved: 1, failed: 0 });
+    expect(adapter.calls.at(-1)).toEqual({ name: 'New', amount: 10 });
+    await dispose();
+  });
+
+  it('lets what a new row started with go when the server refuses that', async () => {
+    const { grid, adapter, dispose } = await served({ newRow: { create: () => ({ amount: 10 }) } });
+    adapter.refuse = noAmount;
+    await grid.addRow({ name: 'New' });
+    expect((await grid.saveChanges()).failed).toBe(1);
+    grid.deleteColumn('amount');
+    await settle();
+    expect(await grid.saveChanges()).toEqual({ saved: 1, failed: 0 });
+    expect(adapter.calls).toEqual([{ name: 'New', amount: 10 }, { name: 'New' }]);
+    await dispose();
+  });
+
+  // These held before too.
+  const gone: [string, (grid: DataGrid<Row>) => unknown][] = [
+    ['had nothing in it', () => undefined],
+    ['had something else to save', (grid) => grid.cellValue(0, 'name', 'N')],
+    ['was saved since', (grid) => (grid.cellValue(0, 'amount', 5), grid.deleteColumn('amount'), settle().then(() => grid.saveChanges()))],
+    ['was given up since', (grid) => (grid.cellValue(0, 'amount', 5), grid.deleteColumn('amount'), settle().then(() => grid.discardChanges()))],
+    ['had a value on its way that wrote none', (grid) => (grid.cellValue(0, 'amount', 5), grid.deleteColumn('amount'))],
+  ];
+  for (const [what, before] of gone) {
+    it(`keeps, with its message, a value the app gives the field after the column went, and the server refuses (the row ${what})`, async () => {
+      const given = withRule(what.startsWith('had a value') ? { setCellValue: async (values: Partial<Row>) => void delete values.amount } : {});
+      const city = { setCellValue: (values: Partial<Row>) => void (delete values.city, (values.amount = 7)) };
+      const columns = given!.map((c) => ((c as { field: string }).field === 'city' ? { ...c, ...city } : c)) as DataGridProps<Row>['columns'];
+      const { grid, adapter, dispose } = await served({ columns });
+      await before(grid);
+      await settle();
+      grid.deleteColumn('amount');
+      await settle();
+      adapter.refuse = noAmount;
+      await grid.addRow({ name: 'New', amount: 5 });
+      grid.cellValue(0, 'city', 'X');
+      for (let i = 0; i < 2; i++) expect(await grid.saveChanges()).toEqual({ saved: 0, failed: 2 });
+      await settle();
+      expect([grid.changes.count, grid.errorCount]).toEqual([2, 2]);
+      expect(adapter.calls.slice(-2)).toMatchObject([{ amount: 7 }, { name: 'New', amount: 5 }]);
+      await dispose();
+    });
+  }
+
+  // This held before too.
+  it('does so in other data too', async () => {
+    const adapters = [0, 1].map(() => new Served({ data: makeRows(), key: 'id' }));
+    const sources = adapters.map((adapter) => new data.DataSource<Row, number>({ adapter, loadMode: 'all' }));
+    const state = reactive({ which: 0 });
+    const { grid } = await editable({ rows: undefined, dataSource: () => sources[state.which] });
+    grid.cellValue(0, 'amount', 5);
+    grid.deleteColumn('amount');
+    await settle();
+    state.which = 1;
+    await settle();
+    adapters[1].refuse = noAmount;
+    const { model } = grid as any;
+    model.setValue(model.rowIdAt(0), model.rowAt(0), 'amount', 7);
+    expect(await grid.saveChanges()).toEqual({ saved: 0, failed: 1 });
+    await settle();
+    expect([grid.changes.count, grid.errorCount]).toEqual([1, 1]);
+    await grid.dispose();
+    for (const source of sources) source.dispose();
+  });
+
+  // This held before too.
+  it('keeps, with its message, a value refused in the column once it was added again', async () => {
+    const { grid, adapter, dispose } = await served();
+    grid.cellValue(0, 'amount', 5);
+    grid.deleteColumn('amount');
+    await settle();
+    grid.addColumn(amount());
+    await settle();
+    adapter.refuse = noAmount;
+    expect(await grid.saveChanges()).toEqual({ saved: 0, failed: 1 });
+    await settle();
+    expect([grid.cellValue(0, 'amount'), grid.errorCount, grid.getCellPart(0, 'amount')!.element.dataset.error]).toEqual([5, 1, 'No amount.']);
+    await dispose();
+  });
+
+  for (const [what, more, then] of [
+    ['', {}, []],
+    [', then what else was entered meanwhile', { city: 'X' }, [{ city: 'X' }]],
+  ] as [string, Partial<Row>, unknown[]][]) {
+    for (const added of [false, true]) {
+      it(`sends ${added ? 'a new row' : 'a row'} once when the column goes while it is being sent${what}`, async () => {
+        const { grid, adapter, hold, dispose } = await served({ saveMode: 'wait' });
+        const { model } = grid as any;
+        const open = hold();
+        if (added) await grid.addRow({ name: 'N' });
+        else grid.cellValue(0, 'name', 'N');
+        const i = added ? 9 : 0;
+        if (added) (model.setSession(null), void model.commit(model.rowIdAt(i)));
+        await settle();
+        grid.cellValue(i, 'amount', -5);
+        for (const [field, value] of Object.entries(more)) grid.cellValue(i, field as keyof Row, value);
+        await settle();
+        grid.deleteColumn('amount');
+        await settle();
+        expect(adapter.calls).toEqual([{ name: 'N' }]);
+        open();
+        await settle();
+        expect(adapter.calls).toEqual([{ name: 'N' }, ...then]);
+        expect([grid.hasChanges, grid.errorCount]).toEqual([false, 0]);
+        await dispose();
+      });
+    }
+  }
+
+  it('sends what else a row has whose value is refused after the column went', async () => {
+    const { grid, adapter, hold, dispose } = await served({ saveMode: 'wait' });
+    adapter.refuse = noAmount;
+    const open = hold();
+    const { model } = grid as any;
+    model.writeCell(model.rowIdAt(0), model.rowAt(0), 'name', 'N');
+    grid.cellValue(0, 'amount', 5);
+    await settle();
+    grid.deleteColumn('amount');
+    open();
+    await settle();
+    expect(adapter.calls).toEqual([{ name: 'N', amount: 5 }, { name: 'N' }]);
+    expect([grid.hasChanges, grid.errorCount]).toEqual([false, 0]);
+    await dispose();
+  });
+
+  it('sends a new row without the value refused, though another one was entered over it', async () => {
+    const { grid, adapter, hold, dispose } = await served();
+    adapter.refuse = noAmount;
+    const open = hold();
+    await grid.addRow({ name: 'New', amount: 5 });
+    const saved = grid.saveChanges();
+    await settle();
+    grid.cellValue(9, 'amount', -5);
+    grid.deleteColumn('amount');
+    await settle();
+    open();
+    expect((await saved).failed).toBe(1);
+    expect(await grid.saveChanges()).toEqual({ saved: 1, failed: 0 });
+    expect(adapter.calls).toEqual([{ name: 'New', amount: 5 }, { name: 'New' }]);
+    await dispose();
+  });
+
+  it('takes the message of a value that was not written away', async () => {
+    const setCellValue = () => {
+      throw new Error('Not now.');
+    };
+    const { grid } = await editable({ columns: withRule({ setCellValue }) });
+    grid.cellValue(0, 'amount', 5);
+    await settle();
+    expect([grid.errorCount, grid.hasChanges]).toEqual([1, false]);
+    grid.deleteColumn('amount');
+    await settle();
+    expect(grid.errorCount).toBe(0);
+    await grid.dispose();
+  });
+
+  it('checks nothing more of the row in batch mode: that is done as the rows are saved', async () => {
+    let asked = 0;
+    const { grid, sent } = await editable({ validateRow: () => (asked++, 'Not today.') });
+    grid.cellValue(0, 'name', 'N');
+    grid.cellValue(0, 'amount', -5);
+    await settle();
+    grid.deleteColumn('amount');
+    await settle();
+    expect([asked, grid.errorCount, grid.changes.count]).toEqual([0, 0, 1]);
+    expect(await grid.saveChanges()).toEqual({ saved: 0, failed: 1 });
+    expect([asked > 0, sent]).toEqual([true, []]);
+    await grid.dispose();
+  });
+
+  // This held before too.
+  it('does not send a row again that the server refused, though the column went while it was being sent', async () => {
+    const { grid, adapter, hold, dispose } = await served({ saveMode: 'wait' });
+    adapter.refuse = () => ({ name: 'Taken.' });
+    const open = hold();
+    grid.cellValue(0, 'name', 'N');
+    await settle();
+    grid.cellValue(0, 'amount', -5);
+    await settle();
+    grid.deleteColumn('amount');
+    open();
+    await settle();
+    expect(adapter.calls).toEqual([{ name: 'N' }]);
+    expect([grid.changes.count, grid.errorCount, grid.getCellPart(0, 'name')!.element.dataset.error]).toEqual([1, 1, 'Taken.']);
+    await dispose();
+  });
+
+  // This held before too.
+  it('leaves what is entered in a row while it is being sent to the next save, when no column goes', async () => {
+    const { grid, adapter, hold, dispose } = await served({ saveMode: 'wait' });
+    const open = hold();
+    grid.cellValue(0, 'name', 'N');
+    await settle();
+    const { model } = grid as any;
+    model.writeCell(model.rowIdAt(0), model.rowAt(0), 'city', 'X');
+    await settle();
+    open();
+    await settle();
+    expect([adapter.calls, grid.changes.count]).toEqual([[{ name: 'N' }], 1]);
+    await dispose();
+  });
+
+  it('takes back only the values entered in the column: one the app gives the field in another row stays, with its message', async () => {
+    const city = { setCellValue: (values: Partial<Row>) => void (delete values.city, (values.amount = 7)) };
+    const columns = withRule()!.map((c) => ((c as { field: string }).field === 'city' ? { ...c, ...city } : c)) as DataGridProps<Row>['columns'];
+    const { grid, adapter, dispose } = await served({ columns });
+    adapter.refuse = noAmount;
+    grid.cellValue(1, 'amount', 5);
+    grid.deleteColumn('amount');
+    await settle();
+    grid.cellValue(0, 'city', 'X');
+    expect(await grid.saveChanges()).toEqual({ saved: 0, failed: 2 });
+    await settle();
+    expect(grid.changes.updated).toMatchObject([{ row: { id: 1 }, changed: { amount: 7 } }]);
+    expect(grid.errorCount).toBe(1);
+    await dispose();
+  });
+
+  it('checks by its column the value that comes after it went, not what is written with it into a field without one', async () => {
+    let write!: () => void;
+    const setCellValue = (values: Partial<Row>) => new Promise<void>((done) => (write = () => ((values.parent = 3), done())));
+    const { grid, sent } = await editable({ columns: withRule({ setCellValue, validationRules: [], validate: () => 'No.' }) });
+    grid.cellValue(0, 'amount', -5);
+    grid.deleteColumn('amount');
+    await settle();
+    write();
+    await settle();
+    expect(grid.errorCount).toBe(0);
+    expect(await grid.saveChanges()).toEqual({ saved: 1, failed: 0 });
+    expect(sent).toEqual([{ parent: 3 }]);
+    await grid.dispose();
+  });
+
+  it('sends a row once that waits for its checks to be sent', async () => {
+    let answer!: (ok: boolean) => void;
+    const slow = { type: 'async' as const, reevaluate: false, validationCallback: () => new Promise<boolean>((done) => (answer = done)) };
+    const given = withRule()!.map((c) => ((c as { field: string }).field === 'name' ? { ...c, validationRules: [slow] } : c)) as DataGridProps<Row>['columns'];
+    const { grid, adapter, hold, dispose } = await served({ columns: given, saveMode: 'wait' });
+    const { model } = grid as any;
+    hold();
+    grid.cellValue(0, 'name', 'N');
+    model.writeCell(model.rowIdAt(0), model.rowAt(0), 'amount', -5);
+    await settle();
+    grid.deleteColumn('amount');
+    await settle();
+    answer(true);
+    await settle();
+    expect(adapter.calls).toEqual([{ name: 'N' }]);
+    await dispose();
+  });
+
+  // These held before too.
+  for (const left of [false, true]) {
+    it(`gives up a text that cannot be read, tells no message of it, and keeps the value before it (${left ? 'after a save' : 'still typed'})`, async () => {
+      const { grid, sent } = await editable();
+      const say = vi.spyOn((grid as any).model, 'announce');
+      grid.cellValue(0, 'amount', 5);
+      typeInto(grid, 0, 'amount', 'abc');
+      if (left) {
+        expect(await grid.saveChanges()).toEqual({ saved: 0, failed: 1 });
+        expect([grid.getCellPart(0, 'amount')!.element.dataset.error, say.mock.calls.length]).toEqual(['Enter a number.', 1]);
+      }
+      say.mockClear();
+      grid.deleteColumn('amount');
+      await settle();
+      expect([say.mock.calls, grid.errorCount]).toEqual([[], 0]);
+      expect(await grid.saveChanges()).toEqual({ saved: 1, failed: 0 });
+      expect(sent).toEqual([{ amount: 5 }]);
+      await grid.dispose();
+    });
+  }
+
+  // This held before too.
+  it('sends nothing for a grid disposed in the same turn', async () => {
+    const updated: unknown[] = [];
+    class Counting extends data.ArrayAdapter<Row, number> {
+      protected override updateRow(key: number, changes: Partial<Row>) {
+        updated.push(changes);
+        return super.updateRow(key, changes);
+      }
+    }
+    const source = new data.DataSource<Row, number>({ adapter: new Counting({ data: makeRows(), key: 'id' }) });
+    const { grid } = await editable({ rows: undefined, dataSource: source, saveMode: 'wait', sort: [{ field: 'amount', dir: 'asc' }] });
+    grid.editCell(1, 'name');
+    put(grid.getCellPart(1, 'name')!.element.querySelector('input')!, 'N');
+    grid.editCell(1, 'amount');
+    put(grid.getCellPart(1, 'amount')!.element.querySelector('input')!, '-5');
+    grid.closeEditCell();
+    await settle();
+    grid.deleteColumn('amount');
+    void grid.dispose();
+    await settle();
+    expect(updated).toEqual([]);
+    source.dispose();
+  });
+
+  // A text that cannot be read went before too, while it was still typed: once its field was left, its message stayed.
+  for (const [text, kept, left] of [['5', 5], ['abc', 3], ['abc', 3, true]] as [string, number, boolean?][]) {
+    it(`keeps what is typed in the adaptive detail, or the value before it when it cannot be read (${text}${left ? ', the field left' : ''})`, async () => {
+      const { grid, sent } = await editable({ settings: { columnHidingEnabled: true } });
+      Object.defineProperty(viewport(grid), 'clientWidth', { configurable: true, get: () => 300 });
+      (grid as any).measure();
+      await settle();
+      grid.cellValue(0, 'amount', 3);
+      grid.expandAdaptiveDetailRow(1);
+      await settle();
+      const input = grid.element.querySelector<HTMLInputElement>('.mx-data-grid__form-field[data-field="amount"] input')!;
+      put(input, text);
+      if (left) input.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+      grid.deleteColumn('amount');
+      await settle();
+      expect(grid.errorCount).toBe(0);
+      expect(await grid.saveChanges()).toEqual({ saved: 1, failed: 0 });
+      expect(sent).toEqual([{ amount: kept }]);
+      await grid.dispose();
+    });
+  }
 });

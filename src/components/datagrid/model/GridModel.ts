@@ -227,6 +227,14 @@ export class GridModel<T> {
   private readonly settling = new Map<string, Set<Promise<unknown>>>();
   /** Cells waiting for their `setCellValue`, by row id. */
   private readonly busyCells = new Map<string, Set<string>>();
+  /** The columns taken out, as they were then, each with the ids of the rows that have an unsaved value from it: no cell shows one that is refused, to be corrected there. */
+  private readonly takenOut = new Map<string, { col: GridColumn<T>; held: Set<string> }>();
+  /** The rows being sent; `true` for one to be sent once more after that, with what is left in it. */
+  private readonly sending = new Map<T, boolean>();
+  /** The ids of the rows left that wait for their checks: they are sent after that. */
+  private readonly leaving = new Set<string>();
+  /** What a new row held before it was sent: it holds the values sent since. */
+  private readonly heldBefore = new WeakMap<object, Record<string, unknown>>();
   /** The ids of the rows whose checks are waited for before they are sent, with the number of saves that wait. */
   private readonly waiting = new Map<string, number>();
   /** Ends each wait for that work: the data is given again, and its rows go. */
@@ -370,6 +378,8 @@ export class GridModel<T> {
       this.settling.clear();
       this.busyCells.clear();
       this.waiting.clear();
+      this.takenOut.clear();
+      this.sending.clear();
       const st = this.state;
       st.added = 0;
       st.session = null;
@@ -435,6 +445,7 @@ export class GridModel<T> {
         }
         e.changes.forEach((change, i) => {
           const row = e.rows[i];
+          if (change.type === 'insert' && !this.heldBefore.has(row as object)) this.heldBefore.set(row as object, { ...(row as object) });
           const go =
             change.type === 'insert'
               ? events.ask(events.rowInserting, () => ({ row, data: change.data, cancel: false }))
@@ -445,10 +456,13 @@ export class GridModel<T> {
         });
       }),
       tracker.onSaved((e) => {
+        const left = this.dropRefused(e.rows.map((row) => this.rowIdOf(row)));
         let saved = 0;
         e.outcomes.forEach((outcome, i) => {
           const row = e.rows[i];
           const change = e.changes[i];
+          if (outcome.ok && this.sending.get(row)) left.add(row);
+          this.sending.delete(row);
           if (!outcome.ok) {
             events.tell(events.dataErrorOccurred, () => ({ error: outcome.error, operation: 'save' as const, row }));
             return;
@@ -459,6 +473,7 @@ export class GridModel<T> {
           else events.tell(events.rowRemoved, () => ({ key: change.key, row }));
         });
         events.tell(events.saved, () => ({ changes: e.changes, saved, failed: e.outcomes.length - saved }));
+        for (const row of left) this.sendLeft(row);
       }),
     );
   }
@@ -1089,20 +1104,20 @@ export class GridModel<T> {
     return rec.isNew || hasKeys(rec.draft);
   }
 
-  /** Writes an edited value into the row's draft (the row's own value is no edit) and checks the field at once. */
-  setValue(rowId: string, row: T, field: string, value: unknown, index = -1) {
-    const tracker = this.data.tracker;
+  /** Writes an edited value into the row's draft (the row's own value is no edit) and checks the field at once; `gone` is its column when it was taken out while the value came. */
+  setValue(rowId: string, row: T, field: string, value: unknown, index = -1, gone?: GridColumn<T>) {
+    const { tracker } = this.data;
     const before = tracker.getValue(row, field);
     tracker.setValue(row, field, value ?? null);
     this.valueWritten(rowId, field, !sameValue(before, tracker.getValue(row, field)));
     if (index >= 0) this.lastSeen.set(rowId, { index, generation: this.generation });
-    const col = this.columns.defs.get(field);
+    const col = this.columns.defs.get(field) ?? gone;
     if (!col || this.columns.isInternal(field)) return;
     const entered = this.enteredOf(rowId, row);
     const shown = this.value(rowId, row, col);
     const message = this.fieldMessage(col, shown, row, entered);
     if (message) {
-      tracker.setError(row, field, message);
+      this.setError(row, field, message);
       return;
     }
     if (col.lookup && !data.isEmpty(value)) this.checkKey(rowId, row, col, value);
@@ -1147,13 +1162,13 @@ export class GridModel<T> {
   private checkRules(rowId: string, row: T, col: GridColumn<T>, value: unknown, entered: data.RowCheckContext<T>) {
     const known = this.rules.known(rowId, col, value);
     if (known !== undefined) {
-      if (known) this.data.tracker.setError(row, col.field, known);
+      if (known) this.setError(row, col.field, known);
       return;
     }
     const work = this.rules.check(rowId, col, value, row, entered).then((message) => {
       const rec = this.edit(rowId);
       if (!message || !rec || rec.removed || !sameValue(this.value(rowId, row, col), value) || rec.errors[col.field]) return;
-      this.data.tracker.setError(row, col.field, message);
+      this.setError(row, col.field, message);
     });
     this.settle(rowId, work, this.rules.waits(col) ? col.field : undefined);
   }
@@ -1173,7 +1188,7 @@ export class GridModel<T> {
     const write = () => {
       // The data was given again while the value came: its row went with it.
       if (this.data !== source) return;
-      for (const [f, v] of Object.entries(values)) this.setValue(rowId, row, f, v, index);
+      for (const [f, v] of Object.entries(values)) this.setValue(rowId, row, f, v, index, f === field ? this.takenOut.get(field)?.col : undefined);
     };
     const fail = (error: unknown) => this.data === source && this.setError(row, field, (error as Error | undefined)?.message || this.text('invalid'));
     let result: void | Promise<void>;
@@ -1293,6 +1308,12 @@ export class GridModel<T> {
 
   setError(row: T, field: string, message: string) {
     this.data.tracker.setError(row, field, message);
+    this.dropRefused([this.rowIdOf(row)]);
+  }
+
+  /** Checks the value a cell has once more: the message it had goes. */
+  checkValue(rowId: string, row: T, field: string) {
+    this.setValue(rowId, row, field, this.enteredOf(rowId, row).getValue(field));
   }
 
   /**
@@ -1300,6 +1321,7 @@ export class GridModel<T> {
    * or `null`. `fresh` starts a new round of the rules that run on every check (`reevaluate`).
    */
   validate(rowId: string, fresh = true): string | null {
+    this.dropRefused([rowId]);
     const rec = this.edit(rowId);
     if (!rec) return null;
     if (fresh) this.rules.round++;
@@ -1315,7 +1337,9 @@ export class GridModel<T> {
   commit(rowId: string): true | Promise<boolean> {
     // Rules not checked yet for these values start now; the row is sent once they are done.
     const wait = this.settling.has(rowId) || this.hasRules() ? this.whenChecked(() => [rowId]) : null;
-    return wait ? wait.then((ready) => !ready || this.send(rowId)) : this.send(rowId);
+    if (!wait) return this.send(rowId);
+    this.leaving.add(rowId);
+    return wait.finally(() => this.leaving.delete(rowId)).then((ready) => !ready || this.send(rowId));
   }
 
   private send(rowId: string): true | Promise<boolean> {
@@ -1763,6 +1787,7 @@ export class GridModel<T> {
       const col = this.columns.get(field);
       this.tellFeatures(field);
       this.startFilterValues(col);
+      this.takenOut.delete(field);
       const at = readField(col, 'groupIndex');
       if (typeof at === 'number' && at >= 0) this.groupBy(field, at);
     }
@@ -1783,8 +1808,65 @@ export class GridModel<T> {
 
   /** Takes a column out, after `forgetColumn` and after its cells went. */
   removeColumn(field: string) {
+    const col = this.columns.get(field);
     this.columns.remove(field);
     this.keepActiveFieldVisible();
+    const { tracker } = this.data;
+    const rows = [...tracker.pendingRows(), ...tracker.failedRows(), ...this.sending.keys()];
+    const held = new Set([...this.busyCells.keys(), ...rows.map((row) => this.rowIdOf(row))].filter((rowId) => this.hasUnsaved(rowId, field)));
+    if (!held.size) return;
+    this.takenOut.set(field, { col, held });
+    // At the end of the turn: a column added again at once keeps what was entered in it.
+    queueMicrotask(() => {
+      if (this.life.over) return;
+      // A row left with its message waited for that: what else it has is sent now.
+      for (const row of this.dropRefused([...held])) this.sendLeft(row);
+    });
+  }
+
+  /** The cell has a value to save, a message, or a value on its way. */
+  private hasUnsaved(rowId: string, field: string): boolean {
+    return this.isChanged(rowId, field) || !!this.error(rowId, field) || this.isBusy(rowId, field);
+  }
+
+  /** Takes back the values with a message that these rows have from columns taken out; the others stay to be saved. The rows they were in. */
+  private dropRefused(rowIds: readonly string[]): Set<T> {
+    const { tracker } = this.data;
+    const rows = new Set<T>();
+    for (const [field, { held }] of this.takenOut) {
+      for (const rowId of rowIds) {
+        const rec = held.has(rowId) ? this.edit(rowId) : undefined;
+        if (!rec?.errors[field]) continue;
+        const { row } = rec;
+        if (rec.isNew && rec.failed) {
+          // A new row the server refused holds the values sent: what it held before comes back.
+          const before = this.heldBefore.get(row as object);
+          if (before && Object.hasOwn(before, field) && Object.hasOwn(rec.draft, field)) (row as Record<string, unknown>)[field] = before[field];
+          else Reflect.deleteProperty(row as object, field);
+        }
+        tracker.setValue(row, field, untracked(() => data.getField(row, field)));
+        this.valueWritten(rowId, field);
+        if (rec.failed && !hasKeys(rec.draft)) tracker.discard(row);
+        rows.add(row);
+      }
+    }
+    return rows;
+  }
+
+  /** Nothing unsaved is left in some of these rows from a column taken out: what comes into its field from now on is the app's. */
+  private forgetTakenOut(rowIds: readonly string[]) {
+    for (const [field, { held }] of this.takenOut) {
+      for (const rowId of rowIds) if (held.has(rowId) && !this.edit(rowId)?.saving && !this.hasUnsaved(rowId, field)) held.delete(rowId);
+      if (!held.size) this.takenOut.delete(field);
+    }
+  }
+
+  /** Sends what is left in a row whose refused value was taken back, unless the user is in it or the row is about to be sent anyway; one being sent is sent again after that. */
+  private sendLeft(row: T) {
+    const rowId = this.rowIdOf(row);
+    if (this.saveMode === 'batch' || row === this.data.tracker.currentRow || this.leaving.has(rowId)) return;
+    if (this.edit(rowId)?.saving) this.sending.set(row, true);
+    else void this.commit(rowId);
   }
 
   /** A column reads its rows another way now (`type`, `value`, `lookup` …): its texts and the rows are requested again. */
@@ -2329,7 +2411,7 @@ export class GridModel<T> {
         const known = this.rules.known(rowId, col, value);
         if (known === undefined) {
           waiting = true;
-          this.settle(rowId, this.rules.check(rowId, col, value, row, context), this.rules.waits(col) ? field : undefined);
+          this.checkRules(rowId, row, col, value, context);
         } else message = known;
       }
       if (message) found[field] = message;
@@ -2400,7 +2482,7 @@ export class GridModel<T> {
     if (!keys.length) return;
     const check = items.request(keys).then(() => {
       if (!this.isChanged(rowId, col.field) || !sameValue(this.value(rowId, row, col), value) || !this.lookups.isMissing(col, value)) return;
-      this.data.tracker.setError(row, col.field, this.text('gridLookupMissing'));
+      this.setError(row, col.field, this.text('gridLookupMissing'));
     });
     this.settle(rowId, check);
   }
@@ -2421,6 +2503,7 @@ export class GridModel<T> {
       set.delete(work);
       if (!set.size && this.settling.get(rowId) === set) this.settling.delete(rowId);
       if (field && this.busyCells.get(rowId)?.delete(field)) {
+        this.forgetTakenOut([rowId]);
         untracked(() => this.state.edits++);
         this.stateChanged('edits');
       }
@@ -2428,9 +2511,11 @@ export class GridModel<T> {
     work.then(done, done);
   }
 
-  /** The tracker told something: keep the new-row area in step. */
+  /** The tracker told something: keep the new-row area, and what is known of the rows being sent and of the columns taken out, in step. */
   private edited(change: data.ChangeTrackerChange<T>) {
     const area = (row: T) => this.addedRows.find((a) => a.row === row);
+    if (change.reason === 'saving') for (const row of change.rows) this.sending.set(row, false);
+    if (this.takenOut.size) this.forgetTakenOut(change.rows.map((row) => this.rowIdOf(row)));
     if (change.reason === 'dropped') {
       for (const row of change.rows) {
         const a = area(row);

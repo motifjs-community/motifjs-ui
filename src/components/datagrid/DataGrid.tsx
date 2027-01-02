@@ -1734,14 +1734,17 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
     model.events.tell(model.events.optionChanged, () => ({ name: 'columns', value: model.columnFields(), previous }));
   }
 
-  /** Removes a column with its sort, grouping and filter (without `…Changing` events). The layout follows. */
+  /**
+   * Removes a column with its sort, grouping and filter (without `…Changing` events). The layout follows. The unsaved
+   * values entered in it stay if they are valid and are taken back if not.
+   */
   deleteColumn(field: string) {
     const { model } = this;
     const cols = model.columns;
     if (!cols.defs.has(field) || cols.isInternal(field)) return;
     const previous = model.columnFields();
     this.dropForm();
-    if (this.editTarget?.field === field) this.closeEditor();
+    this.keepTyped(field);
     if (this.headerFilter.opened) this.headerFilter.close();
     if (this.menu.opened) this.menu.close();
     this.stopWatching(field);
@@ -4435,6 +4438,25 @@ export class DataGrid<T = any> extends Control<HTMLDivElement, DataGridProps<T>>
     this.model.writeCell(at.rowId, at.row, at.field, r.value, i >= 0 ? this.model.dataIndex(i) : -1);
     this.closeEditor();
     return true;
+  }
+
+  /** A column is about to go: what is typed in its editor, or in its field of the adaptive detail, is kept when it can be read. Else the value the cell had stays, and no message tells of the text. */
+  private keepTyped(field: string) {
+    const { model } = this;
+    const at = this.editTarget;
+    if (at?.field === field) {
+      if (this.editor!.read().ok) this.commitEditor();
+      else {
+        this.closeEditor();
+        if (model.error(at.rowId, field)) model.checkValue(at.rowId, at.row, field);
+      }
+    }
+    const i = model.adaptiveIndex();
+    const form = i >= 0 ? this.adaptiveFormAt(i)?.form : undefined;
+    const ed = form?.editorOf(field);
+    if (!form || !ed) return;
+    if (ed.read().ok) form.keep(field);
+    else if (model.error(form.rowId, field)) model.checkValue(form.rowId, form.row, field);
   }
 
   /** Closes the editor without keeping its value. Focus goes back to its cell when it was inside. */
